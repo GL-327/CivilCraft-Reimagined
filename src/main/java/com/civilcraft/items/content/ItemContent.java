@@ -7,6 +7,7 @@ public final class ItemContent {
 
 	public static void registerAll() {
 		Materials.register();
+		DropMaterials.register();
 		Weapons.register();
 		Tools.register();
 		Broodsilk.register();

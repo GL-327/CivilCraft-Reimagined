@@ -1,13 +1,16 @@
 package com.civilcraft.items;
 
+import java.util.Comparator;
 import java.util.Iterator;
 import net.minecraft.SharedConstants;
 import net.minecraft.core.component.DataComponentInitializers;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.data.registries.VanillaRegistries;
 import net.minecraft.server.Bootstrap;
+import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 
 /** Shared test setup: the Minecraft bootstrap and a clean item catalogue whose items are vanilla smithing templates and pottery sherds, which stack to 64. */
 final class TestItems {
@@ -38,8 +41,11 @@ final class TestItems {
 		Gates.reset();
 		Tooltips.reset();
 		standIns = BuiltInRegistries.ITEM.stream()
-			.filter(item -> BuiltInRegistries.ITEM.getKey(item).getPath().endsWith("_smithing_template")
-				|| BuiltInRegistries.ITEM.getKey(item).getPath().endsWith("_pottery_sherd"))
+			// Stand-ins must stack to 64 like materials do, and there must be more of them than custom items.
+			// Inert ones come first, so the items tests actually look at never double as a recipe ingredient.
+			.filter(item -> item.getDefaultMaxStackSize() == 64 && !(item instanceof BlockItem) && item != Items.STICK)
+			.sorted(Comparator.comparing((Item item) -> !BuiltInRegistries.ITEM.getKey(item).getPath()
+				.matches(".*_(smithing_template|pottery_sherd|spawn_egg|dye)")))
 			.iterator();
 		CustomItems.factory = def -> standIns.next();
 	}
