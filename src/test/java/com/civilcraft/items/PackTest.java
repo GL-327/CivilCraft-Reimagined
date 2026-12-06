@@ -1,0 +1,92 @@
+package com.civilcraft.items;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import com.google.gson.JsonArray;
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
+import com.mojang.serialization.JsonOps;
+import net.minecraft.client.renderer.item.ClientItem;
+import net.minecraft.client.resources.model.EquipmentClientInfo;
+import net.minecraft.world.item.Items;
+import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.Test;
+
+class PackTest {
+	@BeforeAll
+	static void bootstrap() {
+		TestItems.bootstrap();
+	}
+
+	private static JsonObject model(Look look) {
+		return JsonParser.parseString(Pack.itemDefinition(look)).getAsJsonObject().getAsJsonObject("model");
+	}
+
+	@Test
+	void tintedFlatItemUsesTheVanillaModelWithAConstantTint() {
+		JsonObject model = model(Look.of(Items.IRON_SWORD).tint(0x4CAF50));
+		assertEquals("minecraft:model", model.get("type").getAsString());
+		assertEquals("minecraft:item/iron_sword", model.get("model").getAsString());
+		JsonObject tint = model.getAsJsonArray("tints").get(0).getAsJsonObject();
+		assertEquals("minecraft:constant", tint.get("type").getAsString());
+		assertEquals(0x4CAF50, tint.get("value").getAsInt());
+	}
+
+	@Test
+	void untintedFlatItemNeedsNoDefinition() {
+		assertFalse(Look.of(Items.IRON_SWORD).needsModelDefinition());
+		assertFalse(Look.of(Items.IRON_SWORD).glint().needsModelDefinition());
+		assertTrue(Look.of(Items.IRON_SWORD).tint(1).needsModelDefinition());
+	}
+
+	@Test
+	void bowKeepsItsDrawingStatesAndTintsEveryOne() {
+		JsonObject model = model(Look.of(Items.BOW).tint(0x112233));
+		assertEquals("minecraft:condition", model.get("type").getAsString());
+		assertEquals("minecraft:using_item", model.get("property").getAsString());
+		JsonObject drawing = model.getAsJsonObject("on_true");
+		assertEquals("minecraft:range_dispatch", drawing.get("type").getAsString());
+		JsonArray entries = drawing.getAsJsonArray("entries");
+		assertEquals("minecraft:item/bow_pulling_1", entries.get(0).getAsJsonObject().getAsJsonObject("model").get("model").getAsString());
+		assertEquals("minecraft:item/bow_pulling_0", drawing.getAsJsonObject("fallback").get("model").getAsString());
+		assertTrue(drawing.getAsJsonObject("fallback").has("tints"));
+		assertEquals("minecraft:item/bow", model.getAsJsonObject("on_false").get("model").getAsString());
+	}
+
+	@Test
+	void fishingRodKeepsItsCastState() {
+		JsonObject model = model(Look.of(Items.FISHING_ROD).tint(0x112233));
+		assertEquals("minecraft:fishing_rod/cast", model.get("property").getAsString());
+		assertEquals("minecraft:item/fishing_rod_cast", model.getAsJsonObject("on_true").get("model").getAsString());
+	}
+
+	@Test
+	void armorAssetTintsAVanillaTexture() {
+		JsonObject layers = JsonParser.parseString(Pack.equipmentAsset(ArmorLook.IRON)).getAsJsonObject().getAsJsonObject("layers");
+		JsonObject layer = layers.getAsJsonArray("humanoid").get(0).getAsJsonObject();
+		assertEquals("minecraft:iron", layer.get("texture").getAsString());
+		assertTrue(layer.has("dyeable"));
+		assertTrue(layers.has("humanoid_leggings"));
+		assertEquals(2, JsonParser.parseString(Pack.equipmentAsset(ArmorLook.LEATHER)).getAsJsonObject()
+			.getAsJsonObject("layers").getAsJsonArray("humanoid").size());
+	}
+
+	/** The real client decoders accept what we generate. */
+	@Test
+	void generatedJsonDecodesWithTheClientCodecs() {
+		net.minecraft.client.color.item.ItemTintSources.bootstrap();
+		net.minecraft.client.renderer.item.ItemModels.bootstrap();
+		net.minecraft.client.renderer.item.properties.conditional.ConditionalItemModelProperties.bootstrap();
+		net.minecraft.client.renderer.item.properties.numeric.RangeSelectItemModelProperties.bootstrap();
+		for (Look look : new Look[] {Look.of(Items.IRON_SWORD).tint(0x4CAF50), Look.of(Items.BOW).tint(0x123456), Look.of(Items.FISHING_ROD).tint(0xABCDEF)}) {
+			var parsed = ClientItem.CODEC.parse(JsonOps.INSTANCE, JsonParser.parseString(Pack.itemDefinition(look)));
+			assertTrue(parsed.result().isPresent(), () -> parsed.error().map(error -> error.message()).orElse("") + " for " + look);
+		}
+		for (ArmorLook armor : ArmorLook.values()) {
+			var parsed = EquipmentClientInfo.CODEC.parse(JsonOps.INSTANCE, JsonParser.parseString(Pack.equipmentAsset(armor)));
+			assertTrue(parsed.result().isPresent(), () -> parsed.error().map(error -> error.message()).orElse("") + " for " + armor);
+		}
+	}
+}

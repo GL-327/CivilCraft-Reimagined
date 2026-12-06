@@ -1,0 +1,78 @@
+package com.civilcraft.items;
+
+import com.civilcraft.core.Perms;
+import com.civilcraft.core.gui.Icon;
+import com.civilcraft.core.gui.MainMenu;
+import com.civilcraft.core.text.Txt;
+import com.mojang.brigadier.CommandDispatcher;
+import com.mojang.brigadier.arguments.IntegerArgumentType;
+import com.mojang.brigadier.arguments.StringArgumentType;
+import com.mojang.brigadier.exceptions.CommandSyntaxException;
+import com.mojang.brigadier.exceptions.DynamicCommandExceptionType;
+import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
+import net.minecraft.commands.CommandSourceStack;
+import net.minecraft.commands.Commands;
+import net.minecraft.commands.SharedSuggestionProvider;
+import net.minecraft.commands.arguments.EntityArgument;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.util.Prediction;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+
+/** {@code /craft}, {@code /recipe [search]}, {@code /customitems} and {@code /cca give}, plus their main menu entries. */
+final class ItemCommands {
+	private static final DynamicCommandExceptionType UNKNOWN_ITEM = new DynamicCommandExceptionType(id -> Component.literal("Unknown item '" + id + "'"));
+
+	private ItemCommands() {
+	}
+
+	static void init() {
+		MainMenu.add(20, Icon.of(Items.CRAFTING_TABLE).name("&6Crafting").lore("&7Craft custom items"), CraftMenu::open);
+		MainMenu.add(21, Icon.of(Items.KNOWLEDGE_BOOK).name("&6Recipes").lore("&7Everything you can craft"), player -> ItemBrowser.open(player, true, null));
+		MainMenu.add(22, Icon.of(Items.ENDER_CHEST).name("&6Item Catalog").lore("&7Every custom item"), player -> ItemBrowser.open(player, false, null));
+		CommandRegistrationCallback.EVENT.register((dispatcher, buildContext, selection) -> register(dispatcher));
+	}
+
+	private static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
+		dispatcher.register(Commands.literal("craft").executes(context -> {
+			CraftMenu.open(context.getSource().getPlayerOrException());
+			return 1;
+		}));
+		dispatcher.register(Commands.literal("recipe")
+			.executes(context -> browse(context.getSource(), true, null))
+			.then(Commands.argument("search", StringArgumentType.greedyString())
+				.executes(context -> browse(context.getSource(), true, StringArgumentType.getString(context, "search")))));
+		dispatcher.register(Commands.literal("customitems").executes(context -> browse(context.getSource(), false, null)));
+		dispatcher.register(Commands.literal("cca")
+			.then(Commands.literal("give").requires(Perms.admin())
+				.then(Commands.argument("player", EntityArgument.player())
+					.then(Commands.argument("item", StringArgumentType.word())
+						.suggests((context, builder) -> SharedSuggestionProvider.suggest(CustomItems.all().stream().map(CustomItem::id), builder))
+						.executes(context -> give(context.getSource(), EntityArgument.getPlayer(context, "player"), StringArgumentType.getString(context, "item"), 1))
+						.then(Commands.argument("count", IntegerArgumentType.integer(1, 2304))
+							.executes(context -> give(context.getSource(), EntityArgument.getPlayer(context, "player"),
+								StringArgumentType.getString(context, "item"), IntegerArgumentType.getInteger(context, "count"))))))));
+	}
+
+	private static int browse(CommandSourceStack source, boolean recipesOnly, String search) throws CommandSyntaxException {
+		ItemBrowser.open(source.getPlayerOrException(), recipesOnly, search);
+		return 1;
+	}
+
+	private static int give(CommandSourceStack source, ServerPlayer target, String id, int count) throws CommandSyntaxException {
+		CustomItem item = CustomItems.find(id);
+		if (item == null) {
+			throw UNKNOWN_ITEM.create(id);
+		}
+		int left = count;
+		while (left > 0) {
+			ItemStack stack = CustomItems.stack(id, Math.min(left, item.item().getDefaultMaxStackSize()));
+			left -= stack.getCount();
+			target.getInventory().placeItemBackInInventory(stack, Prediction.SERVER_ONLY);
+		}
+		source.sendSuccess(() -> Component.literal("Gave " + count + " x " + item.name() + " to " + target.getPlainTextName()), true);
+		Txt.actionBar(target, "&aReceived " + count + " x " + item.name());
+		return count;
+	}
+}

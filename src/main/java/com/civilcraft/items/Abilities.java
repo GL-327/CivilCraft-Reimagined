@@ -1,0 +1,182 @@
+package com.civilcraft.items;
+
+import com.civilcraft.CivilCraft;
+import com.civilcraft.core.Tasks;
+import com.civilcraft.core.hud.ActionBar;
+import com.civilcraft.core.text.Txt;
+import com.civilcraft.stats.Mana;
+import java.util.HashMap;
+import java.util.Map;
+import java.util.UUID;
+import net.fabricmc.fabric.api.entity.event.v1.ServerPlayerEvents;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
+import net.fabricmc.fabric.api.event.player.AttackBlockCallback;
+import net.fabricmc.fabric.api.event.player.AttackEntityCallback;
+import net.fabricmc.fabric.api.event.player.UseBlockCallback;
+import net.fabricmc.fabric.api.event.player.UseItemCallback;
+import net.minecraft.core.BlockPos;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.tags.BlockTags;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.state.BlockState;
+
+/**
+ * Fires item abilities: clicks from Fabric's interaction events, passives once a second, and the damage-driven
+ * triggers when the damage pipeline calls {@link #fire}. Handles mana, cooldowns and action bar feedback.
+ */
+public final class Abilities {
+	private static final int FEEDBACK_TICKS = 40;
+	private static final int PASSIVE_PERIOD = 20;
+
+	private static final Map<UUID, Map<String, Long>> COOLDOWNS = new HashMap<>();
+
+	private Abilities() {
+	}
+
+	static void init() {
+		UseItemCallback.EVENT.register((player, level, hand) ->
+			player instanceof ServerPlayer sp && hand == InteractionHand.MAIN_HAND && !sp.isSpectator() ? rightClick(sp, AbilityContext.NONE) : InteractionResult.PASS);
+		UseBlockCallback.EVENT.register((player, level, hand, hit) -> {
+			if (!(player instanceof ServerPlayer sp) || hand != InteractionHand.MAIN_HAND || sp.isSpectator()) {
+				return InteractionResult.PASS;
+			}
+			// A chest or door the player aims at wins over the ability, like with any vanilla item; sneaking skips the block.
+			if (!sp.isShiftKeyDown() && usesBlock(level, hit.getBlockPos())) {
+				return InteractionResult.PASS;
+			}
+			return rightClick(sp, AbilityContext.block(hit.getBlockPos()));
+		});
+		AttackBlockCallback.EVENT.register((player, level, hand, pos, direction) -> {
+			if (player instanceof ServerPlayer sp && hand == InteractionHand.MAIN_HAND && !sp.isSpectator()) {
+				fire(sp, Trigger.LEFT_CLICK, AbilityContext.block(pos));
+			}
+			return InteractionResult.PASS;
+		});
+		AttackEntityCallback.EVENT.register((player, level, hand, entity, hit) -> {
+			if (player instanceof ServerPlayer sp && hand == InteractionHand.MAIN_HAND && !sp.isSpectator()) {
+				fire(sp, Trigger.LEFT_CLICK, AbilityContext.entity(entity instanceof LivingEntity living ? living : null, 0));
+			}
+			return InteractionResult.PASS;
+		});
+		ServerLifecycleEvents.SERVER_STARTED.register(server -> Tasks.every(PASSIVE_PERIOD, Abilities::passives));
+		ServerPlayerEvents.LEAVE.register(player -> COOLDOWNS.remove(player.getUUID()));
+		ServerLifecycleEvents.SERVER_STOPPED.register(server -> COOLDOWNS.clear());
+	}
+
+	/**
+	 * Fires every ability of the player's held and worn items that has this trigger. Clicks only look at the main hand.
+	 * The damage pipeline calls this for ON_HIT, ON_KILL and ON_DAMAGED. Returns whether anything fired.
+	 */
+	public static boolean fire(ServerPlayer player, Trigger trigger, AbilityContext context) {
+		boolean fired = false;
+		for (EquipmentSlot slot : Equipment.SLOTS) {
+			if (trigger.isClick() && slot != EquipmentSlot.MAINHAND) {
+				continue;
+			}
+			ItemStack stack = player.getItemBySlot(slot);
+			CustomItem item = CustomItems.of(stack);
+			if (item == null || item.kind().slot() != slot) {
+				continue;
+			}
+			for (Ability ability : item.abilities(item.isUpgraded(stack))) {
+				if (ability.trigger() == trigger) {
+					fired |= attempt(player, new AbilityUse(player, stack, item, ability, trigger, context));
+				}
+			}
+		}
+		return fired;
+	}
+
+	/** Seconds until the ability can be used again, 0 when ready. */
+	public static double cooldownLeft(ServerPlayer player, CustomItem item, Ability ability) {
+		Map<String, Long> cooldowns = COOLDOWNS.get(player.getUUID());
+		long ready = cooldowns == null ? 0 : cooldowns.getOrDefault(key(item, ability), 0L);
+		return Math.max(0, ready - Tasks.tick()) / 20.0;
+	}
+
+	private static InteractionResult rightClick(ServerPlayer player, AbilityContext context) {
+		ItemStack held = player.getMainHandItem();
+		CustomItem item = CustomItems.of(held);
+		if (item == null || item.kind().slot() != EquipmentSlot.MAINHAND) {
+			return InteractionResult.PASS;
+		}
+		Trigger trigger = player.isShiftKeyDown() && has(item, held, Trigger.SNEAK_RIGHT_CLICK) ? Trigger.SNEAK_RIGHT_CLICK : Trigger.RIGHT_CLICK;
+		if (!has(item, held, trigger)) {
+			return InteractionResult.PASS;
+		}
+		// Even a failed use is consumed, so the base item's own right-click behaviour never runs.
+		return fire(player, trigger, context) ? InteractionResult.SUCCESS_SERVER : InteractionResult.CONSUME;
+	}
+
+	private static boolean has(CustomItem item, ItemStack stack, Trigger trigger) {
+		for (Ability ability : item.abilities(item.isUpgraded(stack))) {
+			if (ability.trigger() == trigger) {
+				return true;
+			}
+		}
+		return false;
+	}
+
+	private static boolean usesBlock(Level level, BlockPos pos) {
+		BlockState state = level.getBlockState(pos);
+		return state.getMenuProvider(level, pos) != null
+			|| state.is(BlockTags.DOORS) || state.is(BlockTags.TRAPDOORS) || state.is(BlockTags.FENCE_GATES)
+			|| state.is(BlockTags.BUTTONS) || state.is(BlockTags.BEDS);
+	}
+
+	private static boolean attempt(ServerPlayer player, AbilityUse use) {
+		Ability ability = use.ability();
+		boolean passive = use.trigger() == Trigger.PASSIVE;
+		boolean tell = use.trigger().isClick();
+		if (!passive) {
+			double left = cooldownLeft(player, use.item(), ability);
+			if (left > 0) {
+				if (tell) {
+					ActionBar.flash(player, Txt.of("&c" + ability.name() + " &7ready in &c" + Txt.num(Math.ceil(left * 10) / 10) + "s"), FEEDBACK_TICKS);
+				}
+				return false;
+			}
+			if (ability.mana() > 0 && Mana.current(player) < ability.mana()) {
+				if (tell) {
+					ActionBar.flash(player, Txt.of("&cNot enough mana"), FEEDBACK_TICKS);
+				}
+				return false;
+			}
+		}
+		boolean worked;
+		try {
+			worked = ability.handler().test(use);
+		} catch (RuntimeException e) {
+			CivilCraft.LOGGER.error("Ability {} of {} failed", ability.name(), use.item().id(), e);
+			return false;
+		}
+		if (!worked || passive) {
+			return worked;
+		}
+		if (ability.mana() > 0 && Mana.spend(player, ability.mana())) {
+			ActionBar.flash(player, Txt.of("&b-" + Txt.num(ability.mana()) + " Mana &7(" + ability.name() + ")"), FEEDBACK_TICKS);
+		}
+		if (ability.cooldownTicks() > 0) {
+			COOLDOWNS.computeIfAbsent(player.getUUID(), id -> new HashMap<>()).put(key(use.item(), ability), Tasks.tick() + ability.cooldownTicks());
+			// Shows the sweep on the item in the hotbar; the real cooldown is the one above.
+			player.getCooldowns().addCooldown(use.stack(), ability.cooldownTicks());
+		}
+		return true;
+	}
+
+	private static void passives() {
+		for (ServerPlayer player : Tasks.server().getPlayerList().getPlayers()) {
+			fire(player, Trigger.PASSIVE, AbilityContext.NONE);
+			Equipment.runSetPassives(player);
+		}
+	}
+
+	private static String key(CustomItem item, Ability ability) {
+		return item.id() + "/" + ability.name();
+	}
+}

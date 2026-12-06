@@ -1,0 +1,50 @@
+package com.civilcraft.items;
+
+import java.util.Iterator;
+import net.minecraft.SharedConstants;
+import net.minecraft.core.component.DataComponentInitializers;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.data.registries.VanillaRegistries;
+import net.minecraft.server.Bootstrap;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+
+/** Shared test setup: the Minecraft bootstrap and a clean item catalogue whose items are vanilla smithing templates and pottery sherds, which stack to 64. */
+final class TestItems {
+	private static Iterator<Item> standIns;
+
+	private TestItems() {
+	}
+
+	private static boolean booted;
+
+	/** The Minecraft bootstrap, plus the step the game does when it loads data: giving every item its default components. */
+	static synchronized void bootstrap() {
+		if (booted) {
+			return;
+		}
+		SharedConstants.tryDetectVersion();
+		Bootstrap.bootStrap();
+		BuiltInRegistries.DATA_COMPONENT_INITIALIZERS.build(VanillaRegistries.createWorldLookup()).forEach(DataComponentInitializers.PendingComponents::apply);
+		booted = true;
+	}
+
+	/** Empties every registry of this package. Items declared afterwards get a fresh one of those as their real item. */
+	static void reset() {
+		CustomItems.reset();
+		Sets.reset();
+		Recipes.reset();
+		ItemStats.reset();
+		Gates.reset();
+		Tooltips.reset();
+		standIns = BuiltInRegistries.ITEM.stream()
+			.filter(item -> BuiltInRegistries.ITEM.getKey(item).getPath().endsWith("_smithing_template")
+				|| BuiltInRegistries.ITEM.getKey(item).getPath().endsWith("_pottery_sherd"))
+			.iterator();
+		CustomItems.factory = def -> standIns.next();
+	}
+
+	static ItemStack stack(String id) {
+		return CustomItems.stack(id, 1);
+	}
+}

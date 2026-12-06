@@ -1,0 +1,145 @@
+package com.civilcraft.items;
+
+import com.civilcraft.core.Ids;
+import eu.pb4.polymer.core.api.item.PolymerItem;
+import java.util.List;
+import net.minecraft.core.HolderGetter;
+import net.minecraft.core.HolderSet;
+import net.minecraft.core.Registry;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.tags.BlockTags;
+import net.minecraft.tags.TagKey;
+import net.minecraft.util.ARGB;
+import net.minecraft.world.entity.EquipmentSlotGroup;
+import net.minecraft.world.entity.ai.attributes.AttributeModifier;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.item.BowItem;
+import net.minecraft.world.item.FishingRodItem;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.component.BlockTransformers;
+import net.minecraft.world.item.component.DyedItemColor;
+import net.minecraft.world.item.component.ItemAttributeModifiers;
+import net.minecraft.world.item.component.Tool;
+import net.minecraft.world.item.component.Weapon;
+import net.minecraft.world.item.equipment.Equippable;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
+
+/**
+ * Creates the real registered items. They are plain vanilla classes with the right components (no durability, no
+ * vanilla enchantability, tool rules, attack speed, equippable) except bows and fishing rods, whose behaviour lives
+ * in the class. A {@link Skin} makes them show up as their vanilla base item to clients.
+ */
+final class RealItems {
+	private static final float WEAPON_BLOCK_DISABLE_SECONDS = 5.0F;
+
+	/** The name is the item's own, so the server (chat, logs, other features) sees the same text as the tooltip. */
+	static final class CustomBaseItem extends Item {
+		CustomBaseItem(Properties properties) {
+			super(properties);
+		}
+
+		@Override
+		public Component getName(ItemStack stack) {
+			return CustomItems.of(stack) == null ? super.getName(stack) : Tooltips.name(stack);
+		}
+	}
+
+	static final class CustomBowItem extends BowItem {
+		CustomBowItem(Properties properties) {
+			super(properties);
+		}
+
+		@Override
+		public Component getName(ItemStack stack) {
+			return CustomItems.of(stack) == null ? super.getName(stack) : Tooltips.name(stack);
+		}
+	}
+
+	static final class CustomRodItem extends FishingRodItem {
+		CustomRodItem(Properties properties) {
+			super(properties);
+		}
+
+		@Override
+		public Component getName(ItemStack stack) {
+			return CustomItems.of(stack) == null ? super.getName(stack) : Tooltips.name(stack);
+		}
+	}
+
+	private RealItems() {
+	}
+
+	static Item register(CustomItem def) {
+		ResourceKey<Item> key = ResourceKey.create(Registries.ITEM, Ids.of(def.id()));
+		Item.Properties properties = properties(def).setId(key);
+		Item item = switch (def.kind()) {
+			case BOW -> new CustomBowItem(properties);
+			case FISHING_ROD -> new CustomRodItem(properties);
+			default -> new CustomBaseItem(properties);
+		};
+		Registry.register(BuiltInRegistries.ITEM, key, item);
+		PolymerItem.registerOverlay(item, new Skin(def));
+		return item;
+	}
+
+	static Item.Properties properties(CustomItem def) {
+		ItemKind kind = def.kind();
+		Look look = def.look();
+		Item.Properties properties = new Item.Properties().stacksTo(def.stackSize());
+		if (look.glinting()) {
+			properties.component(DataComponents.ENCHANTMENT_GLINT_OVERRIDE, true);
+		}
+		if (kind.statsWhileHeld() && def.attackSpeed() != ItemKind.BASE_ATTACK_SPEED) {
+			properties.attributes(ItemAttributeModifiers.builder()
+				.add(Attributes.ATTACK_SPEED, new AttributeModifier(Item.BASE_ATTACK_SPEED_ID, def.attackSpeed() - ItemKind.BASE_ATTACK_SPEED,
+					AttributeModifier.Operation.ADD_VALUE), EquipmentSlotGroup.MAINHAND)
+				.build());
+		}
+		HolderGetter<Block> blocks = BuiltInRegistries.acquireBootstrapRegistrationLookup(BuiltInRegistries.BLOCK);
+		// Custom gear has no durability, so the damage a tool or weapon takes per use is zero everywhere below.
+		float speed = 6 + def.tier();
+		switch (kind) {
+			case SWORD, DAGGER -> properties.component(DataComponents.TOOL, swordRules(blocks)).component(DataComponents.WEAPON, new Weapon(0, 0));
+			case AXE -> properties.component(DataComponents.TOOL, toolRules(blocks, BlockTags.MINEABLE_WITH_AXE, speed))
+				.component(DataComponents.WEAPON, new Weapon(0, WEAPON_BLOCK_DISABLE_SECONDS));
+			case PICKAXE -> properties.component(DataComponents.TOOL, toolRules(blocks, BlockTags.MINEABLE_WITH_PICKAXE, speed));
+			case TOOL_AXE -> properties.component(DataComponents.TOOL, toolRules(blocks, BlockTags.MINEABLE_WITH_AXE, speed))
+				.delayedComponent(DataComponents.BLOCK_TRANSFORMER, context -> context.getOrThrow(BlockTransformers.AXE));
+			case HOE -> properties.component(DataComponents.TOOL, toolRules(blocks, BlockTags.MINEABLE_WITH_HOE, speed))
+				.delayedComponent(DataComponents.BLOCK_TRANSFORMER, context -> context.getOrThrow(BlockTransformers.HOE));
+			case SHOVEL -> properties.component(DataComponents.TOOL, toolRules(blocks, BlockTags.MINEABLE_WITH_SHOVEL, speed))
+				.delayedComponent(DataComponents.BLOCK_TRANSFORMER, context -> context.getOrThrow(BlockTransformers.SHOVEL));
+			case HELMET, CHESTPLATE, LEGGINGS, BOOTS -> {
+				properties.component(DataComponents.EQUIPPABLE,
+					Equippable.builder(kind.slot()).setAsset(look.armor().asset()).setDamageOnHurt(false).build());
+				if (look.armorColor() >= 0) {
+					// The renderer reads this value as ARGB and treats 0 as "not dyed", so it needs the alpha byte.
+					properties.component(DataComponents.DYED_COLOR, new DyedItemColor(ARGB.opaque(look.armorColor())));
+				}
+			}
+			default -> {
+			}
+		}
+		return properties;
+	}
+
+	// The same call vanilla makes for its swords.
+	@SuppressWarnings("deprecation")
+	private static Tool swordRules(HolderGetter<Block> blocks) {
+		return new Tool(List.of(
+			Tool.Rule.minesAndDrops(HolderSet.direct(Blocks.COBWEB.builtInRegistryHolder()), 15.0F),
+			Tool.Rule.overrideSpeed(blocks.getOrThrow(BlockTags.SWORD_INSTANTLY_MINES), Float.MAX_VALUE),
+			Tool.Rule.overrideSpeed(blocks.getOrThrow(BlockTags.SWORD_EFFICIENT), 1.5F)), 1.0F, 0, false);
+	}
+
+	/** Mines and drops everything the tool type can, whatever the block's vanilla tier, so no tier tags get in the way. */
+	private static Tool toolRules(HolderGetter<Block> blocks, TagKey<Block> mineable, float speed) {
+		return new Tool(List.of(Tool.Rule.minesAndDrops(blocks.getOrThrow(mineable), speed)), 1.0F, 0, true);
+	}
+}

@@ -1,0 +1,148 @@
+package com.civilcraft.items;
+
+import com.civilcraft.CivilCraft;
+import com.civilcraft.core.Ids;
+import com.civilcraft.core.data.Json;
+import com.google.gson.JsonArray;
+import com.google.gson.JsonObject;
+import eu.pb4.polymer.resourcepack.api.AssetPaths;
+import eu.pb4.polymer.resourcepack.api.PolymerResourcePackUtils;
+import eu.pb4.polymer.resourcepack.api.ResourcePackBuilder;
+import java.util.EnumSet;
+import java.util.Set;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.Identifier;
+import net.minecraft.world.item.Items;
+
+/**
+ * The server resource pack. Hand-made models and textures are plain files under {@code assets/civilcraft}; the item
+ * model definitions (tints, model choice) and equipment assets are generated here from each item's {@link Look}.
+ */
+public final class Pack {
+	private static final int WHITE = 0xFFFFFF;
+
+	private Pack() {
+	}
+
+	static void init() {
+		PolymerResourcePackUtils.addModAssets(CivilCraft.MOD_ID);
+		PolymerResourcePackUtils.markAsRequired();
+		PolymerResourcePackUtils.getInstance().setPackDescription("CivilCraft Reimagined");
+		PolymerResourcePackUtils.RESOURCE_PACK_CREATION_EVENT.register(Pack::build);
+	}
+
+	private static void build(ResourcePackBuilder builder) {
+		Set<ArmorLook> armor = EnumSet.noneOf(ArmorLook.class);
+		for (CustomItem item : CustomItems.all()) {
+			Look look = item.look();
+			if (look.needsModelDefinition()) {
+				builder.addStringData(AssetPaths.itemAsset(Ids.of(item.id())), itemDefinition(look));
+			}
+			if (look.armor() != null) {
+				armor.add(look.armor());
+			}
+		}
+		for (ArmorLook look : armor) {
+			builder.addStringData("assets/" + CivilCraft.MOD_ID + "/equipment/" + look.assetName() + ".json", equipmentAsset(look));
+		}
+	}
+
+	/**
+	 * The client item model definition: the vanilla model of the base item (or our own model) with a constant tint.
+	 * A tint colours the model's first texture layer, which is how flat vanilla items work. Bows and fishing rods
+	 * keep their drawing and casting variants.
+	 */
+	static String itemDefinition(Look look) {
+		JsonObject root = new JsonObject();
+		root.add("model", itemModel(look));
+		return Json.GSON.toJson(root);
+	}
+
+	private static JsonObject itemModel(Look look) {
+		if (look.model() != null) {
+			return plain(Ids.of("item/" + look.model()), look);
+		}
+		Identifier base = BuiltInRegistries.ITEM.getKey(look.base());
+		if (look.base() == Items.BOW) {
+			JsonObject dispatch = new JsonObject();
+			dispatch.addProperty("type", "minecraft:range_dispatch");
+			dispatch.addProperty("property", "minecraft:use_duration");
+			dispatch.addProperty("scale", 0.05);
+			JsonArray entries = new JsonArray();
+			entries.add(threshold(0.65, plain(variant(base, "_pulling_1"), look)));
+			entries.add(threshold(0.9, plain(variant(base, "_pulling_2"), look)));
+			dispatch.add("entries", entries);
+			dispatch.add("fallback", plain(variant(base, "_pulling_0"), look));
+			return condition("minecraft:using_item", dispatch, plain(variant(base, ""), look));
+		}
+		if (look.base() == Items.FISHING_ROD) {
+			return condition("minecraft:fishing_rod/cast", plain(variant(base, "_cast"), look), plain(variant(base, ""), look));
+		}
+		return plain(variant(base, ""), look);
+	}
+
+	private static Identifier variant(Identifier base, String suffix) {
+		return Identifier.fromNamespaceAndPath(base.getNamespace(), "item/" + base.getPath() + suffix);
+	}
+
+	private static JsonObject plain(Identifier model, Look look) {
+		JsonObject json = new JsonObject();
+		json.addProperty("type", "minecraft:model");
+		json.addProperty("model", model.toString());
+		if (look.tinted()) {
+			JsonObject tint = new JsonObject();
+			tint.addProperty("type", "minecraft:constant");
+			tint.addProperty("value", look.tint());
+			JsonArray tints = new JsonArray();
+			tints.add(tint);
+			json.add("tints", tints);
+		}
+		return json;
+	}
+
+	private static JsonObject threshold(double threshold, JsonObject model) {
+		JsonObject entry = new JsonObject();
+		entry.addProperty("threshold", threshold);
+		entry.add("model", model);
+		return entry;
+	}
+
+	private static JsonObject condition(String property, JsonObject onTrue, JsonObject onFalse) {
+		JsonObject json = new JsonObject();
+		json.addProperty("type", "minecraft:condition");
+		json.addProperty("property", property);
+		json.add("on_true", onTrue);
+		json.add("on_false", onFalse);
+		return json;
+	}
+
+	/**
+	 * A vanilla armor texture that takes the dyed colour of the item, which is how one grey material becomes any
+	 * colour. Undyed pieces render as the plain vanilla material.
+	 */
+	static String equipmentAsset(ArmorLook look) {
+		JsonObject layers = new JsonObject();
+		for (String type : new String[] {"humanoid", "humanoid_leggings", "humanoid_baby"}) {
+			JsonArray list = new JsonArray();
+			list.add(layer(look.material(), look == ArmorLook.LEATHER ? ArmorLook.LEATHER_BROWN : WHITE));
+			if (look.hasOverlay()) {
+				JsonObject overlay = new JsonObject();
+				overlay.addProperty("texture", "minecraft:" + look.material() + "_overlay");
+				list.add(overlay);
+			}
+			layers.add(type, list);
+		}
+		JsonObject root = new JsonObject();
+		root.add("layers", layers);
+		return Json.GSON.toJson(root);
+	}
+
+	private static JsonObject layer(String texture, int colorWhenUndyed) {
+		JsonObject layer = new JsonObject();
+		layer.addProperty("texture", "minecraft:" + texture);
+		JsonObject dyeable = new JsonObject();
+		dyeable.addProperty("color_when_undyed", colorWhenUndyed);
+		layer.add("dyeable", dyeable);
+		return layer;
+	}
+}

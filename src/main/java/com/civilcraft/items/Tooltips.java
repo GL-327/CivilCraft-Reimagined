@@ -1,0 +1,205 @@
+package com.civilcraft.items;
+
+import com.civilcraft.core.text.Txt;
+import com.civilcraft.stats.Stat;
+import com.civilcraft.stats.StatMap;
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.function.Function;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.item.ItemStack;
+import org.jspecify.annotations.Nullable;
+
+/**
+ * Builds the name and tooltip of a custom stack for one viewer. Nothing is stored on the stack: the lines are
+ * made when the stack is sent, so a reforge or a changed set count can never leave stale text behind.
+ */
+public final class Tooltips {
+	/** Adds lines to the tooltip of a custom item. Return nothing to stay out of the way; a blank line is placed between sections. */
+	@FunctionalInterface
+	public interface Section {
+		void add(ItemStack stack, CustomItem item, @Nullable ServerPlayer viewer, List<Component> out);
+	}
+
+	private record Entry(int order, Section section) {
+	}
+
+	public static final int STATS = 100;
+	public static final int ENCHANTS = 200;
+	public static final int ABILITIES = 300;
+	public static final int SET = 400;
+	public static final int LORE = 500;
+	public static final int FOOTER = 1000;
+
+	private static final List<Entry> EXTRA = new ArrayList<>();
+
+	private Tooltips() {
+	}
+
+	/** Drops the sections other features added; for tests. */
+	static void reset() {
+		EXTRA.clear();
+	}
+
+	/** Other features add their own lines: pick an order relative to the constants, for example {@code ENCHANTS + 1}. */
+	public static void addSection(int order, Section section) {
+		EXTRA.add(new Entry(order, section));
+	}
+
+	/** Reforge prefix, upgrade prefix, name and stars, in the rarity colour. Falls back to the plain item name for vanilla stacks. */
+	public static Component name(ItemStack stack) {
+		CustomItem item = CustomItems.of(stack);
+		if (item == null) {
+			return stack.getHoverName();
+		}
+		ItemData data = ItemData.of(stack);
+		boolean upgraded = item.hasUpgrade() && data.upgraded();
+		String reforge = data.reforge();
+		String text = (reforge == null ? "" : title(reforge) + " ") + item.name(upgraded);
+		Component name = item.rarity(upgraded).paint(text, false);
+		if (data.stars() > 0) {
+			name = Txt.of("").copy().append(name).append(Txt.of(" &6" + "✪".repeat(Math.min(5, data.stars()))));
+		}
+		return name;
+	}
+
+	/** Everything below the name, for a viewer who may be null (then no set pieces count as worn). */
+	public static List<Component> lines(ItemStack stack, @Nullable ServerPlayer viewer) {
+		return lines(stack, viewer, viewer == null ? slot -> ItemStack.EMPTY : viewer::getItemBySlot);
+	}
+
+	static List<Component> lines(ItemStack stack, @Nullable ServerPlayer viewer, Function<EquipmentSlot, ItemStack> worn) {
+		CustomItem item = CustomItems.of(stack);
+		if (item == null) {
+			return List.of();
+		}
+		boolean upgraded = item.isUpgraded(stack);
+		List<Entry> sections = new ArrayList<>(EXTRA);
+		sections.add(new Entry(STATS, (s, i, v, out) -> stats(s, i, out)));
+		sections.add(new Entry(ENCHANTS, (s, i, v, out) -> enchants(s, out)));
+		sections.add(new Entry(ABILITIES, (s, i, v, out) -> abilities(i, upgraded, out)));
+		sections.add(new Entry(SET, (s, i, v, out) -> set(i, worn, out)));
+		sections.add(new Entry(LORE, (s, i, v, out) -> lore(i, upgraded, out)));
+		sections.add(new Entry(FOOTER, (s, i, v, out) -> out.add(i.rarity(upgraded).paint(i.rarity(upgraded).label() + " " + i.kind().footer(), true))));
+		sections.sort(Comparator.comparingInt(Entry::order));
+
+		List<Component> lines = new ArrayList<>();
+		for (Entry entry : sections) {
+			List<Component> part = new ArrayList<>();
+			entry.section.add(stack, item, viewer, part);
+			if (!part.isEmpty()) {
+				if (!lines.isEmpty()) {
+					lines.add(Txt.of(""));
+				}
+				lines.addAll(part);
+			}
+		}
+		return lines;
+	}
+
+	private static void stats(ItemStack stack, CustomItem item, List<Component> out) {
+		StatMap total = ItemStats.of(stack, item);
+		StatMap base = item.stats(item.isUpgraded(stack));
+		for (Stat stat : Stat.values()) {
+			double value = total.get(stat);
+			double bonus = value - base.get(stat);
+			if (value == 0 && bonus == 0) {
+				continue;
+			}
+			String color = hex(stat.color());
+			String line = color + stat.symbol() + " &7" + stat.displayName() + ": " + color + signed(stat, value);
+			if (bonus != 0) {
+				line += " &9(" + signed(stat, bonus) + ")";
+			}
+			out.add(Txt.of(line));
+		}
+		int kills = ItemData.of(stack).kills();
+		if (kills > 0) {
+			out.add(Txt.of("&7Kills: &f" + Txt.num(kills)));
+		}
+	}
+
+	private static void enchants(ItemStack stack, List<Component> out) {
+		Map<String, Integer> levels = ItemData.of(stack).enchants();
+		if (levels.isEmpty()) {
+			return;
+		}
+		List<String> names = new ArrayList<>();
+		levels.forEach((id, level) -> names.add(title(id) + " " + Txt.roman(level)));
+		wrap("&9" + String.join(", ", names), out);
+	}
+
+	private static void abilities(CustomItem item, boolean upgraded, List<Component> out) {
+		boolean first = true;
+		for (Ability ability : item.abilities(upgraded)) {
+			if (!first) {
+				out.add(Txt.of(""));
+			}
+			first = false;
+			out.add(Txt.of("&6Ability: " + ability.name() + "  &e&l" + ability.trigger().label()));
+			wrap("&7" + ability.description(), out);
+			if (ability.mana() > 0) {
+				out.add(Txt.of("&8Mana Cost: &b" + Txt.num(ability.mana())));
+			}
+			if (ability.cooldownSeconds() > 0) {
+				out.add(Txt.of("&8Cooldown: &a" + Txt.num(ability.cooldownSeconds()) + "s"));
+			}
+		}
+	}
+
+	private static void set(CustomItem item, Function<EquipmentSlot, ItemStack> worn, List<Component> out) {
+		ArmorSet set = item.set() == null ? null : Sets.find(item.set());
+		if (set == null) {
+			return;
+		}
+		Sets.Worn state = Sets.state(worn, set);
+		out.add(Txt.of("&6Set Bonus: " + set.name() + " &7(" + state.count() + "/" + set.pieces().size() + ")"));
+		for (ArmorSet.Bonus bonus : set.bonuses()) {
+			boolean met = state.count() >= bonus.pieces();
+			boolean variant = met && state.allUpgraded();
+			wrap((met ? "&a(" : "&8(") + bonus.pieces() + ") " + (met ? "&7" : "&8") + bonus.description(variant), out);
+			StatMap stats = bonus.stats(variant);
+			if (!stats.isEmpty()) {
+				List<String> parts = new ArrayList<>();
+				stats.forEach((stat, value) -> parts.add((met ? hex(stat.color()) : "&8") + signed(stat, value) + " " + stat.symbol() + " " + stat.displayName()));
+				wrap("&8   " + String.join(met ? "&7, " : "&8, ", parts), out);
+			}
+		}
+	}
+
+	private static void lore(CustomItem item, boolean upgraded, List<Component> out) {
+		for (String line : item.lore(upgraded)) {
+			wrap("&7&o" + line, out);
+		}
+	}
+
+	private static void wrap(String text, List<Component> out) {
+		for (String line : Wrap.lines(text)) {
+			out.add(Txt.of(line));
+		}
+	}
+
+	private static String signed(Stat stat, double value) {
+		return (value > 0 ? "+" : "") + stat.format(value);
+	}
+
+	private static String hex(int rgb) {
+		return String.format("&#%06x", rgb);
+	}
+
+	/** "very_sharp" becomes "Very Sharp". */
+	static String title(String id) {
+		StringBuilder out = new StringBuilder();
+		for (String word : id.split("_")) {
+			if (!word.isEmpty()) {
+				out.append(out.isEmpty() ? "" : " ").append(Character.toUpperCase(word.charAt(0))).append(word.substring(1).toLowerCase(Locale.ROOT));
+			}
+		}
+		return out.toString();
+	}
+}

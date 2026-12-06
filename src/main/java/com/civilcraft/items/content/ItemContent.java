@@ -1,0 +1,14 @@
+package com.civilcraft.items.content;
+
+/** Every content table, in the order they register. Add a line here for each new theme file. */
+public final class ItemContent {
+	private ItemContent() {
+	}
+
+	public static void registerAll() {
+		Materials.register();
+		Weapons.register();
+		Tools.register();
+		Broodsilk.register();
+	}
+}
