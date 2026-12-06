@@ -9,6 +9,7 @@ import com.civilcraft.mobs.example.BarrowBrute;
 import com.civilcraft.politics.Politics;
 import com.civilcraft.slayer.Slayers;
 import com.civilcraft.stats.damage.Damage;
+import com.civilcraft.settlement.Settlements;
 import com.civilcraft.vfx.SceneVfx;
 import com.civilcraft.world.capitol.Capitol;
 import com.civilcraft.world.protect.Protection;
@@ -36,6 +37,7 @@ public class CivilCraft implements ModInitializer {
 		Capitol.init();
 		Politics.init();
 		Slayers.init();
+		Settlements.init();
 		LOGGER.info("CivilCraft Reimagined loaded");
 	}
 }

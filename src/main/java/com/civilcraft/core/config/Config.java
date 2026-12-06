@@ -39,6 +39,17 @@ public final class Config {
 	public int slayerAwayBlocks = 40;
 	public int slayerAwaySeconds = 15;
 	public int slayerHelperXpPercent = 25;
+	public long settlementFoundingFee = 50_000;
+	public long settlementCornerstonePrice = 25_000;
+	public int settlementMinSpawnDistance = 400;
+	public int settlementMinSpacing = 300;
+	public int settlementMaxMembers = 12;
+	/** The founder and one more member must be in place this many days after founding, or the claim lapses. */
+	public int settlementLapseDays = 7;
+	public int settlementLandTaxPerTier = 100;
+	public long settlementStewardDailyWithdraw = 50_000;
+	/** Block reads the appeal scanner may spend per server tick, over all settlements. */
+	public int settlementScanBlocksPerTick = 3000;
 
 	private static Config current = new Config();
 

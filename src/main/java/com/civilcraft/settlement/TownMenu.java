@@ -1,0 +1,189 @@
+package com.civilcraft.settlement;
+
+import com.civilcraft.core.config.Config;
+import com.civilcraft.core.gui.Confirm;
+import com.civilcraft.core.gui.Icon;
+import com.civilcraft.core.gui.MainMenu;
+import com.civilcraft.core.gui.Menu;
+import com.civilcraft.core.gui.TextInput;
+import com.civilcraft.core.text.Txt;
+import com.civilcraft.items.CustomItems;
+import java.util.ArrayList;
+import java.util.List;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.item.DyeColor;
+import net.minecraft.world.item.Items;
+import org.jspecify.annotations.Nullable;
+
+/** The town menu: the overview, with a door to everything else. Visitors see the same page without the buttons. */
+final class TownMenu extends Menu {
+	private static final int REFRESH_TICKS = 40;
+
+	private final Settlement settlement;
+	private final Role role;
+
+	private TownMenu(ServerPlayer player, Settlement settlement) {
+		super(player, "&8" + settlement.name, 5);
+		this.settlement = settlement;
+		this.role = settlement.role(player.getUUID());
+		autoRefresh(REFRESH_TICKS);
+	}
+
+	static void init() {
+		MainMenu.add(40, Icon.of(Items.BANNER.white()).name("&6Town").lore("&7Your settlement: members, appeal,", "&7citizens and treasury."), TownMenu::openOwn);
+	}
+
+	/** The player's own settlement, or their invitations when they have none. */
+	static void openOwn(ServerPlayer player) {
+		Settlement own = Settlements.of(player.getUUID());
+		if (own != null) {
+			open(player, own);
+		} else {
+			MembersMenu.openInvites(player);
+		}
+	}
+
+	static void open(ServerPlayer player, Settlement settlement) {
+		new TownMenu(player, settlement).open();
+	}
+
+	@Override
+	protected void draw() {
+		border(Icon.filler());
+		closeButton(40);
+		set(4, Icon.of(Items.BANNER.pick(DyeColor.byName(settlement.color, DyeColor.WHITE))).name("&l" + ClaimRules.coloured(settlement))
+			.lore(overview()).glint());
+		if (role == null) {
+			visitor();
+			return;
+		}
+		set(10, appealIcon(), () -> AppealMenu.open(player, settlement));
+		set(11, Icon.of(Items.VILLAGER_SPAWN_EGG).name("&eCitizens")
+			.lore("&7" + settlement.citizens.size() + " of " + Tiers.of(settlement.tier).citizens() + " homes with a job",
+				"&8A bed and a workstation in a counted room", "&8make a citizen.", "", "&aClick to see them"), () -> CitizensMenu.open(player, settlement));
+		set(12, goodsIcon());
+		set(13, treasuryIcon(), click -> {
+			if (click.isRight) {
+				askAmount("&8Withdraw", amount -> {
+					String problem = Settlements.withdraw(settlement, player, amount);
+					afterMoney(problem, "&7Withdrew &6" + Txt.num(amount) + "&7.");
+				});
+			} else {
+				askAmount("&8Deposit", amount -> {
+					String problem = Settlements.deposit(settlement, player, amount);
+					afterMoney(problem, "&7Paid &6" + Txt.num(amount) + " &7into the treasury.");
+				});
+			}
+		});
+		set(14, Icon.of(Items.PLAYER_HEAD).name("&eMembers").lore("&7" + settlement.members.size() + " of " + Config.get().settlementMaxMembers, "", "&aClick to see them"),
+			() -> MembersMenu.open(player, settlement));
+		if (role == Role.MAYOR) {
+			set(15, Icon.of(Items.COMPARATOR).name("&eSettings").lore("&7Name colour and who may invite"), () -> SettingsMenu.open(player, settlement));
+		}
+		if (role.atLeast(Role.STEWARD)) {
+			set(16, Icon.of(Items.LECTERN).name("&eStations").lore("&7Place the settlement's own stations."), () -> StationsMenu.open(player, settlement));
+		}
+		set(20, Icon.of(Items.SPYGLASS).name("&eShow border").lore("&7A ring of light along the claim edge."), () -> {
+			close();
+			ClaimRules.showBorder(player, settlement);
+		});
+		if (settlement.canInvite(player.getUUID())) {
+			set(22, Icon.of(Items.WRITABLE_BOOK).name("&eInvite a player").lore("&7Type the name of someone online."), () ->
+				TextInput.ask(player, "&8Invite whom?", "", name -> {
+					String problem = TownActions.invite(settlement, player, name);
+					if (problem != null) {
+						Txt.send(player, "&c" + problem);
+					}
+					open(player, settlement);
+				}));
+		}
+		if (role == Role.MAYOR) {
+			set(24, Icon.of(Items.TNT).name("&cDisband").lore("&7End the settlement for good."), () -> Cornerstone.askToDisband(player, settlement));
+		} else {
+			set(24, Icon.of(Items.OAK_DOOR).name("&cLeave").lore("&7Leave " + settlement.name + "."), () ->
+				Confirm.ask(player, "&4Leave " + settlement.name + "?", Icon.of(Items.OAK_DOOR).name("&cLeave " + settlement.name), () -> {
+					String problem = TownActions.leave(settlement, player);
+					if (problem != null) {
+						Txt.send(player, "&c" + problem);
+					}
+				}));
+		}
+	}
+
+	private void visitor() {
+		if (Settlements.invited(settlement, player.getUUID())) {
+			set(22, Icon.of(Items.DYE.lime()).name("&aJoin " + settlement.name).lore("&7You have been invited."), () -> {
+				String problem = TownActions.join(settlement, player);
+				if (problem != null) {
+					Txt.send(player, "&c" + problem);
+				}
+				open(player, settlement);
+			});
+		}
+	}
+
+	private List<String> overview() {
+		Tiers.Tier tier = settlement.tierInfo();
+		List<String> lines = new ArrayList<>();
+		lines.add("&7" + tier.name() + " &8" + Txt.roman(tier.level()) + " &8| &7claim radius &f" + tier.radius());
+		lines.add("&7Mayor &f" + Settlements.nameOf(settlement.mayor()));
+		lines.add("&7Members &f" + settlement.members.size());
+		lines.add("&7Citizens &f" + settlement.citizens.size() + "&8/&f" + tier.citizens());
+		return lines;
+	}
+
+	private Icon appealIcon() {
+		int total = settlement.appeal == null ? 0 : settlement.appeal.total();
+		List<String> lines = new ArrayList<>();
+		lines.add("&7Appeal &f" + Txt.num(total));
+		if (settlement.tier < Tiers.MAX) {
+			Tiers.Tier next = Tiers.of(settlement.tier + 1);
+			lines.add("&7Next: &f" + next.name() + " &7at &f" + Txt.num(next.appeal()));
+			int filled = (int) Math.round(Math.min(1, total / (double) next.appeal()) * 20);
+			lines.add("&a" + "|".repeat(filled) + "&8" + "|".repeat(20 - filled));
+		} else {
+			lines.add("&6The highest tier.");
+		}
+		lines.add(Scanner.progress(settlement));
+		lines.add("");
+		lines.add("&aClick for the breakdown");
+		return Icon.of(Items.EMERALD).name("&eAppeal").lore(lines);
+	}
+
+	private Icon goodsIcon() {
+		int tier = settlement.tier;
+		int weavers = Perks.total(settlement, Job.WEAVER);
+		double day = Citizens.dailyOutput(tier, settlement.citizens.size(), weavers);
+		Icon icon = CustomItems.find("trade_goods") != null ? Icon.of(CustomItems.stack("trade_goods", 1)) : Icon.of(Items.BUNDLE);
+		return icon.name("&eTrade Goods").lore(
+			"&7Stored &f" + Txt.num(settlement.goods()) + " &8/ &f" + Txt.num((long) (Citizens.STORE_DAYS * day)),
+			"&7Per day &f" + Txt.num(day) + (settlement.producing() ? "" : " &c(stopped, upkeep unpaid)"),
+			"&8Made on days a member spends " + Upkeep.PRODUCTION_MINUTES + "+ minutes",
+			"&8inside the claim. A caravan turns them into coins.");
+	}
+
+	private Icon treasuryIcon() {
+		long balance = Settlements.treasury(settlement).balance();
+		long due = Upkeep.due(settlement);
+		List<String> lines = new ArrayList<>();
+		lines.add("&7Balance &6" + Txt.num(balance));
+		lines.add("&7Due at midnight &6" + Txt.num(due) + " &8(" + Txt.num(Tiers.of(settlement.tier).upkeep()) + " upkeep + " + Txt.num(Upkeep.landTax(settlement.tier)) + " land tax)");
+		lines.add(settlement.unpaidDays > 0 ? "&cUnpaid for " + settlement.unpaidDays + " days. " + Settlements.penalty(settlement)
+			: "&7Covers &f" + (due == 0 ? 0 : balance / due) + " &7day" + (balance / Math.max(1, due) == 1 ? "" : "s"));
+		lines.add("");
+		lines.add("&aLeft click: deposit");
+		if (role != null && role.atLeast(Role.STEWARD)) {
+			lines.add("&aRight click: withdraw");
+		}
+		return Icon.of(Items.GOLD_INGOT).name("&eTreasury").lore(lines);
+	}
+
+	private void askAmount(String title, java.util.function.LongConsumer onAmount) {
+		TextInput.askAmount(player, title, "1000", onAmount::accept);
+	}
+
+	private void afterMoney(@Nullable String problem, String done) {
+		Txt.send(player, problem != null ? "&c" + problem : done);
+		open(player, settlement);
+	}
+}
