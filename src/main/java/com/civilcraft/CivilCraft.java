@@ -1,6 +1,7 @@
 package com.civilcraft;
 
 import com.civilcraft.core.Core;
+import com.civilcraft.gather.Gathering;
 import com.civilcraft.economy.Economy;
 import com.civilcraft.items.CustomItems;
 import com.civilcraft.mobs.Mobs;
@@ -8,6 +9,8 @@ import com.civilcraft.mobs.boss.BossFight;
 import com.civilcraft.mobs.example.BarrowBrute;
 import com.civilcraft.politics.Politics;
 import com.civilcraft.slayer.Slayers;
+import com.civilcraft.skills.Skill;
+import com.civilcraft.skills.Skills;
 import com.civilcraft.stats.damage.Damage;
 import com.civilcraft.settlement.Settlements;
 import com.civilcraft.vfx.SceneVfx;
@@ -38,6 +41,9 @@ public class CivilCraft implements ModInitializer {
 		Politics.init();
 		Slayers.init();
 		Settlements.init();
+		Gathering.init();
+		Skills.init();
+		Slayers.setCombatLevel(player -> Skills.level(player, Skill.COMBAT));
 		LOGGER.info("CivilCraft Reimagined loaded");
 	}
 }

@@ -50,6 +50,9 @@ public final class Config {
 	public long settlementStewardDailyWithdraw = 50_000;
 	/** Block reads the appeal scanner may spend per server tick, over all settlements. */
 	public int settlementScanBlocksPerTick = 3000;
+	public long skillRespecCost = 50_000;
+	public int skillFreeRespecDays = 30;
+	public double skillXpMultiplier = 1;
 
 	private static Config current = new Config();
 

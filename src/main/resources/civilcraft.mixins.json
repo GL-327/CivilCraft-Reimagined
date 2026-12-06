@@ -10,7 +10,23 @@
 		"ServerPlayerMixin",
 		"world.NaturalSpawnerMixin",
 		"world.PistonStructureResolverMixin",
-		"world.ServerExplosionMixin"
+		"world.ServerExplosionMixin",
+		"gather.AnimalMixin",
+		"gather.AnvilMenuMixin",
+		"gather.BlockItemMixin",
+		"gather.BrewingStandAccessor",
+		"gather.BrewingStandMixin",
+		"gather.EffectsMixin",
+		"gather.FarmlandMixin",
+		"gather.FishingHookAccessor",
+		"gather.GrindstoneSlotMixin",
+		"gather.HealOrHarmMixin",
+		"gather.ItemCombinerAccessor",
+		"gather.LevelChunkMixin",
+		"gather.LivingUseAccessor",
+		"gather.PlayerEnchantMixin",
+		"gather.PotionSlotMixin",
+		"gather.SplashPotionMixin"
 	],
 	"injectors": {
 		"defaultRequire": 1
