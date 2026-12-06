@@ -12,7 +12,8 @@
 			"com.civilcraft.test.SmokeClientTest",
 			"com.civilcraft.test.VfxGalleryTest",
 			"com.civilcraft.test.CapitolTest",
-			"com.civilcraft.test.ItemsTest"
+			"com.civilcraft.test.ItemsTest",
+			"com.civilcraft.test.CombatSmokeTest"
 		]
 	},
 	"depends": {
