@@ -35,10 +35,13 @@ fabricApi {
 }
 
 // The test client refuses to open on the desktop you are working on (see HiddenDesktopGuard).
-// `gradlew runClientGameTest -Pvisible` lets you watch it on purpose.
+// `gradlew runClientGameTest -Pvisible` lets you watch it on purpose; `-Ptests=vfx,gui` picks tests by name.
 loom.runs.matching { it.name == 'clientGameTest' }.configureEach {
 	if (project.hasProperty('visible')) {
 		vmArg '-Dcivilcraft.test.visible=true'
+	}
+	if (project.hasProperty('tests')) {
+		vmArg "-Dcivilcraft.test=${project.property('tests')}"
 	}
 }
 

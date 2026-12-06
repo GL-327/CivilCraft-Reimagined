@@ -9,7 +9,8 @@
 			"com.civilcraft.test.HiddenDesktopGuard"
 		],
 		"fabric-client-gametest": [
-			"com.civilcraft.test.SmokeClientTest"
+			"com.civilcraft.test.SmokeClientTest",
+			"com.civilcraft.test.VfxGalleryTest"
 		]
 	},
 	"depends": {

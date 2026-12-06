@@ -17,6 +17,8 @@ import java.util.function.Supplier;
  */
 public final class JsonStore<T> {
 	private static final List<JsonStore<?>> ALL = new ArrayList<>();
+	/** Where stores live for the running server; null while none is running. */
+	private static Path directory;
 
 	private final String fileName;
 	private final Class<T> type;
@@ -34,10 +36,15 @@ public final class JsonStore<T> {
 	public static <T> JsonStore<T> open(String fileName, Class<T> type, Supplier<T> fresh) {
 		JsonStore<T> store = new JsonStore<>(fileName, type, fresh);
 		ALL.add(store);
+		// A feature class is often first touched once the server is already up, long after loadAll ran.
+		if (directory != null) {
+			store.load(directory);
+		}
 		return store;
 	}
 
 	public static void loadAll(Path directory) {
+		JsonStore.directory = directory;
 		for (JsonStore<?> store : ALL) {
 			store.load(directory);
 		}
@@ -56,6 +63,7 @@ public final class JsonStore<T> {
 			store.value = null;
 			store.file = null;
 		}
+		directory = null;
 	}
 
 	public T get() {
