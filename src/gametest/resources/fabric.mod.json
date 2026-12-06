@@ -5,6 +5,12 @@
 	"name": "CivilCraft Reimagined tests",
 	"environment": "*",
 	"entrypoints": {
+		"preLaunch": [
+			"com.civilcraft.test.HiddenDesktopGuard"
+		],
+		"fabric-client-gametest": [
+			"com.civilcraft.test.SmokeClientTest"
+		]
 	},
 	"depends": {
 		"civilcraft": "*"
