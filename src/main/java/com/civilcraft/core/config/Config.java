@@ -23,6 +23,15 @@ public final class Config {
 	public long startingPurse = 500;
 	public long payConfirmAbove = 10_000;
 	public int payCooldownSeconds = 3;
+	public int electionNominationHours = 48;
+	public int electionVotingHours = 48;
+	/** Nomination and voting sit at the end of the cycle, so the quiet part of a term is this minus both. */
+	public int electionCycleDays = 14;
+	public int jailMaxMinutes = 60;
+	public int exileMaxHours = 24;
+	public long impeachPetitionCost = 5_000;
+	public int impeachPetitionDays = 7;
+	public int impeachCooldownDays = 14;
 
 	private static Config current = new Config();
 

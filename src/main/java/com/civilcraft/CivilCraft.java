@@ -6,6 +6,7 @@ import com.civilcraft.items.CustomItems;
 import com.civilcraft.mobs.Mobs;
 import com.civilcraft.mobs.boss.BossFight;
 import com.civilcraft.mobs.example.BarrowBrute;
+import com.civilcraft.politics.Politics;
 import com.civilcraft.stats.damage.Damage;
 import com.civilcraft.vfx.SceneVfx;
 import com.civilcraft.world.capitol.Capitol;
@@ -32,6 +33,7 @@ public class CivilCraft implements ModInitializer {
 		Protection.init();
 		Stations.init();
 		Capitol.init();
+		Politics.init();
 		LOGGER.info("CivilCraft Reimagined loaded");
 	}
 }
