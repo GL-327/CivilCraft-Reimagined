@@ -3,6 +3,7 @@ package com.civilcraft.core.gui;
 import com.civilcraft.core.text.Txt;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.Supplier;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
@@ -14,26 +15,28 @@ import net.minecraft.world.item.component.TooltipDisplay;
 
 /** Menu item builder: {@code Icon.of(Items.GOLD_INGOT).name("&eBank").lore("&7Deposit coins").glint()}. */
 public final class Icon {
-	private final ItemStack base;
+	// Built on demand: features declare menu icons while the mod loads, before item components are bound.
+	private final Supplier<ItemStack> base;
 	private final boolean plainTooltip;
 	private Component name;
 	private final List<Component> lore = new ArrayList<>();
 	private boolean glint;
 	private int count = -1;
 
-	private Icon(ItemStack base, boolean plainTooltip) {
+	private Icon(Supplier<ItemStack> base, boolean plainTooltip) {
 		this.base = base;
 		this.plainTooltip = plainTooltip;
 	}
 
 	/** A menu button: attributes, enchantments and other item details stay out of the tooltip. */
 	public static Icon of(Item item) {
-		return new Icon(item.getDefaultInstance(), true);
+		return new Icon(item::getDefaultInstance, true);
 	}
 
 	/** Shows a real item with its own tooltip, plus whatever name and lore you add. */
 	public static Icon of(ItemStack stack) {
-		return new Icon(stack.copy(), false);
+		ItemStack copy = stack.copy();
+		return new Icon(() -> copy, false);
 	}
 
 	public static Icon filler() {
@@ -68,7 +71,7 @@ public final class Icon {
 
 	/** A fresh stack each call, so menus can never share and mutate one. */
 	public ItemStack stack() {
-		ItemStack stack = base.copy();
+		ItemStack stack = base.get().copy();
 		if (count >= 0) {
 			stack.setCount(Math.max(1, count));
 		}
