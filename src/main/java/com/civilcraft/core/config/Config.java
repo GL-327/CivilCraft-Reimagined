@@ -1,0 +1,69 @@
+package com.civilcraft.core.config;
+
+import com.civilcraft.CivilCraft;
+import com.civilcraft.core.Perms;
+import com.civilcraft.core.data.Json;
+import com.google.gson.JsonParseException;
+import com.mojang.brigadier.CommandDispatcher;
+import java.io.IOException;
+import java.io.Reader;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
+import net.fabricmc.loader.api.FabricLoader;
+import net.minecraft.commands.CommandSourceStack;
+import net.minecraft.commands.Commands;
+import net.minecraft.network.chat.Component;
+
+/** {@code config/civilcraft.json}. Features add public fields with their defaults; the file is rewritten on load so new fields show up. */
+public final class Config {
+	public int capitolRadius = 96;
+	public int autosaveMinutes = 5;
+
+	private static Config current = new Config();
+
+	public static Config get() {
+		return current;
+	}
+
+	public static void init() {
+		load(FabricLoader.getInstance().getConfigDir().resolve("civilcraft.json"), true);
+		CommandRegistrationCallback.EVENT.register((dispatcher, buildContext, selection) -> registerCommand(dispatcher));
+	}
+
+	/** Reads the file and makes it current. A broken file is set aside at startup; on a reload it is left alone and the old values stay. */
+	static boolean load(Path file, boolean setAsideIfBroken) {
+		Config loaded = null;
+		if (Files.exists(file)) {
+			try (Reader reader = Files.newBufferedReader(file, StandardCharsets.UTF_8)) {
+				loaded = Json.GSON.fromJson(reader, Config.class);
+			} catch (JsonParseException | IOException e) {
+				CivilCraft.LOGGER.error("Could not read {}: {}", file, e.getMessage());
+			}
+			if (loaded == null) {
+				if (!setAsideIfBroken) {
+					return false;
+				}
+				Json.quarantine(file);
+			}
+		}
+		current = loaded != null ? loaded : new Config();
+		try {
+			Json.writeAtomically(file, Json.GSON.toJson(current));
+		} catch (IOException e) {
+			CivilCraft.LOGGER.error("Could not write {}", file, e);
+		}
+		return true;
+	}
+
+	private static void registerCommand(CommandDispatcher<CommandSourceStack> dispatcher) {
+		dispatcher.register(Commands.literal("cca")
+			.then(Commands.literal("reload").requires(Perms.admin()).executes(context -> {
+				Path file = FabricLoader.getInstance().getConfigDir().resolve("civilcraft.json");
+				boolean ok = load(file, false);
+				context.getSource().sendSystemMessage(Component.literal(ok ? "Config reloaded." : "Config is unreadable, keeping the old values. See the log."));
+				return ok ? 1 : 0;
+			})));
+	}
+}

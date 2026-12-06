@@ -28,3 +28,7 @@ hs_err_*.log
 replay_*.log
 *.hprof
 *.jfr
+
+# written by tests and dev runs
+/config/
+/logs/
