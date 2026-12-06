@@ -5,6 +5,8 @@ import com.civilcraft.core.Tasks;
 import com.civilcraft.core.hud.ActionBar;
 import com.civilcraft.core.text.Txt;
 import com.civilcraft.stats.Mana;
+import com.civilcraft.stats.damage.DamageEvents;
+import com.civilcraft.stats.damage.Hit;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
@@ -38,7 +40,11 @@ public final class Abilities {
 	private Abilities() {
 	}
 
+	/** True while an ON_HIT ability runs, so an ability that strikes again cannot trigger itself forever. */
+	private static boolean insideOnHit;
+
 	static void init() {
+		listenToCombat();
 		UseItemCallback.EVENT.register((player, level, hand) ->
 			player instanceof ServerPlayer sp && hand == InteractionHand.MAIN_HAND && !sp.isSpectator() ? rightClick(sp, AbilityContext.NONE) : InteractionResult.PASS);
 		UseBlockCallback.EVENT.register((player, level, hand, hit) -> {
@@ -178,5 +184,29 @@ public final class Abilities {
 
 	private static String key(CustomItem item, Ability ability) {
 		return item.id() + "/" + ability.name();
+	}
+
+	private static void listenToCombat() {
+		DamageEvents.AFTER_HIT.register((victim, attacker, amount, crit, kind) -> {
+			boolean weaponHit = kind == Hit.Kind.MELEE || kind == Hit.Kind.RANGED;
+
+			if (weaponHit && attacker instanceof ServerPlayer player && victim != player && !insideOnHit) {
+				insideOnHit = true;
+				try {
+					fire(player, Trigger.ON_HIT, AbilityContext.entity(victim, amount));
+				} finally {
+					insideOnHit = false;
+				}
+			}
+
+			if (victim instanceof ServerPlayer player && attacker instanceof LivingEntity source && source != player) {
+				fire(player, Trigger.ON_DAMAGED, AbilityContext.entity(source, amount));
+			}
+		});
+		DamageEvents.MOB_KILLED.register((killer, mob, profile, shares) -> {
+			if (killer != null) {
+				fire(killer, Trigger.ON_KILL, AbilityContext.entity(mob, 0));
+			}
+		});
 	}
 }

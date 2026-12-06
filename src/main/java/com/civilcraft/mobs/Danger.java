@@ -1,0 +1,73 @@
+package com.civilcraft.mobs;
+
+import java.util.List;
+import net.minecraft.core.BlockPos;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.util.RandomSource;
+
+/**
+ * Danger rings by distance from world spawn. The ring sets a wild mob's level range and how often, and how high,
+ * it rolls a tier. Other systems (incursions, gathering, slayer charge) read {@link #ring} too.
+ */
+public final class Danger {
+	/** {@code from} is where the ring starts; levels rise linearly across it. */
+	public record Ring(int index, String name, double from, int minLevel, int maxLevel, double tierChance, int maxTier) {
+	}
+
+	public static final List<Ring> RINGS = List.of(
+		new Ring(0, "Capitol Lands", 0, 1, 1, 0, 0),
+		new Ring(1, "Ring I", 400, 1, 10, 0.04, 2),
+		new Ring(2, "Ring II", 1_500, 10, 25, 0.08, 4),
+		new Ring(3, "Ring III", 3_000, 25, 45, 0.12, 7),
+		new Ring(4, "Frontier", 6_000, 45, 60, 0.18, MobTiers.MAX));
+
+	/** The frontier keeps climbing until this far past its start. */
+	private static final double FRONTIER_DEPTH = 4_000;
+	/** Chance that a tiered mob climbs one more tier, checked again at each step. */
+	private static final double CLIMB = 0.45;
+	private static final int LEVEL_JITTER = 2;
+
+	private Danger() {
+	}
+
+	public static Ring ring(double distance) {
+		Ring found = RINGS.getFirst();
+		for (Ring ring : RINGS) {
+			if (distance >= ring.from()) {
+				found = ring;
+			}
+		}
+		return found;
+	}
+
+	/** Horizontal distance to world spawn, in overworld blocks (the Nether counts eight to one). */
+	public static double distance(ServerLevel level, BlockPos pos) {
+		BlockPos spawn = level.getRespawnData().globalPos().pos();
+		double scale = level.dimensionType().coordinateScale();
+		double dx = pos.getX() * scale - spawn.getX(), dz = pos.getZ() * scale - spawn.getZ();
+		return Math.sqrt(dx * dx + dz * dz);
+	}
+
+	public static int level(double distance, RandomSource random) {
+		Ring ring = ring(distance);
+		double end = ring.index() + 1 < RINGS.size() ? RINGS.get(ring.index() + 1).from() : ring.from() + FRONTIER_DEPTH;
+		double t = Math.clamp((distance - ring.from()) / (end - ring.from()), 0, 1);
+		int level = (int) Math.round(ring.minLevel() + t * (ring.maxLevel() - ring.minLevel()));
+		level += random.nextInt(LEVEL_JITTER * 2 + 1) - LEVEL_JITTER;
+		return Math.clamp(level, ring.minLevel(), ring.maxLevel());
+	}
+
+	/** 0 for an ordinary mob. {@code cap} lowers the ring's ceiling, e.g. 1 for spawner and raid mobs. */
+	public static int tier(double distance, int cap, RandomSource random) {
+		Ring ring = ring(distance);
+		int ceiling = Math.min(ring.maxTier(), cap);
+		if (ceiling <= 0 || random.nextDouble() >= ring.tierChance()) {
+			return 0;
+		}
+		int tier = 1;
+		while (tier < ceiling && random.nextDouble() < CLIMB) {
+			tier++;
+		}
+		return tier;
+	}
+}

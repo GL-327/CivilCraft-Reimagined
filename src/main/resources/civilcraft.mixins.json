@@ -3,6 +3,11 @@
 	"package": "com.civilcraft.mixin",
 	"compatibilityLevel": "JAVA_25",
 	"mixins": [
+		"LivingEntityMixin",
+		"MobAccessor",
+		"MobMixin",
+		"PlayerMixin",
+		"ServerPlayerMixin",
 		"world.NaturalSpawnerMixin",
 		"world.PistonStructureResolverMixin",
 		"world.ServerExplosionMixin"

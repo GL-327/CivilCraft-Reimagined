@@ -4,6 +4,7 @@ import com.civilcraft.core.Ids;
 import com.civilcraft.core.Perms;
 import com.civilcraft.core.Tasks;
 import com.civilcraft.core.hud.ActionBar;
+import com.civilcraft.stats.damage.Damage;
 import com.civilcraft.core.text.Txt;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -100,6 +101,8 @@ public final class Protection {
 		addRule(FIRST, query -> query.player() != null && query.action() != Action.PVP && Perms.isAdmin(query.player())
 			? Verdict.ALLOW : Verdict.PASS);
 		ProtectionEvents.init();
+		// Abilities and boss-style hits never pass through the vanilla attack event, so the damage pipeline asks too.
+		Damage.restrictPvp(Protection::allowPvp);
 		ServerPlayerEvents.LEAVE.register(player -> LAST_MESSAGE.remove(player.getUUID()));
 		ServerLifecycleEvents.SERVER_STOPPED.register(server -> LAST_MESSAGE.clear());
 	}

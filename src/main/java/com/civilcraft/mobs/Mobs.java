@@ -1,0 +1,415 @@
+package com.civilcraft.mobs;
+
+import com.civilcraft.CivilCraft;
+import com.civilcraft.core.Ids;
+import com.civilcraft.core.text.Txt;
+import com.civilcraft.economy.Coins;
+import com.civilcraft.economy.Reason;
+import com.civilcraft.mixin.MobAccessor;
+import com.civilcraft.stats.Vitals;
+import com.civilcraft.stats.damage.CombatMath;
+import com.civilcraft.stats.damage.Damage;
+import com.civilcraft.stats.damage.DamageEvents;
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.Set;
+import java.util.UUID;
+import java.util.concurrent.ThreadLocalRandom;
+import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
+import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
+import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
+import net.minecraft.ChatFormatting;
+import net.minecraft.core.Holder;
+import net.minecraft.network.chat.MutableComponent;
+import net.minecraft.resources.Identifier;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.ExperienceOrb;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.ai.attributes.Attribute;
+import net.minecraft.world.entity.ai.attributes.AttributeInstance;
+import net.minecraft.world.entity.ai.attributes.AttributeModifier;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.monster.Enemy;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.scores.PlayerTeam;
+import net.minecraft.world.scores.Scoreboard;
+import net.minecraft.world.scores.TeamColor;
+import org.jspecify.annotations.Nullable;
+
+/**
+ * Custom mobs, wild mob levels and tiers, name plates and mob loot. A mob is "ours" once it carries a
+ * {@link MobProfile}; the profile is saved with the entity, so a tiered wild mob keeps it across restarts.
+ *
+ * <p>Transient mobs (bosses, summons, rift waves) belong to an owner key. They are discarded when the owner ends
+ * ({@link #endOwner}), when the server stops, and if they are ever loaded again after either.
+ */
+public final class Mobs {
+	private record Owner(long session, String key) {
+		static final Codec<Owner> CODEC = RecordCodecBuilder.create(i -> i.group(
+			Codec.LONG.fieldOf("session").forGetter(Owner::session),
+			Codec.STRING.fieldOf("key").forGetter(Owner::key)
+		).apply(i, Owner::new));
+	}
+
+	// Copied on conversion too, so a tiered zombie that drowns keeps its tier as a drowned.
+	private static final AttachmentType<MobProfile> PROFILE = AttachmentRegistry.create(Ids.of("mob_profile"),
+		builder -> builder.persistent(MobProfile.CODEC).copyOnDeath());
+	private static final AttachmentType<Owner> OWNER = AttachmentRegistry.create(Ids.of("mob_owner"),
+		builder -> builder.persistent(Owner.CODEC));
+
+	private static final Identifier SPEED_ID = Ids.of("mob_speed");
+	private static final String GLOW_TEAM = "cc_glow_";
+	private static final String TAG = "civilcraft";
+
+	private static final Set<String> ACTIVE_OWNERS = new HashSet<>();
+	private static final Map<String, List<Mob>> TRANSIENT = new HashMap<>();
+	private static final Map<Mob, MobType> TICKING = new HashMap<>();
+	private static final List<Mob> TICK_BUFFER = new ArrayList<>();
+	private static final Set<String> MISSING_EQUIPMENT = new HashSet<>();
+	private static long session;
+
+	private Mobs() {
+	}
+
+	public static void init() {
+		ServerLifecycleEvents.SERVER_STARTING.register(server -> {
+			session = ThreadLocalRandom.current().nextLong();
+			ACTIVE_OWNERS.clear();
+			TRANSIENT.clear();
+			TICKING.clear();
+		});
+		ServerLifecycleEvents.SERVER_STARTED.register(server -> Loot.reportUnresolved());
+		ServerLifecycleEvents.SERVER_STOPPING.register(server -> {
+			for (String owner : new ArrayList<>(TRANSIENT.keySet())) {
+				endOwner(owner);
+			}
+		});
+		ServerEntityEvents.ALLOW_LOAD.register((entity, level, reason, fromDisk) -> !isLeftBehind(entity));
+		ServerEntityEvents.ENTITY_LOAD.register(Mobs::onLoad);
+		ServerEntityEvents.ENTITY_UNLOAD.register(Mobs::onUnload);
+		ServerTickEvents.END_SERVER_TICK.register(server -> runTickHooks());
+		ServerLivingEntityEvents.AFTER_DEATH.register(Mobs::onDeath);
+		// A tiered zombie that drowns stays tiered; the new mob was already loaded, so its health and glow are set here.
+		ServerLivingEntityEvents.MOB_CONVERSION.register((previous, converted, params) -> {
+			MobProfile profile = previous.getAttached(PROFILE);
+			if (profile != null && converted.level() instanceof ServerLevel level) {
+				apply(converted, profile, null);
+				TeamColor glow = glowOf(profile);
+				if (glow != null) {
+					joinGlowTeam(level.getScoreboard(), converted, glow);
+				}
+			}
+		});
+	}
+
+	/** Spawns a lasting custom mob. */
+	public static Mob spawn(MobType type, ServerLevel level, Vec3 pos) {
+		return spawn(type, level, pos, null);
+	}
+
+	/**
+	 * Spawns a transient mob that belongs to {@code owner} (for example {@code "boss:<uuid>"}). It never despawns on
+	 * its own and is removed by {@link #endOwner}, on shutdown, or if it is ever loaded once the owner is gone.
+	 */
+	public static Mob spawn(MobType type, ServerLevel level, Vec3 pos, @Nullable String owner) {
+		Mob mob = type.entityType().create(level, EntitySpawnReason.EVENT);
+		if (mob == null) {
+			throw new IllegalStateException("Cannot create " + type.entityType() + " for " + type.id());
+		}
+		mob.snapTo(pos.x, pos.y, pos.z, level.getRandom().nextFloat() * 360, 0);
+		type.equipment().forEach((slot, itemId) -> equip(mob, slot, itemId));
+		setBase(mob, Attributes.SCALE, type.scale());
+		mob.addTag(TAG);
+		mob.addTag(TAG + "." + type.id());
+		if (owner != null) {
+			ACTIVE_OWNERS.add(owner);
+			mob.setAttached(OWNER, new Owner(session, owner));
+			mob.setPersistenceRequired();
+		}
+		apply(mob, type.profile(), type);
+		level.addFreshEntity(mob);
+		return mob;
+	}
+
+	/** Discards every loaded mob of {@code owner}; any of its mobs still in unloaded chunks are dropped when they load. */
+	public static void endOwner(String owner) {
+		ACTIVE_OWNERS.remove(owner);
+		List<Mob> mobs = TRANSIENT.remove(owner);
+		if (mobs != null) {
+			for (Mob mob : new ArrayList<>(mobs)) {
+				mob.discard();
+			}
+		}
+	}
+
+	/** The owner's mobs that are loaded right now, for counting summons. */
+	public static List<Mob> ownedBy(String owner) {
+		List<Mob> mobs = TRANSIENT.get(owner);
+		return mobs == null ? List.of() : List.copyOf(mobs);
+	}
+
+	/** The stored profile, or a default for a mob that never got one (level 1, tier 0, vanilla max health x5). */
+	public static MobProfile profile(LivingEntity entity) {
+		MobProfile stored = entity.getAttached(PROFILE);
+		if (stored != null) {
+			return stored;
+		}
+		return new MobProfile(null, Family.of(entity.getType()), 1, 0, entity.getMaxHealth() * CombatMath.HP_PER_VANILLA, 0, 0);
+	}
+
+	public static @Nullable MobProfile storedProfile(LivingEntity entity) {
+		return entity.getAttached(PROFILE);
+	}
+
+	public static boolean isTyped(Entity entity) {
+		MobProfile profile = entity.getAttached(PROFILE);
+		return profile != null && profile.typeId() != null;
+	}
+
+	public static double maxHp(LivingEntity entity) {
+		MobProfile stored = entity.getAttached(PROFILE);
+		return stored != null ? stored.maxHp() : entity.getMaxHealth() * CombatMath.HP_PER_VANILLA;
+	}
+
+	/** Changes max HP and keeps the current fraction, as vanilla health is the truth and HP only a view of it. */
+	public static void setMaxHp(LivingEntity entity, double maxHp) {
+		entity.setAttached(PROFILE, profile(entity).withMaxHp(maxHp));
+		refreshName(entity);
+	}
+
+	/** HP an attack from {@code mob} deals before defense; {@code vanilla} is what vanilla would have dealt. */
+	public static double attackDamage(LivingEntity mob, float vanilla, boolean explosion) {
+		double base = vanilla * CombatMath.HP_PER_VANILLA;
+		MobProfile profile = mob.getAttached(PROFILE);
+		if (profile == null) {
+			return base;
+		}
+		if (profile.damage() > 0 && !explosion) {
+			return profile.damage() * MobTiers.tier(profile.tier()).damage();
+		}
+		return base * MobTiers.damageScale(profile.level(), profile.tier());
+	}
+
+	/** Gives a mob a profile: health, speed, name plate and glow. Health is refilled. */
+	public static void apply(Mob mob, MobProfile profile, @Nullable MobType type) {
+		mob.setAttached(PROFILE, profile);
+		// A higher vanilla max only buys float precision and keeps vanilla heals small; HP is a ratio either way.
+		setBase(mob, Attributes.MAX_HEALTH, Math.clamp(profile.maxHp() / CombatMath.HP_PER_VANILLA, 1, 1024));
+		mob.setHealth(mob.getMaxHealth());
+		double speed = (type != null ? type.speed() : 1) * MobTiers.tier(profile.tier()).speed();
+		AttributeInstance movement = mob.getAttribute(Attributes.MOVEMENT_SPEED);
+		if (movement != null && speed != 1) {
+			movement.addOrReplacePermanentModifier(new AttributeModifier(SPEED_ID, speed - 1, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
+		}
+		mob.setGlowingTag(glowOf(profile) != null);
+		mob.setCustomNameVisible(profile.tier() > 0 || profile.typeId() != null);
+		refreshName(mob);
+	}
+
+	/** {@code [Lv 12] Vicious Zombie ❤ 240/240}. Called whenever health changes. */
+	public static void refreshName(LivingEntity entity) {
+		MobProfile profile = entity.getAttached(PROFILE);
+		if (profile == null || entity instanceof Player) {
+			return;
+		}
+		MutableComponent name = Txt.of("&8[&7Lv " + profile.level() + "&8] ").copy();
+		MobTiers.Tier tier = MobTiers.tier(profile.tier());
+		if (profile.tier() > 0) {
+			name.append(Txt.of(tier.colour() + tier.name() + " "));
+		}
+		MobType type = MobType.byId(profile.typeId());
+		name.append(type != null ? Txt.of("&f" + type.name()) : entity.getType().getDescription().copy().withStyle(ChatFormatting.WHITE));
+		double hp = entity.isAlive() ? Math.ceil(Vitals.hp(entity)) : 0;
+		name.append(Txt.of(" &c❤ &f" + Txt.compact(hp) + "&7/&f" + Txt.compact(profile.maxHp())));
+		entity.setCustomName(name);
+	}
+
+	private static boolean isLeftBehind(Entity entity) {
+		Owner owner = entity.getAttached(OWNER);
+		return owner != null && (owner.session() != session || !ACTIVE_OWNERS.contains(owner.key()));
+	}
+
+	private static void onLoad(Entity entity, ServerLevel level) {
+		if (!(entity instanceof Mob mob)) {
+			return;
+		}
+		Owner owner = mob.getAttached(OWNER);
+		if (owner != null) {
+			TRANSIENT.computeIfAbsent(owner.key(), k -> new ArrayList<>()).add(mob);
+		}
+		MobProfile profile = mob.getAttached(PROFILE);
+		if (profile == null) {
+			if (mob instanceof Enemy && !mob.isLoadedFromDisk()) {
+				rollWild(mob, level);
+			}
+			profile = mob.getAttached(PROFILE);
+			if (profile == null) {
+				return;
+			}
+		}
+		MobType type = MobType.byId(profile.typeId());
+		if (type != null) {
+			for (MobType.GoalHook hook : type.goals()) {
+				((MobAccessor) mob).civilcraft$goals().addGoal(hook.priority(), hook.goal().apply(mob));
+			}
+			if (!type.ticks().isEmpty()) {
+				TICKING.put(mob, type);
+			}
+		}
+		TeamColor glow = glowOf(profile);
+		if (glow != null) {
+			joinGlowTeam(level.getScoreboard(), mob, glow);
+		}
+	}
+
+	private static void onUnload(Entity entity, ServerLevel level) {
+		if (!(entity instanceof Mob mob)) {
+			return;
+		}
+		TICKING.remove(mob);
+		Owner owner = mob.getAttached(OWNER);
+		if (owner != null) {
+			List<Mob> mobs = TRANSIENT.get(owner.key());
+			if (mobs != null) {
+				mobs.remove(mob);
+			}
+		}
+		// Team entries are saved with the scoreboard; leaving on unload keeps them bounded to loaded mobs.
+		Scoreboard scoreboard = level.getScoreboard();
+		PlayerTeam team = scoreboard.getPlayersTeam(mob.getScoreboardName());
+		if (team != null && team.getName().startsWith(GLOW_TEAM)) {
+			scoreboard.removePlayerFromTeam(mob.getScoreboardName(), team);
+		}
+	}
+
+	/** Natural, structure and patrol spawns roll the full ring; spawner and raid mobs at most tier 1; anything else stays vanilla. */
+	private static void rollWild(Mob mob, ServerLevel level) {
+		EntitySpawnReason reason = mob.spawnReason();
+		if (reason == null) {
+			return;
+		}
+		int cap = switch (reason) {
+			case NATURAL, CHUNK_GENERATION, STRUCTURE, PATROL -> MobTiers.MAX;
+			case SPAWNER, TRIAL_SPAWNER, EVENT -> 1;
+			default -> -1;
+		};
+		if (cap < 0) {
+			return;
+		}
+		double distance = Danger.distance(level, mob.blockPosition());
+		int mobLevel = Danger.level(distance, mob.getRandom());
+		int tier = Danger.tier(distance, cap, mob.getRandom());
+		double maxHp = MobTiers.maxHp(mob.getMaxHealth(), mobLevel, tier);
+		apply(mob, new MobProfile(null, Family.of(mob.getType()), mobLevel, tier, maxHp, 0, 0), null);
+	}
+
+	private static void runTickHooks() {
+		if (TICKING.isEmpty()) {
+			return;
+		}
+		// A hook may kill or discard a mob, which unloads it from TICKING mid-loop.
+		TICK_BUFFER.clear();
+		TICK_BUFFER.addAll(TICKING.keySet());
+		for (Mob mob : TICK_BUFFER) {
+			MobType type = TICKING.get(mob);
+			if (type == null || !mob.isAlive()) {
+				continue;
+			}
+			for (MobType.TickHook hook : type.ticks()) {
+				if (mob.tickCount % hook.period() == 0) {
+					try {
+						hook.action().accept(mob);
+					} catch (RuntimeException e) {
+						CivilCraft.LOGGER.error("Tick hook of {} failed", type.id(), e);
+					}
+				}
+			}
+		}
+		TICK_BUFFER.clear();
+	}
+
+	private static void onDeath(LivingEntity entity, DamageSource source) {
+		if (entity instanceof Player || !(entity.level() instanceof ServerLevel level)) {
+			return;
+		}
+		MobProfile profile = profile(entity);
+		ServerPlayer killer = source.getEntity() instanceof ServerPlayer direct ? direct
+			: entity.getKillCredit() instanceof ServerPlayer credited ? credited : null;
+		Map<UUID, Double> shares = Damage.shares(entity);
+		try {
+			DamageEvents.MOB_KILLED.invoker().killed(killer, entity, profile, shares);
+		} catch (RuntimeException e) {
+			CivilCraft.LOGGER.error("Mob kill listener failed", e);
+		}
+		Vec3 pos = entity.position();
+		MobType type = MobType.byId(profile.typeId());
+		if (type != null) {
+			type.drops().dropAt(level, pos, killer);
+			if (killer != null && type.xp() > 0) {
+				ExperienceOrb.award(level, pos, type.xp());
+			}
+		}
+		if (profile.tier() > 0) {
+			MobTiers.loot(profile.tier()).dropAt(level, pos, killer);
+			if (killer != null) {
+				Coins.give(killer.getUUID(), MobTiers.coins(profile.level(), profile.tier()), Reason.MOB_KILL, MobTiers.tier(profile.tier()).name());
+			}
+		}
+	}
+
+	private static @Nullable TeamColor glowOf(MobProfile profile) {
+		MobType type = MobType.byId(profile.typeId());
+		if (type != null && type.glow() != null) {
+			return type.glow();
+		}
+		return MobTiers.tier(profile.tier()).glow();
+	}
+
+	private static void joinGlowTeam(Scoreboard scoreboard, Mob mob, TeamColor colour) {
+		String name = GLOW_TEAM + colour.getSerializedName();
+		PlayerTeam team = scoreboard.getPlayerTeam(name);
+		if (team == null) {
+			team = scoreboard.addPlayerTeam(name);
+			team.setColor(Optional.of(colour));
+		}
+		if (scoreboard.getPlayersTeam(mob.getScoreboardName()) != team) {
+			scoreboard.addPlayerToTeam(mob.getScoreboardName(), team);
+		}
+	}
+
+	private static void equip(Mob mob, EquipmentSlot slot, String itemId) {
+		ItemStack stack = Loot.resolve(itemId, 1);
+		if (stack == null) {
+			if (MISSING_EQUIPMENT.add(itemId)) {
+				CivilCraft.LOGGER.warn("Mob equipment names an unknown item: {}", itemId);
+			}
+			return;
+		}
+		mob.setItemSlot(slot, stack);
+		mob.setDropChance(slot, 0);
+	}
+
+	private static void setBase(LivingEntity entity, Holder<Attribute> attribute, double value) {
+		AttributeInstance instance = entity.getAttribute(attribute);
+		if (instance != null && instance.getBaseValue() != value) {
+			instance.setBaseValue(value);
+		}
+	}
+}
