@@ -20,6 +20,9 @@ import net.minecraft.network.chat.Component;
 public final class Config {
 	public int capitolRadius = 96;
 	public int autosaveMinutes = 5;
+	public long startingPurse = 500;
+	public long payConfirmAbove = 10_000;
+	public int payCooldownSeconds = 3;
 
 	private static Config current = new Config();
 
