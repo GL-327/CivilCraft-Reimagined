@@ -31,8 +31,8 @@ import org.jspecify.annotations.Nullable;
  * ({@code "feral_essence"}) and vanilla ones are written in full ({@code "minecraft:diamond"}).
  */
 public final class Loot {
-	/** {@code chance} is 0..1. Rare drops are scaled by Magic Find and announced. */
-	public record Drop(String item, int min, int max, double chance, boolean rare) {
+	/** {@code chance} is 0..1. Rare drops are scaled by Magic Find; {@code announced} ones also get a chat line. */
+	public record Drop(String item, int min, int max, double chance, boolean rare, boolean announced) {
 	}
 
 	public record Rolled(Drop drop, int count) {
@@ -64,11 +64,16 @@ public final class Loot {
 	}
 
 	public static Drop drop(String item, int min, int max, double chance) {
-		return new Drop(item, min, max, chance, false);
+		return new Drop(item, min, max, chance, false, false);
 	}
 
 	public static Drop rare(String item, double chance) {
-		return new Drop(item, 1, 1, chance, true);
+		return new Drop(item, 1, 1, chance, true, true);
+	}
+
+	/** A percentage drop that Magic Find improves but that is too common to announce (a 35% crafting material). */
+	public static Drop scaled(String item, int min, int max, double chance) {
+		return new Drop(item, min, max, chance, true, false);
 	}
 
 	public static void setCustomItems(ItemResolver resolver) {
@@ -138,7 +143,7 @@ public final class Loot {
 				continue;
 			}
 			spawn(level, pos, stack, null);
-			if (rolled.drop().rare() && killer != null) {
+			if (rolled.drop().announced() && killer != null) {
 				announce(killer, stack, magicFind);
 			}
 		}

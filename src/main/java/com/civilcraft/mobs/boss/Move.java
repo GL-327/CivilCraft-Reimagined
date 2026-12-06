@@ -85,11 +85,11 @@ public final class Move {
 		return name;
 	}
 
-	int cooldownTicks() {
+	public int cooldownTicks() {
 		return cooldown;
 	}
 
-	int windupTicks() {
+	public int windupTicks() {
 		return windup;
 	}
 

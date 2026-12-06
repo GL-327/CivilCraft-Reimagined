@@ -1,0 +1,191 @@
+package com.civilcraft.slayer;
+
+import com.civilcraft.core.Tasks;
+import com.civilcraft.core.config.Config;
+import com.civilcraft.core.player.Profiles;
+import com.civilcraft.core.text.Txt;
+import com.civilcraft.economy.Coins;
+import com.civilcraft.economy.Reason;
+import com.civilcraft.mobs.Danger;
+import com.civilcraft.mobs.Family;
+import com.civilcraft.mobs.Loot;
+import com.civilcraft.mobs.MobProfile;
+import com.civilcraft.stats.damage.DamageEvents;
+import java.util.HashMap;
+import java.util.Map;
+import java.util.UUID;
+import net.fabricmc.fabric.api.entity.event.v1.ServerPlayerEvents;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
+import net.minecraft.server.level.ServerBossEvent;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.BossEvent;
+import net.minecraft.world.entity.LivingEntity;
+import org.jspecify.annotations.Nullable;
+
+/** Starting a quest, charging it by kills, and the charge bar. The fight itself is {@link Rituals}. */
+public final class Quests {
+	/** Charge multiplier by danger ring: calm lands and ring I, then II, III and the frontier. */
+	private static final double[] RING_CHARGE = {1, 1, 1.25, 1.6, 2};
+	private static final double CREDIT_SHARE = 0.5;
+	private static final int RESUME_DELAY_TICKS = 60;
+
+	private static final Map<UUID, ServerBossEvent> BARS = new HashMap<>();
+
+	private Quests() {
+	}
+
+	static void init() {
+		DamageEvents.MOB_KILLED.register(Quests::onKill);
+		ServerPlayerEvents.JOIN.register(Quests::onJoin);
+		ServerPlayerEvents.LEAVE.register(player -> {
+			ServerBossEvent bar = BARS.remove(player.getUUID());
+			if (bar != null) {
+				bar.removeAllPlayers();
+			}
+		});
+		ServerLifecycleEvents.SERVER_STARTING.register(server -> BARS.clear());
+	}
+
+	public static double ringCharge(int ring) {
+		return RING_CHARGE[Math.clamp(ring, 0, RING_CHARGE.length - 1)];
+	}
+
+	/** Takes the fee and starts the quest. Returns why it could not, or null when it started. */
+	public static @Nullable String start(ServerPlayer player, SlayerFamily family, SlayerTier tier) {
+		SlayerData data = Profiles.of(player).get(SlayerData.KEY);
+		if (data.quest != null) {
+			return "You already have a slayer quest. Finish it or abandon it at an altar.";
+		}
+		String denial = family.denial(tier.number(), Slayers.combatLevel(player), id -> Slayers.level(player.getUUID(), mobsOf(id)));
+		if (denial != null) {
+			return denial;
+		}
+		if (!Coins.take(player.getUUID(), tier.fee(), Reason.SLAYER_FEE, family.name() + " Slayer " + Txt.roman(tier.number()))) {
+			return "You need " + Txt.num(tier.fee()) + " coins in your purse.";
+		}
+		open(player.getUUID(), family, tier);
+		refreshBar(player);
+		return null;
+	}
+
+	/** Records a freshly paid quest in the player's profile. */
+	static void open(UUID owner, SlayerFamily family, SlayerTier tier) {
+		Profiles.of(owner).get(SlayerData.KEY).quest = new Quest(family.id(), tier.number(), tier.kills());
+		Profiles.of(owner).markDirty();
+	}
+
+	/** Drops the quest with no refund. Not allowed while its boss is up. */
+	public static boolean abandon(ServerPlayer player) {
+		SlayerData data = Profiles.of(player).get(SlayerData.KEY);
+		if (data.quest == null || data.quest.fighting) {
+			return false;
+		}
+		data.quest = null;
+		Profiles.of(player).markDirty();
+		Rituals.cancel(player.getUUID());
+		refreshBar(player);
+		return true;
+	}
+
+	/** Ends the quest after its fight, won or lost; the fee is not refunded either way. */
+	static void finish(UUID owner) {
+		Profiles.of(owner).get(SlayerData.KEY).quest = null;
+		Profiles.of(owner).markDirty();
+	}
+
+	/** Fills the current quest, as if the kills had been made. Returns false without a charging quest. */
+	public static boolean fill(ServerPlayer player) {
+		Quest quest = Slayers.quest(player);
+		if (quest == null || !quest.isCharging()) {
+			return false;
+		}
+		quest.fill();
+		Profiles.of(player).markDirty();
+		refreshBar(player);
+		Rituals.begin(player);
+		return true;
+	}
+
+	/** Shows, updates or removes the charge bar to match the player's quest. */
+	static void refreshBar(ServerPlayer player) {
+		Quest quest = Slayers.quest(player);
+		SlayerFamily family = quest == null ? null : Slayers.family(quest.family);
+		if (quest == null || family == null || quest.fighting) {
+			ServerBossEvent old = BARS.remove(player.getUUID());
+			if (old != null) {
+				old.removeAllPlayers();
+			}
+			return;
+		}
+		ServerBossEvent bar = BARS.computeIfAbsent(player.getUUID(), id -> {
+			ServerBossEvent created = new ServerBossEvent(UUID.randomUUID(), Txt.of(""), family.barColour(), BossEvent.BossBarOverlay.NOTCHED_10);
+			created.addPlayer(player);
+			return created;
+		});
+		bar.setColor(family.barColour());
+		bar.setProgress((float) quest.progress());
+		bar.setName(Txt.of("&d" + family.name() + " Slayer " + Txt.roman(quest.tier) + " &7- "
+			+ (quest.isFull() ? "&fCharged" : "&f" + Txt.num(Math.floor(quest.charge)) + "&7/&f" + Txt.num(quest.needed))));
+	}
+
+	private static void onJoin(ServerPlayer player) {
+		Quest quest = Slayers.quest(player);
+		if (quest == null) {
+			return;
+		}
+		if (quest.fighting && !Rituals.isFighting(player.getUUID())) {
+			quest.restore();
+			Profiles.of(player).markDirty();
+		}
+		refreshBar(player);
+		if (quest.isFull() && !quest.fighting) {
+			Tasks.later(RESUME_DELAY_TICKS, () -> Rituals.begin(player));
+		}
+	}
+
+	private static void onKill(@Nullable ServerPlayer killer, LivingEntity mob, MobProfile profile, Map<UUID, Double> shares) {
+		// Bosses and their summons are typed; only wild mobs ever charge a quest.
+		if (profile.typeId() != null) {
+			return;
+		}
+		ServerPlayer player = killer != null ? killer : creditedTo(mob, shares);
+		if (player == null || !(mob.level() instanceof ServerLevel level) || mob.level() != player.level()) {
+			return;
+		}
+		Quest quest = Slayers.quest(player);
+		if (quest == null || !quest.isCharging() || mob.distanceTo(player) > Config.get().slayerChargeRadius) {
+			return;
+		}
+		SlayerFamily family = Slayers.family(quest.family);
+		SlayerFamily.Kill kill = family == null ? null : family.kill(mob, profile);
+		if (kill == null) {
+			return;
+		}
+		int ring = Danger.ring(Danger.distance(level, mob.blockPosition())).index();
+		quest.add(kill.charge() * ringCharge(ring));
+		Profiles.of(player).markDirty();
+		refreshBar(player);
+		if (kill.commonChance() > 0 && !family.common().isEmpty()) {
+			Loot.of(Loot.rare(family.common(), kill.commonChance())).dropAt(level, mob.position(), player);
+		}
+		if (quest.isFull()) {
+			Rituals.begin(player);
+		}
+	}
+
+	/** A kill by a pet, a trap or the environment still counts for a player who did most of the damage. */
+	private static @Nullable ServerPlayer creditedTo(LivingEntity mob, Map<UUID, Double> shares) {
+		for (Map.Entry<UUID, Double> entry : shares.entrySet()) {
+			if (entry.getValue() >= CREDIT_SHARE) {
+				return mob.level().getServer().getPlayerList().getPlayer(entry.getKey());
+			}
+		}
+		return null;
+	}
+
+	private static Family mobsOf(String id) {
+		SlayerFamily family = Slayers.family(id);
+		return family == null ? Family.OTHER : family.mobs();
+	}
+}

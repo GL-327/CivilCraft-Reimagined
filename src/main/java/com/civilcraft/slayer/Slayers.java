@@ -1,0 +1,136 @@
+package com.civilcraft.slayer;
+
+import com.civilcraft.core.Tasks;
+import com.civilcraft.core.gui.Icon;
+import com.civilcraft.core.gui.MainMenu;
+import com.civilcraft.core.player.Profiles;
+import com.civilcraft.core.text.Txt;
+import com.civilcraft.items.Gates;
+import com.civilcraft.mobs.Family;
+import com.civilcraft.slayer.family.SlayerFamilies;
+import com.civilcraft.vfx.Sfx;
+import java.util.Collection;
+import java.util.LinkedHashMap;
+import java.util.Locale;
+import java.util.Map;
+import java.util.UUID;
+import java.util.function.ToIntFunction;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.world.item.Items;
+import org.jspecify.annotations.Nullable;
+
+/** Slayer families, slayer levels and the quest system: the public face of the package. */
+public final class Slayers {
+	private static final Map<String, SlayerFamily> FAMILIES = new LinkedHashMap<>();
+	private static ToIntFunction<ServerPlayer> combatLevel = player -> Integer.MAX_VALUE;
+
+	private Slayers() {
+	}
+
+	public static void init() {
+		SlayerFamilies.registerAll();
+		Gates.provider("slayer", Slayers::meetsGate, arg -> {
+			String[] parts = arg.split(":");
+			SlayerFamily family = FAMILIES.get(parts[0]);
+			return "Requires " + (family == null ? parts[0] : family.name()) + " Slayer " + Txt.roman(Integer.parseInt(parts[1]));
+		});
+		SlayerAltar.register();
+		Quests.init();
+		Rituals.init();
+		SlayerCommand.init();
+		MainMenu.add(40, Icon.of(Items.ZOMBIE_HEAD).name("&5Slayers").lore("&7Your levels, your quest", "&7and the bosses you can hunt"), SlayerMenu::open);
+	}
+
+	/** Adds a family; call from {@link SlayerFamilies#registerAll}. */
+	public static void register(SlayerFamily family) {
+		if (family.tiers().isEmpty() || family.boss().isEmpty()) {
+			throw new IllegalStateException("Slayer family " + family.id() + " needs a boss and at least one tier");
+		}
+		if (FAMILIES.putIfAbsent(family.id(), family) != null) {
+			throw new IllegalStateException("Slayer family " + family.id() + " is registered twice");
+		}
+	}
+
+	public static Collection<SlayerFamily> families() {
+		return FAMILIES.values();
+	}
+
+	public static @Nullable SlayerFamily family(String id) {
+		return FAMILIES.get(id);
+	}
+
+	public static @Nullable SlayerFamily family(Family mobs) {
+		return FAMILIES.get(mobs.name().toLowerCase(Locale.ROOT));
+	}
+
+	/** Slayer level 0 to 7 in a mob family; 0 for a family that has no slayer. */
+	public static int level(ServerPlayer player, Family family) {
+		return level(player.getUUID(), family);
+	}
+
+	public static int level(UUID player, Family family) {
+		return Levels.forXp(xp(player, family));
+	}
+
+	public static long xp(UUID player, Family family) {
+		return Profiles.of(player).get(SlayerData.KEY).xp(id(family));
+	}
+
+	/** The player's active quest, or null. */
+	public static @Nullable Quest quest(ServerPlayer player) {
+		return Profiles.of(player).get(SlayerData.KEY).quest;
+	}
+
+	/** Adds slayer XP, tells the player if they are online and a level was gained. Returns the new level. */
+	public static int addXp(UUID player, SlayerFamily family, long amount) {
+		SlayerData data = Profiles.of(player).get(SlayerData.KEY);
+		long before = data.xp(family.id());
+		data.xp.put(family.id(), before + amount);
+		Profiles.of(player).markDirty();
+		int level = Levels.forXp(before + amount);
+		ServerPlayer online = Tasks.server().getPlayerList().getPlayer(player);
+		if (online != null) {
+			if (level > Levels.forXp(before)) {
+				Txt.actionBar(online, "&5" + family.name() + " Slayer &dlevel " + Txt.roman(level) + "&5!");
+				Sfx.play(online.level(), online.position(), SoundEvents.PLAYER_LEVELUP, 1f, 1f);
+			} else {
+				Txt.actionBar(online, "&5+" + Txt.num(amount) + " " + family.name() + " Slayer XP");
+			}
+		}
+		return level;
+	}
+
+	/** Sets the player's XP to exactly the threshold of {@code level} (0 clears it). */
+	public static void setLevel(UUID player, SlayerFamily family, int level) {
+		Profiles.of(player).get(SlayerData.KEY).xp.put(family.id(), Levels.xpFor(level));
+		Profiles.of(player).markDirty();
+	}
+
+	/**
+	 * Points the Combat level requirements at the real skill. Until something calls this every player counts as
+	 * meeting them.
+	 */
+	public static void setCombatLevel(ToIntFunction<ServerPlayer> source) {
+		combatLevel = source;
+	}
+
+	static int combatLevel(ServerPlayer player) {
+		return combatLevel.applyAsInt(player);
+	}
+
+	/** The item id of an enchanted book for loot tables, e.g. {@code book("leeching", 3)}. */
+	public static String book(String enchant, int level) {
+		return "enchant_book:" + enchant + ":" + level;
+	}
+
+	private static boolean meetsGate(ServerPlayer player, String arg) {
+		String[] parts = arg.split(":");
+		SlayerFamily family = FAMILIES.get(parts[0]);
+		return family != null && level(player, family.mobs()) >= Integer.parseInt(parts[1]);
+	}
+
+	private static String id(Family family) {
+		return family.name().toLowerCase(Locale.ROOT);
+	}
+}

@@ -64,6 +64,14 @@ public final class Moves {
 
 	/** A lane toward the target; when it fills the boss dashes down it. */
 	public static Move charge(String name, double length, double width, double damage) {
+		return charge(name, length, width, damage, 1.2, 0);
+	}
+
+	/**
+	 * A charge that stuns the boss for {@code stunSeconds} if the dash ends against a tree or wall; 0 for no stun.
+	 * {@code knockback} is the strength passed to {@code Damage.knockback} (about 2.5 blocks per point).
+	 */
+	public static Move charge(String name, double length, double width, double damage, double knockback, double stunSeconds) {
 		return Move.of(name, (fight, target, windup) -> {
 			Mob boss = fight.boss();
 			Vec3 from = boss.position();
@@ -73,13 +81,17 @@ public final class Moves {
 			fight.cue(SoundEvents.RAVAGER_ROAR, 1.1f);
 			Telegraph marker = Telegraph.line(fight.level(), from, to, width, windup, RED);
 			fight.mark(marker, () -> {
-				fight.hit(marker, damage, 1.2, from);
+				fight.hit(marker, damage, knockback, from);
 				int steps = 8;
 				Vec3 step = direction.scale(length / steps);
 				for (int i = 0; i < steps; i++) {
+					boolean last = i == steps - 1;
 					fight.after(i + 1, () -> {
 						boss.move(MoverType.SELF, step);
 						fight.level().sendParticles(ParticleTypes.CLOUD, boss.getX(), boss.getY() + 0.3, boss.getZ(), 4, 0.4, 0.1, 0.4, 0.02);
+						if (last && stunSeconds > 0 && boss.horizontalCollision) {
+							fight.stun((int) Math.round(stunSeconds * 20));
+						}
 					});
 				}
 			});
@@ -217,10 +229,14 @@ public final class Moves {
 
 	/** A chain to the target; if they are still in range and in sight when it snaps taut they are dragged in. */
 	public static Move tether(String name, double range, double damage, double pull) {
+		return tether(name, range, damage, pull, Tether.Options.CHAIN);
+	}
+
+	public static Move tether(String name, double range, double damage, double pull, Tether.Options style) {
 		return Move.of(name, (fight, target, windup) -> {
 			Mob boss = fight.boss();
 			fight.cue(SoundEvents.CHAIN_PLACE, 0.6f);
-			Tether chain = Tether.link(boss, target, Tether.Options.CHAIN);
+			Tether chain = Tether.link(boss, target, style);
 			fight.onCleanup(chain::stop);
 			fight.after(windup, () -> {
 				chain.stop();

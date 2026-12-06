@@ -22,6 +22,15 @@ class LootTest {
 	}
 
 	@Test
+	void scaledDropsFollowMagicFindButAreNotAnnounced() {
+		Loot.Drop scaled = Loot.scaled("rot_tusk", 1, 3, 0.35);
+		assertEquals(0.525, Loot.chance(scaled, 50, 1), EPS);
+		assertEquals(false, scaled.announced());
+		assertEquals(true, Loot.rare("x", 0.02).announced());
+		assertEquals(false, Loot.drop("x", 1, 1, 1).announced());
+	}
+
+	@Test
 	void shareFactorRewardsTheCarry() {
 		assertEquals(1, Loot.shareFactor(0.25, 4), EPS);
 		assertEquals(1.5, Loot.shareFactor(0.7, 4), EPS);

@@ -33,6 +33,13 @@ public final class Config {
 	public int impeachPetitionDays = 7;
 	public int impeachCooldownDays = 14;
 
+	public int slayerChargeRadius = 96;
+	public int slayerCountdownSeconds = 5;
+	public int slayerTimeLimitSeconds = 240;
+	public int slayerAwayBlocks = 40;
+	public int slayerAwaySeconds = 15;
+	public int slayerHelperXpPercent = 25;
+
 	private static Config current = new Config();
 
 	public static Config get() {

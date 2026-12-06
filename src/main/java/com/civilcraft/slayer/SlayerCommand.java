@@ -1,0 +1,86 @@
+package com.civilcraft.slayer;
+
+import com.civilcraft.core.Perms;
+import com.civilcraft.core.player.Profiles;
+import com.mojang.brigadier.arguments.IntegerArgumentType;
+import com.mojang.brigadier.arguments.StringArgumentType;
+import com.mojang.brigadier.context.CommandContext;
+import com.mojang.brigadier.exceptions.CommandSyntaxException;
+import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
+import com.mojang.brigadier.suggestion.Suggestions;
+import com.mojang.brigadier.suggestion.SuggestionsBuilder;
+import java.util.concurrent.CompletableFuture;
+import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
+import net.minecraft.commands.CommandSourceStack;
+import net.minecraft.commands.Commands;
+import net.minecraft.commands.SharedSuggestionProvider;
+import net.minecraft.commands.arguments.EntityArgument;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerPlayer;
+
+/** {@code /slayer} for everyone, {@code /cca slayer ...} for admins. */
+final class SlayerCommand {
+	private SlayerCommand() {
+	}
+
+	static void init() {
+		CommandRegistrationCallback.EVENT.register((dispatcher, context, selection) -> {
+			dispatcher.register(Commands.literal("slayer").executes(c -> {
+				SlayerMenu.open(c.getSource().getPlayerOrException());
+				return 1;
+			}));
+			dispatcher.register(Commands.literal("cca")
+				.then(Commands.literal("slayer").requires(Perms.admin())
+					.then(Commands.literal("spawn")
+						.then(Commands.argument("family", StringArgumentType.word()).suggests((c, b) -> families(b))
+							.then(Commands.argument("tier", IntegerArgumentType.integer(1, 2)).executes(SlayerCommand::spawn))))
+					.then(Commands.literal("charge").executes(SlayerCommand::charge))
+					.then(Commands.literal("level")
+						.then(Commands.argument("player", EntityArgument.player())
+							.then(Commands.argument("family", StringArgumentType.word()).suggests((c, b) -> families(b))
+								.then(Commands.argument("level", IntegerArgumentType.integer(0, Levels.MAX)).executes(SlayerCommand::level)))))));
+		});
+	}
+
+	private static CompletableFuture<Suggestions> families(SuggestionsBuilder builder) {
+		return SharedSuggestionProvider.suggest(Slayers.families().stream().map(SlayerFamily::id).toList(), builder);
+	}
+
+	private static SlayerFamily family(CommandContext<CommandSourceStack> c) throws CommandSyntaxException {
+		SlayerFamily family = Slayers.family(StringArgumentType.getString(c, "family"));
+		if (family == null) {
+			throw new SimpleCommandExceptionType(Component.literal("No such slayer family.")).create();
+		}
+		return family;
+	}
+
+	private static int spawn(CommandContext<CommandSourceStack> c) throws CommandSyntaxException {
+		ServerPlayer player = c.getSource().getPlayerOrException();
+		SlayerFamily family = family(c);
+		SlayerTier tier = family.tier(IntegerArgumentType.getInteger(c, "tier"));
+		if (tier == null) {
+			throw new SimpleCommandExceptionType(Component.literal(family.name() + " has no such tier.")).create();
+		}
+		Rituals.spawn(player, family, tier);
+		return 1;
+	}
+
+	private static int charge(CommandContext<CommandSourceStack> c) throws CommandSyntaxException {
+		ServerPlayer player = c.getSource().getPlayerOrException();
+		if (!Quests.fill(player)) {
+			throw new SimpleCommandExceptionType(Component.literal("You have no charging quest.")).create();
+		}
+		c.getSource().sendSuccess(() -> Component.literal("Quest charged."), false);
+		return 1;
+	}
+
+	private static int level(CommandContext<CommandSourceStack> c) throws CommandSyntaxException {
+		ServerPlayer target = EntityArgument.getPlayer(c, "player");
+		SlayerFamily family = family(c);
+		int level = IntegerArgumentType.getInteger(c, "level");
+		Slayers.setLevel(target.getUUID(), family, level);
+		Profiles.of(target).markDirty();
+		c.getSource().sendSuccess(() -> Component.literal(target.getPlainTextName() + " is now " + family.name() + " Slayer " + level + "."), true);
+		return 1;
+	}
+}

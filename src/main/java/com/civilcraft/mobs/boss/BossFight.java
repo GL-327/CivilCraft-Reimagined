@@ -2,12 +2,14 @@ package com.civilcraft.mobs.boss;
 
 import com.civilcraft.CivilCraft;
 import com.civilcraft.core.Perms;
+import com.civilcraft.core.Tasks;
 import com.civilcraft.core.text.Txt;
 import com.civilcraft.mobs.Loot;
 import com.civilcraft.mobs.MobType;
 import com.civilcraft.mobs.Mobs;
 import com.civilcraft.stats.Vitals;
 import com.civilcraft.stats.damage.Damage;
+import com.civilcraft.stats.damage.DamageEvents;
 import com.civilcraft.stats.damage.Hit;
 import com.civilcraft.vfx.Arena;
 import com.civilcraft.vfx.Beam;
@@ -24,6 +26,7 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
+import java.util.function.Supplier;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.fabricmc.fabric.api.event.Event;
 import net.fabricmc.fabric.api.event.EventFactory;
@@ -106,7 +109,8 @@ public abstract class BossFight {
 
 	private Mob boss;
 	private @Nullable Arena arena;
-	private Arena.Options arenaStyle = Arena.Options.DEFAULT;
+	private Supplier<Arena.Options> arenaStyle = () -> Arena.Options.DEFAULT;
+	private int arenaLinger;
 	private Loot loot = Loot.EMPTY;
 	private double minShare = MIN_SHARE;
 	private double basicDamage;
@@ -118,6 +122,9 @@ public abstract class BossFight {
 	private boolean ended;
 	private int scaledFor = 1;
 	private double baseMaxHp;
+	private int emergeTicks;
+	private int stunUntil;
+	private @Nullable Move forced;
 
 	private @Nullable Move casting;
 	private int castAge;
@@ -153,6 +160,14 @@ public abstract class BossFight {
 				}
 			}
 			ACTIVE.removeIf(fight -> fight.ended);
+		});
+		DamageEvents.BEFORE_HIT.register(strike -> {
+			BossFight fight = of(strike.victim());
+			if (fight == null) {
+				return;
+			}
+			// Drowning, suffocation, fall and fire never hurt a boss; everything else is scaled by the fight.
+			strike.multiply(strike.kind() == Hit.Kind.ENVIRONMENT ? 0 : fight.damageTakenScale());
 		});
 		ServerLifecycleEvents.SERVER_STOPPING.register(server -> {
 			for (BossFight fight : List.copyOf(ACTIVE)) {
@@ -191,9 +206,12 @@ public abstract class BossFight {
 		baseMaxHp = Vitals.maxHp(boss);
 		setBase(Attributes.KNOCKBACK_RESISTANCE, 0.8);
 		setBase(Attributes.FOLLOW_RANGE, radius * 2);
-		arena = Arena.raise(level, centre, radius, arenaStyle);
+		arena = Arena.raise(level, centre, radius, arenaStyle.get());
 		Sfx.play(level, centre, SoundEvents.WITHER_SPAWN, 1.2f, 0.7f);
 		ACTIVE.add(this);
+		if (emergeTicks > 0) {
+			bury();
+		}
 		onStart();
 		return this;
 	}
@@ -228,7 +246,30 @@ public abstract class BossFight {
 	}
 
 	protected final void arenaStyle(Arena.Options style) {
+		this.arenaStyle = () -> style;
+	}
+
+	/** For styles that need the world (terrain blocks): read when the arena rises, so a fight can be built without a level. */
+	protected final void arenaStyle(Supplier<Arena.Options> style) {
 		this.arenaStyle = style;
+	}
+
+	/** The arena stays up this many ticks after the fight ends before it sinks away. */
+	protected final void arenaLingers(int ticks) {
+		this.arenaLinger = ticks;
+	}
+
+	/**
+	 * The boss starts buried and climbs out over this many ticks, invulnerable and idle. Nothing it does, no move and
+	 * no basic attack, starts before it stands.
+	 */
+	protected final void emerge(int ticks) {
+		this.emergeTicks = ticks;
+	}
+
+	/** Casts this move as soon as the boss is free (phase moves that are used once, or at once on entering a phase). */
+	protected final void castNext(Move move) {
+		this.forced = move;
 	}
 
 	protected final void barColour(BossEvent.BossBarColor colour) {
@@ -245,6 +286,26 @@ public abstract class BossFight {
 	/** Cooldown multiplier for this many participants (below 1 attacks more often). */
 	protected double cadenceScale(int participants) {
 		return 1;
+	}
+
+	/** Multiplier on every non-environmental hit the boss takes: below 1 while a mechanic shields it. */
+	protected double damageTakenScale() {
+		return 1;
+	}
+
+	/** Who is paid out when the boss dies: by default everyone with enough of the damage, rolled by their share. */
+	protected void distributeLoot(Map<UUID, Double> shares, Vec3 at) {
+		int qualified = (int) shares.values().stream().filter(share -> share >= minShare).count();
+		shares.forEach((id, share) -> {
+			ServerPlayer player = level.getServer().getPlayerList().getPlayer(id);
+			if (share >= minShare && player != null && player.level() == level) {
+				loot.dropFor(player, level, at, share, qualified);
+			}
+		});
+	}
+
+	/** Called after the plain melee hit landed on {@code target}: poison, hunger and the like. */
+	protected void onBasicHit(LivingEntity target) {
 	}
 
 	protected void onStart() {
@@ -348,6 +409,18 @@ public abstract class BossFight {
 		this.facing = point;
 	}
 
+	/** The boss stands dazed for this long: no moves, no basic attacks, no walking. */
+	public void stun(int ticks) {
+		stunUntil = Math.max(stunUntil, age + ticks);
+		Sfx.play(level, boss.position(), SoundEvents.ANVIL_LAND, 1.5f, 0.6f);
+		level.sendParticles(ParticleTypes.CRIT, boss.getX(), boss.getY() + boss.getBbHeight(), boss.getZ(), 24, 0.6, 0.3, 0.6, 0.2);
+	}
+
+	/** The moves in the order they were declared, for tests that check every one against the catalog. */
+	public List<Move> moves() {
+		return List.copyOf(moves);
+	}
+
 	/** Ends the fight without a winner. */
 	public void stop(String message) {
 		if (ended) {
@@ -386,15 +459,23 @@ public abstract class BossFight {
 			marks.removeIf(t -> t.ticksLeft() == 0);
 		}
 		bar.setProgress((float) Math.clamp(boss.getHealth() / boss.getMaxHealth(), 0, 1));
+		if (age <= emergeTicks) {
+			climb();
+			onTick();
+			return;
+		}
 		checkPhase();
 		checkEnrage();
 		if (casting != null) {
 			holdForCast();
+		} else if (age < stunUntil) {
+			holdStunned();
 		} else if (!walkBackToArena()) {
 			LivingEntity target = target();
 			if (target != null) {
 				unstick(target);
 				basicAttack(target);
+				pickForced(target);
 				pickMove(target);
 			}
 		}
@@ -503,6 +584,53 @@ public abstract class BossFight {
 		return nearest;
 	}
 
+	private void bury() {
+		boss.setPermanentlyInvulnerable(true);
+		boss.setNoAi(true);
+		boss.setNoGravity(true);
+		boss.noPhysics = true;
+		boss.teleportTo(centre.x, centre.y - depth(), centre.z);
+	}
+
+	private double depth() {
+		return boss.getBbHeight() + 0.5;
+	}
+
+	/** One step of the rise: the boss glides up through the ground, shedding dirt, and is released when it stands. */
+	private void climb() {
+		double t = Math.min(1, (double) age / emergeTicks);
+		boss.teleportTo(centre.x, centre.y - depth() * (1 - t), centre.z);
+		if (age % 4 == 0) {
+			level.sendParticles(ParticleTypes.POOF, centre.x, centre.y + 0.2, centre.z, 8, boss.getBbWidth() / 2, 0.1, boss.getBbWidth() / 2, 0.02);
+			Sfx.play(level, centre, SoundEvents.GRAVEL_BREAK, 1.5f, 0.6f);
+		}
+		if (age >= emergeTicks) {
+			boss.noPhysics = false;
+			boss.setNoGravity(false);
+			boss.setNoAi(false);
+			boss.setPermanentlyInvulnerable(false);
+			Shockwave.ring(level, centre, radius * 0.4, Shockwave.Options.DEFAULT);
+			Sfx.play(level, centre, SoundEvents.WARDEN_EMERGE, 2f, 0.8f);
+		}
+	}
+
+	private void holdStunned() {
+		boss.getNavigation().stop();
+		Vec3 motion = boss.getDeltaMovement();
+		boss.setDeltaMovement(0, motion.y, 0);
+		if (age % 6 == 0) {
+			level.sendParticles(ParticleTypes.CRIT, boss.getX(), boss.getY() + boss.getBbHeight(), boss.getZ(), 4, 0.5, 0.2, 0.5, 0.1);
+		}
+	}
+
+	private void pickForced(LivingEntity target) {
+		if (forced != null) {
+			Move move = forced;
+			forced = null;
+			cast(move, target);
+		}
+	}
+
 	private void holdForCast() {
 		boss.getNavigation().stop();
 		if (castAge < casting.windupTicks()) {
@@ -564,7 +692,9 @@ public abstract class BossFight {
 		if (boss.distanceTo(target) <= reach && boss.hasLineOfSight(target)) {
 			lastBasic = age;
 			boss.swingForAttack(InteractionHand.MAIN_HAND);
-			Damage.deal(target, boss, Hit.mob(damage(basicDamage)));
+			if (Damage.deal(target, boss, Hit.mob(damage(basicDamage)))) {
+				onBasicHit(target);
+			}
 		}
 	}
 
@@ -637,13 +767,7 @@ public abstract class BossFight {
 			String name = player != null ? player.getGameProfile().name() : "?";
 			tell("&e" + name + " &7- " + Math.round(e.getValue() * 100) + "% of the damage");
 		});
-		int qualified = (int) shares.values().stream().filter(share -> share >= minShare).count();
-		shares.forEach((id, share) -> {
-			ServerPlayer player = level.getServer().getPlayerList().getPlayer(id);
-			if (share >= minShare && player != null && player.level() == level) {
-				loot.dropFor(player, level, at, share, qualified);
-			}
-		});
+		distributeLoot(shares, at);
 		onDefeat();
 		ENDED.invoker().ended(this, true);
 		cleanup();
@@ -670,7 +794,12 @@ public abstract class BossFight {
 		cleanups.clear();
 		bar.removeAllPlayers();
 		if (arena != null) {
-			arena.close();
+			Arena closing = arena;
+			if (arenaLinger > 0) {
+				Tasks.later(arenaLinger, closing::close);
+			} else {
+				closing.close();
+			}
 		}
 		// Removes the boss if it is still standing and every add the fight summoned.
 		Mobs.endOwner(owner);
