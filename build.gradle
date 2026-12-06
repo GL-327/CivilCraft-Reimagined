@@ -1,0 +1,77 @@
+plugins {
+	id 'net.fabricmc.fabric-loom' version "${loom_version}"
+}
+
+base {
+	archivesName = 'civilcraft-reimagined'
+}
+
+repositories {
+	maven {
+		name = 'Nucleoid'
+		url = 'https://maven.nucleoid.xyz/'
+		content {
+			includeGroup 'eu.pb4'
+		}
+	}
+}
+
+loom {
+	mods {
+		civilcraft {
+			sourceSet sourceSets.main
+		}
+	}
+}
+
+fabricApi {
+	configureTests {
+		createSourceSet = true
+		modId = 'civilcraft-test'
+		// Server game tests need the Minecraft EULA flag, so they stay off until that is set on purpose.
+		enableGameTests = false
+		enableClientGameTests = true
+	}
+}
+
+dependencies {
+	minecraft "com.mojang:minecraft:${project.minecraft_version}"
+	implementation "net.fabricmc:fabric-loader:${project.loader_version}"
+	implementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
+
+	// Polymer and sgui ship inside our jar, so a server only needs Fabric API next to it.
+	[
+		'polymer-common', 'polymer-reg-sync-manipulator', 'polymer-networking', 'polymer-core',
+		'polymer-resource-pack', 'polymer-autohost', 'polymer-virtual-entity'
+	].each { module ->
+		implementation include("eu.pb4:${module}:${project.polymer_version}")
+	}
+	implementation include("eu.pb4:sgui:${project.sgui_version}")
+
+	testImplementation "net.fabricmc:fabric-loader-junit:${project.loader_version}"
+}
+
+processResources {
+	def version = project.version
+	inputs.property 'version', version
+
+	filesMatching('fabric.mod.json') {
+		expand 'version': version
+	}
+}
+
+tasks.withType(JavaCompile).configureEach {
+	it.options.release = 25
+	it.options.encoding = 'UTF-8'
+}
+
+java {
+	withSourcesJar()
+
+	sourceCompatibility = JavaVersion.VERSION_25
+	targetCompatibility = JavaVersion.VERSION_25
+}
+
+test {
+	useJUnitPlatform()
+}

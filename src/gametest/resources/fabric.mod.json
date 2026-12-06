@@ -1,0 +1,12 @@
+{
+	"schemaVersion": 1,
+	"id": "civilcraft-test",
+	"version": "1.0.0",
+	"name": "CivilCraft Reimagined tests",
+	"environment": "*",
+	"entrypoints": {
+	},
+	"depends": {
+		"civilcraft": "*"
+	}
+}

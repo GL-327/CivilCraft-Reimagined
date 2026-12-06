@@ -1,0 +1,29 @@
+{
+	"schemaVersion": 1,
+	"id": "civilcraft",
+	"version": "${version}",
+	"name": "CivilCraft Reimagined",
+	"description": "Server-side economy, politics and RPG progression for small survival servers. Vanilla clients connect without any mods.",
+	"authors": [
+		"GL327"
+	],
+	"contact": {
+		"sources": "https://github.com/GL-327/CivilCraft-Reimagined"
+	},
+	"license": "All-Rights-Reserved",
+	"environment": "*",
+	"entrypoints": {
+		"main": [
+			"com.civilcraft.CivilCraft"
+		]
+	},
+	"mixins": [
+		"civilcraft.mixins.json"
+	],
+	"depends": {
+		"fabricloader": ">=0.20.1",
+		"minecraft": "~26.3",
+		"java": ">=25",
+		"fabric-api": "*"
+	}
+}
