@@ -1,6 +1,7 @@
 package com.civilcraft.vfx;
 
 import eu.pb4.polymer.virtualentity.api.elements.ItemDisplayElement;
+import net.minecraft.core.particles.ColorParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
@@ -11,7 +12,7 @@ import net.minecraft.world.phys.Vec3;
 public final class FloatingItem {
 	/** {@code spinTicks} is one full turn; keyframes go out every {@code period} ticks, which is all the traffic an idle one costs. */
 	public record Options(double height, double bob, float scale, int spinTicks, int period) {
-		public static final Options DEFAULT = new Options(0.6, 0.1, 0.7f, 120, 10);
+		public static final Options DEFAULT = new Options(1.0, 0.12, 1.4f, 100, 10);
 	}
 
 	private static final int BOB_TICKS = 60;
@@ -39,6 +40,11 @@ public final class FloatingItem {
 		f.scene.every(options.period(), () -> {
 			f.frame++;
 			f.scene.tween(f.element, f.pose(), options.period());
+			// Motes drifting off the item at each keyframe are the whole idle shimmer, so a resting one stays cheap.
+			Vec3 at = pos.add(0, options.height(), 0);
+			double r = 0.5 * options.scale();
+			level.sendParticles(ParticleTypes.END_ROD, at.x, at.y, at.z, 2, r, r * 0.9, r, 0.01);
+			level.sendParticles(ParticleTypes.GLOW, at.x, at.y, at.z, 2, r * 0.8, r * 0.8, r * 0.8, 0.02);
 		});
 		f.scene.start();
 		return f;
@@ -50,25 +56,30 @@ public final class FloatingItem {
 		scene.touch();
 	}
 
-	/** Brief outline glow and a pop in size, for the moment something completes. */
+	/** Outline glow, a pop in size and a column of light, for the moment something completes. */
 	public void flash(int colour) {
 		Displays.glow(element, colour);
-		pop = 1.5f;
+		pop = 1.7f;
 		scene.tween(element, pose(), 2);
 		int now = scene.age();
-		scene.at(now + 3, () -> {
+		scene.at(now + 4, () -> {
 			pop = 1f;
-			scene.tween(element, pose(), 4);
+			scene.tween(element, pose(), 5);
 		});
-		scene.at(now + 8, () -> element.setGlowing(false));
+		scene.at(now + 10, () -> element.setGlowing(false));
+		Vec3 at = pos.add(0, options.height(), 0);
+		Beam.fire(level, at.add(0, -0.4, 0), at.add(0, 7, 0), new Beam.Options(colour, 0.45f, 10, false));
+		level.sendParticles(ColorParticleOption.create(ParticleTypes.FLASH, colour), at.x, at.y, at.z, 1, 0, 0, 0, 0);
+		Sfx.circle(level, at.add(0, -0.3, 0), 1.6, ParticleTypes.END_ROD, 24);
 	}
 
-	/** A small shell of copies of the item flying outward, with sparkles and a chime. */
+	/** A wide shell of copies of the item flying outward, with sparkles and a chime. */
 	public void burst() {
 		Vec3 at = pos.add(0, options.height(), 0);
-		Burst.sphere(level, at, 1.1, stack, new Burst.Options(14, 4, 1, 5, 0.22f));
-		Sfx.burst(level, at, ParticleTypes.END_ROD, 16, 0.12);
-		Sfx.play(level, at, SoundEvents.AMETHYST_BLOCK_CHIME, 1f, 1.4f);
+		Burst.sphere(level, at, 2.4, stack, new Burst.Options(18, 4, 2, 6, 0.55f));
+		Sfx.burst(level, at, ParticleTypes.END_ROD, 40, 0.3);
+		Sfx.play(level, at, SoundEvents.AMETHYST_BLOCK_CHIME, 1.2f, 1.4f);
+		Sfx.play(level, at, SoundEvents.AMETHYST_BLOCK_RESONATE, 1f, 1.1f);
 	}
 
 	public void stop() {

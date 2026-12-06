@@ -4,6 +4,8 @@ import eu.pb4.polymer.virtualentity.api.elements.DisplayElement;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.IntFunction;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.state.BlockState;
@@ -19,15 +21,16 @@ public final class Orbit {
 	/** {@code lifetime <= 0} keeps the orbit until the returned scene is stopped or the entity goes away. */
 	public static Scene items(Entity entity, List<ItemStack> items, double radius, int ticksPerTurn, int lifetime) {
 		return run(entity, items.size(), radius, ticksPerTurn, lifetime,
-			i -> Displays.fullBright(Displays.item(items.get(i), Xf.identity().scale(0.45f))));
+			i -> Displays.fullBright(Displays.item(items.get(i), Xf.identity().scale(0.65f))));
 	}
 
 	public static Scene blocks(Entity entity, List<BlockState> blocks, double radius, int ticksPerTurn, int lifetime) {
 		return run(entity, blocks.size(), radius, ticksPerTurn, lifetime,
-			i -> Displays.fullBright(Displays.block(blocks.get(i), Xf.identity().scale(0.35f).centered())));
+			i -> Displays.fullBright(Displays.block(blocks.get(i), Xf.identity().scale(0.5f).centered())));
 	}
 
 	private static Scene run(Entity entity, int count, double radius, int ticksPerTurn, int lifetime, IntFunction<DisplayElement> make) {
+		ServerLevel level = (ServerLevel) entity.level();
 		Scene scene = Scene.on(entity).budget(SceneVfx.Kind.COSMETIC, count);
 		if (lifetime > 0) {
 			scene.lifetime(lifetime);
@@ -54,8 +57,11 @@ public final class Orbit {
 				DisplayElement e = elements.get(i);
 				e.setOverridePos(centre);
 				boolean item = e instanceof eu.pb4.polymer.virtualentity.api.elements.ItemDisplayElement;
-				Xf xf = Xf.at(Math.cos(rad) * radius, 0, Math.sin(rad) * radius).rotY(-angle).scale(item ? 0.45f : 0.35f);
+				Xf xf = Xf.at(Math.cos(rad) * radius, 0, Math.sin(rad) * radius).rotY(-angle).scale(item ? 0.65f : 0.5f);
 				scene.tween(e, item ? xf : xf.centered(), period);
+				if (item) {
+					level.sendParticles(ParticleTypes.END_ROD, centre.x + Math.cos(rad) * radius, centre.y, centre.z + Math.sin(rad) * radius, 1, 0.08, 0.08, 0.08, 0);
+				}
 			}
 		});
 		return scene.start();

@@ -128,7 +128,7 @@ public final class Telegraph {
 		List<Cell> cells = found;
 		cells.sort(Comparator.comparingInt(Cell::reveal));
 
-		scene.budget(SceneVfx.Kind.ESSENTIAL, cells.size() * 2).lifetime(ticks + 6);
+		scene.budget(SceneVfx.Kind.ESSENTIAL, cells.size() * 2).lifetime(ticks + 8);
 		List<BlockDisplayElement> fills = new ArrayList<>(cells.size());
 		for (Cell c : cells) {
 			Displays.fullBright(scene.add(Displays.block(Displays.glass(colour), c.xf(0.06f))));
@@ -158,7 +158,13 @@ public final class Telegraph {
 				}
 			}
 		});
-		scene.at(ticks + 3, () -> {
+		scene.at(ticks + 2, () -> {
+			for (int i = 0; i < fills.size(); i++) {
+				fills.get(i).setBlockState(Displays.concrete(colour));
+				scene.tween(fills.get(i), cells.get(i).xf(0.3f), 2);
+			}
+		});
+		scene.at(ticks + 4, () -> {
 			for (int i = 0; i < fills.size(); i++) {
 				scene.tween(fills.get(i), cells.get(i).xf(0.01f), 3);
 			}

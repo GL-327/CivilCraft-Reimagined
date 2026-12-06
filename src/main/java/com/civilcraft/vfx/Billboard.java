@@ -10,6 +10,8 @@ import net.minecraft.world.phys.Vec3;
 
 /** A multi-line text board; the text stands on {@code pos} and faces the way an entity with that yaw would. */
 public final class Billboard {
+	private static final float DEFAULT_SCALE = 2.5f;
+
 	private final Scene scene;
 	private final TextDisplayElement text;
 
@@ -20,7 +22,10 @@ public final class Billboard {
 
 	public static Billboard create(ServerLevel level, Vec3 pos, float yaw, List<Component> lines) {
 		Scene scene = Scene.at(level, pos).budget(SceneVfx.Kind.ESSENTIAL, 1);
-		TextDisplayElement text = Displays.fullBright(Displays.text(join(lines), Xf.identity()));
+		// Scaled so the letters are readable from 5 to 8 blocks, on a dark plate that holds up against sky and snow.
+		TextDisplayElement text = Displays.fullBright(Displays.text(join(lines), Xf.identity().scale(DEFAULT_SCALE)));
+		text.setBackground(0xC0101018);
+		text.setShadow(true);
 		text.setYaw(yaw);
 		text.setViewRange(0.8f);
 		scene.add(text);

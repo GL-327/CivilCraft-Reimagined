@@ -6,7 +6,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.phys.Vec3;
 
-/** A stretched glowing core between two points, with a translucent halo. */
+/** A white-hot filament inside a coloured core, wrapped in a translucent halo. */
 public final class Beam {
 	/** {@code thickness} is the core width in blocks; {@code ticks} is the lifetime of a one-shot beam. */
 	public record Options(int colour, float thickness, int ticks, boolean particles) {
@@ -18,12 +18,14 @@ public final class Beam {
 	}
 
 	private static final int AIM_TICKS = 3;
-	private static final float HALO = 2.2f;
+	private static final float HALO = 2.8f;
+	private static final float HOT = 0.45f;
 
 	private final Scene scene;
 	private final Vec3 anchor;
 	private final BlockDisplayElement core;
 	private final BlockDisplayElement halo;
+	private final BlockDisplayElement hot;
 	private final float thickness;
 	private Vec3 from;
 	private Vec3 to;
@@ -33,9 +35,10 @@ public final class Beam {
 		this.from = from;
 		this.to = to;
 		this.thickness = o.thickness();
-		this.scene = Scene.at(level, from).budget(SceneVfx.Kind.COSMETIC, 2);
+		this.scene = Scene.at(level, from).budget(SceneVfx.Kind.COSMETIC, 3);
 		this.core = scene.add(Displays.fullBright(Displays.block(Displays.concrete(o.colour()), pose(from, to, thin))));
 		this.halo = scene.add(Displays.fullBright(Displays.block(Displays.glass(o.colour()), pose(from, to, thin * HALO))));
+		this.hot = scene.add(Displays.fullBright(Displays.block(Displays.concrete(0xFFFFFF), pose(from, to, thin * HOT))));
 	}
 
 	/** One-shot beam: thin at first, flares, then fades. */
@@ -47,9 +50,14 @@ public final class Beam {
 		b.scene.at(ticks - 3, () -> b.size(0.02f, 3));
 		b.scene.lifetime(ticks);
 		if (options.particles() && !b.scene.isSkipped()) {
-			b.scene.at(1, () -> Sfx.line(level, from, to, ParticleTypes.END_ROD, 1.2));
+			b.scene.at(1, () -> {
+				Sfx.line(level, from, to, ParticleTypes.END_ROD, 1.2);
+				Sfx.burst(level, from, ParticleTypes.END_ROD, 6, 0.12);
+				Sfx.burst(level, to, ParticleTypes.END_ROD, 10, 0.2);
+			});
 		}
 		Sfx.play(level, from, SoundEvents.BEACON_ACTIVATE, 0.6f, 1.6f);
+		Sfx.play(level, from, SoundEvents.FIREWORK_ROCKET_BLAST, 0.5f, 0.8f);
 		b.scene.start();
 		return b;
 	}
@@ -72,6 +80,7 @@ public final class Beam {
 		Beam b = new Beam(level, pos, top, o, 0.1f);
 		b.core.setViewRange(32);
 		b.halo.setViewRange(32);
+		b.hot.setViewRange(32);
 		b.scene.at(1, () -> b.size(o.thickness(), 10));
 		boolean[] wide = {false};
 		b.scene.every(30, () -> {
@@ -107,6 +116,7 @@ public final class Beam {
 	private void size(float width, int ticks) {
 		scene.tween(core, pose(from, to, width), ticks);
 		scene.tween(halo, pose(from, to, width * HALO), ticks);
+		scene.tween(hot, pose(from, to, width * HOT), ticks);
 	}
 
 	/** Cube stretched along +Z and aimed at the target; the pivot puts its start face on {@code from}. */

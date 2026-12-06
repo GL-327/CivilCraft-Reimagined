@@ -15,7 +15,7 @@ import net.minecraft.world.phys.Vec3;
 public final class Shockwave {
 	/** {@code jump} is the peak lift in blocks; {@code waveGap} the ticks between concentric waves. */
 	public record Options(int waves, double jump, int waveGap, double spacing) {
-		public static final Options DEFAULT = new Options(3, 0.55, 3, 1.15);
+		public static final Options DEFAULT = new Options(3, 0.8, 3, 1.15);
 	}
 
 	private static final int MAX_PER_WAVE = 96;
@@ -42,6 +42,10 @@ public final class Shockwave {
 			double lift = options.jump() * (1 - 0.2 * w);
 			// Pieces appear at rest exactly over the real blocks, then the tweens begin a tick later.
 			scene.at(delay, () -> {
+				for (int i = 0; i < pieces.size(); i += 4) {
+					Piece dust = pieces.get(i);
+					level.sendParticles(ParticleTypes.CLOUD, center.x + dust.x(), center.y + dust.y() + 1.1, center.z + dust.z(), 1, 0.2, 0.05, 0.2, 0.02);
+				}
 				for (int i = 0; i < pieces.size(); i += 3) {
 					Piece p = pieces.get(i);
 					level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, p.element().getBlockState()), center.x + p.x(), center.y + p.y() + 1.0, center.z + p.z(), 3, 0.3, 0.1, 0.3, 0.05);
@@ -50,7 +54,7 @@ public final class Shockwave {
 			scene.at(delay + 1, () -> {
 				for (Piece p : pieces) {
 					double h = lift * (0.7 + random.nextDouble() * 0.6);
-					float tilt = 10 + random.nextFloat() * 10;
+					float tilt = 14 + random.nextFloat() * 14;
 					scene.tween(p.element(), pose(p.x(), p.y(), p.z(), p.dirX(), p.dirZ(), h, tilt), 3);
 				}
 			});

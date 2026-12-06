@@ -255,7 +255,7 @@ public final class Damage {
 		double amount = resolved.amount() * Math.min(1, vanillaDealt / resolved.vanilla());
 		if (amount >= 0.5) {
 			// Players have no number style of their own; FIRE is the red one.
-			DamageNumbers.Style style = victim instanceof Player ? DamageNumbers.Style.FIRE : resolved.style();
+			DamageNumbers.Style style = victim instanceof Player ? DamageNumbers.Style.HURT : resolved.style();
 			DamageNumbers.show(level, numberPos(victim), amount, style);
 		}
 		if (resolved.attacker() instanceof ServerPlayer player && !(victim instanceof Player)) {

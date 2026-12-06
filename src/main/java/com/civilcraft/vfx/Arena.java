@@ -40,7 +40,7 @@ public final class Arena {
 		int pillarCount = Math.max(6, Math.min(40, (int) Math.round(2 * Math.PI * radius / 3.2)));
 		int outerCount = Math.max(12, Math.min(48, (int) Math.round(2 * Math.PI * radius * 0.9 / 2.2)));
 		int innerCount = Math.max(8, Math.min(32, (int) Math.round(2 * Math.PI * radius * 0.6 / 2.2)));
-		Scene scene = Scene.at(level, center).budget(SceneVfx.Kind.ESSENTIAL, pillarCount + outerCount + innerCount + 8);
+		Scene scene = Scene.at(level, center).budget(SceneVfx.Kind.ESSENTIAL, pillarCount * 2 + outerCount + innerCount + 8);
 		Arena arena = new Arena(scene);
 		RandomSource random = level.getRandom();
 		BlockPos.MutableBlockPos scratch = new BlockPos.MutableBlockPos();
@@ -63,6 +63,10 @@ public final class Arena {
 			Xf full = Xf.at(x, y - 1, z).rotY(yaw).rotZ(lean).scale(w, h, w).pivot(0.5f, 0, 0.5f);
 			Xf hidden = Xf.at(x, y - 1, z).rotY(yaw).rotZ(lean).scale(w, 0.02f, w).pivot(0.5f, 0, 0.5f);
 			arena.pillars.add(new Part(scene.add(Displays.block(options.pillar(), hidden)), full, hidden, center.add(x, y, z)));
+			// A lit crown on each pillar, riding up with it, so the ring still reads as a ring at night.
+			Xf crownFull = Xf.at(x, y - 1 + h + 0.2, z).rotY(45).rotX(45).scale(w * 0.55f).centered();
+			Xf crownHidden = Xf.at(x, y - 1, z).scale(0.001f).centered();
+			arena.pillars.add(new Part(scene.add(Displays.fullBright(Displays.block(options.glyph(), crownHidden))), crownFull, crownHidden, center.add(x, y, z)));
 		}
 		arena.ring(level, center, radius * 0.9, outerCount, options.glyph(), scratch);
 		arena.ring(level, center, radius * 0.6, innerCount, options.glyph(), scratch);

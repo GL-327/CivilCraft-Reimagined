@@ -17,7 +17,7 @@ import net.minecraft.world.phys.Vec3;
 public final class Erupt {
 	/** {@code stagger} spreads the thrusts outward from the centre over that many ticks. */
 	public record Options(float height, float width, int hold, int stagger) {
-		public static final Options DEFAULT = new Options(2.6f, 0.9f, 14, 8);
+		public static final Options DEFAULT = new Options(4.2f, 1.6f, 16, 12);
 	}
 
 	/** Coordinates are relative to the scene origin. */
@@ -64,7 +64,7 @@ public final class Erupt {
 			scene.at(delay, () -> {
 				scene.tween(s.element(), s.pose(h * 1.15f), 2);
 				double wx = center.x + s.x(), wy = center.y + s.y(), wz = center.z + s.z();
-				level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, level.getBlockState(BlockPos.containing(wx, wy - 0.5, wz))), wx, wy + 0.1, wz, 4, 0.3, 0.1, 0.3, 0.08);
+				level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, level.getBlockState(BlockPos.containing(wx, wy - 0.5, wz))), wx, wy + 0.1, wz, 6, 0.4, 0.1, 0.4, 0.1);
 			});
 			scene.at(delay + 2, () -> scene.tween(s.element(), s.pose(h), 2));
 			scene.at(delay + 3 + options.hold(), () -> scene.tween(s.element(), s.pose(0.02f), 6));
@@ -72,6 +72,8 @@ public final class Erupt {
 		}
 		if (!spikes.isEmpty()) {
 			Sfx.play(level, center, SoundEvents.STONE_BREAK, 1.2f, 0.6f);
+			scene.at(1, () -> Sfx.play(level, center, SoundEvents.GENERIC_EXPLODE.value(), 0.8f, 0.7f));
+			scene.at(1 + options.stagger() / 2, () -> Sfx.play(level, center, SoundEvents.POINTED_DRIPSTONE_LAND, 1.2f, 0.6f));
 		}
 		return scene.lifetime(end + 1).start();
 	}

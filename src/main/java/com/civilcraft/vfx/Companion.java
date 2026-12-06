@@ -6,6 +6,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -19,7 +20,7 @@ import net.minecraft.world.phys.Vec3;
  */
 public final class Companion {
 	public record Options(float scale, double side, double height, double behind) {
-		public static final Options DEFAULT = new Options(0.45f, 0.55, 1.75, 0.1);
+		public static final Options DEFAULT = new Options(0.6f, 0.65, 1.8, 0.1);
 	}
 
 	private static final Map<UUID, Companion> ACTIVE = new HashMap<>();
@@ -124,6 +125,9 @@ public final class Companion {
 			element.setTeleportDuration(jump ? 0 : GLIDE);
 			element.setOverridePos(target);
 			last = target;
+			if (phase % (PERIOD * 4) == 0) {
+				level.sendParticles(ParticleTypes.END_ROD, target.x, target.y, target.z, 1, 0.12, 0.12, 0.12, 0.005);
+			}
 		}
 	}
 

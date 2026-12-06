@@ -31,9 +31,24 @@ final class VfxCommand {
 
 	static {
 		DEMOS.put("numbers", (l, p, who) -> {
+			// One of each style in a staggered row, then a rapid combo on a single spot to show the fan.
 			for (DamageNumbers.Style s : DamageNumbers.Style.values()) {
-				DamageNumbers.show(l, p.add((s.ordinal() - 4.5) * 0.9, 1.5, 0), 12_345 + s.ordinal() * 1_111, s);
+				DamageNumbers.show(l, p.add((s.ordinal() - 5) * 2.0, 1.5 + (s.ordinal() % 2) * 0.8, 0), 12_345 + s.ordinal() * 1_111, s);
 			}
+			Scene combo = Scene.at(l, p.add(0, 0.3, -3.5));
+			for (int i = 1; i <= 5; i++) {
+				double dmg = 800 * i;
+				DamageNumbers.Style style = i == 4 ? DamageNumbers.Style.CRIT : DamageNumbers.Style.NORMAL;
+				combo.at(i * 3, () -> DamageNumbers.show(l, p.add(0, 0.3, -3.5), dmg, style));
+			}
+			combo.lifetime(20).start();
+		});
+		DEMOS.put("swing", (l, p, who) -> {
+			// From the caster's own eyes, as the wielder and bystanders see it.
+			ItemStack blade = new ItemStack(Items.DIAMOND_SWORD);
+			Vec3 eye = who.getEyePosition().add(0, -0.3, 0);
+			Slash.arc(l, eye, who.getYRot(), 0, 3.2, 140, blade, Slash.Options.DEFAULT);
+			Scene.at(l, eye).at(14, () -> Slash.overhead(l, eye, who.getYRot(), 0, 3.2, 170, blade, Slash.Options.DEFAULT)).lifetime(15).start();
 		});
 		DEMOS.put("shockwave", (l, p, who) -> Shockwave.ring(l, p, 9, Shockwave.Options.DEFAULT));
 		DEMOS.put("telegraph", (l, p, who) -> {
@@ -41,6 +56,10 @@ final class VfxCommand {
 			Telegraph.ring(l, p.add(0, 0, 0), 2, 5, 60, 0xFFAA22);
 			Telegraph.line(l, p.add(6, 0, -4), p.add(6, 0, 6), 2.5, 60, 0xFF3322);
 			Telegraph.cone(l, p.add(14, 0, 0), new Vec3(1, 0, 0), 70, 9, 60, 0xFF22AA);
+		});
+		DEMOS.put("inside", (l, p, who) -> {
+			Telegraph.circle(l, who.position(), 4, 60, 0xFF3322);
+			Telegraph.ring(l, who.position(), 5, 7, 60, 0xFFAA22);
 		});
 		DEMOS.put("beam", (l, p, who) -> {
 			Beam.fire(l, p.add(-4, 1.5, 0), p.add(6, 3.5, 3), Beam.Options.DEFAULT);
@@ -61,7 +80,7 @@ final class VfxCommand {
 			Slash.overhead(l, p.add(3, 1.2, 0), 0, 0, 3.2, 170, blade, Slash.Options.DEFAULT);
 		});
 		DEMOS.put("orbit", (l, p, who) -> Orbit.items(who, List.of(new ItemStack(Items.DIAMOND), new ItemStack(Items.EMERALD), new ItemStack(Items.AMETHYST_SHARD), new ItemStack(Items.GOLD_INGOT)), 1.3, 60, 200));
-		DEMOS.put("erupt", (l, p, who) -> Erupt.spikes(l, p, 6, 18, Blocks.POINTED_DRIPSTONE.defaultBlockState(), Erupt.Options.DEFAULT));
+		DEMOS.put("erupt", (l, p, who) -> Erupt.spikes(l, p, 7, 42, Blocks.POINTED_DRIPSTONE.defaultBlockState(), Erupt.Options.DEFAULT));
 		DEMOS.put("arena", (l, p, who) -> {
 			Arena arena = Arena.raise(l, p, 10, Arena.Options.DEFAULT);
 			arena.scene().at(160, arena::close);
