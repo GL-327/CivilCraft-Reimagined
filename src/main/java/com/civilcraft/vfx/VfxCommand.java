@@ -1,0 +1,132 @@
+package com.civilcraft.vfx;
+
+import com.civilcraft.core.Perms;
+import com.mojang.brigadier.CommandDispatcher;
+import com.mojang.brigadier.builder.LiteralArgumentBuilder;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import net.minecraft.commands.CommandSourceStack;
+import net.minecraft.commands.Commands;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.HitResult;
+import net.minecraft.world.phys.Vec3;
+
+/** {@code /cca vfx <effect>} plays an effect at the block you look at; {@code all} lays them out in a row. */
+final class VfxCommand {
+	@FunctionalInterface
+	private interface Demo {
+		void play(ServerLevel level, Vec3 at, ServerPlayer player);
+	}
+
+	private static final Map<String, Demo> DEMOS = new LinkedHashMap<>();
+
+	static {
+		DEMOS.put("numbers", (l, p, who) -> {
+			for (DamageNumbers.Style s : DamageNumbers.Style.values()) {
+				DamageNumbers.show(l, p.add((s.ordinal() - 4.5) * 0.9, 1.5, 0), 12_345 + s.ordinal() * 1_111, s);
+			}
+		});
+		DEMOS.put("shockwave", (l, p, who) -> Shockwave.ring(l, p, 9, Shockwave.Options.DEFAULT));
+		DEMOS.put("telegraph", (l, p, who) -> {
+			Telegraph.circle(l, p.add(-8, 0, 0), 4, 60, 0xFF3322);
+			Telegraph.ring(l, p.add(0, 0, 0), 2, 5, 60, 0xFFAA22);
+			Telegraph.line(l, p.add(6, 0, -4), p.add(6, 0, 6), 2.5, 60, 0xFF3322);
+			Telegraph.cone(l, p.add(14, 0, 0), new Vec3(1, 0, 0), 70, 9, 60, 0xFF22AA);
+		});
+		DEMOS.put("beam", (l, p, who) -> {
+			Beam.fire(l, p.add(-4, 1.5, 0), p.add(6, 3.5, 3), Beam.Options.DEFAULT);
+			Beam.sky(l, p.add(0, 0, 6), 200, 0x55AAFF);
+		});
+		DEMOS.put("tether", (l, p, who) -> {
+			Entity other = l.getEntities((Entity) null, who.getBoundingBox().inflate(24), e -> e != who && e instanceof LivingEntity).stream().findFirst().orElse(null);
+			if (other == null) {
+				who.sendSystemMessage(Component.literal("Needs another living entity within 24 blocks"));
+				return;
+			}
+			Tether tether = Tether.link(who, other, Tether.Options.CHAIN);
+			Scene.at(l, p).at(300, tether::stop).lifetime(301).start();
+		});
+		DEMOS.put("slash", (l, p, who) -> {
+			ItemStack blade = new ItemStack(Items.DIAMOND_SWORD);
+			Slash.arc(l, p.add(-2, 1.2, 0), 0, 0, 3.2, 140, blade, Slash.Options.DEFAULT);
+			Slash.overhead(l, p.add(3, 1.2, 0), 0, 0, 3.2, 170, blade, Slash.Options.DEFAULT);
+		});
+		DEMOS.put("orbit", (l, p, who) -> Orbit.items(who, List.of(new ItemStack(Items.DIAMOND), new ItemStack(Items.EMERALD), new ItemStack(Items.AMETHYST_SHARD), new ItemStack(Items.GOLD_INGOT)), 1.3, 60, 200));
+		DEMOS.put("erupt", (l, p, who) -> Erupt.spikes(l, p, 6, 18, Blocks.POINTED_DRIPSTONE.defaultBlockState(), Erupt.Options.DEFAULT));
+		DEMOS.put("arena", (l, p, who) -> {
+			Arena arena = Arena.raise(l, p, 10, Arena.Options.DEFAULT);
+			arena.scene().at(160, arena::close);
+		});
+		DEMOS.put("meteor", (l, p, who) -> Meteor.fall(l, p, Meteor.Options.DEFAULT, () -> who.sendSystemMessage(Component.literal("Impact"))));
+		DEMOS.put("burst", (l, p, who) -> {
+			Burst.sphere(l, p.add(-3, 2, 0), 3, Blocks.AMETHYST_BLOCK.defaultBlockState(), Burst.Options.DEFAULT);
+			Burst.sphere(l, p.add(3, 2, 0), 3, new ItemStack(Items.NETHER_STAR), Burst.Options.DEFAULT);
+		});
+		DEMOS.put("item", (l, p, who) -> {
+			FloatingItem item = FloatingItem.levitate(l, p.add(0, 1, 0), new ItemStack(Items.NETHERITE_SWORD), FloatingItem.Options.DEFAULT);
+			item.scene().at(60, () -> {
+				item.flash(0xFFD24A);
+				item.burst();
+			}).at(120, item::stop);
+		});
+		DEMOS.put("board", (l, p, who) -> {
+			Billboard board = Billboard.create(l, p.add(0, 1.5, 0), who.getYRot() + 180,
+				List.of(Component.literal("Reforge Anvil"), Component.literal("Place a weapon to begin")));
+			board.scene().at(200, board::stop);
+		});
+		DEMOS.put("companion", (l, p, who) -> Companion.follow(who, new ItemStack(Items.ALLAY_SPAWN_EGG)));
+		DEMOS.put("sfx", (l, p, who) -> {
+			Sfx.risingChime(l, p, 5, 3, 0.8f);
+			Sfx.circle(l, p.add(0, 0.2, 0), 3, net.minecraft.core.particles.ParticleTypes.END_ROD, 24);
+			Sfx.helix(l, p, 1, 4, 3, net.minecraft.core.particles.ParticleTypes.END_ROD, 48);
+			Sfx.sphere(l, p.add(0, 2, 5), 1.5, net.minecraft.core.particles.ParticleTypes.END_ROD, 40);
+		});
+	}
+
+	private VfxCommand() {
+	}
+
+	static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
+		LiteralArgumentBuilder<CommandSourceStack> vfx = Commands.literal("vfx").requires(Perms.admin());
+		for (String name : DEMOS.keySet()) {
+			vfx.then(Commands.literal(name).executes(c -> {
+				ServerPlayer player = c.getSource().getPlayerOrException();
+				DEMOS.get(name).play(player.level(), target(player), player);
+				return 1;
+			}));
+		}
+		vfx.then(Commands.literal("all").executes(c -> {
+			ServerPlayer player = c.getSource().getPlayerOrException();
+			Vec3 origin = target(player);
+			int i = 0;
+			for (Demo demo : DEMOS.values()) {
+				// Laid out along the world X axis, 24 blocks apart, so each effect has its own space.
+				demo.play(player.level(), origin.add(i++ * 24, 0, 0), player);
+			}
+			return DEMOS.size();
+		}));
+		vfx.then(Commands.literal("stats").executes(c -> {
+			c.getSource().sendSuccess(() -> Component.literal(
+				SceneVfx.liveScenes() + " scenes, " + SceneVfx.liveElements() + " of " + SceneVfx.ELEMENT_BUDGET + " elements"), false);
+			return SceneVfx.liveScenes();
+		}));
+		dispatcher.register(Commands.literal("cca").then(vfx));
+	}
+
+	private static Vec3 target(ServerPlayer player) {
+		HitResult hit = player.pick(48, 1f, false);
+		if (hit instanceof BlockHitResult block && hit.getType() == HitResult.Type.BLOCK) {
+			return Vec3.atBottomCenterOf(block.getBlockPos().above());
+		}
+		return player.position();
+	}
+}
