@@ -189,7 +189,7 @@ class FamilyFightsTest {
 	@Test
 	void minionsHitForTheCatalogShareOfTheirTier() {
 		assertEquals(300, ZombieSlayer.T1_THRALL.profile().maxHp(), EPS);
-		assertEquals(1_200, ZombieSlayer.T2_THRALL.profile().maxHp(), EPS);
+		assertEquals(800, ZombieSlayer.T2_THRALL.profile().maxHp(), EPS);
 		assertEquals(Gear.G1.raw(8), ZombieSlayer.T1_THRALL.profile().damage(), EPS);
 		assertEquals(Gear.G2.raw(8), ZombieSlayer.T2_THRALL.profile().damage(), EPS);
 		assertEquals(Gear.G1.raw(6), SpiderSlayer.T1_SPIDERLING.profile().damage(), EPS);

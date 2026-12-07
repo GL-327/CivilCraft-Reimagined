@@ -49,7 +49,7 @@ public final class ZombieSlayer {
 
 	private static final int ROT = 0x6FA35A;
 	private static final int GRAVE_DIRT = 0x6B4A2B;
-	private static final int THRALL_CAP = 8;
+	private static final int THRALL_CAP = 6;
 	private static final int BREATH_PULSES = 4;
 	private static final int HUNGER_TICKS = 120;
 	private static final int RITES_SPIKES = 3;
@@ -72,7 +72,7 @@ public final class ZombieSlayer {
 		.equip(EquipmentSlot.HEAD, "minecraft:leather_helmet");
 
 	static final MobType T2_THRALL = MobType.define("grave_thrall_ii", EntityTypes.ZOMBIE)
-		.name("Grave Thrall II").level(40).hp(1_200).damage(Gear.G2.raw(8)).scale(1.1)
+		.name("Grave Thrall II").level(40).hp(800).damage(Gear.G2.raw(8)).scale(1.1)
 		.equip(EquipmentSlot.HEAD, "minecraft:leather_helmet");
 
 	static final Loot T1_LOOT = Loot.of(

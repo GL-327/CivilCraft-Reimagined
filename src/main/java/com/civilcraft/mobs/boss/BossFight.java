@@ -426,6 +426,11 @@ public abstract class BossFight {
 		return age < stunUntil;
 	}
 
+	/** The move being wound up or recovered from right now, or null while the boss walks and swings plainly. */
+	public @Nullable Move casting() {
+		return casting;
+	}
+
 	/** The moves in the order they were declared, for tests that check every one against the catalog. */
 	public List<Move> moves() {
 		return List.copyOf(moves);

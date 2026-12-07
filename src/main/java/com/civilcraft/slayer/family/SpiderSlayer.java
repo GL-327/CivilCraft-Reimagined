@@ -67,14 +67,14 @@ public final class SpiderSlayer {
 	private static final int VENOM = 0x7FD14A;
 	private static final int SILK = 0xE8E8E8;
 	private static final BlockState WOOL = Blocks.WOOL.white().defaultBlockState();
-	private static final double SAC_RING = 10;
+	private static final double SAC_RING = 6;
 	private static final double MOTHER_RING = 13;
 	private static final int HATCH_SAC_HITS = 2;
 	private static final int MOTHER_SAC_HITS = 3;
-	private static final int SPIDERLING_CAP = 12;
+	private static final int SPIDERLING_CAP = 8;
 	private static final int MOTHER_SPAWN_TICKS = 160;
 	private static final int ROOT_TICKS = 20;
-	private static final int BASIC_POISON_TICKS = 40;
+	private static final int BASIC_POISON_TICKS = 30;
 	private static final int NOVA_POISON_TICKS = 60;
 	private static final double NOVA_SPEED = 0.4;
 	private static final int NOVA_TICKS = 42;
