@@ -20,6 +20,7 @@ import java.util.UUID;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.minecraft.commands.Commands;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.util.Prediction;
 import net.minecraft.world.entity.npc.villager.VillagerProfession;
 import net.minecraft.world.item.ItemStack;
@@ -96,9 +97,10 @@ public final class BazaarMenu extends Menu {
 		return CustomItems.stack(product, count);
 	}
 
+	// Counting and taking only look at the hotbar and backpack, never at what the player is wearing or holding in the off hand.
 	static int count(ServerPlayer player, String product) {
 		int total = 0;
-		for (int i = 0; i < player.getInventory().getContainerSize(); i++) {
+		for (int i = 0; i < Inventory.INVENTORY_SIZE; i++) {
 			ItemStack stack = player.getInventory().getItem(i);
 			if (product.equals(CustomItems.idOf(stack))) {
 				total += stack.getCount();
@@ -109,7 +111,7 @@ public final class BazaarMenu extends Menu {
 
 	static void take(ServerPlayer player, String product, int amount) {
 		int left = amount;
-		for (int i = 0; i < player.getInventory().getContainerSize() && left > 0; i++) {
+		for (int i = 0; i < Inventory.INVENTORY_SIZE && left > 0; i++) {
 			ItemStack stack = player.getInventory().getItem(i);
 			if (product.equals(CustomItems.idOf(stack))) {
 				int used = Math.min(left, stack.getCount());

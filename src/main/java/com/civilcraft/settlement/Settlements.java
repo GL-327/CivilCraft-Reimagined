@@ -9,6 +9,7 @@ import com.civilcraft.core.text.Txt;
 import com.civilcraft.economy.Coins;
 import com.civilcraft.economy.Reason;
 import com.civilcraft.economy.Treasury;
+import com.civilcraft.items.station.Sessions;
 import com.civilcraft.settlement.scan.Appeal;
 import com.civilcraft.settlement.scan.Cells;
 import com.civilcraft.world.station.Station;
@@ -212,6 +213,7 @@ public final class Settlements {
 		if (level != null) {
 			for (Station station : Stations.all()) {
 				if (settlement.id.equals(station.get(Cornerstone.OWNER_KEY)) && station.dimension.equals(settlement.dimension)) {
+					Sessions.release(station);
 					Stations.remove(station);
 				}
 			}

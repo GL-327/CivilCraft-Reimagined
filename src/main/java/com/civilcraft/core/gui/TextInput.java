@@ -44,7 +44,10 @@ public final class TextInput {
 		});
 	}
 
-	/** Whole numbers, optionally with separators and a k, m, b or t suffix. Empty when invalid or negative. */
+	// The most a purse can hold. Nothing a player types should be larger, and sums built from typed amounts stay far from overflow.
+	private static final BigDecimal MAX_AMOUNT = BigDecimal.valueOf(10_000_000_000_000L);
+
+	/** Whole numbers, optionally with separators and a k, m, b or t suffix. Empty when invalid, negative or absurdly large. */
 	public static OptionalLong parseAmount(String text) {
 		String clean = text.trim().toLowerCase().replace(",", "").replace("_", "").replace(" ", "");
 		if (clean.isEmpty()) {
@@ -60,7 +63,7 @@ public final class TextInput {
 		String number = multiplier == 1 ? clean : clean.substring(0, clean.length() - 1);
 		try {
 			BigDecimal value = new BigDecimal(number).multiply(BigDecimal.valueOf(multiplier)).setScale(0, RoundingMode.DOWN);
-			return value.signum() < 0 ? OptionalLong.empty() : OptionalLong.of(value.longValueExact());
+			return value.signum() < 0 || value.compareTo(MAX_AMOUNT) > 0 ? OptionalLong.empty() : OptionalLong.of(value.longValueExact());
 		} catch (NumberFormatException | ArithmeticException e) {
 			return OptionalLong.empty();
 		}

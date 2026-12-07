@@ -26,6 +26,7 @@ import java.util.function.LongSupplier;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.minecraft.commands.Commands;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.npc.villager.VillagerProfession;
 import net.minecraft.world.item.ItemStack;
 import org.jspecify.annotations.Nullable;
@@ -153,7 +154,7 @@ public final class Shop {
 		}
 		int count = 0;
 		var inventory = player.getInventory();
-		for (int slot = 0; slot < inventory.getContainerSize() && count < limit; slot++) {
+		for (int slot = 0; slot < Inventory.INVENTORY_SIZE && count < limit; slot++) {
 			ItemStack stack = inventory.getItem(slot);
 			if (id.equals(CustomItems.idOf(stack))) {
 				int take = Math.min(limit - count, stack.getCount());
@@ -186,7 +187,7 @@ public final class Shop {
 	static int count(ServerPlayer player, String id) {
 		int count = 0;
 		var inventory = player.getInventory();
-		for (int slot = 0; slot < inventory.getContainerSize(); slot++) {
+		for (int slot = 0; slot < Inventory.INVENTORY_SIZE; slot++) {
 			ItemStack stack = inventory.getItem(slot);
 			if (id.equals(CustomItems.idOf(stack))) {
 				count += stack.getCount();

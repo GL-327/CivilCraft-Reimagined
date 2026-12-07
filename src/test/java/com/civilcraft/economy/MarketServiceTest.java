@@ -271,6 +271,20 @@ class MarketServiceTest {
 	}
 
 	@Test
+	void anOrderWhoseTotalWouldOverflowIsRefused() {
+		UUID buyer = player(1_000);
+		advance(3);
+		long escrow = Treasury.account("bazaar").balance();
+		// 2^48 x 2^16 wraps to zero in a long: such an order used to cost nothing and still bought.
+		assertFalse(Bazaar.placeBuyOrder(buyer, "enchanted_iron", 1L << 48, 1 << 16).ok());
+		assertFalse(Bazaar.placeBuyOrder(buyer, "enchanted_iron", Bazaar.MAX_PRICE + 1, 1).ok());
+		assertFalse(Bazaar.placeSellOffer(buyer, "enchanted_iron", 1L << 48, 1 << 16).ok());
+		assertEquals(1_000, Coins.purse(buyer));
+		assertEquals(escrow, Treasury.account("bazaar").balance());
+		assertTrue(Bazaar.claim(buyer).items.isEmpty());
+	}
+
+	@Test
 	void aRestartKeepsOrdersAndClaims() {
 		UUID buyer = player(5_000_000);
 		UUID seller = player(0);

@@ -1,6 +1,7 @@
 package com.civilcraft.economy.bazaar;
 
 import com.civilcraft.core.data.JsonStore;
+import com.civilcraft.economy.Coins;
 import com.civilcraft.economy.MarketMakerService;
 import com.civilcraft.economy.Reason;
 import com.civilcraft.economy.Treasury;
@@ -60,6 +61,8 @@ public final class Bazaar {
 	private static final JsonStore<State> STORE = JsonStore.open("bazaar.json", State.class, State::new);
 	private static final Treasury ESCROW = Treasury.account("bazaar");
 	private static final int KEEP_DAYS = 5;
+	public static final int MAX_QUANTITY = 100_000;
+	public static final long MAX_PRICE = Coins.MAX_BALANCE / MAX_QUANTITY;
 
 	/** Tells a player something happened to an order of theirs; the server wires this up. */
 	public static BiConsumer<UUID, String> notifier = (player, text) -> {
@@ -110,8 +113,16 @@ public final class Bazaar {
 		return new Outcome(null, result.filledQuantity(), gross, null);
 	}
 
+	/** Bounds that keep price times quantity inside a purse, so the escrow sum can never wrap around to a small number. */
+	private static boolean sane(long price, int quantity) {
+		return price > 0 && price <= MAX_PRICE && quantity > 0 && quantity <= MAX_QUANTITY;
+	}
+
 	/** The caller has already taken the items; a rejected offer is returned as an error and the items are the caller's again. */
 	public static Outcome placeSellOffer(UUID player, String product, long price, int quantity) {
+		if (!sane(price, quantity)) {
+			return Outcome.fail("Invalid order");
+		}
 		PlaceResult result = maker().placeOrder(player, product, false, price, quantity, MarketMakerService.marketStep());
 		if (!result.accepted()) {
 			return Outcome.fail(result.rejected());
@@ -121,7 +132,7 @@ public final class Bazaar {
 	}
 
 	public static Outcome placeBuyOrder(UUID player, String product, long price, int quantity) {
-		if (price <= 0 || quantity <= 0) {
+		if (!sane(price, quantity)) {
 			return Outcome.fail("Invalid order");
 		}
 		long escrow = price * quantity;

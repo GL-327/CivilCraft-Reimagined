@@ -42,4 +42,11 @@ class TextInputTest {
 		assertTrue(parse("1.2.3").isEmpty());
 		assertTrue(parse("99999999999999999999").isEmpty());
 	}
+
+	@Test
+	void nothingAboveAFullPurse() {
+		assertEquals(10_000_000_000_000L, parse("10t").getAsLong());
+		assertTrue(parse("10000000000001").isEmpty());
+		assertTrue(parse("281474976710656").isEmpty());
+	}
 }

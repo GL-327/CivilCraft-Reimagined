@@ -191,6 +191,13 @@ public final class Sieges {
 			spawnBatch(siege, settlement, level);
 		}
 		List<Mob> alive = Mobs.ownedBy(siege.owner).stream().filter(Mob::isAlive).toList();
+		// An attacker that left with its chunk was not beaten. It counts as having got through, or walking away would win the siege.
+		for (Mob mob : siege.seen) {
+			if (mob.getRemovalReason() != null && !mob.getRemovalReason().shouldDestroy()) {
+				siege.breaches += siege.bosses.contains(mob.getUUID()) ? SiegeRules.FAIL_AT : 1;
+			}
+		}
+		siege.seen = alive;
 		int regular = 0;
 		for (Mob mob : alive) {
 			if (!siege.bosses.contains(mob.getUUID())) {

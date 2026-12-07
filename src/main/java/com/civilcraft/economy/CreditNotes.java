@@ -18,6 +18,7 @@ import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -73,6 +74,15 @@ public final class CreditNotes {
 
 	public static void init() {
 		ServerLifecycleEvents.SERVER_STARTED.register(server -> Tasks.every(SWEEP_TICKS, CreditNotes::sweep));
+		// A note that expired while its chunk was unloaded could not be removed then; it goes when the chunk next loads.
+		ServerEntityEvents.ENTITY_LOAD.register((entity, level) -> {
+			if (entity instanceof ItemEntity item) {
+				String id = idOf(item.getItem());
+				if (id != null && !STORE.get().live.containsKey(id)) {
+					item.discard();
+				}
+			}
+		});
 		Tooltips.addSection(50, (stack, item, viewer, out) -> {
 			if (!item.id().equals(ID)) {
 				return;

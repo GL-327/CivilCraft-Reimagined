@@ -11,6 +11,7 @@ import com.civilcraft.items.relic.Relics;
 import com.civilcraft.items.reforge.Reforges;
 import com.civilcraft.items.station.ReforgeAnvil;
 import com.civilcraft.items.station.RunicAltar;
+import com.civilcraft.items.station.Sessions;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
@@ -49,6 +50,7 @@ public final class CustomItems {
 		Reforges.init();
 		RunicAltar.init();
 		ReforgeAnvil.init();
+		Sessions.init();
 		Enchants.init();
 		Relics.init();
 		Pets.init();

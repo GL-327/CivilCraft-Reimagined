@@ -9,6 +9,7 @@ import com.civilcraft.core.player.Profiles;
 import com.civilcraft.stats.Mana;
 import com.civilcraft.stats.PlayerStats;
 import java.nio.file.Path;
+import net.fabricmc.fabric.api.entity.event.v1.ServerPlayerEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.minecraft.world.level.storage.LevelResource;
 
@@ -38,6 +39,10 @@ public final class Core {
 			minutesSinceSave = 0;
 			Tasks.every(20 * 60, Core::autosave);
 		});
+		// Inventories are saved by the game, coins and claims by us. Writing ours at the same moments (every world save and
+		// every time a player leaves) means a crash rolls both back to the same point instead of leaving items without their price.
+		ServerLifecycleEvents.AFTER_SAVE.register((server, flush, force) -> saveAll());
+		ServerPlayerEvents.LEAVE.register(player -> saveAll());
 		ServerLifecycleEvents.SERVER_STOPPING.register(server -> saveAll());
 		ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
 			// Players are gone by now; this catches anything changed while the server shut down.

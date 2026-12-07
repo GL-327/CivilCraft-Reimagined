@@ -4,6 +4,7 @@ import com.civilcraft.core.Ids;
 import com.civilcraft.core.Perms;
 import com.civilcraft.core.Tasks;
 import com.civilcraft.core.hud.ActionBar;
+import com.civilcraft.mobs.Mobs;
 import com.civilcraft.stats.damage.Damage;
 import com.civilcraft.core.text.Txt;
 import java.util.ArrayList;
@@ -18,6 +19,11 @@ import net.minecraft.core.Direction;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.tags.DamageTypeTags;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.monster.Enemy;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -149,6 +155,26 @@ public final class Protection {
 
 	public static boolean allowsSpawn(ServerLevel level, BlockPos pos) {
 		return !evaluate(Query.world(Action.SPAWN, level, pos)).denied();
+	}
+
+	/**
+	 * Damage to something that is furniture rather than a creature (frames, paintings, armor stands, boats, minecarts) or to a
+	 * kept animal. A player needs the right to break blocks there; blasts and stray projectiles count as an explosion.
+	 */
+	public static boolean allowsEntityDamage(Entity entity, DamageSource source) {
+		if (!(entity.level() instanceof ServerLevel level)) {
+			return true;
+		}
+		if (source.getEntity() instanceof ServerPlayer player) {
+			return allow(player, Action.BREAK, entity.blockPosition());
+		}
+		boolean indirect = source.is(DamageTypeTags.IS_EXPLOSION) || source.is(DamageTypeTags.IS_PROJECTILE);
+		return !indirect || allowsExplosion(level, entity.blockPosition());
+	}
+
+	/** Villagers, animals, golems and pets: any mob that is neither a monster nor one of our own. */
+	public static boolean isKept(Entity entity) {
+		return entity instanceof Mob mob && !(mob instanceof Enemy) && Mobs.storedProfile(mob) == null;
 	}
 
 	/** Takes protected blocks out of an explosion's target list. */

@@ -23,7 +23,7 @@ import net.minecraft.world.item.Items;
 /** One product: price chart, depth, instant trades with quantity presets, and order creation. */
 final class ProductMenu extends Menu {
 	private static final int[] PRESETS = {1, 8, 32, 64};
-	private static final int MAX_QUANTITY = 100_000;
+	private static final int MAX_QUANTITY = Bazaar.MAX_QUANTITY;
 
 	private final Product product;
 

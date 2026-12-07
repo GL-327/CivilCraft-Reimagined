@@ -7,6 +7,7 @@ import net.fabricmc.fabric.api.event.player.AttackEntityCallback;
 import net.fabricmc.fabric.api.event.player.ItemEvents;
 import net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents;
 import net.fabricmc.fabric.api.event.player.UseBlockCallback;
+import net.fabricmc.fabric.api.event.player.UseEntityCallback;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.server.level.ServerPlayer;
@@ -14,8 +15,10 @@ import net.minecraft.world.Container;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.animal.equine.AbstractChestedHorse;
 import net.minecraft.world.entity.decoration.ArmorStand;
 import net.minecraft.world.entity.decoration.HangingEntity;
+import net.minecraft.world.entity.vehicle.ContainerEntity;
 import net.minecraft.world.item.ArmorStandItem;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.BoneMealItem;
@@ -77,6 +80,21 @@ final class ProtectionEvents {
 				case ServerPlayer victim -> victim == sp || Protection.allowPvp(sp, victim);
 				case HangingEntity hanging -> Protection.allow(sp, Action.BREAK, hanging.blockPosition());
 				case ArmorStand stand -> Protection.allow(sp, Action.BREAK, stand.blockPosition());
+				default -> !Protection.isKept(entity) || Protection.allow(sp, Action.BREAK, entity.blockPosition());
+			};
+			return allowed ? InteractionResult.PASS : InteractionResult.FAIL;
+		});
+
+		// Right-clicking things that hold items: frames and armor stands count as building, chest boats and pack animals as containers.
+		UseEntityCallback.EVENT.register((player, level, hand, entity, hit) -> {
+			if (!(player instanceof ServerPlayer sp)) {
+				return InteractionResult.PASS;
+			}
+			boolean allowed = switch (entity) {
+				case HangingEntity hanging -> Protection.allow(sp, Action.PLACE, hanging.blockPosition());
+				case ArmorStand stand -> Protection.allow(sp, Action.PLACE, stand.blockPosition());
+				case AbstractChestedHorse horse -> !horse.hasChest() || Protection.allow(sp, Action.CONTAINER, horse.blockPosition());
+				case ContainerEntity container -> Protection.allow(sp, Action.CONTAINER, entity.blockPosition());
 				default -> true;
 			};
 			return allowed ? InteractionResult.PASS : InteractionResult.FAIL;
@@ -89,6 +107,9 @@ final class ProtectionEvents {
 	private static boolean allowDamage(LivingEntity entity, DamageSource source) {
 		if (entity instanceof ServerPlayer victim && source.getEntity() instanceof ServerPlayer attacker && attacker != victim) {
 			return Protection.allowPvp(attacker, victim);
+		}
+		if (Protection.isKept(entity)) {
+			return Protection.allowsEntityDamage(entity, source);
 		}
 		return true;
 	}

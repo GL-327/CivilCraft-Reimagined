@@ -3,7 +3,9 @@ package com.civilcraft.items.station;
 import com.civilcraft.core.Tasks;
 import com.civilcraft.core.player.Profiles;
 import com.civilcraft.world.station.Station;
+import com.civilcraft.world.station.Stations;
 import java.util.UUID;
+import net.fabricmc.fabric.api.entity.event.v1.ServerPlayerEvents;
 import net.minecraft.server.level.ServerPlayer;
 import org.jspecify.annotations.Nullable;
 
@@ -13,6 +15,28 @@ public final class Sessions {
 	private static final long IDLE_MS = 15 * 60_000L;
 
 	private Sessions() {
+	}
+
+	/** A leaving player takes their things along, so a station is never held by someone who is not there. */
+	public static void init() {
+		ServerPlayerEvents.LEAVE.register(player -> {
+			String id = player.getUUID().toString();
+			for (Station station : Stations.all()) {
+				if (id.equals(station.get("owner"))) {
+					release(station);
+				}
+			}
+		});
+	}
+
+	/** Ends whatever session the station holds and returns its items to their owner. Sessions only belong to online players. */
+	public static void release(Station station) {
+		String owner = station.get("owner");
+		if (owner != null && !owner.isEmpty() && station.type() != null && station.type().tick() != null) {
+			// Backdating the session makes the station's own idle check hand everything back now.
+			station.put("touched", "0");
+			station.type().tick().accept(station);
+		}
 	}
 
 	/** Owner and time are kept beside the state so the once-a-second check does not have to read any items. */

@@ -66,6 +66,8 @@ public final class AuctionMenu {
 		for (String text : List.copyOf(AuctionHouse.claim(id).items)) {
 			ItemStack stack = StackCodec.decode(text);
 			if (stack.isEmpty()) {
+				// An entry that no longer decodes (its item was removed from the mod) would otherwise sit in the box for ever.
+				AuctionHouse.itemTaken(id, text);
 				continue;
 			}
 			if (!fits(player, stack)) {
