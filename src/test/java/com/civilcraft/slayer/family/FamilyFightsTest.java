@@ -59,7 +59,47 @@ class FamilyFightsTest {
 	}
 
 	@Test
+	void boneMarshalMovesMatchTheCatalog() {
+		List<Row> t1 = List.of(
+			new Row("Arrow Storm", 30, 8, 14), new Row("Arrow Storm", 30, 8, 10), new Row("Marrow Lance", 20, 35, 8),
+			new Row("Bone Wall", 20, 20, 25), new Row("Retreat Volley", 16, 30, 10));
+		List<Row> t2 = new ArrayList<>(t1);
+		t2.add(new Row("Volley Fan", 20, 15, 12));
+		t2.add(new Row("Last Command", 20, 0, 0));
+		checkMoves(new SkeletonSlayer.BoneMarshal(SkeletonSlayer.T1, null, Vec3.ZERO), Gear.G1, t1);
+		checkMoves(new SkeletonSlayer.BoneMarshal(SkeletonSlayer.T2, null, Vec3.ZERO), Gear.G2, t2);
+	}
+
+	@Test
+	void mireKingMovesMatchTheCatalog() {
+		List<Row> t1 = List.of(new Row("Belly Flop", 36, 45, 10), new Row("Gel Spit", 20, 20, 7), new Row("Bog Pull", 30, 25, 15));
+		List<Row> t2 = new ArrayList<>(t1);
+		t2.add(new Row("Royal Quake", 30, 25, 16));
+		t2.add(new Row("Crownfall", 24, 60, 25));
+		checkMoves(new SlimeSlayer.MireKing(SlimeSlayer.T1, null, Vec3.ZERO), Gear.G1_PLUS, t1);
+		checkMoves(new SlimeSlayer.MireKing(SlimeSlayer.T2, null, Vec3.ZERO), Gear.G2_PLUS, t2);
+	}
+
+	@Test
+	void riftwalkerMovesMatchTheCatalog() {
+		List<Row> t1 = List.of(
+			new Row("Blink Strike", 16, 40, 9), new Row("Void Lances", 24, 30, 12), new Row("Null Rift", 60, 35, 20),
+			new Row("Phase Swap", 20, 0, 25));
+		List<Row> t2 = new ArrayList<>(t1);
+		t2.add(new Row("Rift Collapse", 40, 55, 22));
+		t2.add(new Row("Event Horizon", 20, 50, 0));
+		checkMoves(new EndermanSlayer.Riftwalker(EndermanSlayer.T1, null, Vec3.ZERO), Gear.G2, t1);
+		checkMoves(new EndermanSlayer.Riftwalker(EndermanSlayer.T2, null, Vec3.ZERO), Gear.G3, t2);
+	}
+
+	@Test
 	void everyDeclaredSpecIsBuilt() {
+		assertEquals(SkeletonSlayer.specs(1).size(), new SkeletonSlayer.BoneMarshal(SkeletonSlayer.T1, null, Vec3.ZERO).builtMoves().size());
+		assertEquals(SkeletonSlayer.specs(2).size(), new SkeletonSlayer.BoneMarshal(SkeletonSlayer.T2, null, Vec3.ZERO).builtMoves().size());
+		assertEquals(SlimeSlayer.specs(1).size(), new SlimeSlayer.MireKing(SlimeSlayer.T1, null, Vec3.ZERO).builtMoves().size());
+		assertEquals(SlimeSlayer.specs(2).size(), new SlimeSlayer.MireKing(SlimeSlayer.T2, null, Vec3.ZERO).builtMoves().size());
+		assertEquals(EndermanSlayer.specs(1).size(), new EndermanSlayer.Riftwalker(EndermanSlayer.T1, null, Vec3.ZERO).builtMoves().size());
+		assertEquals(EndermanSlayer.specs(2).size(), new EndermanSlayer.Riftwalker(EndermanSlayer.T2, null, Vec3.ZERO).builtMoves().size());
 		assertEquals(ZombieSlayer.specs(2).size(), new ZombieSlayer.GraveTyrant(ZombieSlayer.T2, null, Vec3.ZERO).builtMoves().size());
 		assertEquals(ZombieSlayer.specs(1).size(), new ZombieSlayer.GraveTyrant(ZombieSlayer.T1, null, Vec3.ZERO).builtMoves().size());
 		assertEquals(SpiderSlayer.specs(2).size(), new SpiderSlayer.Broodweaver(SpiderSlayer.T2, null, Vec3.ZERO).builtMoves().size());
@@ -72,6 +112,12 @@ class FamilyFightsTest {
 		checkTier(ZombieSlayer.T2, Gear.G2, 15_000, 120, 32_000, 20, 12, 150, 4_000);
 		checkTier(SpiderSlayer.T1, Gear.G1, 2_000, 80, 10_000, 5, 11, 25, 500);
 		checkTier(SpiderSlayer.T2, Gear.G2, 15_000, 120, 38_000, 15, 11, 150, 4_000);
+		checkTier(SkeletonSlayer.T1, Gear.G1, 2_500, 90, 12_000, 10, 12, 25, 600);
+		checkTier(SkeletonSlayer.T2, Gear.G2, 18_000, 135, 45_000, 10, 12, 150, 5_000);
+		checkTier(SlimeSlayer.T1, Gear.G1_PLUS, 3_000, 100, 16_000, 0, 14, 25, 800);
+		checkTier(SlimeSlayer.T2, Gear.G2_PLUS, 22_000, 150, 60_000, 0, 14, 150, 6_000);
+		checkTier(EndermanSlayer.T1, Gear.G2, 10_000, 60, 30_000, 15, 12, 40, 2_500);
+		checkTier(EndermanSlayer.T2, Gear.G3, 75_000, 90, 120_000, 20, 12, 220, 20_000);
 	}
 
 	@Test
@@ -88,6 +134,24 @@ class FamilyFightsTest {
 		checkDrops(SpiderSlayer.T2_LOOT, List.of(
 			new Drop("brood_silk", 24, 40, 1), new Drop("venom_gland", 2, 3, 1), new Drop("brood_core", 1, 1, 0.30),
 			new Drop("weaver_heartstone", 1, 1, 0.03), new Drop("pet_bramble_mantis", 1, 1, 0.01)));
+		checkDrops(SkeletonSlayer.T1_LOOT, List.of(
+			new Drop("marrow_shard", 8, 16, 1), new Drop("enchanted_bone", 1, 2, 1), new Drop("marshal_insignia", 1, 1, 0.35),
+			new Drop("ossein_core", 1, 1, 0.04)));
+		checkDrops(SkeletonSlayer.T2_LOOT, List.of(
+			new Drop("marrow_shard", 24, 40, 1), new Drop("marshal_insignia", 2, 3, 1), new Drop("ossein_core", 1, 1, 0.30),
+			new Drop("marshal_heartstone", 1, 1, 0.03), new Drop("enchant_book:seeker:3", 1, 1, 0.02)));
+		checkDrops(SlimeSlayer.T1_LOOT, List.of(
+			new Drop("mire_gel", 8, 16, 1), new Drop("enchanted_slime_ball", 1, 1, 1), new Drop("bog_pearl", 1, 1, 0.35),
+			new Drop("mire_core", 1, 1, 0.04)));
+		checkDrops(SlimeSlayer.T2_LOOT, List.of(
+			new Drop("mire_gel", 24, 40, 1), new Drop("bog_pearl", 2, 3, 1), new Drop("mire_core", 1, 1, 0.30),
+			new Drop("mire_heartstone", 1, 1, 0.03)));
+		checkDrops(EndermanSlayer.T1_LOOT, List.of(
+			new Drop("null_dust", 8, 16, 1), new Drop("enchanted_ender_pearl", 1, 1, 1), new Drop("phase_lens", 1, 1, 0.35),
+			new Drop("null_core", 1, 1, 0.04)));
+		checkDrops(EndermanSlayer.T2_LOOT, List.of(
+			new Drop("null_dust", 24, 40, 1), new Drop("phase_lens", 2, 3, 1), new Drop("null_core", 1, 1, 0.30),
+			new Drop("riftwalker_heartstone", 1, 1, 0.03), new Drop("enchant_book:aegis_pulse:3", 1, 1, 0.02)));
 	}
 
 	@Test
@@ -98,6 +162,25 @@ class FamilyFightsTest {
 		assertEquals(Gear.G2.raw(8), ZombieSlayer.T2_THRALL.profile().damage(), EPS);
 		assertEquals(Gear.G1.raw(6), SpiderSlayer.T1_SPIDERLING.profile().damage(), EPS);
 		assertEquals(Gear.G2.raw(6), SpiderSlayer.T2_SPIDERLING.profile().damage(), EPS);
+	}
+
+	@Test
+	void newFamiliesMinionsMatchTheCatalog() {
+		assertEquals(500, SkeletonSlayer.T1_SERGEANT.profile().maxHp(), EPS);
+		assertEquals(2_000, SkeletonSlayer.T2_SERGEANT.profile().maxHp(), EPS);
+		assertEquals(Gear.G1.raw(8), SkeletonSlayer.T1_SERGEANT.profile().damage(), EPS);
+		assertEquals(Gear.G2.raw(8), SkeletonSlayer.T2_SERGEANT.profile().damage(), EPS);
+		assertEquals(Gear.G1.raw(6), SkeletonSlayer.T1_ARCHER.profile().damage(), EPS);
+		assertEquals(Gear.G2.raw(6), SkeletonSlayer.T2_ARCHER.profile().damage(), EPS);
+		assertEquals(2_000, SkeletonSlayer.BANNER.profile().maxHp(), EPS);
+		assertEquals(16_000 * 0.08, SlimeSlayer.T1_PRINCE.profile().maxHp(), EPS);
+		assertEquals(60_000 * 0.08, SlimeSlayer.T2_PRINCE.profile().maxHp(), EPS);
+		assertEquals(Gear.G1_PLUS.raw(8), SlimeSlayer.T1_PRINCE.profile().damage(), EPS);
+		assertEquals(Gear.G2_PLUS.raw(8), SlimeSlayer.T2_PRINCE.profile().damage(), EPS);
+		assertEquals(1, EndermanSlayer.MIRROR.profile().maxHp(), EPS);
+		assertEquals(120_000 * 0.03, EndermanSlayer.ANCHOR.profile().maxHp(), EPS);
+		assertEquals(16, EndermanSlayer.MIRROR_BURST.windupTicks());
+		assertEquals(Gear.G2.raw(20), EndermanSlayer.MIRROR_BURST.raw(Gear.G2), EPS);
 	}
 
 	private static void checkMoves(SlayerFight fight, Gear gear, List<Row> catalog) {

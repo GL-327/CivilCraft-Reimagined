@@ -8,5 +8,8 @@ public final class SlayerFamilies {
 	public static void registerAll() {
 		ZombieSlayer.register();
 		SpiderSlayer.register();
+		SkeletonSlayer.register();
+		SlimeSlayer.register();
+		EndermanSlayer.register();
 	}
 }

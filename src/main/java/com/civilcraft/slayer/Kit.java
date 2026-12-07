@@ -1,8 +1,19 @@
 package com.civilcraft.slayer;
 
+import com.civilcraft.mobs.boss.BossFight;
+import com.civilcraft.stats.damage.Damage;
+import com.civilcraft.stats.damage.Hit;
+import com.civilcraft.vfx.Beam;
+import com.civilcraft.vfx.Sfx;
+import com.civilcraft.vfx.Telegraph;
+import java.util.HashSet;
+import java.util.Set;
+import java.util.UUID;
+import java.util.function.Consumer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
+import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.effect.MobEffect;
@@ -75,6 +86,48 @@ public final class Kit {
 	/** True when the player is clear of the ground by about a block, which is what jumping over a low wave means. */
 	public static boolean airborne(ServerLevel level, Player player) {
 		return level.noCollision(player, player.getBoundingBox().move(0, -0.9, 0));
+	}
+
+	/**
+	 * {@code lines} lanes spread over {@code arcDegrees} around the direction from {@code from} to {@code aim}, all
+	 * telegraphed together; each fires a beam from {@code muzzle} blocks up. A player in two lanes is hit once, as the
+	 * second hit lands inside the invulnerability window.
+	 */
+	public static void fan(BossFight fight, Vec3 from, Vec3 aim, int lines, double arcDegrees, double length, double width,
+		int windup, int colour, double raw, double muzzle) {
+		ServerLevel level = fight.level();
+		Vec3 direction = flat(aim.subtract(from));
+		for (int i = 0; i < lines; i++) {
+			double angle = Math.toRadians(arcDegrees) * ((double) i / (lines - 1) - 0.5);
+			Vec3 to = from.add(rotate(direction, angle).scale(length));
+			Telegraph marker = Telegraph.line(level, from, to, width, windup, colour);
+			fight.mark(marker, () -> {
+				fight.hit(marker, raw, 0.5, from);
+				Beam.fire(level, from.add(0, muzzle, 0), to.add(0, 1, 0), Beam.Options.DEFAULT.withColour(colour));
+			});
+		}
+	}
+
+	/**
+	 * A ring one block high that rolls out from {@code at} for {@code ticks} at {@code speed} blocks a tick. Players on
+	 * the ground as it passes are hit once for {@code raw}; a jump clears it.
+	 */
+	public static void wave(BossFight fight, Vec3 at, double speed, int ticks, double raw, ParticleOptions particle, Consumer<ServerPlayer> onHit) {
+		ServerLevel level = fight.level();
+		Set<UUID> struck = new HashSet<>();
+		for (int t = 1; t <= ticks; t++) {
+			double radius = speed * t;
+			fight.after(t, () -> {
+				Sfx.circle(level, at.add(0, 0.4, 0), radius, particle, (int) (radius * 5) + 8);
+				for (ServerPlayer player : fight.present()) {
+					double distance = Math.hypot(player.getX() - at.x, player.getZ() - at.z);
+					if (Math.abs(distance - radius) <= 1 && !airborne(level, player) && struck.add(player.getUUID())
+						&& Damage.deal(player, fight.boss(), Hit.mob(fight.damage(raw)).knockback(0))) {
+						onHit.accept(player);
+					}
+				}
+			});
+		}
 	}
 
 	/** Picks a fight back up for a mob that dropped its target (spiders calm down in daylight). */

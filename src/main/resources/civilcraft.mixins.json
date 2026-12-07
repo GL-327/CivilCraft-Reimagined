@@ -3,6 +3,7 @@
 	"package": "com.civilcraft.mixin",
 	"compatibilityLevel": "JAVA_25",
 	"mixins": [
+		"EnderManMixin",
 		"LivingEntityMixin",
 		"MobAccessor",
 		"MobMixin",

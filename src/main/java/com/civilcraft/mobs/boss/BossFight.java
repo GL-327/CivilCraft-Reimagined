@@ -384,10 +384,16 @@ public abstract class BossFight {
 	 * a marker that spills through a wall does not hit the room behind. Knockback pushes away from {@code from}.
 	 */
 	public List<ServerPlayer> hit(Telegraph telegraph, double amount, double knockback, Vec3 from) {
+		return hit(telegraph, amount, knockback, from, false);
+	}
+
+	/** {@code rapid} skips the invulnerability window, for storms that land several times a second. */
+	public List<ServerPlayer> hit(Telegraph telegraph, double amount, double knockback, Vec3 from, boolean rapid) {
 		Vec3 middle = telegraph.scene().pos().add(0, 1.2, 0);
 		List<ServerPlayer> hit = new ArrayList<>();
+		Hit strike = Hit.mob(damage(amount)).knockback(0);
 		for (ServerPlayer player : present) {
-			if (telegraph.contains(player.position()) && canSee(middle, player) && Damage.deal(player, boss, Hit.mob(damage(amount)).knockback(0))) {
+			if (telegraph.contains(player.position()) && canSee(middle, player) && Damage.deal(player, boss, rapid ? strike.ignoringIFrames() : strike)) {
 				if (knockback > 0) {
 					Damage.knockback(player, from, knockback);
 				}

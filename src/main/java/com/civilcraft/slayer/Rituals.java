@@ -6,8 +6,12 @@ import com.civilcraft.core.config.Config;
 import com.civilcraft.core.player.Profiles;
 import com.civilcraft.core.text.Txt;
 import com.civilcraft.economy.Coins;
+import com.civilcraft.economy.MarketMakerService;
 import com.civilcraft.economy.Reason;
 import com.civilcraft.mobs.boss.BossFight;
+import com.civilcraft.skills.Skill;
+import com.civilcraft.skills.Skills;
+import com.civilcraft.skills.XpTable;
 import com.civilcraft.stats.damage.Damage;
 import com.civilcraft.stats.damage.DamageEvents;
 import com.civilcraft.vfx.Sfx;
@@ -263,6 +267,8 @@ public final class Rituals {
 		SlayerTier tier = ritual.tier;
 		Coins.give(ritual.owner, tier.coins(), Reason.SLAYER_REWARD, ritual.family.boss());
 		Slayers.addXp(ritual.owner, ritual.family, tier.xp());
+		Skills.addXp(owner, Skill.COMBAT, XpTable.slayerBoss(ritual.family.mobs(), tier.number()));
+		MarketMakerService.pulse("slayer_kills", 1);
 		Txt.send(owner, "&aSlayer quest complete! &7+" + Txt.num(tier.xp()) + " XP, +" + Txt.num(tier.coins()) + " coins");
 		int helperXp = Math.max(1, tier.xp() * Config.get().slayerHelperXpPercent / 100);
 		for (Map.Entry<UUID, Double> share : Damage.shares(fight.boss()).entrySet()) {
