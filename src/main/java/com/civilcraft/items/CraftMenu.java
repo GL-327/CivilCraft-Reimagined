@@ -44,7 +44,8 @@ final class CraftMenu extends Menu {
 
 	@Override
 	protected void draw() {
-		fill(Icon.filler());
+		// Dark panes, so the nine open slots of the grid stand out; the usual gray filler is almost the colour of an empty slot.
+		fill(Icon.of(Items.STAINED_GLASS_PANE.black()).name("&r"));
 		backButton(18);
 		set(8, Icon.of(Items.KNOWLEDGE_BOOK).name("&eRecipes").lore("&7Browse everything you can craft"), () -> ItemBrowser.open(player, true, null));
 		closeButton(26);
