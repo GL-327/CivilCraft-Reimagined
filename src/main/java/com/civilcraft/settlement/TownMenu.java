@@ -8,6 +8,9 @@ import com.civilcraft.core.gui.Menu;
 import com.civilcraft.core.gui.TextInput;
 import com.civilcraft.core.text.Txt;
 import com.civilcraft.items.CustomItems;
+import com.civilcraft.settlement.caravan.CaravanMenu;
+import com.civilcraft.settlement.war.WarMenu;
+import com.civilcraft.settlement.war.Wars;
 import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.server.level.ServerPlayer;
@@ -83,6 +86,15 @@ final class TownMenu extends Menu {
 		if (role.atLeast(Role.STEWARD)) {
 			set(16, Icon.of(Items.LECTERN).name("&eStations").lore("&7Place the settlement's own stations."), () -> StationsMenu.open(player, settlement));
 		}
+		if (role.atLeast(Role.STEWARD)) {
+			if (settlement.tier >= 2) {
+				set(29, Icon.of(Items.LLAMA_SPAWN_EGG).name("&eCaravan").lore("&7Send Trade Goods to market by llama train.", "", "&aClick to open"),
+					() -> CaravanMenu.open(player, settlement));
+			} else {
+				set(29, Icon.of(Items.BARRIER).name("&7Caravan").lore("&8Unlocks at Hamlet."));
+			}
+		}
+		set(31, Icon.of(Items.NETHERITE_SWORD).name("&cWar").lore(warLore()), () -> WarMenu.open(player, settlement));
 		set(20, Icon.of(Items.SPYGLASS).name("&eShow border").lore("&7A ring of light along the claim edge."), () -> {
 			close();
 			ClaimRules.showBorder(player, settlement);
@@ -110,7 +122,13 @@ final class TownMenu extends Menu {
 		}
 	}
 
+	private List<String> warLore() {
+		String status = Wars.status(settlement);
+		return List.of(status != null ? status : "&7At peace.", "", "&aClick to open");
+	}
+
 	private void visitor() {
+		set(31, Icon.of(Items.NETHERITE_SWORD).name("&cWar").lore(warLore()), () -> WarMenu.open(player, settlement));
 		if (Settlements.invited(settlement, player.getUUID())) {
 			set(22, Icon.of(Items.DYE.lime()).name("&aJoin " + settlement.name).lore("&7You have been invited."), () -> {
 				String problem = TownActions.join(settlement, player);

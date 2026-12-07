@@ -4,6 +4,7 @@ import com.civilcraft.CivilCraft;
 import com.civilcraft.core.Tasks;
 import com.civilcraft.core.config.Config;
 import com.civilcraft.core.text.Txt;
+import com.civilcraft.items.pet.Pets;
 import com.civilcraft.settlement.scan.Appeal;
 import com.civilcraft.settlement.scan.Cells;
 import com.civilcraft.settlement.scan.ChunkResult;
@@ -41,6 +42,7 @@ final class Scanner {
 	private static final int QUIET_TICKS = 400;
 	private static final int RETRY_TICKS = 600;
 	private static final int IDLE_TICKS = 20;
+	private static final int TORTOISE_TIER = 4;
 
 	private static final class Running {
 		final Settlement settlement;
@@ -197,7 +199,18 @@ final class Scanner {
 				Settlements.tell(settlement, "&7Unlocked: &f" + Tiers.of(target).unlocks());
 			}
 		}
+		giveTortoise(settlement);
 		Settlements.changed();
+	}
+
+	// Runs after every scan rather than only on the tier-up, so a mayor who was offline then still gets it.
+	private static void giveTortoise(Settlement settlement) {
+		ServerPlayer mayor = settlement.tier >= TORTOISE_TIER && !settlement.tortoiseGiven ? Tasks.server().getPlayerList().getPlayer(settlement.mayor()) : null;
+		if (mayor != null) {
+			settlement.tortoiseGiven = true;
+			Pets.give(mayor, "pet_caravan_tortoise");
+			Settlements.tell(settlement, "&6A Caravan Tortoise has wandered into town and taken to the mayor.");
+		}
 	}
 
 	private static void cover(Settlement settlement) {

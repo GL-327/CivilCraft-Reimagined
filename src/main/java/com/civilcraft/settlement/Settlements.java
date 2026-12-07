@@ -425,7 +425,9 @@ public final class Settlements {
 		return settlement.appeal;
 	}
 
+	/** What the total appeal is scaled by: masons, and a war win or a failed siege while one is running. */
 	static int masonPercent(Settlement settlement) {
-		return Job.MASON.total(Citizens.count(settlement.citizens, Job.MASON));
+		int percent = Job.MASON.total(Citizens.count(settlement.citizens, Job.MASON));
+		return System.currentTimeMillis() < settlement.appealModUntil ? percent + settlement.appealModPercent : percent;
 	}
 }

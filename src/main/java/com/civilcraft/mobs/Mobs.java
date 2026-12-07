@@ -35,6 +35,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.ExperienceOrb;
@@ -144,6 +145,24 @@ public final class Mobs {
 			mob.setPersistenceRequired();
 		}
 		apply(mob, type.profile(), type);
+		level.addFreshEntity(mob);
+		return mob;
+	}
+
+	/** A vanilla mob rolled at a fixed level and tier, owned like {@link #spawn(MobType, ServerLevel, Vec3, String)}: bandits, siege waves. */
+	public static Mob spawnTiered(EntityType<? extends Mob> entityType, ServerLevel level, Vec3 pos, int mobLevel, int tier, String owner) {
+		Mob mob = entityType.create(level, EntitySpawnReason.EVENT);
+		if (mob == null) {
+			throw new IllegalStateException("Cannot create " + entityType);
+		}
+		mob.snapTo(pos.x, pos.y, pos.z, level.getRandom().nextFloat() * 360, 0);
+		// Without this a pillager has no crossbow and a vindicator no axe.
+		mob.finalizeSpawn(level, level.getCurrentDifficultyAt(mob.blockPosition()), EntitySpawnReason.EVENT, null);
+		mob.addTag(TAG);
+		ACTIVE_OWNERS.add(owner);
+		mob.setAttached(OWNER, new Owner(session, owner));
+		mob.setPersistenceRequired();
+		apply(mob, new MobProfile(null, Family.of(entityType), mobLevel, tier, MobTiers.maxHp(mob.getMaxHealth(), mobLevel, tier), 0, 0), null);
 		level.addFreshEntity(mob);
 		return mob;
 	}

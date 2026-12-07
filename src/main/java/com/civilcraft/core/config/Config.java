@@ -62,6 +62,14 @@ public final class Config {
 	public long settlementStewardDailyWithdraw = 50_000;
 	/** Block reads the appeal scanner may spend per server tick, over all settlements. */
 	public int settlementScanBlocksPerTick = 3000;
+	public long caravanDailyBudget = 2_000_000;
+	/** Chance each 250 blocks of travel that bandits wait on the road, before Safe Roads. */
+	public double caravanAmbushChance = 0.08;
+	public int warDeathPercent = 10;
+	public int siegeOneInDays = 14;
+	public int siegeHour = 21;
+	/** Total appeal that makes the HSB stock signal read 1 (normal). */
+	public int appealSignalBaseline = 2_000;
 	public long skillRespecCost = 50_000;
 	public int skillFreeRespecDays = 30;
 	public double skillXpMultiplier = 1;

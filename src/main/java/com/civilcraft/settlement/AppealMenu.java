@@ -47,7 +47,7 @@ final class AppealMenu extends Menu {
 		set(13, Icon.of(Items.HAY_BLOCK).name("&ePens &f" + appeal.pens()).lore("&7" + Appeal.PER_PEN + " per fenced pen of 4+ animals, up to " + Appeal.MAX_PENS));
 		set(14, Icon.of(Items.BELL).name("&eBell &f" + appeal.bell()).lore("&7" + Appeal.BELL_SCORE + " for a bell in the claim"));
 		set(15, Icon.of(Items.LANTERN).name("&eLighting &f" + appeal.light()).lore("&7Up to " + Appeal.LIGHT_SCORE + " by how much of the claim is lit"));
-		set(16, Icon.of(Items.STONECUTTER).name("&eMasons &f+" + appeal.masonPercent() + "%").lore("&7Each mason adds 1%, up to 5%"));
+		set(16, Icon.of(Items.STONECUTTER).name("&eMasons and events &f" + String.format("%+d", appeal.masonPercent()) + "%").lore("&7Each mason adds 1%, up to 5%", "&7Wars and sieges add or take away 10%"));
 		set(20, Icon.of(Items.CLOCK).name("&eScan").lore(scanLines()));
 		set(22, Icon.of(Items.BARRIER).name("&eSpaces that did not count").lore(rejectLines(appeal)));
 		Role role = settlement.role(player.getUUID());

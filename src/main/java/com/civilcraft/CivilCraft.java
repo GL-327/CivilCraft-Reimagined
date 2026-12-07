@@ -17,6 +17,7 @@ import com.civilcraft.slayer.Slayers;
 import com.civilcraft.skills.Skill;
 import com.civilcraft.skills.Skills;
 import com.civilcraft.stats.damage.Damage;
+import com.civilcraft.settlement.Conflicts;
 import com.civilcraft.settlement.Settlements;
 import com.civilcraft.vfx.SceneVfx;
 import com.civilcraft.world.capitol.Capitol;
@@ -54,6 +55,7 @@ public class CivilCraft implements ModInitializer {
 		Politics.init();
 		Slayers.init();
 		Settlements.init();
+		Conflicts.init();
 		Gathering.init();
 		Skills.init();
 		Collecting.init();

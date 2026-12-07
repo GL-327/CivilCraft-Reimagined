@@ -23,6 +23,8 @@ public enum Reason {
 	DEATH(Kind.ANY),
 	PAY(Kind.TRANSFER),
 	CARAVAN(Kind.SOURCE),
+	WAR(Kind.SINK),
+	SIEGE(Kind.ANY),
 	SETTLEMENT(Kind.TRANSFER),
 	UPKEEP(Kind.SINK),
 	POLITICS(Kind.TRANSFER),

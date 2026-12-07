@@ -47,6 +47,19 @@ public final class Settlement {
 	/** Minutes each member spent inside the claim today, in the server's own timezone. */
 	public Map<UUID, Integer> minutes = new HashMap<>();
 
+	/** A failed siege stops production until this time (epoch millis). */
+	public long haltedUntil;
+	/** An appeal modifier from a war win or a failed siege: this percent until the time (epoch millis). */
+	public int appealModPercent;
+	public long appealModUntil;
+	/** Fortified, or fresh out of a war: nobody may declare on the settlement before this time. */
+	public long shieldUntil;
+	public long fortifiedUntil;
+	/** The Caravan Tortoise a town earns at tier 4 is handed out once, to the mayor. */
+	public boolean tortoiseGiven;
+	/** Nobody may declare a war from this settlement before this time. */
+	public long declareAfter;
+
 	/** The latest worked-out appeal; null until the first scan result is in. Not saved. */
 	public transient Appeal appeal;
 
@@ -158,7 +171,7 @@ public final class Settlement {
 	}
 
 	public boolean producing() {
-		return unpaidDays < 1;
+		return unpaidDays < 1 && System.currentTimeMillis() >= haltedUntil;
 	}
 
 	public int goods() {

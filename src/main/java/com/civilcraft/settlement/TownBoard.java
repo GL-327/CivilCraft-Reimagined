@@ -1,6 +1,9 @@
 package com.civilcraft.settlement;
 
 import com.civilcraft.core.text.Txt;
+import com.civilcraft.settlement.caravan.Caravans;
+import com.civilcraft.settlement.siege.Sieges;
+import com.civilcraft.settlement.war.Wars;
 import com.civilcraft.vfx.Billboard;
 import com.civilcraft.world.protect.Protection;
 import com.civilcraft.world.station.Dressing;
@@ -46,7 +49,7 @@ final class TownBoard {
 				Settlement settlement = Settlements.byId(station.get(Cornerstone.OWNER_KEY));
 				if (settlement == null) {
 					Txt.actionBar(player, "&7This board belongs to no settlement.");
-				} else {
+				} else if (!Caravans.deliverTo(player, settlement)) {
 					TownMenu.open(player, settlement);
 				}
 			}));
@@ -71,6 +74,14 @@ final class TownBoard {
 		lines.add(Txt.of("&7Citizens &f" + settlement.citizens.size() + "&8/&f" + Tiers.of(settlement.tier).citizens()
 			+ " &8| &7Goods &f" + Txt.num(settlement.goods())));
 		lines.add(Txt.of("&7Treasury &6" + Txt.compact(balance) + " &8| &7upkeep &6" + Txt.compact(due) + "&7/day"));
+		String war = Wars.status(settlement);
+		if (war != null) {
+			lines.add(Txt.of(war));
+		}
+		String siege = Sieges.status(settlement);
+		if (siege != null) {
+			lines.add(Txt.of(siege));
+		}
 		if (settlement.unpaidDays > 0) {
 			lines.add(Txt.of("&c&lUpkeep unpaid for " + settlement.unpaidDays + " day" + (settlement.unpaidDays == 1 ? "" : "s")));
 			lines.add(Txt.of("&c" + Settlements.penalty(settlement)));
