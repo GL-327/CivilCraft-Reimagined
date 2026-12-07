@@ -27,7 +27,18 @@ public final class Danger {
 	private static final double CLIMB = 0.45;
 	private static final int LEVEL_JITTER = 2;
 
+	/** Extra chance (0 to 1) added to every ring's tier chance; the Great Hunt raises it by 0.1. Rings that allow no tier stay calm. */
+	private static double tierBonus;
+
 	private Danger() {
+	}
+
+	public static void setTierBonus(double bonus) {
+		tierBonus = bonus;
+	}
+
+	public static double tierBonus() {
+		return tierBonus;
 	}
 
 	public static Ring ring(double distance) {
@@ -61,7 +72,7 @@ public final class Danger {
 	public static int tier(double distance, int cap, RandomSource random) {
 		Ring ring = ring(distance);
 		int ceiling = Math.min(ring.maxTier(), cap);
-		if (ceiling <= 0 || random.nextDouble() >= ring.tierChance()) {
+		if (ceiling <= 0 || random.nextDouble() >= ring.tierChance() + tierBonus) {
 			return 0;
 		}
 		int tier = 1;

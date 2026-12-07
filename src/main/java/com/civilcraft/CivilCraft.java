@@ -19,6 +19,8 @@ import com.civilcraft.stats.damage.Damage;
 import com.civilcraft.settlement.Settlements;
 import com.civilcraft.vfx.SceneVfx;
 import com.civilcraft.world.capitol.Capitol;
+import com.civilcraft.world.boss.WorldEvents;
+import com.civilcraft.world.hunt.Hunt;
 import com.civilcraft.world.protect.Protection;
 import com.civilcraft.world.station.Stations;
 import java.util.Arrays;
@@ -51,6 +53,8 @@ public class CivilCraft implements ModInitializer {
 		Collecting.init();
 		Bestiary.init();
 		Angler.init();
+		WorldEvents.init();
+		Hunt.init();
 		Slayers.setCombatLevel(player -> Skills.level(player, Skill.COMBAT));
 		Bank.setSkillLevel(player -> Arrays.stream(Skill.values()).mapToInt(skill -> Skills.level(player, skill)).max().orElse(0));
 		LOGGER.info("CivilCraft Reimagined loaded");

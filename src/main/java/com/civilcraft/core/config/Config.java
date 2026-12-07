@@ -83,6 +83,20 @@ public final class Config {
 	public long undergroundBudgetOstrin = 20_000_000;
 	public long undergroundBudgetPellMoreau = 10_000_000;
 
+	/** Server-time clock times of the world boss events; the three bosses rotate through them in order. */
+	public List<String> worldBossTimes = new ArrayList<>(List.of("14:00", "21:00"));
+	/** The beacon rises and the coordinates are announced this long before. */
+	public int worldBossCountdownMinutes = 5;
+	public int worldBossDespawnMinutes = 10;
+	public int worldBossMaxParticipants = 15;
+	public int worldBossMinClaimDistance = 200;
+	/** An event whose start is missed by more than this (the server was down) is skipped, not run late. */
+	public int eventLateStartMinutes = 3;
+	/** Weekly start of the Great Hunt, e.g. "SAT 19:00", and how long it lasts. */
+	public String greatHuntStart = "SAT 19:00";
+	public int greatHuntMinutes = 90;
+	public List<Integer> greatHuntAnnounceMinutes = new ArrayList<>(List.of(1440, 60, 5));
+
 	private static Config current = new Config();
 
 	public static Config get() {

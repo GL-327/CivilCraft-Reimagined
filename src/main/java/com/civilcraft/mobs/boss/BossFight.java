@@ -111,6 +111,7 @@ public abstract class BossFight {
 	private @Nullable Arena arena;
 	private Supplier<Arena.Options> arenaStyle = () -> Arena.Options.DEFAULT;
 	private boolean arenaless;
+	private boolean selfMoving;
 	private int arenaLinger;
 	private Loot loot = Loot.EMPTY;
 	private double minShare = MIN_SHARE;
@@ -244,6 +245,14 @@ public abstract class BossFight {
 	protected final void loot(Loot table, double minimumShare) {
 		this.loot = table;
 		this.minShare = minimumShare;
+	}
+
+	/**
+	 * The fight moves the boss itself (flying and burrowing bosses): the boss is never judged stuck and never teleported
+	 * beside a player for failing to walk there.
+	 */
+	protected final void selfMoving() {
+		selfMoving = true;
 	}
 
 	/** For fights that only need the leash: no pillars or glyphs are raised. */
@@ -743,7 +752,7 @@ public abstract class BossFight {
 
 	/** No progress toward the target for a while: jump (out of water if need be), then teleport beside it with a warning. */
 	private void unstick(LivingEntity target) {
-		if (age % 20 != 0) {
+		if (selfMoving || age % 20 != 0) {
 			return;
 		}
 		double distance = boss.distanceTo(target);
