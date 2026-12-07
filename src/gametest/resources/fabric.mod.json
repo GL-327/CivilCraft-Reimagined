@@ -14,7 +14,8 @@
 			"com.civilcraft.test.CapitolTest",
 			"com.civilcraft.test.ItemsTest",
 			"com.civilcraft.test.CombatSmokeTest",
-			"com.civilcraft.test.SurvivalCombatTest"
+			"com.civilcraft.test.SurvivalCombatTest",
+			"com.civilcraft.test.MenusTest"
 		]
 	},
 	"depends": {
