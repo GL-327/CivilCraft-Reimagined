@@ -142,6 +142,7 @@ public final class Pets {
 			}
 		});
 		PetPerks.init();
+		PetFinds.init();
 		MainMenu.add(24, Icon.of(Items.LEAD).name("&dPets").lore("&7Your pets, their levels", "&7and perks"), PetMenu::open);
 		CommandRegistrationCallback.EVENT.register((dispatcher, context, selection) ->
 			dispatcher.register(Commands.literal("pets").executes(c -> {
