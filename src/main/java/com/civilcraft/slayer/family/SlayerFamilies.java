@@ -11,5 +11,7 @@ public final class SlayerFamilies {
 		SkeletonSlayer.register();
 		SlimeSlayer.register();
 		EndermanSlayer.register();
+		PiglinSlayer.register();
+		WardenSlayer.register();
 	}
 }

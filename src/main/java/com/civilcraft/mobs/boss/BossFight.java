@@ -422,6 +422,10 @@ public abstract class BossFight {
 		level.sendParticles(ParticleTypes.CRIT, boss.getX(), boss.getY() + boss.getBbHeight(), boss.getZ(), 24, 0.6, 0.3, 0.6, 0.2);
 	}
 
+	public boolean stunned() {
+		return age < stunUntil;
+	}
+
 	/** The moves in the order they were declared, for tests that check every one against the catalog. */
 	public List<Move> moves() {
 		return List.copyOf(moves);

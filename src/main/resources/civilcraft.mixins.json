@@ -8,6 +8,7 @@
 		"MobAccessor",
 		"MobMixin",
 		"PlayerMixin",
+		"SonicBoomMixin",
 		"ServerPlayerMixin",
 		"world.NaturalSpawnerMixin",
 		"world.PistonStructureResolverMixin",

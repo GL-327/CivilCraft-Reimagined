@@ -93,7 +93,35 @@ class FamilyFightsTest {
 	}
 
 	@Test
+	void gildedWarlordMovesMatchTheCatalog() {
+		List<Row> t1 = List.of(
+			new Row("Gold Cleave", 20, 40, 8), new Row("War Charge", 24, 45, 13), new Row("Call Tribute", 30, 0, 30),
+			new Row("Coin Toss", 24, 25, 11));
+		List<Row> t2 = new ArrayList<>(t1);
+		t2.add(new Row("Treasury Collapse", 30, 50, 18));
+		t2.add(new Row("Warlord's Ransom", 20, 0, 0));
+		checkMoves(new PiglinSlayer.GildedWarlord(PiglinSlayer.T1, null, Vec3.ZERO), Gear.G2_PLUS, t1);
+		checkMoves(new PiglinSlayer.GildedWarlord(PiglinSlayer.T2, null, Vec3.ZERO), Gear.G3_PLUS, t2);
+	}
+
+	@Test
+	void deepswornMovesMatchTheCatalog() {
+		List<Row> t1 = List.of(
+			new Row("Sonic Lance", 24, 50, 10), new Row("Seismic Stomp", 20, 35, 9), new Row("Echo Hunt", 30, 40, 24),
+			new Row("Sculk Bloom", 30, 10, 15));
+		List<Row> t2 = new ArrayList<>(t1);
+		t2.add(new Row("Resonance Cascade", 30, 30, 20));
+		t2.add(new Row("The Deep Calls", 36, 60, 0));
+		checkMoves(new WardenSlayer.Deepsworn(WardenSlayer.T1, null, Vec3.ZERO), Gear.G3, t1);
+		checkMoves(new WardenSlayer.Deepsworn(WardenSlayer.T2, null, Vec3.ZERO), Gear.G4, t2);
+	}
+
+	@Test
 	void everyDeclaredSpecIsBuilt() {
+		assertEquals(PiglinSlayer.specs(1).size(), new PiglinSlayer.GildedWarlord(PiglinSlayer.T1, null, Vec3.ZERO).builtMoves().size());
+		assertEquals(PiglinSlayer.specs(2).size(), new PiglinSlayer.GildedWarlord(PiglinSlayer.T2, null, Vec3.ZERO).builtMoves().size());
+		assertEquals(WardenSlayer.specs(1).size(), new WardenSlayer.Deepsworn(WardenSlayer.T1, null, Vec3.ZERO).builtMoves().size());
+		assertEquals(WardenSlayer.specs(2).size(), new WardenSlayer.Deepsworn(WardenSlayer.T2, null, Vec3.ZERO).builtMoves().size());
 		assertEquals(SkeletonSlayer.specs(1).size(), new SkeletonSlayer.BoneMarshal(SkeletonSlayer.T1, null, Vec3.ZERO).builtMoves().size());
 		assertEquals(SkeletonSlayer.specs(2).size(), new SkeletonSlayer.BoneMarshal(SkeletonSlayer.T2, null, Vec3.ZERO).builtMoves().size());
 		assertEquals(SlimeSlayer.specs(1).size(), new SlimeSlayer.MireKing(SlimeSlayer.T1, null, Vec3.ZERO).builtMoves().size());
@@ -118,6 +146,10 @@ class FamilyFightsTest {
 		checkTier(SlimeSlayer.T2, Gear.G2_PLUS, 22_000, 150, 60_000, 0, 14, 150, 6_000);
 		checkTier(EndermanSlayer.T1, Gear.G2, 10_000, 60, 30_000, 15, 12, 40, 2_500);
 		checkTier(EndermanSlayer.T2, Gear.G3, 75_000, 90, 120_000, 20, 12, 220, 20_000);
+		checkTier(PiglinSlayer.T1, Gear.G2_PLUS, 20_000, 80, 45_000, 20, 13, 50, 5_000);
+		checkTier(PiglinSlayer.T2, Gear.G3_PLUS, 150_000, 120, 200_000, 5, 13, 280, 40_000);
+		checkTier(WardenSlayer.T1, Gear.G3, 50_000, 40, 90_000, 20, 12, 80, 12_000);
+		checkTier(WardenSlayer.T2, Gear.G4, 400_000, 60, 450_000, 0, 12, 400, 60_000);
 	}
 
 	@Test
@@ -162,6 +194,22 @@ class FamilyFightsTest {
 		assertEquals(Gear.G2.raw(8), ZombieSlayer.T2_THRALL.profile().damage(), EPS);
 		assertEquals(Gear.G1.raw(6), SpiderSlayer.T1_SPIDERLING.profile().damage(), EPS);
 		assertEquals(Gear.G2.raw(6), SpiderSlayer.T2_SPIDERLING.profile().damage(), EPS);
+	}
+
+	@Test
+	void pilgrimAndWardenDropsMatchTheCatalog() {
+		checkDrops(PiglinSlayer.T1_LOOT, List.of(
+			new Drop("gilt_scrap", 8, 16, 1), new Drop("enchanted_gold", 1, 2, 1), new Drop("warlord_seal", 1, 1, 0.35),
+			new Drop("gilded_core", 1, 1, 0.04)));
+		checkDrops(PiglinSlayer.T2_LOOT, List.of(
+			new Drop("gilt_scrap", 24, 40, 1), new Drop("warlord_seal", 2, 3, 1), new Drop("gilded_core", 1, 1, 0.30),
+			new Drop("warlord_heartstone", 1, 1, 0.03)));
+		checkDrops(WardenSlayer.T1_LOOT, List.of(
+			new Drop("deep_residue", 8, 16, 1), new Drop("sculk_tendon", 1, 1, 0.35), new Drop("deepsworn_core", 1, 1, 0.04)));
+		checkDrops(WardenSlayer.T2_LOOT, List.of(
+			new Drop("deep_residue", 24, 40, 1), new Drop("sculk_tendon", 2, 3, 1), new Drop("deepsworn_core", 1, 1, 0.20),
+			new Drop("deepsworn_heartstone", 1, 1, 0.02)));
+		assertEquals(200_000 * 0.04, PiglinSlayer.CHEST.profile().maxHp(), EPS);
 	}
 
 	@Test

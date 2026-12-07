@@ -98,7 +98,7 @@ public final class Kit {
 		ServerLevel level = fight.level();
 		Vec3 direction = flat(aim.subtract(from));
 		for (int i = 0; i < lines; i++) {
-			double angle = Math.toRadians(arcDegrees) * ((double) i / (lines - 1) - 0.5);
+			double angle = Math.toRadians(arcDegrees) * (lines == 1 ? 0 : (double) i / (lines - 1) - 0.5);
 			Vec3 to = from.add(rotate(direction, angle).scale(length));
 			Telegraph marker = Telegraph.line(level, from, to, width, windup, colour);
 			fight.mark(marker, () -> {
