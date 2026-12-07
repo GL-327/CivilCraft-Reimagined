@@ -360,14 +360,15 @@ public final class Mobs {
 		}
 		Vec3 pos = entity.position();
 		MobType type = MobType.byId(profile.typeId());
+		double bestiaryBonus = Loot.killMagicFind(killer, entity);
 		if (type != null) {
-			type.drops().dropAt(level, pos, killer);
+			type.drops().dropAt(level, pos, killer, bestiaryBonus);
 			if (killer != null && type.xp() > 0) {
 				ExperienceOrb.award(level, pos, type.xp());
 			}
 		}
 		if (profile.tier() > 0) {
-			MobTiers.loot(profile.tier()).dropAt(level, pos, killer);
+			MobTiers.loot(profile.tier()).dropAt(level, pos, killer, bestiaryBonus);
 			if (killer != null) {
 				Coins.give(killer.getUUID(), MobTiers.coins(profile.level(), profile.tier()), Reason.MOB_KILL, MobTiers.tier(profile.tier()).name());
 			}

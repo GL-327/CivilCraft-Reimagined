@@ -1,6 +1,9 @@
 package com.civilcraft;
 
+import com.civilcraft.bestiary.Bestiary;
+import com.civilcraft.collections.Collecting;
 import com.civilcraft.core.Core;
+import com.civilcraft.fishing.Angler;
 import com.civilcraft.gather.Gathering;
 import com.civilcraft.economy.Economy;
 import com.civilcraft.economy.bank.Bank;
@@ -45,6 +48,9 @@ public class CivilCraft implements ModInitializer {
 		Settlements.init();
 		Gathering.init();
 		Skills.init();
+		Collecting.init();
+		Bestiary.init();
+		Angler.init();
 		Slayers.setCombatLevel(player -> Skills.level(player, Skill.COMBAT));
 		Bank.setSkillLevel(player -> Arrays.stream(Skill.values()).mapToInt(skill -> Skills.level(player, skill)).max().orElse(0));
 		LOGGER.info("CivilCraft Reimagined loaded");

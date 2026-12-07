@@ -17,6 +17,7 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -44,11 +45,25 @@ public final class Loot {
 		@Nullable ItemStack resolve(String id);
 	}
 
+	/** Called with every stack a mob's loot hands to a player, so collections can count what was earned. */
+	@FunctionalInterface
+	public interface DropListener {
+		void dropped(ServerPlayer player, ItemStack stack);
+	}
+
+	/** Extra Magic Find a killer has against one particular mob, such as a bestiary bonus. */
+	@FunctionalInterface
+	public interface KillBonus {
+		double magicFind(ServerPlayer killer, LivingEntity mob);
+	}
+
 	public static final Loot EMPTY = new Loot(List.of());
 
 	private static final Set<String> KNOWN_IDS = new LinkedHashSet<>();
 	private static final int BEAM_TICKS = 100;
 	private static ItemResolver customItems = id -> null;
+	private static final List<DropListener> DROP_LISTENERS = new ArrayList<>();
+	private static final List<KillBonus> KILL_BONUSES = new ArrayList<>();
 
 	private final List<Drop> drops;
 
@@ -78,6 +93,25 @@ public final class Loot {
 
 	public static void setCustomItems(ItemResolver resolver) {
 		customItems = resolver;
+	}
+
+	public static void onDrop(DropListener listener) {
+		DROP_LISTENERS.add(listener);
+	}
+
+	public static void addKillMagicFind(KillBonus bonus) {
+		KILL_BONUSES.add(bonus);
+	}
+
+	/** The extra Magic Find {@code killer} has against {@code mob}; 0 without a killer. */
+	public static double killMagicFind(@Nullable ServerPlayer killer, LivingEntity mob) {
+		double total = 0;
+		if (killer != null) {
+			for (KillBonus bonus : KILL_BONUSES) {
+				total += bonus.magicFind(killer, mob);
+			}
+		}
+		return total;
 	}
 
 	public List<Drop> drops() {
@@ -136,11 +170,19 @@ public final class Loot {
 
 	/** Normal mob loot: on the ground for anyone; the killer's Magic Find counts and rare drops are announced to them. */
 	public void dropAt(ServerLevel level, Vec3 pos, @Nullable ServerPlayer killer) {
-		double magicFind = killer == null ? 0 : PlayerStats.get(killer, Stat.MAGIC_FIND);
+		dropAt(level, pos, killer, 0);
+	}
+
+	/** As {@link #dropAt(ServerLevel, Vec3, ServerPlayer)}, with {@code extraMagicFind} on top of the killer's own. */
+	public void dropAt(ServerLevel level, Vec3 pos, @Nullable ServerPlayer killer, double extraMagicFind) {
+		double magicFind = killer == null ? 0 : PlayerStats.get(killer, Stat.MAGIC_FIND) + extraMagicFind;
 		for (Rolled rolled : roll(level.getRandom(), magicFind, 1)) {
 			ItemStack stack = resolve(rolled.drop().item(), rolled.count());
 			if (stack == null) {
 				continue;
+			}
+			if (killer != null) {
+				credit(killer, stack);
 			}
 			spawn(level, pos, stack, null);
 			if (rolled.drop().announced() && killer != null) {
@@ -158,12 +200,19 @@ public final class Loot {
 				continue;
 			}
 			Vec3 at = pos.add(level.getRandom().nextDouble() * 3 - 1.5, 0.5, level.getRandom().nextDouble() * 3 - 1.5);
+			credit(player, stack);
 			ItemEntity item = spawn(level, at, stack, player);
 			item.setExtendedLifetime();
 			Beam.sky(level, at, BEAM_TICKS, colour(stack));
 			if (rolled.drop().rare()) {
 				announce(player, stack, magicFind);
 			}
+		}
+	}
+
+	private static void credit(ServerPlayer player, ItemStack stack) {
+		for (DropListener listener : DROP_LISTENERS) {
+			listener.dropped(player, stack);
 		}
 	}
 

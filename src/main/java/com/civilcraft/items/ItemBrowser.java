@@ -15,7 +15,7 @@ import net.minecraft.world.item.Items;
 import org.jspecify.annotations.Nullable;
 
 /** {@code /customitems} and {@code /recipe}: every custom item, searchable, with tabs by tier and a button for the source. */
-final class ItemBrowser extends PagedMenu<CustomItem> {
+public final class ItemBrowser extends PagedMenu<CustomItem> {
 	private static final int TIERS = 6;
 	private static final int SOURCE_SLOT = 8;
 
@@ -27,6 +27,14 @@ final class ItemBrowser extends PagedMenu<CustomItem> {
 		super(player, recipesOnly ? "&8Recipes" + (preset == null ? "" : ": " + preset) : "&8Custom Items", 6);
 		this.recipesOnly = recipesOnly;
 		this.preset = preset;
+	}
+
+	/** Shows one item's recipe page (other menus link here); an unknown id does nothing. */
+	public static void openItem(ServerPlayer player, String id) {
+		CustomItem item = CustomItems.find(id);
+		if (item != null) {
+			new ItemPage(player, item).open();
+		}
 	}
 
 	/** With a search text that matches exactly one item, goes straight to its page. */

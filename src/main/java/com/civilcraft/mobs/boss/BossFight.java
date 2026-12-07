@@ -110,6 +110,7 @@ public abstract class BossFight {
 	private Mob boss;
 	private @Nullable Arena arena;
 	private Supplier<Arena.Options> arenaStyle = () -> Arena.Options.DEFAULT;
+	private boolean arenaless;
 	private int arenaLinger;
 	private Loot loot = Loot.EMPTY;
 	private double minShare = MIN_SHARE;
@@ -206,7 +207,7 @@ public abstract class BossFight {
 		baseMaxHp = Vitals.maxHp(boss);
 		setBase(Attributes.KNOCKBACK_RESISTANCE, 0.8);
 		setBase(Attributes.FOLLOW_RANGE, radius * 2);
-		arena = Arena.raise(level, centre, radius, arenaStyle.get());
+		arena = arenaless ? null : Arena.raise(level, centre, radius, arenaStyle.get());
 		Sfx.play(level, centre, SoundEvents.WITHER_SPAWN, 1.2f, 0.7f);
 		ACTIVE.add(this);
 		if (emergeTicks > 0) {
@@ -243,6 +244,11 @@ public abstract class BossFight {
 	protected final void loot(Loot table, double minimumShare) {
 		this.loot = table;
 		this.minShare = minimumShare;
+	}
+
+	/** For fights that only need the leash: no pillars or glyphs are raised. */
+	protected final void withoutArena() {
+		arenaless = true;
 	}
 
 	protected final void arenaStyle(Arena.Options style) {
