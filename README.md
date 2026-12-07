@@ -2,13 +2,47 @@
 
 A server-side Fabric mod for Minecraft 26.3: an economy, a government and RPG progression for one small survival server (30–40 players, normal terrain). Vanilla clients join with no mods; the server sends a resource pack.
 
-Work in progress. See "Status" at the bottom for what is in and what is not.
-
 ## Requirements
 
 - Java 25
 - Fabric Loader 0.20.1+ and Fabric API for 26.3
 - Polymer and sgui are bundled in the jar
+
+## Installing on a server
+
+1. Put the jar from `build/libs/` and Fabric API into `mods/`.
+2. Start the server once. `config/civilcraft.json` is written with every tunable and its default; `/cca reload` rereads it.
+3. The resource pack is hosted by Polymer's AutoHost. Set its address in `config/polymer/auto-host.json` if players connect through a proxy or a different port.
+4. Stand where the hub should be and run `/cca capitol set`, then `/cca capitol kit`. The first makes that spot the Capitol and the world spawn; the second places one of every station (banker, shops, Bazaar, Exchange, auction house, slayer altar, reforge anvil, Runic Altar, Huntmaster, podium and so on) on a ring around it. Add or remove single stations with `/cca station place|remove|list`.
+
+Player data and world state are JSON files in the world folder under `civilcraft/`.
+
+## What players get
+
+- **Items**: about 250 custom items with rarities, stats, abilities, set bonuses, reforges, enchants, relics and pets. `/recipe` and `/customitems` browse them; crafting happens at physical stations.
+- **Skills**: Combat, Mining, Farming, Foraging and Fishing with perks, plus collections and a bestiary (`/skills`, `/collections`, `/bestiary`).
+- **Slayers**: seven boss families started at a slayer altar (`/slayer`).
+- **Economy**: coins, a bank, NPC shops, a Bazaar with order books, a stock exchange, an auction house and the twice-weekly Underground Auction. NPC market makers keep the markets liquid. Dying drops part of your purse as a Credit Note.
+- **Government**: one elected Chair with a Vice Chair and a Judge, taxes into a Treasury, national perks, parties, impeachment, coups and crises (`/gov`, `/vote`, `/party`).
+- **Settlements**: claims for small groups that grow by being built up, with citizens, caravans, wars and night sieges (`/town`, `/caravan`).
+- **The world**: mobs get tougher with distance from spawn, world bosses and the Great Hunt run on a schedule, rifts open in the wild, a mob that kills you may come back as your Nemesis, and seasons change crops and prices (`/hunt`).
+
+`/cc` is the hub menu for all of it.
+
+## Admin commands
+
+Everything hangs off `/cca` (operators only):
+
+| Command | Use |
+|---|---|
+| `capitol`, `station` | Place the hub and its stations |
+| `give`, `coins`, `skills`, `slayer` | Hand out items, coins, XP and slayer levels; spawn slayer bosses |
+| `economy`, `ledger`, `market`, `underground` | Inspect money flows, drive the markets, run an Underground Auction now |
+| `politics` | Move the election phase, set offices, jail or release a player |
+| `settlement`, `caravan`, `war`, `siege` | Inspect and edit settlements, start caravans, wars and sieges |
+| `event`, `rift`, `nemesis`, `season`, `crisis` | Start world bosses, hunts, rifts and crises; set the season |
+| `boss`, `vfx` | The reference boss fight and the effect gallery |
+| `reload` | Reread the config |
 
 ## Building
 
@@ -24,7 +58,8 @@ On Windows the test client refuses to open on the desktop you are working on. St
 
     tools\run-hidden.ps1 -Command '.\gradlew.bat --no-daemon --console=plain runClientGameTest -Ptests=items'
 
-- `-Ptests=` picks tests by name: `smoke` (default), `vfx`, `world`, `items`, `combat`, or `all`.
+- `-Ptests=` picks tests by name: `smoke` (default), `vfx`, `world`, `items`, `models`, `menus`, `combat`, `survival`, or `all`.
+- `survival` plays slayer bosses with a bot that fights in survival mode through real input; the fights to run are listed in `build/survival-fights.txt`.
 - `--no-daemon` matters: a running Gradle daemon lives on your normal desktop and would open the game there.
 - To watch a run on purpose: `gradlew runClientGameTest -Pvisible -Ptests=vfx`.
 
@@ -37,30 +72,24 @@ Everything is under `com.civilcraft`.
 | `core` | Scheduler, JSON persistence, player profiles, text helpers, menus, sidebar and action bar, config |
 | `vfx` | Display-entity effects: damage numbers, telegraphs, shockwaves, beams, arenas. Packet-only, so nothing is ever saved into the world |
 | `stats` | Stats, mana, and the damage pipeline (`stats.damage`) every hit goes through |
-| `mobs` | Mob profiles and tiers, loot tables, the boss fight framework |
-| `items` | Custom items, tooltips, abilities, armor sets, recipes, the crafting grid; content tables in `items.content` |
+| `mobs` | Mob profiles and tiers, danger rings, loot tables, the boss fight framework |
+| `items` | Custom items, tooltips, abilities, sets, recipes, reforges, enchants, relics, pets; content tables in `items.content` |
 | `slayer` | Slayer quests, altars and boss fights (`slayer.family`, one file per family) |
-| `economy` | Coins, treasuries, ledger; pure market logic in `economy.market` |
-| `politics` | Elections, offices, taxes, perks, impeachment, coups, parties |
-| `settlement` | Cornerstone claims, the appeal scanner (`settlement.scan`), tiers, citizens, upkeep |
-| `world` | Physical stations and NPCs, the Capitol hub, area protection |
+| `gather`, `skills`, `collections`, `bestiary`, `fishing` | Harvest tracking, skill XP and perks, collections, the bestiary, sea and lava creatures |
+| `economy` | Coins, treasuries, ledger, bank, shops, Bazaar, stocks, auctions, the market makers; pure market logic in `economy.market` |
+| `politics` | Elections, offices, taxes, perks, impeachment, coups, parties, crises |
+| `settlement` | Cornerstone claims, the appeal scanner (`settlement.scan`), tiers, citizens, upkeep, caravans, wars, sieges |
+| `world` | Stations and NPCs, the Capitol, area protection, world bosses, the Great Hunt, rifts, Nemesis, seasons |
 | `mixin` | The few places vanilla had to be patched, mostly the damage path |
 
 Health is vanilla health seen through a scale: 1 vanilla health point is 5 HP, and a player's max HP is their HEALTH stat. Damage is resolved in HP and converted back.
 
 ## Adding content
 
-- An item, set or recipe: add a row to a file in `items/content` (or a new file registered in `ItemContent`). `Weapons.java` and `Broodsilk.java` show every feature.
+- An item, set or recipe: add a row to a file in `items/content` (or a new file registered in `ItemContent`).
+- A custom model: a JSON file in `assets/civilcraft/models/item/` and `.model("name")` on the item's look.
 - A boss: extend `BossFight`; `mobs/example/BarrowBrute.java` is the template (`/cca boss test`).
 - A slayer family: one file in `slayer/family`, one line in `SlayerFamilies`.
 - A station or NPC: `StationTypes.register(StationType.of(...))`; see `world/station/Workbench.java`.
 
-Admin and debug commands all hang off `/cca`.
-
-## Status
-
-In and tested in a real client: core, effects, stations and the Capitol, items and crafting, the damage pipeline.
-
-In, with unit tests only so far: coins and ledger, market logic, materials, government, slayers (zombie and spider), settlements.
-
-Not built yet: bank and shops, Bazaar and stocks, auctions, skills and collections, the full gear list, reforges, enchants, relics, pets, the remaining slayer families, world bosses, incursions, caravans and wars.
+One thing to know: item stacks cannot be built while the mod is initialising. Keep an `Item` or a supplier in static fields and build the stack when it is needed.
