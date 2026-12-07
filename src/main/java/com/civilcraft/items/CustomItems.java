@@ -4,6 +4,9 @@ import com.civilcraft.CivilCraft;
 import com.civilcraft.mobs.Loot;
 import com.civilcraft.world.station.Workbench;
 import com.civilcraft.items.content.ItemContent;
+import com.civilcraft.items.reforge.Reforges;
+import com.civilcraft.items.station.ReforgeAnvil;
+import com.civilcraft.items.station.RunicAltar;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
@@ -39,6 +42,9 @@ public final class CustomItems {
 		Gates.init();
 		ItemCommands.init();
 		Workbench.setOpener(CraftMenu::open);
+		Reforges.init();
+		RunicAltar.init();
+		ReforgeAnvil.init();
 		Loot.setCustomItems(id -> find(id) == null ? null : stack(id, 1));
 		CivilCraft.LOGGER.info("Registered {} custom items, {} sets and {} recipes", BY_ID.size(), Sets.all().size(), Recipes.all().size());
 	}

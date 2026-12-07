@@ -37,9 +37,9 @@ class TiersTest {
 		assertTrue(Tiers.mayPlace(1, "town_board"));
 		assertFalse(Tiers.mayPlace(2, "reforge_anvil"));
 		assertTrue(Tiers.mayPlace(3, "reforge_anvil"));
-		assertTrue(Tiers.mayPlace(3, "banker"));
-		assertFalse(Tiers.mayPlace(3, "slayer_altar"));
-		assertTrue(Tiers.mayPlace(4, "slayer_altar"));
+		assertTrue(Tiers.mayPlace(3, "settlement_banker"));
+		assertFalse(Tiers.mayPlace(3, "settlement_slayer_altar"));
+		assertTrue(Tiers.mayPlace(4, "settlement_slayer_altar"));
 		assertFalse(Tiers.mayPlace(5, "market_stall"));
 		assertTrue(Tiers.mayPlace(6, "market_stall"));
 		assertTrue(Tiers.mayPlace(6, "town_board"));
