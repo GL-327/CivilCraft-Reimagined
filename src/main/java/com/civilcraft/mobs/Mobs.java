@@ -21,6 +21,7 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ThreadLocalRandom;
+import java.util.function.BiConsumer;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
@@ -80,6 +81,7 @@ public final class Mobs {
 	private static final String TAG = "civilcraft";
 
 	private static final Set<String> ACTIVE_OWNERS = new HashSet<>();
+	private static final List<BiConsumer<Mob, ServerLevel>> WILD_HOOKS = new ArrayList<>();
 	private static final Map<String, List<Mob>> TRANSIENT = new HashMap<>();
 	private static final Map<Mob, MobType> TICKING = new HashMap<>();
 	private static final List<Mob> TICK_BUFFER = new ArrayList<>();
@@ -318,6 +320,11 @@ public final class Mobs {
 		}
 	}
 
+	/** Runs after a wild mob has rolled its level and tier on loading, so an event can raise the tier or add company. */
+	public static void onWildRolled(BiConsumer<Mob, ServerLevel> hook) {
+		WILD_HOOKS.add(hook);
+	}
+
 	/** Natural, structure and patrol spawns roll the full ring; spawner and raid mobs at most tier 1; anything else stays vanilla. */
 	private static void rollWild(Mob mob, ServerLevel level) {
 		EntitySpawnReason reason = mob.spawnReason();
@@ -337,6 +344,9 @@ public final class Mobs {
 		int tier = Danger.tier(distance, cap, mob.getRandom());
 		double maxHp = MobTiers.maxHp(mob.getMaxHealth(), mobLevel, tier);
 		apply(mob, new MobProfile(null, Family.of(mob.getType()), mobLevel, tier, maxHp, 0, 0), null);
+		for (BiConsumer<Mob, ServerLevel> hook : WILD_HOOKS) {
+			hook.accept(mob, level);
+		}
 	}
 
 	private static void runTickHooks() {

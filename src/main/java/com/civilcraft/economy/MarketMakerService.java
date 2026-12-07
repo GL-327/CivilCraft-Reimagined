@@ -34,6 +34,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Random;
+import java.util.Set;
 import java.util.UUID;
 import java.util.function.Consumer;
 import java.util.function.Function;
@@ -86,9 +87,12 @@ public final class MarketMakerService {
 	private static final double SIGNAL_MAX = 3;
 	private static final int STEPS_PER_TICK = 4;
 
+	private static final double BASE_HALF_SPREAD = 0.15;
+	private static final double BASE_STOCK_HALF_SPREAD = 0.02;
 	public static final MarketConfig CONFIG = tuned();
 	private static final JsonStore<State> STORE = JsonStore.open("markets.json", State.class, State::new);
 	private static final List<Function<String, Double>> PRESSURE = new ArrayList<>();
+	private static Set<String> pausedBidders = Set.of();
 
 	public static LongSupplier clock = System::currentTimeMillis;
 	public static RandomGenerator random = new Random();
@@ -104,9 +108,9 @@ public final class MarketMakerService {
 	 */
 	private static MarketConfig tuned() {
 		MarketConfig cfg = new MarketConfig();
-		cfg.halfSpread = 0.15;
+		cfg.halfSpread = BASE_HALF_SPREAD;
 		cfg.coinRestockRate = 0;
-		cfg.stockHalfSpread = 0.02;
+		cfg.stockHalfSpread = BASE_STOCK_HALF_SPREAD;
 		cfg.stockFeeBps = 50;
 		return cfg;
 	}
@@ -247,6 +251,18 @@ public final class MarketMakerService {
 		PRESSURE.add(source);
 	}
 
+	/** Scales the Bazaar and stock spreads (2 doubles them); 1 restores the normal ones. A Market Panic uses it. */
+	public static void setSpreadMultiplier(double multiplier) {
+		double factor = Math.max(1, multiplier);
+		CONFIG.halfSpread = BASE_HALF_SPREAD * factor;
+		CONFIG.stockHalfSpread = BASE_STOCK_HALF_SPREAD * factor;
+	}
+
+	/** The named traders stop posting bids, so the floor they give a product's price is gone. An empty set puts them back. */
+	public static void pauseBids(Set<String> traderNames) {
+		pausedBidders = Set.copyOf(traderNames);
+	}
+
 	/** Test hook: forget every pressure source, including the built-in scarcity one. */
 	static void clearPressure() {
 		PRESSURE.clear();
@@ -315,6 +331,7 @@ public final class MarketMakerService {
 			}
 			anchors.put(product.id(), multiplier);
 		}
+		s.maker.bidsPaused = pausedBidders;
 		List<Fill> fills = s.maker.step(++s.marketStep, anchors, random);
 		Bazaar.settle(fills);
 		if (s.marketStep % PRICE_SAMPLE_STEPS == 0) {
@@ -388,7 +405,7 @@ public final class MarketMakerService {
 	}
 
 	/** Moves a product's fair value or a ticker's price by a percentage. Returns what happened. */
-	static String shock(String target, double percent) {
+	public static String shock(String target, double percent) {
 		State s = STORE.get();
 		double factor = 1 + percent / 100;
 		for (Product product : Products.all()) {

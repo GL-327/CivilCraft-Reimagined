@@ -195,6 +195,12 @@ public final class Rifts {
 	/** Forces the minutes between rifts (0 restores the configured interval). */
 	public static void forceInterval(int minutes) {
 		intervalOverrideMinutes = minutes;
+		// A shorter interval should show at once, not after the old, longer wait runs out.
+		if (minutes > 0) {
+			State state = STORE.get();
+			state.nextOpenAt = Math.min(state.nextOpenAt, System.currentTimeMillis() + minutes * 60_000L);
+			STORE.markDirty();
+		}
 	}
 
 	/** Raises every new rift by this many tiers (at most V). */

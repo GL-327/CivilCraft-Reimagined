@@ -18,7 +18,7 @@ final class Impeachment {
 	}
 
 	static int signaturePercent(Office office) {
-		return office == Office.JUDGE ? 25 : 30;
+		return office == Office.JUDGE ? 25 : office == Office.CHAIR ? 30 + Government.petitionBonus() : 30;
 	}
 
 	static int yesPercent(Office office) {

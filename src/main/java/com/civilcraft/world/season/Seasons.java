@@ -21,6 +21,7 @@ import com.civilcraft.world.station.NoticeBoard;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import java.time.Clock;
 import java.time.LocalDate;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import java.util.concurrent.ThreadLocalRandom;
@@ -59,6 +60,12 @@ public final class Seasons {
 
 	private static final JsonStore<State> STORE = JsonStore.open("seasons.json", State.class, State::new);
 	/** 1970-01-05, the first Monday after the epoch. */
+	@FunctionalInterface
+	public interface GrowthFactor {
+		double at(ServerLevel level, BlockPos pos);
+	}
+
+	private static final List<GrowthFactor> GROWTH = new ArrayList<>();
 	private static final long FIRST_MONDAY = 4;
 	private static final double BEE_CHANCE = 0.0003;
 	private static final int SKY_PULSES = 8;
@@ -164,15 +171,27 @@ public final class Seasons {
 
 	/** Extra growth ticks (above 1) or skipped ones (below 1) for a crop block; asked by the crop mixins. */
 	public static double growth(ServerLevel level, BlockPos pos, BlockState state) {
-		Season season = current;
-		if (season == null || level.dimension() != Level.OVERWORLD) {
+		if (level.dimension() != Level.OVERWORLD) {
 			return 1;
 		}
-		Block block = state.getBlock();
-		boolean fruit = block == Blocks.PUMPKIN_STEM || block == Blocks.MELON_STEM
-			|| block == Blocks.ATTACHED_PUMPKIN_STEM || block == Blocks.ATTACHED_MELON_STEM;
-		boolean sheltered = !level.canSeeSky(pos.above()) && level.getBrightness(LightLayer.BLOCK, pos) >= 9;
-		return season.growth(sheltered, fruit);
+		double factor = 1;
+		Season season = current;
+		if (season != null) {
+			Block block = state.getBlock();
+			boolean fruit = block == Blocks.PUMPKIN_STEM || block == Blocks.MELON_STEM
+				|| block == Blocks.ATTACHED_PUMPKIN_STEM || block == Blocks.ATTACHED_MELON_STEM;
+			boolean sheltered = !level.canSeeSky(pos.above()) && level.getBrightness(LightLayer.BLOCK, pos) >= 9;
+			factor = season.growth(sheltered, fruit);
+		}
+		for (GrowthFactor extra : GROWTH) {
+			factor *= extra.at(level, pos);
+		}
+		return factor;
+	}
+
+	/** Crises and other events that slow or speed crops (0.5 is half as fast) everywhere or in places; multiplied with the season's. */
+	public static void addGrowthFactor(GrowthFactor factor) {
+		GROWTH.add(factor);
 	}
 
 	/** True when this random tick of a crop should be lost (Deepfrost, outside a roofed, lit space). */

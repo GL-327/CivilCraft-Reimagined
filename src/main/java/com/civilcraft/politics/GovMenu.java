@@ -6,6 +6,8 @@ import com.civilcraft.core.gui.Menu;
 import com.civilcraft.core.gui.TextInput;
 import com.civilcraft.core.text.Txt;
 import com.civilcraft.economy.Treasury;
+import com.civilcraft.politics.crisis.CrisisMenu;
+import com.civilcraft.politics.crisis.Crises;
 import java.util.List;
 import java.util.UUID;
 import net.minecraft.server.level.ServerPlayer;
@@ -46,6 +48,7 @@ final class GovMenu extends Menu {
 			() -> new ImpeachMenu(player).open());
 		set(23, Icon.of(Items.IRON_BARS).name("&6Court").lore(Government.isJudge(me) ? List.of("&7Report a player, appeal a fine", "&eYou hold court") : List.of("&7Report a player, appeal a fine")),
 			() -> new CourtMenu(player).open());
+		set(25, Crises.icon(), () -> new CrisisMenu(player).open());
 		set(24, Icon.of(Items.BANNER.white()).name("&6Parties").lore("&7" + s.parties.size() + " of " + Parties.MAX_PARTIES + " registered"),
 			() -> new PartyMenu(player).open());
 

@@ -6,6 +6,7 @@ import com.civilcraft.core.gui.MainMenu;
 import com.civilcraft.core.hud.Sidebar;
 import com.civilcraft.core.text.Txt;
 import com.civilcraft.politics.State.OfficeResult;
+import com.civilcraft.politics.crisis.Crises;
 import com.civilcraft.politics.State.Poll;
 import com.civilcraft.stats.PlayerStats;
 import com.civilcraft.vfx.Beam;
@@ -72,6 +73,7 @@ public final class Politics {
 			Parties.reset();
 		});
 		CommandRegistrationCallback.EVENT.register((dispatcher, buildContext, selection) -> GovCommand.register(dispatcher));
+		Crises.init();
 	}
 
 	/** True on the Capitol plaza while a coup is under way: fighting is allowed there and the Capitol's death protection should not apply. */

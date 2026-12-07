@@ -2,6 +2,7 @@ package com.civilcraft.politics;
 
 import com.civilcraft.core.data.JsonStore;
 import java.util.UUID;
+import java.util.function.IntSupplier;
 import java.util.function.LongSupplier;
 import org.jspecify.annotations.Nullable;
 
@@ -19,7 +20,23 @@ public final class Government {
 	/** Replaced in tests. */
 	static LongSupplier clock = System::currentTimeMillis;
 
+	private static IntSupplier petitionBonus = () -> 0;
+
 	private Government() {
+	}
+
+	/** Extra percent of active players a petition against the Chair needs; the crises raise it while one goes unanswered. */
+	public static void setPetitionBonus(IntSupplier percent) {
+		petitionBonus = percent;
+	}
+
+	static int petitionBonus() {
+		return petitionBonus.getAsInt();
+	}
+
+	/** The name the public record uses for a citizen. */
+	public static String nameOf(UUID player) {
+		return Citizens.name(player);
 	}
 
 	static State state() {

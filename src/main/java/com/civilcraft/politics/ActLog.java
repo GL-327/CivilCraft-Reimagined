@@ -18,12 +18,12 @@ public final class ActLog {
 	}
 
 	/** Writes the act into the record and tells the server. */
-	static void announce(String text) {
+	public static void announce(String text) {
 		log(text);
 		broadcaster.accept(text);
 	}
 
-	static void log(String text) {
+	public static void log(String text) {
 		State s = Government.state();
 		Entry entry = new Entry();
 		entry.time = Government.now();

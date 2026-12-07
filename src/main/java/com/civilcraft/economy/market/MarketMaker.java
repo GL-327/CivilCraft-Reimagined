@@ -7,6 +7,7 @@ import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 import java.util.random.RandomGenerator;
 
@@ -85,6 +86,8 @@ public final class MarketMaker {
 	public List<NpcTrader> traders = new ArrayList<>();
 	public Map<String, Quota> quotas = new HashMap<>();
 	private transient MarketConfig cfg;
+	/** Names of traders that post no bids for now; set by whoever pauses the floor, never saved (so null after a load until it is set). */
+	public transient Set<String> bidsPaused = Set.of();
 
 	public MarketMaker(MarketConfig cfg) {
 		this.cfg = cfg;
@@ -403,7 +406,7 @@ public final class MarketMaker {
 			}
 			for (int i = 0; i < dealers.size(); i++) {
 				NpcTrader trader = dealers.get(i);
-				int count = (int) Math.min(bidShares[i], trader.coins / price);
+				int count = bidsPaused != null && bidsPaused.contains(trader.name) ? 0 : (int) Math.min(bidShares[i], trader.coins / price);
 				if (count > 0) {
 					trader.coins -= count * price;
 					fills.addAll(p.book.place(trader.id, true, true, price, count, step).fills());

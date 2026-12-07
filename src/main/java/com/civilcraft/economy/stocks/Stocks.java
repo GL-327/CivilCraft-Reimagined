@@ -8,7 +8,9 @@ import com.civilcraft.economy.Treasury;
 import com.civilcraft.economy.market.StockMarket;
 import com.civilcraft.economy.market.StockMarket.Trade;
 import com.civilcraft.economy.stocks.Listings.Listing;
+import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 
@@ -41,10 +43,89 @@ public final class Stocks {
 	}
 
 	private static final JsonStore<State> STORE = JsonStore.open("stocks.json", State.class, State::new);
+	/** The Treasury's own holder id: a Treasury Backstop buys shares under it, and its dividends go back to the Treasury. */
+	public static final UUID TREASURY = UUID.nameUUIDFromBytes("civilcraft:treasury".getBytes());
 	private static final int STOCK_DAILY_SHARES = 2_000;
 	private static final int CRYPTO_DAILY_COINS = 50_000;
 
+	private static boolean halted;
+
 	private Stocks() {
+	}
+
+	/** While halted nobody trades: a Trading Halt closes the Exchange. */
+	public static void setHalted(boolean closed) {
+		halted = closed;
+	}
+
+	public static boolean halted() {
+		return halted;
+	}
+
+	/**
+	 * Spends up to {@code budget} of the Treasury on the stock listings, an equal share on each, and holds what it
+	 * buys under {@link #TREASURY}. Daily broker limits can leave some of the budget unspent. Returns what was spent.
+	 */
+	public static long buyForTreasury(long budget) {
+		List<Listing> listings = new ArrayList<>();
+		for (Listing listing : Listings.ALL) {
+			if (!listing.crypto()) {
+				listings.add(listing);
+			}
+		}
+		long share = Math.min(budget, Treasury.national().balance()) / listings.size();
+		long spent = 0;
+		if (share <= 0) {
+			return 0;
+		}
+		StockMarket market = MarketMakerService.stocks();
+		for (Listing listing : listings) {
+			int allowed = dailyLeft(listing, true);
+			Trade trade = market.buy(listing.symbol(), allowed, held(TREASURY, listing.symbol()), share);
+			if (trade.shares() == 0) {
+				continue;
+			}
+			long gross = trade.coins() - trade.fee();
+			if (!Treasury.national().transferTo(broker(listing), gross, Reason.STOCKS, "backstop " + listing.symbol())
+					|| !Treasury.national().transferTo(pool(), trade.fee(), Reason.STOCKS, "fee " + listing.symbol())) {
+				throw new IllegalStateException("Treasury changed during a backstop");
+			}
+			Position position = STORE.get().positions.computeIfAbsent(TREASURY, id -> new HashMap<>()).computeIfAbsent(listing.symbol(), id -> new Position());
+			position.shares += trade.shares();
+			position.cost += trade.coins();
+			STORE.get().traded.merge(key(listing, true), trade.shares(), Integer::sum);
+			spent += trade.coins();
+		}
+		STORE.markDirty();
+		return spent;
+	}
+
+	/** Sells everything the Treasury holds back to the brokers, within their daily limits. Returns the coins received. */
+	public static long sellForTreasury() {
+		long received = 0;
+		for (String symbol : List.copyOf(positions(TREASURY).keySet())) {
+			Listing listing = Listings.get(symbol);
+			int allowed = sellLimit(listing, TREASURY, held(TREASURY, symbol));
+			Trade trade = MarketMakerService.stocks().sell(symbol, allowed, held(TREASURY, symbol));
+			if (trade.shares() == 0) {
+				continue;
+			}
+			if (!broker(listing).transferTo(Treasury.national(), trade.coins(), Reason.STOCKS, "sell " + symbol)
+					|| !broker(listing).transferTo(pool(), trade.fee(), Reason.STOCKS, "fee " + symbol)) {
+				throw new IllegalStateException("Broker changed during a Treasury sale");
+			}
+			Position position = position(TREASURY, symbol);
+			long costOut = position.cost * trade.shares() / position.shares;
+			position.shares -= trade.shares();
+			position.cost -= costOut;
+			if (position.shares == 0) {
+				STORE.get().positions.get(TREASURY).remove(symbol);
+			}
+			STORE.get().traded.merge(key(listing, false), trade.shares(), Integer::sum);
+			received += trade.coins();
+		}
+		STORE.markDirty();
+		return received;
 	}
 
 	public static Treasury pool() {
@@ -92,6 +173,9 @@ public final class Stocks {
 	}
 
 	public static Outcome buy(UUID player, String symbol, int shares) {
+		if (halted) {
+			return Outcome.fail("The Exchange is closed.");
+		}
 		Listing listing = Listings.get(symbol);
 		StockMarket market = MarketMakerService.stocks();
 		if (held(player, symbol) >= market.ticker(symbol).maxPosition) {
@@ -119,6 +203,9 @@ public final class Stocks {
 	}
 
 	public static Outcome sell(UUID player, String symbol, int shares) {
+		if (halted) {
+			return Outcome.fail("The Exchange is closed.");
+		}
 		Listing listing = Listings.get(symbol);
 		int held = held(player, symbol);
 		int allowed = sellLimit(listing, player, shares);
@@ -165,7 +252,9 @@ public final class Stocks {
 				due += entry.getValue().shares * market.ticker(entry.getKey()).price * Listings.get(entry.getKey()).weeklyYield();
 			}
 			long amount = (long) Math.floor(due * scale);
-			if (amount > 0 && pool().payTo(holder.getKey(), amount, Reason.STOCKS, "dividend")) {
+			boolean treasury = holder.getKey().equals(TREASURY);
+			if (amount > 0 && (treasury ? pool().transferTo(Treasury.national(), amount, Reason.STOCKS, "dividend")
+					: pool().payTo(holder.getKey(), amount, Reason.STOCKS, "dividend"))) {
 				paid += amount;
 			}
 		}
