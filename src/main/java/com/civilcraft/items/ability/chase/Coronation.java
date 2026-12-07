@@ -47,7 +47,7 @@ public final class Coronation {
 	}
 
 	private static final PlayerState<Crown> CROWNS = PlayerState.of(Crown::new);
-	private static final Ring RING = new Ring(player -> Gear.weaponForm(player, ID) > 0 || CROWNS.peek(player.getUUID()) != null, BLADES, new ItemStack(Items.GOLDEN_SWORD), 0.9, 2.5, 0.6f, 80);
+	private static final Ring RING = new Ring(player -> Gear.weaponForm(player, ID) > 0 || CROWNS.peek(player.getUUID()) != null, BLADES, Items.GOLDEN_SWORD, 0.9, 2.5, 0.6f, 80);
 
 	private Coronation() {
 	}

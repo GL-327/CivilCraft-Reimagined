@@ -9,6 +9,7 @@ import com.civilcraft.vfx.Xf;
 import eu.pb4.polymer.virtualentity.api.elements.ItemDisplayElement;
 import java.util.function.Predicate;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 
 /**
@@ -19,7 +20,8 @@ public final class Ring {
 	private static final int STEP = 2;
 
 	private final int slots;
-	private final ItemStack stack;
+	// An item, not a stack: rings are declared in static fields, before the game lets stacks exist.
+	private final Item item;
 	private final double radius;
 	private final double height;
 	private final float size;
@@ -28,9 +30,9 @@ public final class Ring {
 	private final PlayerState<int[]> counts = PlayerState.of(() -> new int[1]);
 
 	/** {@code turnTicks} is the time of one full turn, or 0 for a ring that stands still. */
-	public Ring(Predicate<ServerPlayer> stillWorn, int slots, ItemStack stack, double radius, double height, float size, int turnTicks) {
+	public Ring(Predicate<ServerPlayer> stillWorn, int slots, Item item, double radius, double height, float size, int turnTicks) {
 		this.slots = slots;
-		this.stack = stack;
+		this.item = item;
 		this.radius = radius;
 		this.height = height;
 		this.size = size;
@@ -52,7 +54,7 @@ public final class Ring {
 		Scene scene = Scene.on(player).budget(SceneVfx.Kind.COSMETIC, slots);
 		ItemDisplayElement[] elements = new ItemDisplayElement[slots];
 		for (int i = 0; i < slots; i++) {
-			elements[i] = scene.add(Displays.fullBright(Displays.item(stack.copy(), place(player, i, 0))));
+			elements[i] = scene.add(Displays.fullBright(Displays.item(new ItemStack(item), place(player, i, 0))));
 		}
 		int[] frame = {0};
 		scene.every(STEP, () -> {

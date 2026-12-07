@@ -50,7 +50,7 @@ public final class Stormwing {
 
 	private static final PlayerState<Charge> CHARGES = PlayerState.of(Charge::new);
 	private static final PlayerState<boolean[]> GLIDERS = PlayerState.of(() -> new boolean[1]);
-	private static final Ring SPARKS = new Ring(player -> Gear.setForm(player, SET) > 0, MAX_STATIC, new ItemStack(Items.PRISMARINE_CRYSTALS), 0.8, 1.0, 0.3f, 50);
+	private static final Ring SPARKS = new Ring(player -> Gear.setForm(player, SET) > 0, MAX_STATIC, Items.PRISMARINE_CRYSTALS, 0.8, 1.0, 0.3f, 50);
 	private static final Worn WINGS = new Worn(player -> Gear.setForm(player, SET) > 0);
 	private static boolean chaining;
 

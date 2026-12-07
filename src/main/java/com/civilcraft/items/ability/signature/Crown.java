@@ -38,7 +38,7 @@ public final class Crown {
 	}
 
 	private static final PlayerState<Pearls> PEARLS_LEFT = PlayerState.of(Pearls::new);
-	private static final Ring RING = new Ring(Crown::wearing, PEARLS, new ItemStack(Items.ENDER_PEARL), 0.55, 2.0, 0.45f, 60);
+	private static final Ring RING = new Ring(Crown::wearing, PEARLS, Items.ENDER_PEARL, 0.55, 2.0, 0.45f, 60);
 
 	private Crown() {
 	}

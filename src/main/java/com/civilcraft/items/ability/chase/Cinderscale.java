@@ -50,7 +50,7 @@ public final class Cinderscale {
 
 	private static final PlayerState<int[]> HEAT = PlayerState.of(() -> new int[1]);
 	private static final PlayerState<long[]> GUARD = PlayerState.of(() -> new long[1]);
-	private static final Ring EMBERS = new Ring(player -> Gear.setForm(player, SET) > 0, MAX_HEAT, new ItemStack(Items.MAGMA_BLOCK), 0.9, 0.08, 0.22f, 0);
+	private static final Ring EMBERS = new Ring(player -> Gear.setForm(player, SET) > 0, MAX_HEAT, Items.MAGMA_BLOCK, 0.9, 0.08, 0.22f, 0);
 	private static final Worn WINGS = new Worn(player -> Gear.setForm(player, SET) == 2);
 
 	private Cinderscale() {
