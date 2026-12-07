@@ -2,7 +2,8 @@ package com.civilcraft.economy;
 
 /**
  * Why coins moved. Sources create coins ({@link Coins#give}), sinks destroy them ({@link Coins#take}),
- * transfers only move them between accounts. ADMIN may be used for any of the three.
+ * transfers only move them between accounts. ADMIN may be used for any of the three, and so may DEATH:
+ * the coins of a death drop move into note escrow (a transfer) and are destroyed when the note expires or is redeemed by a stranger.
  */
 public enum Reason {
 	MOB_KILL(Kind.SOURCE),
@@ -16,13 +17,14 @@ public enum Reason {
 	SLAYER_FEE(Kind.SINK),
 	SLAYER_REWARD(Kind.SOURCE),
 	BANK_INTEREST(Kind.TRANSFER),
-	DEATH(Kind.SINK),
+	DEATH(Kind.ANY),
 	PAY(Kind.TRANSFER),
 	CARAVAN(Kind.SOURCE),
 	SETTLEMENT(Kind.TRANSFER),
 	UPKEEP(Kind.SINK),
 	POLITICS(Kind.TRANSFER),
 	STOCKS(Kind.TRANSFER),
+	BANK_UPGRADE(Kind.SINK),
 	STARTING_PURSE(Kind.SOURCE),
 	ADMIN(Kind.ANY),
 	OTHER(Kind.TRANSFER);

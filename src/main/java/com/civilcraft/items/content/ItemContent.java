@@ -12,5 +12,6 @@ public final class ItemContent {
 		Tools.register();
 		Broodsilk.register();
 		SettlementItems.register();
+		EconomyItems.register();
 	}
 }

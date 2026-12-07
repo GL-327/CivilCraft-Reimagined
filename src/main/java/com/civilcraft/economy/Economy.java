@@ -9,6 +9,8 @@ import com.civilcraft.core.gui.TextInput;
 import com.civilcraft.core.hud.Sidebar;
 import com.civilcraft.core.player.Profiles;
 import com.civilcraft.core.text.Txt;
+import com.civilcraft.economy.bank.Bank;
+import com.civilcraft.economy.shop.Shop;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.arguments.StringArgumentType;
@@ -65,6 +67,11 @@ public final class Economy {
 		Sidebar.addLine(21, player -> Txt.of("&6Bank: &f" + Txt.num(Coins.bank(player.getUUID()))));
 
 		CommandRegistrationCallback.EVENT.register((dispatcher, buildContext, selection) -> registerCommands(dispatcher));
+
+		CreditNotes.init();
+		DeathPenalty.init();
+		Bank.init();
+		Shop.init();
 	}
 
 	private static void registerCommands(CommandDispatcher<CommandSourceStack> dispatcher) {

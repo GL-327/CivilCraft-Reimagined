@@ -20,7 +20,7 @@ import net.minecraft.network.chat.Component;
 public final class Config {
 	public int capitolRadius = 96;
 	public int autosaveMinutes = 5;
-	public long startingPurse = 500;
+	public long startingPurse = 2_000;
 	public long payConfirmAbove = 10_000;
 	public int payCooldownSeconds = 3;
 	public int electionNominationHours = 48;
@@ -32,6 +32,16 @@ public final class Config {
 	public long impeachPetitionCost = 5_000;
 	public int impeachPetitionDays = 7;
 	public int impeachCooldownDays = 14;
+
+	/** Share of the purse that drops on death, before perks. */
+	public int deathPercent = 25;
+	public int deathNoteMinutes = 15;
+	/** Fee when a Credit Note is redeemed by someone other than the player it was issued to. */
+	public int noteFeePercent = 5;
+	/** How close a player must stand to a Banker or Shopkeeper for /withdraw and /sell. */
+	public int serviceRadius = 8;
+	public int shopDailyCap = 3_200;
+	public int shopOverCapPercent = 50;
 
 	public int slayerChargeRadius = 96;
 	public int slayerCountdownSeconds = 5;
