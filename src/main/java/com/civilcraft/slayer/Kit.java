@@ -41,6 +41,7 @@ public final class Kit {
 	private static final int FLOOR_SEARCH_UP = 4;
 	private static final int FLOOR_SEARCH_DOWN = 8;
 	private static final double HUNT_RANGE = 24;
+	private static final double WAVE_LIFT = 0.2;
 	private static final double POINTS_PER_KNOCKBACK = 2.5;
 
 	private Kit() {
@@ -133,7 +134,9 @@ public final class Kit {
 				Sfx.circle(level, at.add(0, 0.4, 0), radius, particle, (int) (radius * 5) + 8);
 				for (ServerPlayer player : fight.present()) {
 					double distance = Math.hypot(player.getX() - at.x, player.getZ() - at.z);
-					if (Math.abs(distance - radius) <= 1 && !airborne(level, player) && struck.add(player.getUUID())
+					// Judged once, as the ring overtakes the player, so a jump timed anywhere in its ten ticks of air clears it.
+					boolean grounded = !level.noCollision(player, player.getBoundingBox().move(0, -WAVE_LIFT, 0));
+					if (distance <= radius && struck.add(player.getUUID()) && grounded
 						&& Damage.deal(player, fight.boss(), Hit.mob(fight.damage(raw)).knockback(0))) {
 						onHit.accept(player);
 					}

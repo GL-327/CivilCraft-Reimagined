@@ -41,8 +41,10 @@ final class SurvivalBot {
 	}
 
 	private static final double ADD_RANGE = 3.2;
+	/** With the boss out of reach a player shoots or cuts down the guards and archers that are picking at them. */
+	private static final double SNIPE_RANGE = 14;
+	private static final double FAR_BOSS = 4.5;
 	private static final double NOVA_BLOCKS_PER_TICK = 0.4;
-	private static final int NOVA_JUMP_LEAD = 7;
 	private static final int GHOST_TICKS = 36;
 	private static final int REACTION_TICKS = 4;
 	private static final int WARNING_TICKS = 45;
@@ -71,6 +73,7 @@ final class SurvivalBot {
 	private int lastLunge = -1000;
 	private int selected;
 	private int novaStart = -1;
+	private int lastJump = -100;
 	private int blocked;
 	private boolean wantedBefore;
 	private Vec3 lastPos2;
@@ -131,6 +134,41 @@ final class SurvivalBot {
 		return true;
 	}
 
+	/** One tick of fighting whatever hostile mob is near, for the waves before a rift guardian. False when none is near. */
+	boolean brawl() {
+		Plan plan = server.computeOnServer(s -> {
+			ServerPlayer me = player(s);
+			if (!me.isAlive()) {
+				return null;
+			}
+			Mob nearest = null;
+			for (Mob mob : me.level().getEntitiesOfClass(Mob.class, me.getBoundingBox().inflate(24, 8, 24))) {
+				if (mob.isAlive() && mob.getTarget() == me && (nearest == null || mob.distanceToSqr(me) < nearest.distanceToSqr(me))) {
+					nearest = mob;
+				}
+			}
+			if (nearest == null) {
+				return null;
+			}
+			double dx = nearest.getX() - me.getX();
+			double dz = nearest.getZ() - me.getZ();
+			double flat = Math.max(0.01, Math.hypot(dx, dz));
+			double gap = flat - nearest.getBbWidth() / 2;
+			Vec3 eye = me.getEyePosition();
+			float pitch = (float) -Math.toDegrees(Math.atan2(nearest.getY() + nearest.getBbHeight() * 0.5 - eye.y, flat));
+			double move = gap > 2.2 ? 1 : 0;
+			return new Plan(dx / flat * move, dz / flat * move, gap > 5, false, gap <= SWING_GAP && ready(me), false, false,
+				(float) Math.toDegrees(Math.atan2(-dx, dz)), pitch, false);
+		});
+		if (plan == null) {
+			release();
+			return false;
+		}
+		act(plan);
+		context.waitTick();
+		return true;
+	}
+
 	void release() {
 		TestInput input = context.getInput();
 		for (int i = 0; i < keys.length; i++) {
@@ -157,7 +195,8 @@ final class SurvivalBot {
 		blocked = wanted && wantedBefore && lastPos2 != null && now.distanceTo(lastPos2) < 0.03 ? blocked + 1 : 0;
 		wantedBefore = wanted;
 		lastPos2 = now;
-		if (blocked >= 3 && !plan.jump()) {
+		boolean hop = novaJump(fight, now);
+		if ((hop || blocked >= 3) && !plan.jump()) {
 			return new Plan(plan.moveX(), plan.moveZ(), plan.sprint(), true, plan.swing(), plan.ability(), plan.eating(), plan.yaw(), plan.pitch(), plan.dodging());
 		}
 		return plan;
@@ -176,8 +215,10 @@ final class SurvivalBot {
 		}
 		Vec3 pos = me.position();
 		Mob target = boss;
+		double bossGap = Math.hypot(boss.getX() - pos.x, boss.getZ() - pos.z) - boss.getBbWidth() / 2;
+		double addRange = bossGap > FAR_BOSS ? SNIPE_RANGE : ADD_RANGE;
 		for (Mob mob : Mobs.ownedBy(fight.owner())) {
-			if (mob != boss && mob.isAlive() && mob.distanceToSqr(me) < ADD_RANGE * ADD_RANGE
+			if (mob != boss && mob.isAlive() && mob.distanceToSqr(me) < addRange * addRange
 				&& (target == boss || mob.distanceToSqr(me) < target.distanceToSqr(me))) {
 				target = mob;
 			}
@@ -214,6 +255,14 @@ final class SurvivalBot {
 			seen.putIfAbsent(marker, ghosts.containsKey(marker) ? 0 : tick);
 		}
 
+		Move running = fight.casting();
+		if (dodges && running != null && running.name().equals("Belly Flop")) {
+			// The flop shadow follows you and locks where you are: keep sprinting sideways and it lands behind you.
+			double rx = -uz * strafeSign + -ux * 0.4;
+			double rz = ux * strafeSign + -uz * 0.4;
+			state = "run";
+			return new Plan(rx, rz, true, false, false, false, false, (float) Math.toDegrees(Math.atan2(-rx, rz)), 0, true);
+		}
 		if (dodges) {
 			Vec3 escape = escape(me, fight, markers);
 			if (escape != null) {
@@ -285,7 +334,7 @@ final class SurvivalBot {
 			lunges++;
 		}
 		state = eating ? "eat" : "engage";
-		return new Plan(mx, mz, sprint, novaJump(fight, pos), swing, ability, eating, yaw, pitch, false);
+		return new Plan(mx, mz, sprint, false, swing, ability, eating, yaw, pitch, false);
 	}
 
 	private boolean ready(ServerPlayer me) {
@@ -300,7 +349,8 @@ final class SurvivalBot {
 	/** The venom ring rolls out at a steady speed and clears a jump: leap when it is about to reach the bot. */
 	private boolean novaJump(BossFight fight, Vec3 pos) {
 		Move cast = fight.casting();
-		if (cast == null || !cast.name().equals("Venom Nova")) {
+		boolean quake = cast != null && cast.name().equals("Royal Quake");
+		if (cast == null || !quake && !cast.name().equals("Venom Nova")) {
 			novaStart = -1;
 			return false;
 		}
@@ -308,7 +358,17 @@ final class SurvivalBot {
 			novaStart = tick;
 		}
 		double distance = Math.hypot(pos.x - fight.boss().getX(), pos.z - fight.boss().getZ());
-		return tick == novaStart + cast.windupTicks() + (int) (distance / NOVA_BLOCKS_PER_TICK) - NOVA_JUMP_LEAD;
+		int sinceFire = tick - (novaStart + cast.windupTicks());
+		// The quake sends three rings sixteen ticks apart; jump as each one comes within about two and a half blocks.
+		for (int ring = 0; ring < (quake ? 3 : 1); ring++) {
+			int age = sinceFire - ring * 16;
+			double gap = distance - NOVA_BLOCKS_PER_TICK * age;
+			if (age >= 0 && gap > 1.8 && gap <= 2.8 && tick - lastJump > 8) {
+				lastJump = tick;
+				return true;
+			}
+		}
+		return false;
 	}
 
 	/** The nearest spot clear of every marker about to fire, or null when standing here is fine. */

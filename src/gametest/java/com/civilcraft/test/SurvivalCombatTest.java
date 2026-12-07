@@ -55,10 +55,11 @@ import net.minecraft.world.phys.Vec3;
 public class SurvivalCombatTest implements FabricClientGameTest {
 	private static final int TIME_LIMIT_TICKS = 280 * 20;
 	private static final String[] PIECES = {"_helmet", "_chestplate", "_leggings", "_boots"};
+	private static final String[] ARMOR_ENCHANTS = {"aegis_pulse", "brambleguard", "second_wind", "quickstep"};
 	private static final EquipmentSlot[] SLOTS = {EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET};
 	private static final Map<String, String> SETS = Map.of("zombie", "gravecaller", "spider", "broodsilk", "skeleton", "ossuary",
 		"slime", "bogmantle", "enderman", "nullweave", "piglin", "warplate", "warden", "echoplate");
-	private static final Map<String, String> WEAPONS = Map.of("zombie", "grave_cleaver", "spider", "brood_fang", "slime", "mire_scepter",
+	private static final Map<String, String> WEAPONS = Map.of("zombie", "grave_cleaver", "spider", "brood_fang", 
 		"enderman", "rift_katana", "piglin", "warlord_halberd", "warden", "deepsworn_glaive");
 	private static final Map<String, Integer> SET_TIER = Map.of("zombie", 2, "spider", 2, "skeleton", 2, "slime", 2,
 		"enderman", 3, "piglin", 3, "warden", 4);
@@ -210,7 +211,7 @@ public class SurvivalCombatTest implements FabricClientGameTest {
 	}
 
 	private void run(ClientGameTestContext context, TestSingleplayerContext world, TestServerContext server, Fight fight, Vec3 site) {
-		boolean brute = fight.family().equals("brute");
+		boolean brute = commandFor(fight) != null;
 		server.runCommand("gamemode survival @a");
 		server.runCommand(String.format(Locale.ROOT, "tp @a %.1f %.1f %.1f 0 8", site.x, site.y, site.z));
 		context.waitTicks(20);
@@ -223,24 +224,32 @@ public class SurvivalCombatTest implements FabricClientGameTest {
 			p.setHealth(p.getMaxHealth());
 			Mana.restore(p, 1000);
 			var all = PlayerStats.of(p);
-			return String.format("hp %.0f def %.0f str %.0f cc %.0f cd %.0f weapon %s topUp +%.0f/+%.0f", Vitals.maxHp(p), all.get(Stat.DEFENSE), all.get(Stat.STRENGTH),
-				all.get(Stat.CRIT_CHANCE), all.get(Stat.CRIT_DAMAGE), weapon, topUp.get(Stat.HEALTH), topUp.get(Stat.DEFENSE));
+			return String.format("dmg %.0f hp %.0f def %.0f str %.0f cc %.0f cd %.0f weapon %s topUp +%.0f/+%.0f/+%.0f", all.get(Stat.DAMAGE), Vitals.maxHp(p), all.get(Stat.DEFENSE), all.get(Stat.STRENGTH),
+				all.get(Stat.CRIT_CHANCE), all.get(Stat.CRIT_DAMAGE), weapon, topUp.get(Stat.HEALTH), topUp.get(Stat.DEFENSE), topUp.get(Stat.STRENGTH));
 		});
 
 		Tally t = new Tally();
 		long[] before = server.computeOnServer(s -> snapshot(player(s), fight));
 		SurvivalBot bot = new SurvivalBot(context, server, fight.dodges(), "brood_fang".equals(weapon) ? weapon : "");
-		boolean started = brute || server.computeOnServer(s -> begin(s, fight));
-		if (brute) {
-			server.runCommand("execute as @a at @s run cca boss test");
+		String command = commandFor(fight);
+		boolean started = command != null || server.computeOnServer(s -> begin(s, fight));
+		if (command != null) {
+			server.runCommand("execute as @a at @s run " + command);
 		}
 		if (!started) {
 			System.out.println("[survival] " + fight.name() + " could not start");
 			return;
 		}
 		BossFight boss = null;
-		for (int i = 0; i < 600 && boss == null; i++) {
-			context.waitTick();
+		// A rift fights its waves first: the bot brawls with whatever comes until the guardian rises.
+		int patience = fight.family().equals("rift") ? 4_000 : 600;
+		for (int i = 0; i < patience && boss == null; i++) {
+			if (!fight.family().equals("rift") || !bot.brawl()) {
+				context.waitTick();
+			}
+			if (fight.family().equals("rift") && i % 600 == 0) {
+				System.out.println("[survival] rift waiting: " + server.computeOnServer(s -> com.civilcraft.world.rift.Rifts.active().stream().map(r -> r.age() + "s done=" + r.done()).toList() + " mobs near " + player(s).level().getEntitiesOfClass(net.minecraft.world.entity.Mob.class, player(s).getBoundingBox().inflate(30)).size()));
+			}
 			boss = server.computeOnServer(s -> BossFight.active().isEmpty() ? null : BossFight.active().getFirst());
 		}
 		if (boss == null) {
@@ -303,6 +312,16 @@ public class SurvivalCombatTest implements FabricClientGameTest {
 		context.waitTicks(80);
 	}
 
+	/** The admin command that starts a fight that is not a slayer quest, or null. */
+	private static String commandFor(Fight fight) {
+		return switch (fight.family()) {
+			case "brute" -> "cca boss test";
+			case "world" -> "cca event boss stone_colossus";
+			case "rift" -> "cca rift open thornwild 2";
+			default -> null;
+		};
+	}
+
 	private static ServerPlayer player(MinecraftServer server) {
 		return server.getPlayerList().getPlayers().getFirst();
 	}
@@ -325,8 +344,9 @@ public class SurvivalCombatTest implements FabricClientGameTest {
 		player.getInventory().clearContent();
 		player.getFoodData().setFoodLevel(20);
 
-		Gear row = brute ? Gear.G1 : tierGear(fight);
+		Gear row = fight.family().equals("brute") ? Gear.G1 : fight.family().equals("world") ? Gear.G3 : brute ? Gear.G2 : tierGear(fight);
 		int need = row.label.charAt(1) - '0';
+		Skills.setLevel(player, Skill.COMBAT, 10 * need);
 		String family = brute ? "zombie" : fight.family();
 		String set = "wildstalker";
 		String weapon = "feral_blade";
@@ -336,34 +356,43 @@ public class SurvivalCombatTest implements FabricClientGameTest {
 			String useFamily = need < own ? "zombie" : family;
 			set = SETS.get(useFamily);
 			ascended = need > SET_TIER.getOrDefault(useFamily, 2);
-			weapon = WEAPONS.getOrDefault(useFamily, "feral_blade");
+			weapon = WEAPONS.getOrDefault(useFamily, "grave_cleaver");
 		}
 		for (int i = 0; i < PIECES.length; i++) {
 			ItemStack piece = CustomItems.stack(set + PIECES[i], 1);
 			ItemData.setReforge(piece, "sturdy");
+			ItemData.setEnchant(piece, ARMOR_ENCHANTS[i], 2);
 			if (ascended) ItemData.setUpgraded(piece, true);
 			player.setItemSlot(SLOTS[i], piece);
 		}
 		ItemStack sword = CustomItems.stack(weapon, 1);
 		ItemData.setReforge(sword, "brutal");
+		ItemData.setEnchant(sword, "giants_bane", 3);
+		ItemData.setEnchant(sword, "leeching", 2);
 		if (ascended) ItemData.setUpgraded(sword, true);
 		player.getInventory().setItem(0, sword);
 		player.getInventory().setItem(1, new ItemStack(Items.GOLDEN_APPLE, 3));
 		topUp = StatMap.of();
 		PlayerStats.invalidate(player);
 		StatMap bare = PlayerStats.of(player).copy();
-		double strength = switch (row.label.charAt(1)) {
-			case '1' -> 60;
-			case '2' -> 130;
-			case '3' -> 240;
-			default -> 400;
+		// The row's average hit is what the boss tuning assumes; reforges, enchants, relics and pets that do not exist for the bot make up the difference.
+		double average = switch (row) {
+			case G1 -> 200;
+			case G1_PLUS -> 280;
+			case G2 -> 600;
+			case G2_PLUS -> 800;
+			case G3 -> 1_900;
+			case G3_PLUS -> 2_500;
+			case G4 -> 5_700;
 		};
+		double crit = 1 + Math.min(100, bare.get(Stat.CRIT_CHANCE)) / 100 * bare.get(Stat.CRIT_DAMAGE) / 100;
+		// Measured hits land at about 75% of the formula (swing cooldown, boss defense), so aim a third higher.
+		double strength = (average * 1.33 / ((5 + bare.get(Stat.DAMAGE)) * crit) - 1) * 100;
 		topUp = StatMap.of(Stat.HEALTH, Math.max(0, row.hp - bare.get(Stat.HEALTH)), Stat.DEFENSE, Math.max(0, row.defense - bare.get(Stat.DEFENSE)),
 			Stat.STRENGTH, Math.max(0, strength - bare.get(Stat.STRENGTH)));
 		PlayerStats.invalidate(player);
 		SlayerFamily slayer = Slayers.family(fight.family());
 		if (slayer != null) {
-			Skills.setLevel(player, Skill.COMBAT, 30);
 			for (SlayerFamily each : Slayers.families()) {
 				Slayers.setLevel(player.getUUID(), each, 3);
 			}

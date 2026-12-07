@@ -73,6 +73,9 @@ public final class Config {
 	public long skillRespecCost = 50_000;
 	public int skillFreeRespecDays = 30;
 	public double skillXpMultiplier = 1;
+	/** Dials for every boss fight (slayers, world bosses, sea creatures, sieges): raise or lower these before touching single bosses. */
+	public double bossHealthMultiplier = 1;
+	public double bossDamageMultiplier = 1;
 
 	public int auctionMaxListings = 14;
 	/** Listing fee on the asking price, paid up front and never refunded. */

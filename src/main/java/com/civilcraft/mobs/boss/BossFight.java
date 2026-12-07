@@ -3,6 +3,7 @@ package com.civilcraft.mobs.boss;
 import com.civilcraft.CivilCraft;
 import com.civilcraft.core.Perms;
 import com.civilcraft.core.Tasks;
+import com.civilcraft.core.config.Config;
 import com.civilcraft.core.text.Txt;
 import com.civilcraft.mobs.Loot;
 import com.civilcraft.mobs.MobType;
@@ -205,7 +206,10 @@ public abstract class BossFight {
 	/** Spawns the boss, raises the arena and starts the fight. */
 	public final BossFight start() {
 		boss = Mobs.spawn(type, level, centre, owner);
-		baseMaxHp = Vitals.maxHp(boss);
+		baseMaxHp = Vitals.maxHp(boss) * Config.get().bossHealthMultiplier;
+		if (Config.get().bossHealthMultiplier != 1) {
+			Mobs.setMaxHp(boss, baseMaxHp);
+		}
 		setBase(Attributes.KNOCKBACK_RESISTANCE, 0.8);
 		setBase(Attributes.FOLLOW_RANGE, radius * 2);
 		arena = arenaless ? null : Arena.raise(level, centre, radius, arenaStyle.get());
@@ -368,9 +372,10 @@ public abstract class BossFight {
 		return present;
 	}
 
-	/** {@code base} with the enrage bonus. */
+	/** {@code base} with the server's boss damage setting and the enrage bonus. */
 	public double damage(double base) {
-		return enraged ? base * ENRAGE_DAMAGE : base;
+		double tuned = base * Config.get().bossDamageMultiplier;
+		return enraged ? tuned * ENRAGE_DAMAGE : tuned;
 	}
 
 	/** Runs {@code action} after {@code ticks}, unless the fight has ended by then. */
