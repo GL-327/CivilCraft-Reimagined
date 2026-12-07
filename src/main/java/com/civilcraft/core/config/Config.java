@@ -10,6 +10,8 @@ import java.io.Reader;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.List;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.commands.CommandSourceStack;
@@ -63,6 +65,23 @@ public final class Config {
 	public long skillRespecCost = 50_000;
 	public int skillFreeRespecDays = 30;
 	public double skillXpMultiplier = 1;
+
+	public int auctionMaxListings = 14;
+	/** Listing fee on the asking price, paid up front and never refunded. */
+	public int auctionListingFeeBps = 100;
+	public long auctionMinListingFee = 100;
+	/** Cut of the final price the house keeps, on top of the sales tax. */
+	public int auctionSaleFeeBps = 300;
+	/** Days and times (server time zone) the Underground Auction opens, e.g. "WED 20:00". */
+	public List<String> undergroundSchedule = new ArrayList<>(List.of("WED 20:00", "SUN 20:00"));
+	public int undergroundMinutes = 45;
+	/** Chat announcements this many minutes before an event. */
+	public List<Integer> undergroundAnnounceMinutes = new ArrayList<>(List.of(60, 10));
+	/** How close to the stage a bidder has to stand. */
+	public int undergroundRadius = 24;
+	public long undergroundBudgetVarra = 30_000_000;
+	public long undergroundBudgetOstrin = 20_000_000;
+	public long undergroundBudgetPellMoreau = 10_000_000;
 
 	private static Config current = new Config();
 

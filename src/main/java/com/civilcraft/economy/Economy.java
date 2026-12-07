@@ -9,6 +9,7 @@ import com.civilcraft.core.gui.TextInput;
 import com.civilcraft.core.hud.Sidebar;
 import com.civilcraft.core.player.Profiles;
 import com.civilcraft.core.text.Txt;
+import com.civilcraft.economy.auction.Auctions;
 import com.civilcraft.economy.bank.Bank;
 import com.civilcraft.economy.shop.Shop;
 import com.mojang.brigadier.CommandDispatcher;
@@ -73,6 +74,7 @@ public final class Economy {
 		DeathPenalty.init();
 		Bank.init();
 		Shop.init();
+		Auctions.init();
 	}
 
 	private static void registerCommands(CommandDispatcher<CommandSourceStack> dispatcher) {
