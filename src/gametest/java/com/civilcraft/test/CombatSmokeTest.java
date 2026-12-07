@@ -36,7 +36,7 @@ public class CombatSmokeTest implements FabricClientGameTest {
 			AtomicInteger kills = new AtomicInteger();
 			server.runOnServer(s -> {
 				ServerPlayer player = s.getPlayerList().getPlayers().getFirst();
-				player.getInventory().setItem(0, CustomItems.stack("ironclad_blade", 1));
+				player.getInventory().setItem(0, CustomItems.stack("feral_blade", 1));
 				DamageEvents.MOB_KILLED.register((killer, mob, profile, shares) -> {
 					if (killer != null) kills.incrementAndGet();
 				});

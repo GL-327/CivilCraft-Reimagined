@@ -10,7 +10,8 @@ public final class ItemContent {
 		DropMaterials.register();
 		Weapons.register();
 		Tools.register();
-		Broodsilk.register();
+		StarterGear.register();
+		SlayerGear.register();
 		SettlementItems.register();
 		EconomyItems.register();
 	}

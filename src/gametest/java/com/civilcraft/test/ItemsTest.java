@@ -41,26 +41,26 @@ public class ItemsTest implements FabricClientGameTest {
 
 			server.runOnServer(s -> {
 				ServerPlayer player = s.getPlayerList().getPlayers().getFirst();
-				player.getInventory().setItem(0, CustomItems.stack("ironclad_blade", 1));
+				player.getInventory().setItem(0, CustomItems.stack("feral_blade", 1));
 				player.getInventory().setItem(1, CustomItems.stack("gale_staff", 1));
-				player.getInventory().setItem(2, CustomItems.stack("huntsman_longbow", 1));
+				player.getInventory().setItem(2, CustomItems.stack("ashwood_bow", 1));
 				player.getInventory().setItem(3, CustomItems.stack("deepcore_pickaxe", 1));
 				player.getInventory().setItem(4, CustomItems.stack("enchanted_iron", 32));
 				player.getInventory().setItem(5, CustomItems.stack("enchanted_diamond", 3));
-				ItemStack ascended = CustomItems.stack("ironclad_blade", 1);
+				ItemStack ascended = CustomItems.stack("brood_fang", 1);
 				ItemData.setUpgraded(ascended, true);
 				player.getInventory().setItem(6, ascended);
-				player.setItemSlot(EquipmentSlot.HEAD, CustomItems.stack("broodsilk_hood", 1));
-				player.setItemSlot(EquipmentSlot.CHEST, CustomItems.stack("broodsilk_robe", 1));
-				player.setItemSlot(EquipmentSlot.LEGS, CustomItems.stack("broodsilk_leggings", 1));
-				player.setItemSlot(EquipmentSlot.FEET, CustomItems.stack("broodsilk_boots", 1));
+				player.setItemSlot(EquipmentSlot.HEAD, CustomItems.stack("wildstalker_helmet", 1));
+				player.setItemSlot(EquipmentSlot.CHEST, CustomItems.stack("wildstalker_chestplate", 1));
+				player.setItemSlot(EquipmentSlot.LEGS, CustomItems.stack("wildstalker_leggings", 1));
+				player.setItemSlot(EquipmentSlot.FEET, CustomItems.stack("wildstalker_boots", 1));
 			});
 
 			context.waitTicks(20);
 			server.runOnServer(s -> defense.set(PlayerStats.get(s.getPlayerList().getPlayers().getFirst(), Stat.DEFENSE)));
 
 			if (defense.get() <= 0) {
-				throw new AssertionError("Wearing the Broodsilk set gave no DEFENSE");
+				throw new AssertionError("Wearing the Wildstalker set gave no DEFENSE");
 			}
 
 			context.runOnClient(client -> client.options.setCameraType(CameraType.THIRD_PERSON_FRONT));

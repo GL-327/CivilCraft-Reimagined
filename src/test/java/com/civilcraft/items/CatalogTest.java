@@ -163,25 +163,22 @@ class CatalogTest {
 		ItemContent.registerAll();
 		CustomItems.validate();
 
-		CustomItem sword = CustomItems.get("ironclad_blade");
+		CustomItem sword = CustomItems.get("feral_blade");
 		assertTrue(sword.stats().get(DAMAGE) >= 60 && sword.stats().get(DAMAGE) <= 90, "G1 sword damage");
-		assertTrue(sword.hasUpgrade());
-		assertEquals(Rarity.EPIC, sword.rarity(true));
-		assertEquals(1, Recipes.byBase("ironclad_blade").size());
+		assertFalse(sword.hasUpgrade());
+		assertEquals(1, Recipes.byResult("feral_blade").size());
 
-		ArmorSet set = Sets.find("broodsilk");
+		ArmorSet set = Sets.find("wildstalker");
 		assertNotNull(set);
 		List<CustomItem> pieces = set.pieces();
 		assertEquals(4, pieces.size());
 		double health = pieces.stream().mapToDouble(piece -> piece.stats().get(Stat.HEALTH)).sum();
 		double defense = pieces.stream().mapToDouble(piece -> piece.stats().get(Stat.DEFENSE)).sum();
-		assertTrue(health >= 200 && health <= 350, "G1 set health " + health);
-		assertTrue(defense >= 90 && defense <= 200, "G1 set defense " + defense);
+		assertEquals(150, health);
+		assertEquals(100, defense);
 		assertEquals(0.22, pieces.get(0).stats().get(Stat.DEFENSE) / defense, 0.02);
 		assertEquals(0.32, pieces.get(1).stats().get(Stat.DEFENSE) / defense, 0.02);
-		assertEquals(2, set.bonuses().size());
-		assertNotNull(set.bonuses().get(1).passive());
-		assertNotNull(set.bonuses().get(1).upgraded());
+		assertEquals(1, set.bonuses().size());
 
 		CustomItem staff = CustomItems.get("gale_staff");
 		assertEquals(Trigger.RIGHT_CLICK, staff.abilities().get(0).trigger());
