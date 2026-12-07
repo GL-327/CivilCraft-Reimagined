@@ -42,7 +42,7 @@ final class SurvivalBot {
 
 	private static final double ADD_RANGE = 3.2;
 	private static final double NOVA_BLOCKS_PER_TICK = 0.4;
-	private static final int NOVA_JUMP_LEAD = 8;
+	private static final int NOVA_JUMP_LEAD = 7;
 	private static final int GHOST_TICKS = 36;
 	private static final int REACTION_TICKS = 4;
 	private static final int WARNING_TICKS = 45;
@@ -71,12 +71,18 @@ final class SurvivalBot {
 	private int lastLunge = -1000;
 	private int selected;
 	private int novaStart = -1;
+	private int blocked;
+	private boolean wantedBefore;
+	private Vec3 lastPos2;
 	private final Map<Telegraph, Integer> ghosts = new IdentityHashMap<>();
 	private List<Telegraph> lastMarkers = new ArrayList<>();
 	private Vec3 escapeSpot;
 
 	private String hpText = "";
 	private double lastGap;
+	private String lastPos = "";
+	private String lastBossPos = "";
+	private String lastNote = "";
 	private String lastTarget = "";
 	/** What the bot was doing on its last decision, for the hit log. */
 	static volatile String state = "";
@@ -105,8 +111,8 @@ final class SurvivalBot {
 			release();
 			return false;
 		}
-		if (tick % 60 == 0) {
-			System.out.println(String.format("[bot] t=%d hp=%s gap=%.1f target=%s dodging=%s eating=%s swing=%s swings=%d", tick, hpText, lastGap, lastTarget, plan.dodging(), plan.eating(), plan.swing(), swings));
+		if (tick % 40 == 0) {
+			System.out.println(String.format("[bot] t=%d hp=%s gap=%.1f target=%s dodging=%s eating=%s swing=%s swings=%d pos=%s boss=%s %s", tick, hpText, lastGap, lastTarget, plan.dodging(), plan.eating(), plan.swing(), swings, lastPos, lastBossPos, lastNote));
 		}
 		act(plan);
 		context.waitTick();
@@ -140,7 +146,24 @@ final class SurvivalBot {
 		return s.getPlayerList().getPlayers().getFirst();
 	}
 
+	/** Decides, then adds a jump when the last tick asked for movement and the bot did not move: a one block step needs the jump key. */
 	private Plan think(MinecraftServer s, BossFight fight) {
+		Plan plan = decide(s, fight);
+		if (plan == null) {
+			return null;
+		}
+		Vec3 now = player(s).position();
+		boolean wanted = Math.hypot(plan.moveX(), plan.moveZ()) > 0.5;
+		blocked = wanted && wantedBefore && lastPos2 != null && now.distanceTo(lastPos2) < 0.03 ? blocked + 1 : 0;
+		wantedBefore = wanted;
+		lastPos2 = now;
+		if (blocked >= 3 && !plan.jump()) {
+			return new Plan(plan.moveX(), plan.moveZ(), plan.sprint(), true, plan.swing(), plan.ability(), plan.eating(), plan.yaw(), plan.pitch(), plan.dodging());
+		}
+		return plan;
+	}
+
+	private Plan decide(MinecraftServer s, BossFight fight) {
 		tick++;
 		ServerPlayer me = player(s);
 		Mob boss = fight.boss();
@@ -165,6 +188,9 @@ final class SurvivalBot {
 		double gap = centreDistance - target.getBbWidth() / 2;
 		hpText = String.format("%.0f%%", Vitals.hp(me) / Vitals.maxHp(me) * 100);
 		lastGap = gap;
+		lastPos = String.format("%.0f,%.0f,%.0f", pos.x, pos.y, pos.z);
+		lastBossPos = String.format("%.0f,%.0f,%.0f", boss.getX(), boss.getY(), boss.getZ());
+		lastNote = String.format("los=%s wall=%s nav=%s tgt=%s", boss.hasLineOfSight(me), boss.isInWall(), boss.getNavigation().isDone(), boss.getTarget() != null);
 		lastTarget = target == boss ? "boss" : "add";
 		double ux = dx / centreDistance;
 		double uz = dz / centreDistance;

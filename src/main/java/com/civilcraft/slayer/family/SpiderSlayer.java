@@ -1,6 +1,7 @@
 package com.civilcraft.slayer.family;
 
 import com.civilcraft.core.Ids;
+import com.civilcraft.core.Tasks;
 import com.civilcraft.core.text.Txt;
 import com.civilcraft.mobs.Family;
 import com.civilcraft.mobs.Loot;
@@ -17,10 +18,12 @@ import com.civilcraft.slayer.SlayerFamily;
 import com.civilcraft.slayer.SlayerFight;
 import com.civilcraft.slayer.SlayerTier;
 import com.civilcraft.slayer.Slayers;
+import com.civilcraft.stats.Vitals;
 import com.civilcraft.stats.damage.Damage;
 import com.civilcraft.stats.damage.DamageEvents;
 import com.civilcraft.stats.damage.Hit;
 import com.civilcraft.vfx.Clickable;
+import com.civilcraft.vfx.DamageNumbers;
 import com.civilcraft.vfx.Displays;
 import com.civilcraft.vfx.Meteor;
 import com.civilcraft.vfx.Scene;
@@ -32,8 +35,10 @@ import com.civilcraft.vfx.Tether;
 import com.civilcraft.vfx.Xf;
 import eu.pb4.polymer.virtualentity.api.elements.BlockDisplayElement;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 import net.minecraft.core.particles.BlockParticleOption;
@@ -74,8 +79,14 @@ public final class SpiderSlayer {
 	private static final int SPIDERLING_CAP = 8;
 	private static final int MOTHER_SPAWN_TICKS = 160;
 	private static final int ROOT_TICKS = 20;
-	private static final int BASIC_POISON_TICKS = 30;
-	private static final int NOVA_POISON_TICKS = 60;
+	/** Venom is a few true-damage ticks of a small share of max HP, so a poisoned hit costs a bounded extra and never stacks. */
+	private static final double VENOM_SHARE = 0.01;
+	private static final int BASIC_VENOM_TICKS = 2;
+	private static final int NOVA_VENOM_TICKS = 3;
+	private static final int VENOM_GAP_TICKS = 20;
+	private static final int VENOM_IMMUNE_TICKS = 80;
+	private static final double NOVA_LIFT = 0.2;
+	private static final Map<UUID, Long> VENOMED = new HashMap<>();
 	private static final double NOVA_SPEED = 0.4;
 	private static final int NOVA_TICKS = 42;
 	private static final int RAIN_WAVES = 3;
@@ -91,10 +102,10 @@ public final class SpiderSlayer {
 
 	// Spiders calm down in daylight and drop their target; the hook picks it back up.
 	static final MobType T1_SPIDERLING = MobType.define("brood_spiderling", EntityTypes.CAVE_SPIDER)
-		.name("Brood Spiderling").level(20).hp(250).damage(Gear.G1.raw(6)).scale(1.5).every(20, Kit::hunt);
+		.name("Brood Spiderling").level(20).hp(150).damage(Gear.G1.raw(4)).scale(1.5).every(20, Kit::hunt);
 
 	static final MobType T2_SPIDERLING = MobType.define("brood_spiderling_ii", EntityTypes.CAVE_SPIDER)
-		.name("Brood Spiderling II").level(40).hp(1_000).damage(Gear.G2.raw(6)).scale(1.5).every(20, Kit::hunt);
+		.name("Brood Spiderling II").level(40).hp(600).damage(Gear.G2.raw(4)).scale(1.5).every(20, Kit::hunt);
 
 	static final Loot T1_LOOT = Loot.of(
 		Loot.drop("brood_silk", 8, 16, 1),
@@ -126,9 +137,27 @@ public final class SpiderSlayer {
 		// Cave spiders poison on contact, whatever the difficulty.
 		DamageEvents.AFTER_HIT.register((victim, attacker, amount, crit, kind) -> {
 			if (attacker instanceof Mob mob && victim instanceof ServerPlayer && isSpiderling(mob)) {
-				Kit.effect(victim, MobEffects.POISON, BASIC_POISON_TICKS, 0);
+				// The cave spider body still adds vanilla poison, which costs 5% of max HP a tick; venom replaces it.
+				Tasks.later(1, () -> victim.removeEffect(MobEffects.POISON));
+				venom(victim, BASIC_VENOM_TICKS);
 			}
 		});
+	}
+
+	/** Starts venom on {@code victim} unless it is already running; each tick goes through the damage pipeline as true damage. */
+	private static void venom(LivingEntity victim, int ticks) {
+		long now = Tasks.tick();
+		if (VENOMED.getOrDefault(victim.getUUID(), 0L) > now) {
+			return;
+		}
+		VENOMED.put(victim.getUUID(), now + ticks * VENOM_GAP_TICKS + VENOM_IMMUNE_TICKS);
+		for (int i = 1; i <= ticks; i++) {
+			Tasks.later(i * VENOM_GAP_TICKS, () -> {
+				if (victim.isAlive()) {
+					Damage.deal(victim, null, Hit.trueDamage(Vitals.maxHp(victim) * VENOM_SHARE).knockback(0).style(DamageNumbers.Style.POISON));
+				}
+			});
+		}
 	}
 
 	static List<MoveSpec> specs(int tier) {
@@ -248,7 +277,7 @@ public final class SpiderSlayer {
 
 		@Override
 		protected void onBasicHit(LivingEntity target) {
-			Kit.effect(target, MobEffects.POISON, BASIC_POISON_TICKS, 0);
+			venom(target, BASIC_VENOM_TICKS);
 		}
 
 		/** Three webs fly out and land around the target's feet; anyone caught is stuck for a second. */
@@ -313,7 +342,7 @@ public final class SpiderSlayer {
 		private void hatch(ServerLevel level, Vec3 spot, BossFight fight) {
 			Sfx.play(level, spot, SoundEvents.SLIME_SQUISH, 2f, 0.6f);
 			level.sendParticles(ParticleTypes.ITEM_SLIME, spot.x, spot.y + 1, spot.z, 30, 0.6, 0.6, 0.6, 0.1);
-			for (int i = 0; i < 3 && Mobs.ownedBy(fight.owner()).size() - 1 < SPIDERLING_CAP; i++) {
+			for (int i = 0; i < 2 && Mobs.ownedBy(fight.owner()).size() - 1 < SPIDERLING_CAP; i++) {
 				spawnSpiderling(level, spot.add(level.getRandom().nextDouble() * 1.6 - 0.8, 0, level.getRandom().nextDouble() * 1.6 - 0.8), fight);
 			}
 		}
@@ -394,9 +423,11 @@ public final class SpiderSlayer {
 							Sfx.circle(level, at.add(0, 0.4, 0), radius, ParticleTypes.ITEM_SLIME, (int) (radius * 5) + 8);
 							for (ServerPlayer player : fight.present()) {
 								double distance = Math.hypot(player.getX() - at.x, player.getZ() - at.z);
-								if (Math.abs(distance - radius) <= 1 && !Kit.airborne(level, player) && struck.add(player.getUUID())
+								// Judged once, as the wave overtakes the player: a jump that is up at that tick clears it, a window of about ten ticks.
+								boolean grounded = !level.noCollision(player, player.getBoundingBox().move(0, -NOVA_LIFT, 0));
+								if (distance <= radius && struck.add(player.getUUID()) && grounded
 									&& Damage.deal(player, boss, Hit.mob(fight.damage(raw)).knockback(0))) {
-									Kit.effect(player, MobEffects.POISON, NOVA_POISON_TICKS, 0);
+									venom(player, NOVA_VENOM_TICKS);
 								}
 							}
 						});

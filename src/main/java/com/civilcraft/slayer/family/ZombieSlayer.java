@@ -72,7 +72,7 @@ public final class ZombieSlayer {
 		.equip(EquipmentSlot.HEAD, "minecraft:leather_helmet");
 
 	static final MobType T2_THRALL = MobType.define("grave_thrall_ii", EntityTypes.ZOMBIE)
-		.name("Grave Thrall II").level(40).hp(800).damage(Gear.G2.raw(8)).scale(1.1)
+		.name("Grave Thrall II").level(40).hp(500).damage(Gear.G2.raw(8)).scale(1.1)
 		.equip(EquipmentSlot.HEAD, "minecraft:leather_helmet");
 
 	static final Loot T1_LOOT = Loot.of(
@@ -113,11 +113,14 @@ public final class ZombieSlayer {
 
 	static final class GraveTyrant extends SlayerFight {
 		private final MobType thrall;
+		private final int thrallCap;
 
 		GraveTyrant(SlayerTier tier, ServerLevel level, Vec3 centre) {
 			super(tier, level, centre);
 			boolean second = tier.number() >= 2;
 			thrall = second ? T2_THRALL : T1_THRALL;
+			// Second-tier thralls hit hard and take three swings each, so only a full set of four is ever up at once.
+			thrallCap = second ? 4 : THRALL_CAP;
 			basicAttack(pct(12), 1.6);
 
 			use(SLAM, raw -> Moves.slam(SLAM.name(), 4, raw).range(0, 7).when(fight -> fight.phase() < 2));
@@ -195,7 +198,7 @@ public final class ZombieSlayer {
 					Vec3 spot = Kit.ground(level, around.x + Math.cos(angle) * 6, around.z + Math.sin(angle) * 6, around.y);
 					Telegraph marker = Telegraph.circle(level, spot, 1, windup, GRAVE_DIRT);
 					fight.mark(marker, () -> {
-						if (Mobs.ownedBy(fight.owner()).size() - 1 >= THRALL_CAP) {
+						if (Mobs.ownedBy(fight.owner()).size() - 1 >= thrallCap) {
 							return;
 						}
 						Mob mob = Mobs.spawn(thrall, level, spot, fight.owner());
@@ -207,7 +210,7 @@ public final class ZombieSlayer {
 						Sfx.play(level, spot, SoundEvents.GRAVEL_BREAK, 1.5f, 0.6f);
 					});
 				}
-			}).when(fight -> Mobs.ownedBy(fight.owner()).size() - 1 <= THRALL_CAP - 4);
+			}).when(fight -> Mobs.ownedBy(fight.owner()).size() - 1 <= thrallCap - 4);
 		}
 
 		/** Spike circles walk from the boss toward each player, one every 12 ticks, while it stands rooted. */

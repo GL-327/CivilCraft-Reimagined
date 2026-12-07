@@ -39,7 +39,7 @@ import net.minecraft.world.phys.Vec3;
 
 /** The Slime slayer: The Mire King, a house-sized slime in a gold-block crown. */
 public final class SlimeSlayer {
-	// Belly Flop is 20 ticks of following shadow and the catalog's 16 after the lock, 36 in all.
+	// Belly Flop is 12 ticks of following shadow and 24 after the lock, 36 in all: a person needs a second to clear the circle.
 	static final MoveSpec FLOP = new MoveSpec("Belly Flop", 36, 45, 10);
 	static final MoveSpec SPIT = new MoveSpec("Gel Spit", 20, 20, 7);
 	static final MoveSpec BOG = new MoveSpec("Bog Pull", 30, 25, 15);
@@ -49,7 +49,7 @@ public final class SlimeSlayer {
 	private static final int GEL = 0x62D84E;
 	private static final int QUICKSAND = 0xB08A4A;
 	private static final BlockState GOLD = Blocks.GOLD_BLOCK.defaultBlockState();
-	private static final int LOCK_TICKS = 16;
+	private static final int LOCK_TICKS = 24;
 	private static final double FLOP_RADIUS = 5;
 	private static final double SPIT_RADIUS = 2.5;
 	private static final int PUDDLE_TICKS = 80;

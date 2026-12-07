@@ -166,7 +166,7 @@ public class SurvivalCombatTest implements FabricClientGameTest {
 			if (t == null || t.fight == null) return;
 			if (victim instanceof ServerPlayer player) {
 				String source;
-				if (kind == Hit.Kind.ENVIRONMENT) {
+				if (kind == Hit.Kind.ENVIRONMENT || kind == Hit.Kind.TRUE) {
 					source = "dot";
 				} else if (attacker == t.fight.boss()) {
 					Move move = t.fight.casting();
@@ -199,7 +199,11 @@ public class SurvivalCombatTest implements FabricClientGameTest {
 				t.teleports++;
 			}
 			t.lastBoss = at;
-			if (boss.isInWall()) t.bossWallTicks++;
+			if (boss.isInWall()) {
+				if (t.bossWallTicks++ % 100 == 0) {
+					System.out.println("[survival] boss in wall: eye block " + boss.level().getBlockState(BlockPos.containing(boss.getEyePosition())).getBlock());
+				}
+			}
 			if (player.isAlive() && player.isInWall()) t.playerWallTicks++;
 			if (player.isAlive() && Math.hypot(at.x - player.getX(), at.z - player.getZ()) > 10 && t.fight.casting() == null) t.farTicks++;
 		});
@@ -336,10 +340,12 @@ public class SurvivalCombatTest implements FabricClientGameTest {
 		}
 		for (int i = 0; i < PIECES.length; i++) {
 			ItemStack piece = CustomItems.stack(set + PIECES[i], 1);
+			ItemData.setReforge(piece, "sturdy");
 			if (ascended) ItemData.setUpgraded(piece, true);
 			player.setItemSlot(SLOTS[i], piece);
 		}
 		ItemStack sword = CustomItems.stack(weapon, 1);
+		ItemData.setReforge(sword, "brutal");
 		if (ascended) ItemData.setUpgraded(sword, true);
 		player.getInventory().setItem(0, sword);
 		player.getInventory().setItem(1, new ItemStack(Items.GOLDEN_APPLE, 3));
@@ -358,7 +364,9 @@ public class SurvivalCombatTest implements FabricClientGameTest {
 		SlayerFamily slayer = Slayers.family(fight.family());
 		if (slayer != null) {
 			Skills.setLevel(player, Skill.COMBAT, 30);
-			Slayers.setLevel(player.getUUID(), slayer, 3);
+			for (SlayerFamily each : Slayers.families()) {
+				Slayers.setLevel(player.getUUID(), each, 3);
+			}
 			Coins.give(player.getUUID(), 100_000, Reason.ADMIN, "survival bot");
 		}
 		for (ItemEntity item : level.getEntitiesOfClass(ItemEntity.class, player.getBoundingBox().inflate(60))) {

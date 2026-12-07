@@ -10,7 +10,13 @@ import java.util.HashSet;
 import java.util.Set;
 import java.util.UUID;
 import java.util.function.Consumer;
+import com.civilcraft.core.Ids;
+import com.civilcraft.core.Tasks;
 import net.minecraft.core.BlockPos;
+import net.minecraft.resources.Identifier;
+import net.minecraft.world.entity.ai.attributes.AttributeInstance;
+import net.minecraft.world.entity.ai.attributes.AttributeModifier;
+import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
 import net.minecraft.core.particles.ParticleOptions;
@@ -31,6 +37,7 @@ public final class Kit {
 	public static final int ORANGE = 0xFFAA22;
 	public static final int PURPLE = 0xB04CFF;
 
+	private static final Identifier NO_JUMP = Ids.of("root_no_jump");
 	private static final int FLOOR_SEARCH_UP = 4;
 	private static final int FLOOR_SEARCH_DOWN = 8;
 	private static final double HUNT_RANGE = 24;
@@ -76,7 +83,12 @@ public final class Kit {
 	/** Holds a player in place: no walking, no jumping. */
 	public static void root(ServerPlayer player, int ticks) {
 		player.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, ticks, 6, false, false, true));
-		player.addEffect(new MobEffectInstance(MobEffects.JUMP_BOOST, ticks, 128, false, false, false));
+		// Jump Boost cannot hold a jump down any more: a high level launches the player skyward. Zero jump strength does.
+		AttributeInstance jump = player.getAttribute(Attributes.JUMP_STRENGTH);
+		if (jump != null) {
+			jump.addOrUpdateTransientModifier(new AttributeModifier(NO_JUMP, -1, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
+			Tasks.later(ticks, () -> jump.removeModifier(NO_JUMP));
+		}
 	}
 
 	public static void effect(LivingEntity victim, Holder<MobEffect> effect, int ticks, int amplifier) {

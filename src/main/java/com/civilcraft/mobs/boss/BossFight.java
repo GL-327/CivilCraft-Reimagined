@@ -748,7 +748,8 @@ public abstract class BossFight {
 		}
 		double distance = boss.distanceTo(target);
 		double reach = boss.getBbWidth() / 2 + target.getBbWidth() / 2 + 1.5;
-		boolean stuck = boss.isInWall() || distance > reach + 1 && lastTargetDistance - distance < 0.5;
+		// A wide boss overlaps the terrain beside it without being stuck, so being "in a wall" only counts when it is also not getting anywhere.
+		boolean stuck = distance > reach + 1 && (boss.isInWall() || lastTargetDistance - distance < 0.5);
 		lastTargetDistance = distance;
 		stuckChecks = stuck ? stuckChecks + 1 : 0;
 		if (stuckChecks == 3) {
