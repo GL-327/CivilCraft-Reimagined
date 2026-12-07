@@ -19,6 +19,10 @@ public final class ItemContent {
 		FishingGear.register();
 		StarterGear.register();
 		SlayerGear.register();
+		BossGear.register();
+		SignatureGear.register();
+		Hpebm.register();
+		ChaseGear.register();
 		SettlementItems.register();
 		EconomyItems.register();
 		EnchantBooks.register();

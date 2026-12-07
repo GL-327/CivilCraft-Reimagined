@@ -5,6 +5,7 @@ import com.civilcraft.stats.Mana;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
+import java.util.function.BiConsumer;
 import java.util.function.Consumer;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.minecraft.server.level.ServerPlayer;
@@ -26,6 +27,7 @@ public final class Casts {
 
 	private static final PlayerState<Watch> WATCHED = PlayerState.of(Watch::new);
 	private static final List<Consumer<ServerPlayer>> LISTENERS = new ArrayList<>();
+	private static final List<BiConsumer<ServerPlayer, Double>> SPENDERS = new ArrayList<>();
 
 	private Casts() {
 	}
@@ -36,6 +38,11 @@ public final class Casts {
 
 	public static void onCast(Consumer<ServerPlayer> listener) {
 		LISTENERS.add(listener);
+	}
+
+	/** Like {@link #onCast(Consumer)}, with the mana the cast cost. */
+	public static void onSpend(BiConsumer<ServerPlayer, Double> listener) {
+		SPENDERS.add(listener);
 	}
 
 	/** Keeps the player under watch for another few seconds; call it from a set passive that runs every second. */
@@ -60,11 +67,13 @@ public final class Casts {
 				WATCHED.remove(id);
 				continue;
 			}
+			double before = watch.mana;
 			double now = Mana.current(player);
-			boolean cast = isCast(watch.mana, now);
+			boolean cast = isCast(before, now);
 			watch.mana = now;
 			if (cast) {
 				LISTENERS.forEach(listener -> listener.accept(player));
+				SPENDERS.forEach(listener -> listener.accept(player, before - now));
 			}
 		}
 	}

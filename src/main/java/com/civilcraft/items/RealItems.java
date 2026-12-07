@@ -3,6 +3,7 @@ package com.civilcraft.items;
 import com.civilcraft.core.Ids;
 import eu.pb4.polymer.core.api.item.PolymerItem;
 import java.util.List;
+import net.minecraft.core.Holder;
 import net.minecraft.core.HolderGetter;
 import net.minecraft.core.HolderSet;
 import net.minecraft.core.Registry;
@@ -11,6 +12,7 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.sounds.SoundEvent;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.TagKey;
 import net.minecraft.util.ARGB;
@@ -21,7 +23,9 @@ import net.minecraft.world.item.BowItem;
 import net.minecraft.world.item.FishingRodItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.ItemUseAnimation;
 import net.minecraft.world.item.component.BlockTransformers;
+import net.minecraft.world.item.component.Consumable;
 import net.minecraft.world.item.component.DyedItemColor;
 import net.minecraft.world.item.component.ItemAttributeModifiers;
 import net.minecraft.world.item.component.Tool;
@@ -94,6 +98,11 @@ final class RealItems {
 		Item.Properties properties = new Item.Properties().stacksTo(def.stackSize());
 		if (look.glinting()) {
 			properties.component(DataComponents.ENCHANTMENT_GLINT_OVERRIDE, true);
+		}
+		if (def.isChannelled()) {
+			// An hour of use time never runs out mid-channel. The sound id does not exist, so holding the button is silent.
+			properties.component(DataComponents.CONSUMABLE, Consumable.builder().consumeSeconds(3600).animation(ItemUseAnimation.BOW)
+				.hasConsumeParticles(false).sound(Holder.direct(SoundEvent.createVariableRangeEvent(Ids.of("silence")))).build());
 		}
 		if (kind.statsWhileHeld() && def.attackSpeed() != ItemKind.BASE_ATTACK_SPEED) {
 			properties.attributes(ItemAttributeModifiers.builder()

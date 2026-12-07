@@ -182,7 +182,7 @@ public final class Relics {
 		return incursionLocator.apply(player);
 	}
 
-	static boolean isNemesis(LivingEntity mob) {
+	public static boolean isNemesis(LivingEntity mob) {
 		return nemesis.test(mob);
 	}
 

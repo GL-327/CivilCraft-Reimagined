@@ -99,11 +99,26 @@ public final class Abilities {
 		return fired;
 	}
 
+	/** Whether the player is holding the use button with the main-hand item, as channelled items need. */
+	public static boolean holding(ServerPlayer player) {
+		return player.isUsingItem() && player.getUsedItemHand() == InteractionHand.MAIN_HAND;
+	}
+
 	/** Seconds until the ability can be used again, 0 when ready. */
 	public static double cooldownLeft(ServerPlayer player, CustomItem item, Ability ability) {
 		Map<String, Long> cooldowns = COOLDOWNS.get(player.getUUID());
 		long ready = cooldowns == null ? 0 : cooldowns.getOrDefault(key(item, ability), 0L);
 		return Math.max(0, ready - Tasks.tick()) / 20.0;
+	}
+
+	/** Shortens a running cooldown to at most {@code seconds}, for abilities that recover faster in the right hands. Call it after the cast. */
+	public static void capCooldown(ServerPlayer player, CustomItem item, Ability ability, double seconds) {
+		Map<String, Long> cooldowns = COOLDOWNS.get(player.getUUID());
+		long cap = Tasks.tick() + Math.round(seconds * 20);
+		if (cooldowns != null && cooldowns.getOrDefault(key(item, ability), 0L) > cap) {
+			cooldowns.put(key(item, ability), cap);
+			player.getCooldowns().addCooldown(player.getMainHandItem(), (int) Math.round(seconds * 20));
+		}
 	}
 
 	private static InteractionResult rightClick(ServerPlayer player, AbilityContext context) {

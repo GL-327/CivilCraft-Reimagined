@@ -35,6 +35,7 @@ public final class CustomItem {
 	private long sellPrice;
 	private int stackSize;
 	private double attackSpeed;
+	private boolean channelled;
 	private @Nullable Item item;
 	private @Nullable String upgradePrefix;
 	private StatMap upgradeStats = new StatMap();
@@ -141,6 +142,16 @@ public final class CustomItem {
 	public CustomItem attackSpeed(double speed) {
 		this.attackSpeed = speed;
 		return this;
+	}
+
+	/** Hold-to-use item: the client draws the bow pose while the button is held, and {@link Abilities#holding} reports it. */
+	public CustomItem channelled() {
+		this.channelled = true;
+		return this;
+	}
+
+	public boolean isChannelled() {
+		return channelled;
 	}
 
 	/** Creates and registers the real item. Call this once, while the mod initialises. */
