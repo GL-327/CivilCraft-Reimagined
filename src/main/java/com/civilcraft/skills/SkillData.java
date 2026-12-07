@@ -119,8 +119,11 @@ public final class SkillData {
 		return true;
 	}
 
+	/** Epoch day the current season began; a free respec taken before it is available again. Installed by the season system. */
+	public static long seasonStartDay;
+
 	public boolean freeRespecAvailable(long today, int intervalDays) {
-		return freeRespecDay == 0 || today - freeRespecDay >= intervalDays;
+		return freeRespecDay == 0 || freeRespecDay < seasonStartDay || today - freeRespecDay >= intervalDays;
 	}
 
 	/** Clears every pick of a skill. A free one starts the waiting time until the next free one. */

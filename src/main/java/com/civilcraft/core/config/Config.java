@@ -83,6 +83,19 @@ public final class Config {
 	public long undergroundBudgetOstrin = 20_000_000;
 	public long undergroundBudgetPellMoreau = 10_000_000;
 
+	public int riftIntervalMinutes = 45;
+	public int riftMinDistance = 120;
+	public int riftMaxDistance = 300;
+	public int riftCapitolBuffer = 200;
+	public int riftOpenMinutes = 20;
+	public int riftFesterMinutes = 30;
+	public int riftFesterRadius = 200;
+	public int riftActivationRadius = 40;
+	public int nemesisCap = 12;
+	public int nemesisFirstHuntMinutes = 4;
+	public int nemesisHuntMinutes = 20;
+	public int seasonLengthDays = 7;
+
 	/** Server-time clock times of the world boss events; the three bosses rotate through them in order. */
 	public List<String> worldBossTimes = new ArrayList<>(List.of("14:00", "21:00"));
 	/** The beacon rises and the coordinates are announced this long before. */

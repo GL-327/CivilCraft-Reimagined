@@ -1,6 +1,8 @@
 package com.civilcraft.mobs;
 
+import java.util.ArrayList;
 import java.util.List;
+import java.util.function.DoubleSupplier;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
@@ -26,11 +28,17 @@ public final class Danger {
 	/** Chance that a tiered mob climbs one more tier, checked again at each step. */
 	private static final double CLIMB = 0.45;
 	private static final int LEVEL_JITTER = 2;
+	private static final List<DoubleSupplier> TIER_BONUSES = new ArrayList<>();
 
 	/** Extra chance (0 to 1) added to every ring's tier chance; the Great Hunt raises it by 0.1. Rings that allow no tier stay calm. */
 	private static double tierBonus;
 
 	private Danger() {
+	}
+
+	/** Seasons and crises add to every ring's chance of a tiered spawn (0.05 is five points). */
+	public static void addTierBonus(DoubleSupplier bonus) {
+		TIER_BONUSES.add(bonus);
 	}
 
 	public static void setTierBonus(double bonus) {
@@ -72,7 +80,7 @@ public final class Danger {
 	public static int tier(double distance, int cap, RandomSource random) {
 		Ring ring = ring(distance);
 		int ceiling = Math.min(ring.maxTier(), cap);
-		if (ceiling <= 0 || random.nextDouble() >= ring.tierChance() + tierBonus) {
+		if (ceiling <= 0 || random.nextDouble() >= ring.tierChance() + totalBonus()) {
 			return 0;
 		}
 		int tier = 1;
@@ -80,5 +88,13 @@ public final class Danger {
 			tier++;
 		}
 		return tier;
+	}
+
+	private static double totalBonus() {
+		double total = tierBonus;
+		for (DoubleSupplier bonus : TIER_BONUSES) {
+			total += bonus.getAsDouble();
+		}
+		return total;
 	}
 }
