@@ -6,12 +6,15 @@ import net.fabricmc.fabric.api.event.Event;
 import net.fabricmc.fabric.api.event.EventFactory;
 import net.fabricmc.fabric.api.loot.v3.LootTableEvents;
 import net.minecraft.core.Holder;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.projectile.FishingHook;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.storage.loot.BuiltInLootTables;
 import net.minecraft.world.level.storage.loot.LootContext;
+import net.minecraft.world.level.storage.loot.LootParams;
 import net.minecraft.world.level.storage.loot.LootTable;
+import net.minecraft.world.level.storage.loot.parameters.LootContextParamSets;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
 import org.jspecify.annotations.Nullable;
 
@@ -56,6 +59,20 @@ public final class Fishing {
 	/** For lava fishing and anything else that reels in a catch of its own. */
 	public static void caught(ServerPlayer player, List<ItemStack> loot, boolean lava, boolean treasure) {
 		CATCH.invoker().caught(new Catch(player, loot, lava, treasure, null));
+	}
+
+	/** A roll of the vanilla treasure table for a player; leaves the "treasure was rolled" mark as it found it so the next catch is not misread. */
+	public static List<ItemStack> rollTreasure(ServerPlayer player, ItemStack rod) {
+		ServerLevel level = player.level();
+		LootParams params = new LootParams.Builder(level)
+			.withParameter(LootContextParams.ORIGIN, player.position())
+			.withParameter(LootContextParams.TOOL, rod)
+			.withParameter(LootContextParams.THIS_ENTITY, player)
+			.create(LootContextParamSets.FISHING);
+		boolean before = treasureRolled;
+		List<ItemStack> items = level.getServer().reloadableRegistries().getLootTable(BuiltInLootTables.FISHING_TREASURE).getRandomItems(params);
+		treasureRolled = before;
+		return items;
 	}
 
 	private static void onLoot(Holder<LootTable> table, LootContext context, List<ItemStack> drops) {

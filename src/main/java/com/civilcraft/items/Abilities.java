@@ -4,6 +4,7 @@ import com.civilcraft.CivilCraft;
 import com.civilcraft.core.Tasks;
 import com.civilcraft.core.hud.ActionBar;
 import com.civilcraft.core.text.Txt;
+import com.civilcraft.items.pet.PetPerks;
 import com.civilcraft.stats.Mana;
 import com.civilcraft.stats.damage.DamageEvents;
 import com.civilcraft.stats.damage.Hit;
@@ -147,7 +148,7 @@ public final class Abilities {
 				}
 				return false;
 			}
-			if (ability.mana() > 0 && Mana.current(player) < ability.mana()) {
+			if (ability.mana() > 0 && Mana.current(player) < manaCost(player, ability)) {
 				if (tell) {
 					ActionBar.flash(player, Txt.of("&cNot enough mana"), FEEDBACK_TICKS);
 				}
@@ -164,8 +165,8 @@ public final class Abilities {
 		if (!worked || passive) {
 			return worked;
 		}
-		if (ability.mana() > 0 && Mana.spend(player, ability.mana())) {
-			ActionBar.flash(player, Txt.of("&b-" + Txt.num(ability.mana()) + " Mana &7(" + ability.name() + ")"), FEEDBACK_TICKS);
+		if (ability.mana() > 0 && Mana.spend(player, manaCost(player, ability))) {
+			ActionBar.flash(player, Txt.of("&b-" + Txt.num(manaCost(player, ability)) + " Mana &7(" + ability.name() + ")"), FEEDBACK_TICKS);
 		}
 		if (ability.cooldownTicks() > 0) {
 			COOLDOWNS.computeIfAbsent(player.getUUID(), id -> new HashMap<>()).put(key(use.item(), ability), Tasks.tick() + ability.cooldownTicks());
@@ -208,5 +209,10 @@ public final class Abilities {
 				fire(killer, Trigger.ON_KILL, AbilityContext.entity(mob, 0));
 			}
 		});
+	}
+
+	/** The ability's mana cost for this player, after pet perks that make casting cheaper. */
+	private static double manaCost(ServerPlayer player, Ability ability) {
+		return ability.mana() * PetPerks.manaCostFactor(player);
 	}
 }

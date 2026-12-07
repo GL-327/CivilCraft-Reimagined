@@ -1,5 +1,9 @@
 package com.civilcraft.items.content;
 
+import com.civilcraft.items.enchant.EnchantBooks;
+import com.civilcraft.items.pet.Pets;
+import com.civilcraft.items.relic.Relics;
+
 /** Every content table, in the order they register. Add a line here for each new theme file. */
 public final class ItemContent {
 	private ItemContent() {
@@ -14,5 +18,8 @@ public final class ItemContent {
 		SlayerGear.register();
 		SettlementItems.register();
 		EconomyItems.register();
+		EnchantBooks.register();
+		Relics.register();
+		Pets.register();
 	}
 }

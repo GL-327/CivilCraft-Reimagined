@@ -225,7 +225,7 @@ public final class Damage {
 		double base = attacker instanceof LivingEntity mob
 			? Mobs.attackDamage(mob, vanilla, source.is(DamageTypeTags.IS_EXPLOSION))
 			: vanilla * CombatMath.HP_PER_VANILLA;
-		return finish(new Strike(victim, attacker, Hit.Kind.MOB, false, base, 1), null, Reductions.NONE, false, 0);
+		return finish(new Strike(victim, attacker, Hit.Kind.MOB, false, base, 1).from(source), null, Reductions.NONE, false, 0);
 	}
 
 	/** True if vanilla armor should still reduce the hit being applied to {@code entity}. */
@@ -297,7 +297,7 @@ public final class Damage {
 		}
 		// Thorns, splash potions, fireworks, TNT the player lit: no stats of theirs apply.
 		Hit.Kind kind = direct instanceof Projectile ? Hit.Kind.RANGED : Hit.Kind.ABILITY;
-		return finish(new Strike(victim, player, kind, false, vanilla * CombatMath.HP_PER_VANILLA, 1), null, Reductions.NONE, false, 0);
+		return finish(new Strike(victim, player, kind, false, vanilla * CombatMath.HP_PER_VANILLA, 1).from(source), null, Reductions.NONE, false, 0);
 	}
 
 	private static boolean isTarget(Entity target, LivingEntity victim) {
@@ -314,7 +314,7 @@ public final class Damage {
 			: source.is(DamageTypes.WITHER) ? DamageNumbers.Style.VOID
 			: source.is(DamageTypes.MAGIC) ? DamageNumbers.Style.POISON
 			: DamageNumbers.Style.NORMAL;
-		return finish(new Strike(victim, null, Hit.Kind.ENVIRONMENT, false, amount, 1), style, Reductions.MAGIC_ONLY, false, 0);
+		return finish(new Strike(victim, null, Hit.Kind.ENVIRONMENT, false, amount, 1).from(source), style, Reductions.MAGIC_ONLY, false, 0);
 	}
 
 	private static Resolved resolveDirect(LivingEntity victim, @Nullable Entity attacker, Hit hit) {

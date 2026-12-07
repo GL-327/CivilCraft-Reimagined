@@ -66,6 +66,11 @@ public final class AnvilState {
 		return true;
 	}
 
+	/** Marks the session as active, so the idle hand-back counts from now. */
+	public void touch(long now) {
+		touched = now;
+	}
+
 	/** Sets the reforge on the stored item. */
 	public void apply(Reforge reforge, long now) {
 		if (item.isEmpty()) {

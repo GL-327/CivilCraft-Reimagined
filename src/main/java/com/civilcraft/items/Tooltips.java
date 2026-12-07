@@ -130,7 +130,7 @@ public final class Tooltips {
 			return;
 		}
 		List<String> names = new ArrayList<>();
-		levels.forEach((id, level) -> names.add(title(id) + " " + Txt.roman(level)));
+		levels.forEach((id, level) -> names.add(com.civilcraft.items.enchant.Enchants.label(id, level)));
 		wrap("&9" + String.join(", ", names), out);
 	}
 

@@ -13,7 +13,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 
 /** Shared test setup: the Minecraft bootstrap and a clean item catalogue whose items are vanilla smithing templates and pottery sherds, which stack to 64. */
-final class TestItems {
+public final class TestItems {
 	private static Iterator<Item> standIns;
 
 	private TestItems() {
@@ -22,7 +22,7 @@ final class TestItems {
 	private static boolean booted;
 
 	/** The Minecraft bootstrap, plus the step the game does when it loads data: giving every item its default components. */
-	static synchronized void bootstrap() {
+	public static synchronized void bootstrap() {
 		if (booted) {
 			return;
 		}
@@ -33,7 +33,7 @@ final class TestItems {
 	}
 
 	/** Empties every registry of this package. Items declared afterwards get a fresh one of those as their real item. */
-	static void reset() {
+	public static void reset() {
 		CustomItems.reset();
 		Sets.reset();
 		Recipes.reset();
@@ -50,7 +50,7 @@ final class TestItems {
 		CustomItems.factory = def -> standIns.next();
 	}
 
-	static ItemStack stack(String id) {
+	public static ItemStack stack(String id) {
 		return CustomItems.stack(id, 1);
 	}
 }

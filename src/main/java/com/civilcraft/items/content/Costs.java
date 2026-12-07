@@ -3,12 +3,12 @@ package com.civilcraft.items.content;
 import com.civilcraft.items.Recipe;
 
 /** Recipe cost lines written as totals ("x96"): a stack holds 64 at most, so a bigger total is split over equal slots. */
-final class Costs {
+public final class Costs {
 	private Costs() {
 	}
 
 	/** Adds the ingredients as id and total pairs: {@code of(recipe, "feral_essence", 96, "enchanted_string", 6)}. */
-	static Recipe of(Recipe recipe, Object... idAndTotal) {
+	public static Recipe of(Recipe recipe, Object... idAndTotal) {
 		for (int i = 0; i < idAndTotal.length; i += 2) {
 			String id = (String) idAndTotal[i];
 			int total = (Integer) idAndTotal[i + 1];

@@ -1,6 +1,7 @@
 package com.civilcraft.stats.damage;
 
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import org.jspecify.annotations.Nullable;
@@ -21,6 +22,7 @@ public final class Strike {
 	private double flat;
 	private double percent;
 	private double multiplier = 1;
+	private @Nullable DamageSource source;
 
 	Strike(LivingEntity victim, @Nullable Entity attacker, Hit.Kind kind, boolean crit, double base, double factor) {
 		this.victim = victim;
@@ -42,6 +44,16 @@ public final class Strike {
 	/** The attacking player, or the player who owns the projectile; null for mobs and the world. */
 	public @Nullable ServerPlayer player() {
 		return attacker instanceof ServerPlayer player ? player : null;
+	}
+
+	/** The vanilla source of a hit that came in through {@code hurtServer}; null for hits dealt through {@link Damage#deal}. */
+	public @Nullable DamageSource source() {
+		return source;
+	}
+
+	Strike from(@Nullable DamageSource damageSource) {
+		this.source = damageSource;
+		return this;
 	}
 
 	public Hit.Kind kind() {

@@ -8,7 +8,7 @@ import net.minecraft.server.level.ServerPlayer;
 import org.jspecify.annotations.Nullable;
 
 /** What the altar and the anvil share: the saved state, who owns the session, and giving it up when its owner wanders off. */
-final class Sessions {
+public final class Sessions {
 	/** An untouched session is handed back to its owner after this long, so a station is never blocked for good. */
 	private static final long IDLE_MS = 15 * 60_000L;
 
@@ -16,14 +16,14 @@ final class Sessions {
 	}
 
 	/** Owner and time are kept beside the state so the once-a-second check does not have to read any items. */
-	static void save(Station station, String state, @Nullable UUID owner, long touched) {
+	public static void save(Station station, String state, @Nullable UUID owner, long touched) {
 		station.put("owner", owner == null ? "" : owner.toString());
 		station.put("touched", Long.toString(touched));
 		station.put("state", state);
 	}
 
 	/** The owner when the session has been untouched for too long and they are online to take the items; otherwise null. */
-	static @Nullable ServerPlayer expiredOwner(Station station) {
+	public static @Nullable ServerPlayer expiredOwner(Station station) {
 		String owner = station.get("owner");
 		String touched = station.get("touched");
 		if (owner == null || owner.isEmpty() || touched == null || System.currentTimeMillis() - Long.parseLong(touched) < IDLE_MS) {
@@ -33,12 +33,12 @@ final class Sessions {
 	}
 
 	/** The session owner if they are online, else the player who triggered the hand-back. */
-	static ServerPlayer receiver(@Nullable UUID owner, ServerPlayer fallback) {
+	public static ServerPlayer receiver(@Nullable UUID owner, ServerPlayer fallback) {
 		ServerPlayer online = owner == null ? null : Tasks.server().getPlayerList().getPlayer(owner);
 		return online == null ? fallback : online;
 	}
 
-	static String nameOf(@Nullable UUID player) {
+	public static String nameOf(@Nullable UUID player) {
 		return player == null ? "someone" : Profiles.of(player).name();
 	}
 }

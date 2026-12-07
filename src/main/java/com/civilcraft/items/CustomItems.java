@@ -4,6 +4,10 @@ import com.civilcraft.CivilCraft;
 import com.civilcraft.mobs.Loot;
 import com.civilcraft.world.station.Workbench;
 import com.civilcraft.items.content.ItemContent;
+import com.civilcraft.items.enchant.EnchantBooks;
+import com.civilcraft.items.enchant.Enchants;
+import com.civilcraft.items.pet.Pets;
+import com.civilcraft.items.relic.Relics;
 import com.civilcraft.items.reforge.Reforges;
 import com.civilcraft.items.station.ReforgeAnvil;
 import com.civilcraft.items.station.RunicAltar;
@@ -45,7 +49,13 @@ public final class CustomItems {
 		Reforges.init();
 		RunicAltar.init();
 		ReforgeAnvil.init();
-		Loot.setCustomItems(id -> find(id) == null ? null : stack(id, 1));
+		Enchants.init();
+		Relics.init();
+		Pets.init();
+		Loot.setCustomItems(id -> {
+			ItemStack book = EnchantBooks.resolve(id);
+			return book != null ? book : find(id) == null ? null : stack(id, 1);
+		});
 		CivilCraft.LOGGER.info("Registered {} custom items, {} sets and {} recipes", BY_ID.size(), Sets.all().size(), Recipes.all().size());
 	}
 
