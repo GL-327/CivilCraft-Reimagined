@@ -205,8 +205,10 @@ public final class MarketMaker {
 			releaseQuotes(product);
 		}
 		quotas.values().removeIf(quota -> step - quota.windowStart >= cfg.windowSteps);
-		for (NpcTrader trader : traders) {
-			trader.coins += towards(trader.coins, trader.coinTarget, trader.coinTarget * cfg.restockRate);
+		if (cfg.coinRestockRate > 0) {
+			for (NpcTrader trader : traders) {
+				trader.coins += towards(trader.coins, trader.coinTarget, trader.coinTarget * cfg.coinRestockRate);
+			}
 		}
 		// Rotate the start so the same product does not always get first pick of the traders' coins.
 		int offset = all.isEmpty() ? 0 : (int) (step % all.size());

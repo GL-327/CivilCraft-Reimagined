@@ -58,6 +58,8 @@ public final class MarketConfig {
 	public long defaultTraderCoins = 2_000_000;
 	/** Share of the gap to target closed per step for trader stock and coins (both directions). */
 	public double restockRate = 0.002;
+	/** Share of the gap to its starting capital a trader's coins close each step. Zero makes capital a hard budget that only trading changes. */
+	public double coinRestockRate = 0.002;
 
 	// Stocks (one step is about a minute)
 	public double stockHalfSpread = 0.015;

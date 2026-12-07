@@ -40,6 +40,9 @@ public final class StockMarket {
 		public int depth;
 		/** Most shares one player may hold. */
 		public int maxPosition;
+		/** Half-spread and fee of this ticker; zero means the config default. */
+		public double halfSpread;
+		public int feeBps;
 		public Map<String, Double> weights = new LinkedHashMap<>();
 		public double price;
 		public double fundamental;
@@ -177,11 +180,13 @@ public final class StockMarket {
 
 	/** What one share costs right now before size effects and fee. */
 	public long askPrice(String symbol) {
-		return (long) Math.ceil(require(symbol).price * (1 + cfg.stockHalfSpread));
+		Ticker t = require(symbol);
+		return (long) Math.ceil(t.price * (1 + spread(t)));
 	}
 
 	public long bidPrice(String symbol) {
-		return (long) Math.floor(require(symbol).price * (1 - cfg.stockHalfSpread));
+		Ticker t = require(symbol);
+		return (long) Math.floor(t.price * (1 - spread(t)));
 	}
 
 	/**
@@ -189,6 +194,16 @@ public final class StockMarket {
 	 * per-trade size limit and, when {@code maxSpend > 0}, the budget. Returns what was actually bought and paid.
 	 */
 	public Trade buy(String symbol, int shares, int held, long maxSpend) {
+		Trade trade = quoteBuy(symbol, shares, held, maxSpend);
+		if (trade.shares() > 0) {
+			Ticker t = require(symbol);
+			move(t, trade.shares(), t.price * (1 + cfg.stockImpact * trade.shares() / t.depth));
+		}
+		return trade;
+	}
+
+	/** What {@link #buy} would do right now, without doing it. */
+	public Trade quoteBuy(String symbol, int shares, int held, long maxSpend) {
 		Ticker t = require(symbol);
 		int count = Math.min(Math.min(shares, t.maxPosition - held), maxTrade(t));
 		if (maxSpend > 0) {
@@ -197,7 +212,7 @@ public final class StockMarket {
 			while (low < high) {
 				int mid = (low + high + 1) / 2;
 				long gross = buyCost(t, mid);
-				if (gross + fee(gross) <= maxSpend) {
+				if (gross + fee(t, gross) <= maxSpend) {
 					low = mid;
 				} else {
 					high = mid - 1;
@@ -209,21 +224,29 @@ public final class StockMarket {
 			return new Trade(true, 0, 0, 0);
 		}
 		long gross = buyCost(t, count);
-		long fee = fee(gross);
-		move(t, count, t.price * (1 + cfg.stockImpact * count / t.depth));
+		long fee = fee(t, gross);
 		return new Trade(true, count, gross + fee, fee);
 	}
 
 	/** Sells up to {@code shares} of the {@code held} amount; the price falls with the size of the sale. */
 	public Trade sell(String symbol, int shares, int held) {
+		Trade trade = quoteSell(symbol, shares, held);
+		if (trade.shares() > 0) {
+			Ticker t = require(symbol);
+			move(t, trade.shares(), t.price * (1 - cfg.stockImpact * trade.shares() / t.depth));
+		}
+		return trade;
+	}
+
+	/** What {@link #sell} would do right now, without doing it. */
+	public Trade quoteSell(String symbol, int shares, int held) {
 		Ticker t = require(symbol);
 		int count = Math.min(Math.min(shares, held), maxTrade(t));
 		if (count <= 0) {
 			return new Trade(false, 0, 0, 0);
 		}
-		long gross = (long) Math.floor(count * t.price * (1 - cfg.stockHalfSpread) * (1 - cfg.stockImpact * count / t.depth));
-		long fee = fee(gross);
-		move(t, count, t.price * (1 - cfg.stockImpact * count / t.depth));
+		long gross = (long) Math.floor(count * t.price * (1 - spread(t)) * (1 - cfg.stockImpact * count / t.depth));
+		long fee = fee(t, gross);
 		return new Trade(false, count, gross - fee, fee);
 	}
 
@@ -347,11 +370,15 @@ public final class StockMarket {
 
 	/** Rounded up: the average execution price is the ask times the walk, which rises with the size of the trade. */
 	private long buyCost(Ticker t, int count) {
-		return (long) Math.ceil(count * t.price * (1 + cfg.stockHalfSpread) * (1 + cfg.stockImpact * count / t.depth));
+		return (long) Math.ceil(count * t.price * (1 + spread(t)) * (1 + cfg.stockImpact * count / t.depth));
 	}
 
-	private long fee(long gross) {
-		return (gross * cfg.stockFeeBps + 9_999) / 10_000;
+	private long fee(Ticker t, long gross) {
+		return (gross * (t.feeBps > 0 ? t.feeBps : cfg.stockFeeBps) + 9_999) / 10_000;
+	}
+
+	private double spread(Ticker t) {
+		return t.halfSpread > 0 ? t.halfSpread : cfg.stockHalfSpread;
 	}
 
 	private void move(Ticker t, int shares, double newPrice) {

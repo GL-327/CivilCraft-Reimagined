@@ -63,6 +63,7 @@ public final class Economy {
 		ServerPlayerEvents.JOIN.register(player -> Coins.ensure(player.getUUID()));
 		ServerPlayerEvents.LEAVE.register(player -> LAST_PAY.remove(player.getUUID()));
 
+		MarketMakerService.init();
 		Sidebar.addLine(20, player -> Txt.of("&6Purse: &f" + Txt.num(Coins.purse(player.getUUID()))));
 		Sidebar.addLine(21, player -> Txt.of("&6Bank: &f" + Txt.num(Coins.bank(player.getUUID()))));
 
