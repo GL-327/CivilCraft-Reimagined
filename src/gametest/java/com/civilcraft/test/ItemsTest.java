@@ -44,7 +44,7 @@ public class ItemsTest implements FabricClientGameTest {
 				player.getInventory().setItem(0, CustomItems.stack("feral_blade", 1));
 				player.getInventory().setItem(1, CustomItems.stack("gale_staff", 1));
 				player.getInventory().setItem(2, CustomItems.stack("ashwood_bow", 1));
-				player.getInventory().setItem(3, CustomItems.stack("deepcore_pickaxe", 1));
+				player.getInventory().setItem(3, CustomItems.stack("tempered_pickaxe", 1));
 				player.getInventory().setItem(4, CustomItems.stack("enchanted_iron", 32));
 				player.getInventory().setItem(5, CustomItems.stack("enchanted_diamond", 3));
 				ItemStack ascended = CustomItems.stack("brood_fang", 1);

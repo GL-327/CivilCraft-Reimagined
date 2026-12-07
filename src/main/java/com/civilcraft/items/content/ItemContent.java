@@ -13,7 +13,10 @@ public final class ItemContent {
 		Materials.register();
 		DropMaterials.register();
 		Weapons.register();
-		Tools.register();
+		MiningGear.register();
+		FarmingGear.register();
+		ForagingGear.register();
+		FishingGear.register();
 		StarterGear.register();
 		SlayerGear.register();
 		SettlementItems.register();

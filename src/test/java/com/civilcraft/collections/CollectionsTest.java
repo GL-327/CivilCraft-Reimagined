@@ -67,10 +67,8 @@ class CollectionsTest {
 
 	/** Gear from the gathering, tool and fishing catalogs that is still to be built; this list must shrink, never grow. */
 	private static final Set<String> NOT_BUILT_YET = Set.of(
-		"set:prospector", "tempered_pickaxe", "the_gavel", "seismic_pickaxe", "daniels_pickaxe", "hpebm_mk1", "hpebm_mk2", "hpebm_mk3", "hpebm_mk4",
-		"set:deepdelver", "set:colossus", "furrow_hoe", "garden_heart_overalls", "set:tiller", "set:harvestwarden", "bountiful_hoe", "hermes_shoes",
-		"splitting_axe", "harveys_stick", "timberfall_axe", "set:canopy", "riverglass_rod", "set:angler", "tidecaller_rod", "set:tideborn",
-		"magmaweave_rod", "galeshear_bow", "ender_phase_helmet", "emberline_rod", "riftbinder_staff");
+		"the_gavel", "hpebm_mk1", "hpebm_mk2", "hpebm_mk3", "hpebm_mk4", "set:colossus", "hermes_shoes", "harveys_stick",
+		"galeshear_bow", "ender_phase_helmet", "riftbinder_staff");
 
 	private static boolean real(String unlock) {
 		String[] parts = unlock.split(":");
