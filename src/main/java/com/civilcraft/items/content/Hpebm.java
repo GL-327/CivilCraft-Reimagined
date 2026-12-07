@@ -47,7 +47,7 @@ final class Hpebm {
 		String beam = "Hold use to channel a " + colour + " beam " + spec.range() + " blocks long: " + Math.round(spec.tick()) + " base damage 5 times a second to the first enemy in line, "
 			+ Math.round(spec.manaPerSecond()) + " mana and " + Math.round(spec.heatPerSecond()) + " Heat per second. Releasing cools 25 Heat per second; at 100 it overheats, vents and locks for 3s. " + special;
 		CustomItem item = CustomItem.of(id, name, ItemKind.STAFF, rarity)
-			.look(Look.of(Items.SPYGLASS).glint())
+			.look(Look.of(Items.SPYGLASS).model(id))
 			.channelled()
 			.stats(DAMAGE, damage, INTELLIGENCE, intelligence, ABILITY_DAMAGE, abilityDamage)
 			.ability(Ability.of("Channel Beam", Trigger.RIGHT_CLICK, beam, Beams::start))

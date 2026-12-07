@@ -27,6 +27,7 @@ public record Look(Item base, int tint, boolean glinting, @Nullable String model
 		return new Look(base, tint, true, model, armor, armorColor, trimPattern, trimMaterial);
 	}
 
+	/** A hand-made model. On armor it is also the worn look: the client draws it on the head instead of a worn texture. */
 	public Look model(String name) {
 		return new Look(base, tint, glinting, name, armor, armorColor, trimPattern, trimMaterial);
 	}

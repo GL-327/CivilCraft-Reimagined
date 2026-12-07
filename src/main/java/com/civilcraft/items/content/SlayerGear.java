@@ -218,7 +218,7 @@ final class SlayerGear {
 			.register();
 
 		CustomItem.of("rift_katana", "Rift Katana", ItemKind.SWORD, Rarity.EPIC)
-			.look(Look.of(Items.NETHERITE_SWORD).tint(0x2A0F4A).glint())
+			.look(Look.of(Items.NETHERITE_SWORD).model("rift_katana"))
 			.stats(DAMAGE, 260, STRENGTH, 110, CRIT_CHANCE, 5, CRIT_DAMAGE, 30)
 			.upgraded("Ascended", StatMap.of(DAMAGE, 430, STRENGTH, 180, CRIT_CHANCE, 5, CRIT_DAMAGE, 50))
 			.ability(Ability.of("Riftcut", Trigger.RIGHT_CLICK, "Teleport up to 8 blocks forward, dealing 2x weapon damage to every enemy you cross.", EndermanGear::riftcut).mana(60).cooldown(5))
@@ -248,7 +248,7 @@ final class SlayerGear {
 			.register();
 
 		CustomItem.of("warlord_halberd", "Warlord's Halberd", ItemKind.AXE, Rarity.EPIC)
-			.look(Look.of(Items.GOLDEN_AXE).glint())
+			.look(Look.of(Items.GOLDEN_AXE).model("warlord_halberd"))
 			.stats(DAMAGE, 255, STRENGTH, 110, CRIT_DAMAGE, 30, FEROCITY, 10)
 			.upgraded("Ascended", StatMap.of(DAMAGE, 425, STRENGTH, 180, CRIT_DAMAGE, 50, FEROCITY, 15))
 			.ability(Ability.of("Sweep of Tribute", Trigger.RIGHT_CLICK, "A 270 degree sweep of radius 4 for 1.5x weapon damage with heavy knockback. Each enemy hit adds a gold stack, or +2% damage for 5s without the set.", PiglinGear::sweepOfTribute).mana(70).cooldown(8))
@@ -278,7 +278,7 @@ final class SlayerGear {
 			.register();
 
 		CustomItem.of("deepsworn_glaive", "Deepsworn Glaive", ItemKind.SWORD, Rarity.LEGENDARY)
-			.look(Look.of(Items.NETHERITE_SWORD).tint(0x00B3C7).glint())
+			.look(Look.of(Items.NETHERITE_SWORD).model("deepsworn_glaive"))
 			.stats(DAMAGE, 430, STRENGTH, 180, CRIT_CHANCE, 5, CRIT_DAMAGE, 50)
 			.upgraded("Ascended", StatMap.of(DAMAGE, 470, STRENGTH, 200, CRIT_CHANCE, 5, CRIT_DAMAGE, 55))
 			.ability(Ability.of("Sonic Lance", Trigger.RIGHT_CLICK, "After a 0.5s charge, fire a piercing beam 16 blocks long for 3x weapon damage to everything in line.", WardenGear::sonicLance).mana(90).cooldown(6))

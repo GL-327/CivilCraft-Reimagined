@@ -136,8 +136,12 @@ final class RealItems {
 			case SHOVEL -> properties.component(DataComponents.TOOL, toolRules(blocks, BlockTags.MINEABLE_WITH_SHOVEL, speed))
 				.delayedComponent(DataComponents.BLOCK_TRANSFORMER, context -> context.getOrThrow(BlockTransformers.SHOVEL));
 			case HELMET, CHESTPLATE, LEGGINGS, BOOTS -> {
-				properties.component(DataComponents.EQUIPPABLE,
-					Equippable.builder(kind.slot()).setAsset(look.armor().asset()).setDamageOnHurt(false).build());
+				// A piece with its own model has no worn texture: the client then draws the model itself on the wearer's head.
+				Equippable.Builder equippable = Equippable.builder(kind.slot()).setDamageOnHurt(false);
+				if (look.model() == null) {
+					equippable.setAsset(look.armor().asset());
+				}
+				properties.component(DataComponents.EQUIPPABLE, equippable.build());
 				if (look.armorColor() >= 0) {
 					// The renderer reads this value as ARGB and treats 0 as "not dyed", so it needs the alpha byte.
 					properties.component(DataComponents.DYED_COLOR, new DyedItemColor(ARGB.opaque(look.armorColor())));

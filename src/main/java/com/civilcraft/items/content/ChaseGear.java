@@ -127,7 +127,7 @@ final class ChaseGear {
 
 	private static void sovereignEdge() {
 		CustomItem.of("sovereign_edge", "The Sovereign Edge", ItemKind.SWORD, Rarity.SOVEREIGN)
-			.look(Look.of(Items.GOLDEN_SWORD).glint())
+			.look(Look.of(Items.GOLDEN_SWORD).model("sovereign_edge"))
 			.stats(DAMAGE, 700, STRENGTH, 280, CRIT_CHANCE, 5, CRIT_DAMAGE, 70)
 			.ability(Ability.of("Coronation", Trigger.RIGHT_CLICK, "A crown of 8 golden blades circles above you for 8s: +15% damage, and each of your hits sends one blade at the target for 30% of the hit. When it ends or is recast, the remaining blades fall as meteors on enemies within 8 blocks for 4x weapon damage each.", Coronation::crown).mana(150).cooldown(20))
 			.ability(Ability.of("Regal Presence", Trigger.PASSIVE, "Allies within 10 blocks deal +5% damage. Only one Sovereign aura applies at a time.", Gear::onEvents))
@@ -139,7 +139,7 @@ final class ChaseGear {
 
 	private static void abyssalLongbow() {
 		CustomItem.of("abyssal_longbow", "The Abyssal Longbow", ItemKind.BOW, Rarity.SOVEREIGN)
-			.look(Look.of(Items.BOW).tint(0x0B2E4F).glint())
+			.look(Look.of(Items.BOW).model("abyssal_longbow"))
 			.stats(DAMAGE, 660, STRENGTH, 270, CRIT_CHANCE, 10, CRIT_DAMAGE, 80)
 			.ability(Ability.of("Drowned Volley", Trigger.PASSIVE, "Fully charged arrows trail a black-water tether. On hit they open a 3s whirlpool of radius 3 that pulls in non-boss enemies and deals 50% of the arrow's damage every 0.5s.", Gear::onEvents))
 			.ability(Ability.of("Leviathan's Rise", Trigger.SNEAK_RIGHT_CLICK, "After a 1s warning under the aimed enemy, a leviathan jaw erupts and snaps shut for 8x a full-charge arrow hit within 4 blocks.", Abyssal::rise).mana(140).cooldown(25))
@@ -152,7 +152,7 @@ final class ChaseGear {
 	private static void ultraHpebm() {
 		Beams.Spec spec = Beams.SPECS.get(Singularity.ID);
 		CustomItem.of(Singularity.ID, "Ultra Overclocked HPEBM", ItemKind.STAFF, Rarity.SOVEREIGN)
-			.look(Look.of(Items.SPYGLASS).glint())
+			.look(Look.of(Items.SPYGLASS).model(Singularity.ID))
 			.channelled()
 			.stats(DAMAGE, 80, INTELLIGENCE, 700, ABILITY_DAMAGE, 25)
 			.ability(Ability.of("Channel Beam", Trigger.RIGHT_CLICK, "Hold use to channel a beam " + spec.range() + " blocks long: " + Math.round(spec.tick()) + " base damage 5 times a second to the first enemy in line, "

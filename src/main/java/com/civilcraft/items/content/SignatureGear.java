@@ -44,7 +44,7 @@ final class SignatureGear {
 		PhaseOut.init();
 
 		CustomItem.of("harveys_stick", "Harvey's Stick", ItemKind.STAFF, Rarity.LEGENDARY)
-			.look(Look.of(Items.STICK).glint())
+			.look(Look.of(Items.STICK).model("harveys_stick"))
 			.stats(DAMAGE, 120, INTELLIGENCE, 240, ABILITY_DAMAGE, 5)
 			.ability(Ability.of("Fetch!", Trigger.RIGHT_CLICK, "Throw the stick up to 18 blocks. It plants itself and drags every enemy within 7 blocks to it, then the ground bursts for 1,200 base ability damage in 4 blocks. Biscuit brings it back.", Harvey::fetch).mana(80).cooldown(6))
 			.ability(Ability.of("Good Boy", Trigger.PASSIVE, "Yanked enemies take +15% damage from all players for 4s.", Gear::onEvents))
@@ -54,7 +54,7 @@ final class SignatureGear {
 			.station(Station.ALTAR).gate("collection", "oak:7").register();
 
 		CustomItem.of("the_gavel", "The Gavel", ItemKind.AXE, Rarity.LEGENDARY)
-			.look(Look.of(Items.WOODEN_AXE).glint())
+			.look(Look.of(Items.WOODEN_AXE).model("the_gavel"))
 			.stats(DAMAGE, 270, STRENGTH, 110, CRIT_CHANCE, 5, CRIT_DAMAGE, 30)
 			.ability(Ability.of("Objection", Trigger.ON_HIT, "Each hit adds a Verdict (up to 5, for 10s), shown as gold bars above the target.", Gavel::objection))
 			.ability(Ability.of("Sentence", Trigger.RIGHT_CLICK, "After 1s a giant gavel slams the target: 1x weapon damage plus 0.6x per Verdict (up to 4x) to enemies within 3 blocks, stunning non-boss mobs for 1s. Spends the Verdict.", Gavel::sentence).mana(70).cooldown(8))
@@ -75,7 +75,7 @@ final class SignatureGear {
 			.station(Station.ALTAR).gate("collection", "sugar_cane:7").register();
 
 		CustomItem.of("venomous_dagger", "Venomous Dagger", ItemKind.DAGGER, Rarity.LEGENDARY)
-			.look(Look.of(Items.IRON_SWORD).tint(0x6BE03A).glint())
+			.look(Look.of(Items.IRON_SWORD).model("venomous_dagger"))
 			.stats(DAMAGE, 220, STRENGTH, 110, CRIT_CHANCE, 15, CRIT_DAMAGE, 40, ATTACK_SPEED, 40)
 			.ability(Ability.of("Toxin", Trigger.ON_HIT, "Each hit adds a Venom stack (up to 10, refreshed for 5s). Each stack deals 3% of your last hit per second as true damage. At 10 stacks the target blooms for 4x your last hit and 5 stacks jump to enemies within 4 blocks (12s per target).", Venom::toxin))
 			.ability(Ability.of("Envenom", Trigger.RIGHT_CLICK, "The blade drips green: your next 5 hits add 2 stacks each.", Venom::envenom).mana(40).cooldown(15))
@@ -85,7 +85,7 @@ final class SignatureGear {
 			.station(Station.ALTAR).gate("slayer", "spider:5").register();
 
 		CustomItem.of("voidwalkers_crown", "Voidwalker's Crown", ItemKind.HELMET, Rarity.LEGENDARY)
-			.look(Look.of(Items.GOLDEN_HELMET).armor(ArmorLook.GOLD).glint())
+			.look(Look.of(Items.GOLDEN_HELMET).armor(ArmorLook.GOLD).model("voidwalkers_crown"))
 			.stats(HEALTH, 70, DEFENSE, 45, INTELLIGENCE, 100, ABILITY_DAMAGE, 5)
 			.ability(Ability.of("Void Orbit", Trigger.PASSIVE, "3 ender pearls circle your head. Casting an ability that costs 30 or more mana spends one, refunds 25% of the cost and fires a homing void bolt at the nearest enemy within 16 blocks for 600 base ability damage. A pearl regrows every 6s.", Crown::orbit))
 			.lore("&7It was not made to be worn by anything that casts a shadow.")
@@ -94,7 +94,7 @@ final class SignatureGear {
 			.station(Station.ALTAR).gate("slayer", "enderman:3").register();
 
 		CustomItem.of("ender_phase_helmet", "Ender Phase Helmet", ItemKind.HELMET, Rarity.LEGENDARY)
-			.look(Look.of(Items.IRON_HELMET).armor(ArmorLook.IRON).glint())
+			.look(Look.of(Items.IRON_HELMET).armor(ArmorLook.IRON).model("ender_phase_helmet"))
 			.stats(HEALTH, 105, DEFENSE, 73, STRENGTH, 12, CRIT_DAMAGE, 15)
 			.ability(Ability.of("Phase Out", Trigger.ON_DAMAGED, "A hit that would drop you below 30% HP is negated. You turn intangible for 1.2s and blink 6 blocks back, leaving an afterimage that draws mob aggro for 2s.", PhaseOut::onEvents).cooldown(40))
 			.ability(Ability.of("Phase Step", Trigger.SNEAK_RIGHT_CLICK, "Blink to the block you look at within 12 blocks. Needs 2 free blocks of air.", PhaseOut::onEvents).mana(50).cooldown(12))

@@ -57,7 +57,7 @@ final class MiningGear {
 			.gate("collection", "diamond:4").register();
 
 		CustomItem.of("daniels_pickaxe", "Daniel's Pickaxe", ItemKind.PICKAXE, Rarity.LEGENDARY)
-			.look(Look.of(Items.DIAMOND_PICKAXE).glint())
+			.look(Look.of(Items.DIAMOND_PICKAXE).model("daniels_pickaxe"))
 			.stats(MINING_SPEED, 280, MINING_FORTUNE, 130)
 			.ability(Ability.of("Vein Memory", Trigger.PASSIVE, "Breaking an ore also breaks up to 7 connected blocks of the same ore, one every 2 ticks.", Gear::onEvents).cooldown(1))
 			.ability(Ability.of("Mother Lode", Trigger.RIGHT_CLICK, "For 20s every ore of the type you last mined within 24 blocks glows through walls, a gold beam leads you to the nearest one, and those ores give +50 Mining Fortune.",

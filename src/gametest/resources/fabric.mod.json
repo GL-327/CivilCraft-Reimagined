@@ -13,6 +13,7 @@
 			"com.civilcraft.test.VfxGalleryTest",
 			"com.civilcraft.test.CapitolTest",
 			"com.civilcraft.test.ItemsTest",
+			"com.civilcraft.test.ModelsTest",
 			"com.civilcraft.test.CombatSmokeTest",
 			"com.civilcraft.test.SurvivalCombatTest",
 			"com.civilcraft.test.MenusTest"

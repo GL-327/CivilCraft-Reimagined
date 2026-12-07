@@ -84,7 +84,7 @@ final class BossGear {
 
 	private static void cinderwake() {
 		CustomItem.of("cinderwake_greatsword", "Cinderwake Greatsword", ItemKind.SWORD, Rarity.LEGENDARY)
-			.look(Look.of(Items.NETHERITE_SWORD).tint(0xFF5A1F).glint())
+			.look(Look.of(Items.NETHERITE_SWORD).model("cinderwake_greatsword"))
 			.stats(DAMAGE, 450, STRENGTH, 180, CRIT_CHANCE, 5, CRIT_DAMAGE, 50)
 			.ability(Ability.of("Wyrmbreath Arc", Trigger.RIGHT_CLICK, "A 120 degree cone of flame 6 blocks long for 2.5x weapon damage. The ground inside burns for 3s, dealing 10% of the hit every 0.5s.", Wyrmbreath::arc).mana(100).cooldown(10))
 			.ability(Ability.of("Cinderwake", Trigger.PASSIVE, "+10% damage to burning targets.", Gear::onEvents))
@@ -96,7 +96,7 @@ final class BossGear {
 
 	private static void riftbinder() {
 		CustomItem.of("riftbinder_staff", "Riftbinder Staff", ItemKind.STAFF, Rarity.EPIC)
-			.look(Look.of(Items.BLAZE_ROD).tint(0xC86BFF).glint())
+			.look(Look.of(Items.BLAZE_ROD).model("riftbinder_staff"))
 			.stats(DAMAGE, 60, INTELLIGENCE, 170, ABILITY_DAMAGE, 5)
 			.ability(Ability.of("Prism Bolt", Trigger.RIGHT_CLICK, "A six-coloured beam 20 blocks long hits the first enemy for 900 base ability damage and chains to 2 more within 5 blocks for 50%.", PrismBolt::cast).mana(45).cooldown(0.75))
 			.ability(Ability.of("Rift Attuned", Trigger.PASSIVE, "+15% damage to incursion mobs and rift guardians.", Gear::onEvents))
