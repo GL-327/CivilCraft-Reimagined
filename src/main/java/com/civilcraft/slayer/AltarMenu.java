@@ -110,8 +110,8 @@ final class AltarMenu extends Menu {
 
 	private void confirm(SlayerFamily chosen, SlayerTier tier) {
 		Icon summary = Icon.of(chosen.icon()).name("&d" + chosen.boss() + " &7- Tier " + Txt.roman(tier.number()))
-			.lore("&7Fee: &e" + Txt.num(tier.fee()) + " coins", "&7Charge: &f" + Txt.num(tier.kills()) + " kills");
-		Confirm.ask(player, "&8Pay " + Txt.num(tier.fee()) + " coins?", summary, () -> begin(chosen, tier));
+			.lore("&7Fee: &e" + Txt.num(Quests.fee(tier)) + " coins", "&7Charge: &f" + Txt.num(tier.kills()) + " kills");
+		Confirm.ask(player, "&8Pay " + Txt.num(Quests.fee(tier)) + " coins?", summary, () -> begin(chosen, tier));
 	}
 
 	private void begin(SlayerFamily chosen, SlayerTier tier) {

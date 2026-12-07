@@ -1,6 +1,7 @@
 package com.civilcraft.items;
 
 import com.civilcraft.core.Ids;
+import com.civilcraft.items.reforge.ReforgeEffects;
 import eu.pb4.polymer.core.api.item.PolymerItem;
 import java.util.List;
 import net.minecraft.core.Holder;
@@ -17,6 +18,7 @@ import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.TagKey;
 import net.minecraft.util.ARGB;
 import net.minecraft.world.entity.EquipmentSlotGroup;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.item.BowItem;
@@ -31,6 +33,7 @@ import net.minecraft.world.item.component.ItemAttributeModifiers;
 import net.minecraft.world.item.component.Tool;
 import net.minecraft.world.item.component.Weapon;
 import net.minecraft.world.item.equipment.Equippable;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 
@@ -57,6 +60,14 @@ final class RealItems {
 	static final class CustomBowItem extends BowItem {
 		CustomBowItem(Properties properties) {
 			super(properties);
+		}
+
+		// A Rapid bow counts each held tick for more, so it reaches full draw sooner. The client still plays its usual draw.
+		@Override
+		public boolean releaseUsing(ItemStack stack, Level level, LivingEntity shooter, int timeLeft) {
+			int duration = getUseDuration(stack, shooter);
+			int held = (int) Math.round((duration - timeLeft) * ReforgeEffects.drawSpeed(stack));
+			return super.releaseUsing(stack, level, shooter, duration - held);
 		}
 
 		@Override

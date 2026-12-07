@@ -6,7 +6,9 @@ import com.civilcraft.core.text.Txt;
 import com.civilcraft.economy.MarketMakerService;
 import com.civilcraft.gather.Fishing;
 import com.civilcraft.gather.Gathering;
+import com.civilcraft.items.Abilities;
 import com.civilcraft.items.CustomItems;
+import com.civilcraft.items.ItemKind;
 import com.civilcraft.items.enchant.ToolEnchants;
 import com.civilcraft.items.pet.PetPerks;
 import com.civilcraft.mixin.FishingTimersAccessor;
@@ -121,6 +123,7 @@ public final class Angler {
 			}
 		});
 		UseItemCallback.EVENT.register(Angler::onUse);
+		Abilities.setCooldownFactor((player, item) -> item.kind() == ItemKind.FISHING_ROD ? rodCooldownFactor(player) : 1);
 		DamageEvents.BEFORE_HIT.register(strike -> {
 			if (strike.player() != null && strike.victim() instanceof LivingEntity victim && Mobs.storedProfile(victim) != null
 				&& SeaCreatures.isCreature(Mobs.storedProfile(victim).typeId())) {

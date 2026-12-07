@@ -151,7 +151,7 @@ class ReforgesTest {
 				assertTrue(reforge.effect() == null || reforge.effect().live(), reforge.id());
 			}
 		}
-		assertFalse(Reforges.pool(ItemKind.STAFF, null).stream().anyMatch(r -> r.id().equals("channeled")));
+		assertTrue(Reforges.pool(ItemKind.STAFF, null).stream().anyMatch(r -> r.id().equals("channeled")));
 	}
 
 	@Test

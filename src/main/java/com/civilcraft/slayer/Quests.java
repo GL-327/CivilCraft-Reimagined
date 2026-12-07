@@ -10,6 +10,8 @@ import com.civilcraft.mobs.Danger;
 import com.civilcraft.mobs.Family;
 import com.civilcraft.mobs.Loot;
 import com.civilcraft.mobs.MobProfile;
+import com.civilcraft.politics.Perk;
+import com.civilcraft.politics.Perks;
 import com.civilcraft.stats.damage.DamageEvents;
 import java.util.HashMap;
 import java.util.Map;
@@ -51,6 +53,11 @@ public final class Quests {
 		return RING_CHARGE[Math.clamp(ring, 0, RING_CHARGE.length - 1)];
 	}
 
+	/** What a quest costs today: the tier's fee, less the Slayer Subsidy when the government runs it. */
+	public static long fee(SlayerTier tier) {
+		return Math.round(tier.fee() * Perks.multiplier(Perk.SLAYER_SUBSIDY));
+	}
+
 	/** Takes the fee and starts the quest. Returns why it could not, or null when it started. */
 	public static @Nullable String start(ServerPlayer player, SlayerFamily family, SlayerTier tier) {
 		SlayerData data = Profiles.of(player).get(SlayerData.KEY);
@@ -61,8 +68,8 @@ public final class Quests {
 		if (denial != null) {
 			return denial;
 		}
-		if (!Coins.take(player.getUUID(), tier.fee(), Reason.SLAYER_FEE, family.name() + " Slayer " + Txt.roman(tier.number()))) {
-			return "You need " + Txt.num(tier.fee()) + " coins in your purse.";
+		if (!Coins.take(player.getUUID(), fee(tier), Reason.SLAYER_FEE, family.name() + " Slayer " + Txt.roman(tier.number()))) {
+			return "You need " + Txt.num(fee(tier)) + " coins in your purse.";
 		}
 		open(player.getUUID(), family, tier);
 		refreshBar(player);

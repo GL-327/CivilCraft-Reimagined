@@ -27,20 +27,24 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.projectile.arrow.AbstractArrow;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.Vec3;
 
 /** The reforges with a unique effect, each hooked into the combat or gathering event it belongs to. */
-final class ReforgeEffects {
+public final class ReforgeEffects {
 	private static final int ECHO_EVERY = 8;
 	private static final int ECHO_DELAY_TICKS = 6;
 	private static final double FARSIGHT_BLOCKS = 20;
 	private static final double OVERCHARGE_CHANCE = 0.05;
+	private static final int BLEED_PULSES = 3;
 	private static final EquipmentSlot[] ARMOR = {EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET};
 
 	private static final Map<UUID, Integer> HITS = new HashMap<>();
 	/** Players whose latest ability strike crackled; the sparks are shown once the hit has landed, because a strike may still be blocked. */
 	private static final Set<UUID> CRACKLED = new HashSet<>();
+	// Players whose arrow in flight left a fully drawn bow.
+	private static final Set<UUID> CHARGED = new HashSet<>();
 
 	private ReforgeEffects() {
 	}
@@ -62,6 +66,10 @@ final class ReforgeEffects {
 				case RANGED -> {
 					if (player.distanceTo(strike.victim()) > FARSIGHT_BLOCKS) {
 						strike.addPercent(value(player.getMainHandItem(), "farsight"));
+					}
+					// Vanilla marks an arrow from a full draw as critical; by now that is the only trace of the draw.
+					if (strike.source() != null && strike.source().getDirectEntity() instanceof AbstractArrow arrow && arrow.isCritArrow()) {
+						CHARGED.add(player.getUUID());
 					}
 				}
 				default -> {
@@ -104,10 +112,12 @@ final class ReforgeEffects {
 		ServerPlayerEvents.LEAVE.register(player -> {
 			HITS.remove(player.getUUID());
 			CRACKLED.remove(player.getUUID());
+			CHARGED.remove(player.getUUID());
 		});
 		ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
 			HITS.clear();
 			CRACKLED.clear();
+			CHARGED.clear();
 		});
 	}
 
@@ -130,6 +140,10 @@ final class ReforgeEffects {
 				}
 			}
 			case RANGED -> {
+				double barbed = value(player.getMainHandItem(), "barbed");
+				if (CHARGED.remove(player.getUUID()) && barbed > 0) {
+					bleed(level, player, victim, amount * barbed / 100);
+				}
 				if (value(player.getMainHandItem(), "heavy") > 0) {
 					Damage.knockback(victim, player.position(), 0.5);
 				}
@@ -146,6 +160,29 @@ final class ReforgeEffects {
 			default -> {
 			}
 		}
+	}
+
+	/** One pulse a second. True damage, so a bleed can neither crit nor start another bleed. */
+	private static void bleed(ServerLevel level, ServerPlayer player, LivingEntity victim, double total) {
+		for (int pulse = 1; pulse <= BLEED_PULSES; pulse++) {
+			Tasks.later(pulse * 20, () -> {
+				if (victim.isAlive()) {
+					Vec3 at = victim.position().add(0, victim.getBbHeight() / 2, 0);
+					level.sendParticles(ParticleTypes.DAMAGE_INDICATOR, at.x, at.y, at.z, 3, 0.2, 0.3, 0.2, 0.05);
+					Damage.deal(victim, player, Hit.trueDamage(total / BLEED_PULSES));
+				}
+			});
+		}
+	}
+
+	/** Channeled: the share of an ability's mana cost that is left with the staff in hand. */
+	public static double manaCostFactor(ServerPlayer player) {
+		return 1 - value(player.getMainHandItem(), "channeled") / 100;
+	}
+
+	/** Rapid: how many ticks of draw each held tick counts for. */
+	public static double drawSpeed(ItemStack bow) {
+		return 1 / (1 - value(bow, "rapid") / 100);
 	}
 
 	private static void thorns(ServerPlayer wearer, LivingEntity attacker, double taken) {

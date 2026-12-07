@@ -61,13 +61,13 @@ public final class Reforges {
 		effect("hungering", "Hungering", EnumSet.of(MELEE), true, "Kills heal {}% of your max HP", 1, 1.5, 2, 3, 4, 5, 6);
 		effect("echoing", "Echoing", EnumSet.of(MELEE), true, "Every 8th hit repeats as a ghost slash for {}%", 20, 22, 25, 28, 32, 36, 40);
 		stats("arcane", "Arcane", EnumSet.of(STAFF), bonus(INTELLIGENCE, 6, 9, 15, 24, 36, 54, 78), bonus(ABILITY_DAMAGE, 0, 0, 1, 2, 3, 4, 6));
-		both("channeled", "Channeled", EnumSet.of(STAFF), false, "Ability mana cost -{}%", new double[] {5, 6, 8, 10, 12, 14, 16}, bonus(INTELLIGENCE, 4, 6, 10, 16, 24, 36, 52));
+		both("channeled", "Channeled", EnumSet.of(STAFF), true, "Ability mana cost -{}%", new double[] {5, 6, 8, 10, 12, 14, 16}, bonus(INTELLIGENCE, 4, 6, 10, 16, 24, 36, 52));
 		effect("overcharged", "Overcharged", EnumSet.of(STAFF), true, "Ability hits have a 5% chance to crackle for +{}%", 30, 35, 40, 50, 60, 70, 80);
-		both("rapid", "Rapid", EnumSet.of(BOW), false, "Full draw time -{}%", new double[] {5, 8, 10, 12, 15, 18, 20}, bonus(STRENGTH, 1, 2, 3, 4, 6, 9, 13));
+		both("rapid", "Rapid", EnumSet.of(BOW), true, "Full draw time -{}%", new double[] {5, 8, 10, 12, 15, 18, 20}, bonus(STRENGTH, 1, 2, 3, 4, 6, 9, 13));
 		stats("deadeye", "Deadeye", EnumSet.of(BOW), bonus(CRIT_CHANCE, 1, 1, 2, 3, 4, 6, 8), bonus(CRIT_DAMAGE, 2, 3, 5, 8, 12, 18, 26));
 		both("heavy", "Heavy", EnumSet.of(BOW), true, "Arrows knock back further", new double[] {1, 1, 1, 1, 1, 1, 1}, bonus(STRENGTH, 3, 5, 8, 12, 18, 27, 39));
 		effect("farsight", "Farsight", EnumSet.of(BOW), true, "Arrows that travel over 20 blocks deal +{}%", 6, 8, 10, 12, 15, 18, 22);
-		effect("barbed", "Barbed", EnumSet.of(BOW), false, "Fully charged hits bleed for {}% of the hit over 3 s", 8, 10, 12, 15, 18, 22, 26);
+		effect("barbed", "Barbed", EnumSet.of(BOW), true, "Fully charged hits bleed for {}% of the hit over 3 s", 8, 10, 12, 15, 18, 22, 26);
 		stats("sturdy", "Sturdy", EnumSet.of(ARMOR), bonus(HEALTH, 3, 5, 8, 12, 18, 27, 39), bonus(DEFENSE, 2, 3, 5, 8, 12, 18, 26));
 		stats("hearty", "Hearty", EnumSet.of(ARMOR), bonus(HEALTH, 6, 9, 15, 24, 36, 54, 78));
 		stats("fierce", "Fierce", EnumSet.of(ARMOR), bonus(STRENGTH, 1, 2, 3, 4, 6, 9, 13), bonus(CRIT_DAMAGE, 1, 2, 3, 5, 7, 10, 14));

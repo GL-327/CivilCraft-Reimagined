@@ -5,12 +5,14 @@ import com.civilcraft.core.Tasks;
 import com.civilcraft.core.hud.ActionBar;
 import com.civilcraft.core.text.Txt;
 import com.civilcraft.items.pet.PetPerks;
+import com.civilcraft.items.reforge.ReforgeEffects;
 import com.civilcraft.stats.Mana;
 import com.civilcraft.stats.damage.DamageEvents;
 import com.civilcraft.stats.damage.Hit;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
+import java.util.function.ToDoubleBiFunction;
 import net.fabricmc.fabric.api.entity.event.v1.ServerPlayerEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.player.AttackBlockCallback;
@@ -37,6 +39,7 @@ public final class Abilities {
 	private static final int PASSIVE_PERIOD = 20;
 
 	private static final Map<UUID, Map<String, Long>> COOLDOWNS = new HashMap<>();
+	private static ToDoubleBiFunction<ServerPlayer, CustomItem> cooldownFactor = (player, item) -> 1;
 
 	private Abilities() {
 	}
@@ -109,6 +112,11 @@ public final class Abilities {
 		Map<String, Long> cooldowns = COOLDOWNS.get(player.getUUID());
 		long ready = cooldowns == null ? 0 : cooldowns.getOrDefault(key(item, ability), 0L);
 		return Math.max(0, ready - Tasks.tick()) / 20.0;
+	}
+
+	/** Lets a skill shorten the cooldowns of its own tools, such as rods for a practised angler. */
+	public static void setCooldownFactor(ToDoubleBiFunction<ServerPlayer, CustomItem> factor) {
+		cooldownFactor = factor;
 	}
 
 	/** Shortens a running cooldown to at most {@code seconds}, for abilities that recover faster in the right hands. Call it after the cast. */
@@ -184,9 +192,10 @@ public final class Abilities {
 			ActionBar.flash(player, Txt.of("&b-" + Txt.num(manaCost(player, ability)) + " Mana &7(" + ability.name() + ")"), FEEDBACK_TICKS);
 		}
 		if (ability.cooldownTicks() > 0) {
-			COOLDOWNS.computeIfAbsent(player.getUUID(), id -> new HashMap<>()).put(key(use.item(), ability), Tasks.tick() + ability.cooldownTicks());
+			int ticks = (int) Math.round(ability.cooldownTicks() * cooldownFactor.applyAsDouble(player, use.item()));
+			COOLDOWNS.computeIfAbsent(player.getUUID(), id -> new HashMap<>()).put(key(use.item(), ability), Tasks.tick() + ticks);
 			// Shows the sweep on the item in the hotbar; the real cooldown is the one above.
-			player.getCooldowns().addCooldown(use.stack(), ability.cooldownTicks());
+			player.getCooldowns().addCooldown(use.stack(), ticks);
 		}
 		return true;
 	}
@@ -226,8 +235,8 @@ public final class Abilities {
 		});
 	}
 
-	/** The ability's mana cost for this player, after pet perks that make casting cheaper. */
+	/** The ability's mana cost for this player, after the pet perks and the reforge that make casting cheaper. */
 	private static double manaCost(ServerPlayer player, Ability ability) {
-		return ability.mana() * PetPerks.manaCostFactor(player);
+		return ability.mana() * PetPerks.manaCostFactor(player) * ReforgeEffects.manaCostFactor(player);
 	}
 }
