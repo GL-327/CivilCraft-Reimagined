@@ -82,14 +82,15 @@ public final class PiglinSlayer {
 		.equip(EquipmentSlot.MAINHAND, "minecraft:golden_axe");
 
 	// The catalog gives guards one damage figure for contact and bolts; they shoot, so the bolt figure is the one used.
+	// Lowered from 10 to 7: with several guards up, their bolts were half of all the damage a player took in the fight.
 	static final MobType T1_GUARD = MobType.define("piglin_guard", EntityTypes.PIGLIN)
-		.name("Piglin Guard").level(30).hp(400).damage(Gear.G2_PLUS.raw(10)).scale(1.2)
+		.name("Piglin Guard").level(30).hp(400).damage(Gear.G2_PLUS.raw(7)).scale(1.2)
 		.equip(EquipmentSlot.HEAD, "minecraft:golden_helmet")
 		.equip(EquipmentSlot.MAINHAND, "minecraft:crossbow")
 		.every(20, PiglinSlayer::hunt);
 
 	static final MobType T2_GUARD = MobType.define("piglin_guard_ii", EntityTypes.PIGLIN)
-		.name("Piglin Guard II").level(50).hp(1_600).damage(Gear.G3_PLUS.raw(10)).scale(1.2)
+		.name("Piglin Guard II").level(50).hp(1_600).damage(Gear.G3_PLUS.raw(7)).scale(1.2)
 		.equip(EquipmentSlot.HEAD, "minecraft:golden_helmet")
 		.equip(EquipmentSlot.MAINHAND, "minecraft:crossbow")
 		.every(20, PiglinSlayer::hunt);

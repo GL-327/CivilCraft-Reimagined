@@ -12,6 +12,7 @@ A server-side Fabric mod for Minecraft 26.3: an economy, a government and RPG pr
 
 1. Put the jar from `build/libs/` and Fabric API into `mods/`.
 2. Start the server once. `config/civilcraft.json` is written with every tunable and its default; `/cca reload` rereads it.
+   Boss fights were balanced by a bot playing in survival with gear of the matching tier. If they feel too hard or too easy for your players, change `bossHealthMultiplier` and `bossDamageMultiplier` there before anything else.
 3. The resource pack is hosted by Polymer's AutoHost. Set its address in `config/polymer/auto-host.json` if players connect through a proxy or a different port.
 4. Stand where the hub should be and run `/cca capitol set`, then `/cca capitol kit`. The first makes that spot the Capitol and the world spawn; the second places one of every station (banker, shops, Bazaar, Exchange, auction house, slayer altar, reforge anvil, Runic Altar, Huntmaster, podium and so on) on a ring around it. Add or remove single stations with `/cca station place|remove|list`.
 

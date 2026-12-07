@@ -34,6 +34,10 @@ public class MenusTest implements FabricClientGameTest {
 			server.runCommand("gamemode survival @a");
 			server.runCommand("execute as @a at @s run cca capitol set");
 			server.runCommand("cca capitol kit");
+			// Furniture is protected through a patch that only loads with the first frame, stand or boat; spawn one of each so a broken patch fails here.
+			for (String furniture : List.of("armor_stand", "item_frame", "painting", "oak_boat", "minecart")) {
+				server.runCommand("execute at @a run summon " + furniture + " ~3 ~1 ~3");
+			}
 			context.waitTicks(40);
 
 			List<String> closed = new ArrayList<>();

@@ -43,7 +43,7 @@ public final class SlimeSlayer {
 	static final MoveSpec FLOP = new MoveSpec("Belly Flop", 36, 45, 10);
 	static final MoveSpec SPIT = new MoveSpec("Gel Spit", 20, 20, 7);
 	static final MoveSpec BOG = new MoveSpec("Bog Pull", 30, 25, 15);
-	static final MoveSpec QUAKE = new MoveSpec("Royal Quake", 30, 25, 16);
+	static final MoveSpec QUAKE = new MoveSpec("Royal Quake", 30, 25, 13);
 	static final MoveSpec CROWNFALL = new MoveSpec("Crownfall", 24, 60, 25);
 
 	private static final int GEL = 0x62D84E;
@@ -68,10 +68,10 @@ public final class SlimeSlayer {
 	// A size-1 slime at scale 6 stands where a size-6 one would, but vanilla's touch damage (which would stack on the
 	// fight's own contact hits) only exists above size 1.
 	static final MobType T1_BOSS = MobType.define("mire_king", EntityTypes.SLIME)
-		.name("The Mire King").level(20).hp(16_000).damage(Gear.G1_PLUS.raw(14)).defense(0).scale(6.0);
+		.name("The Mire King").level(20).hp(16_000).damage(Gear.G1_PLUS.raw(11)).defense(0).scale(6.0);
 
 	static final MobType T2_BOSS = MobType.define("mire_king_ii", EntityTypes.SLIME)
-		.name("The Mire King II").level(40).hp(60_000).damage(Gear.G2_PLUS.raw(14)).defense(0).scale(6.0);
+		.name("The Mire King II").level(40).hp(60_000).damage(Gear.G2_PLUS.raw(11)).defense(0).scale(6.0);
 
 	// The vanilla touch is off for size-1 slimes too, so the princes bite on a timer.
 	static final MobType T1_PRINCE = MobType.define("mire_prince", EntityTypes.SLIME)
@@ -143,7 +143,8 @@ public final class SlimeSlayer {
 			super(tier, level, centre);
 			boolean second = tier.number() >= 2;
 			prince = second ? T2_PRINCE : T1_PRINCE;
-			basicAttack(pct(14), 1.7);
+			// Softer than the catalog's 14%: in bot fights this was the one tier-one boss that killed a geared player in under a minute.
+			basicAttack(pct(11), 1.7);
 
 			use(FLOP, raw -> bellyFlop(raw).range(0, 24));
 			use(SPIT, raw -> gelSpit(raw).range(3, 26));
