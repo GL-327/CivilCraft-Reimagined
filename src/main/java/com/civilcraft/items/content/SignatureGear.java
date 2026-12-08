@@ -59,7 +59,7 @@ final class SignatureGear {
 			.ability(Ability.of("Objection", Trigger.ON_HIT, "Each hit adds a Verdict (up to 5, for 10s), shown as gold bars above the target.", Gavel::objection))
 			.ability(Ability.of("Sentence", Trigger.RIGHT_CLICK, "After 1s a giant gavel slams the target: 1x weapon damage plus 0.6x per Verdict (up to 4x) to enemies within 3 blocks, stunning non-boss mobs for 1s. Spends the Verdict.", Gavel::sentence).mana(70).cooldown(8))
 			.ability(Ability.of("Bench", Trigger.PASSIVE, "In the hands of the seated Judge: Sentence recovers in 6s and +10% damage. +25% damage to Nemesis mobs for anyone.", Gear::onEvents))
-			.lore("&7Order in the court. Order in the dungeon.")
+			.lore("&7Order in the court. Order everywhere else too.")
 			.tier(3).source(Source.CRAFTED).sell(300_000).register();
 		Costs.of(Recipe.shapeless("the_gavel", 1), "refined_iron", 1, "enchanted_obsidian", 32, "marshal_heartstone", 1, "colossus_heartrock", 4, "enchanted_oak", 16)
 			.station(Station.ALTAR).gate("collection", "iron:7").register();
@@ -88,7 +88,7 @@ final class SignatureGear {
 			.look(Look.of(Items.GOLDEN_HELMET).armor(ArmorLook.GOLD).model("voidwalkers_crown"))
 			.stats(HEALTH, 70, DEFENSE, 45, INTELLIGENCE, 100, ABILITY_DAMAGE, 5)
 			.ability(Ability.of("Void Orbit", Trigger.PASSIVE, "3 ender pearls circle your head. Casting an ability that costs 30 or more mana spends one, refunds 25% of the cost and fires a homing void bolt at the nearest enemy within 16 blocks for 600 base ability damage. A pearl regrows every 6s.", Crown::orbit))
-			.lore("&7It was not made to be worn by anything that casts a shadow.")
+			.lore("&7Whatever wore it first did not have a head this shape.")
 			.tier(3).source(Source.CRAFTED).sell(400_000).register();
 		Costs.of(Recipe.shapeless("voidwalkers_crown", 1), "refined_ender_pearl", 1, "null_core", 4, "phase_lens", 8, "gloom_spore", 4)
 			.station(Station.ALTAR).gate("slayer", "enderman:3").register();
@@ -98,7 +98,7 @@ final class SignatureGear {
 			.stats(HEALTH, 105, DEFENSE, 73, STRENGTH, 12, CRIT_DAMAGE, 15)
 			.ability(Ability.of("Phase Out", Trigger.ON_DAMAGED, "A hit that would drop you below 30% HP is negated. You turn intangible for 1.2s and blink 6 blocks back, leaving an afterimage that draws mob aggro for 2s.", PhaseOut::onEvents).cooldown(40))
 			.ability(Ability.of("Phase Step", Trigger.SNEAK_RIGHT_CLICK, "Blink to the block you look at within 12 blocks. Needs 2 free blocks of air.", PhaseOut::onEvents).mana(50).cooldown(12))
-			.lore("&7Not here. Not now.")
+			.lore("&7Part of it is always somewhere else.")
 			.tier(3).source(Source.CRAFTED).sell(205_000).register();
 		Costs.of(Recipe.shapeless("ender_phase_helmet", 1), "enchanted_ender_pearl", 48, "phase_lens", 12, "null_core", 2, "enchanted_obsidian", 16)
 			.station(Station.ALTAR).gate("collection", "ender_pearl:6").register();

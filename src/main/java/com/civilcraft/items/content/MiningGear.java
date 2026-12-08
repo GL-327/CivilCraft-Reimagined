@@ -51,7 +51,7 @@ final class MiningGear {
 			.stats(MINING_SPEED, 150, MINING_FORTUNE, 60)
 			.ability(Ability.of("Fault Line", Trigger.SNEAK_RIGHT_CLICK, "For 10s each block you break also breaks the next 2 blocks straight behind it (same or lower hardness, never containers or protected blocks).",
 				MiningAbilities::faultLineCast).mana(40).cooldown(30))
-			.lore("&7The rock gives way before it arrives.")
+			.lore("&7The rock starts cracking a moment before it lands.")
 			.tier(2).source(Source.CRAFTED).sell(25_000).register();
 		Costs.of(Recipe.shapeless("seismic_pickaxe", 1), "tempered_pickaxe", 1, "enchanted_diamond", 4, "enchanted_redstone", 8, "enchanted_obsidian", 2)
 			.gate("collection", "diamond:4").register();
@@ -62,7 +62,7 @@ final class MiningGear {
 			.ability(Ability.of("Vein Memory", Trigger.PASSIVE, "Breaking an ore also breaks up to 7 connected blocks of the same ore, one every 2 ticks.", Gear::onEvents).cooldown(1))
 			.ability(Ability.of("Mother Lode", Trigger.RIGHT_CLICK, "For 20s every ore of the type you last mined within 24 blocks glows through walls and gives +50 Mining Fortune. A gold beam leads you to the nearest one.",
 				MiningAbilities::motherLode).mana(60).cooldown(60))
-			.lore("&7Every vein remembers the hand that opened it.")
+			.lore("&7Daniel swears it finds the same vein twice.")
 			.tier(3).source(Source.CRAFTED).sell(900_000).register();
 		Costs.of(Recipe.shapeless("daniels_pickaxe", 1), "seismic_pickaxe", 1, "refined_diamond", 1, "refined_gold", 1, "colossus_heartrock", 4, "enchanted_redstone", 64)
 			.station(Station.ALTAR).gate("collection", "diamond:7").register();

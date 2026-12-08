@@ -47,7 +47,7 @@ final class ForagingGear {
 				Gear::onEvents).cooldown(1))
 			.ability(Ability.of("Timber!", Trigger.RIGHT_CLICK, "Hurl the axe in an arc up to 16 blocks. The first log it hits fells that whole tree. The axe returns.",
 				ForageAbilities::timber).mana(30).cooldown(20))
-			.lore("&7Timber is a verdict, not a warning.")
+			.lore("&7Shout timber anyway. It is polite.")
 			.tier(2).source(Source.CRAFTED).sell(23_000).register();
 		Costs.of(Recipe.shapeless("timberfall_axe", 1), "splitting_axe", 1, "enchanted_spruce", 12, "enchanted_oak", 12, "enchanted_iron", 4)
 			.gate("collection", "spruce:5").register();

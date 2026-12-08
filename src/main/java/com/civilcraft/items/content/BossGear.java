@@ -58,7 +58,7 @@ final class BossGear {
 				.look(Look.of(NETHERITE[i]).armor(ArmorLook.NETHERITE).trim("shaper", "iron"))
 				.stats(HEALTH, stats[i][0], DEFENSE, stats[i][1], STRENGTH, stats[i][2], CRIT_DAMAGE, stats[i][3])
 				.set(LivingStone.SET)
-				.lore("&7Carved from the heart of something that never moved.")
+				.lore("&7Cut from the ridge after it sat back down.")
 				.tier(3).source(Source.BOSS).sell(150_000).register();
 			Costs.of(Recipe.shapeless(ids[i], 1), "colossus_heartrock", cost[i][0], "refined_iron", cost[i][1], "enchanted_obsidian", cost[i][2], "enchanted_cobblestone", cost[i][3])
 				.gate("collection", "obsidian:6").register();
@@ -88,7 +88,7 @@ final class BossGear {
 			.stats(DAMAGE, 450, STRENGTH, 180, CRIT_CHANCE, 5, CRIT_DAMAGE, 50)
 			.ability(Ability.of("Wyrmbreath Arc", Trigger.RIGHT_CLICK, "A 120 degree cone of flame 6 blocks long for 2.5x weapon damage. The ground inside burns for 3s, dealing 10% of the hit every 0.5s.", Wyrmbreath::arc).mana(100).cooldown(10))
 			.ability(Ability.of("Cinderwake", Trigger.PASSIVE, "+10% damage to burning targets.", Gear::onEvents))
-			.lore("&7Forged in the breath of the thing it was cut from.")
+			.lore("&7Still too hot to hold by the wrong end.")
 			.tier(4).source(Source.BOSS).sell(1_400_000).register();
 		Costs.of(Recipe.shapeless("cinderwake_greatsword", 1), "wyrm_cinder_heart", 12, "refined_gold", 2, "gilded_core", 6, "magma_scale", 128)
 			.station(Station.ALTAR).gate("slayer", "piglin:5").register();
@@ -100,7 +100,7 @@ final class BossGear {
 			.stats(DAMAGE, 60, INTELLIGENCE, 170, ABILITY_DAMAGE, 5)
 			.ability(Ability.of("Prism Bolt", Trigger.RIGHT_CLICK, "A six-coloured beam 20 blocks long hits the first enemy for 900 base ability damage and chains to 2 more within 5 blocks for 50%.", PrismBolt::cast).mana(45).cooldown(0.75))
 			.ability(Ability.of("Rift Attuned", Trigger.PASSIVE, "+15% damage to incursion mobs and rift guardians.", Gear::onEvents))
-			.lore("&7Six shards, one stubborn will.")
+			.lore("&7Six shards that will not stay apart.")
 			.tier(2).source(Source.EVENT).sell(20_000).register();
 		Costs.of(Recipe.shapeless("riftbinder_staff", 1), "rift_shard", 128, "rime_crystal", 2, "thorn_bloom", 2, "sandglass_grain", 2, "wrack_pearl", 2, "scorch_glass", 2, "gloom_spore", 2)
 			.gate("collection", "rift_shard:4").register();

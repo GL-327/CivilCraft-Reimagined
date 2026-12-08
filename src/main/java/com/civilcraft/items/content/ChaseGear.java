@@ -131,7 +131,7 @@ final class ChaseGear {
 			.stats(DAMAGE, 700, STRENGTH, 280, CRIT_CHANCE, 5, CRIT_DAMAGE, 70)
 			.ability(Ability.of("Coronation", Trigger.RIGHT_CLICK, "A crown of 8 golden blades circles above you for 8s: +15% damage, and each of your hits sends one blade at the target for 30% of the hit. When it ends or is recast, the remaining blades fall as meteors on enemies within 8 blocks for 4x weapon damage each.", Coronation::crown).mana(150).cooldown(20))
 			.ability(Ability.of("Regal Presence", Trigger.PASSIVE, "Allies within 10 blocks deal +5% damage. Only one Sovereign aura applies at a time.", Gear::onEvents))
-			.lore("&7Every crown was a blade first.")
+			.lore("&7Nobody on site admits to making it.")
 			.tier(5).source(Source.CRAFTED).sell(15_000_000).register();
 		Costs.of(Recipe.shapeless("sovereign_edge", 1), "cinderwake_greatsword", 1, "crownwire_filament", 1, "runic_keystone", 1, "warlord_heartstone", 4, "deepsworn_heartstone", 2, "refined_gold", 8)
 			.station(Station.ALTAR).gate("slayer", "piglin:7").register();

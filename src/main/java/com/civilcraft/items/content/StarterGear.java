@@ -91,7 +91,7 @@ final class StarterGear {
 			.look(Look.of(Items.IRON_SWORD))
 			.stats(DAMAGE, 75, STRENGTH, 30, CRIT_DAMAGE, 10)
 			.ability(Ability.of("Feral Rend", Trigger.ON_HIT, "Every 4th hit on the same target deals +50% damage.", StarterAbilities::feralRend))
-			.lore("&7The edge remembers what it was cut from.")
+			.lore("&7Standard issue. Keeps its edge longer than it should.")
 			.tier(1).source(Source.CRAFTED).sell(8_000).register();
 		Costs.of(Recipe.shapeless("feral_blade", 1), "feral_essence", 128, "enchanted_iron", 2, "minecraft:stick", 1)
 			.gate("collection", "feral_essence:2").register();

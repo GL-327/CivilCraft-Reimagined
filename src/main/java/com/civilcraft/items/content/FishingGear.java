@@ -43,7 +43,7 @@ final class FishingGear {
 			.look(Look.of(Items.FISHING_ROD))
 			.stats(FISHING_SPEED, 20, SEA_CREATURE_CHANCE, 3, DAMAGE, 30)
 			.ability(Ability.of("Clear Water", Trigger.PASSIVE, "1s before a bite the bobber glows and a ripple ring spreads. +10% Fishing XP.", Gear::onEvents))
-			.lore("&7The river keeps no secrets from it.")
+			.lore("&7You can see the fish through it. They can see you too.")
 			.tier(1).source(Source.CRAFTED).sell(3_500).register();
 		Costs.of(Recipe.shapeless("riverglass_rod", 1), "enchanted_cod", 2, "enchanted_string", 2, "minecraft:stick", 3)
 			.gate("collection", "cod:3").register();
@@ -53,7 +53,7 @@ final class FishingGear {
 			.stats(FISHING_SPEED, 50, SEA_CREATURE_CHANCE, 6, DAMAGE, 110, STRENGTH, 40)
 			.ability(Ability.of("Call the Tide", Trigger.SNEAK_RIGHT_CLICK, "For 15s a ring of water (radius 3) rises around the bobber. +10 Sea Creature Chance while it stands, and sea creatures surface inside the ring.",
 				FishAbilities::callTheTide).mana(60).cooldown(60))
-			.lore("&7The water answers when it asks.")
+			.lore("&7Cast it and the water leans your way.")
 			.tier(2).source(Source.CRAFTED).sell(45_000).register();
 		Costs.of(Recipe.shapeless("tidecaller_rod", 1), "riverglass_rod", 1, "enchanted_salmon", 8, "brine_scale", 64, "abyssal_ink", 1)
 			.gate("collection", "brine_scale:4").register();
@@ -62,7 +62,7 @@ final class FishingGear {
 			.look(Look.of(Items.FISHING_ROD).tint(0xFF7A1A).glint())
 			.stats(FISHING_SPEED, 30, SEA_CREATURE_CHANCE, 5, DAMAGE, 130, STRENGTH, 45)
 			.ability(Ability.of("Heatproof Line", Trigger.PASSIVE, "Casts into lava. Lava catches roll the lava table, and the items you catch are fire-immune.", Gear::onEvents))
-			.lore("&7The line never learned to burn.")
+			.lore("&7The line does not burn. Nobody knows why and nobody asks.")
 			.tier(2).source(Source.CRAFTED).sell(18_000).register();
 		Costs.of(Recipe.shapeless("emberline_rod", 1), "enchanted_obsidian", 8, "minecraft:blaze_rod", 32, "enchanted_gold", 4, "enchanted_string", 4)
 			.gate("collection", "blaze_rod:4").register();
@@ -72,7 +72,7 @@ final class FishingGear {
 			.stats(FISHING_SPEED, 60, SEA_CREATURE_CHANCE, 9, DAMAGE, 240, STRENGTH, 90)
 			.ability(Ability.of("Eruption", Trigger.SNEAK_RIGHT_CLICK, "With the bobber in lava: after a 0.8s warning, magma spikes erupt in a 4 block ring around it for 1,500 base ability damage (scaling 0.5) to every creature inside. A hooked creature is yanked onto land.",
 				FishAbilities::eruption).mana(80).cooldown(30))
-			.lore("&7Woven from a river that never cooled.")
+			.lore("&7Warm to the touch, even in Deepfrost.")
 			.tier(3).source(Source.CRAFTED).sell(140_000).register();
 		Costs.of(Recipe.shapeless("magmaweave_rod", 1), "emberline_rod", 1, "magma_scale", 128, "molten_fin", 2, "enchanted_obsidian", 16)
 			.gate("collection", "magma_scale:5").register();

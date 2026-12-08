@@ -92,7 +92,7 @@ final class FarmingGear {
 			.stats(HEALTH, 125, DEFENSE, 85, FARMING_FORTUNE, 120, SPEED, 15)
 			.ability(Ability.of("Heartbeat Bloom", Trigger.PASSIVE, "If you harvested a crop in the last 8s, a green pulse advances every crop within 5 blocks by one growth stage.", FarmAbilities::heartbeat).cooldown(8))
 			.ability(Ability.of("Harvest Combo", Trigger.PASSIVE, "Each crop harvested within 1s of the last adds +1 Farming Fortune (max +40), reset after 2s idle.", Gear::onEvents))
-			.lore("&7A heart that beats for every field it has walked.")
+			.lore("&7The pockets are full of seed however often you empty them.")
 			.tier(3).source(Source.CRAFTED).sell(300_000).register();
 		Costs.of(Recipe.shapeless("garden_heart_overalls", 1), "harvestwarden_leggings", 1, "enchanted_wheat", 64, "enchanted_pumpkin", 64, "enchanted_carrot", 64,
 			"enchanted_sugar_cane", 64, "thorn_bloom", 8, "mire_core", 2)

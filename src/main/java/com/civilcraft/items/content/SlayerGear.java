@@ -105,7 +105,7 @@ final class SlayerGear {
 			.upgraded("Ascended", StatMap.of(DAMAGE, 260, STRENGTH, 110, CRIT_CHANCE, 5, CRIT_DAMAGE, 30))
 			.ability(Ability.of("Rot Cleave", Trigger.ON_HIT, "Also hits enemies within 2.5 blocks in front of you for 50%. +25% damage against zombies.", ZombieGear::rotCleave))
 			.upgradedAbility(Ability.of("Rot Cleave", Trigger.ON_HIT, "Cleaves for 65%. Every 5th hit raises a grave spike under the target for +150%. +25% damage against zombies.", ZombieGear::rotCleave))
-			.lore("&7Heavy enough to finish what the grave began.")
+			.lore("&7Heavy enough that it stays down this time.")
 			.tier(2).source(Source.CRAFTED).sell(60_000).register();
 		weaponRecipes("zombie", "grave_cleaver", new Object[] {"grave_silt", 64, "rot_tusk", 4, "grave_core", 1, "enchanted_iron", 8},
 			new Object[] {"tyrant_heartstone", 1, "grave_core", 3, "rot_tusk", 12});
@@ -224,7 +224,7 @@ final class SlayerGear {
 			.ability(Ability.of("Riftcut", Trigger.RIGHT_CLICK, "Teleport up to 8 blocks forward, dealing 2x weapon damage to every enemy you cross.", EndermanGear::riftcut).mana(60).cooldown(5))
 			.upgradedAbility(Ability.of("Rift Return", Trigger.RIGHT_CLICK, "Right click again within 2s of Riftcut, free, to return to where you started.", EndermanGear::riftReturn))
 			.upgradedAbility(Ability.of("Riftcut", Trigger.RIGHT_CLICK, "Teleport up to 10 blocks forward, dealing 2.5x weapon damage to every enemy you cross.", EndermanGear::riftcut).mana(80).cooldown(5))
-			.lore("&7It cuts the space in front of the blade, not the air.")
+			.lore("&7The cut lands a hand's width ahead of the blade.")
 			.tier(3).source(Source.CRAFTED).sell(400_000).register();
 		weaponRecipes("enderman", "rift_katana", new Object[] {"null_dust", 96, "phase_lens", 6, "null_core", 3, "enchanted_obsidian", 16},
 			new Object[] {"riftwalker_heartstone", 4, "null_core", 6, "refined_ender_pearl", 1});
@@ -253,7 +253,7 @@ final class SlayerGear {
 			.upgraded("Ascended", StatMap.of(DAMAGE, 425, STRENGTH, 180, CRIT_DAMAGE, 50, FEROCITY, 15))
 			.ability(Ability.of("Sweep of Tribute", Trigger.RIGHT_CLICK, "A 270 degree sweep of radius 4 for 1.5x weapon damage with heavy knockback. Each enemy hit adds a gold stack, or +2% damage for 5s without the set.", PiglinGear::sweepOfTribute).mana(70).cooldown(8))
 			.upgradedAbility(Ability.of("Sweep of Tribute", Trigger.RIGHT_CLICK, "A 270 degree sweep of radius 5 for 2x weapon damage with heavy knockback. Each enemy hit adds a gold stack, or +2% damage for 5s without the set.", PiglinGear::sweepOfTribute).mana(70).cooldown(8))
-			.lore("&7Collects its due in one swing.")
+			.lore("&7It was used to collect debts. It still is.")
 			.tier(3).source(Source.CRAFTED).sell(400_000).register();
 		weaponRecipes("piglin", "warlord_halberd", new Object[] {"gilt_scrap", 96, "warlord_seal", 6, "gilded_core", 3, "enchanted_gold", 16},
 			new Object[] {"warlord_heartstone", 4, "gilded_core", 6, "refined_gold", 1});
@@ -283,7 +283,7 @@ final class SlayerGear {
 			.upgraded("Ascended", StatMap.of(DAMAGE, 470, STRENGTH, 200, CRIT_CHANCE, 5, CRIT_DAMAGE, 55))
 			.ability(Ability.of("Sonic Lance", Trigger.RIGHT_CLICK, "After a 0.5s charge, fire a piercing beam 16 blocks long for 3x weapon damage to everything in line.", WardenGear::sonicLance).mana(90).cooldown(6))
 			.upgradedAbility(Ability.of("Sonic Lance", Trigger.RIGHT_CLICK, "After a 0.5s charge, fire a piercing beam 16 blocks long for 3.5x weapon damage. It leaves a resonance line that strikes once more for 50%.", WardenGear::sonicLance).mana(90).cooldown(6))
-			.lore("&7Sound, sharpened.")
+			.lore("&7Swing it and you hear the hit before you feel it.")
 			.tier(4).source(Source.CRAFTED).sell(2_000_000).register();
 		weaponRecipes("warden", "deepsworn_glaive", new Object[] {"deep_residue", 96, "sculk_tendon", 8, "deepsworn_core", 8, "refined_diamond", 1},
 			new Object[] {"deepsworn_heartstone", 2, "deepsworn_core", 4, "sculk_tendon", 8});
