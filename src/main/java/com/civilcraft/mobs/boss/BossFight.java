@@ -23,7 +23,6 @@ import java.util.HashMap;
 import java.util.Iterator;
 import java.util.LinkedHashSet;
 import java.util.List;
-import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
@@ -806,7 +805,7 @@ public abstract class BossFight {
 		Shockwave.ring(level, at, radius * 0.6, Shockwave.Options.DEFAULT);
 		Beam.sky(level, at, 80, 0xFFD24A);
 		Map<UUID, Double> shares = Damage.shares(boss);
-		tell("&6&l" + type.name().toUpperCase(Locale.ROOT) + " DEFEATED");
+		tell("&6" + type.name() + " &7is down.");
 		shares.entrySet().stream().sorted(Map.Entry.<UUID, Double>comparingByValue().reversed()).limit(3).forEach(e -> {
 			ServerPlayer player = level.getServer().getPlayerList().getPlayer(e.getKey());
 			String name = player != null ? player.getGameProfile().name() : "?";

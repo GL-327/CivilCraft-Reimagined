@@ -34,6 +34,7 @@ Player data and world state are JSON files in the world folder under `civilcraft
 - **Settlements**: claims for small groups that grow by being built up, with citizens, caravans, wars and night sieges (`/town`, `/caravan`).
 - **The world**: mobs get tougher with distance from spawn, world bosses and the Great Hunt run on a schedule, rifts open in the wild, a mob that kills you may come back as your Nemesis, and seasons change crops and prices (`/hunt`).
 - **Records**: memos, survey logs and specimen files turn up as you play. `/records` keeps what you have found.
+- **The Way Out**: the System posts an extraction route at the Capitol. A team of up to four signs on at the gate and walks through copies of the Capitol toward what the signs call origin.
 
 `/cc` is the hub menu for all of it.
 
@@ -49,6 +50,7 @@ Everything hangs off `/cca` (operators only):
 | `politics` | Move the election phase, set offices, jail or release a player |
 | `settlement`, `caravan`, `war`, `siege` | Inspect and edit settlements, start caravans, wars and sieges |
 | `event`, `rift`, `nemesis`, `season`, `crisis` | Start world bosses, hunts, rifts and crises; set the season |
+| `tunnel`, `miscopy`, `records` | Preview a copy, start or end a tunnel run, inspect the distance effects, hand out or reset records |
 | `boss`, `vfx` | The reference boss fight and the effect gallery |
 | `reload` | Reread the config |
 
@@ -66,7 +68,7 @@ On Windows the test client refuses to open on the desktop you are working on. St
 
     tools\run-hidden.ps1 -Command '.\gradlew.bat --no-daemon --console=plain runClientGameTest -Ptests=items'
 
-- `-Ptests=` picks tests by name: `smoke` (default), `vfx`, `world`, `items`, `models`, `menus`, `combat`, `survival`, or `all`.
+- `-Ptests=` picks tests by name: `smoke` (default), `vfx`, `world`, `items`, `models`, `menus`, `combat`, `survival`, `miscopy`, `tunnel`, `tunnelrun`, or `all`.
 - `survival` plays slayer bosses with a bot that fights in survival mode through real input; the fights to run are listed in `build/survival-fights.txt`.
 - `--no-daemon` matters: a running Gradle daemon lives on your normal desktop and would open the game there.
 - To watch a run on purpose: `gradlew runClientGameTest -Pvisible -Ptests=vfx`.

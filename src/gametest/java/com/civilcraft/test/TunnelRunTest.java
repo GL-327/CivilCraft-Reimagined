@@ -271,18 +271,22 @@ public class TunnelRunTest implements FabricClientGameTest {
 	private static void useTunnel(ClientGameTestContext context, TestServerContext server, int depth, Vec3[] route, boolean shoot) {
 		Vec3 tunnel = route[1];
 		Vec3 back = tunnel.subtract(route[0]).normalize();
-		Vec3 spot = server.computeOnServer(s -> top(depth, tunnel.x - back.x * 3, tunnel.z - back.z * 3));
-		double yaw = Math.toDegrees(Math.atan2(-(tunnel.x - spot.x), tunnel.z - spot.z));
-		server.runCommand("execute in civilcraft:copy_" + depth + " run tp @a " + spot.x + " " + spot.y + " " + spot.z + " " + yaw + " 0");
-		context.waitTicks(20);
-		BlockPos aim = BlockPos.containing(tunnel.x, tunnel.y + 1, tunnel.z);
-		context.getInput().lookAt(aim);
-		context.waitTicks(5);
-		active.getConnection().waitForChunksRender();
-		if (shoot) context.takeScreenshot("run-07b-tunnel");
-		context.getInput().pressMouse(InputConstants.MOUSE_BUTTON_RIGHT);
-		context.waitTicks(10);
-		if (!context.computeOnClient(client -> client.gui.screen() instanceof AbstractContainerScreen<?>)) throw new AssertionError("The tunnel opened no menu");
+		// The ground of a deep copy is broken up, so one standing spot may have a stray block in the line of sight. Try a few.
+		for (double distance : new double[] {3, 2, 4, 2.5}) {
+			Vec3 spot = server.computeOnServer(s -> top(depth, tunnel.x - back.x * distance, tunnel.z - back.z * distance));
+			double yaw = Math.toDegrees(Math.atan2(-(tunnel.x - spot.x), tunnel.z - spot.z));
+			server.runCommand("execute in civilcraft:copy_" + depth + " run tp @a " + spot.x + " " + spot.y + " " + spot.z + " " + yaw + " 0");
+			context.waitTicks(20);
+			BlockPos aim = BlockPos.containing(tunnel.x, tunnel.y + 1, tunnel.z);
+			context.getInput().lookAt(aim);
+			context.waitTicks(5);
+			active.getConnection().waitForChunksRender();
+			if (shoot && distance == 3) context.takeScreenshot("run-07b-tunnel");
+			context.getInput().pressMouse(InputConstants.MOUSE_BUTTON_RIGHT);
+			context.waitTicks(10);
+			if (context.computeOnClient(client -> client.gui.screen() instanceof AbstractContainerScreen<?>)) return;
+		}
+		throw new AssertionError("The tunnel opened no menu");
 	}
 
 	private static void clickSlot(ClientGameTestContext context, int slot) {
