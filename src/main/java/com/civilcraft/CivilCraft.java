@@ -1,5 +1,6 @@
 package com.civilcraft;
 
+import com.civilcraft.assistant.Assistant;
 import com.civilcraft.bestiary.Bestiary;
 import com.civilcraft.collections.Collecting;
 import com.civilcraft.core.Core;
@@ -75,6 +76,7 @@ public class CivilCraft implements ModInitializer {
 		Miscopy.init();
 		Tunnel.init();
 		TunnelRuns.init();
+		Assistant.init();
 		PetFinds.setBeeSeason(() -> Seasons.current() == Season.BLOOMTIDE);
 		Slayers.setCombatLevel(player -> Skills.level(player, Skill.COMBAT));
 		Bank.setSkillLevel(player -> Arrays.stream(Skill.values()).mapToInt(skill -> Skills.level(player, skill)).max().orElse(0));

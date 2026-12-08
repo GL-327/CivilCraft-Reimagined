@@ -1,11 +1,11 @@
 package com.civilcraft.records;
 
+import com.civilcraft.assistant.Assistant;
 import com.civilcraft.CivilCraft;
 import com.civilcraft.core.Tasks;
 import com.civilcraft.core.gui.Icon;
 import com.civilcraft.core.gui.MainMenu;
 import com.civilcraft.core.player.Profiles;
-import com.civilcraft.core.text.Sys;
 import com.civilcraft.core.text.Txt;
 import com.civilcraft.gather.Fishing;
 import com.civilcraft.gather.Gathering;
@@ -209,7 +209,7 @@ public final class Records {
 			return false;
 		}
 		Profiles.of(player).markDirty();
-		Sys.say(player, "Document recovered: " + doc.title() + ". Filed under Records.");
+		Assistant.say(player, "Ooh, paperwork. \"" + doc.title() + "\". I've put it in /records for you.");
 		player.connection.send(new ClientboundSoundPacket(Holder.direct(SoundEvents.UI_TOAST_IN), SoundSource.PLAYERS,
 			player.getX(), player.getY(), player.getZ(), 0.4F, 1.2F, player.getRandom().nextLong()));
 		return true;

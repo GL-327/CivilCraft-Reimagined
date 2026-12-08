@@ -1,5 +1,6 @@
 package com.civilcraft.core.gui;
 
+import com.civilcraft.assistant.Assistant;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
@@ -20,7 +21,7 @@ public final class MainMenu extends Menu {
 	private final List<Entry> entries;
 
 	private MainMenu(ServerPlayer player, List<Entry> entries) {
-		super(player, "&8MFLUX Contractor Terminal", Math.clamp((entries.size() + PER_ROW - 1) / PER_ROW, 1, MAX_CONTENT_ROWS) + 2);
+		super(player, "&8" + Assistant.name(), Math.clamp((entries.size() + PER_ROW - 1) / PER_ROW, 1, MAX_CONTENT_ROWS) + 2);
 		this.entries = entries;
 	}
 

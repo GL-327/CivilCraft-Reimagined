@@ -138,6 +138,10 @@ public final class Config {
 	public int miscopyFloaterCapPerPlayer = 12;
 	public int miscopySunriseSeconds = 12;
 
+	/** The assistant in every player's head: its name and the model behind /ai when ANTHROPIC_API_KEY is set. */
+	public String assistantName = "Cara";
+	public String assistantModel = "claude-opus-5-5";
+
 	private static Config current = new Config();
 
 	public static Config get() {

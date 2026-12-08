@@ -222,7 +222,7 @@ public final class WorldEvents {
 		int dx = active.x - spawn.getX(), dz = active.z - spawn.getZ();
 		String where = "X " + Txt.num(active.x) + ", Z " + Txt.num(active.z) + " &7(" + Txt.num(Math.hypot(dx, dz)) + " blocks "
 			+ EventSites.compass(dx, dz) + " of spawn, " + Danger.ring(Math.hypot(dx, dz)).name() + ")";
-		Sys.broadcast("Large anomaly at " + active.x + ", " + active.z + ". All contractors respond.");
+		Sys.broadcast("Large anomaly at " + active.x + ", " + active.z + ". Everyone who can, head over.");
 		Txt.broadcast("&6&l" + def.name() + " &ewill rise in &f" + (rung <= 1 ? "1 minute" : rung + " minutes") + " &eat &f" + where);
 	}
 

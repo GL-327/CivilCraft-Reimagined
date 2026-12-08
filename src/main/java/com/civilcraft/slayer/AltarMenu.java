@@ -1,9 +1,9 @@
 package com.civilcraft.slayer;
 
+import com.civilcraft.assistant.Assistant;
 import com.civilcraft.core.gui.Confirm;
 import com.civilcraft.core.gui.Icon;
 import com.civilcraft.core.gui.Menu;
-import com.civilcraft.core.text.Sys;
 import com.civilcraft.core.text.Txt;
 import com.civilcraft.vfx.Sfx;
 import com.civilcraft.mobs.Family;
@@ -125,7 +125,7 @@ final class AltarMenu extends Menu {
 		}
 		player.closeContainer();
 		SlayerAltar.flare(station, player, chosen);
-		Sys.say(player, "Containment contract issued: " + chosen.designation() + ". Charge the altar to draw the subject out.");
+		Assistant.say(player, "Contract's live. " + chosen.designation() + ", the one people call " + chosen.boss() + ". Charge the altar and it will come to you.");
 	}
 
 	private static Family mobsOf(String id) {

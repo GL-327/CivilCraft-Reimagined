@@ -1,5 +1,6 @@
 package com.civilcraft.world.tunnel.run;
 
+import com.civilcraft.assistant.Reboot;
 import com.civilcraft.core.Tasks;
 import com.civilcraft.core.config.Config;
 import com.civilcraft.core.hud.Sidebar;
@@ -222,6 +223,7 @@ public final class TunnelRuns {
 		player.setHealth(player.getMaxHealth());
 		player.removeAllEffects();
 		player.clearFire();
+		Reboot.begin(player, true);
 		run.leaveEarly(player, false);
 		return true;
 	}

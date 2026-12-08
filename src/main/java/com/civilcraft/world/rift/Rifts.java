@@ -265,7 +265,7 @@ public final class Rifts {
 		STORE.markDirty();
 	}
 
-	private static @Nullable Vec3 nearestTo(ServerPlayer player) {
+	public static @Nullable Vec3 nearestTo(ServerPlayer player) {
 		Vec3 best = null;
 		for (Rift rift : ACTIVE) {
 			if (rift.level == player.level() && !rift.done() && (best == null || rift.centre.distanceToSqr(player.position()) < best.distanceToSqr(player.position()))) {

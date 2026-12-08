@@ -443,7 +443,6 @@ final class Run {
 		} else {
 			// The death is still being handled: the move waits a tick.
 			Tasks.later(1, () -> {
-				Sys.say(player, "Contractor recovered.");
 				pay(player, share);
 				TunnelRuns.home(player);
 			});

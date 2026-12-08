@@ -1,10 +1,10 @@
 package com.civilcraft.slayer;
 
+import com.civilcraft.assistant.Assistant;
 import com.civilcraft.CivilCraft;
 import com.civilcraft.core.Tasks;
 import com.civilcraft.core.config.Config;
 import com.civilcraft.core.player.Profiles;
-import com.civilcraft.core.text.Sys;
 import com.civilcraft.core.text.Txt;
 import com.civilcraft.economy.Coins;
 import com.civilcraft.economy.MarketMakerService;
@@ -257,7 +257,7 @@ public final class Rituals {
 		}
 		if (!paid) {
 			if (owner != null) {
-				Sys.say(owner, "Contract void. Subject at large.");
+				Assistant.say(owner, "It got away. That happens. We can go again whenever you like.");
 			}
 			return;
 		}
@@ -272,7 +272,7 @@ public final class Rituals {
 		Skills.addXp(owner, Skill.COMBAT, XpTable.slayerBoss(ritual.family.mobs(), tier.number()));
 		MarketMakerService.pulse("slayer_kills", 1);
 		Records.slayer(owner, ritual.family.id());
-		Sys.say(owner, "Subject recontained. Data logged.");
+		Assistant.say(owner, "Got it. Back in its box and logged.");
 		Txt.send(owner, "&7+" + Txt.num(tier.xp()) + " XP, +" + Txt.num(tier.coins()) + " coins");
 		int helperXp = Math.max(1, tier.xp() * Config.get().slayerHelperXpPercent / 100);
 		for (Map.Entry<UUID, Double> share : Damage.shares(fight.boss()).entrySet()) {

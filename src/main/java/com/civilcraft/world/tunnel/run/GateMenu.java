@@ -29,7 +29,7 @@ final class GateMenu extends Menu {
 			lore.add("&7Team: &f" + String.join("&7, &f", TunnelRuns.signupNames()));
 			set(15, Icon.of(Items.CLOCK).name("&aSigned on").lore(lore));
 		} else {
-			set(15, Icon.of(Items.EMERALD).name("&a&lSign on").lore("&7Up to 4 contractors", "", "&eClick to sign on"), () -> {
+			set(15, Icon.of(Items.EMERALD).name("&a&lSign on").lore("&7Up to 4 people", "", "&eClick to sign on"), () -> {
 				TunnelRuns.signOn(player);
 				refresh();
 			});

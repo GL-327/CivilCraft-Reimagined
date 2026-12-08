@@ -1,5 +1,6 @@
 package com.civilcraft.politics;
 
+import com.civilcraft.assistant.Assistant;
 import com.civilcraft.core.Tasks;
 import com.civilcraft.core.gui.Icon;
 import com.civilcraft.core.gui.MainMenu;
@@ -87,7 +88,7 @@ public final class Politics {
 		boolean first = !Government.state().citizens.containsKey(player.getUUID());
 		Citizens.join(player.getUUID(), player.getPlainTextName(), now);
 		if (first) {
-			Tasks.later(40, () -> Sys.say(player, "Returning staff logged: Division 5. Service history: not found. Resume duties."));
+			Tasks.later(40, () -> Assistant.say(player, "Oh, you're awake. Hi " + player.getPlainTextName() + ". I'm " + Assistant.name() + ". I live just behind your left ear. Type /ai and ask me anything."));
 		}
 		CoupEvent.joined(player);
 		Lockup.jailNow(player);

@@ -1,5 +1,6 @@
 package com.civilcraft.core.hud;
 
+import com.civilcraft.assistant.Assistant;
 import com.civilcraft.core.Tasks;
 import com.civilcraft.core.player.Profiles;
 import com.civilcraft.core.player.ProfileKey;
@@ -60,7 +61,7 @@ public final class Sidebar {
 	private static final int TOP_SCORE = 1000;
 
 	private static final Objective OBJECTIVE_DATA = new Objective(new Scoreboard(), OBJECTIVE, ObjectiveCriteria.DUMMY,
-		Txt.of("&f&lMFLUX &7SIGMA-7"), ObjectiveCriteria.RenderType.INTEGER, false, BlankFormat.INSTANCE);
+		Assistant.title(), ObjectiveCriteria.RenderType.INTEGER, false, BlankFormat.INSTANCE);
 
 	private static final List<Line> LINES = new ArrayList<>();
 	// What each player's client currently shows, keyed by line id, so only changes are sent.
@@ -86,6 +87,11 @@ public final class Sidebar {
 		for (ServerPlayer player : Tasks.server().getPlayerList().getPlayers()) {
 			update(player);
 		}
+	}
+
+	/** Sends this player's changed lines now instead of at the next refresh. */
+	public static void touch(ServerPlayer player) {
+		update(player);
 	}
 
 	private static void update(ServerPlayer player) {
