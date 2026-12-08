@@ -21,6 +21,11 @@ import net.minecraft.network.chat.Component;
 /** {@code config/civilcraft.json}. Features add public fields with their defaults; the file is rewritten on load so new fields show up. */
 public final class Config {
 	public int capitolRadius = 96;
+	/** Tunnel copies: half-width of the area taken around the Capitol, and the work done per tick while taking and writing one. */
+	public int tunnelRadius = 48;
+	public int tunnelReadPerTick = 80_000;
+	public int tunnelWritePerTick = 8_000;
+	public int tunnelChunksPerTick = 3;
 	public int autosaveMinutes = 5;
 	public long startingPurse = 2_000;
 	public long payConfirmAbove = 10_000;

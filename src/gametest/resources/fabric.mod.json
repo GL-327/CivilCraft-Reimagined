@@ -20,7 +20,8 @@
 			"com.civilcraft.test.CombatSmokeTest",
 			"com.civilcraft.test.SurvivalCombatTest",
 			"com.civilcraft.test.MenusTest",
-			"com.civilcraft.test.MiscopyTest"
+			"com.civilcraft.test.MiscopyTest",
+			"com.civilcraft.test.TunnelTest"
 		]
 	},
 	"depends": {

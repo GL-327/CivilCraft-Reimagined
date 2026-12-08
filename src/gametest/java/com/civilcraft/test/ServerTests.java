@@ -4,7 +4,12 @@ import com.civilcraft.core.config.Config;
 import com.civilcraft.items.CustomItems;
 import com.civilcraft.world.capitol.Capitol;
 import com.civilcraft.world.station.Stations;
+import com.civilcraft.world.tunnel.Tunnel;
+import com.google.gson.JsonParser;
+import com.mojang.serialization.JsonOps;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
+import net.minecraft.resources.RegistryOps;
+import net.minecraft.world.level.dimension.LevelStem;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerLevel;
@@ -109,6 +114,24 @@ public class ServerTests {
 			load(level, outside, false);
 			helper.assertTrue(verdict[0] == null, String.valueOf(verdict[0]));
 		});
+	}
+
+	/**
+	 * The test server is built without datapack dimensions, so the four levels themselves only exist in a real world (the tunnel
+	 * client test builds into them). What can be proved here is that their types and biomes loaded and every dimension file decodes.
+	 */
+	@GameTest
+	public void copyDimensionsDecode(GameTestHelper helper) throws java.io.IOException {
+		var access = helper.getLevel().getServer().registryAccess();
+		var ops = RegistryOps.create(JsonOps.INSTANCE, access);
+		for (int depth = 1; depth <= Tunnel.DEPTHS; depth++) {
+			try (var file = Tunnel.class.getResourceAsStream("/data/civilcraft/dimension/copy_" + depth + ".json")) {
+				helper.assertTrue(file != null, "No dimension file for depth " + depth);
+				var parsed = LevelStem.CODEC.parse(ops, JsonParser.parseReader(new java.io.InputStreamReader(file)));
+				helper.assertTrue(parsed.result().isPresent(), "Depth " + depth + " does not decode: " + parsed.error().map(Object::toString).orElse(""));
+			}
+		}
+		helper.succeed();
 	}
 
 	/** The last block inside the Capitol going east from its centre. */

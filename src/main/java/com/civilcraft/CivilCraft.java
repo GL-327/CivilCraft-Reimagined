@@ -32,6 +32,7 @@ import com.civilcraft.world.rift.Rifts;
 import com.civilcraft.world.season.Season;
 import com.civilcraft.world.season.Seasons;
 import com.civilcraft.world.station.Stations;
+import com.civilcraft.world.tunnel.Tunnel;
 import java.util.Arrays;
 import net.fabricmc.api.ModInitializer;
 import org.slf4j.Logger;
@@ -71,6 +72,7 @@ public class CivilCraft implements ModInitializer {
 		RareRolls.init();
 		Records.init();
 		Miscopy.init();
+		Tunnel.init();
 		PetFinds.setBeeSeason(() -> Seasons.current() == Season.BLOOMTIDE);
 		Slayers.setCombatLevel(player -> Skills.level(player, Skill.COMBAT));
 		Bank.setSkillLevel(player -> Arrays.stream(Skill.values()).mapToInt(skill -> Skills.level(player, skill)).max().orElse(0));

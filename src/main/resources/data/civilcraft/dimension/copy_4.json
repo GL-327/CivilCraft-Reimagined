@@ -1,0 +1,12 @@
+{
+  "type": "civilcraft:copy_4",
+  "generator": {
+    "type": "minecraft:flat",
+    "settings": {
+      "biome": "civilcraft:copy_4",
+      "layers": [],
+      "features": false,
+      "lakes": false
+    }
+  }
+}
