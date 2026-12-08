@@ -46,6 +46,15 @@ public final class Displays {
 		return e;
 	}
 
+	/**
+	 * Lit by the open sky only, so it dims at night like the ground around it. A display takes its light from the block its
+	 * anchor sits in, which for props anchored in the ground is none at all.
+	 */
+	public static <T extends DisplayElement> T skyLit(T e) {
+		e.setBrightness(new Brightness(0, 15));
+		return e;
+	}
+
 	public static <T extends DisplayElement> T fullBright(T e) {
 		e.setBrightness(Brightness.FULL_BRIGHT);
 		return e;

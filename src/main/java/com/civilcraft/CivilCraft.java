@@ -24,6 +24,7 @@ import com.civilcraft.vfx.SceneVfx;
 import com.civilcraft.world.capitol.Capitol;
 import com.civilcraft.world.boss.WorldEvents;
 import com.civilcraft.world.hunt.Hunt;
+import com.civilcraft.world.miscopy.Miscopy;
 import com.civilcraft.world.protect.Protection;
 import com.civilcraft.mobs.RareRolls;
 import com.civilcraft.world.nemesis.Nemeses;
@@ -69,6 +70,7 @@ public class CivilCraft implements ModInitializer {
 		Nemeses.init();
 		RareRolls.init();
 		Records.init();
+		Miscopy.init();
 		PetFinds.setBeeSeason(() -> Seasons.current() == Season.BLOOMTIDE);
 		Slayers.setCombatLevel(player -> Skills.level(player, Skill.COMBAT));
 		Bank.setSkillLevel(player -> Arrays.stream(Skill.values()).mapToInt(skill -> Skills.level(player, skill)).max().orElse(0));

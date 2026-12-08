@@ -121,6 +121,14 @@ public final class Config {
 	public int greatHuntMinutes = 90;
 	public List<Integer> greatHuntAnnounceMinutes = new ArrayList<>(List.of(1440, 60, 5));
 
+	/** Miscopy effects, all scaled by how far fidelity has fallen: size spread, watcher chance and floater chance at zero fidelity. */
+	public double miscopyScaleSpread = 0.6;
+	public double miscopyWatcherChance = 0.15;
+	public double miscopyFloaterChance = 0.25;
+	public int miscopyFloaterChunks = 5;
+	public int miscopyFloaterCapPerPlayer = 12;
+	public int miscopySunriseSeconds = 12;
+
 	private static Config current = new Config();
 
 	public static Config get() {
