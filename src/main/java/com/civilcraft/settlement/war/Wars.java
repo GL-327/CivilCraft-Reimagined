@@ -3,6 +3,7 @@ package com.civilcraft.settlement.war;
 import com.civilcraft.core.Tasks;
 import com.civilcraft.core.config.Config;
 import com.civilcraft.core.data.JsonStore;
+import com.civilcraft.core.text.Sys;
 import com.civilcraft.core.text.Txt;
 import com.civilcraft.economy.DeathPenalty;
 import com.civilcraft.economy.Reason;
@@ -172,7 +173,7 @@ public final class Wars {
 		war.cost = cost;
 		STORE.get().wars.add(war);
 		STORE.markDirty();
-		Txt.broadcast("&c" + attacker.name + " has declared war on " + defender.name + "! The sieges begin in 48 hours.");
+		Sys.broadcast("Dispute filed between outstations " + attacker.name + " and " + defender.name + ".");
 		Settlements.tell(defender, "&cWar! " + attacker.name + " attacks in 48 hours. Choose your two siege windows at the Town Board; "
 			+ "the default is " + format(war.windows[0]) + " and " + format(war.windows[1]) + ".");
 	}
@@ -369,7 +370,7 @@ public final class Wars {
 		if (goods > 0 && Settlements.takeGoods(defender, goods)) {
 			Settlements.addGoods(attacker, goods);
 		}
-		Txt.broadcast("&c" + attacker.name + " took the Cornerstone of " + defender.name + " and plundered " + Txt.num(coins) + " coins and " + goods + " Trade Goods.");
+		Sys.broadcast("Dispute settled: " + attacker.name + " holds the Cornerstone of " + defender.name + ". Plunder: " + Txt.num(coins) + " coins and " + goods + " Trade Goods.");
 		Settlements.tell(defender, "&cYour settlement was plundered. Its claim and blocks are untouched.");
 	}
 
@@ -378,7 +379,7 @@ public final class Wars {
 		defender.appealModPercent = WarRules.APPEAL_BONUS_PERCENT;
 		defender.appealModUntil = now + WarRules.APPEAL_BONUS;
 		defender.appeal = null;
-		Txt.broadcast("&9" + defender.name + " held out against " + attacker.name + " and is Fortified for 14 days.");
+		Sys.broadcast("Dispute closed: " + defender.name + " held against " + attacker.name + ". Outstation fortified for 14 days.");
 	}
 
 	private static void tellFighters(War war, String message) {

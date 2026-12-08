@@ -127,6 +127,7 @@ public final class EnchantingLectern {
 	private static List<Component> lines(Station station, AnvilState state) {
 		List<Component> lines = new ArrayList<>();
 		lines.add(Txt.of("&d&lEnchanting Lectern"));
+		lines.add(Txt.of("&8Applied Research Bench"));
 		if (state.idle()) {
 			lines.add(Txt.of("&7Right-click with gear"));
 			lines.add(Txt.of("&7or a book to begin"));

@@ -6,6 +6,7 @@ import com.civilcraft.core.config.Config;
 import com.civilcraft.core.gui.Confirm;
 import com.civilcraft.core.gui.Icon;
 import com.civilcraft.core.gui.TextInput;
+import com.civilcraft.core.text.Sys;
 import com.civilcraft.core.text.Txt;
 import com.civilcraft.economy.Coins;
 import com.civilcraft.economy.Reason;
@@ -200,8 +201,8 @@ final class Cornerstone {
 		Sfx.burst(level, at.add(0, 1, 0), ParticleTypes.END_ROD, 40, 0.25);
 		Sfx.play(level, at, SoundEvents.BEACON_ACTIVATE, 1f, 1.2f);
 		Tags.refreshAll();
-		Txt.broadcast("&e" + player.getPlainTextName() + " &7founded &6" + settlement.name + "&7! Members can join within " + Config.get().settlementLapseDays + " days.");
-		Txt.send(player, "&7Invite a friend with &f/town invite <player>&7, or open the Cornerstone for the town menu.");
+		Sys.broadcast("Outstation registered: " + settlement.name + ".");
+		Txt.send(player, "&7Members can join within " + Config.get().settlementLapseDays + " days. Invite a friend with &f/town invite <player>&7, or open the Cornerstone for the town menu.");
 	}
 
 	private static void dress(Scene host, Station station) {
@@ -228,9 +229,9 @@ final class Cornerstone {
 
 	private static List<Component> lines(@Nullable Settlement settlement) {
 		if (settlement == null) {
-			return List.of(Txt.of("&7Unclaimed Cornerstone"));
+			return List.of(Txt.of("&7Unclaimed Cornerstone"), Txt.of("&8Outstation Marker"));
 		}
-		return List.of(Txt.of("&l" + ClaimRules.coloured(settlement)), Txt.of("&7" + Tiers.of(settlement.tier).name() + " &8" + Txt.roman(settlement.tier)));
+		return List.of(Txt.of("&l" + ClaimRules.coloured(settlement)), Txt.of("&8Outstation Marker"), Txt.of("&7" + Tiers.of(settlement.tier).name() + " &8" + Txt.roman(settlement.tier)));
 	}
 
 	private static ItemStack banner(@Nullable Settlement settlement) {

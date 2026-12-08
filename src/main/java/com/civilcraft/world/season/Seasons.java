@@ -5,6 +5,7 @@ import com.civilcraft.core.Tasks;
 import com.civilcraft.core.data.JsonStore;
 import com.civilcraft.core.config.Config;
 import com.civilcraft.core.hud.Sidebar;
+import com.civilcraft.core.text.Sys;
 import com.civilcraft.core.text.Txt;
 import com.civilcraft.economy.MarketMakerService;
 import com.civilcraft.gather.Breeding;
@@ -259,7 +260,7 @@ public final class Seasons {
 	}
 
 	private static void announce(Season season) {
-		Txt.broadcast("&6" + "The season turns: " + season.colour + "&l" + season.title);
+		Sys.broadcast("The year has turned. " + season.title + ", day 1 of " + Config.get().seasonLengthDays + ".");
 		int colour = season.stat == Stat.FARMING_FORTUNE ? 0x7BE06B : season.stat == Stat.FISHING_SPEED ? 0xFFE066
 			: season.stat == Stat.FORAGING_FORTUNE ? 0xFF8A33 : 0x9BE3FF;
 		for (ServerPlayer player : Tasks.server().getPlayerList().getPlayers()) {

@@ -208,7 +208,7 @@ public final class Crises {
 			case DEFAULTED -> {
 				save();
 				CrisisType type = e.active();
-				ActLog.announce("No response to the " + type.title + " was chosen in 24 hours. The nation did nothing, and petitions against the Chair now need 10% more signatures.");
+				ActLog.announce("No response selected. Default applied.");
 				afterResponse(Effects.of(type, type.doNothing()));
 			}
 			case ENDED -> ended(e.ended(), e.followUp());
@@ -245,9 +245,11 @@ public final class Crises {
 	/** Tells everyone, sets the world going and does what only a start needs. */
 	private static void started(CrisisType type) {
 		save();
-		ActLog.announce("Crisis: the " + type.title + " begins. " + type.about + " The Chair has 24 hours to choose a response in /gov.");
+		int incident = ++engine.state().incident;
+		ActLog.announce("Incident " + incident + " opened: " + type.title + ". The Chair has 24 hours to select a response.");
+		ActLog.log(type.about);
 		for (ServerPlayer player : Tasks.server().getPlayerList().getPlayers()) {
-			Txt.title(player, type.colour + "&l" + type.title, "&7A crisis has struck the nation", 10, 80, 20);
+			Txt.title(player, type.colour + "&l" + type.title, "&7Incident " + engine.state().incident, 10, 80, 20);
 		}
 		if (type == CrisisType.NIGHT_OF_THE_RESTLESS) {
 			for (Settlement settlement : Settlements.all()) {
@@ -271,7 +273,7 @@ public final class Crises {
 	private static void ended(@Nullable CrisisType type, @Nullable CrisisType followUp) {
 		save();
 		if (type != null) {
-			ActLog.announce("The " + type.title + " has passed.");
+			ActLog.announce("Incident " + engine.state().incident + " closed.");
 			Records.crisisEnd();
 		}
 		Bandits.end();
@@ -287,7 +289,7 @@ public final class Crises {
 			return;
 		}
 		Tasks.later(60, () -> {
-			Txt.send(player, "&7Crisis " + type.colour + type.title + "&7: " + status() + ".");
+			Txt.send(player, "&7Incident " + engine.state().incident + " " + type.colour + type.title + "&7: " + status() + ".");
 			if (engine != null && engine.undecided() && player.getUUID().equals(Government.ruler())) {
 				Txt.send(player, "&6The nation waits for your answer. Open /gov.");
 			}

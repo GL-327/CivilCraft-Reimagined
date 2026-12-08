@@ -4,6 +4,7 @@ import com.civilcraft.core.Tasks;
 import com.civilcraft.core.gui.Icon;
 import com.civilcraft.core.gui.MainMenu;
 import com.civilcraft.core.hud.Sidebar;
+import com.civilcraft.core.text.Sys;
 import com.civilcraft.core.text.Txt;
 import com.civilcraft.politics.State.OfficeResult;
 import com.civilcraft.politics.crisis.Crises;
@@ -42,7 +43,7 @@ public final class Politics {
 	}
 
 	public static void init() {
-		ActLog.broadcaster = Txt::broadcast;
+		ActLog.broadcaster = Sys::broadcast;
 		StationTypes.register(Podium.type());
 		StationTypes.register(Monument.type());
 		PlayerStats.addSource((player, out) -> {
@@ -83,7 +84,11 @@ public final class Politics {
 
 	private static void joined(ServerPlayer player) {
 		long now = Government.now();
+		boolean first = !Government.state().citizens.containsKey(player.getUUID());
 		Citizens.join(player.getUUID(), player.getPlainTextName(), now);
+		if (first) {
+			Tasks.later(40, () -> Sys.say(player, "Returning staff logged: Division 5. Service history: not found. Resume duties."));
+		}
 		CoupEvent.joined(player);
 		Lockup.jailNow(player);
 		String title = Government.title(player.getUUID());
@@ -118,11 +123,11 @@ public final class Politics {
 	static void announce(List<Election.Transition> transitions) {
 		for (Election.Transition transition : transitions) {
 			switch (transition.entered()) {
-				case NOMINATION -> ActLog.announce("Nominations are open at the Election Podium. Stand for Chair (10,000 coins) or Judge (5,000); voting follows.");
-				case VOTING -> ActLog.announce("Voting is open. Use /vote or the Election Podium. Ballots are secret and can be changed until voting ends.");
+				case NOMINATION -> ActLog.announce("Site election cycle open. A Chair is required to sign the budget.");
+				case VOTING -> ActLog.announce("Nominations closed. Voting is open.");
 				case TERM -> {
 					if (transition.result() == null) {
-						ActLog.announce("A new term has begun.");
+						ActLog.announce("New term logged.");
 					} else {
 						ceremony(transition.result());
 					}
@@ -142,7 +147,12 @@ public final class Politics {
 			for (State.Tally tally : outcome.tally) {
 				parts.add(Citizens.name(tally.candidate) + " " + tally.votes);
 			}
-			ActLog.announce(office.title + (parts.isEmpty() ? "" : " (" + String.join(", ", parts) + ")") + ": " + outcome.note);
+			if (outcome.winner == null) {
+				ActLog.announce(office.title + (parts.isEmpty() ? "" : " (" + String.join(", ", parts) + ")") + ": " + outcome.note);
+			} else {
+				ActLog.announce(Citizens.name(outcome.winner) + " is seated as " + office.title + "." + (office == Office.CHAIR ? " Budget authority transferred." : ""));
+				ActLog.log(office.title + " count: " + String.join(", ", parts) + ".");
+			}
 		}
 		UUID chair = Government.chair();
 		String headline = chair == null ? "&6&lThe Chair stays empty" : "&6&lChair " + Citizens.name(chair);

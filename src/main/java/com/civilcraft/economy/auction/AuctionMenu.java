@@ -39,7 +39,7 @@ public final class AuctionMenu {
 		StationTypes.register(StationType.of("auction_master", "&6Auction Master")
 			.npc(VillagerProfession.CARTOGRAPHER)
 			.prompt("Auctions")
-			.dress((host, station) -> Dressing.label(host, 2.3, List.of(Txt.of("&6&lAuction Master Ilse"), Txt.of("&7Buy, bid and sell"))))
+			.dress((host, station) -> Dressing.label(host, 2.3, List.of(Txt.of("&6&lAuction Master Ilse"), Txt.of("&8Asset Disposal"))))
 			.onUse((player, station) -> open(player)));
 		MainMenu.add(13, Icon.of(Items.GOLD_BLOCK).name("&6Auction House").lore("&7Buy it now and timed auctions", "&7for any item"), AuctionMenu::open);
 		CommandRegistrationCallback.EVENT.register((dispatcher, context, selection) -> {
@@ -61,7 +61,7 @@ public final class AuctionMenu {
 		UUID id = player.getUUID();
 		AuctionHouse.Paid paid = AuctionHouse.claimCoins(id);
 		if (paid.refund() + paid.proceeds() > 0) {
-			Txt.send(player, "&aCollected &6" + Txt.num(paid.total()) + " &acoins" + (paid.tax() > 0 ? " &7(sales tax " + Txt.num(paid.tax()) + ")" : "") + ".");
+			Txt.send(player, "&aCollected &6" + Txt.num(paid.total()) + " &acoins" + (paid.tax() > 0 ? " &7(budget levy " + Txt.num(paid.tax()) + ")" : "") + ".");
 		}
 		for (String text : List.copyOf(AuctionHouse.claim(id).items)) {
 			ItemStack stack = StackCodec.decode(text);

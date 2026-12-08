@@ -139,7 +139,7 @@ public final class Taxes {
 			decision.amount = windowBase;
 		}
 		Government.save();
-		ActLog.announce(Citizens.name(actor) + " set " + kind.label + " to " + kind.format(value) + ".");
+		ActLog.announce("Site budget updated: " + kind.label + " set to " + kind.format(value) + ". Authorised: " + Citizens.name(actor) + ".");
 		return null;
 	}
 

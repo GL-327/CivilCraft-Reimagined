@@ -126,7 +126,7 @@ final class Court {
 		court.reasons = String.join("; ", reportsOn(target).stream().map(r -> r.reason).distinct().toList());
 		Government.state().cases.add(court);
 		Government.save();
-		ActLog.announce(Citizens.name(judge) + " opened a case against " + Citizens.name(target) + ".");
+		ActLog.announce("Case filed against " + Citizens.name(target) + ". Judge: " + Citizens.name(judge) + ".");
 		return null;
 	}
 
@@ -188,7 +188,7 @@ final class Court {
 		fine.time = now;
 		Government.state().fines.add(fine);
 		close(court, now);
-		ActLog.announce(Citizens.name(judge) + " fined " + Citizens.name(court.target) + " " + Txt.num(taken) + " coins.");
+		ActLog.announce("Fine issued: " + Citizens.name(court.target) + ", " + Txt.num(taken) + " coins.");
 		return null;
 	}
 
@@ -208,7 +208,7 @@ final class Court {
 		Case court = caseById(caseId);
 		s.jailed.put(court.target, now + minutes * 60_000L);
 		close(court, now);
-		ActLog.announce(Citizens.name(judge) + " jailed " + Citizens.name(court.target) + " for " + minutes + " minutes.");
+		ActLog.announce("Contractor held: " + Citizens.name(court.target) + ", " + minutes + " minutes.");
 		return null;
 	}
 
@@ -224,7 +224,7 @@ final class Court {
 		Case court = caseById(caseId);
 		Government.state().exiled.put(court.target, now + hours * Government.HOUR);
 		close(court, now);
-		ActLog.announce(Citizens.name(judge) + " exiled " + Citizens.name(court.target) + " from the Capitol for " + hours + " hours.");
+		ActLog.announce("Site access revoked: " + Citizens.name(court.target) + ", " + hours + " hours.");
 		return null;
 	}
 
@@ -237,7 +237,7 @@ final class Court {
 		Government.state().cases.remove(court);
 		Government.state().reports.removeIf(r -> r.target.equals(court.target));
 		Government.save();
-		ActLog.announce(Citizens.name(judge) + " dismissed the case against " + Citizens.name(court.target) + ".");
+		ActLog.announce("Case against " + Citizens.name(court.target) + " closed.");
 		return null;
 	}
 
@@ -254,7 +254,7 @@ final class Court {
 			return Citizens.name(target) + " is not serving a sentence.";
 		}
 		Government.save();
-		ActLog.announce(Citizens.name(judge) + " pardoned " + Citizens.name(target) + ".");
+		ActLog.announce("Sentence lifted: " + Citizens.name(target) + ".");
 		return null;
 	}
 

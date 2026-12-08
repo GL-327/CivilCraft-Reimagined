@@ -45,7 +45,8 @@ public final class NoticeBoard {
 
 	static List<Component> lines() {
 		List<Component> out = new ArrayList<>(LINES.size() + 1);
-		out.add(Txt.of("&6&lTown Board"));
+		out.add(Txt.of("&6&lNotice Board"));
+		out.add(Txt.of("&8Site Notices"));
 		for (Line line : LINES) {
 			out.add(line.text().get());
 		}

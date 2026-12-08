@@ -23,6 +23,8 @@ public final class CrisisState {
 		public long price;
 	}
 
+	/** Number of the last incident opened; the System numbers them from 1. */
+	public int incident;
 	public @Nullable String active;
 	public long startedAt;
 	public long endsAt;

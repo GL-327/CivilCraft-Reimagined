@@ -1,6 +1,7 @@
 package com.civilcraft.politics;
 
 import com.civilcraft.core.Tasks;
+import com.civilcraft.core.text.Sys;
 import com.civilcraft.core.text.Txt;
 import com.civilcraft.politics.State.Attempt;
 import com.civilcraft.vfx.Beam;
@@ -57,7 +58,8 @@ final class CoupEvent {
 		for (ServerPlayer player : Tasks.server().getPlayerList().getPlayers()) {
 			Txt.title(player, "&c&l" + (attempt.revolution ? "REVOLUTION" : "COUP"), "&f" + name + " &7is seizing the Capitol Monument", 10, 80, 20);
 		}
-		Txt.broadcast("&cThe Capitol is under attack! Fighting is allowed within " + (int) PVP_RADIUS + " blocks of the monument for 30 minutes. Defenders: right-click the monument and stand in the ring.");
+		Sys.broadcast("Combat is permitted within " + (int) PVP_RADIUS + " blocks of the monument for 30 minutes.");
+		Txt.broadcast("&cDefenders: right-click the monument and stand in the ring.");
 	}
 
 	static void joined(ServerPlayer player) {

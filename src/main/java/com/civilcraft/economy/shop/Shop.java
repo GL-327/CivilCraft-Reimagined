@@ -20,6 +20,7 @@ import com.civilcraft.world.station.StationTypes;
 import com.civilcraft.world.station.Stations;
 import java.time.LocalDate;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import java.util.function.LongSupplier;
@@ -58,7 +59,7 @@ public final class Shop {
 			StationTypes.register(StationType.of(category.stationId, category.title + " &8Shop")
 				.npc(profession(category))
 				.prompt("Trade")
-				.dress((host, station) -> Dressing.label(host, 2.5, Txt.of(category.title)))
+				.dress((host, station) -> Dressing.label(host, 2.6, List.of(Txt.of(category.title), Txt.of("&8Site Stores"))))
 				.onUse((player, station) -> new ShopMenu(player, category).open()));
 		}
 		CommandRegistrationCallback.EVENT.register((dispatcher, context, selection) ->

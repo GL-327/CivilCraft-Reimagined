@@ -113,6 +113,7 @@ public final class RunicAltar {
 	private static List<Component> lines(AltarState state, boolean ritual) {
 		List<Component> lines = new ArrayList<>();
 		lines.add(Txt.of("&5&lRunic Altar"));
+		lines.add(Txt.of("&8Unclassified Apparatus"));
 		if (ritual) {
 			lines.add(Txt.of("&dThe runes awaken..."));
 		} else if (state.idle()) {

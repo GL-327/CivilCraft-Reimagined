@@ -505,7 +505,7 @@ public final class EndermanSlayer {
 			Shockwave.ring(level, centre, 8, Shockwave.Options.DEFAULT);
 			Sfx.play(level, centre, SoundEvents.ENDERMAN_DEATH, 2f, 0.5f);
 			for (ServerPlayer player : present()) {
-				Txt.actionBar(player, broken ? "&aThe anchors shatter and the rift closes." : "&7The rift collapses on its own.");
+				Txt.actionBar(player, broken ? "&aThe anchors shatter and the tunnel closes." : "&7The tunnel collapses on its own.");
 			}
 		}
 	}

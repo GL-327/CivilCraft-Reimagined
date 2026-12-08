@@ -4,6 +4,7 @@ import com.civilcraft.CivilCraft;
 import com.civilcraft.core.Tasks;
 import com.civilcraft.core.config.Config;
 import com.civilcraft.core.player.Profiles;
+import com.civilcraft.core.text.Sys;
 import com.civilcraft.core.text.Txt;
 import com.civilcraft.economy.Coins;
 import com.civilcraft.economy.MarketMakerService;
@@ -197,7 +198,7 @@ public final class Rituals {
 			ritual.fight = fight;
 			FIGHTS.put(fight, ritual);
 			fight.start();
-			Txt.send(player, "&5" + ritual.tier.boss().name() + " &7rises. Kill it within " + Txt.time(Config.get().slayerTimeLimitSeconds) + ".");
+			player.sendSystemMessage(Txt.of("&8[Charadrius Protocol engaged]"));
 		} catch (RuntimeException e) {
 			CivilCraft.LOGGER.error("Could not start the {} ritual", ritual.family.id(), e);
 			FIGHTS.values().remove(ritual);
@@ -256,7 +257,7 @@ public final class Rituals {
 		}
 		if (!paid) {
 			if (owner != null) {
-				Txt.send(owner, "&cThe quest failed. &7The fee is not refunded.");
+				Sys.say(owner, "Contract void. Subject at large.");
 			}
 			return;
 		}
@@ -271,7 +272,8 @@ public final class Rituals {
 		Skills.addXp(owner, Skill.COMBAT, XpTable.slayerBoss(ritual.family.mobs(), tier.number()));
 		MarketMakerService.pulse("slayer_kills", 1);
 		Records.slayer(owner, ritual.family.id());
-		Txt.send(owner, "&aSlayer quest complete! &7+" + Txt.num(tier.xp()) + " XP, +" + Txt.num(tier.coins()) + " coins");
+		Sys.say(owner, "Subject recontained. Data logged.");
+		Txt.send(owner, "&7+" + Txt.num(tier.xp()) + " XP, +" + Txt.num(tier.coins()) + " coins");
 		int helperXp = Math.max(1, tier.xp() * Config.get().slayerHelperXpPercent / 100);
 		for (Map.Entry<UUID, Double> share : Damage.shares(fight.boss()).entrySet()) {
 			if (!share.getKey().equals(ritual.owner) && share.getValue() >= HELPER_MIN_SHARE) {

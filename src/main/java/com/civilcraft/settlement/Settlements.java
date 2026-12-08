@@ -5,6 +5,7 @@ import com.civilcraft.core.Tasks;
 import com.civilcraft.core.config.Config;
 import com.civilcraft.core.data.JsonStore;
 import com.civilcraft.core.player.Profiles;
+import com.civilcraft.core.text.Sys;
 import com.civilcraft.core.text.Txt;
 import com.civilcraft.economy.Coins;
 import com.civilcraft.economy.Reason;
@@ -226,8 +227,18 @@ public final class Settlements {
 		STORE.get().settlements.remove(settlement);
 		STORE.markDirty();
 		Tags.refreshAll();
-		Txt.broadcast("&e" + settlement.name + " &7" + why);
+		Sys.broadcast("Outstation closed: " + settlement.name + ".");
 		CivilCraft.LOGGER.info("Settlement {} dissolved: {}", settlement.name, why);
+	}
+
+	/** An official notice to the online members. */
+	public static void notice(Settlement settlement, String message) {
+		for (UUID member : settlement.members.keySet()) {
+			ServerPlayer player = Tasks.server().getPlayerList().getPlayer(member);
+			if (player != null) {
+				Sys.say(player, message);
+			}
+		}
 	}
 
 	public static void tell(Settlement settlement, String message) {

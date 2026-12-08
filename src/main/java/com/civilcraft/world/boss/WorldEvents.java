@@ -6,6 +6,7 @@ import com.civilcraft.core.Tasks;
 import com.civilcraft.core.config.Config;
 import com.civilcraft.core.data.JsonStore;
 import com.civilcraft.core.hud.Sidebar;
+import com.civilcraft.core.text.Sys;
 import com.civilcraft.core.text.Txt;
 import com.civilcraft.mobs.Danger;
 import com.civilcraft.mobs.boss.BossFight;
@@ -221,6 +222,7 @@ public final class WorldEvents {
 		int dx = active.x - spawn.getX(), dz = active.z - spawn.getZ();
 		String where = "X " + Txt.num(active.x) + ", Z " + Txt.num(active.z) + " &7(" + Txt.num(Math.hypot(dx, dz)) + " blocks "
 			+ EventSites.compass(dx, dz) + " of spawn, " + Danger.ring(Math.hypot(dx, dz)).name() + ")";
+		Sys.broadcast("Large anomaly at " + active.x + ", " + active.z + ". All contractors respond.");
 		Txt.broadcast("&6&l" + def.name() + " &ewill rise in &f" + (rung <= 1 ? "1 minute" : rung + " minutes") + " &eat &f" + where);
 	}
 
@@ -257,7 +259,7 @@ public final class WorldEvents {
 					beacon.stop();
 					beacon = null;
 				}
-				Txt.broadcast("&c&l" + def.name() + " has risen! &7" + near + " fighters at the beacon");
+				Txt.broadcast("&c&l" + def.name() + " has risen. &7" + near + " fighters at the beacon");
 				return;
 			}
 		}
@@ -284,6 +286,9 @@ public final class WorldEvents {
 		if (active != null) {
 			WorldBosses.Def def = WorldBosses.byId(active.boss);
 			end(state, def == null ? active.boss : def.name(), defeated ? "defeated" : "escaped");
+			if (defeated) {
+				Sys.broadcast("Anomaly dispersed.");
+			}
 		}
 	}
 

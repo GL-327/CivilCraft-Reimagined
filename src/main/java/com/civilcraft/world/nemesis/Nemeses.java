@@ -6,6 +6,7 @@ import com.civilcraft.core.Tasks;
 import com.civilcraft.core.config.Config;
 import com.civilcraft.core.data.JsonStore;
 import com.civilcraft.core.player.Profiles;
+import com.civilcraft.core.text.Sys;
 import com.civilcraft.core.text.Txt;
 import com.civilcraft.economy.Coins;
 import com.civilcraft.economy.Reason;
@@ -248,7 +249,7 @@ public final class Nemeses {
 			Sfx.play(level, mob.position(), SoundEvents.WITHER_AMBIENT, 1.5f, 0.6f);
 		}
 		mob.discard();
-		Txt.broadcast("&c" + grudge.name + " &7killed &f" + victim.getGameProfile().name() + "&7 and will hunt them. &6(Nemesis)");
+		Sys.broadcast(grudge.name + " has taken something from " + victim.getGameProfile().name() + ". It will be back.");
 		retireOverCap();
 	}
 
@@ -270,7 +271,7 @@ public final class Nemeses {
 		grudge.nextHuntAt = System.currentTimeMillis() + Config.get().nemesisHuntMinutes * 60_000L;
 		Profiles.of(live.owner()).markDirty();
 		syncIndex(live.owner(), grudge);
-		Txt.broadcast("&c" + grudge.name + " &7grows stronger: rank &6" + Txt.roman(grudge.rank) + "&7. It killed &f" + latestVictim.getGameProfile().name() + "&7.");
+		Sys.broadcast(grudge.name + " has taken something more from " + latestVictim.getGameProfile().name() + ". Rank " + Txt.roman(grudge.rank) + ". It will be back.");
 		retire(id);
 	}
 
@@ -651,7 +652,7 @@ public final class Nemeses {
 			Records.nemesisKill(winner);
 		});
 		Hunt.nemesisKilled(rank, shares);
-		Txt.broadcast("&6" + grudge.name + " &7has fallen. Rank " + Txt.roman(rank) + ".");
+		Sys.broadcast(grudge.name + " dispersed. Rank " + Txt.roman(rank) + ".");
 		remove(live.owner(), grudge);
 	}
 

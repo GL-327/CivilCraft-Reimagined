@@ -38,7 +38,7 @@ final class SlayerMenu extends Menu {
 		int level = Slayers.level(player, family.mobs());
 		long xp = Slayers.xp(player.getUUID(), family.mobs());
 		List<String> lore = new ArrayList<>();
-		lore.add("&7Boss: &f" + family.boss());
+		lore.add("&7Boss: &f" + family.boss() + " &8| &7Specimen " + family.designation());
 		lore.add("&7Level: &d" + (level == 0 ? "none yet" : Txt.roman(level)) + " &7(" + Txt.num(xp) + " XP"
 			+ (Levels.toNext(xp) > 0 ? ", " + Txt.num(Levels.toNext(xp)) + " to next" : "") + ")");
 		for (SlayerTier tier : family.tiers()) {

@@ -3,6 +3,7 @@ package com.civilcraft.slayer;
 import com.civilcraft.core.gui.Confirm;
 import com.civilcraft.core.gui.Icon;
 import com.civilcraft.core.gui.Menu;
+import com.civilcraft.core.text.Sys;
 import com.civilcraft.core.text.Txt;
 import com.civilcraft.vfx.Sfx;
 import com.civilcraft.mobs.Family;
@@ -54,7 +55,7 @@ final class AltarMenu extends Menu {
 			SlayerFamily each = families.get(i);
 			int level = Slayers.level(player, each.mobs());
 			List<String> lore = new ArrayList<>();
-			lore.add("&7Boss: &f" + each.boss());
+			lore.add("&7Boss: &f" + each.boss() + " &8| &7Specimen " + each.designation());
 			lore.add("&7Your level: &d" + (level == 0 ? "none yet" : Txt.roman(level)));
 			lore.add("");
 			lore.add("&eClick to choose a tier");
@@ -67,6 +68,7 @@ final class AltarMenu extends Menu {
 		int level = Slayers.level(player, chosen.mobs());
 		long xp = Slayers.xp(player.getUUID(), chosen.mobs());
 		List<String> info = new ArrayList<>();
+		info.add("&7Boss: &f" + chosen.boss() + " &8| &7Specimen " + chosen.designation());
 		info.add("&7Level: &d" + (level == 0 ? "none yet" : Txt.roman(level)));
 		info.add("&7XP: &f" + Txt.num(xp) + (Levels.toNext(xp) > 0 ? " &7(" + Txt.num(Levels.toNext(xp)) + " to next)" : ""));
 		set(13, Icon.of(chosen.icon()).name("&d" + chosen.name() + " Slayer").lore(info));
@@ -123,7 +125,7 @@ final class AltarMenu extends Menu {
 		}
 		player.closeContainer();
 		SlayerAltar.flare(station, player, chosen);
-		Txt.send(player, "&5Quest begun: &d" + chosen.boss() + " &7(tier " + Txt.roman(tier.number()) + "). Hunt " + chosen.name().toLowerCase() + " mobs to charge it.");
+		Sys.say(player, "Containment contract issued: " + chosen.designation() + ". Charge the altar to draw the subject out.");
 	}
 
 	private static Family mobsOf(String id) {

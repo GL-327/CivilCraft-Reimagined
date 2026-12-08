@@ -3,6 +3,7 @@ package com.civilcraft.settlement;
 import com.civilcraft.CivilCraft;
 import com.civilcraft.core.Tasks;
 import com.civilcraft.core.config.Config;
+import com.civilcraft.core.text.Sys;
 import com.civilcraft.core.text.Txt;
 import com.civilcraft.items.pet.Pets;
 import com.civilcraft.settlement.scan.Appeal;
@@ -195,7 +196,7 @@ final class Scanner {
 			settlement.failedScans = 0;
 			cover(settlement);
 			if (announce) {
-				Txt.broadcast("&e" + settlement.name + " &7has grown into a &6" + Tiers.of(target).name() + "&7!");
+				Sys.broadcast("Outstation reclassified: " + settlement.name + ", " + Tiers.of(target).name() + ".");
 				Settlements.tell(settlement, "&7Unlocked: &f" + Tiers.of(target).unlocks());
 			}
 		}

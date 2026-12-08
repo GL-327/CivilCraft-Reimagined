@@ -8,6 +8,20 @@ import org.junit.jupiter.api.Test;
 
 class DangerTest {
 	@Test
+	void fidelityFallsWithDistance() {
+		assertEquals(100, Danger.fidelity(0));
+		assertEquals(96, Danger.fidelity(400));
+		assertEquals(88, Danger.fidelity(1_500));
+		assertEquals(74, Danger.fidelity(3_000));
+		assertEquals(52, Danger.fidelity(6_000));
+		assertEquals(31, Danger.fidelity(12_000));
+		assertEquals(31, Danger.fidelity(90_000));
+		assertEquals(98, Danger.fidelity(200));
+		assertEquals(81, Danger.fidelity(2_250));
+		assertEquals(42, Danger.fidelity(9_000));
+	}
+
+	@Test
 	void ringsStartWhereTheDesignSays() {
 		assertEquals(0, Danger.ring(0).index());
 		assertEquals(0, Danger.ring(399.9).index());

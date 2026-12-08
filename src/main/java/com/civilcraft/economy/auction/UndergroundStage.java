@@ -59,7 +59,7 @@ final class UndergroundStage implements Underground.Listener {
 		.npc(VillagerProfession.CLERIC)
 		.settlements()
 		.prompt("Bid")
-		.dress((host, station) -> Dressing.label(host, 2.3, List.of(Txt.of("&5&lAuctioneer"), Txt.of("&7Underground Auction"))))
+		.dress((host, station) -> Dressing.label(host, 2.3, Txt.of("&5&lAuctioneer")))
 		.onUse((player, station) -> BidMenu.open(player));
 
 	private FloatingItem item;
@@ -314,7 +314,7 @@ final class UndergroundStage implements Underground.Listener {
 			source.sendFailure(Component.literal(error));
 			return 0;
 		}
-		Underground.announcer.accept("&6&lThe Underground Auction is open! &7Head down to the vault beneath the Capitol market.");
+		Underground.announcer.accept("&6&lThe Underground Auction is open. &7Head down to the vault beneath the Capitol market.");
 		source.sendSuccess(() -> Component.literal("Started with " + lots.size() + " lots."), true);
 		return 1;
 	}

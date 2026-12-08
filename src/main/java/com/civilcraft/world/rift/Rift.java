@@ -1,6 +1,7 @@
 package com.civilcraft.world.rift;
 
 import com.civilcraft.core.Tasks;
+import com.civilcraft.core.text.Sys;
 import com.civilcraft.core.text.Txt;
 import com.civilcraft.economy.Coins;
 import com.civilcraft.economy.MarketMakerService;
@@ -96,7 +97,7 @@ public final class Rift {
 		this.level = level;
 		this.centre = centre;
 		this.owner = "rift:" + id;
-		this.bar = new ServerBossEvent(UUID.randomUUID(), Txt.of("&5" + type.title + " Rift"), BossEvent.BossBarColor.PURPLE, BossEvent.BossBarOverlay.NOTCHED_6);
+		this.bar = new ServerBossEvent(UUID.randomUUID(), Txt.of("&5" + type.title + " Tunnel"), BossEvent.BossBarColor.PURPLE, BossEvent.BossBarOverlay.NOTCHED_6);
 	}
 
 	void open(int openMinutes) {
@@ -158,7 +159,7 @@ public final class Rift {
 					startedAt = Tasks.tick();
 					lastProgress = startedAt;
 					waveSpawnAt = startedAt + 60;
-					say("&5The rift tears open: " + type.title + " " + Txt.roman(tier.number()) + ". Hold the line.");
+					say("&5The tunnel opens: " + type.title + ", depth " + Txt.roman(tier.number()) + ". Hold the line.");
 				} else if (age() >= openMinutes * 60L) {
 					finish(false, true);
 				}
@@ -166,7 +167,7 @@ public final class Rift {
 			case WAVES -> wavesTick(near);
 			case GUARDIAN -> {
 				if (near.isEmpty() && ++emptySeconds > ABANDON_SECONDS) {
-					fail("&7The rift guardian lost interest.");
+					fail("&7The guardian lost interest.");
 				} else if (!near.isEmpty()) {
 					emptySeconds = 0;
 				}
@@ -175,14 +176,14 @@ public final class Rift {
 			}
 		}
 		if (phase != Phase.DONE && phase != Phase.OPEN && (Tasks.tick() - startedAt) / 20 > tier.minutes() * 60L) {
-			fail("&7The rift collapsed before it was cleared.");
+			fail("&7The tunnel collapsed before it was sealed.");
 		}
 	}
 
 	private void wavesTick(List<ServerPlayer> near) {
 		if (near.isEmpty()) {
 			if (++emptySeconds > ABANDON_SECONDS) {
-				fail("&7Nobody held the rift. It collapsed.");
+				fail("&7Nobody held the tunnel. It collapsed.");
 			}
 		} else {
 			emptySeconds = 0;
@@ -241,7 +242,7 @@ public final class Rift {
 		guardian = new RiftGuardian(type, tier, level, centre);
 		guardian.start();
 		guardian.boss().addTag(Rifts.TAG + id);
-		say("&5" + type.guardian + " rises from the rift.");
+		say("&5" + type.guardian + " rises from the tunnel.");
 	}
 
 	private void fail(String message) {
@@ -258,7 +259,7 @@ public final class Rift {
 		phase = Phase.DONE;
 		cleared = won;
 		if (guardian != null && before == Phase.GUARDIAN && !won) {
-			guardian.stop("&7The rift closes.");
+			guardian.stop("&7The tunnel closes.");
 		}
 		Mobs.endOwner(owner);
 		bar.removeAllPlayers();
@@ -276,7 +277,7 @@ public final class Rift {
 		} else if (ignored && !Perks.isActive(Perk.RIFT_WATCH)) {
 			Rifts.fester(this);
 			MarketMakerService.pulse("rift_balance", -0.05);
-			Txt.broadcast("&5The " + type.title + " rift festers. Mobs near " + (int) centre.x + ", " + (int) centre.z + " grow stronger.");
+			Sys.broadcast("Tunnel left open. Fidelity falling nearby.");
 		}
 	}
 
@@ -290,7 +291,9 @@ public final class Rift {
 	}
 
 	private void pay() {
-		say("&d" + type.title + " rift cleared!");
+		for (ServerPlayer player : near(BAR_RANGE)) {
+			Sys.say(player, "Tunnel sealed.");
+		}
 		shares().forEach((id, share) -> {
 			ServerPlayer player = level.getServer().getPlayerList().getPlayer(id);
 			if (share >= MIN_SHARE && player != null) {
@@ -315,10 +318,10 @@ public final class Rift {
 			give(player, book, 1);
 		}
 		long coins = Math.round(tier.coins() * scale);
-		Coins.give(player.getUUID(), coins, Reason.MOB_KILL, "Rift " + type.title);
+		Coins.give(player.getUUID(), coins, Reason.MOB_KILL, "Tunnel " + type.title);
 		Skills.addXp(player, Skill.COMBAT, XpTable.riftGuardian(tier.number()));
 		MarketMakerService.pulse("rift_shards", tier.shards() * scale / 1000);
-		Txt.send(player, "&5Rift reward: &d" + Math.round(tier.shards() * scale) + " shards&7, &6" + Txt.num(coins) + " coins");
+		Txt.send(player, "&5Tunnel reward: &d" + Math.round(tier.shards() * scale) + " shards&7, &6" + Txt.num(coins) + " coins");
 	}
 
 	private static void give(ServerPlayer player, String item, int count) {
@@ -382,8 +385,8 @@ public final class Rift {
 
 	private void refreshBar() {
 		String title = switch (phase) {
-			case OPEN -> "&5" + type.title + " Rift " + Txt.roman(tier.number()) + " &7- step closer";
-			case WAVES -> "&5" + type.title + " Rift " + Txt.roman(tier.number()) + " &7- wave " + wave + "/" + tier.waves();
+			case OPEN -> "&5" + type.title + " Tunnel, depth " + Txt.roman(tier.number()) + " &7- step closer";
+			case WAVES -> "&5" + type.title + " Tunnel, depth " + Txt.roman(tier.number()) + " &7- wave " + wave + "/" + tier.waves();
 			default -> "&5" + type.guardian;
 		};
 		bar.setName(Txt.of(title));
@@ -428,6 +431,6 @@ public final class Rift {
 	}
 
 	public Component label() {
-		return Txt.of("&5" + type.title + " Rift " + Txt.roman(tier.number()));
+		return Txt.of("&5" + type.title + " Tunnel, depth " + Txt.roman(tier.number()));
 	}
 }

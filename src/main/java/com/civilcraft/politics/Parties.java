@@ -204,7 +204,7 @@ public final class Parties {
 		party.members.addAll(founding.accepted);
 		s.parties.add(party);
 		Government.save();
-		ActLog.announce("The " + party.name + " party was founded by " + Citizens.name(party.leader) + ".");
+		ActLog.announce("Party registered: " + party.name + ". Lead: " + Citizens.name(party.leader) + ".");
 		return null;
 	}
 
@@ -354,7 +354,7 @@ public final class Parties {
 		}
 		Government.state().parties.remove(party);
 		Government.save();
-		ActLog.announce("The " + party.name + " party was dissolved: " + why + ".");
+		ActLog.announce("Party dissolved: " + party.name + ". Reason: " + why + ".");
 	}
 
 	/** The party's perk if the player's party has one and has paid for it. */

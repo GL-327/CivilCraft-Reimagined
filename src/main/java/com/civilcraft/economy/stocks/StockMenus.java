@@ -53,12 +53,12 @@ public final class StockMenus {
 		StationTypes.register(StationType.of("stock_broker", "&6Stock Broker")
 			.npc(VillagerProfession.MASON)
 			.prompt("Trade stocks")
-			.dress((host, station) -> Dressing.label(host, 2.3, List.of(Txt.of("&6&lHalden & Sons"), Txt.of("&7Stock broker"))))
+			.dress((host, station) -> Dressing.label(host, 2.3, List.of(Txt.of("&6&lHalden & Sons"), Txt.of("&8Supplier Exchange"))))
 			.onUse((player, station) -> new TickerList(player, Filter.STOCKS).open()));
 		StationTypes.register(StationType.of("crypto_broker", "&6Crypto Broker")
 			.npc(EntityTypes.PIGLIN)
 			.prompt("Trade coins")
-			.dress((host, station) -> Dressing.label(host, 2.3, List.of(Txt.of("&d&lNyx Exchange"), Txt.of("&7Crypto broker"))))
+			.dress((host, station) -> Dressing.label(host, 2.3, List.of(Txt.of("&d&lNyx Exchange"), Txt.of("&8Unlisted Instruments"))))
 			.onUse((player, station) -> new TickerList(player, Filter.CRYPTO).open()));
 		StationTypes.register(StationType.of("ticker_board", "&6Ticker Board")
 			.block(Blocks.BLACKSTONE)
@@ -81,6 +81,7 @@ public final class StockMenus {
 		List<Ticker> all = MarketMakerService.stocks().tickers;
 		List<Component> lines = new ArrayList<>();
 		lines.add(Txt.of("&6&lExchange"));
+		lines.add(Txt.of("&8Supplier Index"));
 		for (int i = 0; i < BOARD_ROWS; i++) {
 			Ticker ticker = all.get((page * BOARD_ROWS + i) % all.size());
 			double change = dailyChange(ticker);

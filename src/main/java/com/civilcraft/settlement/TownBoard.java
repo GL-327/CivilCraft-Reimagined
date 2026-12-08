@@ -64,12 +64,14 @@ final class TownBoard {
 		List<Component> lines = new ArrayList<>();
 		if (settlement == null) {
 			lines.add(Txt.of("&6&lTown Board"));
+			lines.add(Txt.of("&8Outstation Board"));
 			lines.add(Txt.of("&7Not assigned to a settlement"));
 			return lines;
 		}
 		long due = Upkeep.due(settlement);
 		long balance = Settlements.treasury(settlement).balance();
 		lines.add(Txt.of("&l" + ClaimRules.coloured(settlement)));
+		lines.add(Txt.of("&8Outstation Board"));
 		lines.add(Txt.of("&7" + Tiers.of(settlement.tier).name() + " &8| &7Appeal &f" + Txt.num(settlement.appeal == null ? 0 : settlement.appeal.total())));
 		lines.add(Txt.of("&7Citizens &f" + settlement.citizens.size() + "&8/&f" + Tiers.of(settlement.tier).citizens()
 			+ " &8| &7Goods &f" + Txt.num(settlement.goods())));

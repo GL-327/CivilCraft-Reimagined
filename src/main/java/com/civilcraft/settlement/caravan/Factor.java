@@ -33,7 +33,7 @@ final class Factor {
 	}
 
 	private static List<Component> lines() {
-		return List.of(Txt.of("&6&lMorrow, Caravan Factor"),
+		return List.of(Txt.of("&6&lMorrow, Caravan Factor"), Txt.of("&8Receiving"),
 			Txt.of("&7Purse today &6" + Txt.compact(Caravans.budgetLeft()) + "&8/&6" + Txt.compact(Config.get().caravanDailyBudget)));
 	}
 }

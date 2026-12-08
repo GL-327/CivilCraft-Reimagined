@@ -112,7 +112,7 @@ public final class Hunt {
 	public static final StationType HUNTMASTER = StationType.of("huntmaster", "&6Huntmaster")
 		.npc(VillagerProfession.FLETCHER)
 		.prompt("Trade")
-		.dress((host, station) -> Dressing.label(host, 2.5, Txt.of("&6&lHuntmaster")))
+		.dress((host, station) -> Dressing.label(host, 2.6, List.of(Txt.of("&6&lHuntmaster"), Txt.of("&8Field Survey"))))
 		.onUse((player, station) -> HuntMenu.openShop(player, true));
 
 	private static final JsonStore<State> STORE = JsonStore.open("great_hunt.json", State.class, State::new);
@@ -329,7 +329,7 @@ public final class Hunt {
 		state.announced = Integer.MAX_VALUE;
 		STORE.markDirty();
 		Danger.setTierBonus(HuntScoring.TIER_CHANCE_BONUS);
-		Txt.broadcast("&6&lTHE GREAT HUNT HAS BEGUN! &eFive Quarry beasts roam the rings and tiered mobs are far more common. &7/hunt for clues and the board");
+		Txt.broadcast("&6&lThe Great Hunt has begun. &eFive Quarry beasts roam the rings and tiered mobs are far more common. &7/hunt for clues and the board");
 		clues(run, clock.getAsLong());
 		return null;
 	}
@@ -467,7 +467,7 @@ public final class Hunt {
 			}
 		}
 		STORE.markDirty();
-		Txt.broadcast("&6&l" + fight.def().name().toUpperCase(java.util.Locale.ROOT) + " SLAIN &7- most damage by &e" + name + " &7(" + Txt.num(fight.def().points()) + " points shared)");
+		Txt.broadcast("&6&l" + fight.def().name() + " &7was slain. Most damage by &e" + name + " &7(" + Txt.num(fight.def().points()) + " points shared)");
 	}
 
 	// Points.
@@ -555,7 +555,7 @@ public final class Hunt {
 		state.handled = Math.max(state.handled, run.ordinal);
 		state.run = null;
 		STORE.markDirty();
-		Txt.broadcast("&6&lTHE GREAT HUNT IS OVER" + (ranking.isEmpty() ? " &7- no one scored" : ""));
+		Txt.broadcast("&6&lThe Great Hunt is over" + (ranking.isEmpty() ? " &7- no one scored" : ""));
 		for (int i = 0; i < Math.min(3, result.rows.size()); i++) {
 			Row row = result.rows.get(i);
 			Txt.broadcast("&e#" + row.rank + " &f" + row.name + " &7- " + Txt.num(Math.round(row.points)) + " points");

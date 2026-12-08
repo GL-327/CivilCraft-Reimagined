@@ -93,7 +93,7 @@ final class Impeachment {
 		s.petitions.add(petition);
 		s.petitionCooldown.put(target, now + Config.get().impeachCooldownDays * DAY);
 		Government.save();
-		ActLog.announce(Citizens.name(opener) + " opened a petition to impeach the " + office.title + ", " + Citizens.name(target) + ".");
+		ActLog.announce("Staff petition filed against the " + office.title + ", " + Citizens.name(target) + ". Opened by " + Citizens.name(opener) + ".");
 		checkThreshold(petition, now);
 		return null;
 	}
@@ -130,7 +130,7 @@ final class Impeachment {
 		List<Petition> expired = Government.state().petitions.stream().filter(p -> now - p.opened >= limit).toList();
 		for (Petition petition : expired) {
 			Government.state().petitions.remove(petition);
-			ActLog.announce("The petition against the " + petition.office.title + " ran out of time.");
+			ActLog.announce("Staff petition against the " + petition.office.title + " lapsed.");
 		}
 		if (!expired.isEmpty()) {
 			Government.save();

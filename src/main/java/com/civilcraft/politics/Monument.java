@@ -58,6 +58,7 @@ final class Monument {
 		State s = Government.state();
 		List<Component> out = new ArrayList<>();
 		out.add(Txt.of("&6&lCapitol Monument"));
+		out.add(Txt.of("&8Sigma-7 Marker"));
 		if (s.dictator != null) {
 			out.add(Txt.of("&cDictator &f" + Citizens.name(s.dictator)));
 			if (!s.plaque.isEmpty()) {

@@ -15,7 +15,7 @@ public enum Perk {
 	SAFE_ROADS("Safe Roads", 40_000, "Caravan ambush chance halved", 0.5, StatMap.of()),
 	TRADE_ACCORD("Trade Accord", 80_000, "Bazaar fill fee 1.25% to 0.75%", 0.6, StatMap.of()),
 	SLAYER_SUBSIDY("Slayer Subsidy", 90_000, "Slayer quest fees -15%", 0.85, StatMap.of()),
-	RIFT_WATCH("Rift Watch", 60_000, "Rifts never fester, +10% incursion close rewards", 1.10, StatMap.of()),
+	RIFT_WATCH("Tunnel Watch", 60_000, "Tunnels never fester, +10% rewards for sealing them", 1.10, StatMap.of()),
 	PUBLIC_HEALERS("Public Healers", 70_000, "Death Credit Note takes 5 points less of the purse", 1, StatMap.of()),
 	NIGHT_MARKET("Night Market", 50_000, "Shopkeeper buy prices -10%", 0.9, StatMap.of());
 

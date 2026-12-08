@@ -119,6 +119,6 @@ class TaxesTest extends PoliticsFixture {
 			Powers.setInterest(chair, i % 150);
 		}
 		assertEquals(ActLog.KEEP, ActLog.recent().size());
-		assertEquals("Chair set the bank interest to 0.59% a week.", ActLog.recent().get(0).text);
+		assertEquals("Payroll interest set to 0.59% a week. Authorised: Chair.", ActLog.recent().get(0).text);
 	}
 }

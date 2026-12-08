@@ -34,7 +34,7 @@ final class Polls {
 		poll.turnoutPct = Impeachment.turnoutPercent(petition.office);
 		s.polls.add(poll);
 		Government.save();
-		ActLog.announce("The petition against the " + petition.office.title + " succeeded. The vote at the podium runs for 24 hours.");
+		ActLog.announce("Staff petition against the " + petition.office.title + " accepted. Motion open at the podium for 24 hours.");
 	}
 
 	/** A fined player puts the fine to a public vote. Overturned fines are refunded. */
@@ -62,7 +62,7 @@ final class Polls {
 		poll.turnoutPct = APPEAL_TURNOUT;
 		s.polls.add(poll);
 		Government.save();
-		ActLog.announce(Citizens.name(player) + " appealed a fine of " + Txt.num(fine.amount) + ". The vote runs for 24 hours.");
+		ActLog.announce("Appeal filed by " + Citizens.name(player) + ": fine of " + Txt.num(fine.amount) + ". Motion open for 24 hours.");
 		return null;
 	}
 
@@ -124,17 +124,18 @@ final class Polls {
 		State s = Government.state();
 		boolean stillServing = target.equals(s.chair) || target.equals(s.vice) || target.equals(s.judge);
 		if (!passed || !stillServing) {
-			ActLog.announce("The vote to impeach " + Citizens.name(target) + " failed. " + figures);
+			ActLog.announce("Staff motion against " + Citizens.name(target) + " failed. " + figures);
 			return;
 		}
 		Impeachment.remove(target, now);
-		ActLog.announce(Citizens.name(target) + " was removed from office by impeachment. " + figures);
+		ActLog.announce(poll.office.title + " removed by staff motion. The seat is vacant.");
+		ActLog.log(figures);
 	}
 
 	private static void finishAppeal(Poll poll, boolean passed, String figures) {
 		Fine fine = Government.state().fines.stream().filter(f -> f.id.equals(poll.subject)).findFirst().orElse(null);
 		if (!passed || fine == null) {
-			ActLog.announce("The appeal of " + Citizens.name(poll.target) + "'s fine failed. " + figures);
+			ActLog.announce("Appeal of " + Citizens.name(poll.target) + "'s fine failed. " + figures);
 			return;
 		}
 		Treasury treasury = Treasury.national();
@@ -142,6 +143,6 @@ final class Polls {
 		if (refund > 0) {
 			treasury.payTo(fine.target, refund, Reason.POLITICS, "Fine overturned on appeal");
 		}
-		ActLog.announce(Citizens.name(poll.target) + "'s fine was overturned and refunded. " + figures);
+		ActLog.announce("Fine overturned and refunded: " + Citizens.name(poll.target) + ". " + figures);
 	}
 }

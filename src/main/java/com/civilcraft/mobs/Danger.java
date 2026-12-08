@@ -59,6 +59,23 @@ public final class Danger {
 		return found;
 	}
 
+	/** Distance in blocks and fidelity percent at each knot; fidelity is linear between them and stays at the last value beyond. */
+	private static final double[][] FIDELITY = {{0, 100}, {400, 96}, {1_500, 88}, {3_000, 74}, {6_000, 52}, {12_000, 31}};
+
+	/** How close to the original this ground is, in percent: 100 at the tunnel site, falling with distance. */
+	public static int fidelity(double distance) {
+		if (distance >= FIDELITY[FIDELITY.length - 1][0]) {
+			return (int) FIDELITY[FIDELITY.length - 1][1];
+		}
+		for (int i = 1; i < FIDELITY.length; i++) {
+			if (distance < FIDELITY[i][0]) {
+				double t = (Math.max(distance, 0) - FIDELITY[i - 1][0]) / (FIDELITY[i][0] - FIDELITY[i - 1][0]);
+				return (int) Math.round(FIDELITY[i - 1][1] + t * (FIDELITY[i][1] - FIDELITY[i - 1][1]));
+			}
+		}
+		return (int) FIDELITY[FIDELITY.length - 1][1];
+	}
+
 	/** Horizontal distance to world spawn, in overworld blocks (the Nether counts eight to one). */
 	public static double distance(ServerLevel level, BlockPos pos) {
 		BlockPos spawn = level.getRespawnData().globalPos().pos();

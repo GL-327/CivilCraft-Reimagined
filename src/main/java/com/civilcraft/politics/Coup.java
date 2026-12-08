@@ -108,7 +108,7 @@ final class Coup {
 		attempt.lastTick = now;
 		s.coup = attempt;
 		Government.save();
-		ActLog.announce(Citizens.name(leader) + " is seizing the Capitol with " + members.size() + " followers. " + (attempt.revolution ? "A Revolution against the Dictator has begun." : "A coup has begun."));
+		ActLog.announce("Irregular activity logged at the monument: " + Citizens.name(leader) + " with " + members.size() + " staff.");
 		return null;
 	}
 
@@ -164,7 +164,7 @@ final class Coup {
 		s.lastCoupAt = now;
 		Impeachment.clear();
 		Government.save();
-		ActLog.announce(Citizens.name(attempt.leader) + " holds the Capitol and is now Dictator. The Chair, Vice Chair and Judge are suspended.");
+		ActLog.announce("Irregular appointment logged: " + Citizens.name(attempt.leader) + ". Operations continue.");
 	}
 
 	private static void fail(Attempt attempt, long now) {
@@ -173,7 +173,7 @@ final class Coup {
 		s.lastCoupAt = now;
 		s.coupBan.put(attempt.leader, now + FAILED_LEADER_BAN_MS);
 		Government.save();
-		ActLog.announce("The " + (attempt.revolution ? "Revolution" : "coup") + " led by " + Citizens.name(attempt.leader) + " has failed.");
+		ActLog.announce("Irregular appointment void: " + Citizens.name(attempt.leader) + ".");
 	}
 
 	/** The suspended officials return unless an election has replaced them. */
@@ -187,7 +187,7 @@ final class Coup {
 		s.plaque = "";
 		Government.save();
 		Perks.trim();
-		ActLog.announce("The dictatorship of " + Citizens.name(dictator) + " has ended: " + why + ".");
+		ActLog.announce("Irregular appointment ended: " + Citizens.name(dictator) + ". Reason: " + why + ".");
 	}
 
 	static void checkDictator(long now) {
@@ -212,7 +212,7 @@ final class Coup {
 		}
 		s.dictatorCut = true;
 		Government.save();
-		ActLog.announce("The Dictator took " + Txt.num(share) + " coins from the Treasury.");
+		ActLog.announce("Budget withdrawal logged: " + Txt.num(share) + " coins.");
 		return null;
 	}
 
@@ -227,7 +227,7 @@ final class Coup {
 		}
 		s.plaque = clean;
 		Government.save();
-		ActLog.announce("The monument plaque now reads \"" + clean + "\".");
+		ActLog.announce("Monument plaque amended: \"" + clean + "\".");
 		return null;
 	}
 }

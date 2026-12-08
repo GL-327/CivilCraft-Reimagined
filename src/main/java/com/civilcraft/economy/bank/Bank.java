@@ -19,6 +19,7 @@ import java.time.LocalDate;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
@@ -62,7 +63,7 @@ public final class Bank {
 				ServerPlayer player = c.getSource().getPlayerOrException();
 				BankTier tier = tier(player.getUUID());
 				Txt.send(player, "&6Bank &7(" + tier.label + "): &f" + Txt.num(Coins.bank(player.getUUID())) + " &7of " + Txt.num(tier.depositCap)
-					+ " | purse &f" + Txt.num(Coins.purse(player.getUUID())) + " &7| interest on the first " + Txt.num(tier.interestCap)
+					+ " | purse &f" + Txt.num(Coins.purse(player.getUUID())) + " &7| payroll interest on the first " + Txt.num(tier.interestCap)
 					+ " at " + percent(Government.bankInterestRate()) + " a week");
 				return 1;
 			}));
@@ -183,9 +184,9 @@ public final class Bank {
 
 	private static Component noticeLine() {
 		State state = STORE.get();
-		String line = "&7Bank interest &f" + percent(Government.bankInterestRate()) + " &7a week";
+		String line = "&7Payroll interest &f" + percent(Government.bankInterestRate()) + " &7a week";
 		if (state.shortDay != 0 && LocalDate.now().toEpochDay() - state.shortDay < 2 && state.shortDue > 0) {
-			line += " &c(Treasury short: " + (state.shortPaid * 100 / state.shortDue) + "% paid)";
+			line += " &c(Budget short: " + (state.shortPaid * 100 / state.shortDue) + "% paid)";
 		}
 		return Txt.of(line);
 	}
@@ -198,7 +199,7 @@ public final class Bank {
 		return StationType.of(id, "&6Banker")
 			.npc(VillagerProfession.CLERIC)
 			.prompt("Bank")
-			.dress((host, station) -> Dressing.label(host, 2.5, Txt.of("&6&lBanker")))
+			.dress((host, station) -> Dressing.label(host, 2.6, List.of(Txt.of("&6&lBanker"), Txt.of("&8Payroll"))))
 			.onUse((player, station) -> new BankMenu(player).open());
 	}
 }

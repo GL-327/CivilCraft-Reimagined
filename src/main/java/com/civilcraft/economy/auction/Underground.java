@@ -395,7 +395,7 @@ public final class Underground {
 		STORE.markDirty();
 		if (now - at <= LATE_START_MILLIS) {
 			start(lots.get());
-			announcer.accept("&6&lThe Underground Auction is open! &7Head down to the vault beneath the Capitol market.");
+			announcer.accept("&6&lThe Underground Auction is open. &7Head down to the vault beneath the Capitol market.");
 		}
 	}
 

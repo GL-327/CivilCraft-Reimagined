@@ -149,7 +149,7 @@ public final class Perks {
 			decision.activated = true;
 		}
 		Government.save();
-		ActLog.announce(Citizens.name(actor) + " activated the " + perk.label + " perk.");
+		ActLog.announce("Site program funded: " + perk.label + ".");
 		return null;
 	}
 
@@ -171,7 +171,7 @@ public final class Perks {
 			decision.key = perk.name();
 		}
 		Government.save();
-		ActLog.announce(Citizens.name(actor) + " switched off the " + perk.label + " perk.");
+		ActLog.announce("Site program withdrawn: " + perk.label + ".");
 		return null;
 	}
 
@@ -203,7 +203,7 @@ public final class Perks {
 		s.festivalTerm = s.termStart;
 		s.festivalUntil = now + DAY;
 		Government.save();
-		ActLog.announce(Citizens.name(actor) + " called a Festival Day: +10% skill XP for 24 hours.");
+		ActLog.announce("Festival Day authorised by " + Citizens.name(actor) + ". Skill XP +10% for 24 hours.");
 		return null;
 	}
 
@@ -226,7 +226,7 @@ public final class Perks {
 			Perk perk = it.next().perk;
 			if (!Treasury.national().take(perk.upkeep, Reason.UPKEEP, perk.label + " upkeep")) {
 				it.remove();
-				ActLog.announce("The Treasury could not pay for " + perk.label + ". The perk has lapsed.");
+				ActLog.announce("Site program lapsed: " + perk.label + ". Budget insufficient.");
 			}
 		}
 		Parties.dailyUpkeep();
@@ -238,7 +238,7 @@ public final class Perks {
 		State s = Government.state();
 		while (s.perks.size() > capacity()) {
 			Perk dropped = s.perks.removeLast().perk;
-			ActLog.announce(dropped.label + " has ended: there is no longer a slot for it.");
+			ActLog.announce("Site program closed: " + dropped.label + ". No slot remains.");
 		}
 		Government.save();
 	}

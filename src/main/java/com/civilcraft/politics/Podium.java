@@ -48,6 +48,7 @@ final class Podium {
 		long now = Government.now();
 		List<Component> out = new ArrayList<>();
 		out.add(Txt.of("&6&lElection Podium"));
+		out.add(Txt.of("&8Site Administration"));
 		out.add(Txt.of("&7" + s.phase.label + " &8| &f" + Txt.time(Election.timeLeft(now) / 1000) + " &7left"));
 		switch (s.phase) {
 			case NOMINATION, VOTING -> {

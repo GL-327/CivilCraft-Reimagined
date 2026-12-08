@@ -124,6 +124,7 @@ public final class ReforgeAnvil {
 	private static List<Component> lines(Station station, AnvilState state, boolean rolling) {
 		List<Component> lines = new ArrayList<>();
 		lines.add(Txt.of("&6&lReforge Anvil"));
+		lines.add(Txt.of("&8Maintenance"));
 		if (state.idle()) {
 			lines.add(Txt.of("&7Right-click with a weapon,"));
 			lines.add(Txt.of("&7armor, tool or rod"));

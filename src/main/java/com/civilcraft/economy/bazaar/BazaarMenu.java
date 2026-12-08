@@ -36,7 +36,7 @@ public final class BazaarMenu extends Menu {
 		StationTypes.register(StationType.of("bazaar_clerk", "&6Bazaar Clerk")
 			.npc(VillagerProfession.LIBRARIAN)
 			.prompt("Trade")
-			.dress((host, station) -> Dressing.label(host, 2.3, List.of(Txt.of("&6&lBazaar Clerk"), Txt.of("&7Buy and sell anything"))))
+			.dress((host, station) -> Dressing.label(host, 2.3, List.of(Txt.of("&6&lBazaar Clerk"), Txt.of("&8Procurement"))))
 			.onUse((player, station) -> open(player)));
 		MainMenu.add(12, Icon.of(Items.CHEST).name("&6Bazaar").lore("&7Buy orders and sell offers", "&7for materials"), BazaarMenu::open);
 		CommandRegistrationCallback.EVENT.register((dispatcher, context, selection) -> {
@@ -137,7 +137,7 @@ public final class BazaarMenu extends Menu {
 		UUID id = player.getUUID();
 		Bazaar.Paid paid = Bazaar.claimCoins(id);
 		if (paid.total() > 0) {
-			Txt.send(player, "&aCollected &6" + Txt.num(paid.total()) + " &acoins" + (paid.tax() > 0 ? " &7(sales tax " + Txt.num(paid.tax()) + ")" : "") + ".");
+			Txt.send(player, "&aCollected &6" + Txt.num(paid.total()) + " &acoins" + (paid.tax() > 0 ? " &7(budget levy " + Txt.num(paid.tax()) + ")" : "") + ".");
 		}
 		for (Map.Entry<String, Integer> entry : List.copyOf(Bazaar.claim(id).items.entrySet())) {
 			int max = stack(entry.getKey(), 1).getMaxStackSize();

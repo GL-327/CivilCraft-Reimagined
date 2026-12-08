@@ -60,7 +60,7 @@ final class MiningGear {
 			.look(Look.of(Items.DIAMOND_PICKAXE).model("daniels_pickaxe"))
 			.stats(MINING_SPEED, 280, MINING_FORTUNE, 130)
 			.ability(Ability.of("Vein Memory", Trigger.PASSIVE, "Breaking an ore also breaks up to 7 connected blocks of the same ore, one every 2 ticks.", Gear::onEvents).cooldown(1))
-			.ability(Ability.of("Mother Lode", Trigger.RIGHT_CLICK, "For 20s every ore of the type you last mined within 24 blocks glows through walls, a gold beam leads you to the nearest one, and those ores give +50 Mining Fortune.",
+			.ability(Ability.of("Mother Lode", Trigger.RIGHT_CLICK, "For 20s every ore of the type you last mined within 24 blocks glows through walls and gives +50 Mining Fortune. A gold beam leads you to the nearest one.",
 				MiningAbilities::motherLode).mana(60).cooldown(60))
 			.lore("&7Every vein remembers the hand that opened it.")
 			.tier(3).source(Source.CRAFTED).sell(900_000).register();

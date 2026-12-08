@@ -141,6 +141,20 @@ public final class SlayerFamily {
 		return boss;
 	}
 
+	/** The System's file number for this family's boss. */
+	public String designation() {
+		return switch (mobs) {
+			case ZOMBIE -> "CRD-001";
+			case SPIDER -> "CRD-002";
+			case SKELETON -> "CRD-003";
+			case SLIME -> "CRD-004";
+			case ENDERMAN -> "CRD-005";
+			case WARDEN -> "CRD-006";
+			case PIGLIN -> "CRD-007";
+			default -> throw new IllegalStateException("No designation for " + mobs);
+		};
+	}
+
 	public int colour() {
 		return colour;
 	}

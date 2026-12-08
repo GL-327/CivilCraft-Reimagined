@@ -3,6 +3,7 @@ package com.civilcraft.settlement.siege;
 import com.civilcraft.core.Tasks;
 import com.civilcraft.core.config.Config;
 import com.civilcraft.core.data.JsonStore;
+import com.civilcraft.core.text.Sys;
 import com.civilcraft.core.text.Txt;
 import com.civilcraft.economy.Reason;
 import com.civilcraft.gather.Gathering;
@@ -127,6 +128,7 @@ public final class Sieges {
 		}
 		Siege siege = new Siege(settlement.id, table, RANDOM.nextDouble() * Math.PI * 2);
 		ACTIVE.put(settlement.id, siege);
+		Settlements.notice(settlement, "Containment failure at outstation " + settlement.name + ".");
 		Settlements.tell(settlement, "&c&lA siege! &7Monsters gather at the edge of the claim and march on the Cornerstone. Hold them back: ten that reach it and the night is lost.");
 		for (ServerPlayer player : Tasks.server().getPlayerList().getPlayers()) {
 			if (settlement.isMember(player.getUUID())) {
@@ -415,7 +417,7 @@ public final class Sieges {
 			Txt.send(player, "&aThe siege is broken! You receive &f" + essence + " &aFeral Essence.");
 			paid++;
 		}
-		Txt.broadcast("&6" + settlement.name + " held off a siege and its treasury received " + Txt.num(bank) + " coins.");
+		Sys.broadcast("Containment restored at outstation " + settlement.name + ". Treasury credited: " + Txt.num(bank) + " coins.");
 		Settlements.tell(settlement, "&7" + paid + " defender" + (paid == 1 ? "" : "s") + " shared the spoils" + (table.goods() > 0 ? ", and " + table.goods() + " Trade Goods went to the Town Board." : "."));
 		end(siege);
 	}
@@ -431,7 +433,7 @@ public final class Sieges {
 			Settlements.treasury(settlement).take(loss, Reason.SIEGE, "Siege lost");
 		}
 		Settlements.changed();
-		Txt.broadcast("&c" + settlement.name + " fell to a siege.");
+		Sys.broadcast("Outstation " + settlement.name + " suspended after containment failure.");
 		Settlements.tell(settlement, "&cThe siege is lost: the citizens stop working for " + SiegeRules.FAIL_PRODUCTION_DAYS + " days, the treasury loses "
 			+ Txt.num(loss) + " coins and appeal drops 10% for " + SiegeRules.FAIL_APPEAL_DAYS + " days.");
 		end(siege);

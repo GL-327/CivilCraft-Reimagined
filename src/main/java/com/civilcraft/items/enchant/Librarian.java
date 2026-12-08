@@ -91,7 +91,7 @@ final class Librarian {
 		StationTypes.register(StationType.of("librarian", "&dLibrarian")
 			.npc(VillagerProfession.LIBRARIAN)
 			.prompt("Browse books")
-			.dress((host, station) -> Dressing.label(host, 2.5, Txt.of("&dLibrarian")))
+			.dress((host, station) -> Dressing.label(host, 2.5, List.of(Txt.of("&dLibrarian"), Txt.of("&8Applied Research"))))
 			.onUse((player, station) -> new Menu(player).open()));
 	}
 

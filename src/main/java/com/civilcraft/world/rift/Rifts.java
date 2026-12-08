@@ -5,6 +5,8 @@ import com.civilcraft.core.Perms;
 import com.civilcraft.core.Tasks;
 import com.civilcraft.core.config.Config;
 import com.civilcraft.core.data.JsonStore;
+import com.civilcraft.core.text.Sys;
+import com.civilcraft.core.hud.Sidebar;
 import com.civilcraft.core.text.Txt;
 import com.civilcraft.items.ability.signature.PrismBolt;
 import com.civilcraft.items.relic.Relics;
@@ -72,10 +74,14 @@ public final class Rifts {
 	private static int tierBonus;
 	private static int intervalOverrideMinutes;
 
+	private static final double NEAR_RIFT = 48;
+	private static final int NEAR_RIFT_LOSS = 10;
+
 	private Rifts() {
 	}
 
 	public static void init() {
+		Sidebar.addLine(3, Rifts::fidelityLine);
 		Relics.setIncursionLocator(Rifts::nearestTo);
 		Bestiary.setRiftSpawn(RiftMobs::isRiftMob);
 		PrismBolt.riftMobs(RiftMobs::isRiftMob);
@@ -167,6 +173,18 @@ public final class Rifts {
 		return null;
 	}
 
+	private static Component fidelityLine(ServerPlayer player) {
+		double distance = Danger.distance(player.level(), player.blockPosition());
+		int fidelity = Danger.fidelity(distance);
+		for (Rift rift : ACTIVE) {
+			if (!rift.done() && rift.level == player.level() && rift.centre.distanceToSqr(player.position()) <= NEAR_RIFT * NEAR_RIFT) {
+				fidelity = Math.max(0, fidelity - NEAR_RIFT_LOSS);
+				break;
+			}
+		}
+		return Txt.of("&7" + Danger.ring(distance).name() + " &8| &7Fidelity " + fidelity + "%");
+	}
+
 	public static List<Rift> active() {
 		return List.copyOf(ACTIVE);
 	}
@@ -181,8 +199,8 @@ public final class Rifts {
 		Rift rift = new Rift(nextId++, chosen, RiftTier.of(ringTier), level, at);
 		rift.open(Config.get().riftOpenMinutes);
 		ACTIVE.add(rift);
-		Txt.broadcast("&5A " + chosen.title + " rift (tier " + Txt.roman(rift.tier.number()) + ") has opened at &d" + (int) at.x + ", " + (int) at.z
-			+ "&5. A purple beam marks it. It closes in " + Config.get().riftOpenMinutes + " minutes.");
+		Sys.broadcast("Unscheduled tunnel at " + (int) at.x + ", " + (int) at.z + ". Depth " + Txt.roman(rift.tier.number()) + ".");
+		Txt.broadcast("&5A purple beam marks the " + chosen.title + " tunnel. It closes in " + Config.get().riftOpenMinutes + " minutes.");
 		return rift;
 	}
 

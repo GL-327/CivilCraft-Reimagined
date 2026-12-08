@@ -4,6 +4,7 @@ import com.civilcraft.core.gui.Confirm;
 import com.civilcraft.core.gui.Icon;
 import com.civilcraft.core.gui.Menu;
 import com.civilcraft.core.text.Txt;
+import java.util.List;
 import com.civilcraft.economy.Coins;
 import com.civilcraft.economy.Reason;
 import com.civilcraft.world.station.Dressing;
@@ -69,7 +70,7 @@ final class RelicCurator {
 		StationTypes.register(StationType.of("relic_curator", "&dRelic Curator")
 			.npc(VillagerProfession.CARTOGRAPHER)
 			.prompt("Buy bag slots")
-			.dress((host, station) -> Dressing.label(host, 2.5, Txt.of("&dRelic Curator")))
+			.dress((host, station) -> Dressing.label(host, 2.5, List.of(Txt.of("&dRelic Curator"), Txt.of("&8Evidence Locker"))))
 			.onUse((player, station) -> new CuratorMenu(player).open()));
 	}
 }

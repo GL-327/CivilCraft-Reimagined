@@ -29,7 +29,7 @@ final class Powers {
 		}
 		Government.state().interestBp = basisPoints;
 		Government.save();
-		ActLog.announce(Citizens.name(actor) + " set the bank interest to " + String.format(Locale.ROOT, "%.2f", basisPoints / 100.0) + "% a week.");
+		ActLog.announce("Payroll interest set to " + String.format(Locale.ROOT, "%.2f", basisPoints / 100.0) + "% a week. Authorised: " + Citizens.name(actor) + ".");
 		return null;
 	}
 
@@ -69,7 +69,7 @@ final class Powers {
 		decision.key = settlementId;
 		decision.amount = amount;
 		Government.save();
-		ActLog.announce(Citizens.name(actor) + " granted " + Txt.num(amount) + " coins from the Treasury to " + settlementId + ".");
+		ActLog.announce("Budget transfer: " + Txt.num(amount) + " coins to outstation " + settlementId + ". Authorised: " + Citizens.name(actor) + ".");
 		return null;
 	}
 
@@ -94,7 +94,7 @@ final class Powers {
 		decision.vetoed = true;
 		s.vetoTerm = s.termStart;
 		Government.save();
-		ActLog.announce(Citizens.name(vice) + " vetoed the Chair: " + decision.text + ".");
+		ActLog.announce("Budget order vetoed by " + Citizens.name(vice) + ": " + decision.text + ".");
 		return null;
 	}
 

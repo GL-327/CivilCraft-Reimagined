@@ -47,7 +47,7 @@ final class SlayerAltar {
 				Vec3 at = host.pos();
 				BlockDisplayElement outer = host.add(Displays.fullBright(Displays.block(Displays.glass(IDLE_COLOUR), flame(0.55f))), 0, -FLAME_DEPTH, 0);
 				BlockDisplayElement inner = host.add(Displays.fullBright(Displays.block(Displays.concrete(IDLE_COLOUR), flame(0.3f))), 0, -FLAME_DEPTH, 0);
-				Dressing.label(host, 1.7, List.of(Txt.of("&5&lSlayer Altar"), Txt.of("&7Hunt a boss")));
+				Dressing.label(host, 1.7, List.of(Txt.of("&5&lSlayer Altar"), Txt.of("&8Containment Desk")));
 				int[] shown = {IDLE_COLOUR};
 				int[] beat = {0};
 				host.every(PULSE_TICKS, () -> {

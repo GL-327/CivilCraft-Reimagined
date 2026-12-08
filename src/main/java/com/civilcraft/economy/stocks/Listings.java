@@ -23,7 +23,7 @@ public final class Listings {
 		stock("ALT", "Altarworks Guild", 2_500, 0.003, "slayer_kills", 0.8, "Slayer bosses killed"),
 		stock("LRC", "Long Road Caravans", 1_500, 0.008, "caravan_value", 0.7, "Caravan deliveries times payout"),
 		stock("HSB", "Hearthstone Builders", 1_200, 0.007, "settlement_appeal", 0.4, "Total settlement appeal"),
-		stock("RWS", "Riftward Security", 1_800, 0, "rift_balance", 0.9, "Rifts closed minus rifts festered"),
+		stock("RWS", "Riftward Security", 1_800, 0, "rift_balance", 0.9, "Tunnels sealed minus tunnels left open"),
 		stock("RFA", "Runeforge Arms", 2_000, 0.004, "altar_crafts", 0.7, "Runic Altar crafts and reforges"),
 		stock("CBT", "Capitol Bonds Trust", 5_000, 0.010, "treasury", 0.3, "National Treasury balance"),
 		new Listing("SHRD", "Shardcoin", true, 120, 0, "rift_shards", 1.2, "Rift shards collected"),
