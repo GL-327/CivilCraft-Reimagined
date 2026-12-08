@@ -26,6 +26,10 @@ public final class Config {
 	public int tunnelReadPerTick = 80_000;
 	public int tunnelWritePerTick = 8_000;
 	public int tunnelChunksPerTick = 3;
+	/** Tunnel runs: the fee to sign on, minutes each copy stays open and minutes between route announcements. */
+	public long transferFee = 2_500;
+	public int tunnelWindowMinutes = 12;
+	public int tunnelAnnounceMinutes = 40;
 	public int autosaveMinutes = 5;
 	public long startingPurse = 2_000;
 	public long payConfirmAbove = 10_000;

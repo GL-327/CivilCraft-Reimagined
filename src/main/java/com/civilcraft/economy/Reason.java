@@ -31,6 +31,8 @@ public enum Reason {
 	STOCKS(Kind.TRANSFER),
 	BANK_UPGRADE(Kind.SINK),
 	STARTING_PURSE(Kind.SOURCE),
+	/** The fee to sign on for a tunnel run and what the sample case pays out. */
+	TUNNEL_RUN(Kind.ANY),
 	ADMIN(Kind.ANY),
 	OTHER(Kind.TRANSFER);
 

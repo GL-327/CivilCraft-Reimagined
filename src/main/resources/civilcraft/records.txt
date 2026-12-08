@@ -420,3 +420,63 @@ The origin tunnel is marked in the middle of the page with a red circle.
 Somebody has drawn over the circle in pen. A square base, a column and a little flag on top. It is a fair drawing of the monument.
 
 In the corner, in the same pen: "they built it on top."
+
+== copy_notice | SYSTEM | Site notices (copy) | tunnel_depth:1
+SITE NOTICES
+
+All contractors report to Transfers.
+All contractors report to Transfers.
+All contractros report to Trasnfers.
+--
+Canteen hours are unchanged.
+Canteen hours are unchanged.
+Canteen hours are.
+
+== copy_memo | MEMO | Memo: site coin (copy) | tunnel_depth:2
+To: all contractors
+Re: pay
+
+Again. Pay is issued in site coin. Site coin is good at the stores, the stores and the stores. It cannot be changed for home.
+--
+Your home is held for you until the end of your contract. The end of your contract is on your contract.
+
+If your contract has no end, see your supervisor. See your supervisor. See your
+
+== copy_survey | SURVEY | Survey log, 400 m (copy) | tunnel_depth:3
+Survey team 3. 400 m out from the mast. 400 m out.
+Fidelity 96. Fidelity 96. Fidelity
+
+Trees fine. Soil. I counted the rings on a stump out of habit. Forty one. Forty one. Forty.
+--
+There is a stump like it outside the canteen back. Same lean, same forty.
+
+So far so good.
+So far so good.
+So far so
+
+== copy_last | MEMO | To all staff (copy) | tunnel_depth:4
+To: all
+
+Head office has stopped. The crossing shows nothing coming back this week or next or next or next.
+--
+I have worked here. I know what a problem looks like.
+
+Carry on until you hear from me.
+Carry on until you hear.
+Carry on.
+
+== transfer_log | SYSTEM | Transfer log | tunnel_end | hidden
+MFLUX SITE SYSTEM
+TRANSFER LOG
+
+Contractor requested: origin.
+--
+Route supplied:
+site to copy
+copy to copy
+copy to copy
+copy to copy
+copy to site
+--
+Contractor returned to site.
+Protocol satisfied.

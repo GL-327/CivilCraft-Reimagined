@@ -21,7 +21,7 @@ bin/
 Thumbs.db
 
 # fabric
-run/
+/run/
 
 # java
 hs_err_*.log

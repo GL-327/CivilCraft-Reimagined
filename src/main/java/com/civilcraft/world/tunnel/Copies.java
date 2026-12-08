@@ -16,6 +16,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
+import java.util.function.Supplier;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Vec3i;
@@ -52,6 +53,7 @@ public final class Copies {
 	private static final int QUIET = Block.UPDATE_CLIENTS | Block.UPDATE_SKIP_ALL_SIDEEFFECTS;
 	private static final int ABOVE_SURFACE = 28;
 	private static final int BELOW_SURFACE = 12;
+	private static final int EDGE_INSET = 3;
 
 	private static final Map<ResourceKey<Level>, BitSet> USED = new HashMap<>();
 	private static final List<Handle> ACTIVE = new ArrayList<>();
@@ -81,6 +83,20 @@ public final class Copies {
 
 	/** Reserves a free plot in the copy dimension for {@code depth} and starts writing the degraded scan into it. */
 	public static Handle build(int depth, Scan scan, long seed) {
+		return start(depth, scan.minY, () -> scan.degradeTo(depth, seed));
+	}
+
+	/** The copy that comes after {@code from}: made from the scan of that copy, degraded once more. */
+	public static Handle buildNext(Handle from, long seed) {
+		if (from.copy == null || from.depth >= Tunnel.DEPTHS) {
+			throw new IllegalStateException("There is nothing deeper to copy from depth " + from.depth);
+		}
+		int depth = from.depth + 1;
+		Scan scan = from.copy;
+		return start(depth, scan.minY, () -> scan.degrade(depth, seed));
+	}
+
+	private static Handle start(int depth, int minY, Supplier<Scan> degraded) {
 		ServerLevel level = Tasks.server().getLevel(dimension(depth));
 		if (level == null) {
 			throw new IllegalStateException("There is no copy dimension for depth " + depth);
@@ -91,10 +107,10 @@ public final class Copies {
 			throw new IllegalStateException("Every plot at depth " + depth + " is taken");
 		}
 		used.set(plot);
-		Handle handle = new Handle(depth, level, plot, new BlockPos(plot % PLOTS_PER_ROW * PLOT_SPACING, scan.minY, plot / PLOTS_PER_ROW * PLOT_SPACING));
+		Handle handle = new Handle(depth, level, plot, new BlockPos(plot % PLOTS_PER_ROW * PLOT_SPACING, minY, plot / PLOTS_PER_ROW * PLOT_SPACING));
 		ACTIVE.add(handle);
 		long started = System.nanoTime();
-		CompletableFuture.supplyAsync(() -> scan.degradeTo(depth, seed)).whenComplete((copy, error) -> Tasks.server().execute(() -> {
+		CompletableFuture.supplyAsync(degraded).whenComplete((copy, error) -> Tasks.server().execute(() -> {
 			if (error != null) {
 				handle.ready.completeExceptionally(error);
 			} else if (!handle.released) {
@@ -118,6 +134,7 @@ public final class Copies {
 		private final List<ChunkPos> chunks = new ArrayList<>();
 		final CompletableFuture<Handle> ready = new CompletableFuture<>();
 		private BlockPos spot;
+		private BlockPos edge;
 		private Scan copy;
 		private Tasks.Handle task;
 		private int column;
@@ -153,6 +170,28 @@ public final class Copies {
 			return spot;
 		}
 
+		/** Where a team arrives: on the ground at the edge of the copy, a few blocks in from the north side. Final once ready. */
+		public BlockPos edge() {
+			return edge == null ? spot : edge;
+		}
+
+		/** The scan this copy was written from, for building the next copy. Null until the degraded scan is ready. */
+		public @Nullable Scan scan() {
+			return copy;
+		}
+
+		/** Where the first station prop made of {@code blockId} stands, or the spot if the place had none. Final once ready. */
+		public BlockPos propSpot(String blockId) {
+			if (copy != null) {
+				for (Scan.Prop prop : copy.props) {
+					if (blockId.equals(prop.block())) {
+						return origin.offset(prop.x(), propHeight(prop), prop.z());
+					}
+				}
+			}
+			return spot;
+		}
+
 		public CompletableFuture<Handle> ready() {
 			return ready;
 		}
@@ -173,6 +212,7 @@ public final class Copies {
 			copy = degraded;
 			degradeMillis = millis;
 			spot = origin.offset(findSpot());
+			edge = origin.offset(findEdge());
 			for (int cx = origin.getX() >> 4; cx <= (origin.getX() + copy.sx - 1) >> 4; cx++) {
 				for (int cz = origin.getZ() >> 4; cz <= (origin.getZ() + copy.sz - 1) >> 4; cz++) {
 					chunks.add(new ChunkPos(cx, cz));
@@ -187,16 +227,9 @@ public final class Copies {
 		private Vec3i findSpot() {
 			int x = copy.centreX;
 			int z = copy.centreZ;
-			for (int d = 0; d <= copy.sy; d++) {
-				for (int sign = 1; sign >= -1; sign -= 2) {
-					int y = copy.centreY + d * sign;
-					if (y >= 1 && y < copy.sy - 1 && standable(x, y, z)) {
-						return new Vec3i(x, y, z);
-					}
-					if (d == 0) {
-						break;
-					}
-				}
+			Vec3i found = standingAt(x, z);
+			if (found != null) {
+				return found;
 			}
 			int y = Math.max(1, Math.min(copy.sy - 3, copy.centreY));
 			for (int dx = -1; dx <= 1; dx++) {
@@ -209,6 +242,33 @@ public final class Copies {
 				}
 			}
 			return new Vec3i(x, y, z);
+		}
+
+		/** The first ground found walking in from the north side along the centre line; the centre spot when there is none. */
+		private Vec3i findEdge() {
+			for (int z = EDGE_INSET; z < copy.sz / 2; z++) {
+				Vec3i found = standingAt(copy.centreX, z);
+				if (found != null) {
+					return found;
+				}
+			}
+			return new Vec3i(copy.centreX, spot.getY() - origin.getY(), copy.centreZ);
+		}
+
+		/** The standable block in this column nearest the height of the original ground, or null. */
+		private @Nullable Vec3i standingAt(int x, int z) {
+			for (int d = 0; d <= copy.sy; d++) {
+				for (int sign = 1; sign >= -1; sign -= 2) {
+					int y = copy.centreY + d * sign;
+					if (y >= 1 && y < copy.sy - 1 && standable(x, y, z)) {
+						return new Vec3i(x, y, z);
+					}
+					if (d == 0) {
+						break;
+					}
+				}
+			}
+			return null;
 		}
 
 		private boolean standable(int x, int y, int z) {

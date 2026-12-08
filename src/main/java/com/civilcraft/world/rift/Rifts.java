@@ -21,6 +21,7 @@ import com.civilcraft.settlement.Settlements;
 import com.civilcraft.stats.damage.DamageEvents;
 import com.civilcraft.world.boss.EventSites;
 import com.civilcraft.world.capitol.Capitol;
+import com.civilcraft.world.tunnel.Tunnel;
 import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import java.util.ArrayList;
@@ -174,6 +175,9 @@ public final class Rifts {
 	}
 
 	private static Component fidelityLine(ServerPlayer player) {
+		if (Tunnel.isCopy(player.level())) {
+			return null;
+		}
 		double distance = Danger.distance(player.level(), player.blockPosition());
 		int fidelity = Danger.fidelity(distance);
 		for (Rift rift : ACTIVE) {

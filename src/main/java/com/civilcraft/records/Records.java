@@ -97,8 +97,8 @@ public final class Records {
 
 	static boolean knownSource(String source) {
 		return Set.of("join", "rift_close", "rift_deep", "nemesis_kill", "bazaar_trade", "stock_trade", "bank_deposit", "underground_bid", "vote",
-			"pet_found", "relic_equipped", "hpebm_fired", "crisis_end", "death_rare", "monument_night", "far_return").contains(source)
-			|| source.matches("ring:[1-4]|slayer:[a-z]+|worldboss:[a-z_]+|skill:(mining|farming|foraging|fishing)|death:[0-9]+");
+			"pet_found", "relic_equipped", "hpebm_fired", "crisis_end", "death_rare", "monument_night", "far_return", "tunnel_end").contains(source)
+			|| source.matches("ring:[1-4]|slayer:[a-z]+|worldboss:[a-z_]+|skill:(mining|farming|foraging|fishing)|death:[0-9]+|tunnel_depth:[1-4]");
 	}
 
 	public static void join(ServerPlayer player) {
@@ -184,6 +184,16 @@ public final class Records {
 		Profiles.of(player).markDirty();
 		roll(player, "death:" + data.deaths, 1);
 		roll(player, "death_rare", DEATH_CHANCE);
+	}
+
+	/** The first time a contractor arrives in the copy at this depth (1 to 4). */
+	public static void tunnelDepth(ServerPlayer player, int depth) {
+		first(player, "tunnel_depth:" + depth);
+	}
+
+	/** The first time a contractor continues from the deepest copy. */
+	public static void tunnelEnd(ServerPlayer player) {
+		first(player, "tunnel_end");
 	}
 
 	/** Using the Capitol Monument station. */

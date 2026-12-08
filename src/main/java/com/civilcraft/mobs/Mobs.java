@@ -76,6 +76,9 @@ public final class Mobs {
 	private static final AttachmentType<Owner> OWNER = AttachmentRegistry.create(Ids.of("mob_owner"),
 		builder -> builder.persistent(Owner.CODEC));
 
+	/** A name that replaces the type's in the name plate. Not saved: these are mobs that never outlive a session. */
+	private static final AttachmentType<String> ALIAS = AttachmentRegistry.create(Ids.of("mob_alias"));
+
 	private static final Identifier SPEED_ID = Ids.of("mob_speed");
 	private static final String GLOW_TEAM = "cc_glow_";
 	private static final String TAG = "civilcraft";
@@ -244,6 +247,12 @@ public final class Mobs {
 		refreshName(mob);
 	}
 
+	/** Shows {@code name} on the name plate in place of the mob's type name. */
+	public static void alias(LivingEntity entity, String name) {
+		entity.setAttached(ALIAS, name);
+		refreshName(entity);
+	}
+
 	/** {@code [Lv 12] Vicious Zombie ❤ 240/240}. Called whenever health changes. */
 	public static void refreshName(LivingEntity entity) {
 		MobProfile profile = entity.getAttached(PROFILE);
@@ -256,7 +265,8 @@ public final class Mobs {
 			name.append(Txt.of(tier.colour() + tier.name() + " "));
 		}
 		MobType type = MobType.byId(profile.typeId());
-		name.append(type != null ? Txt.of("&f" + type.name()) : entity.getType().getDescription().copy().withStyle(ChatFormatting.WHITE));
+		String alias = entity.getAttached(ALIAS);
+		name.append(alias != null ? Txt.of("&f" + alias) : type != null ? Txt.of("&f" + type.name()) : entity.getType().getDescription().copy().withStyle(ChatFormatting.WHITE));
 		double hp = entity.isAlive() ? Math.ceil(Vitals.hp(entity)) : 0;
 		name.append(Txt.of(" &c❤ &f" + Txt.compact(hp) + "&7/&f" + Txt.compact(profile.maxHp())));
 		entity.setCustomName(name);

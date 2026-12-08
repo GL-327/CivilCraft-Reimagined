@@ -107,6 +107,7 @@ public abstract class BossFight {
 	private final List<Telegraph> marks = new ArrayList<>();
 	private final List<Runnable> cleanups = new ArrayList<>();
 	private final ServerBossEvent bar;
+	private String shown;
 
 	private Mob boss;
 	private @Nullable Arena arena;
@@ -147,6 +148,7 @@ public abstract class BossFight {
 		this.level = level;
 		this.centre = centre;
 		this.radius = radius;
+		this.shown = type.name();
 		this.bar = new ServerBossEvent(UUID.randomUUID(), Txt.of("&c" + type.name()), BossEvent.BossBarColor.RED, BossEvent.BossBarOverlay.NOTCHED_10);
 	}
 
@@ -289,6 +291,13 @@ public abstract class BossFight {
 	/** Casts this move as soon as the boss is free (phase moves that are used once, or at once on entering a phase). */
 	protected final void castNext(Move move) {
 		this.forced = move;
+	}
+
+	/** Shows {@code name} on the boss bar and the name plate in place of the type's name. Call from {@link #onStart}. */
+	protected final void rename(String name) {
+		shown = name;
+		bar.setName(Txt.of("&c" + name));
+		Mobs.alias(boss, name);
 	}
 
 	protected final void barColour(BossEvent.BossBarColor colour) {
@@ -584,7 +593,7 @@ public abstract class BossFight {
 		Phase next = phases.get(phase - 1);
 		if (boss.getHealth() / boss.getMaxHealth() <= next.below()) {
 			phase++;
-			bar.setName(Txt.of("&c" + type.name() + " &7- Phase " + phase));
+			bar.setName(Txt.of("&c" + shown + " &7- Phase " + phase));
 			Sfx.play(level, boss.position(), SoundEvents.WARDEN_ROAR, 2f, 0.8f);
 			Shockwave.ring(level, boss.position(), 6, Shockwave.Options.DEFAULT);
 			next.onEnter().run();
@@ -595,7 +604,7 @@ public abstract class BossFight {
 		if (!enraged && enrageAt > 0 && age >= enrageAt) {
 			enraged = true;
 			bar.setColor(BossEvent.BossBarColor.RED);
-			bar.setName(Txt.of("&4&l" + type.name() + " &c(Enraged)"));
+			bar.setName(Txt.of("&4&l" + shown + " &c(Enraged)"));
 			tell("&4" + type.name() + " is enraged!");
 			Sfx.play(level, boss.position(), SoundEvents.ENDER_DRAGON_GROWL, 2f, 0.6f);
 		}
