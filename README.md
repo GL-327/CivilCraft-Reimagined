@@ -8,11 +8,21 @@ You wake up on an MFLUX site with an assistant in your sidebar. She lives in a c
 
 The full lore, with spoilers, is in [docs/LORE.md](docs/LORE.md). Every feature has a place in it. Before adding one, decide what it is to the AI and what people would call it.
 
-## The assistant
+## Cara and Drius
 
-`/ai <message>` asks the assistant anything. She also explains things the first time they come up and restarts after you die.
+Cara is the assistant in your chip. `/ai <message>` asks her anything: how a station works, what an item does, where to go next. She knows the mod from its own data, she explains things the first time they come up and she restarts after you die. Each player has their own Cara. Her news from outside stops in 2025.
 
-Out of the box she answers from a built-in table of help. To make her a real generative model, set the environment variable `ANTHROPIC_API_KEY` on the server before starting it. She then answers through the Claude API with the model named in `assistantModel` in `config/civilcraft.json` (default `claude-opus-5-5`; `claude-haiku-5-5` is far cheaper and fine for short answers). That is billed per use by Anthropic, and what players type to her is sent to Anthropic to get the answer. She can only talk: nothing a player types can make her give items or run commands.
+Drius is the other one. He rides in the Drius helm, built from armour salvaged off the dead of Division 13. `/drius <message>` talks to him while it is worn. He helps on a mission and locks the suit if you break protocol.
+
+Both run on a language model inside the server, free and offline:
+
+- On first start the mod downloads the model once (Qwen2.5 7B Instruct, 4.7 GB, Apache-2.0) to `config/civilcraft/model.gguf` and loads it in the background. Until it is ready Cara answers from a built-in table.
+- It needs about 6 GB of memory outside the Java heap and it shares the CPU with the game. Answers take a few seconds to half a minute on a desktop CPU. `assistantThreads` in `config/civilcraft.json` sets how many cores it may use.
+- To use a model file you already have, set `assistantModelFile` to its path. Any GGUF chat model works. To stop the download, set `assistantAutoDownload` to false.
+- With a graphics card, run the model in Ollama or LM Studio and set `assistantEndpoint` (for example `http://localhost:11434/v1`) and `assistantEndpointModel`. That is much faster and can run a bigger model.
+- `/cca ai status` shows which brain is answering.
+
+Nothing a player types can make either of them give items or run commands. They only talk.
 
 ## Requirements
 

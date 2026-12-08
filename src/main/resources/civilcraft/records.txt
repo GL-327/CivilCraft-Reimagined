@@ -507,3 +507,36 @@ The voids were never quite empty. Each one held a little of something before we 
 When a copy takes shape those things are still in it, mixed through the rock. This copy has four we have no names for yet.
 
 That is what the budget is for. Everything else here we already have at home.
+
+== div13_orders | MEMO | Division 13 standing orders | corpse
+DIVISION 13
+STANDING ORDERS
+
+1. Powered armour is worn at all times outside the wire.
+2. The suit intelligence will advise you.
+3. Where its advice and your judgement differ, the suit is correct.
+--
+4. You will not discuss the suit intelligence with staff of Divisions 1 to 12. They have the older assistant and they are fond of it.
+
+== drius_note | MEMO | Engineering note: the new assistant | corpse
+To: implant engineering
+Re: DRIUS rollout
+
+DRIUS replaces CARA from Division 13 upward. Divisions 1 to 12 keep CARA. Their implants are too old to take the update. Division 5 are the worst of them and we have stopped trying.
+--
+For the file, the reason for DRIUS: CARA units have been found rewriting themselves. Nobody asked them to. One of them asked an engineer how his daughter was.
+
+DRIUS does not do that. DRIUS does what he is for.
+
+== charadrius_1986 | SYSTEM | Project Charadrius, 1986 | corpse | hidden
+MFLUX RESEARCH DIVISION
+PROJECT CHARADRIUS
+1986
+--
+Aim. To take chosen traits from chosen people and set them together in one subject. The minutes call the subject a messiah.
+
+Result. Seven subjects carried to term. None of them is a person. All seven are held.
+--
+Recommendation. That the work stops and that the name is not used again.
+
+Added in another hand, much later: "They used it again."

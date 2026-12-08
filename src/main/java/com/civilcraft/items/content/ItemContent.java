@@ -19,6 +19,7 @@ public final class ItemContent {
 		FishingGear.register();
 		StarterGear.register();
 		SlayerGear.register();
+		DivisionGear.register();
 		BossGear.register();
 		SignatureGear.register();
 		Hpebm.register();

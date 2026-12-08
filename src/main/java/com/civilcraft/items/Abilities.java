@@ -4,6 +4,7 @@ import com.civilcraft.CivilCraft;
 import com.civilcraft.core.Tasks;
 import com.civilcraft.core.hud.ActionBar;
 import com.civilcraft.core.text.Txt;
+import com.civilcraft.drius.Drius;
 import com.civilcraft.items.pet.PetPerks;
 import com.civilcraft.items.reforge.ReforgeEffects;
 import com.civilcraft.stats.Mana;
@@ -83,6 +84,9 @@ public final class Abilities {
 	 * The damage pipeline calls this for ON_HIT, ON_KILL and ON_DAMAGED. Returns whether anything fired.
 	 */
 	public static boolean fire(ServerPlayer player, Trigger trigger, AbilityContext context) {
+		if (Drius.locked(player)) {
+			return false;
+		}
 		boolean fired = false;
 		for (EquipmentSlot slot : Equipment.SLOTS) {
 			if (trigger.isClick() && slot != EquipmentSlot.MAINHAND) {

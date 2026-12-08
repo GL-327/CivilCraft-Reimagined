@@ -2,6 +2,7 @@ package com.civilcraft.records;
 
 import com.civilcraft.core.gui.Icon;
 import com.civilcraft.core.gui.PagedMenu;
+import com.civilcraft.drius.Drius;
 import eu.pb4.sgui.api.ClickType;
 import eu.pb4.sgui.api.elements.BookElementBuilder;
 import eu.pb4.sgui.api.gui.BookGui;
@@ -74,6 +75,9 @@ public final class RecordsMenu extends PagedMenu<Doc> {
 
 	/** Opens the record as a book: the title on the first page, then the text. */
 	static void read(ServerPlayer player, Doc doc) {
+		if (doc.hidden() && Drius.restrictsRecord(player)) {
+			return;
+		}
 		BookElementBuilder book = new BookElementBuilder().setTitle(doc.title()).setAuthor("MFLUX");
 		List<String> pages = Pages.split(doc.title(), doc.body());
 		for (int i = 0; i < pages.size(); i++) {

@@ -42,6 +42,7 @@ public final class Records {
 	private static final double RIFT_DEEP_CHANCE = 0.5;
 	private static final double CRISIS_CHANCE = 0.5;
 	private static final double DEATH_CHANCE = 0.01;
+	private static final double CORPSE_CHANCE = 0.2;
 	private static final int SKILL_ODDS = 300;
 	private static final int DEEP_RIFT_TIER = 3;
 	private static final int OUTER_RING = 4;
@@ -97,7 +98,7 @@ public final class Records {
 
 	static boolean knownSource(String source) {
 		return Set.of("join", "rift_close", "rift_deep", "nemesis_kill", "bazaar_trade", "stock_trade", "bank_deposit", "underground_bid", "vote",
-			"pet_found", "relic_equipped", "hpebm_fired", "crisis_end", "death_rare", "monument_night", "far_return", "tunnel_end").contains(source)
+			"pet_found", "relic_equipped", "hpebm_fired", "crisis_end", "death_rare", "monument_night", "far_return", "tunnel_end", "corpse").contains(source)
 			|| source.matches("ring:[1-4]|slayer:[a-z]+|worldboss:[a-z_]+|skill:(mining|farming|foraging|fishing)|death:[0-9]+|tunnel_depth:[1-4]");
 	}
 
@@ -156,6 +157,11 @@ public final class Records {
 
 	public static void vote(ServerPlayer player) {
 		first(player, "vote");
+	}
+
+	/** Salvaging a fallen contractor. */
+	public static void corpse(ServerPlayer player) {
+		roll(player, "corpse", CORPSE_CHANCE);
 	}
 
 	public static void petFound(ServerPlayer player) {

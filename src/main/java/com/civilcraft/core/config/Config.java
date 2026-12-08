@@ -136,6 +136,12 @@ public final class Config {
 	public double miscopyFloaterChance = 0.25;
 	public int miscopyFloaterChunks = 5;
 	public int miscopyFloaterCapPerPlayer = 12;
+	/** Fallen contractors in the home world: one chunk in this many, only where fidelity is under the second number. */
+	public int driusCorpseOdds = 80;
+	public int driusCorpseFidelity = 60;
+	/** How long the suit stays locked after a protocol breach, and the quiet minutes before a no-mission reminder. */
+	public int driusLockSeconds = 6;
+	public int driusNudgeMinutes = 10;
 	public int miscopySunriseSeconds = 12;
 
 	/** The assistant in every player's head: its name and the model behind /ai when ANTHROPIC_API_KEY is set. */

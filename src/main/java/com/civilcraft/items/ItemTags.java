@@ -32,6 +32,10 @@ public final class ItemTags {
 		fixed("Contractor issue | Agriculture detail", "furrow_hoe", "bountiful_hoe", "garden_heart_overalls", "tiller", "harvestwarden");
 		fixed("Contractor issue | Forestry detail", "splitting_axe", "timberfall_axe", "canopy");
 		fixed("Contractor issue | Fisheries detail", "riverglass_rod", "tidecaller_rod", "emberline_rod", "magmaweave_rod", "angler", "tideborn");
+		fixed("Powered field armour | Division 13 issue", "division_plate");
+		fixed("Powered field armour | DRIUS fitted", "drius_helm");
+		fixed("Salvage | Division 13 issue", "division_scrap");
+		fixed("Field intelligence core | DRIUS", "drius_core", "drius_core_fragment");
 		fixed("Site material | Grade I", "feral_essence", "feral_heart");
 		fixed("Anomalous biological sample | Aquatic", "brine_scale", "abyssal_ink");
 		fixed("Anomalous biological sample | Thermal", "magma_scale", "molten_fin");

@@ -4,6 +4,7 @@ import com.civilcraft.assistant.Assistant;
 import com.civilcraft.bestiary.Bestiary;
 import com.civilcraft.collections.Collecting;
 import com.civilcraft.core.Core;
+import com.civilcraft.drius.Drius;
 import com.civilcraft.fishing.Angler;
 import com.civilcraft.gather.Gathering;
 import com.civilcraft.economy.Economy;
@@ -74,6 +75,7 @@ public class CivilCraft implements ModInitializer {
 		RareRolls.init();
 		Records.init();
 		Miscopy.init();
+		Drius.init();
 		Tunnel.init();
 		TunnelRuns.init();
 		Assistant.init();

@@ -4,6 +4,7 @@ import com.civilcraft.core.Tasks;
 import com.civilcraft.core.config.Config;
 import com.civilcraft.core.player.Profiles;
 import com.civilcraft.core.text.Txt;
+import com.civilcraft.drius.Drius;
 import com.civilcraft.economy.Coins;
 import com.civilcraft.economy.Reason;
 import com.civilcraft.mobs.Danger;
@@ -90,6 +91,7 @@ public final class Quests {
 		}
 		data.quest = null;
 		Profiles.of(player).markDirty();
+		Drius.abandoned(player);
 		Rituals.cancel(player.getUUID());
 		refreshBar(player);
 		return true;

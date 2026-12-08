@@ -3,6 +3,7 @@ package com.civilcraft.politics;
 import static com.civilcraft.politics.Government.DAY;
 
 import com.civilcraft.core.text.Txt;
+import com.civilcraft.drius.Drius;
 import com.civilcraft.economy.Coins;
 import com.civilcraft.economy.Reason;
 import com.civilcraft.economy.Treasury;
@@ -108,6 +109,7 @@ final class Coup {
 		attempt.lastTick = now;
 		s.coup = attempt;
 		Government.save();
+		Drius.coup(attempt.members);
 		ActLog.announce("Irregular activity logged at the monument: " + Citizens.name(leader) + " with " + members.size() + " staff.");
 		return null;
 	}

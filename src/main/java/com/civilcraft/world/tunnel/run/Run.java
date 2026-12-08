@@ -6,6 +6,7 @@ import com.civilcraft.core.config.Config;
 import com.civilcraft.core.player.Profiles;
 import com.civilcraft.core.text.Sys;
 import com.civilcraft.core.text.Txt;
+import com.civilcraft.drius.Drius;
 import com.civilcraft.economy.Coins;
 import com.civilcraft.economy.Reason;
 import com.civilcraft.gather.Gathering;
@@ -228,6 +229,7 @@ final class Run {
 			Sys.say(player, "Proceed to origin.");
 		}
 		buildScenery(here, start);
+		Drius.copyReady(here);
 		stage = 0;
 		keeper = null;
 		windowEnd = Tasks.tick() + Config.get().tunnelWindowMinutes * 1200L;
