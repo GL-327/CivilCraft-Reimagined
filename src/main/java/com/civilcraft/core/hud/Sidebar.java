@@ -60,7 +60,7 @@ public final class Sidebar {
 	private static final int TOP_SCORE = 1000;
 
 	private static final Objective OBJECTIVE_DATA = new Objective(new Scoreboard(), OBJECTIVE, ObjectiveCriteria.DUMMY,
-		Txt.of("&f&lMFLUX &8SIGMA-7"), ObjectiveCriteria.RenderType.INTEGER, false, BlankFormat.INSTANCE);
+		Txt.of("&f&lMFLUX &7SIGMA-7"), ObjectiveCriteria.RenderType.INTEGER, false, BlankFormat.INSTANCE);
 
 	private static final List<Line> LINES = new ArrayList<>();
 	// What each player's client currently shows, keyed by line id, so only changes are sent.
