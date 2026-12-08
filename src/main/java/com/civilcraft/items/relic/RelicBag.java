@@ -11,6 +11,7 @@ import com.civilcraft.items.CustomItem;
 import com.civilcraft.items.CustomItems;
 import com.civilcraft.items.ItemKind;
 import com.civilcraft.items.station.StationItems;
+import com.civilcraft.records.Records;
 import com.civilcraft.stats.PlayerStats;
 import java.util.ArrayList;
 import java.util.List;
@@ -92,6 +93,7 @@ public final class RelicBag {
 			} else {
 				stack.shrink(1);
 				data.relics.add(item.id());
+				Records.relicEquipped(player);
 				changed(profile);
 			}
 			refresh();

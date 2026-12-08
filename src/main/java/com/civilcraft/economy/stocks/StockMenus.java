@@ -15,6 +15,7 @@ import com.civilcraft.economy.market.StockMarket.NewsItem;
 import com.civilcraft.economy.market.StockMarket.Ticker;
 import com.civilcraft.economy.market.StockMarket.Trade;
 import com.civilcraft.economy.stocks.Listings.Listing;
+import com.civilcraft.records.Records;
 import com.civilcraft.vfx.Billboard;
 import com.civilcraft.world.station.Dressing;
 import com.civilcraft.world.station.StationType;
@@ -266,6 +267,9 @@ public final class StockMenus {
 			lines.add((buy ? "&7You pay &6" : "&7You receive &6") + Txt.num(quote.coins()));
 			Confirm.ask(player, "&8" + (buy ? "Buy " : "Sell ") + listing.symbol(), Icon.of(blockOf(listing)).name((buy ? "&aBuy " : "&cSell ") + listing.symbol()).lore(lines), () -> {
 				Stocks.Outcome outcome = buy ? Stocks.buy(player.getUUID(), listing.symbol(), quote.shares()) : Stocks.sell(player.getUUID(), listing.symbol(), quote.shares());
+				if (outcome.ok()) {
+					Records.stockTrade(player);
+				}
 				Txt.send(player, outcome.ok() ? "&a" + (buy ? "Bought " : "Sold ") + "&f" + Txt.num(outcome.shares()) + " " + listing.symbol() + " &afor &6" + Txt.num(outcome.coins()) + "&a." : "&c" + outcome.error());
 				open();
 			});

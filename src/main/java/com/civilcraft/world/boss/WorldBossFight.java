@@ -9,6 +9,7 @@ import com.civilcraft.mobs.Loot;
 import com.civilcraft.mobs.MobType;
 import com.civilcraft.mobs.Mobs;
 import com.civilcraft.mobs.boss.BossFight;
+import com.civilcraft.records.Records;
 import com.civilcraft.skills.Skill;
 import com.civilcraft.skills.Skills;
 import com.civilcraft.skills.XpTable;
@@ -221,6 +222,7 @@ public abstract class WorldBossFight extends BossFight {
 		Coins.give(player.getUUID(), outcome.coins(), Reason.MOB_KILL, type.name());
 		double xp = XpTable.worldBoss(tier);
 		Skills.addXp(player, Skill.COMBAT, xp);
+		Records.worldBoss(player, type.id());
 		Txt.send(player, "&6Tier " + tier + " reward &7- &e" + Txt.num(outcome.coins()) + " coins&7, &b" + Txt.num(xp) + " Combat XP");
 	}
 

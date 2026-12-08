@@ -9,6 +9,7 @@ import com.civilcraft.items.CustomItem;
 import com.civilcraft.items.CustomItems;
 import com.civilcraft.items.ability.slayer.Gear;
 import com.civilcraft.items.ability.slayer.PlayerState;
+import com.civilcraft.records.Records;
 import com.civilcraft.stats.Mana;
 import com.civilcraft.stats.Vitals;
 import com.civilcraft.stats.damage.Damage;
@@ -125,6 +126,7 @@ public final class Beams {
 			return false;
 		}
 		player.startUsingItem(InteractionHand.MAIN_HAND);
+		Records.hpebmFired(player);
 		state.active = true;
 		Sfx.play(player.level(), player.position(), SoundEvents.BEACON_ACTIVATE, 0.5f, 1.8f);
 		return true;

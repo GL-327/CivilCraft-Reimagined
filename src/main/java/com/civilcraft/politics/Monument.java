@@ -2,6 +2,7 @@ package com.civilcraft.politics;
 
 import com.civilcraft.core.text.Txt;
 import com.civilcraft.politics.State.Attempt;
+import com.civilcraft.records.Records;
 import com.civilcraft.vfx.Billboard;
 import com.civilcraft.world.station.Dressing;
 import com.civilcraft.world.station.Station;
@@ -35,6 +36,7 @@ final class Monument {
 	}
 
 	private static void use(ServerPlayer player, Station station) {
+		Records.monumentUsed(player);
 		Attempt attempt = Coup.current();
 		if (attempt != null) {
 			String problem = Coup.defend(player.getUUID());

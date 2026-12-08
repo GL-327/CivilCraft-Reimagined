@@ -20,6 +20,7 @@ import com.civilcraft.items.Tooltips;
 import com.civilcraft.items.Trigger;
 import com.civilcraft.items.relic.Relics;
 import com.civilcraft.items.station.StationItems;
+import com.civilcraft.records.Records;
 import com.civilcraft.skills.Skill;
 import com.civilcraft.skills.Skills;
 import com.civilcraft.stats.PlayerStats;
@@ -192,6 +193,7 @@ public final class Pets {
 	/** Gives the player a fresh level 1 pet item; for the systems that drop pets. */
 	public static void give(ServerPlayer player, String petId) {
 		StationItems.give(player, stack(petId, 0));
+		Records.petFound(player);
 		Txt.send(player, "&dPet &8| &7You found a &f" + PetTable.find(petId).name() + "&7! Right-click it to call it.");
 	}
 

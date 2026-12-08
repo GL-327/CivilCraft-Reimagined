@@ -11,6 +11,7 @@ import com.civilcraft.core.text.Txt;
 import com.civilcraft.economy.auction.Underground.Lot;
 import com.civilcraft.economy.auction.Underground.Session;
 import com.civilcraft.economy.market.CollectorLot;
+import com.civilcraft.records.Records;
 import com.civilcraft.vfx.Billboard;
 import com.civilcraft.vfx.Clickable;
 import com.civilcraft.vfx.FloatingItem;
@@ -118,6 +119,9 @@ final class UndergroundStage implements Underground.Listener {
 			return;
 		}
 		String error = Underground.bid(player.getUUID(), player.getPlainTextName(), amount);
+		if (error == null) {
+			Records.undergroundBid(player);
+		}
 		Txt.send(player, error == null ? "&aBid placed: &6" + Txt.num(amount) + "&a." : "&c" + error);
 	}
 

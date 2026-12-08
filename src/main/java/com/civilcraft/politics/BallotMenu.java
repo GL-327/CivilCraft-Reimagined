@@ -4,6 +4,7 @@ import com.civilcraft.core.gui.Icon;
 import com.civilcraft.core.gui.PagedMenu;
 import com.civilcraft.core.text.Txt;
 import com.civilcraft.politics.State.Candidate;
+import com.civilcraft.records.Records;
 import eu.pb4.sgui.api.ClickType;
 import java.util.List;
 import net.minecraft.server.level.ServerPlayer;
@@ -45,6 +46,7 @@ final class BallotMenu extends PagedMenu<Candidate> {
 	protected void clicked(Candidate candidate, ClickType click) {
 		String problem = Election.vote(player.getUUID(), candidate.office, candidate.id, Government.now());
 		if (problem == null) {
+			Records.vote(player);
 			Txt.actionBar(player, "&aVote cast for " + Citizens.name(candidate.id));
 		} else {
 			Txt.send(player, "&c" + problem);

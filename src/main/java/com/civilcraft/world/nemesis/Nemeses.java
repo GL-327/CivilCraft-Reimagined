@@ -17,6 +17,7 @@ import com.civilcraft.mobs.MobProfile;
 import com.civilcraft.mobs.MobTiers;
 import com.civilcraft.mobs.MobType;
 import com.civilcraft.mobs.Mobs;
+import com.civilcraft.records.Records;
 import com.civilcraft.skills.Skill;
 import com.civilcraft.skills.Skills;
 import com.civilcraft.skills.XpTable;
@@ -647,6 +648,7 @@ public final class Nemeses {
 			}
 			boolean vengeance = winner.getUUID().equals(live.owner()) && killer != null && killer.getUUID().equals(player);
 			pay(winner, rank, share, vengeance);
+			Records.nemesisKill(winner);
 		});
 		Hunt.nemesisKilled(rank, shares);
 		Txt.broadcast("&6" + grudge.name + " &7has fallen. Rank " + Txt.roman(rank) + ".");

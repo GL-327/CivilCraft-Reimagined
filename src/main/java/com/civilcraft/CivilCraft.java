@@ -13,6 +13,7 @@ import com.civilcraft.mobs.Mobs;
 import com.civilcraft.mobs.boss.BossFight;
 import com.civilcraft.mobs.example.BarrowBrute;
 import com.civilcraft.politics.Politics;
+import com.civilcraft.records.Records;
 import com.civilcraft.slayer.Slayers;
 import com.civilcraft.skills.Skill;
 import com.civilcraft.skills.Skills;
@@ -67,6 +68,7 @@ public class CivilCraft implements ModInitializer {
 		Seasons.init();
 		Nemeses.init();
 		RareRolls.init();
+		Records.init();
 		PetFinds.setBeeSeason(() -> Seasons.current() == Season.BLOOMTIDE);
 		Slayers.setCombatLevel(player -> Skills.level(player, Skill.COMBAT));
 		Bank.setSkillLevel(player -> Arrays.stream(Skill.values()).mapToInt(skill -> Skills.level(player, skill)).max().orElse(0));

@@ -12,6 +12,7 @@ import com.civilcraft.mobs.Mobs;
 import com.civilcraft.mobs.MobProfile;
 import com.civilcraft.politics.Perk;
 import com.civilcraft.politics.Perks;
+import com.civilcraft.records.Records;
 import com.civilcraft.skills.Skill;
 import com.civilcraft.skills.Skills;
 import com.civilcraft.skills.XpTable;
@@ -299,6 +300,7 @@ public final class Rift {
 	}
 
 	private void reward(ServerPlayer player) {
+		Records.riftClosed(player, tier.number());
 		double mf = 1 + PlayerStats.get(player, Stat.MAGIC_FIND) / 100;
 		double scale = Rifts.rewardScale(player);
 		RandomSource random = level.getRandom();

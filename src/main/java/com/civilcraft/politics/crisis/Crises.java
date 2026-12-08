@@ -13,6 +13,7 @@ import com.civilcraft.economy.stocks.Stocks;
 import com.civilcraft.politics.ActLog;
 import com.civilcraft.politics.Government;
 import com.civilcraft.politics.crisis.CrisisType.Response;
+import com.civilcraft.records.Records;
 import com.civilcraft.settlement.Settlement;
 import com.civilcraft.settlement.Settlements;
 import com.civilcraft.settlement.caravan.Caravans;
@@ -271,6 +272,7 @@ public final class Crises {
 		save();
 		if (type != null) {
 			ActLog.announce("The " + type.title + " has passed.");
+			Records.crisisEnd();
 		}
 		Bandits.end();
 		WorldEffects.apply();

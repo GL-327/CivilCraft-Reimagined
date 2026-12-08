@@ -8,6 +8,7 @@ import com.civilcraft.core.text.Txt;
 import com.civilcraft.economy.Coins;
 import com.civilcraft.economy.Ledger;
 import com.civilcraft.politics.Government;
+import com.civilcraft.records.Records;
 import eu.pb4.sgui.api.ClickType;
 import java.time.Instant;
 import java.time.ZoneId;
@@ -74,6 +75,9 @@ final class BankMenu extends Menu {
 	}
 
 	private void moved(long amount, String verb) {
+		if (amount > 0) {
+			Records.bankDeposit(player);
+		}
 		Txt.send(player, amount > 0 ? "&a" + verb + " &6" + Txt.num(amount) + "&a." : "&cNothing moved: check your purse and your deposit cap.");
 		refresh();
 	}

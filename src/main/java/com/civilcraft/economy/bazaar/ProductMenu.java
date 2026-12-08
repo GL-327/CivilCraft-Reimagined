@@ -14,6 +14,7 @@ import com.civilcraft.economy.market.OrderBook;
 import com.civilcraft.politics.Perk;
 import com.civilcraft.politics.Perks;
 import com.civilcraft.politics.Taxes;
+import com.civilcraft.records.Records;
 import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.server.level.ServerPlayer;
@@ -123,6 +124,7 @@ final class ProductMenu extends Menu {
 				return;
 			}
 			BazaarMenu.deliver(player);
+			Records.bazaarTrade(player);
 			Txt.send(player, "&aBought &f" + outcome.items() + " &afor &6" + Txt.num(outcome.coins()) + "&a.");
 			if (outcome.items() < amount) {
 				Txt.send(player, "&e" + BazaarMenu.quotaNote(player.getUUID(), product.id(), true));
@@ -155,6 +157,7 @@ final class ProductMenu extends Menu {
 				return;
 			}
 			BazaarMenu.deliver(player);
+			Records.bazaarTrade(player);
 			if (outcome.items() < amount) {
 				Txt.send(player, "&e" + BazaarMenu.quotaNote(player.getUUID(), product.id(), false));
 			}

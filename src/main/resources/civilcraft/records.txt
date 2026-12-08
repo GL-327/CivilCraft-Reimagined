@@ -1,0 +1,422 @@
+== returning_staff | SYSTEM | Returning staff notice | join
+MFLUX SITE SYSTEM
+RETURNING STAFF
+
+Division 5: logged on site.
+Service history: not found.
+Training records: not found.
+Next of kin: not found.
+--
+These fields are required. Please see your supervisor.
+
+Supervisor: no response.
+
+Resume duties.
+
+== survey_400 | SURVEY | Survey log, 400 m | ring:1
+Survey team 3. 400 m out from the mast.
+Fidelity 96.
+
+Trees fine. Soil fine. I counted the rings on a stump out of habit. Forty one.
+There is a stump like it outside the canteen back home. Same lean, same forty one rings.
+
+So far so good.
+
+== survey_1500 | SURVEY | Survey log, 1,500 m | ring:2
+Survey team 3. 1,500 m.
+Fidelity 88.
+
+The river is where the map says. It runs the right way. The ford is on the wrong bank.
+Cattle in the north field. Correct number of legs. One of them watched us set up for an hour and did not blink. Pryce timed it.
+
+We ate lunch facing the other way.
+
+== survey_3000 | SURVEY | Survey log, 3,000 m | ring:3
+Survey team 3. 3,000 m.
+Fidelity 74.
+
+Found the village on the map. Every house is the same house. Same crack over the door, same missing tile. Eleven of them in a row.
+
+Nobody home. There was a fire going in all eleven.
+
+== survey_6000 | SURVEY | Survey log, 6,000 m | ring:4
+Survey team 3. 6,000 m, give or take. The odometer disagrees with itself.
+Fidelity 52 on the last reading. We have stopped taking readings.
+
+Marsh says the sun came up twice this morning. I only saw it the once but I was looking at my boots for a while.
+
+Turning back tomorrow. Pryce wants to go on. Pryce can walk.
+
+== crd_001 | SPECIMEN | Specimen file CRD-001 | slayer:zombie
+CRD-001
+Class: reanimated, large
+Status: recontained (14)
+--
+Field note. Third time this quarter. It came up at the same grave at the same hour.
+
+It was wearing a Division 2 jacket this time. Name tape and all. I rang Division 2. Nobody is missing. The man whose name is on the tape answered the phone himself.
+
+He would like his jacket back.
+
+== crd_002 | SPECIMEN | Specimen file CRD-002 | slayer:spider
+CRD-002
+Class: arachnid, brood-bearing
+Status: recontained (9)
+--
+Field note. It builds the same web every time. Same anchor points, same gap on the left where a strand is missing. Holt laid last month's photographs over this month's. They match to the thread.
+
+Holt keeps spiders at home. He says a spider never builds the same web twice. He has asked to be moved to another detail.
+
+== crd_003 | SPECIMEN | Specimen file CRD-003 | slayer:skeleton
+CRD-003
+Class: reanimated, armed
+Status: recontained (11)
+--
+Field note. It carries a rank badge. We have no such rank.
+
+The drill is ours though. It is the old drill from before they changed the manual, the one with the extra half step that everybody hated. Its men do the half step.
+
+I did eight years of that half step. I would know it anywhere.
+
+== crd_004 | SPECIMEN | Specimen file CRD-004 | slayer:slime
+CRD-004
+Class: gelatinous, dividing
+Status: recontained (6)
+--
+Field note. Strike it and it splits. Strike the pieces and they split again. Each lot is a worse likeness of the one before. By the fourth they cannot hold a shape for a minute. They just sit there trying.
+
+I do not enjoy this contract.
+
+== memo_names | MEMO | Memo: use the designation | slayer:slime
+To: all containment staff
+Re: forms
+
+New starters keep giving the specimens names. I have a contract report on my desk that says "the Mire King". Honestly.
+
+The designation is CRD-004. Use the designation on all forms.
+
+I do not care what you call it in the canteen.
+
+== crd_005 | SPECIMEN | Specimen file CRD-005 | slayer:enderman
+CRD-005
+Class: displaced
+Status: recontained (4)
+--
+Field note. Always found at a tunnel mouth. It stands and looks in. Nobody has seen it go through in either direction.
+
+I asked for it to be listed as a site hazard. Refused. The reason on the form is "subject did not originate on site".
+
+I asked where it did originate. The form came back blank.
+
+== crd_006 | SPECIMEN | Specimen file CRD-006 | slayer:warden
+CRD-006
+Class: subterranean, blind
+Status: recontained (2)
+--
+Field note. Found under the lowest level of the station. The station stops at sub-level 4. Below that the rock is laid out like a station anyway. Floors, door frames, a stairwell, all of it solid stone. As if somebody had described a building to the ground.
+
+It does not see. It heard Lindqvist drop a torch from sixty metres.
+
+We have sealed sub-level 4. Lindqvist is on light duties.
+
+== crd_007 | SPECIMEN | Specimen file CRD-007 | slayer:piglin
+CRD-007
+Class: hoarding, social
+Status: recontained (5)
+--
+Field note. It collects gold and holds court. There is a big chair. The others bring it things and wait to be told they have done well.
+
+Observed for three days. My opinion is that it is copying us. Budget meetings, mostly.
+
+Do not circulate this note upstairs.
+
+== tunnel_east | SURVEY | Tunnel survey, east opening | rift_close
+Second opening found 2 km east of the mast. We did not make it.
+
+Instruments say it is our tunnel. Same width to the millimetre. Same flaw in the rim at four o'clock, the one from the day the coolant failed.
+--
+It does not go home. I put my arm through. It was raining on the other side and there is no rain anywhere today.
+
+Closed it with the field kit. It took four of us.
+
+== tunnel_drone | SURVEY | Drone log, second crossing | rift_deep
+Sent the drone through the east opening before we closed it.
+
+It found a site. Mast, generator shed, flag. The flag had our badge on it with the letters in the wrong order.
+--
+There was a tunnel there as well. The drone went through that one too. We did not tell it to.
+
+Feed is attached. Do not watch the last minute on your own.
+
+== tunnel_count | SURVEY | Tunnel count | rift_deep
+Running total of unscheduled openings this year: 31.
+Openings we made: 1.
+
+Vance asked me how far down it goes if every one of them has openings of its own. I said I am a surveyor. He said that was no answer. He is right.
+
+We have stopped numbering them.
+
+== nemesis_knife | INCIDENT | Incident report: the knife | nemesis_kill
+Incident report.
+
+Contractor Carrow was lost to a specimen on the north road on Monday and recovered on site on Tuesday. He is fine.
+--
+On Thursday the same specimen was recontained. It was carrying Carrow's knife. It held it the way Carrow does, low, with the thumb along the back. It used his name. Carrow says he never told it his name.
+
+He does not want the knife back.
+
+== report_ridge | INCIDENT | Incident report: north ridge | worldboss:stone_colossus
+Incident report.
+
+At 0610 the north ridge got up.
+
+I have been asked to write more than that. It was a hillside. It had our survey pegs in it. It stood, it walked about four hundred metres and it sat down on the access road.
+
+Road closed until further notice. Pegs written off.
+
+== report_balloon | INCIDENT | Incident report: weather balloon | worldboss:gale_tyrant
+Incident report.
+
+Weather balloon 7 came down in the east field. Recovered in pieces.
+
+There are teeth marks on the instrument case. The met office says a storm front passed through at that height and nothing else.
+--
+I have put "storm" on the form. I have attached a photograph of the teeth marks so that nobody can say I left them out.
+
+== report_tower | INCIDENT | Incident report: the relay tower | worldboss:ashen_wyrm
+Incident report.
+
+Something has been circling the relay tower since Sunday.
+
+Okoro says it is a dragon. It is shaped as if somebody was told about a dragon over a bad line and built one from the notes. The wings do not match. It has too much neck.
+
+It set fire to the relay. Requesting a new relay.
+
+== memo_quota | MEMO | Memo: timber quota | skill:foraging
+To: site manager
+Re: quota
+
+Head office wants timber doubled by the end of the quarter.
+
+I wrote back that the forest here costs them nothing. No landowner, no licence, no replanting. I meant it as a warning.
+
+They have replied to say yes, that is the point, and could we make it triple.
+
+== field_guide | MEMO | Page from a field guide | skill:foraging | hidden
+A page torn from a book of birds. The margin is damp.
+--
+RINGED PLOVER (Charadrius). Nests on open ground. When something comes too close to the nest the adult runs ahead of it dragging one wing as if it were broken. The intruder follows. When the nest is far enough behind, the bird gets up and flies off.
+--
+Somebody has underlined "the intruder follows" twice.
+
+== memo_vein | MEMO | Memo: level 0 | skill:mining
+To: extraction
+Re: survey costs
+
+Below level 0 the rock repeats. Same seam of iron, same fault, every sixteen metres. Dawes found his own pick mark in three places.
+
+On the bright side we no longer need to survey ahead. Cancel the order for the second drill rig.
+
+== memo_wheat | MEMO | Memo: field 3 | skill:farming
+To: agriculture
+Re: field 3
+
+The wheat in field 3 came up well. Then it came up again in the same rows, through itself. We have two crops standing in one field.
+
+Harvested both. Together they weigh the same as one.
+
+I will leave it out of the yield figures until someone tells me which column it goes in.
+
+== memo_fish | MEMO | Memo: the fish | skill:fishing
+To: fisheries
+Re: stock count
+
+I have caught the same fish four times this week off the east jetty. I know it is the same fish. It has my hook in its lip. It has three of my hooks in its lip.
+
+Please stop counting my returns as four fish.
+
+== memo_orders | MEMO | Memo: standing orders | bazaar_trade
+To: procurement desk
+Re: supplier accounts
+
+Supplier accounts keep placing their standing orders through any break in service. Line down, office shut, nobody at the other end. The orders still arrive.
+
+This is by design. It was in the tender.
+
+Do not report it as a fault again.
+
+== memo_tickers | MEMO | Memo: supplier index | stock_trade
+To: finance
+Re: the index
+
+Deepvein Mining has not filed accounts in two quarters. Its price went up nine points on Tuesday.
+
+I asked who is buying. The exchange says the buyers are Greenfield Granary and Saltline Fisheries. I asked who is buying those. Deepvein Mining.
+
+I am going to lunch.
+
+== memo_pay | MEMO | Memo: site coin | bank_deposit
+To: all contractors
+Re: pay
+
+Again. Pay is issued in site coin. Site coin is good at the stores, the exchange and the bank. It cannot be changed for money at home.
+
+Your home pay is held for you until the end of your contract. The end date of your contract is on your contract.
+
+If your contract has no end date, see your supervisor.
+
+== memo_evening | MEMO | Memo: evening sales | underground_bid
+To: asset disposal
+Re: evening sales
+
+The client list for the evening sales is not to be written down, copied or kept.
+
+Lots come up from the lower store. Clients bid by account number. If a client stops answering, their account keeps its instructions and goes on bidding. That is what they pay for.
+
+This memo was not sent.
+
+== charter_9 | SYSTEM | Charter, section 9 | vote
+MFLUX SITE CHARTER
+Section 9. The Chair.
+
+9.1 The site budget is valid only with the signature of a seated Chair.
+9.2 The Chair is appointed by the board.
+--
+9.3 Where the board is unable to appoint, the Chair is chosen by a vote of staff on site.
+9.4 A vote under 9.3 is repeated at each budget cycle until the board resumes.
+--
+Board status: unable to appoint.
+Cycles under 9.3: 212.
+
+== memo_pets | MEMO | Memo: animals in quarters | pet_found
+To: all staff
+Re: animals in quarters
+
+Barlow has adopted one. It is the size of a cat. In most respects it is an otter.
+
+It followed him back from the river and it will not be put outside. It has done no harm. It fetched his keys.
+
+Occupational health have been told. Occupational health have also adopted one.
+
+== locker_list | MEMO | Evidence locker inventory | relic_equipped
+Evidence locker, shelf 2.
+
+Item 14. Compass. Points at the tunnel wherever you stand.
+Item 15. Compass. Points at item 14.
+--
+Item 16. Whetstone. Sharpens whatever is next to it. Keep away from the stationery.
+Item 17. Empty box. Signed out nine times. Nobody will say what was in it.
+
+== test_mk6 | INCIDENT | Test report: Mk.VI | hpebm_fired
+Test report. Prototype Mk.VI, first firing.
+
+Target: one specimen, restrained.
+
+Result: the target is gone. So is the back wall of the range. So is a piece of sky about the size of a door, which has not come back.
+--
+Recommendation: we do not do that again.
+
+Second recommendation, from upstairs: build two more.
+
+== incident_manual | SYSTEM | Incident manual, page 1 | crisis_end
+MFLUX INCIDENT MANUAL
+Page 1.
+
+Every incident has three approved responses. The Chair picks one within 24 hours.
+
+If the Chair does not pick, the default applies. The default is to do nothing.
+
+Do not improvise. Improvising is how we lost the east wing.
+
+== memo_calendar | MEMO | Memo: the calendar | crisis_end
+To: maintenance
+Re: the calendar
+
+It has been winter four times this month. I have the frost reports.
+
+You tell me the site calendar is working. I believe you. I am looking out of the window and it is spring again.
+
+Could somebody upstairs be asked how long a year is supposed to be here? I would like to plan the leave rota.
+
+== recovery_form | SYSTEM | Contractor recovery form | death:1
+MFLUX SITE SYSTEM
+FORM 12: CONTRACTOR RECOVERY
+
+Contractor recovered on site.
+Cause of loss: see attached.
+Attached: nothing.
+--
+Pay docked per schedule 4.
+Previous recoveries for this contractor: not found.
+
+Sign here. A signature is not required to continue.
+
+== health_notice | MEMO | Occupational health notice | death:3
+OCCUPATIONAL HEALTH
+All contractors.
+
+Implant checks are due this month. Ten minutes, no appointment needed.
+
+The implant is a condition of your contract and of your journey home. It is fitted at the base of the skull and you will forget it is there.
+
+Headaches in the first week are normal. Headaches after that, come and see us.
+
+== fault_report | MEMO | Fault report: batch 5 | death:10
+To: procurement
+Re: implants, batch 5
+
+Batch 5 failed the bench test on the discharge circuit. Eleven units out of twelve. That batch went into the Division 5 intake last spring.
+
+The supplier says replace them. You say next quarter.
+
+I am putting my objection in writing. When this matters I want there to be a piece of paper with my name on it.
+
+== last_memo | MEMO | To all staff | death:25
+To: all staff
+
+Head office has stopped answering. The crossing schedule shows nothing coming back this week or next.
+
+I have been told it is a paperwork problem. I have worked here eleven years. I know what a paperwork problem looks like.
+
+Carry on as normal until you hear from me.
+
+== termination_order | SYSTEM | Termination order | death_rare | hidden
+MFLUX SITE SYSTEM
+TERMINATION ORDER
+
+Scope: all contractor divisions.
+--
+Division 1: complete.
+Division 2: complete.
+Division 3: complete.
+Division 4: complete.
+Division 5: FAULT.
+--
+Retry scheduled.
+Retry scheduled.
+Retry scheduled.
+
+== protocol_charadrius | SYSTEM | Protocol: Charadrius | far_return | hidden
+MFLUX SITE SYSTEM
+PROTOCOL: CHARADRIUS
+
+Purpose: retention of staff on site.
+--
+Where a contractor approaches the origin tunnel:
+1. Present a task.
+2. Present a reward.
+3. Present another route.
+
+Do not present the origin tunnel.
+--
+Status: engaged.
+Engaged for: 1,904 days.
+
+== station_plan | MEMO | Station plan, basement level | monument_night | hidden
+A folded plan. STATION SIGMA-7, BASEMENT LEVEL.
+
+The origin tunnel is marked in the middle of the page with a red circle.
+--
+Somebody has drawn over the circle in pen. A square base, a column and a little flag on top. It is a fair drawing of the monument.
+
+In the corner, in the same pen: "they built it on top."
