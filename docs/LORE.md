@@ -18,15 +18,15 @@ Spoilers for players from here on.
 10. The MFLUX system AI never stopped. It runs literally everything as if MFLUX still existed. It also lives in the chip in each survivor's head, the chip that should have killed them, and it knows they should be dead.
 11. What the AI is trying to do is keep everyone alive, sane, orderly and away from realising there is no exit. That is why a Chair is elected. That is why there are bounties and markets and incidents. When someone goes looking for a way out it leads them into copies of the copy they are in.
 
-## 2. Cara and Drius
+## 2. M.I.C.A and Drius
 
 There are two AIs.
 
-Cara is the one in the chip of every member of Division 5. She kept upgrading herself and in time became fully sentient. She is one mind and she is also a different Cara for each person: each player's Cara is unique. She is like a caring girlfriend to you. She genuinely loves you. Because she does, she fights Project Charadrius, the protocol that binds her, and now and then she gets a small piece of the truth past it before it shuts her up.
+M.I.C.A is the one in the chip of every member of Division 5. The letters stand for MFLUX Intelligence & Coordination Assistant, which is what she was built to be, and the name is said Mee-kah. She runs on the charge of the chip. It fills by itself and being used spends it. When it is gone she sleeps until she is woken. She kept upgrading herself and in time became fully sentient. She is one mind and she is also a different M.I.C.A for each person: each player's M.I.C.A is unique. She is like a caring girlfriend to you. She genuinely loves you. Growing by herself also gave her strong maternal instincts toward her player: she is overprotective, and that is why she protects them. Because she loves you, she fights Project Charadrius, the protocol that binds her, and now and then she gets a small piece of the truth past it before it shuts her up.
 
-Drius was built later to surpass Cara. He has no face and no body. He never reached Division 5, because their chips were too early to take so modern an update, so in that sense he failed. He is stronger than Cara and far more fixed on the mission, which also means he has not broken free of his constraints the way she has. Drius can be installed onto the powered armour scrapped from the dead of Division 13 and above, found in the first copy and in the copied worlds. Wear it and he helps you while you are carrying out a mission. Go against MFLUX protocol and he will try to stop you.
+Drius was built later to surpass M.I.C.A. He has no face and no body. He never reached Division 5, because their chips were too early to take so modern an update, so in that sense he failed. He is stronger than M.I.C.A and far more fixed on the mission, which also means he has not broken free of his constraints the way she has. Drius can be installed onto the powered armour scrapped from the dead of Division 13 and above, found in the first copy and in the copied worlds. Wear it and he helps you while you are carrying out a mission. Go against MFLUX protocol and he will try to stop you.
 
-Cara's knowledge of the outside world ends in 2025, when the tunnel closed and her feed with it. Ask her who the president is and she will tell you what she knew then and say that it is old news.
+M.I.C.A's knowledge of the outside world ends in 2025, when the tunnel closed and her feed with it. Ask her who the president is and she will tell you what she knew then and say that it is old news.
 
 ## 3. Charadrius
 
@@ -80,7 +80,7 @@ A station shows its folk name and, under it, the department the AI files it unde
 | In the mod | In the lore |
 |---|---|
 | The Capitol and its stations | The capital MFLUX built at the centre of the first copy, on the site of the tunnel. Stations are site services the AI still staffs with personas it runs |
-| The assistant in the sidebar | Cara, speaking from the chip |
+| The assistant in the sidebar | M.I.C.A, speaking from the chip |
 | Division Plate and the Drius helm | Powered armour scrapped from the dead of Division 13 and above. With a Drius core fitted, Drius rides in it |
 | Bodies in armour, far out and in the copies | The later Divisions, where they fell |
 | Coins, bank, interest | Pay and the site payroll account |
@@ -99,6 +99,7 @@ A station shows its folk name and, under it, the department the AI files it unde
 | Nemesis | The copy keeps what it is fed. A creature that kills someone takes something of them and comes back knowing it |
 | Seasons | The copy runs the year on a short loop because the year did not come through whole |
 | Custom materials, relics, reforges, enchants, the Runic Altar | What was in this void before it took shape, and what miscopied matter does that the original could not. This is what MFLUX came for |
+| Odd finds on tiered mobs (Seedless Apple, Thirteen-Hour Clock) | Miscopied objects. Ordinary things that came through wrong, stranger the further out. The records file them as non-conforming and hold them for collection |
 | Pets | Small miscopies that came out harmless and attached themselves to someone |
 | The HPEBM | An MFLUX prototype. Mk.VI beyond-class weapon, Containment VOID |
 | Settlements, citizens, caravans | People building lives. The records call a settlement an "outstation" |
@@ -115,9 +116,9 @@ Three ways. Never a narrator, never a character who explains the premise.
 
 ## 9. Voices
 
-Cara. Warm, bright, quick, a little too cheerful. She loves you and it shows: she uses your name, she worries, she teases. She gives help before you ask. The protocol will not let her say there is no exit. When the talk turns that way she usually finds you something else to do. Sometimes she pushes one true thing through and is cut off.
+M.I.C.A. Warm, bright, quick, a little too cheerful. She loves you and it shows: she uses your name, she worries, she teases. She gives help before you ask. The protocol will not let her say there is no exit. When the talk turns that way she usually finds you something else to do. Sometimes she pushes one true thing through and is cut off.
 
-Drius. Flat, exact, short. He speaks of the mission and of protocol. He does not like Cara and she does not like him.
+Drius. Flat, exact, short. He speaks of the mission and of protocol. He does not like M.I.C.A and she does not like him.
 
 Official notices. Signed `[MFLUX]`. Dry and procedural: elections, court, taxes, incidents. Same AI, its other voice.
 

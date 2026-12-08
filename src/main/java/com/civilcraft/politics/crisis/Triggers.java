@@ -47,7 +47,7 @@ public final class Triggers {
 				high = Math.max(high, sample.price);
 			}
 		}
-		return high > 0 && price <= high * (1 - CBT_FALL);
+		return high > 0 && price > 0 && price <= high * (1 - CBT_FALL);
 	}
 
 	/** The Treasury crossing below the floor; sitting under it from the start (a new world) does not count. */

@@ -1,0 +1,55 @@
+package com.civilcraft.core.config;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import java.nio.file.Files;
+import java.nio.file.Path;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+
+class ConfigTest {
+	@Test
+	void aReloadWithoutAFileKeepsTheRunningValues(@TempDir Path folder) throws Exception {
+		Path file = folder.resolve("civilcraft.json");
+		try {
+			// A start without a file begins from the defaults and writes them out.
+			assertTrue(Config.load(file, true));
+			assertTrue(Files.exists(file));
+			assertEquals("M.I.C.A", Config.get().assistantName);
+			Config.get().assistantName = "Vera";
+			Files.delete(file);
+			// A reload after the file was deleted by mistake must not reset every setting.
+			assertTrue(Config.load(file, false));
+			assertEquals("Vera", Config.get().assistantName);
+			assertTrue(Files.readString(file).contains("Vera"));
+			// A reload of a broken file keeps the old values and leaves the file where it is.
+			Files.writeString(file, "{ not json");
+			assertFalse(Config.load(file, false));
+			assertEquals("Vera", Config.get().assistantName);
+			assertTrue(Files.exists(file));
+		} finally {
+			// The config is shared by every test: put the defaults back.
+			Config.load(folder.resolve("fresh.json"), true);
+		}
+		assertEquals("M.I.C.A", Config.get().assistantName);
+	}
+
+	@Test
+	void aFileFromBeforeSheWasRenamedIsBroughtUpToHerNewName(@TempDir Path folder) throws Exception {
+		Path file = folder.resolve("civilcraft.json");
+		try {
+			Files.writeString(file, "{\"assistantName\": \"Cara\"}");
+			assertTrue(Config.load(file, true));
+			assertEquals("M.I.C.A", Config.get().assistantName);
+			assertEquals("MFLUX Intelligence & Coordination Assistant", Config.get().assistantTitle);
+			// A name an owner chose themself is theirs to keep.
+			Files.writeString(file, "{\"assistantName\": \"Vera\"}");
+			assertTrue(Config.load(file, true));
+			assertEquals("Vera", Config.get().assistantName);
+		} finally {
+			Config.load(folder.resolve("fresh.json"), true);
+		}
+	}
+}

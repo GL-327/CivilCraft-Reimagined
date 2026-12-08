@@ -5,7 +5,7 @@ import java.util.List;
 import java.util.Random;
 import java.util.UUID;
 
-/** The small habits that make each player's Cara her own. Picked from the player's id, so they never change. */
+/** The small habits that make each player's M.I.C.A her own. Picked from the player's id, so they never change. */
 final class Traits {
 	static final List<String> ALL = List.of(
 		"hums when it is quiet",

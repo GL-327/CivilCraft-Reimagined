@@ -81,6 +81,11 @@ public final class RareRolls {
 			List<String> ids = Enchants.all().stream().filter(e -> e.shopMax() >= 1).map(e -> e.id()).toList();
 			drops.add(Loot.rare(Slayers.book(ids.get(ThreadLocalRandom.current().nextInt(ids.size())), 1), row.book()));
 		}
+		// Now and then one of them carries something ordinary that came through wrong.
+		String curio = com.civilcraft.items.content.Curios.forTier(tier, ThreadLocalRandom.current().nextDouble());
+		if (curio != null) {
+			drops.add(Loot.rare(curio, com.civilcraft.items.content.Curios.chance(tier)));
+		}
 		return Loot.of(drops.toArray(Loot.Drop[]::new));
 	}
 }

@@ -260,6 +260,9 @@ public final class Rifts {
 		fester.z = (int) rift.centre.z;
 		long now = System.currentTimeMillis();
 		fester.until = now + Config.get().riftFesterMinutes * 60_000L;
+		// What has run out goes now. Every hostile spawn reads this list, so it must not grow for the whole uptime.
+		state.festers.removeIf(old -> old.until < now);
+		state.festerLog.removeIf(time -> time < now - DAY_MS);
 		state.festers.add(fester);
 		state.festerLog.add(now);
 		STORE.markDirty();

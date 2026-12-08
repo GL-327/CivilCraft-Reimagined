@@ -50,7 +50,12 @@ public final class RelicBag {
 				} else if (i < data.relics.size()) {
 					CustomItem relic = CustomItems.find(data.relics.get(i));
 					int index = i;
-					set(slot, Icon.of(CustomItems.stack(relic.id(), 1)).lore("&eClick to take out"), () -> take(index));
+					if (relic == null) {
+						// A relic this version no longer has. Drawing it would crash the bag, so show what it was.
+						set(slot, Icon.of(Items.BARRIER).name("&cUnknown relic").lore("&7" + data.relics.get(i) + " no longer exists.", "&eClick to clear the slot"), () -> discard(index));
+					} else {
+						set(slot, Icon.of(CustomItems.stack(relic.id(), 1)).lore("&eClick to take out"), () -> take(index));
+					}
 				} else {
 					set(slot, Icon.of(Items.STAINED_GLASS_PANE.gray()).name("&7Empty slot"));
 				}
@@ -104,6 +109,17 @@ public final class RelicBag {
 			Data data = profile.get(KEY);
 			if (index < data.relics.size()) {
 				StationItems.give(player, CustomItems.stack(data.relics.remove(index), 1));
+				changed(profile);
+			}
+			refresh();
+		}
+
+		/** Clears a slot that holds a relic the game no longer knows. */
+		private void discard(int index) {
+			Profile profile = Profiles.of(player);
+			Data data = profile.get(KEY);
+			if (index < data.relics.size() && CustomItems.find(data.relics.get(index)) == null) {
+				data.relics.remove(index);
 				changed(profile);
 			}
 			refresh();

@@ -166,6 +166,10 @@ public final class CrisisEngine {
 
 	/** Keeps an hourly price reading, newest last, and drops the ones older than the 3 day window. */
 	public void sampleCbt(long now, long price) {
+		// No reading, as when the market is not up yet, is not a price of nothing.
+		if (price <= 0) {
+			return;
+		}
 		List<CrisisState.Sample> samples = state.cbt;
 		if (samples.isEmpty() || now - samples.getLast().time >= SAMPLE_EVERY) {
 			CrisisState.Sample sample = new CrisisState.Sample();

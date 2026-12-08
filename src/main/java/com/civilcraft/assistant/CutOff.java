@@ -5,8 +5,10 @@ import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ThreadLocalRandom;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
-/** Charadrius shutting Cara up in the middle of a sentence. At most once per player every twenty minutes. */
+/** Charadrius shutting M.I.C.A up in the middle of a sentence. At most once per player every twenty minutes. */
 final class CutOff {
 	static final String MARKER = "[CUT]";
 	static final long GAP_MILLIS = 20 * 60_000L;
@@ -27,6 +29,8 @@ final class CutOff {
 	static final String SILENCED = "I'll talk when he isn't listening.";
 	static final double SCRIPTED_CHANCE = 0.15;
 	private static final String GLITCH = "ABCDEFGHJKMNPRSTUVWXYZ";
+	/** The marker as models really write it: any case, sometimes with spaces inside the brackets. */
+	private static final Pattern MARKER_PATTERN = Pattern.compile("\\[\\s*cut\\s*\\]", Pattern.CASE_INSENSITIVE);
 
 	private final Map<UUID, Long> last = new HashMap<>();
 
@@ -34,11 +38,18 @@ final class CutOff {
 	record Result(String text, boolean cut) {
 	}
 
+	/** Where the marker starts in a reply, or -1. */
+	static int markerAt(String reply) {
+		Matcher match = MARKER_PATTERN.matcher(reply);
+		return match.find() ? match.start() : -1;
+	}
+
 	Result apply(UUID player, String reply, long nowMillis, long random) {
-		if (!reply.contains(MARKER)) {
+		int at = markerAt(reply);
+		if (at < 0) {
 			return new Result(reply, false);
 		}
-		String clean = reply.substring(0, reply.indexOf(MARKER)).stripTrailing();
+		String clean = reply.substring(0, at).stripTrailing();
 		Long before = last.get(player);
 		if (before != null && nowMillis - before < GAP_MILLIS) {
 			return new Result(clean, false);

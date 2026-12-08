@@ -1,0 +1,107 @@
+package com.civilcraft.assistant;
+
+import com.google.gson.Gson;
+import java.io.IOException;
+import java.io.InputStream;
+import java.nio.charset.StandardCharsets;
+import java.util.List;
+import java.util.Map;
+
+/**
+ * The parts she is drawn from and where each one sits in the font. {@code tools/mica.py} draws the parts and writes this list
+ * beside them, so a new outfit or a new face is a picture and a line here, not a change to the code.
+ */
+final class StageSheet {
+	/** One set of parts: her whole figure, her face for the sidebar, or her lying asleep. */
+	static final class Parts {
+		/** How far one part moves the text cursor, in GUI pixels. */
+		int advance = 1;
+		/** The heights a part can be drawn at, in GUI pixels down from its place. Each has its own block of glyphs. */
+		List<Integer> lifts = List.of(0);
+		/** The parts from the back to the front. */
+		List<String> order = List.of();
+		/** Parts drawn in greys, and which of the player's colours tints each: "hair" or "eyes". */
+		Map<String, String> tint = Map.of();
+		/** Which parts move together: "lower", "upper" or "head". */
+		Map<String, String> group = Map.of();
+		/** part, then form, then the number of its picture. */
+		Map<String, Map<String, Integer>> parts = Map.of();
+
+		boolean empty() {
+			return parts.isEmpty();
+		}
+
+		boolean has(String part, String form) {
+			return tile(part, form) >= 0;
+		}
+
+		/** The number of the picture for this form of this part, or -1 when nobody has drawn it. */
+		int tile(String part, String form) {
+			Map<String, Integer> forms = parts.get(part);
+			Integer tile = forms == null || form == null ? null : forms.get(form);
+			return tile == null ? -1 : tile;
+		}
+
+		/** The lift nearest to the one asked for that the font can draw. */
+		int lift(int wanted) {
+			int best = lifts.getFirst();
+			for (int lift : lifts) {
+				if (Math.abs(lift - wanted) < Math.abs(best - wanted)) {
+					best = lift;
+				}
+			}
+			return best;
+		}
+	}
+
+	private static final class File {
+		Parts body;
+		Parts face;
+		Parts lying;
+	}
+
+	static final StageSheet EMPTY = new StageSheet(new Parts(), new Parts(), new Parts());
+
+	final Parts body;
+	final Parts face;
+	/** Her asleep on her side. Empty in a list of parts from before she could sleep. */
+	final Parts lying;
+
+	private StageSheet(Parts body, Parts face, Parts lying) {
+		this.body = body;
+		this.face = face;
+		this.lying = lying;
+	}
+
+	static StageSheet load() throws IOException {
+		try (InputStream in = StageSheet.class.getResourceAsStream("/civilcraft/mica_stage.json")) {
+			if (in == null) {
+				throw new IOException("mica_stage.json is missing from the jar");
+			}
+			return parse(new String(in.readAllBytes(), StandardCharsets.UTF_8));
+		}
+	}
+
+	static StageSheet parse(String json) {
+		File file = new Gson().fromJson(json, File.class);
+		if (file == null || file.body == null || file.face == null) {
+			throw new IllegalArgumentException("The list of parts needs a body and a face");
+		}
+		if (file.lying == null) {
+			file.lying = new Parts();
+			file.lying.order = List.of();
+		}
+		for (Parts parts : new Parts[] {file.body, file.face, file.lying}) {
+			if (parts.advance < 1 || parts.lifts == null || parts.lifts.isEmpty() || parts.order == null || parts.parts == null) {
+				throw new IllegalArgumentException("The list of parts is incomplete");
+			}
+			if (parts.tint == null) {
+				parts.tint = Map.of();
+			}
+			if (parts.group == null) {
+				parts.group = Map.of();
+			}
+		}
+		return new StageSheet(file.body, file.face, file.lying);
+	}
+}

@@ -110,6 +110,8 @@ final class Sunrise {
 		if (RUNNING.containsKey(player.getUUID()) || LAST_DAY.getOrDefault(player.getUUID(), -1L) == day || !applies(player)) {
 			return;
 		}
+		// Only today matters: a relog must not replay the sunrise, but yesterday's entries are of no use to anyone.
+		LAST_DAY.values().removeIf(seen -> seen != day);
 		LAST_DAY.put(player.getUUID(), day);
 		play(player);
 	}

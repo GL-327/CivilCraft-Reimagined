@@ -1,0 +1,135 @@
+package com.civilcraft.assistant;
+
+import com.civilcraft.core.Tasks;
+import java.util.EnumMap;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.UUID;
+import java.util.concurrent.ThreadLocalRandom;
+import net.fabricmc.fabric.api.entity.event.v1.ServerPlayerEvents;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
+import net.minecraft.server.level.ServerPlayer;
+
+/**
+ * M.I.C.A fusses. She is overprotective of her player and she sees what is around them, so she speaks up without being asked:
+ * when they are badly hurt, when something hostile is behind them, when they have gone too long without eating and when the
+ * night is coming in on them out in the open. Each kind of worry has its own pause, so she does not nag. She keeps quiet with
+ * tips off, during a restart and while Drius is listening.
+ */
+final class Worry {
+	/** What she can worry about. */
+	enum Kind {
+		HURT, BEHIND, HUNGER, DUSK
+	}
+
+	/** Below this share of their health she speaks up. */
+	static final float HURT = 0.3f;
+	static final long GAP_TICKS = 180 * 20;
+	static final long BEHIND_GAP_TICKS = 75 * 20;
+	static final long HUNGER_GAP_TICKS = 300 * 20;
+	/** Longer than a night, so she says it once an evening. */
+	static final long DUSK_GAP_TICKS = 900 * 20;
+	/** At this much food or less she tells them to eat. */
+	static final int FAMISHED = 4;
+	static final List<String> LINES = List.of(
+		"You're hurt, {name}. Please eat something. For me.",
+		"That was too close, {name}. Get somewhere safe and catch your breath.",
+		"I don't like how low that is. Step back for a moment, please.",
+		"Careful, {name}. I can feel your heart going from in here.",
+		"Enough for now. Sit down and eat, then we go again. I'll keep watch.");
+	static final List<String> BEHIND_LINES = List.of(
+		"Behind you, {name}! {Threat}.",
+		"{name}, turn around. There is {threat} right behind you.",
+		"Something is behind you, {name}. {Threat}. Move.");
+	static final List<String> HUNGER_LINES = List.of(
+		"You haven't eaten, {name}. Please eat something before you do anything else.",
+		"{name}, you are running on nothing. Food first, then the rest.");
+	static final List<String> DUSK_LINES = List.of(
+		"It's getting dark, {name}. Let's get somewhere with light before the night comes in.",
+		"The sun is going, {name}. I'd like you indoors or by a fire before it is gone.");
+	/** She steps out for this: a hand on her chest and worry on her face. */
+	static final Direction CONCERN = Direction.of("worried", "chest", null, "sweat", Direction.Place.OUT);
+	static final Direction ALARM = Direction.of("surprised", "chest", "hop", "exclaim", Direction.Place.OUT);
+	static final Direction GENTLE = Direction.of("worried", "clasp", null, null, null);
+	private static final int SCAN_TICKS = 20;
+
+	private static final Map<UUID, EnumMap<Kind, Long>> LAST = new HashMap<>();
+
+	private Worry() {
+	}
+
+	static void init() {
+		ServerLifecycleEvents.SERVER_STARTED.register(server -> Tasks.every(SCAN_TICKS, Worry::scan));
+		ServerPlayerEvents.LEAVE.register(player -> LAST.remove(player.getUUID()));
+		ServerLifecycleEvents.SERVER_STOPPED.register(server -> LAST.clear());
+	}
+
+	/** True when a living player is badly hurt and she has not said so lately. {@code last} is null when she has not spoken this session. */
+	static boolean due(float health, float max, long now, Long last) {
+		return max > 0 && health > 0 && health / max < HURT && rested(now, last, GAP_TICKS);
+	}
+
+	/** True once {@code gap} ticks have passed since she last said this kind of thing, or if she never has. */
+	static boolean rested(long now, Long last, long gap) {
+		return last == null || now - last >= gap;
+	}
+
+	static String line(String name, int pick) {
+		return LINES.get(Math.floorMod(pick, LINES.size())).replace("{name}", name);
+	}
+
+	/** One of her lines with the player's name and, where the line has a place for it, what she is warning them of. */
+	static String line(List<String> lines, String name, String threat, int pick) {
+		String capital = threat.isEmpty() ? threat : threat.substring(0, 1).toUpperCase(Locale.ROOT) + threat.substring(1);
+		return lines.get(Math.floorMod(pick, lines.size())).replace("{name}", name).replace("{Threat}", capital).replace("{threat}", threat);
+	}
+
+	/**
+	 * What she should speak up about, or null. The first that applies wins: something behind them, then a bad wound, then hunger,
+	 * then the night coming in while they are out in the open.
+	 */
+	static Kind worst(Surroundings.View view, long now, Map<Kind, Long> last) {
+		if (!view.behind().isEmpty() && rested(now, last.get(Kind.BEHIND), BEHIND_GAP_TICKS)) {
+			return Kind.BEHIND;
+		}
+		if (due(view.health(), view.maxHealth(), now, last.get(Kind.HURT))) {
+			return Kind.HURT;
+		}
+		if (view.food() <= FAMISHED && rested(now, last.get(Kind.HUNGER), HUNGER_GAP_TICKS)) {
+			return Kind.HUNGER;
+		}
+		if (view.hour().equals("sunset") && view.sky() && rested(now, last.get(Kind.DUSK), DUSK_GAP_TICKS)) {
+			return Kind.DUSK;
+		}
+		return null;
+	}
+
+	private static void scan() {
+		for (ServerPlayer player : Tasks.server().getPlayerList().getPlayers()) {
+			if (player.isCreative() || player.isSpectator() || !player.isAlive()) {
+				continue;
+			}
+			if (!Tips.enabled(player) || Reboot.active(player) || Assistant.silenced(player)) {
+				continue;
+			}
+			EnumMap<Kind, Long> last = LAST.computeIfAbsent(player.getUUID(), id -> new EnumMap<>(Kind.class));
+			Surroundings.View view = Surroundings.of(player);
+			long now = Tasks.tick();
+			Kind kind = worst(view, now, last);
+			if (kind == null) {
+				continue;
+			}
+			last.put(kind, now);
+			String name = player.getPlainTextName();
+			int pick = ThreadLocalRandom.current().nextInt(100);
+			switch (kind) {
+				case BEHIND -> Assistant.say(player, line(BEHIND_LINES, name, Surroundings.counted(view.behind(), 1), pick), ALARM);
+				case HURT -> Assistant.say(player, line(name, pick), CONCERN);
+				case HUNGER -> Assistant.say(player, line(HUNGER_LINES, name, "", pick), CONCERN);
+				case DUSK -> Assistant.say(player, line(DUSK_LINES, name, "", pick), GENTLE);
+			}
+		}
+	}
+}

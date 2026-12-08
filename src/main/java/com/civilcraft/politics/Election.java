@@ -8,6 +8,7 @@ import com.civilcraft.economy.Reason;
 import com.civilcraft.economy.Treasury;
 import com.civilcraft.politics.State.Candidate;
 import com.civilcraft.politics.State.OfficeResult;
+import com.civilcraft.politics.State.Party;
 import com.civilcraft.politics.State.Refund;
 import com.civilcraft.politics.State.Result;
 import com.civilcraft.politics.State.Tally;
@@ -143,6 +144,13 @@ final class Election {
 			return problem;
 		}
 		long fee = fee(office);
+		if (partyId != null) {
+			// The menu offered the fund while they were a member. They may have left the party before confirming.
+			Party party = Parties.of(id);
+			if (party == null || !party.id.equals(partyId)) {
+				return "You are no longer in that party, so its fund cannot pay your fee.";
+			}
+		}
 		String note = "Filing fee, " + office.title + " " + Citizens.name(id);
 		boolean paid = partyId != null
 			? Treasury.account("party:" + partyId).transferTo(Treasury.national(), fee, Reason.POLITICS, note)

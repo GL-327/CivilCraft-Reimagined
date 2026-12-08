@@ -286,7 +286,6 @@ public final class PetPerks {
 				}
 			}
 		}
-		findPet(player, level, harvest);
 	}
 
 	/** Every 500th crop, a bone meal pulse over the 3x3 around the broken one. */
@@ -309,25 +308,6 @@ public final class PetPerks {
 			}
 		}
 		Pets.ping(player);
-	}
-
-	/** The rare finds that come from gathering itself: a Burrow Mole from ores in ring II and beyond, a Barkwise Owl from logs. */
-	private static void findPet(ServerPlayer player, ServerLevel level, Gathering.Harvest harvest) {
-		double chance;
-		String pet;
-		BlockState state = harvest.state();
-		if (harvest.kind() == Gathering.Kind.MINING && isOre(state) && Danger.ring(Danger.distance(level, harvest.pos())).index() >= 1) {
-			chance = 1 / 40_000.0;
-			pet = "pet_burrow_mole";
-		} else if (harvest.kind() == Gathering.Kind.FORAGING && state.is(BlockTags.LOGS)) {
-			chance = 1 / 20_000.0;
-			pet = "pet_barkwise_owl";
-		} else {
-			return;
-		}
-		if (player.getRandom().nextDouble() < chance * (1 + PlayerStats.get(player, Stat.MAGIC_FIND) / 100)) {
-			Pets.give(player, pet);
-		}
 	}
 
 	private static boolean isOre(BlockState state) {

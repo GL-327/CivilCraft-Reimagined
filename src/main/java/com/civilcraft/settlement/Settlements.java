@@ -204,11 +204,14 @@ public final class Settlements {
 	public static void dissolve(Settlement settlement, @Nullable ServerPlayer cornerstoneTo, long refund, String why) {
 		Treasury treasury = treasury(settlement);
 		UUID mayor = settlement.mayor();
-		if (treasury.balance() > 0) {
-			treasury.payTo(mayor, treasury.balance(), Reason.SETTLEMENT, "Treasury of " + settlement.name + " paid out");
+		// A purse at its limit takes what fits. Failing here would empty the treasury and leave the settlement standing.
+		long payout = Math.min(treasury.balance(), Coins.MAX_BALANCE - Coins.purse(mayor));
+		if (payout > 0) {
+			treasury.payTo(mayor, payout, Reason.SETTLEMENT, "Treasury of " + settlement.name + " paid out");
 		}
-		if (refund > 0) {
-			Coins.give(mayor, refund, Reason.SHOP_SALE, "Cornerstone refund");
+		long refunded = Math.min(refund, Coins.MAX_BALANCE - Coins.purse(mayor));
+		if (refunded > 0) {
+			Coins.give(mayor, refunded, Reason.SHOP_SALE, "Cornerstone refund");
 		}
 		ServerLevel level = Tasks.server().getLevel(settlement.dimension);
 		if (level != null) {

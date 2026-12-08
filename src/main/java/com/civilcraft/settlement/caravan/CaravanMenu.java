@@ -45,6 +45,8 @@ public final class CaravanMenu extends Menu {
 			destination = options.getFirst();
 		}
 		double blocks = distanceTo(destination);
+		// The only destination on offer may be one this settlement cannot reach. Say so here, not after "Set off".
+		String blocked = Caravans.destinationProblem(settlement, destination);
 		int stock = settlement.goods();
 		int max = CaravanRules.maxGoods(settlement.tier, PetPerks.caravanCartCapacityBonus(player));
 		goods = Math.clamp(goods, 0, Math.min(stock, max));
@@ -53,7 +55,7 @@ public final class CaravanMenu extends Menu {
 			"&7About &f" + Txt.num(Math.round(blocks)) + " &7blocks away",
 			"&7Pays &6" + Txt.num(CaravanRules.perGood(blocks)) + " &7a good before bonuses",
 			"&7A settlement gets 10% on top, paid by Morrow's purse",
-			"", "&aClick for the next destination"), () -> {
+			"", blocked != null ? "&c" + blocked : "&aClick for the next destination"), () -> {
 			destination = options.get((options.indexOf(destination) + 1) % options.size());
 			refresh();
 		});

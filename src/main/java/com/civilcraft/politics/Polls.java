@@ -140,9 +140,15 @@ final class Polls {
 		}
 		Treasury treasury = Treasury.national();
 		long refund = Math.min(fine.amount, treasury.balance());
-		if (refund > 0) {
-			treasury.payTo(fine.target, refund, Reason.POLITICS, "Fine overturned on appeal");
+		boolean paid = refund > 0 && treasury.payTo(fine.target, refund, Reason.POLITICS, "Fine overturned on appeal");
+		String name = Citizens.name(poll.target);
+		// The notice says what the Treasury really paid: an empty or short Treasury cannot refund in full.
+		if (!paid) {
+			ActLog.announce("Fine overturned: " + name + ". The Treasury could not pay the refund. " + figures);
+		} else if (refund < fine.amount) {
+			ActLog.announce("Fine overturned: " + name + ". The Treasury could refund " + Txt.num(refund) + " of " + Txt.num(fine.amount) + " coins. " + figures);
+		} else {
+			ActLog.announce("Fine overturned and refunded: " + name + ". " + figures);
 		}
-		ActLog.announce("Fine overturned and refunded: " + Citizens.name(poll.target) + ". " + figures);
 	}
 }

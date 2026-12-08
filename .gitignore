@@ -29,6 +29,10 @@ replay_*.log
 *.hprof
 *.jfr
 
+# the assistant's model and a download in progress
+*.gguf
+*.gguf.part
+
 # written by tests and dev runs
 /config/
 /logs/

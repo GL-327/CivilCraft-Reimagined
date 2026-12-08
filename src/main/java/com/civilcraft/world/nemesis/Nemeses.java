@@ -390,6 +390,11 @@ public final class Nemeses {
 			if (!LIVE.containsKey(grudge.id)) {
 				return;
 			}
+			if (player.hasDisconnected()) {
+				// The owner left during the entrance. There is nobody to fight, so it does not come.
+				LIVE.remove(grudge.id);
+				return;
+			}
 			Mob mob = build(grudge, level, at);
 			if (mob == null) {
 				LIVE.remove(grudge.id);
@@ -470,6 +475,8 @@ public final class Nemeses {
 		UNSEEN.remove(id);
 		Mobs.endOwner("nemesis:" + id);
 		if (live != null && live.mob() != null) {
+			FIRST_HIT.remove(live.mob().getUUID());
+			SPENT.remove(live.mob().getUUID());
 			live.mob().discard();
 		}
 	}

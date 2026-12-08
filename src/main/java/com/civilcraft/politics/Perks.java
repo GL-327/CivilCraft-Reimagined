@@ -130,6 +130,10 @@ public final class Perks {
 		if (role == Role.VICE) {
 			entry.viceSlot = true;
 			ActivePerk replaced = s.perks.stream().filter(p -> p.viceSlot).findFirst().orElse(null);
+			// A Chair who filled every slot before there was a Vice leaves no room. The Vice's own slot only swaps.
+			if (replaced == null && s.perks.size() >= capacity()) {
+				return "All " + capacity() + " perk slots are in use. The Chair has to switch one off first.";
+			}
 			if (replaced != null) {
 				s.perks.remove(replaced);
 				s.perkChanged.put(replaced.perk.name(), now);

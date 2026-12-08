@@ -70,6 +70,9 @@ public final class ReforgeEffects {
 					// Vanilla marks an arrow from a full draw as critical; by now that is the only trace of the draw.
 					if (strike.source() != null && strike.source().getDirectEntity() instanceof AbstractArrow arrow && arrow.isCritArrow()) {
 						CHARGED.add(player.getUUID());
+					} else {
+						// A full draw that never landed must not lend its charge to the next ordinary arrow.
+						CHARGED.remove(player.getUUID());
 					}
 				}
 				default -> {

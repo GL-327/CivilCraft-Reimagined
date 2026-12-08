@@ -78,6 +78,7 @@ public final class Reboot {
 	/** Starts the restart: the status line counts up and the assistant talks, a second apart. {@code smoke} is for deaths that never respawn. */
 	public static void begin(ServerPlayer player, boolean smoke) {
 		UUID who = player.getUUID();
+		Stage.hide(player);
 		if (smoke) {
 			smoke(player.level(), player.position());
 		}

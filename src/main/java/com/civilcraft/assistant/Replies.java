@@ -1,21 +1,35 @@
 package com.civilcraft.assistant;
 
+import java.util.List;
+import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /** Clean-up for text that goes in and out of the brain. The assistant only ever produces chat text. */
 final class Replies {
 	static final int MAX_IN = 300;
 	static final int MAX_OUT = 400;
-	private static final Pattern CODES = Pattern.compile("[§&][0-9a-fk-orA-FK-OR]|[§]");
+	/** A cut reply keeps its last whole sentence only if that leaves at least this much. */
+	private static final int MIN_KEPT = 40;
+	private static final Pattern CODES = Pattern.compile("[§&][0-9a-fk-orA-FK-OR]|&#[0-9a-fA-F]{6}|[§]");
 	private static final Pattern MARKUP = Pattern.compile("[*_`#~>|]+");
 	private static final Pattern SPACES = Pattern.compile("\\s+");
+	/** What a reasoning model thinks before it answers. An unclosed block means the answer never came. */
+	private static final Pattern THINKING = Pattern.compile("(?is)<think(?:ing)?>.*?(?:</think(?:ing)?>|\\z)");
+	/** The labels of our own prompt. A model that writes one has started on the next turn by itself. */
+	private static final Pattern NEXT_TURN = Pattern.compile("\\b(?:QUESTION|PLAYER|AROUND|FACTS|YOU):");
+	private static final Pattern LABEL = Pattern.compile("^(?:answer|assistant|reply|response)\\s*:\\s*", Pattern.CASE_INSENSITIVE);
+	private static final Pattern SENTENCE_END = Pattern.compile("[.!?][\"')\\]]*(?=\\s|\\z)");
 
 	private Replies() {
 	}
 
+	/** A reply taken apart: the text to show, and whether the model asked to be cut off after it. */
+	record Parsed(String text, boolean marked) {
+	}
+
 	static String in(String message) {
 		String flat = SPACES.matcher(message).replaceAll(" ").trim();
-		return flat.length() > MAX_IN ? flat.substring(0, MAX_IN) : flat;
+		return flat.length() > MAX_IN ? flat.substring(0, MAX_IN).trim() : flat;
 	}
 
 	/** Text without colour codes, line breaks or runs of spaces. */
@@ -24,10 +38,62 @@ final class Replies {
 	}
 
 	static String out(String reply) {
-		String text = CODES.matcher(reply).replaceAll("");
+		return out(reply, "");
+	}
+
+	/** Chat text from whatever the model wrote. {@code speaker} is the persona's name, which some models write in front of their line. */
+	static String out(String reply, String speaker) {
+		String text = THINKING.matcher(reply).replaceAll(" ");
+		Matcher next = NEXT_TURN.matcher(text);
+		if (next.find()) {
+			text = text.substring(0, next.start());
+		}
+		text = CODES.matcher(text).replaceAll("");
 		text = MARKUP.matcher(text).replaceAll("");
 		text = text.replace("\u2014", ", ").replace("\u2013", ", ");
 		text = SPACES.matcher(text).replaceAll(" ").trim();
-		return text.length() > MAX_OUT ? text.substring(0, MAX_OUT).trim() : text;
+		text = LABEL.matcher(text).replaceFirst("");
+		for (String label : labels(speaker)) {
+			if (text.regionMatches(true, 0, label + ":", 0, label.length() + 1)) {
+				text = text.substring(label.length() + 1).trim();
+				break;
+			}
+		}
+		text = unquote(text);
+		return text.length() > MAX_OUT ? wholeSentences(text.substring(0, MAX_OUT).trim()) : text;
+	}
+
+	/** The ways a model may write her name in front of its line: as it is, with a full stop after it, and without the dots of an acronym. */
+	static List<String> labels(String speaker) {
+		if (speaker.isBlank()) {
+			return List.of();
+		}
+		String bare = speaker.replace(".", "");
+		return bare.equals(speaker) ? List.of(speaker) : List.of(speaker + ".", speaker, bare);
+	}
+
+	/** The reply up to the cut-off marker, cleaned. Whatever the model wrote after the marker is dropped: she was cut off there. */
+	static Parsed parse(String raw, String speaker) {
+		int at = CutOff.markerAt(raw);
+		return new Parsed(out(at < 0 ? raw : raw.substring(0, at), speaker), at >= 0);
+	}
+
+	/** A reply that stopped mid-sentence, cut back to its last whole sentence. Left alone when that would leave next to nothing. */
+	static String wholeSentences(String text) {
+		String trimmed = text.stripTrailing();
+		int end = -1;
+		Matcher match = SENTENCE_END.matcher(trimmed);
+		while (match.find()) {
+			end = match.end();
+		}
+		return end >= MIN_KEPT && end < trimmed.length() ? trimmed.substring(0, end) : trimmed;
+	}
+
+	/** A reply the model wrapped in one pair of quotation marks, without them. */
+	private static String unquote(String text) {
+		if (text.length() > 2 && text.charAt(0) == '"' && text.charAt(text.length() - 1) == '"' && text.indexOf('"', 1) == text.length() - 1) {
+			return text.substring(1, text.length() - 1).trim();
+		}
+		return text;
 	}
 }

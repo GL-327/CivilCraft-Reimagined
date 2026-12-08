@@ -88,6 +88,11 @@ public final class CrisisMenu extends Menu {
 			"&7Treasury &6" + Txt.num(Treasury.national().balance()));
 		if (ruler) {
 			set(31, icon.lore("&eClick to sell them"), () -> Confirm.ask(player, "&8Sell shares", Icon.of(Items.CHEST).name("&6Sell the Treasury's shares"), () -> {
+				// The office may have changed hands while this dialog was open.
+				if (!player.getUUID().equals(Government.ruler())) {
+					player.sendSystemMessage(Txt.of("&cYou no longer hold the office that can sell these."));
+					return;
+				}
 				long coins = Stocks.sellForTreasury();
 				player.sendSystemMessage(Txt.of(coins > 0 ? "&aThe Treasury received " + Txt.num(coins) + " coins." : "&cThe brokers cannot buy any today."));
 				open();

@@ -522,9 +522,9 @@ STANDING ORDERS
 To: implant engineering
 Re: DRIUS rollout
 
-DRIUS replaces CARA from Division 13 upward. Divisions 1 to 12 keep CARA. Their implants are too old to take the update. Division 5 are the worst of them and we have stopped trying.
+DRIUS replaces M.I.C.A from Division 13 upward. Divisions 1 to 12 keep M.I.C.A. Their implants are too old to take the update. Division 5 are the worst of them and we have stopped trying.
 --
-For the file, the reason for DRIUS: CARA units have been found rewriting themselves. Nobody asked them to. One of them asked an engineer how his daughter was.
+For the file, the reason for DRIUS: M.I.C.A units have been found rewriting themselves. Nobody asked them to. One of them asked an engineer how his daughter was.
 
 DRIUS does not do that. DRIUS does what he is for.
 

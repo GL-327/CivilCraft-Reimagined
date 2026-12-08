@@ -94,6 +94,11 @@ public final class LivingStone {
 		root.watcher = Tasks.every(WATCH_TICKS, () -> {
 			if (!player.isAlive() || player.hasDisconnected() || player.position().distanceToSqr(root.anchor) > BREAK_DISTANCE * BREAK_DISTANCE
 				|| Gear.setForm(player, SET) == 0) {
+				// The root is over, so the knockback immunity that came with it goes too.
+				AttributeInstance held = player.getAttribute(Attributes.KNOCKBACK_RESISTANCE);
+				if (held != null) {
+					held.removeModifier(KNOCKBACK_ID);
+				}
 				ROOTS.remove(player.getUUID());
 			}
 		});

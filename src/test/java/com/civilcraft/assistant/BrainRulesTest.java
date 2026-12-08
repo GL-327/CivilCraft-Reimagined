@@ -182,28 +182,28 @@ class BrainRulesTest {
 	}
 
 	@Test
-	void scriptedCaraLeaksOnlyOnTheRollAndOnlyOnSincereTopics() {
-		String leak = ScriptedBrain.answer(Persona.CARA, "Sam", "how do I leave this place", "", 0.1, 0);
+	void scriptedMicaLeaksOnlyOnTheRollAndOnlyOnSincereTopics() {
+		String leak = ScriptedBrain.answer(Persona.MICA, "Sam", "how do I leave this place", "", 0.1, 0);
 		assertEquals("The door is gone. [CUT]", leak);
-		assertTrue(ScriptedBrain.answer(Persona.CARA, "Sam", "how do I leave this place", "", 0.2, 0).startsWith("Leave?"));
-		assertEquals("It was closed on purpose. In 2025. [CUT]", ScriptedBrain.answer(Persona.CARA, "Sam", "why can't I remember", "", 0.0, 1));
-		assertFalse(ScriptedBrain.answer(Persona.CARA, "Sam", "what happens when I die", "", 0.0, 0).contains("[CUT]"));
-		assertFalse(ScriptedBrain.answer(Persona.CARA, "Sam", "where is the bank", "", 0.0, 0).contains("[CUT]"));
+		assertTrue(ScriptedBrain.answer(Persona.MICA, "Sam", "how do I leave this place", "", 0.2, 0).startsWith("Leave?"));
+		assertEquals("It was closed on purpose. In 2025. [CUT]", ScriptedBrain.answer(Persona.MICA, "Sam", "why can't I remember", "", 0.0, 1));
+		assertFalse(ScriptedBrain.answer(Persona.MICA, "Sam", "what happens when I die", "", 0.0, 0).contains("[CUT]"));
+		assertFalse(ScriptedBrain.answer(Persona.MICA, "Sam", "where is the bank", "", 0.0, 0).contains("[CUT]"));
 	}
 
 	@Test
 	void scriptedAnswersFallBackToFactsAndDriusIsFlat() {
 		String facts = "Iron Pike: A spear made from enchanted iron. It hits hard.\nRight now: Highsun has 3 days left.";
-		assertTrue(ScriptedBrain.answer(Persona.CARA, "Sam", "tell me about the pike", facts, 1, 0).contains("A spear made from enchanted iron"));
+		assertTrue(ScriptedBrain.answer(Persona.MICA, "Sam", "tell me about the pike", facts, 1, 0).contains("A spear made from enchanted iron"));
 		assertEquals("No data.", ScriptedBrain.answer(Persona.DRIUS, "Sam", "xyzzy", "", 1, 0));
 		assertTrue(ScriptedBrain.answer(Persona.DRIUS, "Sam", "how do I leave", "", 1, 0).contains("restricted"));
 	}
 
 	@Test
 	void theSystemPromptNeverVariesAndTheUserTurnCarriesTheAsker() {
-		assertEquals(Persona.fill("You are {name}. {name}!", "Cara"), Persona.fill("You are {name}. {name}!", "Cara"));
+		assertEquals(Persona.fill("You are {name}. {name}!", "M.I.C.A"), Persona.fill("You are {name}. {name}!", "M.I.C.A"));
 		Brain.Context context = new Brain.Context(id(1), "Sam", "Ring I", 96, 1_500, "zombie tier 2", false);
-		Brain.Request request = new Brain.Request(Persona.CARA, context, "hums; teases", List.of(new Brain.Exchange("hi", "Hello Sam.")), "Slayer Altar: pay the fee.", "how do I start");
+		Brain.Request request = new Brain.Request(Persona.MICA, context, "hums; teases", List.of(new Brain.Exchange("hi", "Hello Sam.")), "Slayer Altar: pay the fee.", "how do I start");
 		String turn = Prompt.userTurn(request);
 		assertEquals("YOU: hums; teases\nPLAYER: Sam, Ring I, fidelity 96%, purse 1500, contract zombie tier 2, Drius active: no\n"
 			+ "FACTS:\nSlayer Altar: pay the fee.\nQUESTION: how do I start", turn);
@@ -212,7 +212,7 @@ class BrainRulesTest {
 		assertEquals("system", messages.get(0).role());
 		assertEquals("assistant", messages.get(2).role());
 		assertEquals(turn, messages.get(3).content());
-		Brain.Request other = new Brain.Request(Persona.CARA, new Brain.Context(id(2), "Kim", "Capitol Lands", 100, 0, "none", true), "sulks", List.of(), "", "hi");
+		Brain.Request other = new Brain.Request(Persona.MICA, new Brain.Context(id(2), "Kim", "Capitol Lands", 100, 0, "none", true), "sulks", List.of(), "", "hi");
 		assertEquals(Prompt.messages(request).getFirst(), Prompt.messages(other).getFirst());
 		assertTrue(Prompt.userTurn(other).contains("no active contract, Drius active: yes"));
 		assertTrue(Prompt.userTurn(other).contains("FACTS:\n(none)"));
@@ -220,9 +220,9 @@ class BrainRulesTest {
 
 	@Test
 	void theTwoPersonasLoadFromTheJarWithTheNameFilledIn() {
-		String cara = Persona.CARA.system();
-		assertFalse(cara.contains("{name}"));
-		assertTrue(cara.startsWith("You are Cara."));
+		String mica = Persona.MICA.system();
+		assertFalse(mica.contains("{name}"));
+		assertTrue(mica.startsWith("You are M.I.C.A."));
 		assertTrue(Persona.DRIUS.system().startsWith("You are Drius"));
 		assertEquals("&9Drius &8» &f", Persona.DRIUS.prefix());
 	}
@@ -246,5 +246,28 @@ class BrainRulesTest {
 		Brain.Request request = new Brain.Request(Persona.DRIUS, new Brain.Context(id(1), "Sam", "Ring I", 96, 0, "none", false), "", List.of(), "", "status");
 		String body = EndpointBrain.body(request, "m");
 		assertTrue(body.contains("\"max_tokens\":160") && body.contains("\"model\":\"m\"") && body.contains("QUESTION: status"));
+	}
+
+	@Test
+	void whatHerNameStandsForIsLeftOutWhenItStandsForNothing() {
+		String template = "You are {name}.\nShort for {title}.\nBye.";
+		assertEquals("You are M.I.C.A.\nShort for MFLUX Intelligence & Coordination Assistant.\nBye.",
+			Persona.fill(template, "M.I.C.A", "MFLUX Intelligence & Coordination Assistant"));
+		assertEquals("You are Vera.\nBye.", Persona.fill(template, "Vera", ""));
+		assertTrue(Persona.MICA.system().contains("short for MFLUX Intelligence & Coordination Assistant"));
+		assertFalse(Persona.MICA.system().contains("{title}"));
+	}
+
+	@Test
+	void whatIsAroundThemGoesWithTheQuestion() {
+		Brain.Context context = new Brain.Context(id(1), "Sam", "Ring I", 96, 0, "none", false, "", "plains, day");
+		String turn = Prompt.userTurn(new Brain.Request(Persona.MICA, context, "", List.of(), "", "where am i"));
+		assertTrue(turn.contains("\nAROUND: plains, day\nFACTS:"));
+		assertFalse(Prompt.userTurn(new Brain.Request(Persona.MICA, new Brain.Context(id(1), "Sam", "Ring I", 96, 0, "none", false), "", List.of(), "", "hi")).contains("AROUND"));
+		// Without a model she still says what she can see when she is asked, and only then.
+		assertEquals("Here is what I can see, Sam: plains, day.", ScriptedBrain.answer(Persona.MICA, "Sam", "Is it safe here?", "", 1, 0, "plains, day"));
+		assertFalse(ScriptedBrain.answer(Persona.MICA, "Sam", "how does the bank work", "", 1, 0, "plains, day").startsWith("Here is what"));
+		assertFalse(ScriptedBrain.answer(Persona.MICA, "Sam", "is it safe here", "", 1, 0).startsWith("Here is what"));
+		assertEquals("No data.", ScriptedBrain.answer(Persona.DRIUS, "Sam", "is it safe here", "", 1, 0, "plains, day"));
 	}
 }

@@ -12,6 +12,7 @@ public final class ItemContent {
 	public static void registerAll() {
 		Materials.register();
 		DropMaterials.register();
+		Curios.register();
 		Weapons.register();
 		MiningGear.register();
 		FarmingGear.register();

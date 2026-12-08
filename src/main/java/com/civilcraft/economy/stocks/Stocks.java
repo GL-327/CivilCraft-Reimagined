@@ -190,8 +190,12 @@ public final class Stocks {
 			return Outcome.fail("You cannot afford a single share.");
 		}
 		long gross = trade.coins() - trade.fee();
-		if (!broker(listing).collectFrom(player, gross, Reason.STOCKS, "buy " + symbol)
-				|| !pool().collectFrom(player, trade.fee(), Reason.STOCKS, "fee " + symbol)) {
+		if (!broker(listing).collectFrom(player, gross, Reason.STOCKS, "buy " + symbol)) {
+			throw new IllegalStateException("Purse changed during a stock trade");
+		}
+		if (!pool().collectFrom(player, trade.fee(), Reason.STOCKS, "fee " + symbol)) {
+			// The first leg is paid already. Give it back before failing, or the coins are gone with no shares to show for them.
+			broker(listing).payTo(player, gross, Reason.STOCKS, "buy " + symbol + " undone");
 			throw new IllegalStateException("Purse changed during a stock trade");
 		}
 		Position position = STORE.get().positions.computeIfAbsent(player, id -> new HashMap<>()).computeIfAbsent(symbol, id -> new Position());
@@ -216,9 +220,12 @@ public final class Stocks {
 			return Outcome.fail("The broker cannot buy more today.");
 		}
 		Trade trade = MarketMakerService.stocks().sell(symbol, allowed, held);
-		if (trade.shares() == 0 || !broker(listing).payTo(player, trade.coins(), Reason.STOCKS, "sell " + symbol)
-				|| !broker(listing).transferTo(pool(), trade.fee(), Reason.STOCKS, "fee " + symbol)) {
+		if (trade.shares() == 0 || !broker(listing).payTo(player, trade.coins(), Reason.STOCKS, "sell " + symbol)) {
 			throw new IllegalStateException("Broker changed during a stock trade");
+		}
+		// The player has the coins now, so the shares go whatever happens to the fee. A broker that cannot cover it skips it.
+		if (!broker(listing).transferTo(pool(), trade.fee(), Reason.STOCKS, "fee " + symbol)) {
+			com.civilcraft.CivilCraft.LOGGER.warn("The broker for {} could not pay the fee of {} coins on a sale", symbol, trade.fee());
 		}
 		Position position = position(player, symbol);
 		long costOut = position.cost * trade.shares() / position.shares;

@@ -1,0 +1,623 @@
+package com.civilcraft.assistant;
+
+import com.civilcraft.CivilCraft;
+import com.civilcraft.assistant.Direction.Place;
+import com.civilcraft.assistant.Puppet.Face;
+import com.civilcraft.assistant.Puppet.Frames;
+import com.civilcraft.assistant.Puppet.Pose;
+import com.civilcraft.assistant.StageSheet.Parts;
+import com.civilcraft.core.Ids;
+import com.civilcraft.core.Tasks;
+import com.civilcraft.core.config.Config;
+import com.civilcraft.core.hud.ActionBar;
+import com.civilcraft.core.hud.Glyphs;
+import com.civilcraft.core.hud.Sidebar;
+import com.civilcraft.core.player.Profiles;
+import com.civilcraft.core.text.Txt;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.UUID;
+import java.util.concurrent.ThreadLocalRandom;
+import net.fabricmc.fabric.api.entity.event.v1.ServerPlayerEvents;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.FontDescription;
+import net.minecraft.network.chat.MutableComponent;
+import net.minecraft.network.chat.Style;
+import net.minecraft.server.level.ServerPlayer;
+
+/**
+ * Where M.I.C.A is and what she is doing, for each player. She has three places. In the sidebar she is a small portrait that
+ * still smiles, blinks and talks. Out, she stands in person beside the hotbar. Asleep, when her charge is gone, she lies there
+ * on her side until she is woken. Each line she says comes with a {@link Direction} that sets her face, her arms, a movement
+ * and whether she steps out or goes back in, so the model decides how she carries herself.
+ * <p>
+ * Out, she is drawn at the end of the line over the hotbar: that line is the one text the client anchors to the bottom middle of
+ * the screen, so she stands on the bottom edge at every window size. There she takes the light of the place the player stands
+ * in ({@link Light}), and wherever she is she makes small sounds while she talks ({@link Voice}).
+ * <p>
+ * She is animated a tick at a time. Her body follows a {@link Motion}; her bust, her hair and her skirt follow her body on
+ * springs ({@link Follow}); her mouth takes the shape of the letter she is saying; she blinks, she glances aside, and standing
+ * with nothing to do she shifts her weight. Nothing is sent that has not changed.
+ */
+public final class Stage {
+	/** GUI pixels from the middle of the screen to her left edge: just clear of the hotbar. */
+	static final int OFFSET = 100;
+	/** The same for her lying down. She is twice as long that way, so she starts right at the end of the hotbar. */
+	static final int LYING_OFFSET = 92;
+	/** How far to the side she starts from and leaves to. */
+	static final int SLIDE = 40;
+	/** She skips in and out: two skips each way. */
+	static final int ENTER_TICKS = 12;
+	static final int EXIT_TICKS = 12;
+	/** How long she stays out after her last word when she chose to step out, and when she was merely out already. */
+	static final int OUT_TICKS = 30 * 20;
+	static final int LINGER_TICKS = 60;
+	/** A face, a pose or a sign lasts this long past the line that set it. */
+	static final int HOLD_TICKS = 60;
+	static final int SIGN_TICKS = 50;
+	static final int MIN_TALK_TICKS = 40;
+	static final int MAX_TALK_TICKS = 200;
+	static final int BLINK_TICKS = 3;
+	/** Lying down and getting up she dims away and comes back: this long down, this long up. */
+	static final int FADE_TICKS = 8;
+	/** A wave and a cheer have two beats, each this long, and she keeps them up for a while. */
+	static final int BEAT_TICKS = 4;
+	static final int BEATS_TICKS = 48;
+	/** Her mouth holds a shape for this many ticks, or it would flutter. */
+	static final int MOUTH_TICKS = 2;
+	/** Half woken, her eyes are open a little for this long. */
+	static final int STIR_TICKS = 40;
+	static final int ZZZ_TICKS = 14;
+	static final int SLEEP_BREATH_TICKS = 96;
+	/** How often the sign of an empty cell shows over her head while her charge is low, and for how long. */
+	static final int LOW_SIGN_EVERY = 200;
+	static final int LOW_SIGN_TICKS = 40;
+	static final String REST_ARMS = "clasp";
+	/** The settings of {@code /ai body}: never out, out when she chooses, or always out. */
+	static final String OFF = "off";
+	static final String ON = "on";
+	static final String STAY = "stay";
+	/** Her portrait in the sidebar goes dim while she is out of it. */
+	static final int DIMMED = 0x6A6A78;
+	/** Asleep she is a little dimmer than awake. */
+	static final int ASLEEP = 0xB4B4C8;
+	/** At the darkest point of lying down or getting up, this share of her light is left. */
+	static final double FADE_FLOOR = 0.12;
+	private static final List<String> MOUTHS_TALKING = List.of("small", "open", "small");
+	private static final List<Motion> FIDGETS = List.of(Motion.SWAY, Motion.NOD, Motion.TILT, Motion.BOUNCE);
+	private static final Style BODY = Style.EMPTY.withFont(new FontDescription.Resource(Ids.of("mica"))).withBold(false).withItalic(false);
+	private static final Style FACE = Style.EMPTY.withFont(new FontDescription.Resource(Ids.of("mica_face"))).withBold(false).withItalic(false);
+	private static final Style LYING = Style.EMPTY.withFont(new FontDescription.Resource(Ids.of("mica_lying"))).withBold(false).withItalic(false);
+
+	private static final class Actor {
+		boolean out;
+		long entered;
+		long leaving = -1;
+		long stayUntil;
+		String face = Puppet.REST;
+		long faceUntil;
+		String arms = REST_ARMS;
+		long armsUntil;
+		long armsSince;
+		String sign;
+		long signUntil;
+		Motion motion = Motion.IDLE;
+		long motionSince;
+		long talkUntil;
+		/** The line she is saying and when she began it, for the sound of her voice and the shape of her mouth. */
+		String speech = "";
+		long talkFrom;
+		/** The colour of the light where the player stands. */
+		int light = Puppet.WHITE;
+		long blinkAt;
+		long blinkUntil;
+		long fidgetAt;
+		/** Where her eyes are: "l", "r" or straight out. */
+		String gaze = "";
+		long gazeUntil;
+		long glanceAt;
+		/** Her soft parts, where her body is this tick and the frames they are in. */
+		final Follow follow = new Follow();
+		Motion.Step step = Motion.STILL;
+		Frames frames = Frames.REST;
+		/** Asleep on the ground. {@code turning} is the tick she began to lie down or to get up, and {@code toLying} which. */
+		boolean lying;
+		long turning = -1;
+		boolean toLying;
+		long stirUntil;
+		/** What went out last, so nothing is sent twice. */
+		Object sentBody;
+		Object sentFace;
+	}
+
+	private static final Map<UUID, Actor> ACTORS = new HashMap<>();
+	private static volatile StageSheet sheet = StageSheet.EMPTY;
+
+	private Stage() {
+	}
+
+	static void init() {
+		try {
+			sheet = StageSheet.load();
+		} catch (Exception error) {
+			CivilCraft.LOGGER.warn("The assistant's pictures could not be read, so she has no face to show: {}", error.toString());
+		}
+		ActionBar.setDresser(Stage::dress);
+		ServerLifecycleEvents.SERVER_STARTED.register(server -> Tasks.every(1, Stage::tick));
+		ServerPlayerEvents.LEAVE.register(player -> ACTORS.remove(player.getUUID()));
+		ServerLifecycleEvents.SERVER_STOPPED.register(server -> ACTORS.clear());
+	}
+
+	static StageSheet sheet() {
+		return sheet;
+	}
+
+	private static AssistantData data(ServerPlayer player) {
+		return Profiles.of(player).get(Assistant.DATA);
+	}
+
+	private static Actor actor(ServerPlayer player) {
+		return ACTORS.computeIfAbsent(player.getUUID(), id -> {
+			Actor fresh = new Actor();
+			fresh.blinkAt = Tasks.tick() + 40 + ThreadLocalRandom.current().nextInt(80);
+			fresh.fidgetAt = Tasks.tick() + 200 + ThreadLocalRandom.current().nextInt(300);
+			fresh.glanceAt = Tasks.tick() + 100 + ThreadLocalRandom.current().nextInt(200);
+			return fresh;
+		});
+	}
+
+	/** True if her figure may be shown to this player: the server allows it, they have not switched it off and Drius is not watching. */
+	static boolean allowed(ServerPlayer player) {
+		return Config.get().assistantBody && !sheet.body.empty() && !OFF.equals(data(player).presence) && !Assistant.silenced(player);
+	}
+
+	/** True if she stays beside this player without being asked: they chose that, or they are in a copy, where she never leaves. */
+	static boolean stays(ServerPlayer player) {
+		return STAY.equals(data(player).presence) || Power.inTunnel(player);
+	}
+
+	/** True while she stands beside this player. */
+	static boolean out(ServerPlayer player) {
+		Actor actor = ACTORS.get(player.getUUID());
+		return actor != null && actor.out;
+	}
+
+	/** Where she is, in words the model can use. */
+	static String whereabouts(ServerPlayer player) {
+		if (out(player)) {
+			return "you are standing beside them now";
+		}
+		return Power.display(player) ? "you are in the corner of their eye now" : "they cannot see you now and only read your words";
+	}
+
+	/** She says a line: her mouth moves for as long as it takes to read, and the direction sets the rest. Asleep she does nothing. */
+	public static void perform(ServerPlayer player, String text, Direction direction) {
+		if (Power.asleep(player)) {
+			return;
+		}
+		Actor actor = actor(player);
+		long now = Tasks.tick();
+		int talk = talkTicks(text.length());
+		if (direction.face() != null && Puppet.knows(direction.face())) {
+			actor.face = direction.face();
+			actor.faceUntil = now + talk + HOLD_TICKS;
+		}
+		boolean moved = false;
+		if (direction.arms() != null) {
+			moved = !direction.arms().equals(now < actor.armsUntil ? actor.arms : REST_ARMS);
+			actor.arms = direction.arms();
+			actor.armsUntil = now + talk + HOLD_TICKS;
+			actor.armsSince = now;
+		}
+		if (direction.sign() != null) {
+			actor.sign = direction.sign();
+			actor.signUntil = now + SIGN_TICKS;
+		}
+		// A movement she was told to make, or the one that goes with her face, or the small dip of her arms changing.
+		Motion chosen = direction.move() != null ? Motion.of(direction.move()) : Motion.forFace(direction.face());
+		if (chosen == Motion.IDLE && moved && actor.out && actor.motion == Motion.IDLE) {
+			chosen = Motion.DIP;
+		}
+		if (chosen != Motion.IDLE) {
+			actor.motion = chosen;
+			actor.motionSince = now;
+		}
+		actor.talkUntil = now + talk;
+		actor.speech = text;
+		actor.talkFrom = now;
+		actor.gazeUntil = 0;
+		if (!allowed(player)) {
+			actor.out = false;
+		} else if (direction.place() == Place.OUT || stays(player)) {
+			stepOut(actor, now, talk + OUT_TICKS);
+		} else if (direction.place() == Place.IN) {
+			stepIn(actor, now);
+		} else if (actor.out && actor.leaving < 0) {
+			actor.stayUntil = Math.max(actor.stayUntil, now + talk + LINGER_TICKS);
+		}
+		show(player, actor, now);
+	}
+
+	private static void stepOut(Actor actor, long now, int ticks) {
+		if (!actor.out || actor.leaving >= 0) {
+			actor.out = true;
+			actor.entered = now;
+			actor.leaving = -1;
+			actor.follow.still();
+			if (actor.motion == Motion.IDLE) {
+				actor.motion = Motion.SKIP;
+				actor.motionSince = now;
+			}
+		}
+		actor.stayUntil = Math.max(actor.stayUntil, now + ticks);
+	}
+
+	private static void stepIn(Actor actor, long now) {
+		if (actor.out && actor.leaving < 0) {
+			actor.leaving = now;
+			actor.motion = Motion.SKIP;
+			actor.motionSince = now;
+		}
+	}
+
+	/** She steps out for a moment to be looked at: for the wardrobe, where every choice shows on her at once. */
+	static void present(ServerPlayer player, int ticks) {
+		Actor actor = actor(player);
+		long now = Tasks.tick();
+		if (allowed(player) && !Power.asleep(player)) {
+			stepOut(actor, now, ticks);
+		}
+		actor.sentBody = null;
+		actor.sentFace = null;
+		show(player, actor, now);
+	}
+
+	/** She is back in the sidebar at once: for a death, where she restarts with the player, and for switching her off. */
+	static void hide(ServerPlayer player) {
+		Actor actor = ACTORS.get(player.getUUID());
+		if (actor != null && actor.out) {
+			actor.out = false;
+			actor.leaving = -1;
+			show(player, actor, Tasks.tick());
+		}
+	}
+
+	/** Her charge is gone, or she was told to rest: she dims away where she stands and is lying asleep when she comes back. */
+	static void sleep(ServerPlayer player) {
+		Actor actor = actor(player);
+		if (actor.lying) {
+			return;
+		}
+		long now = Tasks.tick();
+		actor.toLying = true;
+		// Out, she is seen going down. In, there is nothing to dim: she is simply found asleep, coming up out of the dark.
+		actor.turning = actor.out ? now : now - FADE_TICKS;
+		show(player, actor, now);
+	}
+
+	/** She is woken: she dims away where she lies and is on her feet, stretching, when she comes back. */
+	static void wake(ServerPlayer player) {
+		Actor actor = actor(player);
+		long now = Tasks.tick();
+		if (!actor.lying) {
+			actor.turning = -1;
+			return;
+		}
+		actor.toLying = false;
+		actor.turning = now;
+		show(player, actor, now);
+	}
+
+	/** She was called but has too little charge to get up: her eyes open a little, and she sleeps on. */
+	static void stir(ServerPlayer player) {
+		Actor actor = actor(player);
+		actor.stirUntil = Tasks.tick() + STIR_TICKS;
+		show(player, actor, Tasks.tick());
+	}
+
+	/** Long enough to read the line by: a tick and a half a letter, between two and ten seconds. */
+	static int talkTicks(int letters) {
+		return Math.clamp(letters * 3L / 2, MIN_TALK_TICKS, MAX_TALK_TICKS);
+	}
+
+	private static void tick() {
+		long now = Tasks.tick();
+		ThreadLocalRandom random = ThreadLocalRandom.current();
+		for (ServerPlayer player : Tasks.server().getPlayerList().getPlayers()) {
+			Actor actor = actor(player);
+			boolean asleep = Power.asleep(player);
+			turn(player, actor, now, asleep);
+			if (now >= actor.blinkAt) {
+				actor.blinkUntil = now + BLINK_TICKS;
+				actor.blinkAt = now + 50 + random.nextInt(90);
+			}
+			if (actor.motion.over(now - actor.motionSince)) {
+				actor.motion = Motion.IDLE;
+				actor.motionSince = now;
+			}
+			boolean talking = now < actor.talkUntil;
+			if (actor.out && actor.motion == Motion.IDLE && !talking && now >= actor.fidgetAt) {
+				// Nobody stands quite still. Now and then she shifts, so she is alive even when nothing is said.
+				actor.motion = FIDGETS.get(random.nextInt(FIDGETS.size()));
+				actor.motionSince = now;
+				actor.fidgetAt = now + 240 + random.nextInt(360);
+			}
+			if (actor.out && !talking && now >= actor.glanceAt) {
+				// Her eyes go to what the player is looking at, which from where she stands is to her left, and come back.
+				actor.gaze = random.nextInt(4) == 0 ? "r" : "l";
+				actor.gazeUntil = now + 24 + random.nextInt(40);
+				actor.glanceAt = now + 120 + random.nextInt(260);
+			}
+			if (talking && !asleep) {
+				Voice.speak(player, actor.speech, now - actor.talkFrom, (int) (actor.talkUntil - actor.talkFrom), actor.face);
+			}
+			if (actor.out) {
+				if (!allowed(player) || asleep && actor.turning < 0) {
+					actor.out = false;
+					actor.leaving = -1;
+				} else if (actor.leaving >= 0 && now - actor.leaving >= EXIT_TICKS) {
+					actor.out = false;
+					actor.leaving = -1;
+				} else if (actor.leaving < 0 && !stays(player) && now >= actor.stayUntil && actor.turning < 0) {
+					stepIn(actor, now);
+				}
+			} else if (!asleep && actor.turning < 0 && stays(player) && allowed(player)) {
+				stepOut(actor, now, 0);
+			}
+			if (actor.out) {
+				actor.step = actor.motion.at(now - actor.motionSince);
+				int slide = slide(now - actor.entered, actor.leaving < 0 ? -1 : now - actor.leaving);
+				actor.frames = actor.follow.step(slide + actor.step.x(), actor.step.all() + actor.step.upper(), actor.step.headX(), now, actor.step.legs());
+			} else {
+				actor.step = Motion.STILL;
+				actor.frames = Frames.REST;
+				actor.follow.still();
+			}
+			show(player, actor, now);
+		}
+	}
+
+	/**
+	 * Lying down and getting up. Half way through the dimming, at its darkest, one picture of her is changed for the other. A
+	 * player who joins with her asleep finds her lying there, and one whose figure is switched off never sees either.
+	 */
+	private static void turn(ServerPlayer player, Actor actor, long now, boolean asleep) {
+		if (actor.turning < 0) {
+			if (asleep != actor.lying) {
+				actor.lying = asleep;
+				if (asleep) {
+					actor.out = false;
+					actor.leaving = -1;
+				}
+			}
+			return;
+		}
+		long in = now - actor.turning;
+		if (in >= FADE_TICKS && actor.lying != actor.toLying) {
+			actor.lying = actor.toLying;
+			actor.follow.still();
+			if (actor.lying) {
+				actor.out = false;
+				actor.leaving = -1;
+			} else if (allowed(player)) {
+				// On her feet where she lay, with no walk in: she stretches, and the line that wakes her says the rest.
+				actor.out = true;
+				actor.entered = now - ENTER_TICKS;
+				actor.leaving = -1;
+				actor.stayUntil = now + OUT_TICKS;
+				actor.motion = Motion.STRETCH;
+				actor.motionSince = now;
+				actor.arms = "stretch";
+				actor.armsUntil = now + Motion.STRETCH.length();
+				actor.armsSince = now;
+				actor.face = "sleepy";
+				actor.faceUntil = now + Motion.STRETCH.length();
+			}
+		}
+		if (in >= 2L * FADE_TICKS) {
+			actor.turning = -1;
+		}
+	}
+
+	/** How much of her light is left while she lies down or gets up: all of it, down to almost none half way, and back. */
+	static double fade(long in) {
+		if (in < 0 || in >= 2L * FADE_TICKS) {
+			return 1;
+		}
+		double there = in < FADE_TICKS ? 1 - in / (double) FADE_TICKS : (in - FADE_TICKS) / (double) FADE_TICKS;
+		return FADE_FLOOR + (1 - FADE_FLOOR) * there;
+	}
+
+	private static int lit(ServerPlayer player, Actor actor, long now) {
+		int light = Light.at(player);
+		if (actor.lying) {
+			light = Puppet.times(light, ASLEEP);
+		}
+		if (actor.turning >= 0) {
+			int grey = (int) Math.round(255 * fade(now - actor.turning));
+			light = Puppet.times(light, grey << 16 | grey << 8 | grey);
+		}
+		return light;
+	}
+
+	/** Sends her as she is now, in both places, if either looks different from what the player last got. */
+	private static void show(ServerPlayer player, Actor actor, long now) {
+		Look look = data(player).look;
+		Pose pose = pose(player, actor, now);
+		Object body = "in";
+		if (actor.lying) {
+			if (allowed(player) && !sheet.lying.empty()) {
+				actor.light = lit(player, actor, now);
+				body = List.of("lying", asleep(actor, now), look.hair, look.eyes, look.bottom + look.legs + look.top, actor.light);
+			}
+		} else if (actor.out) {
+			actor.light = lit(player, actor, now);
+			int slide = slide(now - actor.entered, actor.leaving < 0 ? -1 : now - actor.leaving);
+			body = List.of(pose, slide + actor.step.x(), look.hair, look.eyes, look.bottom + look.legs + look.top, actor.light);
+		}
+		if (!body.equals(actor.sentBody)) {
+			actor.sentBody = body;
+			ActionBar.send(player);
+		}
+		Object face = List.of(pose.face(), actor.out, look.hair, look.eyes);
+		if (!face.equals(actor.sentFace)) {
+			actor.sentFace = face;
+			Sidebar.retitle(player);
+		}
+	}
+
+	/**
+	 * How she holds herself this tick: the face she was given, a blink over it, her mouth on the letter she is saying, her arms
+	 * and her movement. Three things overrule the face. While she restarts after a death her eyes are shut, while the model is
+	 * still working on an answer she is plainly thinking, and when her charge is low she is drowsy.
+	 */
+	private static Pose pose(ServerPlayer player, Actor actor, long now) {
+		boolean talking = now < actor.talkUntil;
+		boolean set = now < actor.faceUntil;
+		String face = set ? actor.face : Puppet.REST;
+		String arms = now < actor.armsUntil ? beat(actor.arms, now - actor.armsSince) : REST_ARMS;
+		String sign = now < actor.signUntil ? actor.sign : null;
+		if (Reboot.active(player)) {
+			face = "sleepy";
+			sign = "dots";
+		} else if (!talking && AiCommand.thinking(player.getUUID())) {
+			face = "think";
+			arms = "think";
+			sign = "dots";
+		} else if (!set && !talking && Power.low(player)) {
+			face = "sleepy";
+			if (sign == null && Math.floorMod(now, LOW_SIGN_EVERY) < LOW_SIGN_TICKS) {
+				sign = "battery";
+			}
+		}
+		String mouth = null;
+		if (talking) {
+			int total = (int) (actor.talkUntil - actor.talkFrom);
+			mouth = viseme(Voice.letter(actor.speech, (now - actor.talkFrom) / MOUTH_TICKS * MOUTH_TICKS, total));
+		}
+		String gaze = !talking && now < actor.gazeUntil ? actor.gaze : "";
+		return pose(Puppet.face(face), now < actor.blinkUntil, mouth, arms, sign, actor.step, actor.frames, gaze);
+	}
+
+	/** Her pose from plain values, with her mouth moving on a fixed beat. {@code talking} is the tick while she speaks and -1 while she does not. */
+	static Pose pose(Face face, boolean blinking, long talking, String arms, String sign, Motion.Step step) {
+		String mouth = null;
+		if (talking >= 0) {
+			int beat = (int) (talking / 3 % (MOUTHS_TALKING.size() + 1));
+			mouth = beat < MOUTHS_TALKING.size() ? MOUTHS_TALKING.get(beat) : null;
+		}
+		return pose(face, blinking, mouth, arms, sign, step, Frames.REST, "");
+	}
+
+	/** Her pose from plain values. {@code mouth} is the shape her mouth has now, or null for the one that goes with her face. */
+	static Pose pose(Face face, boolean blinking, String mouth, String arms, String sign, Motion.Step step, Frames frames, String gaze) {
+		String eyes = blinking && !face.eyes().equals("happy") && !face.eyes().equals("wink") ? "closed" : face.eyes();
+		return new Pose(new Face(eyes, mouth == null ? face.mouth() : mouth, face.brows(), face.blush()), arms, sign, step.all(), step.upper(),
+			step.headX(), step.headY(), frames, gaze);
+	}
+
+	/** The shape of her mouth on a letter: wide for a, e and i, round for o, u and w, nearly shut for the rest. Null between words. */
+	static String viseme(char letter) {
+		if (letter == 0) {
+			return null;
+		}
+		return switch (Character.toLowerCase(letter)) {
+			case 'a', 'e', 'i' -> "open";
+			case 'o', 'u', 'w' -> "o";
+			default -> "small";
+		};
+	}
+
+	/** A wave and a cheer are two pictures that take turns. Other arms, and these once she has kept them up a while, hold still. */
+	static String beat(String arms, long since) {
+		if (since < 0 || since >= BEATS_TICKS || !(arms.equals("wave") || arms.equals("cheer"))) {
+			return arms;
+		}
+		return since / BEAT_TICKS % 2 == 0 ? arms : arms + "2";
+	}
+
+	/**
+	 * Her asleep: on her side with her cheek on her hand, her bust rising and falling with a slow breath and a Z or two or three
+	 * over her head. Called without the charge to get up, her eyes open a little and the Z's stop.
+	 */
+	private static Pose asleep(Actor actor, long now) {
+		return asleep(now, now < actor.stirUntil);
+	}
+
+	static Pose asleep(long now, boolean stirring) {
+		boolean in = Math.floorMod(now, (long) SLEEP_BREATH_TICKS) < SLEEP_BREATH_TICKS * 2 / 5;
+		String sign = stirring ? null : switch ((int) Math.floorMod(now / ZZZ_TICKS, 4L)) {
+			case 0 -> "zzz1";
+			case 1 -> "zzz2";
+			case 2 -> "zzz3";
+			default -> null;
+		};
+		Frames frames = new Frames(in ? "up" : Frames.AT_REST, Frames.AT_REST, Frames.AT_REST, Frames.AT_REST, Frames.AT_REST);
+		return new Pose(new Face(stirring ? "half" : "closed", stirring ? "small" : "smile", "neutral", true), "cheek", sign, 0, 0, 0, 0, frames, "");
+	}
+
+	private static MutableComponent text(List<Puppet.Run> runs, Style style) {
+		MutableComponent out = Component.empty();
+		for (Puppet.Run run : runs) {
+			out.append(Component.literal(run.glyphs()).withStyle(style.withColor(run.rgb())));
+		}
+		return out;
+	}
+
+	/**
+	 * The line over the hotbar with her figure after it, or the line as it came while she is not there. The client centres the
+	 * whole line, so the text ends half its width right of the middle. Her glyphs start from there, and step back to there when
+	 * they are done, so the line is exactly as wide as it was and stays where it was.
+	 */
+	private static Component dress(ServerPlayer player, Component line) {
+		Actor actor = ACTORS.get(player.getUUID());
+		if (actor == null) {
+			return line;
+		}
+		long now = Tasks.tick();
+		int half = Glyphs.width(line.getString()) / 2;
+		if (actor.lying) {
+			Parts parts = sheet.lying;
+			if (parts.empty() || !allowed(player)) {
+				return line;
+			}
+			List<Puppet.Glyph> glyphs = Puppet.glyphs(parts, data(player).look, asleep(actor, now), actor.light);
+			return Component.empty().append(line).append(text(Puppet.runs(parts, glyphs, LYING_OFFSET - half, 0), LYING));
+		}
+		Parts parts = sheet.body;
+		if (!actor.out || parts.empty()) {
+			return line;
+		}
+		int slide = slide(now - actor.entered, actor.leaving < 0 ? -1 : now - actor.leaving);
+		List<Puppet.Glyph> glyphs = Puppet.glyphs(parts, data(player).look, pose(player, actor, now), actor.light);
+		return Component.empty().append(line).append(text(Puppet.runs(parts, glyphs, OFFSET + slide + actor.step.x() - half, 0), BODY));
+	}
+
+	/** The sidebar's title for this player: her portrait in their colours, dim while she is out, and her name in the colour of her eyes. */
+	public static Component title(ServerPlayer player) {
+		Look look = data(player).look;
+		MutableComponent out = Component.empty();
+		Parts parts = sheet.face;
+		if (!parts.empty()) {
+			Actor actor = actor(player);
+			Pose pose = pose(player, actor, Tasks.tick());
+			Pose still = new Pose(pose.face(), "side", null, 0, 0, 0, 0);
+			List<Puppet.Glyph> glyphs = Puppet.glyphs(parts, look, still, actor.out ? DIMMED : Puppet.WHITE);
+			out.append(text(Puppet.runs(parts, glyphs, 0, parts.advance), FACE));
+		}
+		return out.append(Txt.of(" &#" + Look.hex(look.eyes) + "&l" + Assistant.name().toUpperCase(Locale.ROOT)));
+	}
+
+	/** How far to the side of her place she is: easing in after she steps out, easing away once she leaves. */
+	static int slide(long sinceEnter, long sinceExit) {
+		if (sinceExit >= 0) {
+			double t = Math.min(1.0, sinceExit / (double) EXIT_TICKS);
+			return (int) Math.round(SLIDE * t * t);
+		}
+		double t = Math.min(1.0, sinceEnter / (double) ENTER_TICKS);
+		return (int) Math.round(SLIDE * (1 - t) * (1 - t));
+	}
+}

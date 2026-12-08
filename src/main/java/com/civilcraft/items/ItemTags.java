@@ -43,6 +43,8 @@ public final class ItemTags {
 		// What a nemesis carries is something it took from a contractor.
 		fixed("Contractor property | Recovered from subject", "nemesis_sigil");
 		fixed("Tunnel residue | Depth unknown", "rift_shard", "rime_crystal", "thorn_bloom", "sandglass_grain", "wrack_pearl", "scorch_glass", "gloom_spore", "riftbinder_staff");
+		// Ordinary things that came through wrong. The records do not say so. They only say the item failed inspection.
+		fixed("Non-conforming item | Hold for collection", com.civilcraft.items.content.Curios.IDS.toArray(String[]::new));
 		fixed("Outstation produce | Receiving", "trade_goods");
 		fixed("Pay docket | Payable to bearer", "credit_note");
 		fixed("Field Survey chit", "hunt_token");

@@ -1,0 +1,133 @@
+package com.civilcraft.assistant;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import com.civilcraft.assistant.Puppet.Frames;
+import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
+import java.util.function.Function;
+import org.junit.jupiter.api.Test;
+
+class FollowTest {
+	/** She stands for this long first, as she does in the game. It ends between two breaths, so a breath does not blur what follows. */
+	private static final int LEAD = 60;
+
+	/** Her soft parts through one movement and a while after it. */
+	private static List<Frames> play(Follow follow, Motion motion, int after) {
+		for (long tick = 0; tick < LEAD; tick++) {
+			follow.step(0, 0, 0, tick, Frames.AT_REST);
+		}
+		List<Frames> out = new ArrayList<>();
+		for (long tick = 0; tick < motion.length() + after; tick++) {
+			Motion.Step step = motion.at(tick);
+			out.add(follow.step(step.x(), step.all() + step.upper(), step.headX(), LEAD + tick, step.legs()));
+		}
+		return out;
+	}
+
+	private static List<String> of(List<Frames> frames, Function<Frames, String> part) {
+		return frames.stream().map(part).toList();
+	}
+
+	@Test
+	void aSpringIsLeftBehindSwingsPastAndSettles() {
+		Spring spring = new Spring(1.3, 0.3);
+		assertEquals(0, spring.follow(0));
+		double first = spring.follow(10);
+		assertTrue(first < -5, "left behind when the point moves away");
+		double furthestPast = 0;
+		double last = first;
+		for (int tick = 0; tick < 100; tick++) {
+			last = spring.follow(10);
+			furthestPast = Math.max(furthestPast, last);
+		}
+		assertTrue(furthestPast > 0.5, "it swings past the point");
+		assertTrue(Math.abs(last) < 0.05, "and comes to rest on it");
+		spring.still();
+		assertEquals(0, spring.follow(-40));
+	}
+
+	@Test
+	void aHopSendsHerBustDownThenUpThenDownAgainAsSheLands() {
+		List<String> bust = of(play(new Follow(), Motion.HOP, 50), Frames::bust);
+		int down = bust.indexOf("d1");
+		int up = bust.indexOf("up");
+		int landing = bust.indexOf("d2");
+		assertTrue(down >= 0 && down < 6, "left below as she goes up: " + bust);
+		assertTrue(up > down && up < 14, "floating as she comes down: " + bust);
+		assertTrue(landing > up && landing < 22, "pressed down as she lands: " + bust);
+		// It is over soon after: what is left is her breathing.
+		assertTrue(Set.of(Frames.AT_REST, "up").containsAll(bust.subList(bust.size() - 15, bust.size())), bust.toString());
+	}
+
+	@Test
+	void herHairAndHerSkirtLiftAtTheTopOfAHopAndHerLegsTakeTheLanding() {
+		List<Frames> frames = play(new Follow(), Motion.HOP, 30);
+		assertTrue(of(frames, Frames::back).contains("up"));
+		assertTrue(of(frames, Frames::back).contains("down"));
+		assertTrue(of(frames, Frames::front).contains("up"));
+		assertTrue(of(frames, Frames::skirt).contains("up"));
+		assertTrue(of(frames, Frames::legs).contains("land"));
+		assertEquals(Frames.AT_REST, frames.getLast().legs());
+		List<String> skipping = of(play(new Follow(), Motion.SKIP, 0), Frames::legs);
+		assertTrue(skipping.contains("step_l") && skipping.contains("step_r") && skipping.contains("land"));
+	}
+
+	@Test
+	void standingStillSheBreathesAndTheEndsOfHerHairStir() {
+		Follow follow = new Follow();
+		Set<String> bust = new HashSet<>();
+		Set<String> back = new HashSet<>();
+		Set<String> rest = new HashSet<>();
+		for (long tick = 0; tick < 300; tick++) {
+			Frames frames = follow.step(0, 0, 0, tick, Frames.AT_REST);
+			bust.add(frames.bust());
+			back.add(frames.back());
+			rest.add(frames.front());
+			rest.add(frames.skirt());
+		}
+		assertEquals(Set.of(Frames.AT_REST, "up"), bust);
+		assertEquals(Set.of(Frames.AT_REST, "l1", "r1"), back);
+		assertEquals(Set.of(Frames.AT_REST), rest);
+	}
+
+	@Test
+	void aShakeOfHerHeadSwingsHerHairBothWaysAndLeavesTheRestAlone() {
+		List<Frames> frames = play(new Follow(), Motion.SHAKE, 20);
+		List<String> back = of(frames, Frames::back);
+		assertTrue(back.contains("l1") && back.contains("r1"), back.toString());
+		assertEquals(Set.of(Frames.AT_REST), new HashSet<>(of(frames, Frames::skirt)));
+	}
+
+	@Test
+	void sheStartsFromRestWhereverSheAppears() {
+		Follow follow = new Follow();
+		assertEquals(Frames.REST, follow.step(40, 0, 0, 0, Frames.AT_REST));
+		for (long tick = 1; tick < 6; tick++) {
+			follow.step(40 - 6 * tick, -2, 0, tick, Frames.AT_REST);
+		}
+		follow.still();
+		assertEquals(Frames.REST, follow.step(-30, 3, 0, 0, Frames.AT_REST));
+	}
+
+	@Test
+	void theFramesAreNamedTheWayHerPicturesAre() {
+		assertEquals("up", Follow.bustFrame(-0.6));
+		assertEquals(Frames.AT_REST, Follow.bustFrame(0));
+		assertEquals("d1", Follow.bustFrame(1));
+		assertEquals("d2", Follow.bustFrame(2));
+		assertEquals("l2", Follow.backFrame(-2, 0));
+		assertEquals("r1", Follow.backFrame(1, 0));
+		assertEquals("up", Follow.backFrame(0.4, -1.5));
+		assertEquals("down", Follow.backFrame(0.4, 1.5));
+		// A strong swing wins over a weak toss.
+		assertEquals("r2", Follow.backFrame(2.5, -1.2));
+		assertEquals("up", Follow.frontFrame(0, -1.5));
+		assertEquals(Frames.AT_REST, Follow.frontFrame(0.8, 0));
+		assertEquals("l1", Follow.skirtFrame(-1, 0));
+		assertEquals("up", Follow.skirtFrame(0, -1));
+	}
+}

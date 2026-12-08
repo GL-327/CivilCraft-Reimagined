@@ -3,6 +3,7 @@ package com.civilcraft.assistant;
 import com.civilcraft.CivilCraft;
 import com.civilcraft.core.config.Config;
 import com.google.gson.JsonArray;
+import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import java.net.URI;
@@ -51,20 +52,43 @@ final class EndpointBrain implements Brain {
 		body.add("messages", messages);
 		body.addProperty("max_tokens", LocalBrain.MAX_TOKENS);
 		body.addProperty("temperature", LocalBrain.TEMPERATURE);
+		body.addProperty("top_p", LocalBrain.TOP_P);
+		JsonArray stops = new JsonArray();
+		Prompt.STOPS.forEach(stops::add);
+		body.add("stop", stops);
 		body.addProperty("stream", false);
 		return body.toString();
 	}
 
+	/** The reply text. One that ran out of tokens is cut back to its last whole sentence. */
 	static String parse(String json) {
-		JsonObject root = JsonParser.parseString(json).getAsJsonObject();
-		return root.getAsJsonArray("choices").get(0).getAsJsonObject().getAsJsonObject("message").get("content").getAsString().strip();
+		JsonObject choice = JsonParser.parseString(json).getAsJsonObject().getAsJsonArray("choices").get(0).getAsJsonObject();
+		String text = choice.getAsJsonObject("message").get("content").getAsString().strip();
+		JsonElement reason = choice.get("finish_reason");
+		boolean ranOut = reason != null && reason.isJsonPrimitive() && "length".equals(reason.getAsString());
+		return ranOut && CutOff.markerAt(text) < 0 ? Replies.wholeSentences(text) : text;
+	}
+
+	/** The request for one question. Throws on an address that is not a http or https URL. */
+	static HttpRequest request(String base, String key, String body) {
+		HttpRequest.Builder http = HttpRequest.newBuilder(URI.create(url(base.strip()))).timeout(TIMEOUT).header("Content-Type", "application/json");
+		if (key != null && !key.isBlank()) {
+			http.header("Authorization", "Bearer " + key.strip());
+		}
+		return http.POST(HttpRequest.BodyPublishers.ofString(body)).build();
 	}
 
 	@Override
 	public CompletableFuture<String> reply(Request request) {
 		Config config = Config.get();
-		HttpRequest http = HttpRequest.newBuilder(URI.create(url(config.assistantEndpoint))).timeout(TIMEOUT).header("Content-Type", "application/json")
-			.POST(HttpRequest.BodyPublishers.ofString(body(request, config.assistantEndpointModel))).build();
+		HttpRequest http;
+		try {
+			http = request(config.assistantEndpoint, config.assistantEndpointKey, body(request, config.assistantEndpointModel));
+		} catch (RuntimeException error) {
+			// A bad address in the config must fail like a server that is down, not escape into the command.
+			failed(error);
+			return CompletableFuture.failedFuture(error);
+		}
 		return client.sendAsync(http, HttpResponse.BodyHandlers.ofString()).thenApply(response -> {
 			if (response.statusCode() != 200) {
 				throw new IllegalStateException("The endpoint answered " + response.statusCode());
@@ -76,12 +100,16 @@ final class EndpointBrain implements Brain {
 			return text;
 		}).whenComplete((text, error) -> {
 			if (error != null) {
-				retryAt = System.currentTimeMillis() + RETRY_MILLIS;
-				lastError = String.valueOf(error.getCause() != null ? error.getCause() : error);
-				CivilCraft.LOGGER.warn("The assistant's endpoint failed, trying the local model for {} seconds: {}", RETRY_MILLIS / 1000, lastError);
+				failed(error.getCause() != null ? error.getCause() : error);
 			} else {
 				lastError = "";
 			}
 		});
+	}
+
+	private void failed(Throwable error) {
+		retryAt = System.currentTimeMillis() + RETRY_MILLIS;
+		lastError = String.valueOf(error);
+		CivilCraft.LOGGER.warn("The assistant's endpoint failed, trying the local model for {} seconds: {}", RETRY_MILLIS / 1000, lastError);
 	}
 }

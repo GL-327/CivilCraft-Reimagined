@@ -141,7 +141,7 @@ public final class Gavel {
 		Telegraph.circle(level, spot, SENTENCE_RADIUS, WINDUP, 0xFF2222).onFire(() -> slam(player, level, spot, hit));
 		descend(level, spot, model);
 		if (sittingJudge(player)) {
-			Tasks.later(1, () -> Abilities.capCooldown(player, use.item(), use.ability(), JUDGE_COOLDOWN));
+			Tasks.later(1, () -> Abilities.capCooldown(player, use.stack(), use.item(), use.ability(), JUDGE_COOLDOWN));
 		}
 		return true;
 	}

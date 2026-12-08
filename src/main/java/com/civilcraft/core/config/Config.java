@@ -144,8 +144,10 @@ public final class Config {
 	public int driusNudgeMinutes = 10;
 	public int miscopySunriseSeconds = 12;
 
-	/** The assistant in every player's head: its name, and the model that answers /ai. */
-	public String assistantName = "Cara";
+	/** The assistant in every player's head: her name, what it is short for, and the model that answers /ai. */
+	public String assistantName = "M.I.C.A";
+	/** What her name stands for. She gives it when she is asked. Leave it empty for a name that stands for nothing. */
+	public String assistantTitle = "MFLUX Intelligence & Coordination Assistant";
 	/** The model file; a relative path starts at the game directory. */
 	public String assistantModelFile = "config/civilcraft/model.gguf";
 	/** Fetch the model by itself when the file is missing. */
@@ -158,6 +160,25 @@ public final class Config {
 	/** An OpenAI compatible base URL such as http://localhost:11434/v1 (a local Ollama). When set and answering it is used first. */
 	public String assistantEndpoint = "";
 	public String assistantEndpointModel = "";
+	/** Show the assistant in person beside the hotbar while she speaks. A player can still switch her off with /ai body off. */
+	public boolean assistantBody = true;
+	/** The small sounds she makes while she speaks. A player can still switch them off with /ai voice off. */
+	public boolean assistantVoice = true;
+	/** Whether she runs on a charge that being used drains. Off, she never tires and never sleeps. */
+	public boolean assistantPower = true;
+	/** Minutes for her charge to fill from empty while she is left alone. Asleep it takes half as long. */
+	public int assistantChargeMinutes = 10;
+	/** Minutes she can stand beside a player on a full charge. */
+	public int assistantOutMinutes = 6;
+	/** Minutes a full charge keeps a player's display lit. */
+	public int assistantDisplayMinutes = 30;
+	/** Sent as a Bearer token when the endpoint wants a key. Leave empty for Ollama or LM Studio. */
+	public String assistantEndpointKey = "";
+	/** The SHA-256 of the model file, in hex. When set, a download that does not match is thrown away. */
+	public String assistantModelSha256 = "";
+
+	/** What she was called before she was renamed. A file that still has it is brought up to her new name. */
+	private static final String OLD_ASSISTANT_NAME = "Cara";
 
 	private static Config current = new Config();
 
@@ -176,6 +197,9 @@ public final class Config {
 		if (Files.exists(file)) {
 			try (Reader reader = Files.newBufferedReader(file, StandardCharsets.UTF_8)) {
 				loaded = Json.GSON.fromJson(reader, Config.class);
+				if (loaded != null && OLD_ASSISTANT_NAME.equals(loaded.assistantName)) {
+					loaded.assistantName = new Config().assistantName;
+				}
 			} catch (JsonParseException | IOException e) {
 				CivilCraft.LOGGER.error("Could not read {}: {}", file, e.getMessage());
 			}
@@ -186,7 +210,8 @@ public final class Config {
 				Json.quarantine(file);
 			}
 		}
-		current = loaded != null ? loaded : new Config();
+		// A reload with no file keeps what is running and writes it back. Only a start without a file begins from the defaults.
+		current = loaded != null ? loaded : setAsideIfBroken ? new Config() : current;
 		try {
 			Json.writeAtomically(file, Json.GSON.toJson(current));
 		} catch (IOException e) {
@@ -199,8 +224,10 @@ public final class Config {
 		dispatcher.register(Commands.literal("cca")
 			.then(Commands.literal("reload").requires(Perms.admin()).executes(context -> {
 				Path file = FabricLoader.getInstance().getConfigDir().resolve("civilcraft.json");
+				boolean missing = !Files.exists(file);
 				boolean ok = load(file, false);
-				context.getSource().sendSystemMessage(Component.literal(ok ? "Config reloaded." : "Config is unreadable, keeping the old values. See the log."));
+				context.getSource().sendSystemMessage(Component.literal(!ok ? "Config is unreadable, keeping the old values. See the log."
+					: missing ? "civilcraft.json was missing. The running values are kept and written back to it." : "Config reloaded."));
 				return ok ? 1 : 0;
 			})));
 	}

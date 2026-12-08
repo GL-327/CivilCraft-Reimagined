@@ -66,7 +66,12 @@ final class Interaction {
 			}
 			if (sp.isShiftKeyDown() && mayPickUp(sp, station)) {
 				// Not inside the event: it must not change the world, and the block must not drop its vanilla item.
-				Tasks.later(1, () -> Stations.pickUp(sp, station));
+				Tasks.later(1, () -> {
+					// A player who left in that tick would lose the station: it comes off the ground and its item goes nowhere.
+					if (!sp.hasDisconnected()) {
+						Stations.pickUp(sp, station);
+					}
+				});
 			} else {
 				ActionBar.flash(sp, Txt.of(mayPickUp(sp, station) ? "&7Sneak + break to pick up" : "&cThat is part of a station."), 30);
 			}

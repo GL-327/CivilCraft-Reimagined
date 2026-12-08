@@ -363,12 +363,15 @@ public final class Wars {
 
 	private static void plunder(Settlement attacker, Settlement defender) {
 		long coins = WarRules.plunderCoins(Settlements.treasury(defender).balance());
-		if (coins > 0) {
-			Settlements.treasury(defender).transferTo(Settlements.treasury(attacker), coins, Reason.SETTLEMENT, "Plunder of " + defender.name);
+		// The notice below reports what really moved, so a transfer that fails counts as nothing.
+		if (coins > 0 && !Settlements.treasury(defender).transferTo(Settlements.treasury(attacker), coins, Reason.SETTLEMENT, "Plunder of " + defender.name)) {
+			coins = 0;
 		}
 		int goods = WarRules.plunderGoods(defender.goods());
 		if (goods > 0 && Settlements.takeGoods(defender, goods)) {
 			Settlements.addGoods(attacker, goods);
+		} else {
+			goods = 0;
 		}
 		Sys.broadcast("Dispute settled: " + attacker.name + " holds the Cornerstone of " + defender.name + ". Plunder: " + Txt.num(coins) + " coins and " + goods + " Trade Goods.");
 		Settlements.tell(defender, "&cYour settlement was plundered. Its claim and blocks are untouched.");

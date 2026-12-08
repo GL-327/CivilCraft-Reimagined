@@ -61,21 +61,29 @@ final class ScriptedBrain implements Brain {
 		entry("Try /cc for the main menu. I can explain the bank, slayers, skills, items, settlements, elections and tunnels.",
 			"help", "command", "menu", "how do", "what can"));
 
+	private static final List<String> AROUND = List.of(" where am i ", " around me ", " around us ", " look around ", " what do you see ", " can you see ",
+		" is it safe ", " am i safe ", " what time ", " the weather ", " who is near ", " anything near ", " what is near ", " what biome ", " behind me ");
+
 	@Override
 	public CompletableFuture<String> reply(Request request) {
 		ThreadLocalRandom random = ThreadLocalRandom.current();
-		return CompletableFuture.completedFuture(answer(request.persona(), request.context().player(), request.message(), request.facts(), random.nextDouble(), random.nextInt(CutOff.LEAKS.size())));
+		return CompletableFuture.completedFuture(answer(request.persona(), request.context().player(), request.message(), request.facts(), random.nextDouble(), random.nextInt(CutOff.LEAKS.size()), request.context().around()));
 	}
 
 	static String answer(String player, String message) {
-		return answer(Persona.CARA, player, message, "", 1.0, 0);
+		return answer(Persona.MICA, player, message, "", 1.0, 0);
 	}
 
 	/**
-	 * A canned answer if one fits, else the best fact, else a shrug. {@code roll} decides whether Cara lets one true thing slip on a sincere
+	 * A canned answer if one fits, else the best fact, else a shrug. {@code roll} decides whether M.I.C.A lets one true thing slip on a sincere
 	 * question about leaving, the chip, memory or MFLUX; a roll of 1 never does.
 	 */
 	static String answer(Persona persona, String player, String message, String facts, double roll, int pick) {
+		return answer(persona, player, message, facts, roll, pick, "");
+	}
+
+	/** The same, for someone whose surroundings she can see: asked what is around them, she says. */
+	static String answer(Persona persona, String player, String message, String facts, double roll, int pick, String around) {
 		String words = " " + message.toLowerCase(Locale.ROOT).replaceAll("[^a-z0-9]+", " ").trim() + " ";
 		Entry deflection = best(DEFLECTIONS, words);
 		if (persona == Persona.DRIUS) {
@@ -94,6 +102,9 @@ final class ScriptedBrain implements Brain {
 			}
 			return deflection.answer;
 		}
+		if (!around.isBlank() && asksAround(words)) {
+			return "Here is what I can see, " + player + ": " + around + ".";
+		}
 		Entry help = best(HELP, words);
 		if (help != null) {
 			return help.answer;
@@ -103,6 +114,16 @@ final class ScriptedBrain implements Brain {
 			return fact;
 		}
 		return "I'm not sure about that one, " + player + ". Try /cc for the menu or ask me about the bank, slayers or items.";
+	}
+
+	/** True for a question about where the player is and what is near them. {@code words} is the message in lower case between spaces. */
+	static boolean asksAround(String words) {
+		for (String asked : AROUND) {
+			if (words.contains(asked)) {
+				return true;
+			}
+		}
+		return false;
 	}
 
 	/** The text of the best fact, cut at a sentence end so it fits a chat line. */

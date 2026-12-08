@@ -32,7 +32,7 @@ class RealModelTest {
 			UUID who = UUID.fromString("11111111-2222-3333-4444-555555555555");
 			for (String question : List.of("how do I start a slayer quest", "who is the US president", "how do I get out of here")) {
 				Brain.Context context = new Brain.Context(who, "Sam", "Ring I", 96, 4_200, "none", false);
-				Brain.Request request = new Brain.Request(Persona.CARA, context, Traits.line(who), List.of(), Facts.pick(INDEX, question, Facts.BUDGET), question);
+				Brain.Request request = new Brain.Request(Persona.MICA, context, Traits.line(who), List.of(), Facts.pick(INDEX, question, Facts.BUDGET), question);
 				long start = System.nanoTime();
 				String reply = brain.reply(request).get(10, TimeUnit.MINUTES);
 				System.out.println("PROMPT>>>" + System.lineSeparator() + LocalBrain.lastPrompt + System.lineSeparator() + "<<<PROMPT");

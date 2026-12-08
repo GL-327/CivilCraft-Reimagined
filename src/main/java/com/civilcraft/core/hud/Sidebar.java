@@ -14,6 +14,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.function.Function;
+import java.util.function.Predicate;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.fabricmc.fabric.api.entity.event.v1.ServerPlayerEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
@@ -60,10 +61,21 @@ public final class Sidebar {
 	private static final String OBJECTIVE = "civilcraft";
 	private static final int TOP_SCORE = 1000;
 
-	private static final Objective OBJECTIVE_DATA = new Objective(new Scoreboard(), OBJECTIVE, ObjectiveCriteria.DUMMY,
-		Assistant.title(), ObjectiveCriteria.RenderType.INTEGER, false, BlankFormat.INSTANCE);
+	/** Built when it is sent, because the title is each player's own: her portrait in their colours and with the face she has now. */
+	private static Objective objective(ServerPlayer player) {
+		return new Objective(new Scoreboard(), OBJECTIVE, ObjectiveCriteria.DUMMY, Assistant.title(player), ObjectiveCriteria.RenderType.INTEGER, false,
+			BlankFormat.INSTANCE);
+	}
+
+	/** Sends the title again, for when what it shows has changed. Nothing happens for a player whose sidebar is off. */
+	public static void retitle(ServerPlayer player) {
+		if (SHOWN.containsKey(player.getUUID())) {
+			player.connection.send(new ClientboundSetObjectivePacket(objective(player), ClientboundSetObjectivePacket.METHOD_CHANGE));
+		}
+	}
 
 	private static final List<Line> LINES = new ArrayList<>();
+	private static volatile Predicate<ServerPlayer> gate = player -> true;
 	// What each player's client currently shows, keyed by line id, so only changes are sent.
 	private static final Map<UUID, Map<Integer, Sent>> SHOWN = new HashMap<>();
 
@@ -75,6 +87,11 @@ public final class Sidebar {
 		ServerPlayerEvents.LEAVE.register(player -> SHOWN.remove(player.getUUID()));
 		ServerLifecycleEvents.SERVER_STOPPED.register(server -> SHOWN.clear());
 		CommandRegistrationCallback.EVENT.register((dispatcher, buildContext, selection) -> registerCommand(dispatcher));
+	}
+
+	/** Lets one feature say when a player's sidebar may show at all. While it says no, the sidebar is taken away. */
+	public static void setGate(Predicate<ServerPlayer> shown) {
+		gate = shown;
 	}
 
 	/** Lower orders sit higher. The function returns null to hide the line for that player. */
@@ -95,20 +112,21 @@ public final class Sidebar {
 	}
 
 	private static void update(ServerPlayer player) {
-		boolean enabled = Profiles.of(player).get(PREFS).enabled;
+		boolean enabled = Profiles.of(player).get(PREFS).enabled && gate.test(player);
 		Map<Integer, Sent> shown = SHOWN.get(player.getUUID());
 		if (!enabled) {
 			if (shown != null) {
 				SHOWN.remove(player.getUUID());
-				player.connection.send(new ClientboundSetObjectivePacket(OBJECTIVE_DATA, ClientboundSetObjectivePacket.METHOD_REMOVE));
+				player.connection.send(new ClientboundSetObjectivePacket(objective(player), ClientboundSetObjectivePacket.METHOD_REMOVE));
 			}
 			return;
 		}
 		if (shown == null) {
 			shown = new HashMap<>();
 			SHOWN.put(player.getUUID(), shown);
-			player.connection.send(new ClientboundSetObjectivePacket(OBJECTIVE_DATA, ClientboundSetObjectivePacket.METHOD_ADD));
-			player.connection.send(new ClientboundSetDisplayObjectivePacket(DisplaySlot.SIDEBAR, OBJECTIVE_DATA));
+			Objective sent = objective(player);
+			player.connection.send(new ClientboundSetObjectivePacket(sent, ClientboundSetObjectivePacket.METHOD_ADD));
+			player.connection.send(new ClientboundSetDisplayObjectivePacket(DisplaySlot.SIDEBAR, sent));
 		}
 		for (int rank = 0; rank < LINES.size(); rank++) {
 			Line line = LINES.get(rank);

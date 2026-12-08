@@ -118,6 +118,12 @@ final class ProductMenu extends Menu {
 			return;
 		}
 		Runnable run = () -> {
+			// The book may have moved while the confirmation was open. Nobody pays more than they agreed to.
+			long current = book().instantBuyCost(amount);
+			if (current > cost) {
+				Txt.send(player, "&cThe price rose to " + Txt.num(current) + " while you were deciding. Nothing was bought.");
+				return;
+			}
 			Bazaar.Outcome outcome = Bazaar.buyNow(player.getUUID(), product.id(), amount);
 			if (!outcome.ok()) {
 				Txt.send(player, "&c" + outcome.error());
@@ -147,6 +153,12 @@ final class ProductMenu extends Menu {
 		}
 		Runnable run = () -> {
 			if (BazaarMenu.count(player, product.id()) < amount) {
+				return;
+			}
+			// The book may have moved while the confirmation was open. Nobody sells for less than they agreed to.
+			long current = book().instantSellProceeds(amount);
+			if (current >= 0 && current < gross) {
+				Txt.send(player, "&cThe price fell to " + Txt.num(current) + " while you were deciding. Nothing was sold.");
 				return;
 			}
 			BazaarMenu.take(player, product.id(), amount);

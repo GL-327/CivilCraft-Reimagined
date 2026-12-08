@@ -39,7 +39,7 @@ final class KnowledgeBuilder {
 
 	private static final Map<String, String> COMMANDS = Map.ofEntries(
 		Map.entry("cc", "opens the main menu"),
-		Map.entry("ai", "asks Cara anything about the server; /ai tips on or off switches her tips"),
+		Map.entry("ai", "asks M.I.C.A anything about the server; /ai tips on or off switches her tips and /ai forget clears what she remembers of your chats; /ai body on, off or stay says whether she may stand beside you; /ai voice on or off switches the small sounds she makes as she talks; /ai ui on or off switches your display; /ai wake wakes her and /ai sleep lets her rest; /ai power says how much charge she has; /ai look opens her wardrobe"),
 		Map.entry("bal", "shows your coins"),
 		Map.entry("baltop", "lists the richest players"),
 		Map.entry("pay", "sends coins to another player"),
@@ -147,7 +147,7 @@ final class KnowledgeBuilder {
 	}
 
 	private static void slayers(List<Fact> out) {
-		out.add(fact("Slayer quests", "Start one at a Slayer Altar: pay the fee, kill that family of mob to charge the altar, then the boss comes. /slayer lists the families. Tier 2 and up need slayer level 3 in that family."));
+		out.add(fact("Slayer quests", "Start one at a Slayer Altar: pay the fee, kill that family of mob to charge the altar, then the boss comes. /slayer lists the families. Tier 2 and up need slayer level " + SlayerFamily.TIER_TWO_LEVEL + " in that family."));
 		for (SlayerFamily family : Slayers.families()) {
 			StringBuilder text = new StringBuilder(family.designation() + ", folk name " + family.name() + " Slayer, boss " + family.boss() + ".");
 			for (SlayerTier tier : family.tiers()) {
@@ -191,6 +191,8 @@ final class KnowledgeBuilder {
 	}
 
 	private static void world(List<Fact> out) {
+		out.add(fact("Odd finds", "Tiered creatures out past the Capitol Lands sometimes carry an ordinary thing that is slightly off: a Seedless Apple, a Cold Candle, "
+			+ "a Thirteen-Hour Clock, a Faceless Portrait. The further out, the stranger the find. They are safe to keep and a Shopkeeper buys them with /sell."));
 		StringBuilder rings = new StringBuilder();
 		for (Danger.Ring ring : Danger.RINGS) {
 			rings.append(ring.name()).append(" starts ").append((int) ring.from()).append(" blocks from spawn, fidelity ").append(Danger.fidelity(ring.from()))
@@ -210,7 +212,18 @@ final class KnowledgeBuilder {
 			+ " blocks out, marked by a purple beam. It stays open " + Config.get().riftOpenMinutes + " minutes. A group can seal it before it festers for a reward."));
 		out.add(fact("The Way Out", "At the Capitol. Sign on for " + Config.get().transferFee + " coins. Up to four go through copies of the Capitol, each open " + Config.get().tunnelWindowMinutes
 			+ " minutes, collect a sample case and can signal for recovery at any tunnel."));
-		out.add(fact("Death", "Dying is reatomisation: your body turns to smoke and builds itself again, and Cara restarts. Up to " + Config.get().deathPercent
+		if (!Config.get().assistantTitle.isBlank()) {
+			out.add(fact(Config.get().assistantName, Config.get().assistantName + " is short for " + Config.get().assistantTitle
+				+ ". She is the assistant in your chip. She sees what is around you and she speaks up when something is wrong."));
+		}
+		if (Config.get().assistantPower) {
+			out.add(fact("Her charge", Config.get().assistantName + " runs on a charge. It fills by itself and being used spends it: standing beside you most, "
+				+ "your display a little and each question a little. When it is gone she lies down and sleeps until you wake her with /ai wake. "
+				+ "/ai sleep lets her rest, which fills her twice as fast. /ai power says how much she has."));
+		}
+		out.add(fact("The display", "The sidebar and the line over the hotbar are off until you switch them on with /ai ui on, and /ai ui off puts them "
+			+ "away again. In a copy the whole display is always on and " + Config.get().assistantName + " is always beside you."));
+		out.add(fact("Death", "Dying is reatomisation: your body turns to smoke and builds itself again, and M.I.C.A restarts. Up to " + Config.get().deathPercent
 			+ " percent of your purse drops, so keep your savings in the bank."));
 	}
 

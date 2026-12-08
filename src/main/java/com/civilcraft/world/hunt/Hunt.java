@@ -152,7 +152,12 @@ public final class Hunt {
 			BEACONS.values().forEach(Beam::stop);
 			BEACONS.clear();
 		});
-		ServerPlayerEvents.JOIN.register(player -> Tasks.later(100, () -> deliverOwed(player)));
+		ServerPlayerEvents.JOIN.register(player -> Tasks.later(100, () -> {
+			// Handing the marks to a player who has already left again would lose them. They stay owed until the next join.
+			if (!player.hasDisconnected()) {
+				deliverOwed(player);
+			}
+		}));
 		DamageEvents.MOB_KILLED.register((killer, mob, profile, shares) -> killed(mob, profile, shares));
 		DamageEvents.BEFORE_HIT.register(strike -> {
 			if (BossFight.of(strike.victim()) instanceof Quarry.Fight) {

@@ -150,6 +150,8 @@ public final class SpiderSlayer {
 		if (VENOMED.getOrDefault(victim.getUUID(), 0L) > now) {
 			return;
 		}
+		// Entries that have run out go now, so the map holds only what is still poisoned or immune.
+		VENOMED.values().removeIf(until -> until <= now);
 		VENOMED.put(victim.getUUID(), now + ticks * VENOM_GAP_TICKS + VENOM_IMMUNE_TICKS);
 		for (int i = 1; i <= ticks; i++) {
 			Tasks.later(i * VENOM_GAP_TICKS, () -> {

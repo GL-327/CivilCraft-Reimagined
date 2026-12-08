@@ -8,19 +8,26 @@ You wake up on an MFLUX site with an assistant in your sidebar. She lives in a c
 
 The full lore, with spoilers, is in [docs/LORE.md](docs/LORE.md). Every feature has a place in it. Before adding one, decide what it is to the AI and what people would call it.
 
-## Cara and Drius
+## M.I.C.A and Drius
 
-Cara is the assistant in your chip. `/ai <message>` asks her anything: how a station works, what an item does, where to go next. She knows the mod from its own data, she explains things the first time they come up and she restarts after you die. Each player has their own Cara. Her news from outside stops in 2025.
+M.I.C.A, the MFLUX Intelligence & Coordination Assistant, is the assistant in your chip. `/ai <message>` asks her anything: how a station works, what an item does, where to go next. She knows the mod from its own data, she explains things the first time they come up and she restarts after you die. Each player has their own M.I.C.A, and she remembers the last few things you said to each other, so "how much does it cost" after a question about an item means that item. Hold a custom item and ask what it does and she answers about the one in your hand. `/ai forget` clears that memory and `/ai tips off` stops the tips. She sees what is around you: the place, the hour, the weather, the light, your health, anything hostile, who is near and what you are looking at. All of it goes to the model with each question, so ask her where you are or whether it is safe. She is protective, and she speaks up by herself when something hostile is behind you, when you are badly hurt, when you have not eaten and when night is coming in on you in the open, unless tips are off. Her news from outside stops in 2025. She has two places. In the sidebar she is a small portrait that blinks, smiles and talks. Out, she stands in person beside the hotbar. She decides which, line by line: the model begins a reply with a tag such as `[happy wave out]` that sets her face, her arms, a movement and whether she steps out or goes back in, and the player never sees the tag. `/ai body off` keeps her in the sidebar, `/ai body stay` keeps her out, and `assistantBody` in the config turns her figure off for everyone. Standing beside you she takes the light of the place you are in: dim and cold at night and underground, warm by a torch, blue under water. While she talks she makes small sounds, one for each letter, that only you hear. `/ai voice off` silences them, her wardrobe has the same switch and `assistantVoice` in the config turns them off for everyone. Her name is `assistantName` in the config and what it stands for is `assistantTitle`. It is said Mee-kah.
+
+She is animated a tick at a time. Her body hops, nods, sways, laughs and skips in and out; her bust, her hair and her skirt follow it on springs, so every movement has its own after-swing; her mouth takes the shape of the letter she is saying; she blinks, glances aside and shifts her weight. She also sees what is on your screen (what you have open, hold and wear) and keeps out of the way about it unless you ask.
+
+She runs on a charge. It fills by itself and being used spends it: standing beside you most, your display a little and each question a little. When it is low she is drowsy. When it is gone she lies down on her side and sleeps until you wake her with `/ai wake` (any `/ai` message does it once she has a quarter of her charge back). `/ai sleep` lets her rest, which fills her twice as fast, and `/ai power` says how much she has. The display (the sidebar and the line over the hotbar) is off until you switch it on with `/ai ui on`. In a copy none of that applies: she is always awake and beside you and the whole display is lit. `assistantPower` in the config turns the charge off, and `assistantChargeMinutes`, `assistantOutMinutes` and `assistantDisplayMinutes` set how fast it fills and drains.
+
+Each player chooses how their M.I.C.A looks. Her wardrobe opens once, the first time she meets them, and `/ai look` brings it back: a colour for her hair, a colour for her eyes, and what she wears. `/ai look hair #b98ce0` takes any colour at all. Her name, in the sidebar and in chat, takes the colour of her eyes. She is drawn from parts by `python tools/mica.py --export` (needs Pillow and numpy), which also draws the frames of her soft parts and her lying asleep, with her hair and irises in greys that the game tints, so a new outfit is a picture and not a change to the code.
 
 Drius is the other one. He rides in the Drius helm, built from armour salvaged off the dead of Division 13. `/drius <message>` talks to him while it is worn. He helps on a mission and locks the suit if you break protocol.
 
 Both run on a language model inside the server, free and offline:
 
-- On first start the mod downloads the model once (Qwen2.5 7B Instruct, 4.7 GB, Apache-2.0) to `config/civilcraft/model.gguf` and loads it in the background. Until it is ready Cara answers from a built-in table.
+- On first start the mod downloads the model once (Qwen2.5 7B Instruct, 4.7 GB, Apache-2.0) to `config/civilcraft/model.gguf` and loads it in the background. Until it is ready M.I.C.A answers from a built-in table. A download that drops or goes quiet is tried again and picks up where it stopped, also after a restart. A server started from Gradle or an IDE never downloads; put a model file there yourself.
+- The download is only kept if it is a GGUF file and there is room for it on the disk. Set `assistantModelSha256` to the file's SHA-256 to have it checked as well.
 - It needs about 6 GB of memory outside the Java heap and it shares the CPU with the game. Answers take a few seconds to half a minute on a desktop CPU. `assistantThreads` in `config/civilcraft.json` sets how many cores it may use.
 - To use a model file you already have, set `assistantModelFile` to its path. Any GGUF chat model works. To stop the download, set `assistantAutoDownload` to false.
-- With a graphics card, run the model in Ollama or LM Studio and set `assistantEndpoint` (for example `http://localhost:11434/v1`) and `assistantEndpointModel`. That is much faster and can run a bigger model.
-- `/cca ai status` shows which brain is answering.
+- With a graphics card, run the model in Ollama or LM Studio and set `assistantEndpoint` (for example `http://localhost:11434/v1`, with the `http://`) and `assistantEndpointModel`. That is much faster and can run a bigger model. A server that wants a key gets it from `assistantEndpointKey`. If the endpoint stops answering, the local model takes over and the endpoint is tried again a minute later.
+- `/cca ai status` shows which brain is answering, the download, the queue and the speed. `/cca ai test <text>` asks a question as an admin and shows which brain answered and how long it took.
 
 Nothing a player types can make either of them give items or run commands. They only talk.
 
@@ -49,6 +56,7 @@ Player data and world state are JSON files in the world folder under `civilcraft
 - **Government**: one elected Chair with a Vice Chair and a Judge, taxes into a Treasury, national perks, parties, impeachment, coups and crises (`/gov`, `/vote`, `/party`).
 - **Settlements**: claims for small groups that grow by being built up, with citizens, caravans, wars and night sieges (`/town`, `/caravan`).
 - **The world**: mobs get tougher with distance from spawn, world bosses and the Great Hunt run on a schedule, rifts open in the wild, a mob that kills you may come back as your Nemesis, and seasons change crops and prices (`/hunt`).
+- **Odd finds**: tiered mobs out past the Capitol Lands sometimes carry an ordinary thing that came through slightly wrong, a Seedless Apple or a Thirteen-Hour Clock. They look like the vanilla item, they sell to a Shopkeeper and the stranger ones only turn up far out.
 - **Records**: memos, survey logs and specimen files turn up as you play. `/records` keeps what you have found.
 - **The Way Out**: the System posts an extraction route at the Capitol. A team of up to four signs on at the gate and walks through copies of the Capitol toward what the signs call origin.
 
@@ -68,6 +76,7 @@ Everything hangs off `/cca` (operators only):
 | `event`, `rift`, `nemesis`, `season`, `crisis` | Start world bosses, hunts, rifts and crises; set the season |
 | `tunnel`, `miscopy`, `records` | Preview a copy, start or end a tunnel run, inspect the distance effects, hand out or reset records |
 | `boss`, `vfx` | The reference boss fight and the effect gallery |
+| `ai` | The assistant: `status` for the brain, the model and the queue, `test <text>` to ask it something |
 | `reload` | Reread the config |
 
 ## Building

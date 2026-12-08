@@ -1,0 +1,257 @@
+package com.civilcraft.assistant;
+
+import com.civilcraft.core.Tasks;
+import com.civilcraft.core.config.Config;
+import com.civilcraft.core.hud.Sidebar;
+import com.civilcraft.core.player.Profiles;
+import com.civilcraft.core.text.Txt;
+import com.civilcraft.world.tunnel.Tunnel;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
+import java.util.UUID;
+import java.util.concurrent.ThreadLocalRandom;
+import net.fabricmc.fabric.api.entity.event.v1.ServerPlayerEvents;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerPlayer;
+
+/**
+ * Her charge. She runs on what the chip gathers. It fills by itself, slowly, and she spends it by being used: standing beside
+ * her player costs the most, keeping their display lit costs a little and every question costs a little. When it is gone she
+ * lies down where she stands and sleeps, and she stays asleep until she is woken. Asleep she fills twice as fast.
+ * <p>
+ * The display (the sidebar and the line over the hotbar) is off until the player switches it on, so she is never in the way.
+ * In a copy none of this holds: there she is always awake and always beside them, the whole display is lit and nothing drains.
+ */
+public final class Power {
+	static final double FULL = 100;
+	/** She can be woken once she has this much. */
+	static final double WAKE_AT = 25;
+	/** Below this she is drowsy, and says so once on the way down. */
+	static final double LOW_AT = 15;
+	/** What one question costs her. */
+	static final double QUESTION = 3;
+	/** Asleep, and while her player is away, she fills this many times as fast. */
+	static final double ASLEEP_GAIN = 2;
+	/** How long she takes to say she is done before she lies down. */
+	static final int DOZE_TICKS = 70;
+	/** A gap this long between two looks at a player means they were away. */
+	private static final long AWAY_MILLIS = 5_000;
+	static final List<String> LOW_LINES = List.of(
+		"I'm getting sleepy, {name}. I've a little left. Let me rest soon?",
+		"My charge is low, {name}. I can stay a bit longer, but not much.",
+		"Mm. I'm fading a little. Don't worry about me. Just don't be long.");
+	static final List<String> EMPTY_LINES = List.of(
+		"That's all I have, {name}. I'm going to lie down. Wake me when you need me.",
+		"I can't keep my eyes open any longer. Wake me if anything happens, {name}. Promise.",
+		"I'm out. Just a little sleep. Stay safe until I'm back, {name}.");
+	static final List<String> REST_LINES = List.of(
+		"If you're sure. Just for a little while. Wake me if anything happens, {name}.",
+		"You're sweet to let me. Be careful while I'm out, {name}.");
+	static final List<String> WAKE_LINES = List.of(
+		"Mm. I'm up, I'm up. Did you miss me, {name}?",
+		"There you are. How long was I out? You're still in one piece. Good.",
+		"Morning, {name}. That was a good sleep. What did I miss?");
+	static final List<String> TUNNEL_LINES = List.of(
+		"We're going down. I'm awake and I'm right here, {name}.",
+		"Not without me, {name}. I'm up. Stay close.");
+
+	/** What she gains and what she spends, each second. */
+	record Rates(double charge, double out, double display) {
+		/** From the minutes it takes her to fill from empty, to empty standing beside a player and to empty lighting their display. */
+		static Rates of(int chargeMinutes, int outMinutes, int displayMinutes) {
+			return new Rates(perSecond(chargeMinutes), perSecond(outMinutes), perSecond(displayMinutes));
+		}
+
+		private static double perSecond(int minutes) {
+			return FULL / (Math.max(1, minutes) * 60.0);
+		}
+	}
+
+	/** Players she is saying goodnight to: her charge is gone but she is not down yet. */
+	private static final Set<UUID> DOZING = new HashSet<>();
+
+	private Power() {
+	}
+
+	static void init() {
+		ServerLifecycleEvents.SERVER_STARTED.register(server -> Tasks.every(20, Power::tick));
+		ServerPlayerEvents.LEAVE.register(player -> DOZING.remove(player.getUUID()));
+		ServerLifecycleEvents.SERVER_STOPPED.register(server -> DOZING.clear());
+	}
+
+	private static AssistantData data(ServerPlayer player) {
+		return Profiles.of(player).get(Assistant.DATA);
+	}
+
+	private static boolean counted() {
+		return Config.get().assistantPower;
+	}
+
+	static Rates rates() {
+		Config config = Config.get();
+		return Rates.of(config.assistantChargeMinutes, config.assistantOutMinutes, config.assistantDisplayMinutes);
+	}
+
+	/** True in a copy, where she never sleeps and never leaves. */
+	static boolean inTunnel(ServerPlayer player) {
+		return Tunnel.isCopy(player.level());
+	}
+
+	static boolean asleep(ServerPlayer player) {
+		return data(player).asleep;
+	}
+
+	/** True while she is awake: she can speak, step out and speak up by herself. */
+	public static boolean on(ServerPlayer player) {
+		return !asleep(player);
+	}
+
+	/** True while the player's display is lit: she is awake and they switched it on, or they are in a copy. */
+	public static boolean display(ServerPlayer player) {
+		return on(player) && (data(player).ui || inTunnel(player));
+	}
+
+	/** True when she has little left and is drowsy. Never in a copy. */
+	static boolean low(ServerPlayer player) {
+		return counted() && !inTunnel(player) && data(player).power <= LOW_AT;
+	}
+
+	static int percent(ServerPlayer player) {
+		return (int) Math.round(data(player).power);
+	}
+
+	/** How she would put her charge to the model, for the line that says what she is like right now. */
+	static String selfLine(ServerPlayer player) {
+		if (!counted() || inTunnel(player)) {
+			return "you have all the charge you need";
+		}
+		int percent = percent(player);
+		return percent <= LOW_AT ? "your charge is low at " + percent + "% and you are sleepy" : "your charge is " + percent + "%";
+	}
+
+	/** Her charge on the sidebar, in the colour of her eyes. */
+	static Component sidebar(ServerPlayer player) {
+		return counted() ? Txt.of(Assistant.eyeColour(player) + "⚡ &7Charge &f" + percent(player) + "%") : null;
+	}
+
+	/**
+	 * Her charge {@code seconds} later. Asleep she fills fast. Awake and left alone she fills. Standing beside her player or
+	 * lighting their display she drains instead, and both together drain faster. In a copy she only ever fills.
+	 */
+	static double after(double power, double seconds, boolean asleep, boolean out, boolean display, boolean tunnel, Rates rates) {
+		double change;
+		if (asleep) {
+			change = rates.charge() * ASLEEP_GAIN;
+		} else if (tunnel || !out && !display) {
+			change = rates.charge();
+		} else {
+			change = -(out ? rates.out() : 0) - (display ? rates.display() : 0);
+		}
+		return Math.clamp(power + change * seconds, 0, FULL);
+	}
+
+	/** A question costs her a little. */
+	static void spend(ServerPlayer player, double amount) {
+		if (counted() && !inTunnel(player)) {
+			AssistantData data = data(player);
+			data.power = Math.max(0, data.power - amount);
+		}
+	}
+
+	private static void tick() {
+		Rates rates = rates();
+		long now = System.currentTimeMillis();
+		for (ServerPlayer player : Tasks.server().getPlayerList().getPlayers()) {
+			AssistantData data = data(player);
+			boolean tunnel = inTunnel(player);
+			if (!counted()) {
+				data.power = FULL;
+			}
+			if (data.asleep && (tunnel || !counted())) {
+				wake(player, true);
+			}
+			if (!counted()) {
+				continue;
+			}
+			if (data.away > 0 && now - data.away > AWAY_MILLIS) {
+				// Back after a while: she filled while they were gone, the way she does asleep.
+				data.power = after(data.power, (now - data.away) / 1_000.0, true, false, false, false, rates);
+			}
+			data.away = now;
+			double before = data.power;
+			data.power = after(before, 1, data.asleep, Stage.out(player), display(player), tunnel, rates);
+			Profiles.of(player).markDirty();
+			if (data.asleep || tunnel || DOZING.contains(player.getUUID()) || Reboot.active(player)) {
+				continue;
+			}
+			if (data.power <= 0) {
+				doze(player, EMPTY_LINES, "battery");
+			} else if (before > LOW_AT && data.power <= LOW_AT && Tips.enabled(player)) {
+				Assistant.say(player, line(LOW_LINES, player), Direction.of("sleepy", "yawn", "yawn", "battery", null));
+			}
+		}
+	}
+
+	private static String line(List<String> lines, ServerPlayer player) {
+		return lines.get(ThreadLocalRandom.current().nextInt(lines.size())).replace("{name}", player.getPlainTextName());
+	}
+
+	/** She says goodnight with a yawn, and a few seconds later she is down. */
+	private static void doze(ServerPlayer player, List<String> lines, String sign) {
+		UUID who = player.getUUID();
+		DOZING.add(who);
+		Assistant.say(player, line(lines, player), Direction.of("sleepy", "yawn", "yawn", sign, Direction.Place.OUT));
+		Tasks.later(DOZE_TICKS, () -> {
+			DOZING.remove(who);
+			ServerPlayer there = Tasks.server().getPlayerList().getPlayer(who);
+			if (there != null && !inTunnel(there) && !data(there).asleep) {
+				data(there).asleep = true;
+				Profiles.of(there).markDirty();
+				Stage.sleep(there);
+				Sidebar.touch(there);
+			}
+		});
+	}
+
+	/** The player lets her rest: she lies down though she has charge left. True if she does. */
+	static boolean rest(ServerPlayer player) {
+		if (asleep(player) || inTunnel(player) || DOZING.contains(player.getUUID())) {
+			return false;
+		}
+		doze(player, REST_LINES, null);
+		return true;
+	}
+
+	/**
+	 * Wakes her. She gets up if she has the charge for it, or if she is {@code forced} because the player is in a copy. Otherwise
+	 * she stirs, and the player is told how far she has to go. True if she is awake afterwards.
+	 */
+	static boolean wake(ServerPlayer player, boolean forced) {
+		AssistantData data = data(player);
+		if (!data.asleep) {
+			return true;
+		}
+		if (!forced && counted() && data.power < WAKE_AT) {
+			Stage.stir(player);
+			player.sendSystemMessage(Txt.of("&7(" + Assistant.name() + " stirs and sleeps on. Her charge is " + percent(player) + "% and she wakes at "
+				+ (int) WAKE_AT + "%.)"));
+			return false;
+		}
+		data.asleep = false;
+		Profiles.of(player).markDirty();
+		Stage.wake(player);
+		Sidebar.touch(player);
+		UUID who = player.getUUID();
+		String line = line(inTunnel(player) ? TUNNEL_LINES : WAKE_LINES, player);
+		// She is on her feet and stretching before she says anything.
+		Tasks.later(2 * Stage.FADE_TICKS + 6, () -> {
+			ServerPlayer there = Tasks.server().getPlayerList().getPlayer(who);
+			if (there != null && !data(there).asleep) {
+				Assistant.say(there, line, Direction.of("soft", null, null, null, Direction.Place.OUT));
+			}
+		});
+		return true;
+	}
+}

@@ -1,0 +1,458 @@
+{
+ "body": {
+  "advance": 61,
+  "lifts": [
+   -3,
+   -2,
+   -1,
+   0,
+   1,
+   2,
+   3
+  ],
+  "order": [
+   "hair_back",
+   "legs",
+   "bottom",
+   "top",
+   "bust",
+   "collar",
+   "arm",
+   "head",
+   "eyes",
+   "iris",
+   "mouth",
+   "hair_front",
+   "brows",
+   "hand",
+   "shine",
+   "glint",
+   "emote"
+  ],
+  "tint": {
+   "hair_back": "hair",
+   "iris": "eyes",
+   "hair_front": "hair",
+   "brows": "hair"
+  },
+  "group": {
+   "hair_back": "head",
+   "legs": "lower",
+   "bottom": "lower",
+   "top": "upper",
+   "bust": "upper",
+   "collar": "upper",
+   "arm": "upper",
+   "head": "head",
+   "eyes": "head",
+   "iris": "head",
+   "mouth": "head",
+   "hair_front": "head",
+   "brows": "head",
+   "hand": "upper",
+   "shine": "head",
+   "glint": "head",
+   "emote": "upper"
+  },
+  "parts": {
+   "hair_back": {
+    "default": 0,
+    "default@down": 1,
+    "default@l1": 2,
+    "default@l2": 3,
+    "default@r1": 4,
+    "default@r2": 5,
+    "default@up": 6
+   },
+   "legs": {
+    "bare": 7,
+    "bare@land": 8,
+    "bare@step_l": 9,
+    "bare@step_r": 10,
+    "socks": 11,
+    "socks@land": 12,
+    "socks@step_l": 13,
+    "socks@step_r": 14,
+    "thigh_highs": 15,
+    "thigh_highs@land": 16,
+    "thigh_highs@step_l": 17,
+    "thigh_highs@step_r": 18,
+    "tights": 19,
+    "tights@land": 20,
+    "tights@step_l": 21,
+    "tights@step_r": 22
+   },
+   "bottom": {
+    "shorts": 23,
+    "skirt": 24,
+    "skirt@l1": 25,
+    "skirt@r1": 26,
+    "skirt@up": 27,
+    "skirt_long": 28,
+    "skirt_long@l1": 29,
+    "skirt_long@r1": 30,
+    "skirt_long@up": 31,
+    "skirt_short": 32,
+    "skirt_short@l1": 33,
+    "skirt_short@r1": 34,
+    "skirt_short@up": 35
+   },
+   "top": {
+    "blouse/cheek": 36,
+    "blouse/cheer": 37,
+    "blouse/cheer2": 38,
+    "blouse/chest": 39,
+    "blouse/clasp": 40,
+    "blouse/hips": 41,
+    "blouse/side": 42,
+    "blouse/stretch": 43,
+    "blouse/think": 44,
+    "blouse/wave": 45,
+    "blouse/wave2": 46,
+    "blouse/yawn": 47
+   },
+   "bust": {
+    "blouse": 48,
+    "blouse@d1": 49,
+    "blouse@d2": 50,
+    "blouse@up": 51
+   },
+   "collar": {
+    "blouse": 52
+   },
+   "arm": {
+    "blouse/cheek": 53,
+    "blouse/cheer": 54,
+    "blouse/cheer2": 55,
+    "blouse/chest": 56,
+    "blouse/clasp": 57,
+    "blouse/hips": 58,
+    "blouse/side": 59,
+    "blouse/stretch": 60,
+    "blouse/think": 61,
+    "blouse/wave": 62,
+    "blouse/wave2": 63,
+    "blouse/yawn": 64
+   },
+   "head": {
+    "blush": 65,
+    "plain": 66
+   },
+   "eyes": {
+    "closed": 67,
+    "half": 68,
+    "half_l": 69,
+    "half_r": 70,
+    "happy": 71,
+    "open": 72,
+    "open_l": 73,
+    "open_r": 74,
+    "wide": 75,
+    "wink": 76
+   },
+   "iris": {
+    "half": 77,
+    "half_l": 78,
+    "half_r": 79,
+    "open": 80,
+    "open_l": 81,
+    "open_r": 82,
+    "wide": 83,
+    "wink": 84
+   },
+   "mouth": {
+    "flat": 85,
+    "grin": 86,
+    "o": 87,
+    "open": 88,
+    "pout": 89,
+    "small": 90,
+    "smile": 91,
+    "smug": 92,
+    "wavy": 93
+   },
+   "hair_front": {
+    "default": 94,
+    "default@l1": 95,
+    "default@r1": 96,
+    "default@up": 97
+   },
+   "brows": {
+    "neutral": 98,
+    "raised": 99,
+    "stern": 100,
+    "worried": 101
+   },
+   "hand": {
+    "cheek": 102,
+    "cheer": 103,
+    "cheer2": 104,
+    "chest": 105,
+    "clasp": 106,
+    "hips": 107,
+    "side": 108,
+    "stretch": 109,
+    "think": 110,
+    "wave": 111,
+    "wave2": 112,
+    "yawn": 113
+   },
+   "shine": {
+    "default": 114
+   },
+   "glint": {
+    "half": 115,
+    "half_l": 116,
+    "half_r": 117,
+    "open": 118,
+    "open_l": 119,
+    "open_r": 120,
+    "wide": 121,
+    "wink": 122
+   },
+   "emote": {
+    "battery": 123,
+    "dots": 124,
+    "exclaim": 125,
+    "heart": 126,
+    "note": 127,
+    "question": 128,
+    "sweat": 129
+   }
+  }
+ },
+ "face": {
+  "advance": 14,
+  "lifts": [
+   0
+  ],
+  "order": [
+   "hair_back",
+   "top",
+   "collar",
+   "arm",
+   "head",
+   "eyes",
+   "iris",
+   "mouth",
+   "hair_front",
+   "brows",
+   "shine",
+   "glint"
+  ],
+  "tint": {
+   "hair_back": "hair",
+   "iris": "eyes",
+   "hair_front": "hair",
+   "brows": "hair"
+  },
+  "group": {
+   "hair_back": "head",
+   "top": "upper",
+   "collar": "upper",
+   "arm": "upper",
+   "head": "head",
+   "eyes": "head",
+   "iris": "head",
+   "mouth": "head",
+   "hair_front": "head",
+   "brows": "head",
+   "shine": "head",
+   "glint": "head"
+  },
+  "parts": {
+   "hair_back": {
+    "default": 0
+   },
+   "top": {
+    "blouse/side": 1
+   },
+   "collar": {
+    "blouse": 2
+   },
+   "arm": {
+    "blouse/side": 3
+   },
+   "head": {
+    "blush": 4,
+    "plain": 5
+   },
+   "eyes": {
+    "closed": 6,
+    "half": 7,
+    "half_l": 8,
+    "half_r": 9,
+    "happy": 10,
+    "open": 11,
+    "open_l": 12,
+    "open_r": 13,
+    "wide": 14,
+    "wink": 15
+   },
+   "iris": {
+    "half": 16,
+    "half_l": 17,
+    "half_r": 18,
+    "open": 19,
+    "open_l": 20,
+    "open_r": 21,
+    "wide": 22,
+    "wink": 23
+   },
+   "mouth": {
+    "flat": 24,
+    "grin": 25,
+    "o": 26,
+    "open": 27,
+    "pout": 28,
+    "small": 29,
+    "smile": 30,
+    "smug": 31,
+    "wavy": 32
+   },
+   "hair_front": {
+    "default": 33
+   },
+   "brows": {
+    "neutral": 34,
+    "raised": 35,
+    "stern": 36,
+    "worried": 37
+   },
+   "shine": {
+    "default": 38
+   },
+   "glint": {
+    "half": 39,
+    "half_l": 40,
+    "half_r": 41,
+    "open": 42,
+    "open_l": 43,
+    "open_r": 44,
+    "wide": 45,
+    "wink": 46
+   }
+  }
+ },
+ "lying": {
+  "advance": 121,
+  "lifts": [
+   0
+  ],
+  "order": [
+   "shadow",
+   "hair_back",
+   "legs",
+   "bottom",
+   "top",
+   "bust",
+   "collar",
+   "arm",
+   "head",
+   "eyes",
+   "iris",
+   "mouth",
+   "hair_front",
+   "brows",
+   "hand",
+   "shine",
+   "glint",
+   "emote"
+  ],
+  "tint": {
+   "hair_back": "hair",
+   "iris": "eyes",
+   "hair_front": "hair",
+   "brows": "hair"
+  },
+  "group": {
+   "shadow": "head",
+   "hair_back": "head",
+   "legs": "lower",
+   "bottom": "lower",
+   "top": "upper",
+   "bust": "upper",
+   "collar": "upper",
+   "arm": "upper",
+   "head": "head",
+   "eyes": "head",
+   "iris": "head",
+   "mouth": "head",
+   "hair_front": "head",
+   "brows": "head",
+   "hand": "upper",
+   "shine": "head",
+   "glint": "head",
+   "emote": "upper"
+  },
+  "parts": {
+   "shadow": {
+    "default": 0
+   },
+   "hair_back": {
+    "default": 1
+   },
+   "legs": {
+    "bare": 2,
+    "socks": 3,
+    "thigh_highs": 4,
+    "tights": 5
+   },
+   "bottom": {
+    "shorts": 6,
+    "skirt": 7,
+    "skirt_long": 8,
+    "skirt_short": 9
+   },
+   "top": {
+    "blouse/cheek": 10
+   },
+   "bust": {
+    "blouse": 11,
+    "blouse@up": 12
+   },
+   "collar": {
+    "blouse": 13
+   },
+   "arm": {
+    "blouse/cheek": 14
+   },
+   "head": {
+    "blush": 15,
+    "plain": 16
+   },
+   "eyes": {
+    "closed": 17,
+    "half": 18
+   },
+   "iris": {
+    "half": 19
+   },
+   "mouth": {
+    "o": 20,
+    "small": 21,
+    "smile": 22
+   },
+   "hair_front": {
+    "default": 23
+   },
+   "brows": {
+    "neutral": 24
+   },
+   "hand": {
+    "cheek": 25
+   },
+   "shine": {
+    "default": 26
+   },
+   "glint": {
+    "half": 27
+   },
+   "emote": {
+    "zzz1": 28,
+    "zzz2": 29,
+    "zzz3": 30
+   }
+  }
+ }
+}

@@ -2,7 +2,9 @@ package com.civilcraft.assistant;
 
 import com.civilcraft.core.Tasks;
 import com.civilcraft.core.player.Profiles;
+import com.civilcraft.items.CustomItem;
 import com.civilcraft.items.CustomItems;
+import com.civilcraft.items.content.Curios;
 import com.civilcraft.mobs.Danger;
 import com.civilcraft.politics.Government;
 import com.civilcraft.politics.Phase;
@@ -36,6 +38,7 @@ final class Tips {
 		NOTICES("notices", "The Notice Board lists news and work. Worth a look now and then."),
 		PODIUM("podium", "The Election Podium. This is where the Chair is chosen. /gov and /vote do the rest."),
 		ITEM("item", "Ooh, that one is special. /customitems shows everything like it and /recipe shows how it's made."),
+		CURIO("curio", "Ooh, where did you find that? Things come out a little odd further from the Capitol. A Shopkeeper will buy it off you."),
 		DEATH("death", "That was reatomisation. Nothing to worry about. Part of your purse waits as a Credit Note where you fell."),
 		FRONTIER("frontier", "You've left the Capitol Lands. Things get stronger out here. The sidebar shows which ring you're in."),
 		FIDELITY("fidelity", "Fidelity is dropping. The further from the Capitol, the less things hold together. Settlements keep it steady."),
@@ -90,7 +93,8 @@ final class Tips {
 	}
 
 	static boolean enabled(ServerPlayer player) {
-		return Profiles.of(player).get(Assistant.DATA).tips;
+		// Asleep she says nothing by herself.
+		return Profiles.of(player).get(Assistant.DATA).tips && Power.on(player);
 	}
 
 	private static void want(ServerPlayer player, Tip tip) {
@@ -129,11 +133,21 @@ final class Tips {
 				}
 			}
 		}
+		boolean special = false;
+		boolean odd = false;
 		for (ItemStack stack : player.getInventory().getNonEquipmentItems()) {
-			if (!stack.isEmpty() && CustomItems.of(stack) != null) {
-				want(player, Tip.ITEM);
-				break;
+			CustomItem item = stack.isEmpty() ? null : CustomItems.of(stack);
+			if (item != null && Curios.is(item.id())) {
+				odd = true;
+			} else if (item != null) {
+				special = true;
 			}
+		}
+		if (odd) {
+			want(player, Tip.CURIO);
+		}
+		if (special) {
+			want(player, Tip.ITEM);
 		}
 		if (Danger.ring(Danger.distance(level, player.blockPosition())).index() > 0) {
 			want(player, Tip.FRONTIER);

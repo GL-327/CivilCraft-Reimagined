@@ -26,7 +26,12 @@ final class LocalBrain implements Brain {
 	static final int CONTEXT = 4096;
 	static final int MAX_TOKENS = 160;
 	static final float TEMPERATURE = 0.7f;
+	static final float TOP_P = 0.9f;
+	/** Just enough to stop a small model from circling back over its own words. */
+	static final float REPEAT_PENALTY = 1.05f;
 	private static final int TPS_WINDOW = 20;
+	/** How long a stop waits for the answer in progress before it gives up on freeing the model. */
+	private static final long JOIN_MILLIS = 10_000;
 
 	private record Job(Request request, CompletableFuture<String> result) {
 	}
@@ -67,8 +72,10 @@ final class LocalBrain implements Brain {
 		return downloader;
 	}
 
-	synchronized double tokensPerSecond() {
-		return speeds.isEmpty() ? 0 : speeds.stream().mapToDouble(Double::doubleValue).average().orElse(0);
+	double tokensPerSecond() {
+		synchronized (speeds) {
+			return speeds.stream().mapToDouble(Double::doubleValue).average().orElse(0);
+		}
 	}
 
 	/** Starts the background work: fetch the file if needed, then load the model. Call when the server has started. */
@@ -82,36 +89,50 @@ final class LocalBrain implements Brain {
 		loader.start();
 	}
 
-	/** Stops the worker and frees the model. Call when the server stops. */
+	/**
+	 * Stops the worker and frees the model. Call when the server stops. A model that is still inside an answer is not freed: llama.cpp
+	 * would be reading memory that is gone, and a leak at shutdown is better than a crash.
+	 */
 	synchronized void close() {
 		closing = true;
 		for (ReplyQueue.Entry<Job> entry : queue.drain()) {
 			entry.job().result().completeExceptionally(new IllegalStateException("The server is stopping"));
 		}
-		for (Thread thread : new Thread[] {loader, worker}) {
+		Thread busy = worker;
+		for (Thread thread : new Thread[] {loader, busy}) {
 			if (thread != null) {
 				thread.interrupt();
 			}
 		}
 		LlamaModel old = model;
 		model = null;
-		if (worker != null) {
+		boolean idle = true;
+		if (busy != null && busy != Thread.currentThread()) {
 			try {
-				worker.join(5_000);
+				busy.join(JOIN_MILLIS);
 			} catch (InterruptedException interrupted) {
 				Thread.currentThread().interrupt();
 			}
+			idle = !busy.isAlive();
 		}
 		if (old != null) {
-			try {
-				old.close();
-			} catch (Throwable error) {
-				CivilCraft.LOGGER.warn("The assistant's model did not close cleanly: {}", error.toString());
+			if (idle) {
+				release(old);
+			} else {
+				CivilCraft.LOGGER.warn("The assistant was still inside an answer after {} seconds, so its model is left for the process to free.", JOIN_MILLIS / 1000);
 			}
 		}
 		loader = null;
 		worker = null;
 		state = "stopped";
+	}
+
+	private static void release(LlamaModel model) {
+		try {
+			model.close();
+		} catch (Throwable error) {
+			CivilCraft.LOGGER.warn("The assistant's model did not close cleanly: {}", error.toString());
+		}
 	}
 
 	private void load() {
@@ -126,7 +147,7 @@ final class LocalBrain implements Brain {
 					return;
 				}
 				state = "downloading";
-				downloader.run(config.assistantModelUrl, file);
+				downloader.run(config.assistantModelUrl, file, config.assistantModelSha256);
 			}
 			if (closing) {
 				return;
@@ -143,10 +164,18 @@ final class LocalBrain implements Brain {
 	/** Loads the file and starts answering. Runs on the loader thread; the real-model test calls it directly. */
 	void loadFrom(Path file) {
 		state = "loading";
-		model = open(file);
-		state = "ready";
+		LlamaModel loaded = open(file);
+		synchronized (this) {
+			// The server may have stopped while the file was being read. Nobody would ever free this model, so do it here.
+			if (closing) {
+				release(loaded);
+				return;
+			}
+			model = loaded;
+			state = "ready";
+			startWorker();
+		}
 		CivilCraft.LOGGER.info("The assistant's model is loaded from {}", file);
-		startWorker();
 	}
 
 	/** Loads a model file with the settings the game uses. */
@@ -162,11 +191,15 @@ final class LocalBrain implements Brain {
 			.setGpuLayers(Config.get().assistantGpuLayers).setParallel(1).disableLog());
 	}
 
-	/** Reads Cara's system prompt once, so the first player does not wait for it. The cache keeps it for the questions that follow. */
+	/** Reads M.I.C.A's system prompt once, so the first player does not wait for it. The cache keeps it for the questions that follow. */
 	private void warmUp() {
 		try {
+			LlamaModel active = model;
+			if (active == null) {
+				return;
+			}
 			Context context = new Context(new UUID(0, 0), "Player", "Capitol Lands", 100, 0, "none", false);
-			LlamaIterator iterator = model.generate(params(model, new Request(Persona.CARA, context, "", List.of(), "", "hello"))).iterator();
+			LlamaIterator iterator = active.generate(params(active, new Request(Persona.MICA, context, "", List.of(), "", "hello"))).iterator();
 			try {
 				if (iterator.hasNext()) {
 					iterator.next();
@@ -190,6 +223,9 @@ final class LocalBrain implements Brain {
 
 	@Override
 	public CompletableFuture<String> reply(Request request) {
+		if (closing || model == null) {
+			return CompletableFuture.failedFuture(new IllegalStateException("The model is not loaded"));
+		}
 		CompletableFuture<String> result = new CompletableFuture<>();
 		UUID who = request.context().playerId();
 		switch (queue.offer(who, new Job(request, result), System.currentTimeMillis())) {
@@ -214,7 +250,8 @@ final class LocalBrain implements Brain {
 	}
 
 	private void work() {
-		while (!closing && !Thread.currentThread().isInterrupted()) {
+		// A worker that outlived a stop must not go on beside the one a later start made.
+		while (!closing && worker == Thread.currentThread() && !Thread.currentThread().isInterrupted()) {
 			List<ReplyQueue.Entry<Job>> expired = new ArrayList<>();
 			ReplyQueue.Entry<Job> next = queue.poll(System.currentTimeMillis(), expired);
 			for (ReplyQueue.Entry<Job> entry : expired) {
@@ -267,14 +304,16 @@ final class LocalBrain implements Brain {
 		// Speed counts from the first token, so reading the prompt does not make the model look slow.
 		double seconds = (System.nanoTime() - first) / 1e9;
 		if (tokens > 2 && seconds > 0) {
-			synchronized (this) {
+			synchronized (speeds) {
 				speeds.add((tokens - 1) / seconds);
 				if (speeds.size() > TPS_WINDOW) {
 					speeds.removeFirst();
 				}
 			}
 		}
-		return text.toString().strip();
+		String reply = text.toString().strip();
+		// Out of tokens means the last sentence is half written. A reply she cuts off herself is left as it is.
+		return tokens >= MAX_TOKENS && CutOff.markerAt(reply) < 0 ? Replies.wholeSentences(reply) : reply;
 	}
 
 	/** The model's own chat template turns system, history and the new turn into its prompt; the prompt cache keeps the shared system part. */
@@ -286,7 +325,8 @@ final class LocalBrain implements Brain {
 		}
 		String prompt = model.applyTemplate(new InferenceParameters("").setMessages(all.getFirst().content(), rest));
 		lastPrompt = prompt;
-		return new InferenceParameters(prompt).setNPredict(MAX_TOKENS).setTemperature(TEMPERATURE).setCachePrompt(true);
+		return new InferenceParameters(prompt).setNPredict(MAX_TOKENS).setTemperature(TEMPERATURE).setTopP(TOP_P).setRepeatPenalty(REPEAT_PENALTY)
+			.setStopStrings(Prompt.STOPS.toArray(String[]::new)).setCachePrompt(true);
 	}
 
 	/** The last prompt the template produced, for the real-model test and for debugging. */

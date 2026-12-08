@@ -3,10 +3,13 @@ package com.civilcraft.assistant;
 import com.civilcraft.CivilCraft;
 import com.civilcraft.core.Perms;
 import com.civilcraft.core.Tasks;
+import com.civilcraft.core.hud.ActionBar;
 import com.civilcraft.core.hud.Sidebar;
 import com.civilcraft.core.player.Profiles;
 import com.civilcraft.core.text.Txt;
 import com.civilcraft.economy.Coins;
+import com.civilcraft.items.CustomItem;
+import com.civilcraft.items.CustomItems;
 import com.civilcraft.mobs.Danger;
 import com.civilcraft.slayer.Quest;
 import com.civilcraft.slayer.SlayerData;
@@ -17,10 +20,11 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
-import java.util.Set;
+import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ThreadLocalRandom;
+import java.util.concurrent.atomic.AtomicLong;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.fabricmc.fabric.api.entity.event.v1.ServerPlayerEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
@@ -30,7 +34,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 
-/** {@code /ai <message>} talks to Cara, {@code /drius <message>} to Drius, {@code /ai tips on|off} switches the tips, {@code /cca ai} is for admins. */
+/** {@code /ai <message>} talks to M.I.C.A, {@code /drius <message>} to Drius, {@code /ai tips on|off} switches the tips, {@code /ai forget} clears what she remembers of your talks, {@code /ai body on|off|stay} says whether she may stand beside you, {@code /ai voice on|off} switches the sounds she makes as she speaks, {@code /ai ui on|off} switches the player's display, {@code /ai wake} and {@code /ai sleep} wake her and let her rest, {@code /ai power} says how much charge she has, {@code /ai look} opens her wardrobe, {@code /cca ai} is for admins. */
 final class AiCommand {
 	private static final long ASK_GAP_MILLIS = 4_000;
 	private static final String NOT_INSTALLED = "&7Drius is not installed.";
@@ -38,24 +42,29 @@ final class AiCommand {
 	private static final Brains BRAINS = new Brains();
 	private static final CutOff CUTS = new CutOff();
 	private static final RateLimit LIMIT = new RateLimit(ASK_GAP_MILLIS);
-	private static final Set<UUID> THINKING = ConcurrentHashMap.newKeySet();
+	/** The question each player is waiting on, by ticket. An answer whose ticket is gone or replaced came too late and is dropped. */
+	private static final Map<UUID, Long> ASKED = new ConcurrentHashMap<>();
+	private static final AtomicLong TICKETS = new AtomicLong();
 
 	private AiCommand() {
 	}
 
 	/** True while this player's question is waiting or being answered. */
 	static boolean thinking(UUID player) {
-		return THINKING.contains(player);
+		return ASKED.containsKey(player);
 	}
 
 	static void init() {
 		ServerLifecycleEvents.SERVER_STARTED.register(server -> BRAINS.local.start());
-		ServerLifecycleEvents.SERVER_STOPPING.register(server -> BRAINS.local.close());
+		ServerLifecycleEvents.SERVER_STOPPING.register(server -> {
+			BRAINS.local.close();
+			ASKED.clear();
+		});
 		ServerPlayerEvents.LEAVE.register(player -> {
 			UUID who = player.getUUID();
 			LIMIT.forget(who);
 			CUTS.forget(who);
-			THINKING.remove(who);
+			ASKED.remove(who);
 			BRAINS.local.forget(who);
 		});
 		CommandRegistrationCallback.EVENT.register((dispatcher, buildContext, selection) -> {
@@ -67,8 +76,31 @@ final class AiCommand {
 				.then(Commands.literal("tips")
 					.then(Commands.literal("on").executes(context -> tips(context.getSource().getPlayerOrException(), true)))
 					.then(Commands.literal("off").executes(context -> tips(context.getSource().getPlayerOrException(), false))))
+				.then(Commands.literal("forget").executes(context -> forget(context.getSource().getPlayerOrException())))
+				.then(Commands.literal("body")
+					.then(Commands.literal("on").executes(context -> body(context.getSource().getPlayerOrException(), Stage.ON)))
+					.then(Commands.literal("off").executes(context -> body(context.getSource().getPlayerOrException(), Stage.OFF)))
+					.then(Commands.literal("stay").executes(context -> body(context.getSource().getPlayerOrException(), Stage.STAY))))
+				.then(Commands.literal("ui")
+					.then(Commands.literal("on").executes(context -> ui(context.getSource().getPlayerOrException(), true)))
+					.then(Commands.literal("off").executes(context -> ui(context.getSource().getPlayerOrException(), false))))
+				.then(Commands.literal("wake").executes(context -> wake(context.getSource().getPlayerOrException())))
+				.then(Commands.literal("sleep").executes(context -> rest(context.getSource().getPlayerOrException())))
+				.then(Commands.literal("power").executes(context -> power(context.getSource().getPlayerOrException())))
+				.then(Commands.literal("voice")
+					.then(Commands.literal("on").executes(context -> voice(context.getSource().getPlayerOrException(), true)))
+					.then(Commands.literal("off").executes(context -> voice(context.getSource().getPlayerOrException(), false))))
+				.then(Commands.literal("look")
+					.executes(context -> {
+						Wardrobe.open(context.getSource().getPlayerOrException());
+						return 1;
+					})
+					.then(Commands.literal("hair").then(Commands.argument("colour", StringArgumentType.greedyString())
+						.executes(context -> Wardrobe.colour(context.getSource().getPlayerOrException(), true, StringArgumentType.getString(context, "colour")))))
+					.then(Commands.literal("eyes").then(Commands.argument("colour", StringArgumentType.greedyString())
+						.executes(context -> Wardrobe.colour(context.getSource().getPlayerOrException(), false, StringArgumentType.getString(context, "colour"))))))
 				.then(Commands.argument("message", StringArgumentType.greedyString()).executes(context -> {
-					ask(context.getSource().getPlayerOrException(), Persona.CARA, StringArgumentType.getString(context, "message"));
+					ask(context.getSource().getPlayerOrException(), Persona.MICA, StringArgumentType.getString(context, "message"));
 					return 1;
 				})));
 			dispatcher.register(Commands.literal("drius")
@@ -94,6 +126,84 @@ final class AiCommand {
 		return 1;
 	}
 
+	private static int body(ServerPlayer player, String presence) {
+		Profiles.of(player).get(Assistant.DATA).presence = presence;
+		Profiles.of(player).markDirty();
+		if (presence.equals(Stage.OFF)) {
+			Stage.hide(player);
+		}
+		String line = switch (presence) {
+			case Stage.OFF -> "All right. I'll stay in the corner. I'm still here.";
+			case Stage.STAY -> "Then I'm staying right here beside you.";
+			default -> "All right. I'll step out when I have something to say.";
+		};
+		Assistant.say(player, line, Direction.of("soft", null, null, null, presence.equals(Stage.OFF) ? Direction.Place.IN : Direction.Place.OUT));
+		return 1;
+	}
+
+	private static int ui(ServerPlayer player, boolean on) {
+		Profiles.of(player).get(Assistant.DATA).ui = on;
+		Profiles.of(player).markDirty();
+		Sidebar.touch(player);
+		ActionBar.send(player);
+		if (Power.asleep(player)) {
+			player.sendSystemMessage(Txt.of(on ? "&7(The display is hers to light. It comes on when " + Assistant.name() + " wakes.)" : "&7(The display stays off.)"));
+			return 1;
+		}
+		if (!on && Power.inTunnel(player)) {
+			Assistant.say(player, "Down here it stays on. I want you to see everything.");
+		} else {
+			Assistant.say(player, on ? "There. Everything where you can see it." : "All right. Out of your way. I'm still here.");
+		}
+		return 1;
+	}
+
+	private static int wake(ServerPlayer player) {
+		if (!Power.asleep(player)) {
+			Assistant.say(player, "I'm awake. I'm right here.");
+			return 1;
+		}
+		return Power.wake(player, false) ? 1 : 0;
+	}
+
+	private static int rest(ServerPlayer player) {
+		if (Power.asleep(player)) {
+			player.sendSystemMessage(Txt.of("&7(" + Assistant.name() + " is already asleep.)"));
+			return 0;
+		}
+		if (Power.inTunnel(player)) {
+			Assistant.say(player, "Not down here. I'm staying awake until we're out.");
+			return 0;
+		}
+		return Power.rest(player) ? 1 : 0;
+	}
+
+	private static int power(ServerPlayer player) {
+		int percent = Power.percent(player);
+		if (Power.asleep(player)) {
+			player.sendSystemMessage(Txt.of("&7(" + Assistant.name() + " is asleep. Her charge is " + percent + "%.)"));
+		} else {
+			Assistant.say(player, Power.low(player) ? "I'm at " + percent + "%. I should rest soon." : "I'm at " + percent + "%. Plenty left for you.");
+		}
+		return 1;
+	}
+
+	private static int voice(ServerPlayer player, boolean on) {
+		Profiles.of(player).get(Assistant.DATA).voice = on;
+		Profiles.of(player).markDirty();
+		Assistant.say(player, on ? "There. You can hear me again." : "All right. I'll keep my voice down. You can still read me.");
+		return 1;
+	}
+
+	private static int forget(ServerPlayer player) {
+		boolean had = Profiles.of(player).get(Assistant.DATA).forget(Persona.MICA.key());
+		if (had) {
+			Profiles.of(player).markDirty();
+		}
+		Assistant.say(player, had ? "Done. Our old chats are gone. I still know it's you." : "There is nothing to let go of yet. Ask me something first.");
+		return 1;
+	}
+
 	private static void ask(ServerPlayer player, Persona persona, String raw) {
 		if (persona == Persona.DRIUS && !Assistant.driusAvailable(player)) {
 			player.sendSystemMessage(Txt.of(NOT_INSTALLED));
@@ -108,57 +218,93 @@ final class AiCommand {
 			return;
 		}
 		UUID who = player.getUUID();
-		if (persona == Persona.CARA && Assistant.silenced(player)) {
+		if (persona == Persona.MICA && Assistant.silenced(player)) {
 			speak(player, persona, CutOff.SILENCED);
 			return;
 		}
-		if (THINKING.contains(who) || !LIMIT.tryAcquire(who, System.currentTimeMillis())) {
+		// Asleep, she has to be woken first. Without the charge for it she sleeps on and the player is told why.
+		if (persona == Persona.MICA && !Power.wake(player, false)) {
+			return;
+		}
+		if (ASKED.containsKey(who) || !LIMIT.tryAcquire(who, System.currentTimeMillis())) {
 			speak(player, persona, persona == Persona.DRIUS ? "Query in progress." : "One moment. I'm still on your last question.");
 			return;
 		}
 		AssistantData data = Profiles.of(player).get(Assistant.DATA);
-		Brain.Request request = new Brain.Request(persona, contextOf(player), persona == Persona.CARA ? Traits.line(who) : "", data.exchanges(persona.key()),
-			Knowledge.factsFor(message), message);
-		THINKING.add(who);
+		if (persona == Persona.MICA) {
+			Power.spend(player, Power.QUESTION);
+		}
+		Brain.Context context = contextOf(player);
+		// A follow-up leans on what was just asked, and "this" or "it" on what is in the hand.
+		String subject = (data.recentQuestions(persona.key()) + " " + context.holding()).trim();
+		// What she is like, what she looks like to this player and where she is: so she can speak of it and decide to step out or in.
+		String self = persona == Persona.MICA ? Traits.line(who) + "; you have " + data.look.describe() + "; " + Stage.whereabouts(player) + "; " + Power.selfLine(player) : "";
+		Brain.Request request = new Brain.Request(persona, context, self, data.exchanges(persona.key()),
+			Knowledge.factsFor(message, subject), message);
+		long ticket = TICKETS.incrementAndGet();
+		ASKED.put(who, ticket);
 		Sidebar.touch(player);
-		BRAINS.reply(request).whenComplete((reply, error) -> Tasks.server().execute(() -> {
-			THINKING.remove(who);
+		Brains.guarded(BRAINS::reply, request).whenComplete((reply, error) -> Tasks.server().execute(() -> {
+			// The player left, or left and came back with a new question: this answer is for nobody.
+			if (!ASKED.remove(who, ticket)) {
+				return;
+			}
 			ServerPlayer back = Tasks.server().getPlayerList().getPlayer(who);
 			if (back == null) {
 				return;
 			}
 			Sidebar.touch(back);
-			String raw2 = error != null || reply == null || reply.isBlank() ? ScriptedBrain.answer(persona, request.context().player(), message, request.facts(), 1.0, 0) : reply;
-			deliver(back, persona, message, raw2);
+			deliver(back, request, error != null || reply == null ? "" : reply);
 		}));
 	}
 
-	/** Cleans the reply, applies the cut-off for Cara, says it and remembers it. */
-	private static void deliver(ServerPlayer player, Persona persona, String message, String raw) {
-		boolean marked = raw.contains(CutOff.MARKER);
-		String text = Replies.out(raw.replace(CutOff.MARKER, ""));
+	/** The scripted answer that never lets anything slip, for when a brain gave nothing usable. */
+	private static String fallback(Brain.Request request) {
+		return ScriptedBrain.answer(request.persona(), request.context().player(), request.message(), request.facts(), 1.0, 0, request.context().around());
+	}
+
+	/** Cleans the reply, applies the cut-off for M.I.C.A, says it and remembers it. */
+	private static void deliver(ServerPlayer player, Brain.Request request, String raw) {
+		Persona persona = request.persona();
+		String speaker = persona == Persona.DRIUS ? "Drius" : Assistant.name();
+		// Her stage directions come off first: the player never sees them, and they say how she acts the line out.
+		Direction.Parsed staged = Direction.parse(raw);
+		Replies.Parsed parsed = Replies.parse(staged.text(), speaker);
+		if (parsed.text().isEmpty()) {
+			// Nothing left after the clean-up: only a marker, only thinking, or no reply at all.
+			staged = new Direction.Parsed("", Direction.NONE);
+			parsed = Replies.parse(fallback(request), speaker);
+		}
+		String text = parsed.text();
 		if (text.isEmpty()) {
 			return;
 		}
-		CutOff.Result result = new CutOff.Result(text, false);
-		if (persona == Persona.CARA && marked) {
-			ThreadLocalRandom random = ThreadLocalRandom.current();
-			result = CUTS.apply(player.getUUID(), text + " " + CutOff.MARKER, System.currentTimeMillis(), random.nextLong());
-		}
-		speak(player, persona, result.text());
 		UUID who = player.getUUID();
+		CutOff.Result result = new CutOff.Result(text, false);
+		if (persona == Persona.MICA && parsed.marked()) {
+			result = CUTS.apply(who, text + " " + CutOff.MARKER, System.currentTimeMillis(), ThreadLocalRandom.current().nextLong());
+		}
+		Direction direction = staged.direction().or(Direction.guess(text));
+		speak(player, persona, result.text(), result.cut() ? Direction.of("surprised", null, null, null, direction.place()) : direction);
 		if (result.cut()) {
 			int pick = ThreadLocalRandom.current().nextInt(CutOff.RECOVERY.size());
 			Tasks.later(CutOff.NOTICE_TICKS, () -> toPlayer(who, CutOff.NOTICE));
+			Tasks.later(CutOff.NOTICE_TICKS, () -> {
+				ServerPlayer there = Tasks.server().getPlayerList().getPlayer(who);
+				if (there != null) {
+					Stage.perform(there, CutOff.NOTICE, Direction.of("glitch", "side", "shake", "dots", null));
+				}
+			});
 			Tasks.later(CutOff.NOTICE_TICKS + CutOff.RECOVERY_TICKS, () -> {
 				ServerPlayer there = Tasks.server().getPlayerList().getPlayer(who);
 				if (there != null) {
-					speak(there, Persona.CARA, CutOff.recovery(pick));
+					speak(there, Persona.MICA, CutOff.recovery(pick));
 				}
 			});
 		}
 		AssistantData data = Profiles.of(player).get(Assistant.DATA);
-		data.remember(persona.key(), message, text);
+		// Her own tag stays in what she remembers saying, so the model sees that it used one and goes on using them.
+		data.remember(persona.key(), request.message(), staged.direction().tag() + text);
 		Profiles.of(player).markDirty();
 	}
 
@@ -170,7 +316,16 @@ final class AiCommand {
 	}
 
 	private static void speak(ServerPlayer player, Persona persona, String text) {
-		player.sendSystemMessage(Txt.of(persona.prefix() + text));
+		speak(player, persona, text, Direction.guess(text));
+	}
+
+	private static void speak(ServerPlayer player, Persona persona, String text, Direction direction) {
+		// Drius has no face and no body. Only M.I.C.A has her own colour and acts her lines out.
+		if (persona == Persona.MICA) {
+			Assistant.say(player, text, direction);
+		} else {
+			player.sendSystemMessage(Txt.of(persona.prefix() + text));
+		}
 	}
 
 	private static Brain.Context contextOf(ServerPlayer player) {
@@ -178,7 +333,13 @@ final class AiCommand {
 		Quest quest = Profiles.of(player).get(SlayerData.KEY).quest;
 		String active = quest == null ? "none" : quest.family + " tier " + quest.tier;
 		return new Brain.Context(player.getUUID(), player.getPlainTextName(), where(level, player), Miscopy.fidelity(level, player.blockPosition()),
-			Coins.purse(player.getUUID()), active, Assistant.silenced(player));
+			Coins.purse(player.getUUID()), active, Assistant.silenced(player), holding(player), Surroundings.of(player).line());
+	}
+
+	/** The custom item in the player's hand, under the name its fact goes by, so "what does this do" has a subject. */
+	private static String holding(ServerPlayer player) {
+		CustomItem item = CustomItems.of(player.getMainHandItem());
+		return item == null ? "" : Replies.strip(item.name());
 	}
 
 	/** The ring the player stands in, or the depth of the copy they are in. */
@@ -207,7 +368,7 @@ final class AiCommand {
 			"Brain in use: " + BRAINS.which() + (BRAINS.endpoint.configured() ? " (endpoint set" + (BRAINS.endpoint.available() ? ", answering" : ", not answering: " + BRAINS.endpoint.lastError()) + ")" : ""),
 			"Model file: " + file + " (" + size + ")",
 			"Model: " + local.state() + progress,
-			"Queue: " + local.waiting() + " waiting of " + ReplyQueue.MAX_WAITING,
+			"Queue: " + local.waiting() + " waiting of " + ReplyQueue.MAX_WAITING + ", " + ASKED.size() + " players waiting on an answer",
 			"Speed: " + (speed > 0 ? String.format("%.1f tokens per second", speed) : "no answers yet"),
 			"Facts known: " + Knowledge.size());
 		for (String line : lines) {
@@ -222,12 +383,12 @@ final class AiCommand {
 		String name = player != null ? player.getPlainTextName() : "Admin";
 		Brain.Context context = player != null ? contextOf(player) : new Brain.Context(who, name, "Capitol Lands", 100, 0, "none", false);
 		String message = Replies.in(text);
-		Brain.Request request = new Brain.Request(Persona.CARA, context, Traits.line(who), List.of(), Knowledge.factsFor(message), message);
+		Brain.Request request = new Brain.Request(Persona.MICA, context, Traits.line(who), List.of(), Knowledge.factsFor(message, ""), message);
 		String brain = BRAINS.which();
 		long started = System.currentTimeMillis();
 		source.sendSystemMessage(Component.literal("Asking the " + brain + " brain..."));
-		BRAINS.reply(request).whenComplete((reply, error) -> Tasks.server().execute(() -> {
-			String shown = error != null ? "failed: " + error : reply;
+		Brains.guarded(BRAINS::reply, request).whenComplete((reply, error) -> Tasks.server().execute(() -> {
+			String shown = error != null ? "failed: " + error : Replies.parse(Direction.parse(reply).text(), Assistant.name()).text();
 			source.sendSystemMessage(Component.literal("[" + brain + ", " + (System.currentTimeMillis() - started) + " ms] " + shown));
 			CivilCraft.LOGGER.info("Assistant test ({}): {} -> {}", brain, message, shown);
 		}));

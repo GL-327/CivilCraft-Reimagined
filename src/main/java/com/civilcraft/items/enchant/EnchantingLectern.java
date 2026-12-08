@@ -210,8 +210,10 @@ public final class EnchantingLectern {
 			Txt.actionBar(player, "&7" + (inside != null ? "Combine into " + Enchants.label(book.id(), result) : Enchants.label(book.id(), result)) + (fee > 0 ? " for &6" + Txt.num(fee) : "") + "&7: click again");
 			return;
 		}
-		if (fee > 0 && !Coins.take(player.getUUID(), fee, Reason.ENCHANT, "Enchant " + Enchants.label(book.id(), book.level()))) {
-			Txt.actionBar(player, "&cYou need " + Txt.num(fee) + " coins in your purse");
+		// Charge what the first click quoted, even if a discount came or went before the second.
+		long due = shown.fee();
+		if (due > 0 && !Coins.take(player.getUUID(), due, Reason.ENCHANT, "Enchant " + Enchants.label(book.id(), book.level()))) {
+			Txt.actionBar(player, "&cYou need " + Txt.num(due) + " coins in your purse");
 			return;
 		}
 		if (inside != null) {
@@ -225,7 +227,7 @@ public final class EnchantingLectern {
 		save(station, state);
 		RITE_UNTIL.put(station.id, Tasks.tick() + RITE_TICKS);
 		rite(level(station), station.anchor(), Enchants.get(book.id()).custom() ? 0xC77DFF : 0x7FD8FF);
-		Txt.send(player, "&dLectern &8| &7" + Enchants.label(book.id(), result) + (fee > 0 ? " &7for &6" + Txt.num(fee) : ""));
+		Txt.send(player, "&dLectern &8| &7" + Enchants.label(book.id(), result) + (due > 0 ? " &7for &6" + Txt.num(due) : ""));
 		Enchanting.BOOK_APPLIED.invoker().applied(player, book.level());
 	}
 

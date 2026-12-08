@@ -80,7 +80,8 @@ public final class Venom {
 		}
 		poison(venoms, target, add);
 		Poison poison = venoms.targets.get(target.getUUID());
-		if (poison.stacks >= MAX_STACKS && Tasks.tick() >= poison.bloomReady) {
+		// At the cap of tracked targets a new one is not poisoned at all, so there may be nothing to read here.
+		if (poison != null && poison.stacks >= MAX_STACKS && Tasks.tick() >= poison.bloomReady) {
 			poison.bloomReady = Tasks.tick() + BLOOM_COOLDOWN;
 			bloom(player, venoms, target);
 		}
