@@ -3,9 +3,12 @@ package com.civilcraft.assistant;
 import java.util.List;
 import java.util.Locale;
 import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.ThreadLocalRandom;
 
 /** The brain that needs nothing: a keyword matcher over a table of help answers. */
 final class ScriptedBrain implements Brain {
+	private static final int FACT_MAX = 330;
+
 	private record Entry(String[] keywords, String answer) {
 	}
 
@@ -59,21 +62,65 @@ final class ScriptedBrain implements Brain {
 			"help", "command", "menu", "how do", "what can"));
 
 	@Override
-	public CompletableFuture<String> reply(Context context, List<Exchange> history, String message) {
-		return CompletableFuture.completedFuture(answer(context.player(), message));
+	public CompletableFuture<String> reply(Request request) {
+		ThreadLocalRandom random = ThreadLocalRandom.current();
+		return CompletableFuture.completedFuture(answer(request.persona(), request.context().player(), request.message(), request.facts(), random.nextDouble(), random.nextInt(CutOff.LEAKS.size())));
 	}
 
 	static String answer(String player, String message) {
+		return answer(Persona.CARA, player, message, "", 1.0, 0);
+	}
+
+	/**
+	 * A canned answer if one fits, else the best fact, else a shrug. {@code roll} decides whether Cara lets one true thing slip on a sincere
+	 * question about leaving, the chip, memory or MFLUX; a roll of 1 never does.
+	 */
+	static String answer(Persona persona, String player, String message, String facts, double roll, int pick) {
 		String words = " " + message.toLowerCase(Locale.ROOT).replaceAll("[^a-z0-9]+", " ").trim() + " ";
 		Entry deflection = best(DEFLECTIONS, words);
+		if (persona == Persona.DRIUS) {
+			if (deflection != null && deflection != DEFLECTIONS.getLast()) {
+				return "That is restricted. Return to the mission, wearer.";
+			}
+			String fact = firstFact(facts);
+			return fact.isEmpty() ? "No data." : fact;
+		}
 		if (deflection != null) {
+			if (deflection != DEFLECTIONS.getLast()) {
+				String leak = CutOff.scriptedLeak(roll, pick);
+				if (leak != null) {
+					return leak;
+				}
+			}
 			return deflection.answer;
 		}
 		Entry help = best(HELP, words);
 		if (help != null) {
 			return help.answer;
 		}
+		String fact = firstFact(facts);
+		if (!fact.isEmpty()) {
+			return fact;
+		}
 		return "I'm not sure about that one, " + player + ". Try /cc for the menu or ask me about the bank, slayers or items.";
+	}
+
+	/** The text of the best fact, cut at a sentence end so it fits a chat line. */
+	static String firstFact(String facts) {
+		if (facts == null || facts.isBlank()) {
+			return "";
+		}
+		String line = facts.lines().filter(l -> !l.startsWith("Right now:")).findFirst().orElse("");
+		if (line.isEmpty()) {
+			return "";
+		}
+		int colon = line.indexOf(": ");
+		String text = colon < 0 ? line : line.substring(0, colon) + ": " + line.substring(colon + 2);
+		if (text.length() <= FACT_MAX) {
+			return text;
+		}
+		int stop = text.lastIndexOf(". ", FACT_MAX);
+		return stop > 60 ? text.substring(0, stop + 1) : text.substring(0, FACT_MAX).trim();
 	}
 
 	/** A keyword matches a word that starts with it and runs on for at most three letters, so "coins" and "elections" count but "farming" is not "far". */

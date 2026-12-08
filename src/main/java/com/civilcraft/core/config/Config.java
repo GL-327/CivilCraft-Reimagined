@@ -144,9 +144,20 @@ public final class Config {
 	public int driusNudgeMinutes = 10;
 	public int miscopySunriseSeconds = 12;
 
-	/** The assistant in every player's head: its name and the model behind /ai when ANTHROPIC_API_KEY is set. */
+	/** The assistant in every player's head: its name, and the model that answers /ai. */
 	public String assistantName = "Cara";
-	public String assistantModel = "claude-opus-5-5";
+	/** The model file; a relative path starts at the game directory. */
+	public String assistantModelFile = "config/civilcraft/model.gguf";
+	/** Fetch the model by itself when the file is missing. */
+	public boolean assistantAutoDownload = true;
+	public String assistantModelUrl = "https://huggingface.co/bartowski/Qwen2.5-7B-Instruct-GGUF/resolve/main/Qwen2.5-7B-Instruct-Q4_K_M.gguf";
+	/** Threads for the model; 0 means half the cores, at least 2. */
+	public int assistantThreads = 0;
+	/** Layers to run on a GPU; 0 keeps everything on the CPU. */
+	public int assistantGpuLayers = 0;
+	/** An OpenAI compatible base URL such as http://localhost:11434/v1 (a local Ollama). When set and answering it is used first. */
+	public String assistantEndpoint = "";
+	public String assistantEndpointModel = "";
 
 	private static Config current = new Config();
 

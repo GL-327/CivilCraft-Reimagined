@@ -1,6 +1,9 @@
 package com.civilcraft.drius;
 
+import com.civilcraft.core.Perms;
 import com.civilcraft.core.Tasks;
+import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
+import net.minecraft.commands.Commands;
 import com.civilcraft.core.config.Config;
 import com.civilcraft.core.hud.ActionBar;
 import com.civilcraft.core.player.Profiles;
@@ -89,6 +92,13 @@ final class Fallen {
 		});
 		ServerLifecycleEvents.SERVER_STOPPED.register(server -> reset());
 		ServerPlayerEvents.LEAVE.register(player -> HOLDS.remove(player.getUUID()));
+		// For looking at a body without walking 3,000 blocks to find one. It fades like the ones in a copy do.
+		CommandRegistrationCallback.EVENT.register((dispatcher, context, selection) -> dispatcher.register(Commands.literal("cca")
+			.then(Commands.literal("drius").requires(Perms.admin()).then(Commands.literal("body").executes(c -> {
+				ServerPlayer player = c.getSource().getPlayerOrException();
+				lie(player.level(), player.position().add(player.getLookAngle().multiply(2.5, 0, 2.5)), player.getYRot() + 180, "admin:" + player.getUUID(), true);
+				return 1;
+			})))));
 	}
 
 	private static void reset() {

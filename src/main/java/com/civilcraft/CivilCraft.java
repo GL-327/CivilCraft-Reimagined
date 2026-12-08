@@ -76,6 +76,9 @@ public class CivilCraft implements ModInitializer {
 		Records.init();
 		Miscopy.init();
 		Drius.init();
+		// While Drius is listening Cara keeps quiet, and he can be spoken to.
+		Assistant.setDriusAvailable(Drius::active);
+		Assistant.setSilencer(Drius::active);
 		Tunnel.init();
 		TunnelRuns.init();
 		Assistant.init();

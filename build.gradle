@@ -61,15 +61,8 @@ dependencies {
 	}
 	implementation include("eu.pb4:sgui:${project.sgui_version}")
 
-	// The assistant's brain. The SDK and every jar it needs at runtime ship inside our jar (Loom's include is not transitive).
-	implementation 'com.anthropic:anthropic-java:3.8.0'
-	configurations.detachedConfiguration(dependencies.create('com.anthropic:anthropic-java:3.8.0'))
-		.resolvedConfiguration.resolvedArtifacts.each { artifact ->
-			def id = artifact.moduleVersion.id
-			if (id.group != 'org.slf4j') {
-				include "${id.group}:${id.name}:${id.version}"
-			}
-		}
+	// The assistant's brain: llama.cpp for Java, with its CPU natives inside the jar. It ships inside ours.
+	implementation include('de.kherud:llama:4.2.0')
 
 	testImplementation "net.fabricmc:fabric-loader-junit:${project.loader_version}"
 }
@@ -97,4 +90,10 @@ java {
 
 test {
 	useJUnitPlatform()
+	// `gradlew test -PllmModel=<path to a .gguf>` runs the real-model test; without it that test is skipped.
+	if (project.hasProperty('llmModel')) {
+		systemProperty 'civilcraft.llm.model', project.property('llmModel')
+		maxHeapSize = '2g'
+		testLogging { showStandardStreams = true }
+	}
 }

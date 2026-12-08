@@ -6,6 +6,7 @@ import com.civilcraft.core.hud.Sidebar;
 import com.civilcraft.core.player.ProfileKey;
 import com.civilcraft.core.text.Txt;
 import java.util.Locale;
+import java.util.function.Predicate;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.FontDescription;
 import net.minecraft.network.chat.Style;
@@ -18,12 +19,34 @@ public final class Assistant {
 	static final String MASCOT = "\uE000";
 	private static final int STATUS_ORDER = 90;
 
+	private static volatile Predicate<ServerPlayer> driusAvailable = player -> false;
+	private static volatile Predicate<ServerPlayer> silencer = player -> false;
+
 	private Assistant() {
 	}
 
+	/** Drius answers only while this is true for the player. Without it he is "not installed". */
+	public static void setDriusAvailable(Predicate<ServerPlayer> available) {
+		driusAvailable = available;
+	}
+
+	/** While this is true for a player, Drius is listening: Cara says one line and never lets anything slip. */
+	public static void setSilencer(Predicate<ServerPlayer> active) {
+		silencer = active;
+	}
+
+	static boolean driusAvailable(ServerPlayer player) {
+		return driusAvailable.test(player);
+	}
+
+	static boolean silenced(ServerPlayer player) {
+		return silencer.test(player);
+	}
+
 	public static void init() {
-		Sidebar.addLine(STATUS_ORDER, player -> Txt.of(Reboot.statusText(player)));
+		Sidebar.addLine(STATUS_ORDER, player -> Txt.of(AiCommand.thinking(player.getUUID()) && !Reboot.active(player) ? "&d◌ &7thinking" : Reboot.statusText(player)));
 		Reboot.init();
+		Knowledge.init();
 		Tips.init();
 		AiCommand.init();
 	}

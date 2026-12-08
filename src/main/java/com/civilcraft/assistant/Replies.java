@@ -18,6 +18,11 @@ final class Replies {
 		return flat.length() > MAX_IN ? flat.substring(0, MAX_IN) : flat;
 	}
 
+	/** Text without colour codes, line breaks or runs of spaces. */
+	static String strip(String text) {
+		return SPACES.matcher(CODES.matcher(text).replaceAll("")).replaceAll(" ").trim();
+	}
+
 	static String out(String reply) {
 		String text = CODES.matcher(reply).replaceAll("");
 		text = MARKUP.matcher(text).replaceAll("");

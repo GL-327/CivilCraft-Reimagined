@@ -20,6 +20,7 @@
 			"com.civilcraft.test.CombatSmokeTest",
 			"com.civilcraft.test.SurvivalCombatTest",
 			"com.civilcraft.test.MenusTest",
+			"com.civilcraft.test.DriusClientTest",
 			"com.civilcraft.test.AssistantTest",
 			"com.civilcraft.test.MiscopyTest",
 			"com.civilcraft.test.TunnelTest",
