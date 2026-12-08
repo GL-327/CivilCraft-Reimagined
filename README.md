@@ -2,6 +2,12 @@
 
 A server-side Fabric mod for Minecraft 26.3: an economy, a government and RPG progression for one small survival server (30–40 players, normal terrain). Vanilla clients join with no mods; the server sends a resource pack.
 
+## Setting
+
+The server is an MFLUX site and the players are contractors of Division 5. A system that signs itself MFLUX posts the contracts, runs the markets, holds the elections and opens incidents. What MFLUX was and why nobody else is around is for players to work out. The clues are in the paperwork they recover (`/records`) and in what the world looks like the further they walk from the Capitol.
+
+Every feature has a place in that story. Before adding one, decide what it is to the System and what the contractors would call it.
+
 ## Requirements
 
 - Java 25
@@ -27,6 +33,7 @@ Player data and world state are JSON files in the world folder under `civilcraft
 - **Government**: one elected Chair with a Vice Chair and a Judge, taxes into a Treasury, national perks, parties, impeachment, coups and crises (`/gov`, `/vote`, `/party`).
 - **Settlements**: claims for small groups that grow by being built up, with citizens, caravans, wars and night sieges (`/town`, `/caravan`).
 - **The world**: mobs get tougher with distance from spawn, world bosses and the Great Hunt run on a schedule, rifts open in the wild, a mob that kills you may come back as your Nemesis, and seasons change crops and prices (`/hunt`).
+- **Records**: memos, survey logs and specimen files turn up as you play. `/records` keeps what you have found.
 
 `/cc` is the hub menu for all of it.
 
