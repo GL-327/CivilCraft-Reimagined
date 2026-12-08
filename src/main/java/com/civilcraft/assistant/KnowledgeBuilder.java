@@ -39,7 +39,7 @@ final class KnowledgeBuilder {
 
 	private static final Map<String, String> COMMANDS = Map.ofEntries(
 		Map.entry("cc", "opens the main menu"),
-		Map.entry("ai", "asks M.I.C.A anything about the server; /ai tips on or off switches her tips and /ai forget clears what she remembers of your chats; /ai body on, off or stay says whether she may stand beside you; /ai voice on or off switches the small sounds she makes as she talks; /ai ui on or off switches your display; /ai wake wakes her and /ai sleep lets her rest; /ai power says how much charge she has; /ai look opens her wardrobe"),
+		Map.entry("ai", "asks M.I.C.A anything about the server; /ai tips on or off switches her tips and /ai forget clears what she remembers of your chats; /ai body on, off or stay says whether she may stand beside you; /ai voice on or off switches the small sounds she makes as she talks; /ai ui on or off switches your display; /ai wake wakes her and /ai sleep lets her rest; /ai power says how much charge she has; /ai turn has her turn round; /ai look opens her wardrobe"),
 		Map.entry("bal", "shows your coins"),
 		Map.entry("baltop", "lists the richest players"),
 		Map.entry("pay", "sends coins to another player"),

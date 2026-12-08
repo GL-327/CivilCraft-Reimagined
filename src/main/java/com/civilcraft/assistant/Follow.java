@@ -45,6 +45,12 @@ final class Follow {
 		return new Frames(bustFrame(chest), backFrame(swing, toss), frontFrame(swing, toss), skirtFrame(sweep, billow), legs);
 	}
 
+	/** She has turned round: her hair and her skirt are swung to one side by it, and come back by themselves. */
+	void kick(double side) {
+		hairSide.shove(side);
+		skirtSide.shove(side * 0.6);
+	}
+
 	/** Forgets where she was, so the next tick starts from rest. For when she appears somewhere new. */
 	void still() {
 		bust.still();

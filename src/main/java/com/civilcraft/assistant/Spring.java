@@ -39,6 +39,13 @@ final class Spring {
 		return at - target;
 	}
 
+	/** A shove: the weight is sent off at this speed on top of its own. For something that swings it round, like a turn. */
+	void shove(double by) {
+		if (placed) {
+			speed += by;
+		}
+	}
+
 	/** Lets go of the weight, so the next call puts it on the point again. */
 	void still() {
 		placed = false;

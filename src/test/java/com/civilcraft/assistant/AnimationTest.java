@@ -9,6 +9,7 @@ import com.civilcraft.assistant.Puppet.Frames;
 import com.civilcraft.assistant.Puppet.Glyph;
 import com.civilcraft.assistant.Puppet.Pose;
 import com.civilcraft.assistant.StageSheet.Parts;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 import java.util.stream.Collectors;
@@ -19,12 +20,14 @@ import org.junit.jupiter.api.Test;
 class AnimationTest {
 	private static Parts body;
 	private static Parts lying;
+	private static Parts back;
 
 	@BeforeAll
 	static void load() throws Exception {
 		StageSheet sheet = StageSheet.load();
 		body = sheet.body;
 		lying = sheet.lying;
+		back = sheet.back;
 	}
 
 	private static Set<Integer> drawn(Parts parts, Look look, Pose pose) {
@@ -168,5 +171,80 @@ class AnimationTest {
 		// She skips in exactly as long as she takes to arrive.
 		assertEquals(Stage.ENTER_TICKS, Motion.SKIP.length());
 		assertEquals(Stage.EXIT_TICKS, Motion.SKIP.length());
+	}
+
+	@Test
+	void fromBehindSheIsHerHairAndHerClothesAndHasNoFace() {
+		assertFalse(back.empty());
+		// Her hair is over everything but the signs, because it is nearest to whoever is behind her.
+		assertEquals(List.of("legs", "bottom", "top", "hand", "hair_back", "shine", "emote"), back.order);
+		Look look = new Look();
+		Pose turned = new Pose(Puppet.face(Puppet.REST), "wave", "heart", 0, 0, 0, 0, new Frames("d2", "l2", "l1", "up", "step_l"), "l");
+		Set<Integer> tiles = drawn(back, look, turned);
+		assertTrue(tiles.contains(back.tile("hair_back", "default@l2")));
+		assertTrue(tiles.contains(back.tile("bottom", look.bottom + "@up")));
+		assertTrue(tiles.contains(back.tile("legs", look.legs + "@step_l")));
+		assertTrue(tiles.contains(back.tile("emote", "heart")));
+		// Whatever her arms were doing, from behind they hang at her sides.
+		assertTrue(tiles.contains(back.tile("top", "blouse/side")));
+		assertTrue(tiles.contains(back.tile("hand", "side")));
+		for (String part : List.of("head", "eyes", "iris", "mouth", "brows", "bust", "collar", "arm", "hair_front")) {
+			assertFalse(back.parts.containsKey(part), part);
+		}
+		for (Look.Piece legs : Look.LEGS) {
+			for (String frame : List.of("land", "step_l", "step_r")) {
+				assertTrue(back.has("legs", legs.id()) && back.has("legs", legs.id() + "@" + frame), legs.id() + " " + frame);
+			}
+		}
+		for (Look.Piece bottom : Look.BOTTOMS) {
+			assertTrue(back.has("bottom", bottom.id()), bottom.id());
+		}
+		for (String frame : List.of("l2", "l1", "r1", "r2", "up", "down")) {
+			assertTrue(back.has("hair_back", "default@" + frame), frame);
+		}
+	}
+
+	@Test
+	void sheTurnsHerBackAndComesRoundAgain() {
+		assertEquals(Motion.TWIRL, Motion.of("twirl"));
+		assertEquals(Motion.TURN, Motion.of("turn"));
+		for (Motion motion : Motion.values()) {
+			boolean shown = false;
+			for (long tick = 0; tick < 80; tick++) {
+				shown |= motion.at(tick).turned();
+			}
+			assertEquals(motion == Motion.TWIRL || motion == Motion.TURN, shown, motion.toString());
+			// Every movement begins and ends with her facing the player.
+			assertFalse(motion.at(0).turned(), motion.toString());
+			assertFalse(motion.at(motion.length() - 1).turned(), motion.toString());
+			assertFalse(motion.at(motion.length() + 5L).turned(), motion.toString());
+		}
+		assertEquals("twirl", Direction.parse("[happy twirl] Ta-da!").direction().move());
+		assertEquals("twirl", Direction.parse("[spin] There.").direction().move());
+		assertEquals("turn", Direction.parse("[sad turn] Hmph.").direction().move());
+		// Without a model she still turns when she is asked to: the scripted answer carries its own tag.
+		Direction.Parsed asked = Direction.parse(ScriptedBrain.answer("Sam", "can you turn around for me"));
+		assertEquals("turn", asked.direction().move());
+		assertEquals("Like this?", asked.text());
+	}
+
+	@Test
+	void aTurnSwingsHerHairAfterHer() {
+		Follow follow = new Follow();
+		for (long tick = 0; tick < 60; tick++) {
+			follow.step(0, 0, 0, tick, Frames.AT_REST);
+		}
+		follow.kick(Stage.TURN_KICK);
+		Set<String> after = new HashSet<>();
+		for (long tick = 60; tick < 90; tick++) {
+			after.add(follow.step(0, 0, 0, tick, Frames.AT_REST).back());
+		}
+		assertTrue(after.contains("r2"), after.toString());
+		// And it comes to rest again by itself.
+		Frames settled = Frames.REST;
+		for (long tick = 90; tick < 216; tick++) {
+			settled = follow.step(0, 0, 0, tick, Frames.AT_REST);
+		}
+		assertEquals(Frames.AT_REST, settled.skirt());
 	}
 }

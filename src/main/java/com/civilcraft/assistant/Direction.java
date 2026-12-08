@@ -38,7 +38,8 @@ public record Direction(String face, String arms, String move, String sign, Plac
 		alias("winking", "face:wink"), alias("thinking", "face:think"), alias("curious", "face:think"), alias("stern", "face:serious"),
 		arms("wave"), arms("chest"), arms("hips"), arms("cheek"), arms("cheer"), arms("clasp"), arms("side"),
 		alias("chin", "arms:think"), alias("waving", "arms:wave"), alias("waves", "arms:wave"),
-		move("hop"), move("nod"), move("shake"), move("sway"), move("bounce"),
+		move("hop"), move("nod"), move("shake"), move("sway"), move("bounce"), move("twirl"), move("turn"),
+		alias("spin", "move:twirl"), alias("spins", "move:twirl"), alias("twirls", "move:twirl"), alias("turns", "move:turn"),
 		alias("jump", "move:hop"), alias("nodding", "move:nod"), alias("nods", "move:nod"),
 		sign("heart"), sign("sweat"), sign("question"), sign("exclaim"), sign("dots"),
 		alias("out", "place:out"), alias("in", "place:in"));

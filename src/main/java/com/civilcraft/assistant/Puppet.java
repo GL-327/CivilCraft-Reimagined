@@ -95,7 +95,7 @@ final class Puppet {
 				case "collar" -> first(parts, part, look.top);
 				case "hair_back" -> framed(parts, part, "default", frames.back());
 				case "hair_front" -> framed(parts, part, "default", frames.front());
-				case "hand" -> pose.arms();
+				case "hand" -> first(parts, part, pose.arms(), "side");
 				case "head" -> face.blush() ? "blush" : "plain";
 				case "eyes", "iris", "glint" -> glancing(parts, part, face.eyes(), pose.gaze());
 				case "mouth" -> face.mouth();

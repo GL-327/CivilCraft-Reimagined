@@ -37,17 +37,21 @@ enum Motion {
 	YAWN(false, step(6, 0, 0, 0, -1), step(16, 0, -1, 0, -1), step(6, 0, 0, 0, -1)),
 	/** The beat she takes when her arms change: she dips and comes up, and everything on her answers. */
 	DIP(false, step(1, 1, 0, 0, 0), step(1, 0, 1, 0, 0)),
+	/** She spins once: up, her back to us at the top of it, and round to the front again as she lands. */
+	TWIRL(false, step(2, -1, 0, 0, 0), step(2, -2, 0, 0, 0), back(3, -3), back(3, -2), step(2, -1, 0, 0, 0), land(2, 0, 1), step(2, 0, 0, 0, 0)),
+	/** She turns her back, stands so for a moment, and turns round again. */
+	TURN(false, step(2, -1, 0, 0, 0), back(2, -1), back(36, 0), back(2, -1), step(2, -1, 0, 0, 0), land(2, 0, 1)),
 	/** Two skips, one foot and then the other. It carries her in and it carries her out. */
 	SKIP(false, foot(2, -1, "step_l"), foot(2, -2, "step_l"), foot(1, -1, "step_l"), land(1, 0, 0), foot(2, -1, "step_r"), foot(2, -2, "step_r"),
 		foot(1, -1, "step_r"), land(1, 0, 1));
 
 	/**
 	 * Where her parts are for some ticks, in GUI pixels: all of her down, her upper body down, her head sideways and down, all
-	 * of her sideways, and the frame her legs are in.
+	 * of her sideways, the frame her legs are in, and whether she has her back to us.
 	 */
-	record Step(int ticks, int all, int upper, int headX, int headY, int x, String legs) {
+	record Step(int ticks, int all, int upper, int headX, int headY, int x, String legs, boolean turned) {
 		Step(int ticks, int all, int upper, int headX, int headY) {
-			this(ticks, all, upper, headX, headY, 0, Puppet.Frames.AT_REST);
+			this(ticks, all, upper, headX, headY, 0, Puppet.Frames.AT_REST, false);
 		}
 	}
 
@@ -69,17 +73,22 @@ enum Motion {
 
 	/** All of her a pixel or so to one side. */
 	private static Step shift(int ticks, int x) {
-		return new Step(ticks, 0, 0, 0, 0, x, Puppet.Frames.AT_REST);
+		return new Step(ticks, 0, 0, 0, 0, x, Puppet.Frames.AT_REST, false);
 	}
 
 	/** She comes down: her knees take it and so do her thighs. */
 	private static Step land(int ticks, int all, int upper) {
-		return new Step(ticks, all, upper, 0, 0, 0, "land");
+		return new Step(ticks, all, upper, 0, 0, 0, "land", false);
 	}
 
 	/** In the air with one foot lifted. */
 	private static Step foot(int ticks, int all, String legs) {
-		return new Step(ticks, all, 0, 0, 0, 0, legs);
+		return new Step(ticks, all, 0, 0, 0, 0, legs, false);
+	}
+
+	/** With her back to us. */
+	private static Step back(int ticks, int all) {
+		return new Step(ticks, all, 0, 0, 0, 0, Puppet.Frames.AT_REST, true);
 	}
 
 	/** The movement of this name, or standing for a name she does not know. */

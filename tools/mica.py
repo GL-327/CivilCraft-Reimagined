@@ -410,6 +410,9 @@ FRINGE_LOCKS = (
     # and the one lock that falls between her eyes
     ([(0, 28), (-1, 42), (0, 59)], 5),
 )
+# Her hair as it falls down her back when she is seen from behind: narrower than the mass that shows round her from the front.
+FALL_BEHIND = [(0, 21), (20, 24), (31, 37), (35, 60), (39, 100), (41, 140), (40, 180), (35, 212), (25, 234), (11, 246), (0, 250),
+               (-11, 246), (-25, 234), (-35, 212), (-40, 180), (-41, 140), (-39, 100), (-35, 60), (-31, 37), (-20, 24)]
 TOP_LOCKS = (([(-3, 24), (3, 18), (12, 15.5)], 3), ([(9, 23), (18, 19.5), (25, 22)], 2.5))
 SIDE_LOCKS = (([(-33, 47), (-38, 80), (-37, 112), (-33, 136), (-40, 152)], 6.5), ([(33, 47), (39, 80), (38, 110), (35, 132), (44, 147)], 6.5))
 
@@ -419,6 +422,7 @@ def front(p):
     L = Layers()
     hip = -4
     drop = 2.0
+    behind = p.get('behind', False)
 
     def body(x, y):
         k = clamp((y - 100) / 140.0)
@@ -505,6 +509,12 @@ def front(p):
     shade_l = cast(limbs[0], 6, 0) & ~limbs[0] if SIDE < 0 else None
     for m, shoe, side, shade in ((limbs[0], SHOE_R, 1, shade_r), (limbs[1], SHOE_L, -1, shade_l)):
         form(im, m, 'skin', depth=20, gain=2.6, dither=0.0, shadow=shade)
+        if behind:
+            row = int((350 - raised(side, 350)) * View.Z + View.OY)
+            xs = np.flatnonzero(m[row])
+            if len(xs) > 6:
+                middle = (xs[0] + xs[-1]) // 2
+                im[row, middle - 2:middle + 3] = tone('skin', 1)
         if wear != 'bare':
             sock_top = top_of - raised(side, top_of)
             sock = m & band(sock_top, FLOOR)
@@ -514,7 +524,10 @@ def front(p):
             for y in range(View.H):
                 xs = np.flatnonzero(sock[y])
                 if len(xs) > 6:
-                    im[y, xs[0] + max(2, len(xs) // 4)] = tone(cloth, 4)
+                    if behind:
+                        im[y, (xs[0] + xs[-1]) // 2] = tone(cloth, 3)
+                    else:
+                        im[y, xs[0] + max(2, len(xs) // 4)] = tone(cloth, 4)
             if wear != 'tights':
                 top = m & band(sock_top, sock_top + 6)
                 ribs = (np.arange(View.W)[None, :] % 2 == 0) & top
@@ -537,6 +550,9 @@ def front(p):
         crease(im, shorts & line([(0, 204), (0, 250)], 1.5, body), 'skirt', 0)
         for sx in (-1, 1):
             crease(im, shorts & line([(sx * 14, 204), (sx * 22, 214), (sx * 34, 216)], 1.5, body), 'skirt', 0)
+        if behind:
+            for sx in (-1, 1):
+                crease(im, shorts & line([(sx * 5, 247), (sx * 22, 253), (sx * 40, 246)], 1.5, body), 'skirt', 0)
         cuff = shorts & ~shift(shorts, 0, -5)
         im[cuff] = tone('frill', 2)
         im[cuff & shift(cuff, 0, -2)] = tone('frill', 3)
@@ -567,7 +583,8 @@ def front(p):
         im[lace] = tone('frill', 2)
         im[lace & shift(lace, 0, -2)] = tone('frill', 4)
         im[lace & ~shift(lace, 0, 2) & (np.arange(View.W)[None, :] % 2 == 0)] = tone('skirt', 1)
-        cross(im, 0, 213, body)
+        if not behind:
+            cross(im, 0, 213, body)
 
     # what she wears keeps the light off the top of her legs. The legs are a picture of their own, so the shade is laid over them
     bare = thighs & ~garment
@@ -652,6 +669,28 @@ def front(p):
     im = L.use('arm')
     draw_sleeve(im, -1, arms[0], body, casts=torso | rest[0] | rest[1])
 
+    if behind:
+        # --- seen from behind: her blouse and waistband, both arms at her sides, and her collar across her shoulders
+        im = L.use('top_back')
+        form(im, torso, 'blouse', depth=22)
+        crease(im, torso & line([(0, 106), (0, 184)], 1.5, body), 'blouse', 1)
+        for side, arm in ((1, ARMS['side'][1]), (-1, ARMS['side'][0])):
+            draw_sleeve(im, side, arm, body)
+        form(im, waist, 'dark', depth=10)
+        for y in (188, 193, 198):
+            crease(im, line([(-4, y - 2), (4, y + 2)], 1, body) | line([(4, y - 2), (-4, y + 2)], 1, body), 'frill', 3)
+        im[grow(neck, 2)] = OUT['skin']
+        im[neck] = INK['under']
+        cape = mask(spline([(-9, 98), (-26, 102), (-35, 115), (-28, 128), (-14, 123), (0, 126), (14, 123), (28, 128), (35, 115), (26, 102),
+                            (9, 98)], 4), body)
+        form(im, cape, 'dark', depth=8)
+        im[cape & ~shift(cape, 0, -2)] = tone('dark', 4)
+        for sx in (-1, 1):
+            cross(im, sx * 26, 117, body)
+        im = L.use('hand_back')
+        for side, arm in ((1, ARMS['side'][1]), (-1, ARMS['side'][0])):
+            draw_hand(im, side, arm, body)
+
     # --- her hair in front, worked out first because it shades her face
     crown = mask(spline([(-33, 49), (-34, 39), (-31, 30), (-24, 24), (-13, 20.5), (0, 19.5), (13, 20.5), (24, 24), (31, 30), (34, 39), (33, 49), (30, 51),
                          (15, 50), (0, 50), (-15, 50), (-30, 51)], 5), head)
@@ -660,6 +699,32 @@ def front(p):
     fringe = crown
     for m in fringe_masks:
         fringe = fringe | m
+
+    if behind:
+        # --- seen from behind her hair is all there is of her head: the crown, then the fall of it down her back, drawn in
+        # towards its ends so that her arms and her hips show beside it, with its locks over it
+        im = L.use('hair_behind')
+        fall = mask(spline(FALL_BEHIND, 5), back_hair) | crown
+        strands = [mask(strand([(x * 0.8, y) for x, y in points], wide * 0.9), back_hair) for points, wide in BACK_LOCKS]
+        every = fall
+        for m in strands + top_masks:
+            every = every | m
+        im[grow(every, 2)] = OUT['hair']
+        form(im, fall, 'hair', depth=20, out=False)
+        # where her head ends and her hair hangs free
+        crease(im, fall & line([(-30, 60), (-17, 68), (0, 71), (17, 68), (30, 60)], 2, head), 'hair', 2)
+        # strands running down it, darker and lighter by turns, gathering towards the ends
+        for x0, x1, shade_of in ((-27, -30, 1), (-19, -19, 4), (-11, -12, 2), (-4, -4, 1), (3, 3, 4), (10, 10, 2), (18, 18, 1), (26, 28, 2)):
+            crease(im, fall & line([(x0, 38), (x0 * 1.25, 120), (x1 * 1.1, 190), (x1 * 0.45, 240)], 1.5, back_hair), 'hair', shade_of)
+        for m in top_masks:
+            form(im, m, 'hair', depth=5, out=False)
+        for m, (points, wide) in zip(strands, BACK_LOCKS):
+            im[grow(m, 1) & every & ~m] = tone('hair', 0)
+            form(im, m, 'hair', depth=wide * 1.5, out=False)
+        gloss = line([(-24, 41), (-16, 34.5), (0, 32), (16, 34.5), (24, 41)], 4, head)
+        for x in (-12, 7, 20):
+            gloss = gloss & ~line([(x, 24), (x + 1, 46)], 3, head)
+        paint(L.use('shine_back'), gloss & crown, 'gloss')
 
     # --- her face: skin, then eyes, irises and mouth each on their own layer so they can change by themselves
     im = L.use('head')
@@ -982,6 +1047,58 @@ def face_tiles(parts):
     return out
 
 
+# Her from behind, for when she turns round. Her hair is in front of everything then, and there is no face. She is drawn
+# with the light on the other side and every picture is turned over left to right, so what was on our left is on our right,
+# as it is when someone turns their back, and the light is at the top left again.
+BEHIND_ORDER = ('legs', 'bottom', 'top', 'hand', 'hair_back', 'shine', 'emote')
+
+
+def turned_over(layer):
+    """A picture turned over left to right and put back on her centre line."""
+    flipped = picture(layer).transpose(Image.FLIP_LEFT_RIGHT)
+    out = Image.new('RGBA', flipped.size, (0, 0, 0, 0))
+    out.paste(flipped, (1, 0))
+    return out
+
+
+def other_way(how, name):
+    """The same frame swung the other way, because the picture will be turned over."""
+    return {key: -value if key == name else value for key, value in how.items()}
+
+
+def back_tiles(parts):
+    """Her parts seen from behind, in every frame they can take. The signs over her head are the ones she has from the front."""
+    global LIGHT, SIDE
+    lit, side = LIGHT, SIDE
+    LIGHT, SIDE = np.array([0.50, -0.60, 0.62]), -1
+    try:
+        def seen(extra, name):
+            return turned_over(front(dict(extra, behind=True))[name])
+
+        out = {}
+        rest = front({'behind': True})
+        for layer, name, form_name in (('hair_behind', 'hair_back', 'default'), ('shine_back', 'shine', 'default'), ('top_back', 'top', 'blouse/side'),
+                                       ('hand_back', 'hand', 'side')):
+            out[(name, form_name)] = turned_over(rest[layer])
+        for tag, how in HAIR_BACK_FRAMES:
+            out[('hair_back', 'default@' + tag)] = seen(other_way(how, 'back'), 'hair_behind')
+        for legs in LEGS:
+            out[('legs', legs)] = seen({'legs': legs}, 'legs')
+            # turned over, the foot on our left is the one that was on our right
+            for stance, drawn_as in (('land', 'land'), ('step_l', 'step_r'), ('step_r', 'step_l')):
+                out[('legs', legs + '@' + stance)] = seen({'legs': legs, 'legs_frame': drawn_as}, 'legs')
+        for bottom in BOTTOMS:
+            out[('bottom', bottom)] = seen({'bottom': bottom}, 'bottom')
+            if bottom != 'shorts':
+                for tag, how in SKIRT_FRAMES:
+                    out[('bottom', bottom + '@' + tag)] = seen(dict(other_way(how, 'skirt_sway'), bottom=bottom), 'bottom')
+    finally:
+        LIGHT, SIDE = lit, side
+    for emote in EMOTES:
+        out[('emote', emote)] = parts[('emote', emote)]
+    return out
+
+
 # How she lies when she sleeps: on her side with her cheek on her hand. She is drawn standing, with everything that hangs
 # pulled towards the ground she will be lying on, and then every picture is turned over. Her legs, her skirt and her colours
 # are still the player's own.
@@ -1195,11 +1312,12 @@ def export():
     # Lying down she is half as tall on the screen as she is long. The ground she lies on goes where her feet stand.
     lying, ground = lying_tiles()
     asleep = write_set('mica_lying', lying, LYING_ORDER, LYING_SIZE, LYING_SIZE[1] // 2, int(round(ground / 2.0)) - 62, (0,))
+    behind = write_set('mica_back', back_tiles(parts), BEHIND_ORDER, (120, 240), 120, 55, LIFTS)
     with text_file(os.path.join(ROOT, 'civilcraft', 'mica_stage.json')) as out:
-        json.dump({'body': body, 'face': face, 'lying': asleep}, out, indent=1)
+        json.dump({'body': body, 'face': face, 'lying': asleep, 'back': behind}, out, indent=1)
         out.write('\n')
-    print('wrote', sum(len(v) for v in body['parts'].values()), 'body tiles,', sum(len(v) for v in face['parts'].values()), 'face tiles and',
-          sum(len(v) for v in asleep['parts'].values()), 'lying tiles')
+    print('wrote', sum(len(v) for v in body['parts'].values()), 'body tiles,', sum(len(v) for v in face['parts'].values()), 'face tiles,',
+          sum(len(v) for v in asleep['parts'].values()), 'lying tiles and', sum(len(v) for v in behind['parts'].values()), 'tiles from behind')
 
 
 if __name__ == '__main__':

@@ -142,7 +142,8 @@ class PuppetTest {
 		List<Drawn> drawn = draw(body, odd, new Pose(Puppet.face("no such face"), "juggling", "confetti", 0, 0, 0, 0), 0, 0);
 		List<String> parts = drawn.stream().map(Drawn::part).toList();
 		assertTrue(parts.contains("bottom") && parts.contains("legs") && parts.contains("top") && parts.contains("eyes"));
-		assertFalse(parts.contains("hand"));
+		// Arms nobody drew are her arms at her sides, hands and all. A sign nobody drew is left out.
+		assertTrue(parts.contains("hand"));
 		assertFalse(parts.contains("emote"));
 	}
 

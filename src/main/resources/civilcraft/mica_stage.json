@@ -454,5 +454,100 @@
     "zzz3": 30
    }
   }
+ },
+ "back": {
+  "advance": 61,
+  "lifts": [
+   -3,
+   -2,
+   -1,
+   0,
+   1,
+   2,
+   3
+  ],
+  "order": [
+   "legs",
+   "bottom",
+   "top",
+   "hand",
+   "hair_back",
+   "shine",
+   "emote"
+  ],
+  "tint": {
+   "hair_back": "hair"
+  },
+  "group": {
+   "legs": "lower",
+   "bottom": "lower",
+   "top": "upper",
+   "hand": "upper",
+   "hair_back": "head",
+   "shine": "head",
+   "emote": "upper"
+  },
+  "parts": {
+   "legs": {
+    "bare": 0,
+    "bare@land": 1,
+    "bare@step_l": 2,
+    "bare@step_r": 3,
+    "socks": 4,
+    "socks@land": 5,
+    "socks@step_l": 6,
+    "socks@step_r": 7,
+    "thigh_highs": 8,
+    "thigh_highs@land": 9,
+    "thigh_highs@step_l": 10,
+    "thigh_highs@step_r": 11,
+    "tights": 12,
+    "tights@land": 13,
+    "tights@step_l": 14,
+    "tights@step_r": 15
+   },
+   "bottom": {
+    "shorts": 16,
+    "skirt": 17,
+    "skirt@l1": 18,
+    "skirt@r1": 19,
+    "skirt@up": 20,
+    "skirt_long": 21,
+    "skirt_long@l1": 22,
+    "skirt_long@r1": 23,
+    "skirt_long@up": 24,
+    "skirt_short": 25,
+    "skirt_short@l1": 26,
+    "skirt_short@r1": 27,
+    "skirt_short@up": 28
+   },
+   "top": {
+    "blouse/side": 29
+   },
+   "hand": {
+    "side": 30
+   },
+   "hair_back": {
+    "default": 31,
+    "default@down": 32,
+    "default@l1": 33,
+    "default@l2": 34,
+    "default@r1": 35,
+    "default@r2": 36,
+    "default@up": 37
+   },
+   "shine": {
+    "default": 38
+   },
+   "emote": {
+    "battery": 39,
+    "dots": 40,
+    "exclaim": 41,
+    "heart": 42,
+    "note": 43,
+    "question": 44,
+    "sweat": 45
+   }
+  }
  }
 }

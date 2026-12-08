@@ -8,7 +8,7 @@ import net.minecraft.server.level.ServerPlayer;
 
 /**
  * The assistant: in person beside the hotbar by day and by night, the display switched on, in other colours and clothes, her
- * wardrobe, her portrait on the sidebar, an answer to a question, asleep and woken again, and the restart after a death. Run
+ * wardrobe, her portrait on the sidebar, an answer to a question, her back, asleep and woken again, and the restart after a death. Run
  * with {@code -Ptests=assistant}.
  */
 public class AssistantTest implements FabricClientGameTest {
@@ -66,6 +66,12 @@ public class AssistantTest implements FabricClientGameTest {
 			server.runCommand("execute as @a run ai how does the bank work");
 			context.waitTicks(20);
 			context.takeScreenshot("assistant-answer");
+
+			// Asked to, she turns her back and stands so for a moment.
+			context.waitTicks(80);
+			server.runCommand("execute as @a run ai turn");
+			context.waitTicks(24);
+			context.takeScreenshot("assistant-turned");
 
 			// Told to rest she says goodnight, lies down on her side and sleeps, and the display goes dark with her.
 			context.waitTicks(100);

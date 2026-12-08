@@ -40,7 +40,8 @@ import net.minecraft.server.level.ServerPlayer;
  * <p>
  * She is animated a tick at a time. Her body follows a {@link Motion}; her bust, her hair and her skirt follow her body on
  * springs ({@link Follow}); her mouth takes the shape of the letter she is saying; she blinks, she glances aside, and standing
- * with nothing to do she shifts her weight. Nothing is sent that has not changed.
+ * with nothing to do she shifts her weight. She can turn her back and twirl: then she is drawn from her pictures from behind,
+ * which have her hair over everything and no face. Nothing is sent that has not changed.
  */
 public final class Stage {
 	/** GUI pixels from the middle of the screen to her left edge: just clear of the hotbar. */
@@ -86,10 +87,13 @@ public final class Stage {
 	static final int ASLEEP = 0xB4B4C8;
 	/** At the darkest point of lying down or getting up, this share of her light is left. */
 	static final double FADE_FLOOR = 0.12;
+	/** How hard a turn swings her hair and her skirt, in pixels of her picture a tick. */
+	static final double TURN_KICK = 2.5;
 	private static final List<String> MOUTHS_TALKING = List.of("small", "open", "small");
 	private static final List<Motion> FIDGETS = List.of(Motion.SWAY, Motion.NOD, Motion.TILT, Motion.BOUNCE);
 	private static final Style BODY = Style.EMPTY.withFont(new FontDescription.Resource(Ids.of("mica"))).withBold(false).withItalic(false);
 	private static final Style FACE = Style.EMPTY.withFont(new FontDescription.Resource(Ids.of("mica_face"))).withBold(false).withItalic(false);
+	private static final Style BACK = Style.EMPTY.withFont(new FontDescription.Resource(Ids.of("mica_back"))).withBold(false).withItalic(false);
 	private static final Style LYING = Style.EMPTY.withFont(new FontDescription.Resource(Ids.of("mica_lying"))).withBold(false).withItalic(false);
 
 	private static final class Actor {
@@ -123,6 +127,8 @@ public final class Stage {
 		final Follow follow = new Follow();
 		Motion.Step step = Motion.STILL;
 		Frames frames = Frames.REST;
+		/** True while she has her back to the player. */
+		boolean turned;
 		/** Asleep on the ground. {@code turning} is the tick she began to lie down or to get up, and {@code toLying} which. */
 		boolean lying;
 		long turning = -1;
@@ -250,6 +256,8 @@ public final class Stage {
 			if (actor.motion == Motion.IDLE) {
 				actor.motion = Motion.SKIP;
 				actor.motionSince = now;
+			} else {
+				actor.motionSince = now + ENTER_TICKS;
 			}
 		}
 		actor.stayUntil = Math.max(actor.stayUntil, now + ticks);
@@ -268,7 +276,13 @@ public final class Stage {
 		Actor actor = actor(player);
 		long now = Tasks.tick();
 		if (allowed(player) && !Power.asleep(player)) {
+			// Already out, she turns once on the spot, so that what was chosen is seen from every side.
+			boolean there = actor.out && actor.leaving < 0 && now - actor.entered >= ENTER_TICKS;
 			stepOut(actor, now, ticks);
+			if (there) {
+				actor.motion = Motion.TWIRL;
+				actor.motionSince = now;
+			}
 		}
 		actor.sentBody = null;
 		actor.sentFace = null;
@@ -368,11 +382,19 @@ public final class Stage {
 				stepOut(actor, now, 0);
 			}
 			if (actor.out) {
-				actor.step = actor.motion.at(now - actor.motionSince);
+				// A movement chosen while she was still on her way in waits until she has arrived: she skips in first.
+				long into = now - actor.motionSince;
+				actor.step = into < 0 ? Motion.SKIP.at(now - actor.entered) : actor.motion.at(into);
+				if (actor.step.turned() != actor.turned) {
+					// Turning round, her hair and her skirt swing after her.
+					actor.turned = actor.step.turned();
+					actor.follow.kick(actor.turned ? TURN_KICK : -TURN_KICK);
+				}
 				int slide = slide(now - actor.entered, actor.leaving < 0 ? -1 : now - actor.leaving);
 				actor.frames = actor.follow.step(slide + actor.step.x(), actor.step.all() + actor.step.upper(), actor.step.headX(), now, actor.step.legs());
 			} else {
 				actor.step = Motion.STILL;
+				actor.turned = false;
 				actor.frames = Frames.REST;
 				actor.follow.still();
 			}
@@ -456,7 +478,7 @@ public final class Stage {
 		} else if (actor.out) {
 			actor.light = lit(player, actor, now);
 			int slide = slide(now - actor.entered, actor.leaving < 0 ? -1 : now - actor.leaving);
-			body = List.of(pose, slide + actor.step.x(), look.hair, look.eyes, look.bottom + look.legs + look.top, actor.light);
+			body = List.of(pose, slide + actor.step.x(), look.hair, look.eyes, look.bottom + look.legs + look.top, actor.light, actor.turned);
 		}
 		if (!body.equals(actor.sentBody)) {
 			actor.sentBody = body;
@@ -587,13 +609,14 @@ public final class Stage {
 			List<Puppet.Glyph> glyphs = Puppet.glyphs(parts, data(player).look, asleep(actor, now), actor.light);
 			return Component.empty().append(line).append(text(Puppet.runs(parts, glyphs, LYING_OFFSET - half, 0), LYING));
 		}
-		Parts parts = sheet.body;
+		boolean behind = actor.turned && !sheet.back.empty();
+		Parts parts = behind ? sheet.back : sheet.body;
 		if (!actor.out || parts.empty()) {
 			return line;
 		}
 		int slide = slide(now - actor.entered, actor.leaving < 0 ? -1 : now - actor.leaving);
 		List<Puppet.Glyph> glyphs = Puppet.glyphs(parts, data(player).look, pose(player, actor, now), actor.light);
-		return Component.empty().append(line).append(text(Puppet.runs(parts, glyphs, OFFSET + slide + actor.step.x() - half, 0), BODY));
+		return Component.empty().append(line).append(text(Puppet.runs(parts, glyphs, OFFSET + slide + actor.step.x() - half, 0), behind ? BACK : BODY));
 	}
 
 	/** The sidebar's title for this player: her portrait in their colours, dim while she is out, and her name in the colour of her eyes. */

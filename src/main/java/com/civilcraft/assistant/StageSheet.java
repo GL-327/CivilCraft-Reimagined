@@ -12,7 +12,7 @@ import java.util.Map;
  * beside them, so a new outfit or a new face is a picture and a line here, not a change to the code.
  */
 final class StageSheet {
-	/** One set of parts: her whole figure, her face for the sidebar, or her lying asleep. */
+	/** One set of parts: her whole figure, her face for the sidebar, her lying asleep, or her seen from behind. */
 	static final class Parts {
 		/** How far one part moves the text cursor, in GUI pixels. */
 		int advance = 1;
@@ -58,19 +58,23 @@ final class StageSheet {
 		Parts body;
 		Parts face;
 		Parts lying;
+		Parts back;
 	}
 
-	static final StageSheet EMPTY = new StageSheet(new Parts(), new Parts(), new Parts());
+	static final StageSheet EMPTY = new StageSheet(new Parts(), new Parts(), new Parts(), new Parts());
 
 	final Parts body;
 	final Parts face;
 	/** Her asleep on her side. Empty in a list of parts from before she could sleep. */
 	final Parts lying;
+	/** Her whole figure from behind, for when she turns round. Empty in a list of parts from before she could. */
+	final Parts back;
 
-	private StageSheet(Parts body, Parts face, Parts lying) {
+	private StageSheet(Parts body, Parts face, Parts lying, Parts back) {
 		this.body = body;
 		this.face = face;
 		this.lying = lying;
+		this.back = back;
 	}
 
 	static StageSheet load() throws IOException {
@@ -91,7 +95,10 @@ final class StageSheet {
 			file.lying = new Parts();
 			file.lying.order = List.of();
 		}
-		for (Parts parts : new Parts[] {file.body, file.face, file.lying}) {
+		if (file.back == null) {
+			file.back = new Parts();
+		}
+		for (Parts parts : new Parts[] {file.body, file.face, file.lying, file.back}) {
 			if (parts.advance < 1 || parts.lifts == null || parts.lifts.isEmpty() || parts.order == null || parts.parts == null) {
 				throw new IllegalArgumentException("The list of parts is incomplete");
 			}
@@ -102,6 +109,6 @@ final class StageSheet {
 				parts.group = Map.of();
 			}
 		}
-		return new StageSheet(file.body, file.face, file.lying);
+		return new StageSheet(file.body, file.face, file.lying, file.back);
 	}
 }

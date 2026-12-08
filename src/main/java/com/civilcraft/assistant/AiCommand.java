@@ -34,7 +34,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 
-/** {@code /ai <message>} talks to M.I.C.A, {@code /drius <message>} to Drius, {@code /ai tips on|off} switches the tips, {@code /ai forget} clears what she remembers of your talks, {@code /ai body on|off|stay} says whether she may stand beside you, {@code /ai voice on|off} switches the sounds she makes as she speaks, {@code /ai ui on|off} switches the player's display, {@code /ai wake} and {@code /ai sleep} wake her and let her rest, {@code /ai power} says how much charge she has, {@code /ai look} opens her wardrobe, {@code /cca ai} is for admins. */
+/** {@code /ai <message>} talks to M.I.C.A, {@code /drius <message>} to Drius, {@code /ai tips on|off} switches the tips, {@code /ai forget} clears what she remembers of your talks, {@code /ai body on|off|stay} says whether she may stand beside you, {@code /ai voice on|off} switches the sounds she makes as she speaks, {@code /ai ui on|off} switches the player's display, {@code /ai wake} and {@code /ai sleep} wake her and let her rest, {@code /ai turn} has her turn round, {@code /ai power} says how much charge she has, {@code /ai look} opens her wardrobe, {@code /cca ai} is for admins. */
 final class AiCommand {
 	private static final long ASK_GAP_MILLIS = 4_000;
 	private static final String NOT_INSTALLED = "&7Drius is not installed.";
@@ -84,6 +84,7 @@ final class AiCommand {
 				.then(Commands.literal("ui")
 					.then(Commands.literal("on").executes(context -> ui(context.getSource().getPlayerOrException(), true)))
 					.then(Commands.literal("off").executes(context -> ui(context.getSource().getPlayerOrException(), false))))
+				.then(Commands.literal("turn").executes(context -> turn(context.getSource().getPlayerOrException())))
 				.then(Commands.literal("wake").executes(context -> wake(context.getSource().getPlayerOrException())))
 				.then(Commands.literal("sleep").executes(context -> rest(context.getSource().getPlayerOrException())))
 				.then(Commands.literal("power").executes(context -> power(context.getSource().getPlayerOrException())))
@@ -155,6 +156,15 @@ final class AiCommand {
 		} else {
 			Assistant.say(player, on ? "There. Everything where you can see it." : "All right. Out of your way. I'm still here.");
 		}
+		return 1;
+	}
+
+	private static int turn(ServerPlayer player) {
+		if (Power.asleep(player)) {
+			player.sendSystemMessage(Txt.of("&7(" + Assistant.name() + " is asleep.)"));
+			return 0;
+		}
+		Assistant.say(player, "Like this?", Direction.of("smug", "hips", "turn", null, Direction.Place.OUT));
 		return 1;
 	}
 
@@ -272,8 +282,9 @@ final class AiCommand {
 		Replies.Parsed parsed = Replies.parse(staged.text(), speaker);
 		if (parsed.text().isEmpty()) {
 			// Nothing left after the clean-up: only a marker, only thinking, or no reply at all.
-			staged = new Direction.Parsed("", Direction.NONE);
-			parsed = Replies.parse(fallback(request), speaker);
+			// The scripted answer may carry a tag of its own.
+			staged = Direction.parse(fallback(request));
+			parsed = Replies.parse(staged.text(), speaker);
 		}
 		String text = parsed.text();
 		if (text.isEmpty()) {

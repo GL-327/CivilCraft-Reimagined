@@ -30,6 +30,7 @@ final class ScriptedBrain implements Brain {
 			"death", "die", "dead", "died", "dying", "respawn", "reatom"));
 
 	private static final List<Entry> HELP = List.of(
+		entry("[smug hips turn out] Like this?", "turn around", "turn round", "twirl", "spin", "your back"),
 		entry("The Banker at the Capitol keeps your coins safe, even when you die. /bal shows what you have.",
 			"bank", "banker", "deposit", "withdraw", "interest", "vault"),
 		entry("Your coins sit in the purse on the sidebar. /bal shows your balance, /pay sends coins to someone and /sell turns items into coins.",
