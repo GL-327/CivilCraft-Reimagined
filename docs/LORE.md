@@ -1,0 +1,126 @@
+# Lore
+
+This is the one source for why anything exists in the mod. Nothing gets added, renamed or described without a place in it. The premise and the history are the owner's. Do not extend the facts below with new ones. If a new fact is needed, ask.
+
+Spoilers for players from here on.
+
+## 1. What is true
+
+1. MFLUX was a private research company. Its name is never expanded. It had a Research Division and a Contractor Program. Contractors were field staff grouped into Divisions 1 to 5.
+2. Outside our universe there were other voids. None was quite empty. Each held a small number of things: a couple of metals, a chemical, a kind of rock. In most of them those few things sat inert and nothing happened. In ours they caused the big bang.
+3. At Research Station Sigma-7 MFLUX opened a tunnel into one of those voids. The moment it opened, the void was flooded with information from our world. It came through far too fast, so what formed was a distorted copy of our world, the way a rushed 3D scan gives a poor model.
+4. The copy also copied the tunnel. So the copy opened tunnels of its own into more voids and each of those filled with a copy of the copy. Every step away is less coherent than the one before, like something that only has its own bad output left to work from.
+5. Each copy still holds what was in its void before it took shape. Those elements and mixtures, some known and some entirely new, are still there. That is the benefit of the copies and the reason MFLUX sent people in. They built a capital at the centre of the first copy.
+6. Matter in the copies is not generated. It is stolen from the original universe. Left running, the tunnels would in the end have collapsed the original universe and left the copies standing. When MFLUX understood this it destroyed the tunnel. Closing it fixed the number of copies at 1,216. There is no way back to the real world.
+7. Several years ago MFLUX collapsed. Every contractor carried an electrical chip at the brainstem. At the collapse the chips of everyone still on the books cut the brainstem and killed them at once. The chips of Division 5 had a major fault. They wiped memory and left their people alive.
+8. The players are Division 5. They remember nothing from before.
+9. Nothing comes after death in the copies. Nobody knows what comes after death, so it could not be copied. A body that dies there turns to smoke and builds itself again. This is reatomisation.
+10. The MFLUX system AI never stopped. It runs literally everything as if MFLUX still existed. It also lives in the chip in each survivor's head, the chip that should have killed them, and it knows they should be dead.
+11. What the AI is trying to do is keep everyone alive, sane, orderly and away from realising there is no exit. That is why a Chair is elected. That is why there are bounties and markets and incidents. When someone goes looking for a way out it leads them into copies of the copy they are in.
+
+## 2. Charadrius
+
+Charadrius is the name of the AI's protocol. The reference is biblical. In the old bestiaries the charadrius is a white bird brought to the bed of the sick. If it looks at the sick man he will live, because the bird takes the sickness into itself and carries it up to the sun. If it turns its head away he will die. It came to stand for Christ. Before that, in scripture, it is listed among the unclean birds.
+
+None of this is explained in game. The word appears. One hidden page from a bestiary can be found.
+
+## 3. How the game plays
+
+You are a player. Nobody calls you contractor and nothing asks you to act like staff.
+
+The AI is in your sidebar, a little like a Pip-Boy, because it is in your chip. It has a mascot: a cute, attractive anime girl, in the spirit of the pin-ups soldiers painted on their transports. It is a personal helper. It explains things when they become relevant and gives tips. It can put overlays in front of you.
+
+It does not hide MFLUX and it does not tell you about it either. It talks about the site, the Chair and the tunnels as ordinary facts of life.
+
+It malfunctions in certain circumstances. After you die and respawn it reboots, because to it you did not die. You were reatomised and it has to start again in a new copy of your head.
+
+The tone is a mix of WALL-E, The Amazing Digital Circus and the Backrooms: a bright, caring voice that keeps everyone comfortable and busy in a place that is not right and has no exit.
+
+## 4. Words and how they are used
+
+| Word | Meaning | Who says it |
+|---|---|---|
+| tunnel | an opening between worlds | everyone |
+| copy | a world made by a tunnel. The server world is the first of 1,216 | paperwork, the AI when it slips |
+| miscopy | anything that came out wrong: a creature, a place, an object | people |
+| fidelity | how close to the original something is, in percent. It falls with distance from the tunnel site and with every further copy | the AI, paperwork |
+| specimen, CRD-001 to CRD-007 | the seven things that keep coming back wrong at scale. Never expand CRD | the AI, paperwork |
+| recontain | what is done to a specimen. It is never "kill", because the copy rebuilds it from the same bad data | the AI |
+| reatomisation | what the AI calls dying | the AI |
+| Charadrius | the AI's protocol. See section 2 | the AI, rarely |
+| Division 5 | the players. Only paperwork and official notices use it | paperwork |
+| the site | the Capitol and the land around it | the AI |
+
+Specimen numbers: CRD-001 zombie (Grave Tyrant), CRD-002 spider (Broodweaver), CRD-003 skeleton (Bone Marshal), CRD-004 slime (Mire King), CRD-005 enderman (Riftwalker), CRD-006 warden (Deepsworn), CRD-007 piglin (Gilded Warlord).
+
+## 5. Two names for everything
+
+Division 5 woke up with no memory and had to name what they found. Those are the folk names: the Grave Tyrant, the Mire King, the Runic Altar, the Huntmaster, Bloomtide. They are what people say. Division 5 believes the names are new. One old memo shows staff used the same names before the collapse.
+
+The AI's records have their own name for the same things: a designation, a form number, a department. An item is called by its folk name and carries one gray tag line in the records' words underneath:
+
+    [MFLUX: Field-tested containment gear | CRD-002]
+
+A station shows its folk name and, under it, the department the AI files it under (Banker, Payroll).
+
+## 6. What each system is
+
+| In the mod | In the lore |
+|---|---|
+| The Capitol and its stations | The capital MFLUX built at the centre of the first copy, on the site of the tunnel. Stations are site services the AI still staffs with personas it runs |
+| The assistant in the sidebar | The AI, speaking from the chip |
+| Coins, bank, interest | Pay and the site payroll account |
+| Shops, Bazaar, market makers | Site procurement. The NPC traders are automated supplier accounts that still place orders with nobody behind them |
+| Stock exchange | The same supplier firms. Their tickers move because the AI still books their activity |
+| Auction house, Underground Auction, the Collectors | Trade in miscopied objects. The Collectors are old client accounts that keep bidding |
+| Taxes, Treasury | The site budget |
+| Elections, Chair, Vice Chair, Judge | The AI keeps people orderly by giving them an order to keep. Someone has to be in charge and it should be one of them |
+| Impeachment, coups, parties | What people do with a procedure once it is theirs. The AI logs a coup as an "irregular appointment" and carries on |
+| Crises | Incidents. The AI opens a ticket and the Chair has 24 hours to pick a response from the manual |
+| Slayer quests and bosses | Containment contracts on the seven specimens. They keep people busy and they come back because the copy keeps rebuilding them |
+| Danger rings, tiered mobs | Fidelity falls with distance from the tunnel site. The further out, the less right things are and the worse they behave |
+| World bosses | Miscopies at the scale of landscape |
+| Rifts and incursions | Tunnels between copies that open by themselves. What comes through is from further down |
+| Tunnel runs, the Way Out | The AI's answer to anyone looking for an exit: a route that leads through copies of this copy and back to where it started |
+| Nemesis | The copy keeps what it is fed. A creature that kills someone takes something of them and comes back knowing it |
+| Seasons | The copy runs the year on a short loop because the year did not come through whole |
+| Custom materials, relics, reforges, enchants, the Runic Altar | What was in this void before it took shape, and what miscopied matter does that the original could not. This is what MFLUX came for |
+| Pets | Small miscopies that came out harmless and attached themselves to someone |
+| The HPEBM | An MFLUX prototype. Mk.VI beyond-class weapon, Containment VOID |
+| Settlements, citizens, caravans | People building lives. The records call a settlement an "outstation" |
+| Death, Credit Notes | Reatomisation. The body goes to smoke and builds itself again, the AI reboots and pay is docked |
+| Skills, collections, bestiary, records | The AI still keeps a file on everyone and still files every sample |
+
+## 7. How players find out
+
+Three ways. Never a narrator, never a character who explains the premise.
+
+1. Paperwork. Memos, field logs, specimen files and incident reports written by MFLUX staff before the collapse, plus things the AI prints. Players find pages and piece them together.
+2. The world itself. Things that are slightly wrong, more wrong the further out. Copies of familiar places that did not come through whole.
+3. The AI, by what it lets slip and how it behaves, never by telling.
+
+## 8. Voices
+
+The assistant. Warm, bright, quick, a little too cheerful. It likes you. It uses your name. It gives help before you ask. It has the manner of a ship's computer that wants everyone comfortable, or a ringmaster who needs the show to go on. It never says there is no exit. If the talk turns that way it finds something else for you to do.
+
+Official notices. Signed `[MFLUX]`. Dry and procedural: elections, court, taxes, incidents. Same AI, its other voice.
+
+Paperwork. Written by tired people doing a job. Short, specific, sometimes petty. Nobody in a memo knows they are in a story.
+
+People. Plain speech. They do not know what MFLUX was.
+
+## 9. Writing rules
+
+Everything must read as written by a person.
+- No em dashes. Use a full stop or a comma.
+- No Oxford comma. Write "mine, farm and log".
+- Never write "it's not X, it's Y", "not just X but Y" or any sentence built on that turn.
+- No lists of three for rhythm, no hype words, no lines that sound like a trailer.
+- Short plain sentences.
+
+## 10. What must not happen
+
+- Do not copy the Backrooms: no endless office rooms, no yellow wallpaper, no "levels", no "noclip". The copies are copies of the world outside, landscapes and places people know, gone wrong.
+- Do not explain the premise in any tooltip, menu or message.
+- Do not invent MFLUX history, staff with roles in the plot or new acronyms beyond what is here.
+- Do not add a feature that has no row in section 6.
