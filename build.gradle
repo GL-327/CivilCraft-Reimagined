@@ -28,8 +28,9 @@ fabricApi {
 	configureTests {
 		createSourceSet = true
 		modId = 'civilcraft-test'
-		// Server game tests need the Minecraft EULA flag, so they stay off until that is set on purpose.
-		enableGameTests = false
+		// Server game tests start a dedicated server, which needs the Minecraft EULA accepted. The owner of this repository has.
+		enableGameTests = true
+		eula = true
 		enableClientGameTests = true
 	}
 }

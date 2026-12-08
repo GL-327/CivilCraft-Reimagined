@@ -8,6 +8,9 @@
 		"preLaunch": [
 			"com.civilcraft.test.HiddenDesktopGuard"
 		],
+		"fabric-gametest": [
+			"com.civilcraft.test.ServerTests"
+		],
 		"fabric-client-gametest": [
 			"com.civilcraft.test.SmokeClientTest",
 			"com.civilcraft.test.VfxGalleryTest",

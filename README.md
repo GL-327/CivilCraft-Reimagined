@@ -49,7 +49,7 @@ Everything hangs off `/cca` (operators only):
 
     ./gradlew build
 
-The jar lands in `build/libs/`. Unit tests run as part of the build.
+The jar lands in `build/libs/`. Unit tests run as part of the build, and so do the server tests: a headless dedicated server boots with the mod, places the Capitol kit and checks that water and explosions stop at the Capitol border (`src/gametest/.../ServerTests.java`, about 15 seconds, no window). Run them alone with `./gradlew runGameTest`. Starting that server accepts the Minecraft EULA on your behalf (`eula = true` in `build.gradle`).
 
 ## Client tests
 
