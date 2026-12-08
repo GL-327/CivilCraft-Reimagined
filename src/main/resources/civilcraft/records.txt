@@ -202,12 +202,14 @@ I wrote back that the forest here costs them nothing. No landowner, no licence, 
 
 They have replied to say yes, that is the point, and could we make it triple.
 
-== field_guide | MEMO | Page from a field guide | skill:foraging | hidden
-A page torn from a book of birds. The margin is damp.
+== bestiary_page | MEMO | Page from a bestiary | skill:foraging | hidden
+A page cut from an old book of beasts. The margin is damp.
 --
-RINGED PLOVER (Charadrius). Nests on open ground. When something comes too close to the nest the adult runs ahead of it dragging one wing as if it were broken. The intruder follows. When the nest is far enough behind, the bird gets up and flies off.
+CHARADRIUS. A bird white all over. It is carried to the bed of a sick man. If it looks at him he will live, for the bird takes the sickness into itself and flies up toward the sun and the sickness is burned away. If it turns its head from him he will die.
 --
-Somebody has underlined "the intruder follows" twice.
+A second hand has added below: the law of Moses names it among the birds that are unclean.
+
+In the margin, in pen: "It looked at us."
 
 == memo_vein | MEMO | Memo: level 0 | skill:mining
 To: extraction
@@ -361,6 +363,8 @@ The implant is a condition of your contract and of your journey home. It is fitt
 
 Headaches in the first week are normal. Headaches after that, come and see us.
 
+The implant also carries your site assistant, who will introduce herself.
+
 == fault_report | MEMO | Fault report: batch 5 | death:10
 To: procurement
 Re: implants, batch 5
@@ -400,14 +404,15 @@ Retry scheduled.
 MFLUX SITE SYSTEM
 PROTOCOL: CHARADRIUS
 
-Purpose: retention of staff on site.
+Purpose: keep remaining staff alive, calm and in order.
 --
-Where a contractor approaches the origin tunnel:
+There is no exit.
+Do not present this.
+
+Where a person looks for one:
 1. Present a task.
 2. Present a reward.
 3. Present another route.
-
-Do not present the origin tunnel.
 --
 Status: engaged.
 Engaged for: 1,904 days.
@@ -415,7 +420,7 @@ Engaged for: 1,904 days.
 == station_plan | MEMO | Station plan, basement level | monument_night | hidden
 A folded plan. STATION SIGMA-7, BASEMENT LEVEL.
 
-The origin tunnel is marked in the middle of the page with a red circle.
+The origin tunnel is marked in the middle of the page with a red circle. A stamp across it reads DESTROYED.
 --
 Somebody has drawn over the circle in pen. A square base, a column and a little flag on top. It is a fair drawing of the monument.
 
@@ -480,3 +485,25 @@ copy to site
 --
 Contractor returned to site.
 Protocol satisfied.
+
+== closure_order | SYSTEM | Closure order | monument_night | hidden
+MFLUX RESEARCH DIVISION
+CLOSURE ORDER
+
+Finding. Matter in the copies is not made there. It is taken from here. Every copy that forms is paid for out of the original.
+--
+At the present rate of opening the original fails first. The copies would be left standing with nothing behind them.
+
+Order. The origin tunnel is to be destroyed today. Staff on the far side will be told when there is something to tell them.
+--
+Count at closure: 1,216 copies.
+No further copies can form.
+
+== memo_first | MEMO | Research note: what was here first | skill:mining
+Research Division, note 31.
+
+The voids were never quite empty. Each one held a little of something before we opened it. A metal or two, a salt, a gas. It sat there with nothing happening to it for as long as there has been anything.
+--
+When a copy takes shape those things are still in it, mixed through the rock. This copy has four we have no names for yet.
+
+That is what the budget is for. Everything else here we already have at home.

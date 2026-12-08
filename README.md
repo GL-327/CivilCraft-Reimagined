@@ -4,9 +4,15 @@ A server-side Fabric mod for Minecraft 26.3: an economy, a government and RPG pr
 
 ## Setting
 
-The server is an MFLUX site and the players are contractors of Division 5. A system that signs itself MFLUX posts the contracts, runs the markets, holds the elections and opens incidents. What MFLUX was and why nobody else is around is for players to work out. The clues are in the paperwork they recover (`/records`) and in what the world looks like the further they walk from the Capitol.
+You wake up on an MFLUX site with an assistant in your sidebar. She lives in a chip behind your ear, she runs the pay, the markets, the contracts and the elections, and she is very keen that everyone stays busy and gets along. What MFLUX was and why nobody else is around is for players to work out. The clues are in the paperwork they recover (`/records`), in what the world looks like the further they walk from the Capitol and in what the assistant lets slip.
 
-Every feature has a place in that story. Before adding one, decide what it is to the System and what the contractors would call it.
+The full lore, with spoilers, is in [docs/LORE.md](docs/LORE.md). Every feature has a place in it. Before adding one, decide what it is to the AI and what people would call it.
+
+## The assistant
+
+`/ai <message>` asks the assistant anything. She also explains things the first time they come up and restarts after you die.
+
+Out of the box she answers from a built-in table of help. To make her a real generative model, set the environment variable `ANTHROPIC_API_KEY` on the server before starting it. She then answers through the Claude API with the model named in `assistantModel` in `config/civilcraft.json` (default `claude-opus-5-5`; `claude-haiku-5-5` is far cheaper and fine for short answers). That is billed per use by Anthropic, and what players type to her is sent to Anthropic to get the answer. She can only talk: nothing a player types can make her give items or run commands.
 
 ## Requirements
 
