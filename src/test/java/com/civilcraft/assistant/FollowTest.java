@@ -141,4 +141,83 @@ class FollowTest {
 		assertEquals("uph", Follow.skirtFrame(0, -1));
 		assertEquals("up", Follow.skirtFrame(0, -2));
 	}
+
+	@Test
+	void herSkirtSwingsThreeStepsEachWayAndLiftsInFiveMore() {
+		assertEquals("l3", Follow.skirtFrame(-4, 0));
+		assertEquals("r1", Follow.skirtFrame(1, 0));
+		assertEquals("r3", Follow.skirtFrame(3, 0));
+		assertEquals("downh", Follow.skirtFrame(0, 1.5));
+		assertEquals("down", Follow.skirtFrame(0, 2));
+		assertEquals("lift1", Follow.skirtFrame(0, -3));
+		assertEquals("lift2", Follow.skirtFrame(0, -4));
+		assertEquals("lift3", Follow.skirtFrame(0, -5));
+		assertEquals("lift4", Follow.skirtFrame(0, -6.5));
+		assertEquals("lift5", Follow.skirtFrame(0, -8));
+		// A strong swing to one side wins over a small lift.
+		assertEquals("r3", Follow.skirtFrame(4, -3));
+		assertTrue(Follow.lifted("lift1") && !Follow.lifted("up") && !Follow.lifted(Frames.AT_REST));
+		assertTrue(Follow.bared("lift3") && Follow.bared("lift5"));
+		assertTrue(!Follow.bared("lift2") && !Follow.bared("up") && !Follow.bared("l3"));
+	}
+
+	/** The number of the lift of a skirt frame, or 0 when it is not lifted. */
+	private static int lift(String skirt) {
+		return Follow.lifted(skirt) ? skirt.charAt(4) - '0' : 0;
+	}
+
+	@Test
+	void aDraughtFromBelowTakesHerSkirtUpThroughTheLiftsAndItFallsBackWhenItStops() {
+		Follow follow = new Follow();
+		for (long tick = 0; tick < LEAD; tick++) {
+			follow.step(0, 0, 0, tick, Frames.AT_REST);
+		}
+		List<String> rising = new ArrayList<>();
+		for (long tick = LEAD; tick < LEAD + 60; tick++) {
+			rising.add(follow.step(0, 0, 0, tick, Frames.AT_REST, 1).skirt());
+		}
+		int top = rising.indexOf("lift5");
+		assertTrue(top > 0, rising.toString());
+		assertTrue(rising.contains("lift1"), rising.toString());
+		// On the way up it goes from one lift to the next and never back down.
+		for (int i = 1; i <= top; i++) {
+			assertTrue(lift(rising.get(i)) >= lift(rising.get(i - 1)), rising.toString());
+		}
+		// Held, it stays up.
+		assertEquals("lift5", rising.getLast(), rising.toString());
+		List<String> falling = new ArrayList<>();
+		for (long tick = LEAD + 60; tick < LEAD + 200; tick++) {
+			falling.add(follow.step(0, 0, 0, tick, Frames.AT_REST, 0).skirt());
+		}
+		assertEquals(Frames.AT_REST, falling.getLast(), falling.toString());
+		assertEquals(Set.of(Frames.AT_REST), new HashSet<>(falling.subList(falling.size() - 30, falling.size())), falling.toString());
+	}
+
+	@Test
+	void anOrdinaryHopLiftsHerSkirtNoFurtherThanTheFirstLift() {
+		for (Motion motion : List.of(Motion.HOP, Motion.JUMP, Motion.BOUNCE, Motion.SKIP, Motion.TWIRL)) {
+			for (Frames frames : play(new Follow(), motion, 40)) {
+				assertTrue(lift(frames.skirt()) <= 1, motion + " " + frames.skirt());
+			}
+		}
+	}
+
+	@Test
+	void aGustLiftsHerSkirtAndItComesDownByItself() {
+		Follow follow = new Follow();
+		for (long tick = 0; tick < LEAD; tick++) {
+			follow.step(0, 0, 0, tick, Frames.AT_REST);
+		}
+		follow.gust(0.3);
+		List<String> skirt = new ArrayList<>();
+		for (long tick = LEAD; tick < LEAD + 120; tick++) {
+			skirt.add(follow.step(0, 0, 0, tick, Frames.AT_REST).skirt());
+		}
+		assertTrue(skirt.stream().anyMatch(Follow::lifted), skirt.toString());
+		assertEquals(Frames.AT_REST, skirt.getLast(), skirt.toString());
+		// Before it was ever placed, a gust does nothing.
+		Follow fresh = new Follow();
+		fresh.gust(5);
+		assertEquals(Frames.REST, fresh.step(0, 0, 0, 0, Frames.AT_REST));
+	}
 }

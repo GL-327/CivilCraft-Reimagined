@@ -293,4 +293,50 @@ class AnimationTest {
 		}
 		assertEquals(Frames.AT_REST, settled.skirt());
 	}
+
+	@Test
+	void herSkirtHasEveryFrameItSwingsAndLiftsInAndTheClothAndShortsThatShowWhenItIsUp() {
+		List<String> frames = List.of("l1", "l2", "l3", "r1", "r2", "r3", "uph", "up", "downh", "down", "lift1", "lift2", "lift3", "lift4", "lift5");
+		for (String skirt : List.of("skirt", "skirt_short", "skirt_long")) {
+			for (String frame : frames) {
+				assertTrue(body.has("bottom", skirt + "@" + frame), skirt + " " + frame);
+			}
+			assertTrue(body.has("flare", skirt + "@lift4") && body.has("flare", skirt + "@lift5"), skirt);
+			assertFalse(body.has("flare", skirt + "@lift1"), skirt);
+		}
+		assertTrue(body.order.contains("flare"));
+		// The raised cloth is in front of her top and her arms.
+		assertTrue(body.order.indexOf("flare") > body.order.indexOf("arm") && body.order.indexOf("flare") > body.order.indexOf("top"));
+		assertTrue(back.has("rear", "under"));
+		for (String frame : List.of("uph", "up", "d0h", "d1", "d1h", "d2")) {
+			assertTrue(back.has("rear", "under@" + frame), frame);
+		}
+	}
+
+	@Test
+	void aTwirlTakesHerRoundThroughEverySide() {
+		List<Motion.View> seen = new java.util.ArrayList<>();
+		for (long tick = 0; tick < Motion.TWIRL.length(); tick++) {
+			Motion.View view = Motion.TWIRL.at(tick).view();
+			if (seen.isEmpty() || seen.getLast() != view) {
+				seen.add(view);
+			}
+		}
+		assertEquals(List.of(Motion.View.FRONT, Motion.View.LEFT, Motion.View.BACK, Motion.View.RIGHT, Motion.View.FRONT), seen);
+		// She turns one way all round, so every turn of it swings her hair the same way.
+		for (int i = 1; i < seen.size(); i++) {
+			assertEquals(Stage.TURN_KICK, Stage.kick(seen.get(i - 1), seen.get(i)), seen.get(i).toString());
+		}
+		// Turning her back and coming round again swing it one way and then back.
+		assertEquals(Stage.TURN_KICK, Stage.kick(Motion.View.FRONT, Motion.View.BACK));
+		assertEquals(-Stage.TURN_KICK, Stage.kick(Motion.View.BACK, Motion.View.FRONT));
+		assertEquals(-Stage.TURN_KICK, Stage.kick(Motion.View.FRONT, Motion.View.RIGHT));
+		assertEquals(-Stage.TURN_KICK, Stage.kick(Motion.View.LEFT, Motion.View.FRONT));
+		for (Motion motion : Motion.values()) {
+			for (long tick = 0; tick < 80; tick++) {
+				Motion.View view = motion.at(tick).view();
+				assertTrue(motion == Motion.TWIRL || view == Motion.View.FRONT || view == Motion.View.BACK && motion == Motion.TURN, motion + " " + tick);
+			}
+		}
+	}
 }

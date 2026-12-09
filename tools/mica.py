@@ -38,10 +38,10 @@ MOUTHS = ('smug', 'smile', 'open', 'small', 'o', 'pout', 'flat', 'wavy', 'grin',
 BROWS = ('neutral', 'worried', 'raised', 'stern')
 EMOTES = ('heart', 'sweat', 'exclaim', 'question', 'dots', 'battery', 'note')
 
-ORDER = ('hair_back', 'legs', 'top', 'bottom', 'bust', 'arm', 'head', 'eyes', 'iris', 'mouth', 'hair_front', 'brows', 'hand', 'shine', 'glint',
+ORDER = ('hair_back', 'legs', 'top', 'bottom', 'bust', 'arm', 'flare', 'head', 'eyes', 'iris', 'mouth', 'hair_front', 'brows', 'hand', 'shine', 'glint',
          'emote')
 TINT = {'hair_back': 'hair', 'hair_front': 'hair', 'brows': 'hair', 'iris': 'eyes'}
-GROUP = {'legs': 'lower', 'bottom': 'lower', 'rear': 'lower', 'top': 'upper', 'bust': 'upper', 'arm': 'upper', 'hand': 'upper', 'emote': 'upper'}
+GROUP = {'legs': 'lower', 'bottom': 'lower', 'rear': 'lower', 'flare': 'lower', 'top': 'upper', 'bust': 'upper', 'arm': 'upper', 'hand': 'upper', 'emote': 'upper'}
 FACE_ORDER = ('hair_back', 'top', 'arm', 'head', 'eyes', 'iris', 'mouth', 'hair_front', 'brows', 'shine', 'glint')
 BEHIND_ORDER = ('legs', 'top', 'bottom', 'rear', 'hand', 'hair_back', 'shine', 'emote')
 LYING_ORDER = ('shadow',) + ORDER
@@ -198,12 +198,105 @@ def rear_frames(layer):
     return soft_frames(layer, top + 14 * K, top + 74 * K, top + 126 * K, 0.004)
 
 
-def skirt_frames(layer):
+# How far her skirt is lifted in each picture of it lifting: where its hem is, as a share of its length below her waist (above
+# it once the number is less than nothing), and how much wider it is there.
+SKIRT_LIFTS = (('lift1', 0.74, 1.07), ('lift2', 0.46, 1.15), ('lift3', 0.16, 1.22), ('lift4', -0.26, 1.20), ('lift5', -0.62, 1.12))
+
+
+def lifted(layer, hem_at, wide):
+    """
+    Her skirt with the air under it. Its waistband stays where it is and the cloth below hangs shorter and wider, lies out flat,
+    and at the last stands up from her waist with its inside showing, darker than its outside.
+    """
+    top = float(RIG['skirt_top'])
+    band = top + 9.0 * K
     ys, _ = np.nonzero(layer[..., 3] > 0.5)
-    frames = swung(layer, RIG['skirt_top'], float(ys.max()), 4.5 * K, 6.0 * K, 0, 2)
+    length = float(ys.max()) - band
+    if hem_at > 0:
+        along = (YS - band) / (hem_at * length)
+        here = YS >= band
+    else:
+        along = (top - YS) / (-hem_at * length)
+        here = YS < top
+    along = np.where(here, along, -1.0)
+    spread = 1 + (wide - 1) * np.clip(along, 0, 1) ** 0.8
+    cloth = sample(layer, XC + (XS - XC) / spread, band + np.clip(along, 0, 1.2) * length)
+    cloth[..., 3] *= (along >= 0) & (along <= 1.02)
+    if hem_at < 0.3:
+        dim = 0.80 if hem_at < 0 else 0.92
+        dark = (cloth[..., :3].max(axis=2) < 0.5)[..., None]
+        cloth[..., :3] = np.where(dark, cloth[..., :3] * dim, cloth[..., :3])
+    waist = within(layer, (YS < band + 1.0).astype(np.float32))
+    return waist, cloth
+
+
+def skirt_frames(layer, panel, behind=False):
+    """
+    Every picture of her skirt moving: swung to each side, lifted a little, and lifted all the way in five steps. From the front
+    the cloth that stands up from her waist is in front of her, so it is a layer of its own (flare) over her top and arms.
+    """
+    ys, _ = np.nonzero(layer[..., 3] > 0.5)
+    frames = swung(layer, RIG['skirt_top'], float(ys.max()), 6.0 * K, 6.0 * K, 3.0 * K, 3)
     for name in ('uph', 'up'):
         frames[name] = moved(frames[name], dx=(XS - XC) * (0.03 if name == 'up' else 0.015) * np.clip((YS - RIG['skirt_top']) / 100.0 / K, 0, 1.2))
-    return frames
+    flares = {}
+    for name, hem_at, wide in SKIRT_LIFTS:
+        waist, cloth = lifted(layer, hem_at, wide)
+        waist = over(panel, waist)
+        if hem_at < 0 and not behind:
+            frames[name], flares[name] = waist, cloth
+        else:
+            frames[name] = over(waist, cloth) if hem_at > 0 else over(cloth, waist)
+    return frames, flares
+
+
+def level_hem(shorts):
+    """Her shorts from behind end in one line: the front ones turned round still have the notch between her legs in them."""
+    out = shorts.copy()
+    has = out[..., 3] > 0.5
+    low = np.where(has.any(axis=0), H - 1 - np.argmax(has[::-1], axis=0), 0)
+    left, right = int(XC - 18 * K), int(XC + 18 * K)
+    cloth = np.median(out[has & (out[..., :3].max(axis=2) < 0.3)][:, :3], axis=0)
+    for x in range(left, right + 1):
+        y = int(round(low[left] + (low[right] - low[left]) * (x - left) / float(right - left)))
+        out[y + 1:, x] = 0
+        gap = np.arange(max(int(RIG['shorts'][0]), y - int(40 * K)), y + 1)
+        thin = out[gap, x, 3] < 0.99
+        out[gap[thin], x, :3] = cloth
+        out[gap[thin], x, 3] = 1.0
+        light = out[gap, x, :3].max(axis=1) > 0.45          # skin that came along between the legs of the front ones
+        out[gap[light], x, :3] = cloth
+    return out
+
+
+def worn_under(shorts, short_skirt, torso):
+    """
+    The shorts she has on under a skirt: the same ones, cut so that her shortest skirt hides them when it hangs still. With them
+    comes the piece that carries them up to her waist, in the same cloth and as wide as she is there. It is drawn with a lifted
+    skirt, over her top, since her top hangs over the low shorts that were drawn.
+    """
+    top, low = float(RIG['shorts'][0]), float(RIG['shorts'][1])
+    has = short_skirt[..., 3] > 0.5
+    edge = np.where(has.any(axis=0), H - 1 - np.argmax(has[::-1], axis=0), 0).astype(np.float32)
+    cols = np.nonzero(edge > 0)[0]
+    edge = np.interp(np.arange(W), cols, edge[cols])
+    width = int(22 * K) | 1
+    edge = np.convolve(np.pad(edge, width // 2, mode='edge'), np.ones(width) / width, mode='valid')
+    share = (np.minimum(edge - 8.0 * K, low) - top) / (low - top)
+    out = sample(shorts, XS, top + (YS - top) / share[None, :])
+    solid = out[..., 3] > 0.5
+    cloth = np.median(out[solid & (out[..., :3].max(axis=2) < 0.3)][:, :3], axis=0)
+    off = np.abs(XS - XC)
+    body = np.where(solid | (torso[..., 3] > 0.5), off, 0).max(axis=1)[:, None]
+    waist = int(RIG['skirt_top'] + 3 * K)
+    first = np.where(solid.any(axis=0), np.argmax(solid, axis=0), 0)
+    worn = torso[..., 3] > 0.5
+    hangs = np.where(worn.any(axis=0), H - 1 - np.argmax(worn[::-1], axis=0), 0)          # how far down her top comes, column by column
+    more = np.clip(body - off - 0.5, 0, 1) * (YS >= waist) * (YS < np.maximum(first, hangs)[None, :] + 3)
+    panel = np.zeros_like(out)
+    panel[..., :3] = cloth
+    panel[..., 3] = more
+    return over(out, panel), panel
 
 
 def leg_frames(layer):
@@ -661,18 +754,23 @@ def layers():
         put('hair_front', 'default@' + name, picture)
     put('shine', 'default', load('shine.default'))
 
+    skirt = load('bottom.skirt')
+    lengths = skirts(skirt)
+    under, panel = worn_under(load('bottom.shorts'), dict(lengths)['skirt_short'], load('top.blouse'))
     for form in LEGS:
-        picture = load('legs.' + form)
+        picture = over(load('legs.' + form), under)
         put('legs', form, picture)
         for name, frame in leg_frames(picture).items():
             put('legs', form + '@' + name, frame)
 
-    skirt = load('bottom.skirt')
-    for form, picture in skirts(skirt) + [('shorts', load('bottom.shorts'))]:
+    for form, picture in lengths + [('shorts', load('bottom.shorts'))]:
         put('bottom', form, picture)
         if form != 'shorts':
-            for name, frame in skirt_frames(picture).items():
+            frames, flares = skirt_frames(picture, panel)
+            for name, frame in frames.items():
                 put('bottom', form + '@' + name, frame)
+            for name, frame in flares.items():
+                put('flare', form + '@' + name, frame)
 
     rows = np.nonzero(skirt[..., 3] > 0.5)
     RIG['hip_half'] = float(np.abs(rows[1][np.abs(rows[0] - (RIG['waist'] + 26 * K)) < 2] - XC).max())
@@ -739,7 +837,7 @@ def whole_hair(hair):
     return over(hair, strands)
 
 
-def skirts(skirt, usual=0.88, short=0.72):
+def skirts(skirt, usual=0.88, short=0.74):
     """Her skirt in its three lengths, as shares of the length it was drawn at."""
     top, hem, lace = float(RIG['skirt_top']), float(RIG['hem']), float(RIG['lace'])
 
@@ -826,23 +924,24 @@ def back_parts(parts):
     out = {}
     for top in TOPS:
         out[('top', top + '/side')] = plain_back(mirror(parts[('top', top + '/side')]))
-    out[('bottom', 'shorts')] = seated(mirror(parts[('bottom', 'shorts')]))
+    out[('bottom', 'shorts')] = seated(level_hem(mirror(load('bottom.shorts'))))
     front = dict(RIG)
     true_back = os.path.exists(os.path.join(ART, 'back', 'hair_back.default.png'))
     if true_back:
         RIG.update(RIG['back'])
     try:
         if true_back:
+            # From behind her skirt hangs lower in the middle, so it is left as long as it was drawn.
+            lengths = [(form, seated(picture)) for form, picture in skirts(load('bottom.skirt', 'back'), 1, RIG.get('short', 0.84))]
+            under, panel = worn_under(out[('bottom', 'shorts')], dict(lengths)['skirt_short'], out[('top', 'blouse/side')])
             for form in LEGS:
-                picture = load('legs.' + form, 'back')
+                picture = over(load('legs.' + form, 'back'), under)
                 out[('legs', form)] = picture
                 for name, frame in leg_frames(picture).items():
                     out[('legs', form + '@' + name)] = frame
-            # From behind her skirt hangs lower in the middle, so it is left as long as it was drawn.
-            for form, picture in skirts(load('bottom.skirt', 'back'), 1, RIG.get('short', 0.84)):
-                picture = seated(picture)
+            for form, picture in lengths:
                 out[('bottom', form)] = picture
-                for name, frame in skirt_frames(picture).items():
+                for name, frame in skirt_frames(picture, panel, behind=True)[0].items():
                     out[('bottom', form + '@' + name)] = frame
             out[('hand', 'side')] = load('hand.side', 'back')
             behind = load('hair_back.default', 'back')
@@ -854,8 +953,9 @@ def back_parts(parts):
             out[('hand', 'side')] = mirror(parts[('arm', 'blouse/side')])
             behind = mirror(parts[('hair_back', 'default')])
             out[('shine', 'default')] = mirror(parts[('shine', 'default')])
-        for form in BOTTOMS:
-            for name, picture in rear_frames(out[('bottom', form)]).items():
+        seats = [(form, out[('bottom', form)]) for form in BOTTOMS] + ([('under', under)] if true_back else [])
+        for form, seat in seats:                             # under: the shorts she has on under a skirt, for when it is lifted
+            for name, picture in rear_frames(seat).items():
                 out[('rear', form if name == 'rest' else form + '@' + name)] = picture
         out[('hair_back', 'default')] = behind
         for name, picture in swung(behind, RIG['chin'], RIG['hair'][3], 10.0 * K, 7.0 * K, 4.0 * K, 4).items():

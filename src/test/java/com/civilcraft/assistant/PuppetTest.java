@@ -22,6 +22,7 @@ class PuppetTest {
 	private static final Pose REST = new Pose(Puppet.face(Puppet.REST), Stage.REST_ARMS, null, 0, 0, 0, 0);
 	private static Parts body;
 	private static Parts face;
+	private static Parts back;
 
 	/** One part as the client would draw it. */
 	private record Drawn(String part, int x, int lift, int rgb) {
@@ -32,6 +33,47 @@ class PuppetTest {
 		StageSheet sheet = StageSheet.load();
 		body = sheet.body;
 		face = sheet.face;
+		back = sheet.back;
+	}
+
+	private static Pose skirt(String frame) {
+		return new Pose(Puppet.face(Puppet.REST), Stage.REST_ARMS, null, 0, 0, 0, 0,
+			new Puppet.Frames(Puppet.Frames.AT_REST, Puppet.Frames.AT_REST, Puppet.Frames.AT_REST, frame, Puppet.Frames.AT_REST), "");
+	}
+
+	private static List<Glyph> parts(Parts parts, Look look, Pose pose, String part) {
+		return Puppet.glyphs(parts, look, pose, Puppet.WHITE).stream().filter(glyph -> parts.parts.get(part) != null
+			&& parts.parts.get(part).containsValue(glyph.tile())).toList();
+	}
+
+	@Test
+	void theRaisedClothOfHerSkirtIsThereOnlyWhileItStandsUpAndOnlyWhereItWasDrawn() {
+		Look look = new Look();
+		assertEquals(List.of(), parts(body, look, skirt(Puppet.Frames.AT_REST), "flare"));
+		assertEquals(List.of(), parts(body, look, skirt("up"), "flare"));
+		// A skirt lifted only a little has no cloth standing up in front of her.
+		assertEquals(List.of(), parts(body, look, skirt("lift1"), "flare"));
+		for (String frame : List.of("lift4", "lift5")) {
+			List<Glyph> flare = parts(body, look, skirt(frame), "flare");
+			assertEquals(1, flare.size(), frame);
+			assertEquals(body.tile("flare", look.bottom + "@" + frame), flare.getFirst().tile(), frame);
+		}
+		// Shorts have nothing to lift.
+		look.bottom = "shorts";
+		assertEquals(List.of(), parts(body, look, skirt("lift5"), "flare"));
+	}
+
+	@Test
+	void fromBehindTheSeatOfHerSkirtGivesWayToWhatSheWearsUnderItOnceItIsLifted() {
+		Look look = new Look();
+		assertEquals(back.tile("rear", look.bottom), parts(back, look, skirt(Puppet.Frames.AT_REST), "rear").getFirst().tile());
+		assertEquals(back.tile("rear", look.bottom), parts(back, look, skirt("up"), "rear").getFirst().tile());
+		// Lifted a little, the skirt drawn on its own shows where the seat was.
+		assertEquals(List.of(), parts(back, look, skirt("lift1"), "rear"));
+		assertEquals(List.of(), parts(back, look, skirt("lift2"), "rear"));
+		for (String frame : List.of("lift3", "lift4", "lift5")) {
+			assertEquals(back.tile("rear", "under"), parts(back, look, skirt(frame), "rear").getFirst().tile(), frame);
+		}
 	}
 
 	/** Follows the glyphs the way the client does: where the cursor ends, and where each part was drawn. */
@@ -97,7 +139,8 @@ class PuppetTest {
 		look.eyes = 0x445566;
 		List<Drawn> drawn = draw(body, look, REST, 73, 0);
 		List<String> order = drawn.stream().map(Drawn::part).toList();
-		assertEquals(body.order.stream().filter(part -> !part.equals("emote")).toList(), order);
+		// No sign is made and her skirt is down, so neither the sign nor the raised cloth of her skirt is drawn.
+		assertEquals(body.order.stream().filter(part -> !part.equals("emote") && !part.equals("flare")).toList(), order);
 		for (Drawn part : drawn) {
 			// Every part starts at her place, so the parts lie exactly on top of each other.
 			assertEquals(73, part.x(), part.part());

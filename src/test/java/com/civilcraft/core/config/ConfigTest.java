@@ -37,6 +37,26 @@ class ConfigTest {
 	}
 
 	@Test
+	void sheMayRoamAndCrossTheHotbarUnlessTheConfigSaysOtherwise(@TempDir Path folder) throws Exception {
+		Path file = folder.resolve("civilcraft.json");
+		try {
+			assertTrue(Config.load(file, true));
+			assertEquals(60, Config.get().assistantRoam);
+			assertTrue(Config.get().assistantCrossHotbar);
+			assertTrue(Config.get().assistantStaffWardrobe);
+			String written = Files.readString(file);
+			assertTrue(written.contains("assistantRoam") && written.contains("assistantCrossHotbar"));
+			Files.writeString(file, "{\"assistantRoam\": 0, \"assistantCrossHotbar\": false}");
+			assertTrue(Config.load(file, false));
+			assertEquals(0, Config.get().assistantRoam);
+			assertFalse(Config.get().assistantCrossHotbar);
+		} finally {
+			Config.load(folder.resolve("fresh.json"), true);
+		}
+		assertEquals(60, Config.get().assistantRoam);
+	}
+
+	@Test
 	void aFileFromBeforeSheWasRenamedIsBroughtUpToHerNewName(@TempDir Path folder) throws Exception {
 		Path file = folder.resolve("civilcraft.json");
 		try {

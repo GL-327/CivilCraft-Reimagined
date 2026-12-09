@@ -39,6 +39,21 @@ final class Spring {
 		return at - target;
 	}
 
+	/**
+	 * One tick of being drawn towards {@code target}. Returns where the weight is now: on its way there, past it on the swing, on
+	 * it once it has settled. For something that is held somewhere, like cloth in a draught, and not trailing after a point.
+	 */
+	double pull(double target) {
+		if (!placed) {
+			at = 0;
+			speed = 0;
+			placed = true;
+		}
+		speed += stiffness * (target - at) - drag * speed;
+		at += speed;
+		return at;
+	}
+
 	/** A shove: the weight is sent off at this speed on top of its own. For something that swings it round, like a turn. */
 	void shove(double by) {
 		if (placed) {

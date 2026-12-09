@@ -18,6 +18,11 @@ final class Follow {
 	static final double HAIR_TOSS = 0.6;
 	static final double SKIRT_GIVE = 0.45;
 	static final double SKIRT_TOSS = 0.6;
+	/** How far a full draught from below carries her skirt and her hair up, in the pixels their frames are picked by. */
+	static final double SKIRT_DRAUGHT = 8.6;
+	static final double HAIR_DRAUGHT = 2.4;
+	/** A turn throws her skirt out a little as well as round. */
+	static final double TURN_LIFT = 0.07;
 	static final int BREATH_TICKS = 72;
 	static final int BREEZE_TICKS = 137;
 	/** How far a breath lifts her bust at its fullest, and how far the air carries the ends of her hair either way. */
@@ -29,19 +34,29 @@ final class Follow {
 	private final Spring hairLift = new Spring(1.3, 0.30);
 	private final Spring skirtSide = new Spring(1.6, 0.30);
 	private final Spring skirtLift = new Spring(1.5, 0.35);
+	private final Spring air = new Spring(1.1, 0.42);
 
 	/**
 	 * One tick. {@code x} and {@code y} are where her upper body is, in GUI pixels right and down of her place, {@code head}
 	 * her head's own nudge to the side and {@code legs} the frame her legs are in. Returns the frame of every part.
 	 */
 	Frames step(double x, double y, double head, long tick, String legs) {
+		return step(x, y, head, tick, legs, 0);
+	}
+
+	/**
+	 * The same with air coming up from under her: {@code draught} is nothing in still air and one in a wind that lifts her skirt
+	 * all the way. It takes hold and lets go on a spring of its own, so her skirt rises, flutters at the top and falls back.
+	 */
+	Frames step(double x, double y, double head, long tick, String legs, double draught) {
+		double lifted = Math.max(0, air.pull(Math.max(0, Math.min(1, draught))));
 		double breath = -BREATH / 2 * (1 - Math.cos(2 * Math.PI * tick / BREATH_TICKS));
 		double breeze = BREEZE * Math.sin(2 * Math.PI * tick / BREEZE_TICKS);
 		double chest = bust.follow(2 * y) * BUST_GIVE + breath;
 		double swing = hairSide.follow(2 * (x + head)) * HAIR_GIVE + breeze;
-		double toss = hairLift.follow(2 * y) * HAIR_TOSS;
+		double toss = hairLift.follow(2 * y) * HAIR_TOSS - lifted * HAIR_DRAUGHT;
 		double sweep = skirtSide.follow(2 * x) * SKIRT_GIVE;
-		double billow = skirtLift.follow(2 * y) * SKIRT_TOSS;
+		double billow = skirtLift.follow(2 * y) * SKIRT_TOSS - lifted * SKIRT_DRAUGHT;
 		return new Frames(bustFrame(chest), backFrame(swing, toss), frontFrame(swing, toss), skirtFrame(sweep, billow), legs);
 	}
 
@@ -49,6 +64,12 @@ final class Follow {
 	void kick(double side) {
 		hairSide.shove(side);
 		skirtSide.shove(side * 0.6);
+		air.shove(TURN_LIFT);
+	}
+
+	/** A puff of air from below: her skirt and her hair go up with it and come down by themselves. */
+	void gust(double strength) {
+		air.shove(strength);
 	}
 
 	/** Forgets where she was, so the next tick starts from rest. For when she appears somewhere new. */
@@ -58,6 +79,7 @@ final class Follow {
 		hairLift.still();
 		skirtSide.still();
 		skirtLift.still();
+		air.still();
 	}
 
 	/**
@@ -111,10 +133,34 @@ final class Follow {
 		return swung(side, 2.0, 2);
 	}
 
+	/**
+	 * Her skirt: swung to one side, pressed down as she lands, or lifted. A hop lifts it a little; air from below lifts it in
+	 * five more steps, until it stands up from her waist.
+	 */
 	static String skirtFrame(double side, double down) {
 		if (down < -0.9 && -down > Math.abs(side)) {
+			for (int step = LIFTS.length; step > 0; step--) {
+				if (down < LIFTS[step - 1]) {
+					return "lift" + step;
+				}
+			}
 			return down < -1.6 ? "up" : "uph";
 		}
-		return swung(side, 1.2, 2);
+		if (down > 1.0 && down > Math.abs(side)) {
+			return down > 1.7 ? "down" : "downh";
+		}
+		return swung(side, 0.9, 3);
+	}
+
+	/** How far up her skirt has to be for each picture of it lifting. */
+	private static final double[] LIFTS = {-2.6, -3.7, -4.9, -6.2, -7.5};
+
+	/** True for a picture of her skirt in which it no longer covers her seat. */
+	static boolean bared(String skirt) {
+		return skirt.startsWith("lift") && skirt.charAt(4) >= '3';
+	}
+
+	static boolean lifted(String skirt) {
+		return skirt.startsWith("lift");
 	}
 }

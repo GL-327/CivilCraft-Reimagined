@@ -166,6 +166,10 @@ public final class Config {
 	public boolean assistantVoice = true;
 	/** Whether staff see the pieces of her wardrobe that are kept for them. Off, nobody is offered those. */
 	public boolean assistantStaffWardrobe = true;
+	/** How far she may wander, in GUI pixels, from her spot beside the hotbar along the bottom of the screen. 0 keeps her on her spot. */
+	public int assistantRoam = 60;
+	/** Whether she may walk across the hotbar to stand on its other side. */
+	public boolean assistantCrossHotbar = true;
 	/** Whether she runs on a charge that being used drains. Off, she never tires and never sleeps. */
 	public boolean assistantPower = true;
 	/** Minutes for her charge to fill from empty while she is left alone. Asleep it takes half as long. */

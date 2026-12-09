@@ -2,6 +2,7 @@ package com.civilcraft.assistant;
 
 import com.civilcraft.CivilCraft;
 import com.civilcraft.assistant.Direction.Place;
+import com.civilcraft.assistant.Motion.View;
 import com.civilcraft.assistant.Puppet.Face;
 import com.civilcraft.assistant.Puppet.Frames;
 import com.civilcraft.assistant.Puppet.Pose;
@@ -18,6 +19,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ThreadLocalRandom;
 import net.fabricmc.fabric.api.entity.event.v1.ServerPlayerEvents;
@@ -41,11 +43,25 @@ import net.minecraft.server.level.ServerPlayer;
  * She is animated a tick at a time. Her body follows a {@link Motion}; her bust, her hair and her skirt follow her body on
  * springs ({@link Follow}); her mouth takes the shape of the letter she is saying; she blinks, she glances aside, and standing
  * with nothing to do she shifts her weight. She can turn her back and twirl: then she is drawn from her pictures from behind,
- * which have her hair over everything and no face. Nothing is sent that has not changed.
+ * which have her hair over everything and no face, or from the side. She can walk ({@link Walk}): a few steps along the bottom
+ * of the screen, or across the hotbar to stand on its other side. Nothing is sent that has not changed.
  */
 public final class Stage {
 	/** GUI pixels from the middle of the screen to her left edge: just clear of the hotbar. */
 	static final int OFFSET = 100;
+	/** How wide she is, in GUI pixels. */
+	static final int TILE = 60;
+	/** Her spot on the other side of the hotbar, in GUI pixels right of her usual one: the mirror image of it. */
+	static final int MIRROR = -(2 * OFFSET + TILE);
+	/** The moves a reply can ask for that walk her somewhere: a few steps on her side, across the hotbar, and back to her spot. */
+	static final Set<String> WALKS = Set.of("wander", "cross", "home");
+	/** One time in this many, a walk she takes by herself takes her across the hotbar. */
+	static final int ACROSS_ODDS = 5;
+	/** A walk she takes by herself is at least this long, or it is not worth turning round for. */
+	static final int LEAST_WALK = 12;
+	/** Air comes up under her once her player has fallen this far, and lifts her skirt all the way once they have fallen this far. */
+	static final double DRAUGHT_FROM = 2.5;
+	static final double DRAUGHT_FULL = 11;
 	/** The same for her lying down. She is twice as long that way, so she starts right at the end of the hotbar. */
 	static final int LYING_OFFSET = 92;
 	/** How far to the side she starts from and leaves to. */
@@ -98,6 +114,8 @@ public final class Stage {
 	private static final Style FACE = Style.EMPTY.withFont(new FontDescription.Resource(Ids.of("mica_face"))).withBold(false).withItalic(false);
 	private static final Style BACK = Style.EMPTY.withFont(new FontDescription.Resource(Ids.of("mica_back"))).withBold(false).withItalic(false);
 	private static final Style LYING = Style.EMPTY.withFont(new FontDescription.Resource(Ids.of("mica_lying"))).withBold(false).withItalic(false);
+	private static final Style LEFT = Style.EMPTY.withFont(new FontDescription.Resource(Ids.of("mica_left"))).withBold(false).withItalic(false);
+	private static final Style RIGHT = Style.EMPTY.withFont(new FontDescription.Resource(Ids.of("mica_right"))).withBold(false).withItalic(false);
 
 	private static final class Actor {
 		boolean out;
@@ -134,8 +152,14 @@ public final class Stage {
 		final Follow follow = new Follow();
 		Motion.Step step = Motion.STILL;
 		Frames frames = Frames.REST;
-		/** True while she has her back to the player. */
-		boolean turned;
+		/** Which way she faces this tick. */
+		View view = View.FRONT;
+		/** Where she stands, in GUI pixels right of her usual spot, and the walk that is taking her somewhere else. */
+		int place;
+		Walk walk;
+		long walkSince;
+		/** Where the walk has her this tick, or null while she is not walking. */
+		Walk.At pace;
 		/** Asleep on the ground. {@code turning} is the tick she began to lie down or to get up, and {@code toLying} which. */
 		boolean lying;
 		long turning = -1;
@@ -229,9 +253,12 @@ public final class Stage {
 			actor.sign = direction.sign();
 			actor.signUntil = now + SIGN_TICKS;
 		}
+		// Whatever she was walking to, she stops where she is to say this.
+		halt(actor);
+		boolean walks = direction.move() != null && WALKS.contains(direction.move());
 		// A movement she was told to make, or the one that goes with her face, or the small dip of her arms changing.
-		Motion chosen = direction.move() != null ? Motion.of(direction.move()) : Motion.forFace(direction.face());
-		if (chosen == Motion.IDLE && moved && actor.out && actor.motion == Motion.IDLE) {
+		Motion chosen = walks ? Motion.IDLE : direction.move() != null ? Motion.of(direction.move()) : Motion.forFace(direction.face());
+		if (chosen == Motion.IDLE && !walks && moved && actor.out && actor.motion == Motion.IDLE) {
 			chosen = Motion.DIP;
 		}
 		if (chosen != Motion.IDLE) {
@@ -251,7 +278,49 @@ public final class Stage {
 		} else if (actor.out && actor.leaving < 0) {
 			actor.stayUntil = Math.max(actor.stayUntil, now + talk + LINGER_TICKS);
 		}
+		if (walks && actor.out && actor.leaving < 0) {
+			Config config = Config.get();
+			int roam = Math.max(0, config.assistantRoam);
+			int target = switch (direction.move()) {
+				case "cross" -> across(actor.place, roam, config.assistantCrossHotbar);
+				case "home" -> 0;
+				default -> wanderTo(actor.place, roam, config.assistantCrossHotbar, false, ThreadLocalRandom.current().nextDouble());
+			};
+			walk(actor, target, now);
+		}
 		show(player, actor, now);
+	}
+
+	/** She sets off for this place, once she has skipped in if she is still on her way. */
+	private static void walk(Actor actor, int target, long now) {
+		halt(actor);
+		if (target == actor.place) {
+			return;
+		}
+		View view = target < actor.place ? View.LEFT : View.RIGHT;
+		Walk.Gait gait = Walk.Gait.of(parts(sheet, view));
+		actor.walk = new Walk(actor.place, target, gait != null ? gait : Walk.FRONT);
+		actor.walkSince = Math.max(now, actor.leaving < 0 ? actor.entered + ENTER_TICKS : now);
+		if (actor.motion != Motion.SKIP) {
+			actor.motion = Motion.IDLE;
+			actor.motionSince = now;
+		}
+	}
+
+	/** She stops walking where she is. The next tick she faces the front again. */
+	private static void halt(Actor actor) {
+		if (actor.walk != null) {
+			actor.place = actor.pace != null ? actor.pace.x() : actor.place;
+			actor.walk = null;
+			actor.pace = null;
+		}
+	}
+
+	/** Back on her usual spot at once, for when she appears there anew. */
+	private static void home(Actor actor) {
+		actor.walk = null;
+		actor.pace = null;
+		actor.place = 0;
 	}
 
 	private static void stepOut(Actor actor, long now, int ticks) {
@@ -260,6 +329,7 @@ public final class Stage {
 			actor.entered = now;
 			actor.leaving = -1;
 			actor.follow.still();
+			home(actor);
 			if (actor.motion == Motion.IDLE) {
 				actor.motion = Motion.SKIP;
 				actor.motionSince = now;
@@ -272,6 +342,7 @@ public final class Stage {
 
 	private static void stepIn(Actor actor, long now) {
 		if (actor.out && actor.leaving < 0) {
+			halt(actor);
 			actor.leaving = now;
 			actor.motion = Motion.SKIP;
 			actor.motionSince = now;
@@ -285,6 +356,7 @@ public final class Stage {
 		if (allowed(player) && !Power.asleep(player)) {
 			// Already out, she turns once on the spot, so that what was chosen is seen from every side.
 			boolean there = actor.out && actor.leaving < 0 && now - actor.entered >= ENTER_TICKS;
+			halt(actor);
 			stepOut(actor, now, ticks);
 			if (there) {
 				actor.motion = Motion.TWIRL;
@@ -313,6 +385,7 @@ public final class Stage {
 			return;
 		}
 		long now = Tasks.tick();
+		halt(actor);
 		actor.toLying = true;
 		// Out, she is seen going down. In, there is nothing to dim: she is simply found asleep, coming up out of the dark.
 		actor.turning = actor.out ? now : now - FADE_TICKS;
@@ -360,10 +433,21 @@ public final class Stage {
 				actor.motionSince = now;
 			}
 			boolean talking = now < actor.talkUntil;
-			if (actor.out && actor.motion == Motion.IDLE && !talking && now >= actor.fidgetAt) {
+			if (actor.out && actor.motion == Motion.IDLE && actor.walk == null && !talking && now >= actor.fidgetAt) {
 				// Nobody stands quite still. Now and then she shifts, so she is alive even when nothing is said.
-				actor.motion = FIDGETS.get(random.nextInt(FIDGETS.size()));
-				actor.motionSince = now;
+				Motion fidget = FIDGETS.get(random.nextInt(FIDGETS.size()));
+				if (fidget == Motion.STROLL && walksSideways()) {
+					// Drawn from the side she really walks: a few steps along her side, now and then across to the other.
+					Config config = Config.get();
+					int target = wanderTo(actor.place, Math.max(0, config.assistantRoam), config.assistantCrossHotbar, random.nextInt(ACROSS_ODDS) == 0,
+						random.nextDouble());
+					if (Math.abs(target - actor.place) >= LEAST_WALK) {
+						walk(actor, target, now);
+					}
+				} else {
+					actor.motion = fidget;
+					actor.motionSince = now;
+				}
 				actor.fidgetAt = now + 240 + random.nextInt(360);
 			}
 			if (actor.out && !talking && now >= actor.glanceAt) {
@@ -389,19 +473,34 @@ public final class Stage {
 				stepOut(actor, now, 0);
 			}
 			if (actor.out) {
+				if (actor.walk != null) {
+					long in = now - actor.walkSince;
+					if (actor.walk.over(in)) {
+						// She has arrived, and faces the front again.
+						actor.place = actor.walk.to();
+						actor.walk = null;
+						actor.pace = null;
+					} else {
+						actor.pace = in < 0 ? null : actor.walk.at(in);
+					}
+				}
 				// A movement chosen while she was still on her way in waits until she has arrived: she skips in first.
 				long into = now - actor.motionSince;
-				actor.step = into < 0 ? Motion.SKIP.at(now - actor.entered) : actor.motion.at(into);
-				if (actor.step.turned() != actor.turned) {
-					// Turning round, her hair and her skirt swing after her.
-					actor.turned = actor.step.turned();
-					actor.follow.kick(actor.turned ? TURN_KICK : -TURN_KICK);
+				Walk.At pace = actor.pace;
+				actor.step = pace != null ? new Motion.Step(1, pace.rise(), 0, 0, 0, 0, pace.legs(), pace.view())
+					: into < 0 ? Motion.SKIP.at(now - actor.entered) : actor.motion.at(into);
+				if (actor.step.view() != actor.view) {
+					// Turning, her hair and her skirt swing after her.
+					actor.follow.kick(kick(actor.view, actor.step.view()));
+					actor.view = actor.step.view();
 				}
-				int slide = slide(now - actor.entered, actor.leaving < 0 ? -1 : now - actor.leaving);
-				actor.frames = actor.follow.step(slide + actor.step.x(), actor.step.all() + actor.step.upper(), actor.step.headX(), now, actor.step.legs());
+				actor.frames = actor.follow.step(x(actor, now), actor.step.all() + actor.step.upper(), actor.step.headX(), now, actor.step.legs(),
+					draught(player.fallDistance));
 			} else {
 				actor.step = Motion.STILL;
-				actor.turned = false;
+				actor.view = View.FRONT;
+				actor.walk = null;
+				actor.pace = null;
 				actor.frames = Frames.REST;
 				actor.follow.still();
 			}
@@ -420,6 +519,7 @@ public final class Stage {
 				if (asleep) {
 					actor.out = false;
 					actor.leaving = -1;
+					home(actor);
 				}
 			}
 			return;
@@ -431,6 +531,7 @@ public final class Stage {
 			if (actor.lying) {
 				actor.out = false;
 				actor.leaving = -1;
+				home(actor);
 			} else if (allowed(player)) {
 				// On her feet where she lay, with no walk in: she stretches, and the line that wakes her says the rest.
 				actor.out = true;
@@ -484,8 +585,7 @@ public final class Stage {
 			}
 		} else if (actor.out) {
 			actor.light = lit(player, actor, now);
-			int slide = slide(now - actor.entered, actor.leaving < 0 ? -1 : now - actor.leaving);
-			body = List.of(pose, slide + actor.step.x(), look.hair, look.eyes, look.bottom + look.legs + look.top, actor.light, actor.turned);
+			body = List.of(pose, x(actor, now), look.hair, look.eyes, look.bottom + look.legs + look.top, actor.light, actor.view);
 		}
 		if (!body.equals(actor.sentBody)) {
 			actor.sentBody = body;
@@ -527,7 +627,7 @@ public final class Stage {
 			int total = (int) (actor.talkUntil - actor.talkFrom);
 			mouth = viseme(Voice.letter(actor.speech, (now - actor.talkFrom) / MOUTH_TICKS * MOUTH_TICKS, total));
 		}
-		String gaze = !talking && now < actor.gazeUntil ? actor.gaze : "";
+		String gaze = !talking && now < actor.gazeUntil ? glance(actor.gaze, onLeft(where(actor))) : "";
 		if (!held.equals(actor.armsNow)) {
 			actor.armsWas = actor.armsNow;
 			actor.armsNow = held;
@@ -537,6 +637,10 @@ public final class Stage {
 		if (arms.indexOf('~') >= 0 && !sheet.body.has("arm", data(player).look.top + "/" + arms)) {
 			// Nobody has drawn her arms on the way between these two poses: they change at once, and she takes a beat as they do.
 			arms = beat(actor.armsNow, now - actor.armsChanged);
+		}
+		if (actor.pace != null && actor.pace.arms() != null) {
+			// Walking, her near arm swings against her near leg.
+			arms = actor.pace.arms();
 		}
 		return pose(Puppet.face(face), blink(actor.blinkUntil - now), mouth, arms, sign, actor.step, actor.frames, gaze);
 	}
@@ -658,14 +762,12 @@ public final class Stage {
 			List<Puppet.Glyph> glyphs = Puppet.glyphs(parts, data(player).look, asleep(actor, now), actor.light);
 			return Component.empty().append(line).append(text(Puppet.runs(parts, glyphs, LYING_OFFSET - half, 0), LYING));
 		}
-		boolean behind = actor.turned && !sheet.back.empty();
-		Parts parts = behind ? sheet.back : sheet.body;
+		Parts parts = parts(sheet, actor.view);
 		if (!actor.out || parts.empty()) {
 			return line;
 		}
-		int slide = slide(now - actor.entered, actor.leaving < 0 ? -1 : now - actor.leaving);
 		List<Puppet.Glyph> glyphs = Puppet.glyphs(parts, data(player).look, pose(player, actor, now), actor.light);
-		return Component.empty().append(line).append(text(Puppet.runs(parts, glyphs, OFFSET + slide + actor.step.x() - half, 0), behind ? BACK : BODY));
+		return Component.empty().append(line).append(text(Puppet.runs(parts, glyphs, OFFSET + x(actor, now) - half, 0), style(sheet, actor.view)));
 	}
 
 	/** The sidebar's title for this player: her portrait in their colours, dim while she is out, and her name in the colour of her eyes. */
@@ -681,6 +783,92 @@ public final class Stage {
 			out.append(text(Puppet.runs(parts, glyphs, 0, parts.advance), FACE));
 		}
 		return out.append(Txt.of(" &#" + Look.hex(look.eyes) + "&l" + Assistant.name().toUpperCase(Locale.ROOT)));
+	}
+
+	/** True when she has been drawn walking from both sides, so she can really walk and not only stroll. */
+	private static boolean walksSideways() {
+		return Walk.Gait.of(sheet.left) != null && Walk.Gait.of(sheet.right) != null;
+	}
+
+	/** Where she is this tick, in GUI pixels right of her usual spot: on her way somewhere, or where she stands. */
+	private static int where(Actor actor) {
+		return actor.pace != null ? actor.pace.x() : actor.place;
+	}
+
+	/** Where she is drawn this tick: her place, her slide in or out and her movement's own step aside, all mirrored on the left. */
+	private static int x(Actor actor, long now) {
+		int at = where(actor);
+		int side = onLeft(at) ? -1 : 1;
+		int slide = slide(now - actor.entered, actor.leaving < 0 ? -1 : now - actor.leaving);
+		return at + side * (slide + actor.step.x());
+	}
+
+	/** True for a place on the other side of the hotbar. */
+	static boolean onLeft(int place) {
+		return place < MIRROR / 2;
+	}
+
+	/** A place she may stand on: on her side, no further from her spot than she may roam, and on her own side if she may not cross. */
+	static int keep(int place, int roam, boolean cross) {
+		if (onLeft(place) && cross) {
+			return Math.clamp(place, MIRROR - roam, MIRROR);
+		}
+		return Math.clamp(place, 0, roam);
+	}
+
+	/** The place across the hotbar that mirrors this one, or this one when she may not cross. */
+	static int across(int place, int roam, boolean cross) {
+		return cross ? keep(MIRROR - place, roam, true) : keep(place, roam, false);
+	}
+
+	/** Somewhere to walk to: on her own side, or on the other one when {@code across} and she may cross. {@code where} is 0 to 1 along it. */
+	static int wanderTo(int place, int roam, boolean cross, boolean across, double where) {
+		boolean left = onLeft(place) != (across && cross);
+		int low = left ? MIRROR - roam : 0;
+		return keep(low + (int) Math.round(where * roam), roam, cross);
+	}
+
+	/** Her glance: to what the player looks at, which from the other side of the hotbar is the other way. */
+	static String glance(String gaze, boolean left) {
+		if (!left) {
+			return gaze;
+		}
+		return gaze.equals("l") ? "r" : gaze.equals("r") ? "l" : gaze;
+	}
+
+	/** How hard a turn from one view to another swings her hair and her skirt, and to which side: the way she turns. */
+	static double kick(View from, View to) {
+		List<View> ring = List.of(View.FRONT, View.LEFT, View.BACK, View.RIGHT);
+		int turn = Math.floorMod(ring.indexOf(to) - ring.indexOf(from), 4);
+		return turn == 1 || turn == 2 && to == View.BACK ? TURN_KICK : -TURN_KICK;
+	}
+
+	/** How strongly air comes up under her after her player has fallen this far: nothing at first, then evenly up to all of it. */
+	static double draught(double fallen) {
+		return Math.clamp((fallen - DRAUGHT_FROM) / (DRAUGHT_FULL - DRAUGHT_FROM), 0.0, 1.0);
+	}
+
+	/** The pictures she is drawn from facing this way, or her pictures from the front where nobody has drawn that way yet. */
+	static Parts parts(StageSheet sheet, View view) {
+		Parts parts = switch (view) {
+			case BACK -> sheet.back;
+			case LEFT -> sheet.left;
+			case RIGHT -> sheet.right;
+			case FRONT -> sheet.body;
+		};
+		return parts.empty() ? sheet.body : parts;
+	}
+
+	private static Style style(StageSheet sheet, View view) {
+		if (parts(sheet, view) == sheet.body) {
+			return BODY;
+		}
+		return switch (view) {
+			case BACK -> BACK;
+			case LEFT -> LEFT;
+			case RIGHT -> RIGHT;
+			case FRONT -> BODY;
+		};
 	}
 
 	/** How far to the side of her place she is: easing in after she steps out, easing away once she leaves. */

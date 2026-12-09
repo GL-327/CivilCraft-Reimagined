@@ -37,8 +37,9 @@ enum Motion {
 	YAWN(false, step(6, 0, 0, 0, -1), step(16, 0, -1, 0, -1), step(6, 0, 0, 0, -1)),
 	/** The beat she takes when her arms change: she dips and comes up, and everything on her answers. */
 	DIP(false, step(1, 1, 0, 0, 0), step(1, 0, 1, 0, 0)),
-	/** She spins once: up, her back to us at the top of it, and round to the front again as she lands. */
-	TWIRL(false, step(2, -1, 0, 0, 0), step(2, -2, 0, 0, 0), back(3, -3), back(3, -2), step(2, -1, 0, 0, 0), land(2, 0, 1), step(2, 0, 0, 0, 0)),
+	/** She spins once: up, round through her side, her back and her other side at the top of it, and to the front as she lands. */
+	TWIRL(false, step(2, -1, 0, 0, 0), view(2, -2, View.LEFT), view(3, -3, View.BACK), view(2, -2, View.RIGHT), step(2, -1, 0, 0, 0), land(2, 0, 1),
+		step(2, 0, 0, 0, 0)),
 	/** She turns her back, stands so for a moment, and turns round again. */
 	TURN(false, step(2, -1, 0, 0, 0), back(2, -1), back(36, 0), back(2, -1), step(2, -1, 0, 0, 0), land(2, 0, 1)),
 	/** A few steps to her side, a moment standing there, and the same steps back. */
@@ -47,13 +48,23 @@ enum Motion {
 	SKIP(false, foot(2, -1, "step_l"), foot(2, -2, "step_l"), foot(1, -1, "step_l"), land(1, 0, 0), foot(2, -1, "step_r"), foot(2, -2, "step_r"),
 		foot(1, -1, "step_r"), land(1, 0, 1));
 
+	/** Which way she faces: towards us, away from us, or towards the left or the right edge of the screen. */
+	enum View {
+		FRONT, BACK, LEFT, RIGHT
+	}
+
 	/**
 	 * Where her parts are for some ticks, in GUI pixels: all of her down, her upper body down, her head sideways and down, all
-	 * of her sideways, the frame her legs are in, and whether she has her back to us.
+	 * of her sideways, the frame her legs are in, and which way she faces.
 	 */
-	record Step(int ticks, int all, int upper, int headX, int headY, int x, String legs, boolean turned) {
+	record Step(int ticks, int all, int upper, int headX, int headY, int x, String legs, View view) {
 		Step(int ticks, int all, int upper, int headX, int headY) {
-			this(ticks, all, upper, headX, headY, 0, Puppet.Frames.AT_REST, false);
+			this(ticks, all, upper, headX, headY, 0, Puppet.Frames.AT_REST, View.FRONT);
+		}
+
+		/** True while she has her back to us. */
+		boolean turned() {
+			return view == View.BACK;
 		}
 	}
 
@@ -75,17 +86,17 @@ enum Motion {
 
 	/** All of her a pixel or so to one side. */
 	private static Step shift(int ticks, int x) {
-		return new Step(ticks, 0, 0, 0, 0, x, Puppet.Frames.AT_REST, false);
+		return new Step(ticks, 0, 0, 0, 0, x, Puppet.Frames.AT_REST, View.FRONT);
 	}
 
 	/** She comes down: her knees take it and so do her thighs. */
 	private static Step land(int ticks, int all, int upper) {
-		return new Step(ticks, all, upper, 0, 0, 0, "land", false);
+		return new Step(ticks, all, upper, 0, 0, 0, "land", View.FRONT);
 	}
 
 	/** In the air with one foot lifted. */
 	private static Step foot(int ticks, int all, String legs) {
-		return new Step(ticks, all, 0, 0, 0, 0, legs, false);
+		return new Step(ticks, all, 0, 0, 0, 0, legs, View.FRONT);
 	}
 
 	/** Walking: this many pixels out, each foot lifting and coming down in turn, a wait, and back. */
@@ -100,10 +111,10 @@ enum Motion {
 					case 1 -> foot;
 					default -> Puppet.Frames.AT_REST;
 				};
-				steps.add(new Step(2, (i - 1) % 4 == 1 ? -1 : 0, 0, 0, 0, x, legs, false));
+				steps.add(new Step(2, (i - 1) % 4 == 1 ? -1 : 0, 0, 0, 0, x, legs, View.FRONT));
 			}
 			if (leg == 0) {
-				steps.add(new Step(wait, 0, 0, 0, 0, far, Puppet.Frames.AT_REST, false));
+				steps.add(new Step(wait, 0, 0, 0, 0, far, Puppet.Frames.AT_REST, View.FRONT));
 			}
 		}
 		return steps.toArray(new Step[0]);
@@ -111,7 +122,12 @@ enum Motion {
 
 	/** With her back to us. */
 	private static Step back(int ticks, int all) {
-		return new Step(ticks, all, 0, 0, 0, 0, Puppet.Frames.AT_REST, true);
+		return view(ticks, all, View.BACK);
+	}
+
+	/** Facing some other way than towards us. */
+	private static Step view(int ticks, int all, View view) {
+		return new Step(ticks, all, 0, 0, 0, 0, Puppet.Frames.AT_REST, view);
 	}
 
 	/** The movement of this name, or standing for a name she does not know. */

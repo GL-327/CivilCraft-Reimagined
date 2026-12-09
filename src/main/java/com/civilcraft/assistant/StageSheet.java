@@ -1,6 +1,7 @@
 package com.civilcraft.assistant;
 
 import com.google.gson.Gson;
+import com.google.gson.annotations.SerializedName;
 import java.io.IOException;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
@@ -12,8 +13,9 @@ import java.util.Map;
  * beside them, so a new outfit or a new face is a picture and a line here, not a change to the code.
  */
 final class StageSheet {
-	/** One set of parts: her whole figure, her face for the sidebar, her lying asleep, or her seen from behind. */
+	/** One set of parts: her whole figure, her face for the sidebar, her lying asleep, or her seen from behind or from the side. */
 	static final class Parts {
+		static final int STRIDE = 70;
 		/** How far one part moves the text cursor, in GUI pixels. */
 		int advance = 1;
 		/** The heights a part can be drawn at, in GUI pixels down from its place. Each has its own block of glyphs. */
@@ -26,6 +28,11 @@ final class StageSheet {
 		Map<String, String> group = Map.of();
 		/** part, then form, then the number of its picture. */
 		Map<String, Map<String, Integer>> parts = Map.of();
+		/** Seen from the side: how many GUI pixels one whole walk cycle carries her, so her feet do not slide. */
+		int stride = STRIDE;
+		/** Seen from the side: true when her near leg is the one forward in the first picture of the walk. */
+		@SerializedName("near_first")
+		boolean nearFirst = true;
 
 		boolean empty() {
 			return parts.isEmpty();
@@ -59,9 +66,11 @@ final class StageSheet {
 		Parts face;
 		Parts lying;
 		Parts back;
+		Parts left;
+		Parts right;
 	}
 
-	static final StageSheet EMPTY = new StageSheet(new Parts(), new Parts(), new Parts(), new Parts());
+	static final StageSheet EMPTY = new StageSheet(new Parts(), new Parts(), new Parts(), new Parts(), new Parts(), new Parts());
 
 	final Parts body;
 	final Parts face;
@@ -69,12 +78,17 @@ final class StageSheet {
 	final Parts lying;
 	/** Her whole figure from behind, for when she turns round. Empty in a list of parts from before she could. */
 	final Parts back;
+	/** Her whole figure facing the left edge of the screen and facing the right, for turning and walking. Empty until drawn. */
+	final Parts left;
+	final Parts right;
 
-	private StageSheet(Parts body, Parts face, Parts lying, Parts back) {
+	private StageSheet(Parts body, Parts face, Parts lying, Parts back, Parts left, Parts right) {
 		this.body = body;
 		this.face = face;
 		this.lying = lying;
 		this.back = back;
+		this.left = left;
+		this.right = right;
 	}
 
 	static StageSheet load() throws IOException {
@@ -98,7 +112,13 @@ final class StageSheet {
 		if (file.back == null) {
 			file.back = new Parts();
 		}
-		for (Parts parts : new Parts[] {file.body, file.face, file.lying, file.back}) {
+		if (file.left == null) {
+			file.left = new Parts();
+		}
+		if (file.right == null) {
+			file.right = new Parts();
+		}
+		for (Parts parts : new Parts[] {file.body, file.face, file.lying, file.back, file.left, file.right}) {
 			if (parts.advance < 1 || parts.lifts == null || parts.lifts.isEmpty() || parts.order == null || parts.parts == null) {
 				throw new IllegalArgumentException("The list of parts is incomplete");
 			}
@@ -108,7 +128,10 @@ final class StageSheet {
 			if (parts.group == null) {
 				parts.group = Map.of();
 			}
+			if (parts.stride < 1) {
+				parts.stride = Parts.STRIDE;
+			}
 		}
-		return new StageSheet(file.body, file.face, file.lying, file.back);
+		return new StageSheet(file.body, file.face, file.lying, file.back, file.left, file.right);
 	}
 }
