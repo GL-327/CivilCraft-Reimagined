@@ -136,10 +136,10 @@ final class RealItems {
 			case SHOVEL -> properties.component(DataComponents.TOOL, toolRules(blocks, BlockTags.MINEABLE_WITH_SHOVEL, speed))
 				.delayedComponent(DataComponents.BLOCK_TRANSFORMER, context -> context.getOrThrow(BlockTransformers.SHOVEL));
 			case HELMET, CHESTPLATE, LEGGINGS, BOOTS -> {
-				// A piece with its own model has no worn texture: the client then draws the model itself on the wearer's head.
+				// A helmet with a model and no textures of its own has no worn asset: the client then draws the model itself on the wearer's head.
 				Equippable.Builder equippable = Equippable.builder(kind.slot()).setDamageOnHurt(false);
-				if (look.model() == null) {
-					equippable.setAsset(look.armor().asset());
+				if (!wornAsModel(def)) {
+					equippable.setAsset(look.wornAsset());
 				}
 				properties.component(DataComponents.EQUIPPABLE, equippable.build());
 				if (look.armorColor() >= 0) {
@@ -151,6 +151,11 @@ final class RealItems {
 			}
 		}
 		return properties;
+	}
+
+	/** Whether the piece is drawn on the head as its item model instead of as a worn texture. */
+	static boolean wornAsModel(CustomItem def) {
+		return def.kind() == ItemKind.HELMET && def.look().model() != null && def.look().worn() == null;
 	}
 
 	// The same call vanilla makes for its swords.

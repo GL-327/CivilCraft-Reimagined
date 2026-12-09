@@ -65,7 +65,7 @@ final class SignatureGear {
 			.station(Station.ALTAR).gate("collection", "iron:7").register();
 
 		CustomItem.of("hermes_shoes", "Hermes Shoes", ItemKind.BOOTS, Rarity.LEGENDARY)
-			.look(Look.of(Items.LEATHER_BOOTS).armor(ArmorLook.LEATHER, 0xF5F0E1).trim("wayfinder", "gold").glint())
+			.look(Look.of(Items.LEATHER_BOOTS).armor(ArmorLook.LEATHER, 0xF5F0E1).trim("wayfinder", "gold").worn("hermes_shoes").glint())
 			.stats(HEALTH, 70, DEFENSE, 45, SPEED, 40)
 			.ability(Ability.of("Winged Stride", Trigger.PASSIVE, "After 2s of sprinting, feather wings unfold. While winged, sneaking dashes 7 blocks where you look and leaves a trail of feathers. Dashes never cause fall damage.", Wings::watch))
 			.ability(Ability.of("Courier", Trigger.PASSIVE, "+25 speed on dirt paths. A caravan you escort moves 10% faster.", Gear::onEvents))

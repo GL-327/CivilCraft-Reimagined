@@ -46,13 +46,17 @@ final class Skin implements PolymerItem {
 		if (look.armor() == null) {
 			return;
 		}
+		boolean hasPack = PolymerResourcePackUtils.hasMainPack(context);
 		Equippable equippable = out.get(DataComponents.EQUIPPABLE);
-		if (equippable != null && !PolymerResourcePackUtils.hasMainPack(context)) {
+		if (equippable != null && !hasPack) {
+			// Without the pack there are no textures of ours to wear, so the piece shows as its vanilla material.
 			out.set(DataComponents.EQUIPPABLE, new Equippable(equippable.slot(), equippable.equipSound(), java.util.Optional.of(look.armor().vanillaAsset()),
 				equippable.cameraOverlay(), equippable.allowedEntities(), equippable.dispensable(), equippable.swappable(),
 				equippable.damageOnHurt(), equippable.equipOnInteract(), equippable.canBeSheared(), equippable.shearingSound()));
 		}
-		if (look.trimPattern() != null && look.trimMaterial() != null) {
+		// A set with textures of its own is drawn whole. A trim over it would only cover the paint, so it stays for the vanilla material.
+		boolean ownTextures = hasPack && look.worn() != null;
+		if (!ownTextures && look.trimPattern() != null && look.trimMaterial() != null) {
 			var pattern = lookup.lookupOrThrow(Registries.TRIM_PATTERN)
 				.getOrThrow(ResourceKey.<TrimPattern>create(Registries.TRIM_PATTERN, Identifier.withDefaultNamespace(look.trimPattern())));
 			var material = lookup.lookupOrThrow(Registries.TRIM_MATERIAL)

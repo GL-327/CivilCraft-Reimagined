@@ -1,7 +1,11 @@
 package com.civilcraft.items;
 
+import com.civilcraft.core.Ids;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.equipment.EquipmentAsset;
+import net.minecraft.world.item.equipment.EquipmentAssets;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -9,42 +13,58 @@ import org.jspecify.annotations.Nullable;
  * with it, a generated item model definition adds the tint or a custom model. See {@link Pack}.
  *
  * @param tint RGB tint of the base model, or -1 for none
- * @param model name of a hand-made model at {@code assets/civilcraft/models/item/<name>.json}, or null for the base item's own
- * @param armor worn appearance of armor
- * @param armorColor RGB the worn model is dyed with, or -1 for undyed
+ * @param model name of a model at {@code assets/civilcraft/models/item/<name>.json}, or null for the base item's own
+ * @param armor the vanilla armor material a piece falls back to: what a client without the pack sees worn
+ * @param armorColor RGB the vanilla material is dyed with, or -1 for undyed
+ * @param worn name of the set's own worn textures, or null to wear the vanilla material
  */
 public record Look(Item base, int tint, boolean glinting, @Nullable String model, @Nullable ArmorLook armor, int armorColor,
-		@Nullable String trimPattern, @Nullable String trimMaterial) {
+		@Nullable String trimPattern, @Nullable String trimMaterial, @Nullable String worn) {
+	/** The folders a worn texture set has a sheet in: the helmet, chestplate and boots, and the leggings. */
+	static final String[] WORN_LAYERS = {"humanoid", "humanoid_leggings"};
+
 	public static Look of(Item base) {
-		return new Look(base, -1, false, null, null, -1, null, null);
+		return new Look(base, -1, false, null, null, -1, null, null, null);
 	}
 
 	public Look tint(int rgb) {
-		return new Look(base, rgb & 0xFFFFFF, glinting, model, armor, armorColor, trimPattern, trimMaterial);
+		return new Look(base, rgb & 0xFFFFFF, glinting, model, armor, armorColor, trimPattern, trimMaterial, worn);
 	}
 
 	public Look glint() {
-		return new Look(base, tint, true, model, armor, armorColor, trimPattern, trimMaterial);
+		return new Look(base, tint, true, model, armor, armorColor, trimPattern, trimMaterial, worn);
 	}
 
-	/** A hand-made model. On armor it is also the worn look: the client draws it on the head instead of a worn texture. */
+	/**
+	 * A model for the item in the hand and the inventory. A helmet that has a model and no {@link #worn} textures is also worn
+	 * as that model: the client draws it on the head.
+	 */
 	public Look model(String name) {
-		return new Look(base, tint, glinting, name, armor, armorColor, trimPattern, trimMaterial);
+		return new Look(base, tint, glinting, name, armor, armorColor, trimPattern, trimMaterial, worn);
 	}
 
 	/** Worn look of an armor piece. The inventory icon is tinted with the same colour unless {@link #tint} says otherwise. */
 	public Look armor(ArmorLook look, int rgb) {
-		return new Look(base, tint >= 0 ? tint : rgb & 0xFFFFFF, glinting, model, look, rgb & 0xFFFFFF, trimPattern, trimMaterial);
+		return new Look(base, tint >= 0 ? tint : rgb & 0xFFFFFF, glinting, model, look, rgb & 0xFFFFFF, trimPattern, trimMaterial, worn);
 	}
 
 	/** An undyed worn look. */
 	public Look armor(ArmorLook look) {
-		return new Look(base, tint, glinting, model, look, -1, trimPattern, trimMaterial);
+		return new Look(base, tint, glinting, model, look, -1, trimPattern, trimMaterial, worn);
 	}
 
-	/** A vanilla trim shown on the worn model, by name: {@code trim("coast", "gold")}. */
+	/** A vanilla trim shown on the worn model, by name: {@code trim("coast", "gold")}. Only clients that wear the vanilla material see it. */
 	public Look trim(String pattern, String material) {
-		return new Look(base, tint, glinting, model, armor, armorColor, pattern, material);
+		return new Look(base, tint, glinting, model, armor, armorColor, pattern, material, worn);
+	}
+
+	/**
+	 * The set's own worn textures: {@code textures/entity/equipment/humanoid/<name>.png} for the helmet, chestplate and boots and
+	 * {@code humanoid_leggings/<name>.png} for the leggings, both painted by {@code tools/armor.py}. Clients without the pack keep
+	 * the material given to {@link #armor}.
+	 */
+	public Look worn(String name) {
+		return new Look(base, tint, glinting, model, armor, armorColor, trimPattern, trimMaterial, name);
 	}
 
 	public boolean tinted() {
@@ -54,6 +74,14 @@ public record Look(Item base, int tint, boolean glinting, @Nullable String model
 	/** Whether the resource pack needs an item model definition for this look; otherwise the base item's own model is used. */
 	public boolean needsModelDefinition() {
 		return tinted() || model != null;
+	}
+
+	/** The equipment asset a piece is worn with: the set's own, or the vanilla material that takes the dyed colour. */
+	public ResourceKey<EquipmentAsset> wornAsset() {
+		if (armor == null) {
+			throw new IllegalStateException("not armor");
+		}
+		return worn != null ? ResourceKey.create(EquipmentAssets.ROOT_ID, Ids.of(worn)) : armor.asset();
 	}
 
 	/** Problems that would only show up as a broken texture in game. */
@@ -69,6 +97,17 @@ public record Look(Item base, int tint, boolean glinting, @Nullable String model
 		}
 		if (model != null && Look.class.getResource("/assets/civilcraft/models/item/" + model + ".json") == null) {
 			throw new IllegalStateException(itemId + ": missing model assets/civilcraft/models/item/" + model + ".json");
+		}
+		if (worn != null && armor == null) {
+			throw new IllegalStateException(itemId + ": only armor can have worn textures");
+		}
+		if (worn != null) {
+			for (String layer : WORN_LAYERS) {
+				String path = "assets/civilcraft/textures/entity/equipment/" + layer + "/" + worn + ".png";
+				if (Look.class.getResource("/" + path) == null) {
+					throw new IllegalStateException(itemId + ": missing worn texture " + path);
+				}
+			}
 		}
 	}
 }
