@@ -89,6 +89,13 @@ public final class Pack {
 		if (look.base() == Items.FISHING_ROD) {
 			return condition("minecraft:fishing_rod/cast", plain(variant(base, "_cast"), look), plain(variant(base, ""), look));
 		}
+		// A clock and a compass have no one model of their own: the client picks a frame by the time or the heading. Take one frame.
+		if (look.base() == Items.CLOCK) {
+			return plain(variant(base, "_00"), look);
+		}
+		if (look.base() == Items.COMPASS || look.base() == Items.RECOVERY_COMPASS) {
+			return plain(variant(base, "_16"), look);
+		}
 		return plain(variant(base, ""), look);
 	}
 
