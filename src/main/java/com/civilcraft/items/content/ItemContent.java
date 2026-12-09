@@ -25,6 +25,7 @@ public final class ItemContent {
 		SignatureGear.register();
 		Hpebm.register();
 		ChaseGear.register();
+		MakeshiftGear.register();
 		SettlementItems.register();
 		EconomyItems.register();
 		EnchantBooks.register();

@@ -2,6 +2,8 @@ package com.civilcraft.items;
 
 import java.util.Comparator;
 import java.util.Iterator;
+import java.util.List;
+import java.util.stream.Stream;
 import net.minecraft.SharedConstants;
 import net.minecraft.core.component.DataComponentInitializers;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -40,13 +42,18 @@ public final class TestItems {
 		ItemStats.reset();
 		Gates.reset();
 		Tooltips.reset();
-		standIns = BuiltInRegistries.ITEM.stream()
+		List<Item> flat = BuiltInRegistries.ITEM.stream()
 			// Stand-ins must stack to 64 like materials do, and there must be more of them than custom items.
 			// Inert ones come first, so the items tests actually look at never double as a recipe ingredient.
 			.filter(item -> item.getDefaultMaxStackSize() == 64 && !(item instanceof BlockItem) && item != Items.STICK)
 			.sorted(Comparator.comparing((Item item) -> !BuiltInRegistries.ITEM.getKey(item).getPath()
 				.matches(".*_(smithing_template|pottery_sherd|spawn_egg|dye)")))
-			.iterator();
+			.toList();
+		// When the flat items run out, blocks stand in, newest first: the old ones are what recipes are made of.
+		List<Item> blocks = BuiltInRegistries.ITEM.stream()
+			.filter(item -> item.getDefaultMaxStackSize() == 64 && item instanceof BlockItem)
+			.toList().reversed();
+		standIns = Stream.concat(flat.stream(), blocks.stream()).iterator();
 		CustomItems.factory = def -> standIns.next();
 	}
 
