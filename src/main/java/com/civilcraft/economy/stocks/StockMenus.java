@@ -125,7 +125,7 @@ public final class StockMenus {
 		private final Filter filter;
 
 		TickerList(ServerPlayer player, Filter filter) {
-			super(player, filter == Filter.CRYPTO ? "&8Crypto" : filter == Filter.STOCKS ? "&8Stocks" : "&8Exchange", 4);
+			super(player, filter == Filter.CRYPTO ? "&8Crypto" : filter == Filter.STOCKS ? "&8Stocks" : "&8Exchange");
 			this.filter = filter;
 			autoRefresh(100);
 		}
@@ -207,7 +207,6 @@ public final class StockMenus {
 			}));
 			set(51, Icon.of(Items.CONCRETE.orange()).name("&6Sell everything"), () -> trade(false, Stocks.held(player.getUUID(), listing.symbol())));
 			set(52, Icon.of(Items.BOOK).name("&ePortfolio"), () -> new Portfolio(player).open());
-			backButton(53);
 		}
 
 		/** Candles in groups, one column each: body in green (rose) or red (fell), thin grey wick above and below. */
@@ -282,7 +281,7 @@ public final class StockMenus {
 
 	private static final class Portfolio extends PagedMenu<Holding> {
 		Portfolio(ServerPlayer player) {
-			super(player, "&8Portfolio", 4);
+			super(player, "&8Portfolio");
 		}
 
 		@Override

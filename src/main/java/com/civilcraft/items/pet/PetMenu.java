@@ -44,8 +44,6 @@ final class PetMenu extends Menu {
 		if (data.pets.isEmpty()) {
 			set(22, Icon.of(Items.BARRIER).name("&7No pets yet").lore("&7Right-click a pet item to add it here."));
 		}
-		backButton(36);
 		set(40, Icon.of(Items.PAPER).name("&6Pets").lore("&eClick: call out or send home", "&eShift-click: take back as an item", "&7Pets gain XP from your skills."));
-		closeButton(44);
 	}
 }

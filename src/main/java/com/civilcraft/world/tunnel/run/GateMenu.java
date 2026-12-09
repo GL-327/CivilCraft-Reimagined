@@ -19,7 +19,6 @@ final class GateMenu extends Menu {
 
 	@Override
 	protected void draw() {
-		border(Icon.filler());
 		set(11, Icon.of(Items.GOLD_INGOT).name("&6Transfer fee").lore("&f" + Txt.num(Config.get().transferFee) + " coins"));
 		int deepest = Profiles.of(player).get(RunData.KEY).deepest;
 		set(13, Icon.of(Items.ENDER_EYE).name("&bDeepest copy").lore(deepest == 0 ? "&7None yet" : "&f" + Txt.roman(deepest)));
@@ -34,6 +33,5 @@ final class GateMenu extends Menu {
 				refresh();
 			});
 		}
-		closeButton(22);
 	}
 }

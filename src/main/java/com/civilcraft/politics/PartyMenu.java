@@ -31,7 +31,6 @@ final class PartyMenu extends Menu {
 
 	@Override
 	protected void draw() {
-		fill(Icon.filler());
 		UUID me = player.getUUID();
 		long now = Government.now();
 		Party party = Parties.of(me);
@@ -40,8 +39,6 @@ final class PartyMenu extends Menu {
 		} else {
 			drawInside(party, me);
 		}
-		backButton(27);
-		closeButton(35);
 	}
 
 	private void drawOutside(UUID me, long now) {
@@ -139,7 +136,6 @@ final class PartyMenu extends Menu {
 
 		@Override
 		protected void draw() {
-			fill(Icon.filler());
 			for (int i = 0; i < Parties.COLOURS.size(); i++) {
 				int index = i;
 				Parties.Colour colour = Parties.COLOURS.get(i);
@@ -152,7 +148,6 @@ final class PartyMenu extends Menu {
 					set(10 + i, icon, () -> founders(index));
 				}
 			}
-			backButton(18);
 		}
 
 		private void founders(int colour) {
@@ -181,7 +176,7 @@ final class PartyMenu extends Menu {
 		private final Party party;
 
 		Members(ServerPlayer player, Party party) {
-			super(player, "&8Members", 4);
+			super(player, "&8Members");
 			this.party = party;
 		}
 
@@ -210,7 +205,7 @@ final class PartyMenu extends Menu {
 
 	private static final class PerkPick extends PagedMenu<PartyPerk> {
 		PerkPick(ServerPlayer player) {
-			super(player, "&8Party perk", 4);
+			super(player, "&8Party perk");
 		}
 
 		@Override

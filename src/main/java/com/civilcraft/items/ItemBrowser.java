@@ -24,7 +24,7 @@ public final class ItemBrowser extends PagedMenu<CustomItem> {
 	private @Nullable Source source;
 
 	private ItemBrowser(ServerPlayer player, boolean recipesOnly, @Nullable String preset) {
-		super(player, recipesOnly ? "&8Recipes" + (preset == null ? "" : ": " + preset) : "&8Custom Items", 6);
+		super(player, recipesOnly ? "&8Recipes" + (preset == null ? "" : ": " + preset) : "&8Custom Items");
 		this.recipesOnly = recipesOnly;
 		this.preset = preset;
 	}

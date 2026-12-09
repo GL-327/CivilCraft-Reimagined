@@ -55,7 +55,6 @@ public final class BazaarMenu extends Menu {
 
 	@Override
 	protected void draw() {
-		border(Icon.filler());
 		Category[] categories = Category.values();
 		for (int i = 0; i < categories.length; i++) {
 			Category category = categories[i];
@@ -76,7 +75,6 @@ public final class BazaarMenu extends Menu {
 					refresh();
 				});
 		}
-		closeButton(40);
 	}
 
 	private static net.minecraft.world.item.Item icon(Category category) {
@@ -173,7 +171,7 @@ public final class BazaarMenu extends Menu {
 		private final Category category;
 
 		ProductList(ServerPlayer player, Category category) {
-			super(player, "&8Bazaar: " + (category == null ? "all" : category.label), 6);
+			super(player, "&8Bazaar: " + (category == null ? "all" : category.label));
 			this.category = category;
 		}
 

@@ -21,7 +21,7 @@ final class PlayerPicker extends PagedMenu<ServerPlayer> {
 
 	private PlayerPicker(ServerPlayer player, String title, List<ServerPlayer> options, @Nullable Set<UUID> picked,
 		Consumer<ServerPlayer> onPick, @Nullable Icon actionIcon, @Nullable Runnable action) {
-		super(player, title, 5);
+		super(player, title);
 		this.options = options;
 		this.picked = picked;
 		this.onPick = onPick;

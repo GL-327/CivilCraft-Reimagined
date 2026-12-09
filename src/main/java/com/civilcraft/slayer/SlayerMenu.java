@@ -24,14 +24,11 @@ final class SlayerMenu extends Menu {
 
 	@Override
 	protected void draw() {
-		border(Icon.filler());
 		List<SlayerFamily> families = new ArrayList<>(Slayers.families());
 		for (int i = 0; i < families.size() && i < MAX_FAMILIES; i++) {
 			set(FIRST_FAMILY_SLOT + i, familyIcon(families.get(i)));
 		}
 		drawQuest();
-		backButton(36);
-		closeButton(44);
 	}
 
 	private Icon familyIcon(SlayerFamily family) {

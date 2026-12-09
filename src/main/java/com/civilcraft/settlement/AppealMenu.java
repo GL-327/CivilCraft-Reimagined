@@ -34,9 +34,6 @@ final class AppealMenu extends Menu {
 
 	@Override
 	protected void draw() {
-		border(Icon.filler());
-		backButton(31);
-		closeButton(35);
 		Appeal appeal = Settlements.appealOf(settlement);
 		set(4, Icon.of(Items.EMERALD).name("&eAppeal &f" + Txt.num(appeal.total())).lore(tierLines(appeal)).glint());
 		set(10, Icon.of(Items.BED.red()).name("&eRooms &f" + Txt.num(appeal.roomScore()))
@@ -101,7 +98,7 @@ final class AppealMenu extends Menu {
 		private final Settlement settlement;
 
 		RoomsMenu(ServerPlayer player, Settlement settlement) {
-			super(player, "&8Rooms of " + settlement.name, 6);
+			super(player, "&8Rooms of " + settlement.name);
 			this.settlement = settlement;
 		}
 

@@ -31,8 +31,6 @@ public final class WarMenu extends Menu {
 
 	@Override
 	protected void draw() {
-		border(Icon.filler());
-		backButton(36);
 		War war = Wars.of(settlement);
 		Role role = settlement.role(player.getUUID());
 		if (war == null) {

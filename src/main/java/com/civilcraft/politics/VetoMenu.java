@@ -13,7 +13,7 @@ import net.minecraft.world.item.Items;
 /** The Vice Chair's veto: the Chair's decisions from the last 24 hours. One veto a term. */
 final class VetoMenu extends PagedMenu<Decision> {
 	VetoMenu(ServerPlayer player) {
-		super(player, "&8Veto", 4);
+		super(player, "&8Veto");
 	}
 
 	@Override

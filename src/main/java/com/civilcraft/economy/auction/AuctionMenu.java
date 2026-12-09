@@ -139,7 +139,7 @@ public final class AuctionMenu {
 		private Sort sort = Sort.ENDING;
 
 		ListingList(ServerPlayer player, String title, Predicate<Listing> filter, boolean browse) {
-			super(player, title, 6);
+			super(player, title);
 			this.filter = filter;
 			this.browse = browse;
 			autoRefresh(100);
@@ -227,9 +227,6 @@ public final class AuctionMenu {
 
 		@Override
 		protected void draw() {
-			fill(Icon.filler());
-			backButton(36);
-			closeButton(44);
 			Listing listing = AuctionHouse.find(id);
 			if (listing == null) {
 				set(22, Icon.of(Items.BARRIER).name("&7This listing is gone"));
@@ -291,7 +288,6 @@ public final class AuctionMenu {
 
 		@Override
 		protected void draw() {
-			fill(Icon.filler());
 			UUID me = player.getUUID();
 			int active = AuctionHouse.activeCount(me);
 			set(11, Icon.of(Items.CHEST).name("&6My listings").lore("&7Active: &f" + active + "&8/&f" + com.civilcraft.core.config.Config.get().auctionMaxListings),
@@ -308,8 +304,6 @@ public final class AuctionMenu {
 					refresh();
 				});
 			}
-			backButton(18);
-			closeButton(26);
 		}
 	}
 
@@ -325,7 +319,6 @@ public final class AuctionMenu {
 
 		@Override
 		protected void draw() {
-			fill(Icon.filler());
 			set(10, Icon.of(auction ? Items.CLOCK : Items.EMERALD).name(auction ? "&6Timed auction" : "&aBuy it now")
 				.lore(auction ? "&7Bidders compete, the price starts at yours" : "&7Sold at once for your price", "&eClick to switch"), () -> {
 					auction = !auction;
@@ -348,8 +341,6 @@ public final class AuctionMenu {
 					new Place(player, auction, price, AuctionHouse.HOURS[hours]).open();
 				}
 			});
-			backButton(18);
-			closeButton(26);
 		}
 	}
 
@@ -369,13 +360,10 @@ public final class AuctionMenu {
 
 		@Override
 		protected void draw() {
-			fill(Icon.filler());
 			setSlot(13, new Slot(box, 0, 0, 0));
 			set(11, Icon.of(Items.PAPER).name("&6" + (auction ? "Auction from " : "For sale at ") + Txt.num(price))
 				.lore("&7Duration: &f" + hours + " hours", "&7Listing fee: &6" + Txt.num(AuctionHouse.listingFee(price))));
 			set(15, Icon.of(Items.EMERALD).name("&aList it").lore("&7Click once the item is in the slot"), this::list);
-			backButton(18);
-			closeButton(26);
 		}
 
 		private void list() {

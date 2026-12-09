@@ -13,7 +13,12 @@ import net.minecraft.world.item.Items;
 
 /**
  * A chest menu. Subclasses fill it in {@link #draw()}, which runs when it opens and on every {@link #refresh()}.
- * A menu opened from inside another one remembers it, so {@link #backButton} can return there.
+ * A menu opened from inside another one remembers it, so Back can return there.
+ *
+ * <p>Every menu has the same frame. The top and bottom rows are bars of gray panes: the top one takes a heading or
+ * filters, the bottom one takes Back on the left and Close on the right. The rows between hold the icons with a light
+ * gray pane between any two of them; {@link Layout} gives the slots. {@link #draw()} only places icons. Back, Close
+ * and the panes are put in whatever it left empty.
  */
 public abstract class Menu extends SimpleGui {
 	private Menu parent;
@@ -32,6 +37,44 @@ public abstract class Menu extends SimpleGui {
 			clearSlot(slot);
 		}
 		draw();
+		if (framed()) {
+			frame();
+		}
+	}
+
+	/** False for a menu that draws its own background. */
+	protected boolean framed() {
+		return true;
+	}
+
+	/** False for a menu that has its own way out, such as a yes or no question. */
+	protected boolean cornerButtons() {
+		return true;
+	}
+
+	/** Back and Close in the corners of the bottom bar, then panes in every slot that is still empty. */
+	private void frame() {
+		int bottom = bottom(0);
+		if (cornerButtons() && isFree(bottom)) {
+			backButton(bottom);
+		}
+		if (cornerButtons() && isFree(bottom + 8)) {
+			closeButton(bottom + 8);
+		}
+		for (int slot = 0; slot < getVirtualSize(); slot++) {
+			if (isFree(slot)) {
+				set(slot, slot < 9 || slot >= bottom ? Icon.filler() : Icon.spacer());
+			}
+		}
+	}
+
+	private boolean isFree(int slot) {
+		return getGuiElement(slot) == null && getCustomSlot(slot) == null;
+	}
+
+	/** A slot of the bottom bar by column. */
+	protected int bottom(int column) {
+		return (getHeight() - 1) * 9 + column;
 	}
 
 	/** Refreshes every {@code ticks} ticks while open; 0 turns it off. */
@@ -56,18 +99,7 @@ public abstract class Menu extends SimpleGui {
 	/** Fills every empty slot. */
 	protected void fill(Icon icon) {
 		for (int slot = 0; slot < getVirtualSize(); slot++) {
-			if (getGuiElement(slot) == null) {
-				set(slot, icon);
-			}
-		}
-	}
-
-	protected void border(Icon icon) {
-		int rows = getHeight();
-		for (int slot = 0; slot < getVirtualSize(); slot++) {
-			int row = slot / 9;
-			int col = slot % 9;
-			if (row == 0 || row == rows - 1 || col == 0 || col == 8) {
+			if (isFree(slot)) {
 				set(slot, icon);
 			}
 		}

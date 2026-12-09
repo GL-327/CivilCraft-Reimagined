@@ -23,7 +23,6 @@ final class TaxMenu extends Menu {
 
 	@Override
 	protected void draw() {
-		fill(Icon.filler());
 		Taxes.Kind[] kinds = Taxes.Kind.values();
 		for (int i = 0; i < kinds.length; i++) {
 			Taxes.Kind kind = kinds[i];
@@ -41,8 +40,6 @@ final class TaxMenu extends Menu {
 			interest.lore("&eLeft click: raise, right click: lower", "&eShift: smaller step");
 		}
 		set(22, interest, this::changeInterest);
-		backButton(27);
-		closeButton(35);
 	}
 
 	private void change(Taxes.Kind kind, ClickType click) {

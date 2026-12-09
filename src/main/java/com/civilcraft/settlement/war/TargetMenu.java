@@ -19,7 +19,7 @@ final class TargetMenu extends PagedMenu<Settlement> {
 	private final Settlement attacker;
 
 	private TargetMenu(ServerPlayer player, Settlement attacker) {
-		super(player, "&8Declare war on...", 5);
+		super(player, "&8Declare war on...");
 		this.attacker = attacker;
 	}
 

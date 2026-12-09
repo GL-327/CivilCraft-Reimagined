@@ -24,7 +24,6 @@ final class CourtMenu extends Menu {
 
 	@Override
 	protected void draw() {
-		fill(Icon.filler());
 		UUID me = player.getUUID();
 		long now = Government.now();
 		set(10, Icon.of(Items.WRITABLE_BOOK).name("&6Report a player").lore("&7For a server-rule matter.", "&7Two players must report before", "&7the Judge can open a case."),
@@ -50,8 +49,6 @@ final class CourtMenu extends Menu {
 				() -> new Cases(player).open());
 			set(22, Icon.of(Items.TOTEM_OF_UNDYING).name("&6Pardons").lore("&7End a jail or exile early"), () -> new Sentenced(player).open());
 		}
-		backButton(27);
-		closeButton(35);
 	}
 
 	private void report() {
@@ -70,7 +67,7 @@ final class CourtMenu extends Menu {
 	/** Players reported by two others, and open cases. */
 	static final class Cases extends PagedMenu<UUID> {
 		Cases(ServerPlayer player) {
-			super(player, "&8Cases", 4);
+			super(player, "&8Cases");
 		}
 
 		@Override
@@ -114,7 +111,6 @@ final class CourtMenu extends Menu {
 
 		@Override
 		protected void draw() {
-			fill(Icon.filler());
 			set(10, Icon.of(Items.GOLD_INGOT).name("&6Fine").lore("&7Up to &6" + Txt.num(Court.MAX_FINE) + " &7to the Treasury"),
 				() -> TextInput.askAmount(player, "&8Fine (coins)", "", amount -> done(Court.fine(player.getUUID(), caseId, amount, Government.now()), "Fined.")));
 			set(12, Icon.of(Items.IRON_BARS).name("&6Jail").lore("&7Up to " + Config.get().jailMaxMinutes + " minutes in the holding area",
@@ -123,7 +119,6 @@ final class CourtMenu extends Menu {
 			set(14, Icon.of(Items.BARRIER).name("&6Exile").lore("&7Up to " + Config.get().exileMaxHours + " hours out of the Capitol"),
 				() -> TextInput.askAmount(player, "&8Exile (hours)", "", hours -> done(Court.exile(player.getUUID(), caseId, (int) Math.min(hours, 100_000), Government.now()), "Exiled.")));
 			set(16, Icon.of(Items.PAPER).name("&6Dismiss the case"), () -> done(Court.dismiss(player.getUUID(), caseId), "Case dismissed."));
-			backButton(18);
 		}
 
 		private void done(String problem, String message) {
@@ -136,7 +131,7 @@ final class CourtMenu extends Menu {
 	/** Players serving a sentence, for pardons. */
 	static final class Sentenced extends PagedMenu<UUID> {
 		Sentenced(ServerPlayer player) {
-			super(player, "&8Pardons", 4);
+			super(player, "&8Pardons");
 		}
 
 		@Override

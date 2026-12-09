@@ -27,8 +27,6 @@ final class WindowMenu extends Menu {
 
 	@Override
 	protected void draw() {
-		border(Icon.filler());
-		backButton(45);
 		LocalDate declared = Instant.ofEpochMilli(war.declaredAt).atZone(Wars.ZONE).toLocalDate();
 		long now = System.currentTimeMillis();
 		for (int column = 0; column < COLUMNS.length; column++) {

@@ -52,8 +52,6 @@ final class TownMenu extends Menu {
 
 	@Override
 	protected void draw() {
-		border(Icon.filler());
-		closeButton(40);
 		set(4, Icon.of(Items.BANNER.pick(DyeColor.byName(settlement.color, DyeColor.WHITE))).name("&l" + ClaimRules.coloured(settlement))
 			.lore(overview()).glint());
 		if (role == null) {

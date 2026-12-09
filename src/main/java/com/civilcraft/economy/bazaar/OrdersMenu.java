@@ -18,7 +18,7 @@ final class OrdersMenu extends PagedMenu<OrdersMenu.Row> {
 	}
 
 	OrdersMenu(ServerPlayer player) {
-		super(player, "&8My orders", 4);
+		super(player, "&8My orders");
 		autoRefresh(40);
 	}
 

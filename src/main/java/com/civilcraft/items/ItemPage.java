@@ -37,7 +37,6 @@ final class ItemPage extends Menu {
 
 	@Override
 	protected void draw() {
-		fill(Icon.filler());
 		ItemStack shown = CustomItems.stack(item.id(), 1);
 		if (showUpgraded) {
 			ItemData.setUpgraded(shown, true);
@@ -57,9 +56,7 @@ final class ItemPage extends Menu {
 		drawRecipe();
 		set(INFO, Icon.of(Items.NAME_TAG).name("&fTier " + item.tier()).lore("&7Source: &f" + item.source().displayName(),
 			item.sellPrice() > 0 ? "&7Sells for &6" + Txt.num(item.sellPrice()) + " coins" : "&7Cannot be sold to NPCs"));
-		backButton(45);
 		set(49, Icon.of(Items.BOOKSHELF).name("&eUsed in").lore("&7Recipes that need this item"), () -> new UsedIn(player, item.id(), item.name()).open());
-		closeButton(53);
 	}
 
 	private void drawRecipe() {
@@ -124,7 +121,7 @@ final class ItemPage extends Menu {
 		private final String id;
 
 		UsedIn(ServerPlayer player, String id, String name) {
-			super(player, "&8Used in: " + name, 4);
+			super(player, "&8Used in: " + name);
 			this.id = id;
 		}
 

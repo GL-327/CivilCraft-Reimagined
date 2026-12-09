@@ -67,7 +67,6 @@ final class CollectionsMenu {
 
 		@Override
 		protected void draw() {
-			fill(Icon.filler());
 			for (int i = 0; i < CATEGORIES.length; i++) {
 				Skill skill = CATEGORIES[i];
 				int tiers = 0;
@@ -78,8 +77,6 @@ final class CollectionsMenu {
 				set(11 + i, Icon.of(CATEGORY_ICONS[i]).name("&f" + skill.displayName).lore("&7Collections: &f" + collections.size(),
 					"&7Tiers: &f" + tiers + "&7/" + collections.size() * Collection.MAX_TIER), () -> new Category(player, skill).open());
 			}
-			backButton(18);
-			closeButton(22);
 		}
 	}
 
@@ -93,7 +90,6 @@ final class CollectionsMenu {
 
 		@Override
 		protected void draw() {
-			fill(Icon.filler());
 			List<Collection> collections = CollectionTable.of(skill);
 			for (int i = 0; i < collections.size(); i++) {
 				Collection collection = collections.get(i);
@@ -113,8 +109,6 @@ final class CollectionsMenu {
 				set(10 + (i / 7) * 9 + i % 7, Icon.of(collection.icon()).name("&f" + collection.name()).lore(lore),
 					() -> new Detail(player, collection).open());
 			}
-			backButton(27);
-			closeButton(31);
 		}
 
 		private static String bar(long count, long low, long high) {
@@ -133,7 +127,6 @@ final class CollectionsMenu {
 
 		@Override
 		protected void draw() {
-			fill(Icon.filler());
 			long count = Collecting.count(player, collection.key());
 			int tier = collection.tierOf(count);
 			for (int t = 1; t <= Collection.MAX_TIER; t++) {
@@ -157,8 +150,6 @@ final class CollectionsMenu {
 				}
 			}
 			set(4, Icon.of(collection.icon()).name("&f" + collection.name()).lore("&7Collected: &f" + Txt.num(count)));
-			backButton(36);
-			closeButton(40);
 		}
 	}
 }

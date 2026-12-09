@@ -26,9 +26,6 @@ final class StationsMenu extends Menu {
 
 	@Override
 	protected void draw() {
-		border(Icon.filler());
-		backButton(22);
-		closeButton(26);
 		int slot = 10;
 		for (Tiers.Tier tier : Tiers.ALL) {
 			for (String id : tier.stations()) {

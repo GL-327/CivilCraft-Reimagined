@@ -26,7 +26,6 @@ final class RecipePick extends Menu {
 
 	@Override
 	protected void draw() {
-		border(Icon.filler());
 		for (int i = 0; i < options.size() && i < PER_ROW * 2; i++) {
 			Recipe recipe = options.get(i);
 			int slot = FIRST_SLOT + i % PER_ROW + i / PER_ROW * 9;
@@ -35,7 +34,6 @@ final class RecipePick extends Menu {
 				chosen.accept(recipe);
 			});
 		}
-		closeButton(31);
 	}
 
 	static String title(Recipe recipe) {

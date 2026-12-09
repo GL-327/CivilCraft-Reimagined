@@ -40,7 +40,6 @@ public final class RelicBag {
 		@Override
 		protected void draw() {
 			Data data = Profiles.of(player).get(KEY);
-			border(Icon.filler());
 			set(4, Icon.of(Items.PAPER).name("&6Relic Bag &7(" + data.relics.size() + "/" + data.slots + ")")
 				.lore("&7Each relic counts once, whatever", "&7is in the bag.", "&7More slots: the Relic Curator at the Capitol."));
 			for (int i = 0; i < Slots.MAX; i++) {
@@ -68,8 +67,6 @@ public final class RelicBag {
 					set(base, Icon.of(player.getInventory().getItem(inventorySlot)).lore("&eClick to put in the bag"), () -> put(inventorySlot));
 				}
 			}
-			backButton(36);
-			closeButton(44);
 		}
 
 		/** Inventory slots holding relics, first seven. */

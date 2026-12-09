@@ -36,7 +36,6 @@ final class AltarMenu extends Menu {
 
 	@Override
 	protected void draw() {
-		border(Icon.filler());
 		Quest quest = Slayers.quest(player);
 		if (family != null) {
 			drawFamily(family);
@@ -45,8 +44,6 @@ final class AltarMenu extends Menu {
 		} else {
 			drawFamilies();
 		}
-		backButton((getHeight() - 1) * 9);
-		closeButton((getHeight() - 1) * 9 + 8);
 	}
 
 	private void drawFamilies() {

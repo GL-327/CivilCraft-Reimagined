@@ -13,7 +13,7 @@ import net.minecraft.world.item.Items;
 /** The secret ballot: one Chair and one Judge candidate, changeable until voting ends. */
 final class BallotMenu extends PagedMenu<Candidate> {
 	BallotMenu(ServerPlayer player) {
-		super(player, "&8Ballot", 5);
+		super(player, "&8Ballot");
 		autoRefresh(100);
 	}
 

@@ -39,8 +39,29 @@ public final class Icon {
 		return new Icon(() -> copy, false);
 	}
 
+	/** The gray pane of the top and bottom bars. */
 	public static Icon filler() {
 		return of(Items.STAINED_GLASS_PANE.gray()).name("&r");
+	}
+
+	/** The light gray pane that sits between two icons. */
+	public static Icon spacer() {
+		return of(Items.STAINED_GLASS_PANE.lightGray()).name("&r");
+	}
+
+	/** The same icon again, so one can be changed without the other. */
+	public Icon copy() {
+		Icon copy = new Icon(base, plainTooltip);
+		copy.name = name;
+		copy.lore.addAll(lore);
+		copy.glint = glint;
+		copy.count = count;
+		return copy;
+	}
+
+	/** The name without colours, for searching and for lists. */
+	public String plainName() {
+		return name == null ? base.get().getHoverName().getString() : name.getString();
 	}
 
 	public Icon name(String text) {

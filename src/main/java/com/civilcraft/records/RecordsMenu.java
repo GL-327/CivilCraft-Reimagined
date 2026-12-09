@@ -20,7 +20,7 @@ public final class RecordsMenu extends PagedMenu<Doc> {
 	private static final int ROWS = 5;
 
 	private RecordsMenu(ServerPlayer player) {
-		super(player, "&8Records", ROWS);
+		super(player, "&8Records");
 	}
 
 	public static void open(ServerPlayer player) {

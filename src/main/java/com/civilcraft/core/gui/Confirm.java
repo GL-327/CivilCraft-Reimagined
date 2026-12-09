@@ -19,8 +19,12 @@ public final class Confirm extends Menu {
 	}
 
 	@Override
+	protected boolean cornerButtons() {
+		return false;
+	}
+
+	@Override
 	protected void draw() {
-		fill(Icon.filler());
 		set(4, summary);
 		set(11, Icon.of(Items.CONCRETE.lime()).name("&a&lConfirm"), () -> {
 			close();

@@ -23,7 +23,6 @@ final class GovMenu extends Menu {
 
 	@Override
 	protected void draw() {
-		border(Icon.filler());
 		UUID me = player.getUUID();
 		long now = Government.now();
 		State s = Government.state();
@@ -70,8 +69,6 @@ final class GovMenu extends Menu {
 					open();
 				}));
 		}
-		backButton(45);
-		closeButton(53);
 	}
 
 	private Icon holder(Item item, String title, UUID holder, String... about) {

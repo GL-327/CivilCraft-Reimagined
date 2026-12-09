@@ -24,7 +24,6 @@ final class ImpeachMenu extends Menu {
 
 	@Override
 	protected void draw() {
-		fill(Icon.filler());
 		Office[] offices = Office.values();
 		for (int i = 0; i < offices.length; i++) {
 			Office office = offices[i];
@@ -35,8 +34,6 @@ final class ImpeachMenu extends Menu {
 			Poll poll = appeals.get(i);
 			set(19 + i, pollIcon(poll, Icon.of(Items.PAPER).name("&6" + Polls.describe(poll))), click -> vote(poll, click));
 		}
-		backButton(27);
-		closeButton(35);
 	}
 
 	private Icon officeIcon(Office office) {

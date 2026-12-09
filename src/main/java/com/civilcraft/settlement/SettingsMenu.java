@@ -23,9 +23,6 @@ final class SettingsMenu extends Menu {
 
 	@Override
 	protected void draw() {
-		border(Icon.filler());
-		backButton(22);
-		closeButton(26);
 		DyeColor dye = DyeColor.byName(settlement.color, DyeColor.WHITE);
 		set(11, Icon.of(Items.BANNER.pick(dye)).name("&eName colour").lore("&7Now: " + ClaimRules.coloured(settlement), "", "&aClick for the next colour"), () -> {
 			settlement.color = DyeColor.byId((dye.getId() + 1) % DyeColor.values().length).getName();

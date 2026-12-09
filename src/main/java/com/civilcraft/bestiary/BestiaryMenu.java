@@ -21,13 +21,10 @@ final class BestiaryMenu extends Menu {
 
 	@Override
 	protected void draw() {
-		fill(Icon.filler());
 		BestiaryFamily[] families = BestiaryFamily.values();
 		for (int i = 0; i < families.length; i++) {
 			set(10 + (i / 7) * 9 + i % 7, icon(families[i]));
 		}
-		backButton(36);
-		closeButton(40);
 	}
 
 	private Icon icon(BestiaryFamily family) {

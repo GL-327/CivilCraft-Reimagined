@@ -24,7 +24,6 @@ public final class CrisisMenu extends Menu {
 
 	@Override
 	protected void draw() {
-		border(Icon.filler());
 		CrisisEngine engine = Crises.engine();
 		CrisisType type = Crises.active();
 		boolean ruler = player.getUUID().equals(Government.ruler());
@@ -60,8 +59,6 @@ public final class CrisisMenu extends Menu {
 			}
 		}
 		portfolio(ruler);
-		backButton(27);
-		closeButton(35);
 	}
 
 	private static Item icon(CrisisType type) {

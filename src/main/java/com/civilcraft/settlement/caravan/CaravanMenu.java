@@ -33,8 +33,6 @@ public final class CaravanMenu extends Menu {
 
 	@Override
 	protected void draw() {
-		border(Icon.filler());
-		backButton(36);
 		Caravan out = Caravans.of(player.getUUID());
 		if (out != null) {
 			onTheRoad(out);

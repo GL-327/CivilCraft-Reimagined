@@ -24,7 +24,7 @@ final class CoupMenu extends PagedMenu<ServerPlayer> {
 	private boolean fromFund;
 
 	CoupMenu(ServerPlayer player, Station station) {
-		super(player, "&8Seize the Capitol", 5);
+		super(player, "&8Seize the Capitol");
 		this.station = station;
 	}
 

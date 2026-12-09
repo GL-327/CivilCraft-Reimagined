@@ -65,7 +65,6 @@ final class SkillsMenu extends Menu {
 
 	@Override
 	protected void draw() {
-		border(Icon.filler());
 		SkillData data = Skills.data(player);
 		Skill[] skills = Skill.values();
 		for (int i = 0; i < skills.length; i++) {
@@ -76,8 +75,6 @@ final class SkillsMenu extends Menu {
 		}
 		set(4, Icon.of(Items.NETHER_STAR).name("&6Total skill levels").lore("&f" + data.totalLevels() + "&8/&f" + skills.length * SkillMath.MAX_LEVEL,
 			"", "&7Glowing skills have a perk", "&7waiting to be chosen."));
-		backButton(18);
-		closeButton(22);
 	}
 
 	private static boolean hasOpenChoice(SkillData data, Skill skill) {

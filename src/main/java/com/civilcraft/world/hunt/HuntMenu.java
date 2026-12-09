@@ -48,7 +48,6 @@ final class HuntMenu extends Menu {
 
 	@Override
 	protected void draw() {
-		border(Icon.filler());
 		Hunt.Run run = Hunt.run();
 		List<String> status = new ArrayList<>();
 		if (run != null) {
@@ -67,10 +66,8 @@ final class HuntMenu extends Menu {
 		}
 		drawStanding(run);
 		drawBoard();
-		backButton(45);
 		set(49, Icon.of(Items.EMERALD).name("&aHuntmaster's shop").lore("&7Spend Hunter's Marks on relics and pets.",
 			nearHuntmaster(player) ? "&aThe Huntmaster is here." : "&7Trading is at the Huntmaster in the Capitol."), () -> new Shop(player, nearHuntmaster(player)).open());
-		closeButton(53);
 	}
 
 	private Icon quarryIcon(Quarry.Def def, Hunt.Run run) {
@@ -154,7 +151,6 @@ final class HuntMenu extends Menu {
 
 		@Override
 		protected void draw() {
-			fill(Icon.filler());
 			int held = Hunt.countTokens(player);
 			for (int i = 0; i < OFFERS.size(); i++) {
 				Offer offer = OFFERS.get(i);
@@ -164,8 +160,6 @@ final class HuntMenu extends Menu {
 				lore.add(!atHuntmaster ? "&cVisit the Huntmaster to trade" : held >= offer.price() ? "&aClick to buy" : "&cNot enough Marks");
 				set(10 + i * 2, Icon.of(offer.icon()).name("&f" + offer.name()).lore(lore), () -> buy(offer));
 			}
-			backButton(18);
-			closeButton(26);
 		}
 
 		private void buy(Offer offer) {

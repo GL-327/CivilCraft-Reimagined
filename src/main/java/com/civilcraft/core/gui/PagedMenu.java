@@ -1,29 +1,34 @@
 package com.civilcraft.core.gui;
 
 import eu.pb4.sgui.api.ClickType;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import java.util.function.Predicate;
-import net.minecraft.ChatFormatting;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.Items;
 
 /**
- * A list of entries over several pages, with optional text search and category tabs.
- * The bottom row holds Back, Search, Previous, the page number, Next and Close; tabs take the top row.
+ * A list of entries over several pages, with optional text search and category tabs. Every list is six rows: the
+ * entries sit five to a row between the bars, the top bar holds the tabs and Search, and the bottom bar holds Back,
+ * Previous, the page number, Next and Close. A subclass with buttons of its own puts them on the free even columns
+ * of the top bar after calling {@code super.draw()}.
  */
 public abstract class PagedMenu<T> extends Menu {
 	public record Tab<T>(Icon icon, Predicate<T> filter) {
 	}
 
-	private final int rows;
+	/** Entries on one page. */
+	public static final int PAGE = 4 * Layout.PER_ROW;
+	/** The slot of the top bar that Search takes. */
+	protected static final int SEARCH = 8;
+
 	private int page;
 	private int tab;
 	private String query;
 
-	protected PagedMenu(ServerPlayer player, String title, int rows) {
-		super(player, title, Math.max(3, rows));
-		this.rows = Math.max(3, rows);
+	protected PagedMenu(ServerPlayer player, String title) {
+		super(player, title, 6);
 	}
 
 	protected abstract List<T> entries();
@@ -39,53 +44,76 @@ public abstract class PagedMenu<T> extends Menu {
 	}
 
 	protected String searchText(T entry) {
-		return ChatFormatting.stripFormatting(icon(entry).stack().getHoverName().getString());
+		return icon(entry).plainName();
 	}
 
-	/** Category tabs for the top row (at most 9). The first tab is selected first, so add an "All" tab yourself. */
+	/** Category tabs for the top bar. The first tab is selected first, so add an "All" tab yourself. */
 	protected List<Tab<T>> tabs() {
 		return List.of();
+	}
+
+	/**
+	 * How many tabs fit on the top bar, placed from the left with a pane between each. With more tabs than this they
+	 * become one button on the left that steps through them. Lower it to keep columns free for your own buttons.
+	 */
+	protected int tabSlots() {
+		return searchable() ? 4 : 5;
+	}
+
+	/** What the middle of an empty list says. */
+	protected String emptyText() {
+		return query == null ? "&7Nothing here yet" : "&7Nothing matches &f" + query;
 	}
 
 	@Override
 	protected void draw() {
 		List<Tab<T>> tabs = tabs();
-		int firstSlot = tabs.isEmpty() ? 0 : 9;
-		int capacity = (rows - 1) * 9 - firstSlot;
 		tab = Math.min(tab, Math.max(0, tabs.size() - 1));
-
 		Predicate<T> inTab = tabs.isEmpty() ? entry -> true : tabs.get(tab).filter();
 		List<T> shown = entries().stream().filter(inTab).filter(this::matchesQuery).toList();
-		int pages = Math.max(1, (shown.size() + capacity - 1) / capacity);
+		int pages = Math.max(1, (shown.size() + PAGE - 1) / PAGE);
 		page = Math.min(page, pages - 1);
-
-		for (int i = 0; i < capacity && page * capacity + i < shown.size(); i++) {
-			T entry = shown.get(page * capacity + i);
-			set(firstSlot + i, icon(entry), click -> clicked(entry, click));
+		for (int i = 0; i < PAGE && page * PAGE + i < shown.size(); i++) {
+			T entry = shown.get(page * PAGE + i);
+			set(Layout.list(1, i), icon(entry), click -> clicked(entry, click));
 		}
-		for (int i = 0; i < tabs.size() && i < 9; i++) {
-			int index = i;
-			Icon icon = tabs.get(i).icon();
-			set(i, index == tab ? icon.glint() : icon, () -> selectTab(index));
+		if (shown.isEmpty()) {
+			set(22, Icon.of(Items.COBWEB).name(emptyText()));
 		}
-		drawBottomRow(pages);
-	}
-
-	private void drawBottomRow(int pages) {
-		int base = (rows - 1) * 9;
-		backButton(base);
+		drawTabs(tabs);
 		if (searchable()) {
-			set(base + 2, Icon.of(Items.SPYGLASS).name("&eSearch")
-				.lore(query == null ? "&7Click to search" : "&7Showing: &f" + query, "&8Right click to clear"), this::searchClicked);
+			set(SEARCH, Icon.of(Items.SPYGLASS).name("&eSearch")
+				.lore(query == null ? "&7Click to type a search" : "&7Showing: &f" + query, "&8Right click to clear"), this::searchClicked);
 		}
 		if (page > 0) {
-			set(base + 3, Icon.of(Items.ARROW).name("&ePrevious page"), () -> turn(-1));
+			set(bottom(2), Icon.of(Items.ARROW).name("&ePrevious page"), () -> turn(-1));
 		}
-		set(base + 4, Icon.of(Items.PAPER).name("&fPage " + (page + 1) + "/" + pages));
+		set(bottom(4), Icon.of(Items.PAPER).name("&fPage " + (page + 1) + " of " + pages)
+			.lore("&7" + shown.size() + (shown.size() == 1 ? " entry" : " entries")).count(Math.min(page + 1, 64)));
 		if (page < pages - 1) {
-			set(base + 5, Icon.of(Items.ARROW).name("&eNext page"), () -> turn(1));
+			set(bottom(6), Icon.of(Items.ARROW).name("&eNext page"), () -> turn(1));
 		}
-		closeButton(base + 8);
+	}
+
+	private void drawTabs(List<Tab<T>> tabs) {
+		if (tabs.size() <= tabSlots()) {
+			for (int i = 0; i < tabs.size(); i++) {
+				int index = i;
+				Icon icon = tabs.get(i).icon();
+				set(i * 2, index == tab ? icon.glint() : icon, () -> selectTab(index));
+			}
+			return;
+		}
+		List<String> lines = new ArrayList<>();
+		for (int i = 0; i < tabs.size(); i++) {
+			lines.add((i == tab ? "&a\u00bb &f" : "&8  &7") + tabs.get(i).icon().plainName());
+		}
+		lines.add("");
+		lines.add("&eClick: next");
+		lines.add("&eRight click: previous");
+		Icon current = tabs.get(tab).icon();
+		set(0, current.copy().name("&eShowing: &f" + current.plainName()).lore(lines).glint(),
+			click -> selectTab(Math.floorMod(tab + (click.isRight ? -1 : 1), tabs.size())));
 	}
 
 	private boolean matchesQuery(T entry) {

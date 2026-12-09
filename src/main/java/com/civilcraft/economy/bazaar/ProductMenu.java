@@ -67,7 +67,6 @@ final class ProductMenu extends Menu {
 		set(43, Icon.of(Items.WRITABLE_BOOK).name("&aNew buy order").lore("&7Name your price and wait", "&7for a seller. Coins are held."), this::newBuyOrder);
 		set(52, Icon.of(Items.CHEST).name("&6New sell offer").lore("&7Name your price and wait", "&7for a buyer. Items are held."), this::newSellOffer);
 		set(51, Icon.of(Items.HOPPER).name("&eMy orders").lore("&7Claim and cancel"), () -> new OrdersMenu(player).open());
-		backButton(53);
 	}
 
 	private static List<String> depth(List<OrderBook.Level> levels, String empty) {

@@ -20,7 +20,7 @@ final class ShopMenu extends PagedMenu<Entry> {
 	private final Category category;
 
 	ShopMenu(ServerPlayer player, Category category) {
-		super(player, "&8" + category.label, 6);
+		super(player, "&8" + category.label);
 		this.category = category;
 		autoRefresh(40);
 	}

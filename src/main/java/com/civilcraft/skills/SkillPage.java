@@ -36,9 +36,6 @@ final class SkillPage extends Menu {
 		set(46, sources());
 		set(48, perLevel());
 		set(50, respecIcon(), this::respec);
-		fill(Icon.filler());
-		backButton(45);
-		closeButton(53);
 	}
 
 	private Icon perkIcon(SkillData data, Perk perk) {
