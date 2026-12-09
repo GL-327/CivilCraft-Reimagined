@@ -149,11 +149,12 @@ Everything must read as written by a person.
 
 ## 12. Open questions for the owner
 
+Answered by the owner on 2026-12-09: the players are Division 5, as this document says. Where his newer text says Division 6, read Division 5.
+
 The owner's newer text disagrees with this document in the places below. Until he answers, the document's version stays in force, in this file and in the game. Where a row says both are kept, the two can be read together and both are in the game. Of every other row only the document's version is in the game.
 
 | Question | This document says | The newer text says |
 |---|---|---|
-| Which Division are the players? | Division 5. Sections 1, 2 and 5 say so. So do the records (batch 5, the termination order) and Drius's prompt | Division 6 |
 | Why did the survivors live? | The chips of Division 5 had a major fault. They wiped memory and left their people alive. The records back it: batch 5 failed the bench test on the discharge circuit | Her protective initiative protected them from the command that should have killed them. They had a prototype of her, without the same safeguards |
 | What became of the first tunnel? | MFLUX destroyed it in 2025. The station plan is stamped DESTROYED | MFLUX shut it down fully and locked the first doorway |
 | What is Charadrius and where does its name come from? | The protocol that binds the AIs. The name was first used in 1986 for a project to copy traits out of people into a "messiah", which made monstrosities | The armour project's name. MFLUX chose it because it wanted to create "the messiah" through the technology of the other worlds. Drius is named after it |
