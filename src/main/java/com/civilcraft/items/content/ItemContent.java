@@ -26,6 +26,16 @@ public final class ItemContent {
 		Hpebm.register();
 		ChaseGear.register();
 		MakeshiftGear.register();
+		HandmadeGear.register();
+		ArmoryGear.register();
+		OddFinds.register();
+		TidewaterGear.register();
+		SeasonGear.register();
+		VoidstoneGear.register();
+		ContainmentGear.register();
+		FieldIssue.register();
+		RiftGear.register();
+		Marvels.register();
 		SettlementItems.register();
 		EconomyItems.register();
 		EnchantBooks.register();

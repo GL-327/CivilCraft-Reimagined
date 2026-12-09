@@ -3,10 +3,13 @@ package com.civilcraft.mobs;
 import com.civilcraft.items.enchant.Enchants;
 import com.civilcraft.slayer.Slayers;
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.concurrent.ThreadLocalRandom;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.biome.Biomes;
+import org.jspecify.annotations.Nullable;
 
 /**
  * Rare materials on top of the Feral Essence a tiered kill already pays: Feral Hearts, the family's common and
@@ -29,7 +32,21 @@ public final class RareRolls {
 		new Row(0.25, 0.50, 0.10, 0.06)
 	};
 
+	/** An item a content class wants tiered mobs to carry. */
+	private record Find(String item, int minTier, @Nullable Family family, double chance) {
+	}
+
+	private static final Map<String, Find> FINDS = new LinkedHashMap<>();
+
 	private RareRolls() {
+	}
+
+	/**
+	 * Puts an item on tiered mobs without editing this table: mobs of {@code family} (any family when null) from
+	 * {@code minTier} up roll it at {@code chance} a kill, before Magic Find. Only tier 4 and above roll at all.
+	 */
+	public static void find(String item, int minTier, @Nullable Family family, double chance) {
+		FINDS.put(item + ":" + family, new Find(item, minTier, family, chance));
 	}
 
 	public static void init() {
@@ -85,6 +102,11 @@ public final class RareRolls {
 		String curio = com.civilcraft.items.content.Curios.forTier(tier, ThreadLocalRandom.current().nextDouble());
 		if (curio != null) {
 			drops.add(Loot.rare(curio, com.civilcraft.items.content.Curios.chance(tier)));
+		}
+		for (Find find : FINDS.values()) {
+			if (tier >= find.minTier() && (find.family() == null || find.family() == family)) {
+				drops.add(Loot.rare(find.item(), find.chance()));
+			}
 		}
 		return Loot.of(drops.toArray(Loot.Drop[]::new));
 	}
