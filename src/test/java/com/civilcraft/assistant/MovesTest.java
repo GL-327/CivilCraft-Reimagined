@@ -39,4 +39,16 @@ class MovesTest {
 		assertNotEquals("", Moves.names());
 		assertTrue(Moves.names().endsWith(" and home"));
 	}
+
+	@Test
+	void aWalkThatGoesNowhereIsNotAnnounced() {
+		assertNotNull(Moves.nowhere("home", 0, 60, true));
+		assertNull(Moves.nowhere("home", 30, 60, true));
+		assertNotNull(Moves.nowhere("cross", 0, 60, false));
+		assertNull(Moves.nowhere("cross", 0, 60, true));
+		assertNotNull(Moves.nowhere("wander", 0, 0, true));
+		assertNull(Moves.nowhere("wander", 0, 60, true));
+		assertNull(Moves.nowhere("twirl", 0, 0, false));
+		assertNull(Moves.nowhere(null, 0, 0, false));
+	}
 }

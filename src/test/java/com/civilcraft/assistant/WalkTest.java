@@ -235,4 +235,22 @@ class WalkTest {
 		assertEquals("cross", asked.direction().move());
 		assertEquals("home", Direction.parse(ScriptedBrain.answer("Sam", "go back to your spot")).direction().move());
 	}
+
+	@Test
+	void sheNeverComesToRestInFrontOfTheHotbar() {
+		// On either side she may stop where she is.
+		for (int place : new int[] {0, 30, 60, Stage.MIRROR, Stage.MIRROR - 40}) {
+			assertEquals(place, Stage.restAt(place));
+		}
+		// Between them she walks on to the nearer side.
+		assertEquals(0, Stage.restAt(-1));
+		assertEquals(0, Stage.restAt(Stage.MIRROR / 2 + 1));
+		assertEquals(Stage.MIRROR, Stage.restAt(Stage.MIRROR / 2 - 1));
+		assertEquals(Stage.MIRROR, Stage.restAt(Stage.MIRROR + 1));
+		for (int place = Stage.MIRROR + 1; place < 0; place++) {
+			int rest = Stage.restAt(place);
+			assertTrue(rest == 0 || rest == Stage.MIRROR, "from " + place);
+			assertTrue(Math.abs(rest - place) <= -Stage.MIRROR / 2, "from " + place);
+		}
+	}
 }

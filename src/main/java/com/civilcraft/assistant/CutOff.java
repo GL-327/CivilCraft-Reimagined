@@ -22,6 +22,7 @@ final class CutOff {
 	static final String SILENCED = "I'll talk when he isn't listening.";
 	static final double SCRIPTED_CHANCE = 0.15;
 	private static final String GLITCH = "ABCDEFGHJKMNPRSTUVWXYZ";
+	private static final Pattern GLITCH_AT_END = Pattern.compile("&k[" + GLITCH + "]{3}$");
 	/** The marker as models really write it: any case, sometimes with spaces inside the brackets. */
 	private static final Pattern MARKER_PATTERN = Pattern.compile("\\[\\s*cut\\s*\\]", Pattern.CASE_INSENSITIVE);
 
@@ -77,6 +78,12 @@ final class CutOff {
 		return out.toString();
 	}
 
+	/** Where the glitch of a cut-off starts at the end of a line, or -1. Nothing else in her words is ever read as a colour code. */
+	static int glitchAt(String text) {
+		Matcher match = GLITCH_AT_END.matcher(text);
+		return match.find() ? match.start() : -1;
+	}
+
 	static String recovery(int pick) {
 		return RECOVERY.get(Math.floorMod(pick, RECOVERY.size()));
 	}
@@ -87,9 +94,5 @@ final class CutOff {
 	 */
 	static String scriptedLeak(double roll, int pick) {
 		return roll < SCRIPTED_CHANCE && pick >= 0 ? Leaks.ALL.get(Math.floorMod(pick, Leaks.ALL.size())).line() + " " + MARKER : null;
-	}
-
-	void forget(UUID player) {
-		last.remove(player);
 	}
 }

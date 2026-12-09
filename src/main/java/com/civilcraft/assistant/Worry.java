@@ -8,7 +8,6 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ThreadLocalRandom;
-import net.fabricmc.fabric.api.entity.event.v1.ServerPlayerEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.minecraft.server.level.ServerPlayer;
 
@@ -58,6 +57,8 @@ final class Worry {
 	/** After any of these she waits this long before a grudge, so two warnings do not come on top of each other. */
 	static final long QUIET_TICKS = 100;
 	private static final int SCAN_TICKS = 20;
+	/** She looks for a grudge every this many scans, every five seconds. */
+	static final int GRUDGE_SCANS = 5;
 
 	private static final Map<UUID, EnumMap<Kind, Long>> LAST = new HashMap<>();
 	/** The line each player last heard from each set of her lines, so the same one never comes twice running. */
@@ -68,10 +69,7 @@ final class Worry {
 
 	static void init() {
 		ServerLifecycleEvents.SERVER_STARTED.register(server -> Tasks.every(SCAN_TICKS, Worry::scan));
-		ServerPlayerEvents.LEAVE.register(player -> {
-			LAST.remove(player.getUUID());
-			USED.remove(player.getUUID());
-		});
+		// The pauses, the grudge's among them, are kept until the server stops, so a relog does not bring a warning straight back.
 		ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
 			LAST.clear();
 			USED.clear();
@@ -138,6 +136,11 @@ final class Worry {
 		return null;
 	}
 
+	/** True on the scans she looks around for a grudge on: one in every few, as it means going through everything near. */
+	static boolean grudgeScan(long now) {
+		return now / SCAN_TICKS % GRUDGE_SCANS == 0;
+	}
+
 	/** True when she has said none of these things in the last {@code gap} ticks. */
 	static boolean quiet(long now, Map<Kind, Long> last, long gap) {
 		for (Long at : last.values()) {
@@ -162,7 +165,7 @@ final class Worry {
 			Kind kind = worst(view, now, last);
 			if (kind == null) {
 				// Nothing worse on: what killed them last time, if it is near again.
-				if (rested(now, last.get(Kind.GRUDGE), Grudges.GAP_TICKS) && quiet(now, last, QUIET_TICKS)) {
+				if (rested(now, last.get(Kind.GRUDGE), Grudges.GAP_TICKS) && quiet(now, last, QUIET_TICKS) && grudgeScan(now)) {
 					Grudges.Sighting seen = Grudges.near(player);
 					if (seen != null) {
 						last.put(Kind.GRUDGE, now);

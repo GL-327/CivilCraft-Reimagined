@@ -12,7 +12,6 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
-import net.fabricmc.fabric.api.entity.event.v1.ServerPlayerEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.minecraft.server.level.ServerPlayer;
 
@@ -51,7 +50,7 @@ final class Town {
 
 	static void init() {
 		ServerLifecycleEvents.SERVER_STARTED.register(server -> Tasks.every(LOOK_TICKS, Town::look));
-		ServerPlayerEvents.LEAVE.register(player -> TIER_SAID.remove(player.getUUID()));
+		// Kept until the server stops, so a relog does not bring the line straight back.
 		ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
 			TIER_SAID.clear();
 			WARNED.clear();

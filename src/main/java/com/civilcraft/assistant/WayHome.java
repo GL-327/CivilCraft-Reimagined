@@ -165,6 +165,10 @@ final class WayHome {
 			player.sendSystemMessage(Txt.of("&7(" + Assistant.name() + " is asleep.)"));
 			return 0;
 		}
+		if (Reboot.active(player)) {
+			player.sendSystemMessage(Txt.of("&7(" + Assistant.name() + " is restarting)"));
+			return 0;
+		}
 		if (Assistant.silenced(player)) {
 			Assistant.answer(player, CutOff.SILENCED, Direction.guess(CutOff.SILENCED));
 			return 0;

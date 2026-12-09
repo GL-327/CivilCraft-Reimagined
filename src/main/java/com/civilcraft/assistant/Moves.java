@@ -40,6 +40,22 @@ final class Moves {
 		return name == null ? null : ALL.get(name.strip().toLowerCase(Locale.ROOT));
 	}
 
+	/**
+	 * What she says instead of a walk that would take her nowhere, or null when it takes her somewhere or is no walk. {@code place}
+	 * is where she stands, {@code roam} and {@code cross} how far she may go and whether across the hotbar.
+	 */
+	static String nowhere(String move, int place, int roam, boolean cross) {
+		if (move == null) {
+			return null;
+		}
+		return switch (move) {
+			case "home" -> place == 0 ? "I'm already in my spot." : null;
+			case "cross" -> !cross ? "I'd better stay on this side of the hotbar." : Stage.across(place, roam, true) == place ? "There's no room over there." : null;
+			case "wander" -> roam <= 0 ? "I'll stay right here, if it's all the same to you." : null;
+			default -> null;
+		};
+	}
+
 	/** The names, for a player who asked for something else. */
 	static String names() {
 		return Surroundings.listed(List.copyOf(ALL.keySet()));

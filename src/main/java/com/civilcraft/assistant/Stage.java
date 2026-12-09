@@ -234,6 +234,12 @@ public final class Stage {
 		return actor != null && actor.out;
 	}
 
+	/** Where she stands now, in GUI pixels right of her usual spot. In the sidebar, or on her way in or out, she is on her spot. */
+	static int place(ServerPlayer player) {
+		Actor actor = ACTORS.get(player.getUUID());
+		return actor != null && actor.out && actor.leaving < 0 ? where(actor) : 0;
+	}
+
 	/** Where she is, in words the model can use. */
 	static String whereabouts(ServerPlayer player) {
 		if (out(player)) {
@@ -320,13 +326,35 @@ public final class Stage {
 		}
 	}
 
-	/** She stops walking where she is. The next tick she faces the front again. */
+	/**
+	 * She stops walking where she is. The next tick she faces the front again. Stopped in front of the hotbar, she walks on to the
+	 * nearer of her two sides instead and faces the front once she is there.
+	 */
 	private static void halt(Actor actor) {
+		if (actor.walk != null) {
+			stop(actor);
+			int rest = restAt(actor.place);
+			if (rest != actor.place) {
+				walk(actor, rest, Tasks.tick());
+			}
+		}
+	}
+
+	/** She stops walking where she is, wherever that is: for when she is leaving anyway. */
+	private static void stop(Actor actor) {
 		if (actor.walk != null) {
 			actor.place = actor.pace != null ? actor.pace.x() : actor.place;
 			actor.walk = null;
 			actor.pace = null;
 		}
+	}
+
+	/** Where she may come to rest from this place: the nearer of her two spots when it is between them, in the player's way, or the place itself. */
+	static int restAt(int place) {
+		if (place <= MIRROR || place >= 0) {
+			return place;
+		}
+		return onLeft(place) ? MIRROR : 0;
 	}
 
 	/** Back on her usual spot at once, for when she appears there anew. */
@@ -355,7 +383,7 @@ public final class Stage {
 
 	private static void stepIn(Actor actor, long now) {
 		if (actor.out && actor.leaving < 0) {
-			halt(actor);
+			stop(actor);
 			actor.leaving = now;
 			actor.motion = Motion.SKIP;
 			actor.motionSince = now;
@@ -413,9 +441,21 @@ public final class Stage {
 		long now = Tasks.tick();
 		halt(actor);
 		actor.toLying = true;
-		// Out, she is seen going down. In, there is nothing to dim: she is simply found asleep, coming up out of the dark.
-		actor.turning = actor.out ? now : now - FADE_TICKS;
+		// She lies down on her own spot: away from it, she walks back there first and goes down once she has arrived.
+		boolean away = actor.out && actor.leaving < 0 && actor.place != 0;
+		if (away) {
+			walk(actor, 0, now);
+		}
+		actor.turning = lieDownAt(actor.out, now, away ? actor.walkSince + actor.walk.ticks() : now);
 		show(player, actor, now);
+	}
+
+	/**
+	 * The tick she starts to dim away for lying down. Out, she is seen going down once she is back on her spot ({@code home} is
+	 * when she gets there). In, there is nothing to dim: she is simply found asleep, coming up out of the dark.
+	 */
+	static long lieDownAt(boolean out, long now, long home) {
+		return out ? Math.max(now, home) : now - FADE_TICKS;
 	}
 
 	/** She is woken: she dims away where she lies and is on her feet, stretching, when she comes back. */

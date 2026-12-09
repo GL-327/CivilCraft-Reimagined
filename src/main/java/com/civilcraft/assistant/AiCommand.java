@@ -3,6 +3,7 @@ package com.civilcraft.assistant;
 import com.civilcraft.CivilCraft;
 import com.civilcraft.core.Perms;
 import com.civilcraft.core.Tasks;
+import com.civilcraft.core.config.Config;
 import com.civilcraft.core.hud.ActionBar;
 import com.civilcraft.core.hud.Sidebar;
 import com.civilcraft.core.player.Profiles;
@@ -39,6 +40,7 @@ import java.util.concurrent.atomic.AtomicLong;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.fabricmc.fabric.api.entity.event.v1.ServerPlayerEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
+import net.minecraft.ChatFormatting;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.SharedSuggestionProvider;
@@ -86,7 +88,7 @@ final class AiCommand {
 			UUID who = player.getUUID();
 			LIMIT.forget(who);
 			MOVES.forget(who);
-			CUTS.forget(who);
+			// The pause between two cut-offs is kept, so a relog does not hurry her story along.
 			ASKED.remove(who);
 			BRAINS.local.forget(who);
 			Assistant.SAID.forget(who);
@@ -239,10 +241,22 @@ final class AiCommand {
 		return 1;
 	}
 
+	/** True while she may not speak: she is restarting, or Drius is listening. The player gets {@code done} as a grey line instead. */
+	private static boolean quiet(ServerPlayer player, String done) {
+		if (!Reboot.active(player) && !Assistant.silenced(player)) {
+			return false;
+		}
+		player.sendSystemMessage(Txt.of("&7(" + done + ")"));
+		return true;
+	}
+
 	private static int forget(ServerPlayer player) {
 		boolean had = Profiles.of(player).get(Assistant.DATA).forget(Persona.MICA.key());
 		if (had) {
 			Profiles.of(player).markDirty();
+		}
+		if (quiet(player, had ? "Your talks with " + Assistant.name() + " are cleared." : "There are no talks to clear.")) {
+			return 1;
 		}
 		Assistant.say(player, had ? "Done. Our old chats are gone. I still know it's you." : "There is nothing to let go of yet. Ask me something first.");
 		return 1;
@@ -250,14 +264,24 @@ final class AiCommand {
 
 	/** She keeps a short note for the player. The oldest goes when she has too many. */
 	private static int remember(ServerPlayer player, String raw) {
+		// Shared with her movements: a burst of notes would push the real ones out.
+		if (!MOVES.tryAcquire(player.getUUID(), System.currentTimeMillis())) {
+			player.sendSystemMessage(Txt.of("&7(" + Assistant.name() + " is still on the last one.)"));
+			return 0;
+		}
 		AssistantData data = Profiles.of(player).get(Assistant.DATA);
 		boolean full = data.notes.size() >= AssistantData.NOTES_KEPT;
 		String kept = data.note(Replies.strip(raw));
 		if (kept.isEmpty()) {
-			Assistant.answer(player, "Remember what? Tell me after /ai remember.", Direction.of("think", "cheek", null, "question", null));
+			if (!quiet(player, "Nothing to keep.")) {
+				Assistant.answer(player, "Remember what? Tell me after /ai remember.", Direction.of("think", "cheek", null, "question", null));
+			}
 			return 0;
 		}
 		Profiles.of(player).markDirty();
+		if (quiet(player, "Kept as note " + data.notes.size() + ".")) {
+			return 1;
+		}
 		String line = Lines.pick(player.getUUID(), NOTED, "name", player.getPlainTextName(), "number", Integer.toString(data.notes.size()));
 		Assistant.answer(player, full ? line + " I let the oldest one go to make room." : line, Direction.of("smile", null, "nod", null, null));
 		return 1;
@@ -267,10 +291,14 @@ final class AiCommand {
 	private static int notes(ServerPlayer player) {
 		List<String> notes = Profiles.of(player).get(Assistant.DATA).notes;
 		if (notes.isEmpty()) {
-			Assistant.answer(player, "I'm not keeping anything for you yet. Try /ai remember.", Direction.of("smile", "cheek", null, null, null));
+			if (!quiet(player, "No notes kept.")) {
+				Assistant.answer(player, "I'm not keeping anything for you yet. Try /ai remember.", Direction.of("smile", "cheek", null, null, null));
+			}
 			return 0;
 		}
-		Assistant.answer(player, "Here's what you asked me to keep.", Direction.of("smile", "clasp", null, null, null));
+		if (!quiet(player, "Your notes:")) {
+			Assistant.answer(player, "Here's what you asked me to keep.", Direction.of("smile", "clasp", null, null, null));
+		}
 		for (int i = 0; i < notes.size(); i++) {
 			player.sendSystemMessage(Component.empty().append(Txt.of("&8 " + (i + 1) + ". &7")).append(Component.literal(notes.get(i))));
 		}
@@ -290,6 +318,9 @@ final class AiCommand {
 		}
 		if (gone) {
 			Profiles.of(player).markDirty();
+		}
+		if (quiet(player, !had ? "No notes kept." : !gone ? "There is no note " + number + "." : number == 0 ? "All notes dropped." : "Note " + number + " dropped.")) {
+			return gone ? 1 : 0;
 		}
 		String line = !had ? "I'm not keeping any notes for you." : !gone ? "There's no note " + number + ". /ai notes shows them."
 			: number == 0 ? "All gone. A clean slate." : "Note " + number + " is gone.";
@@ -314,6 +345,13 @@ final class AiCommand {
 		}
 		if (!MOVES.tryAcquire(player.getUUID(), System.currentTimeMillis())) {
 			player.sendSystemMessage(Txt.of("&7(" + Assistant.name() + " is still on the last one.)"));
+			return 0;
+		}
+		// A walk that would take her nowhere is not announced as one.
+		Config config = Config.get();
+		String nowhere = Moves.nowhere(move.direction().move(), Stage.place(player), config.assistantRoam, config.assistantCrossHotbar);
+		if (nowhere != null) {
+			Assistant.answer(player, nowhere, Direction.of("smile", null, null, null, null));
 			return 0;
 		}
 		Assistant.answer(player, Lines.pick(player.getUUID(), move.lines()), move.direction());
@@ -372,29 +410,45 @@ final class AiCommand {
 			if (error instanceof TimeoutException) {
 				BRAINS.local.forget(who);
 			}
-			// The player left, or left and came back with a new question: this answer is for nobody.
-			if (!ASKED.remove(who, ticket)) {
-				return;
-			}
-			ServerPlayer back = Tasks.server().getPlayerList().getPlayer(who);
-			if (back == null) {
-				return;
-			}
-			Sidebar.touch(back);
-			Brains.Answer given = error != null || answer == null ? new Brains.Answer("", true) : answer;
-			// Woken by the question, she says good morning first.
-			int wait = Power.untilAwake(back);
-			if (wait > 0) {
-				Tasks.later(wait + 1, () -> {
-					ServerPlayer there = Tasks.server().getPlayerList().getPlayer(who);
-					if (there != null) {
-						deliver(there, request, given);
-					}
-				});
-			} else {
-				deliver(back, request, given);
-			}
+			handOver(who, ticket, request, error != null || answer == null ? new Brains.Answer("", true) : answer);
 		}));
+	}
+
+	/** Gives the answer once she is up, if the question is still the player's and she may still speak. Server thread. */
+	private static void handOver(UUID who, long ticket, Brain.Request request, Brains.Answer given) {
+		ServerPlayer player = Tasks.server().getPlayerList().getPlayer(who);
+		// Woken by the question, she says good morning first. The question stays the player's until then.
+		int wait = player == null ? 0 : Power.untilAwake(player);
+		if (wait > 0) {
+			Tasks.later(wait + 1, () -> handOver(who, ticket, request, given));
+			return;
+		}
+		// The player left, or left and came back with a new question: this answer is for nobody.
+		if (!ASKED.remove(who, ticket) || player == null) {
+			return;
+		}
+		Sidebar.touch(player);
+		boolean mica = request.persona() == Persona.MICA;
+		String withheld = withheld(Assistant.name(), Reboot.active(player), mica && Power.asleep(player), mica && Assistant.silenced(player));
+		if (withheld != null) {
+			player.sendSystemMessage(Txt.of(withheld));
+		} else {
+			deliver(player, request, given);
+		}
+	}
+
+	/**
+	 * Why an answer that came in can no longer be given, as the grey line the player sees, or null when it can. She was asked
+	 * before and much may have changed while the model worked: a death restarted her, she was put to sleep or Drius began to listen.
+	 */
+	static String withheld(String name, boolean restarting, boolean asleep, boolean silenced) {
+		if (restarting) {
+			return "&7(" + name + " restarted before she could answer.)";
+		}
+		if (asleep) {
+			return "&7(" + name + " fell asleep before she could answer.)";
+		}
+		return silenced ? "&7(" + name + " keeps the answer to herself while Drius is listening.)" : null;
 	}
 
 	/** The scripted answer that never lets anything slip, for when a brain gave nothing usable. */
@@ -502,7 +556,7 @@ final class AiCommand {
 		if (persona == Persona.MICA) {
 			Assistant.answer(player, text, direction);
 		} else {
-			player.sendSystemMessage(Txt.of(persona.prefix() + text));
+			player.sendSystemMessage(Component.empty().append(Txt.of(persona.prefix())).append(Assistant.words(text).withStyle(ChatFormatting.WHITE)));
 		}
 	}
 

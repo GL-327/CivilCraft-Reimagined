@@ -42,6 +42,23 @@ class BrainRulesTest {
 	}
 
 	@Test
+	void aQuestionGivenUpOnWhileItRunsDoesNotBlockTheNextOne() {
+		ReplyQueue<String> queue = new ReplyQueue<>();
+		queue.offer(id(1), "a", 0);
+		queue.poll(10, new ArrayList<>());
+		// The deadline passed: the running question is flagged, and the worker has not noticed yet.
+		assertNull(queue.drop(id(1)));
+		assertEquals(ReplyQueue.Offer.ACCEPTED, queue.offer(id(1), "b", 20));
+		assertEquals(ReplyQueue.Offer.BUSY, queue.offer(id(1), "c", 30));
+		queue.finish(id(1));
+		assertTrue(queue.has(id(1)));
+		assertFalse(queue.abandoned(id(1)));
+		assertEquals("b", queue.poll(40, new ArrayList<>()).job());
+		queue.finish(id(1));
+		assertFalse(queue.has(id(1)));
+	}
+
+	@Test
 	void leavingDropsAWaitingQuestionAndFlagsARunningOne() {
 		ReplyQueue<String> queue = new ReplyQueue<>();
 		queue.offer(id(1), "a", 0);

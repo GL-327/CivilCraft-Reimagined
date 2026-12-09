@@ -72,4 +72,21 @@ class CheerTest {
 		}
 		assertEquals("Mining 12. Look at you, Sam.", Lines.fill(Cheer.SKILL_SMALL.getFirst(), "name", "Sam", "skill", "mining", "level", "12"));
 	}
+
+	@Test
+	void aSlayerBossIsNeverLostBehindTheLevelItBrought() {
+		Cheer.Pending skill = new Cheer.Pending(Cheer.Size.MEDIUM, "Combat 15!", null);
+		Cheer.Pending slayer = new Cheer.Pending(Cheer.Size.MEDIUM, "Boss boxed!", Cheer.LOGGED);
+		// The same size either way round: the slayer's own line wins.
+		assertEquals("Boss boxed!", skill.with(slayer).cheer());
+		assertEquals("Boss boxed!", slayer.with(skill).cheer());
+		// A bigger skill level wins, and the slayer's line that must be said comes after it.
+		Cheer.Pending top = new Cheer.Pending(Cheer.Size.BIG, "Combat 60!", null);
+		assertEquals("Combat 60! " + Cheer.LOGGED, slayer.with(top).cheer());
+		assertEquals("Combat 60! " + Cheer.LOGGED, top.with(slayer).cheer());
+		assertEquals(Cheer.LOGGED, top.with(slayer).fallback());
+		// Two skill levels: the bigger, and nothing more.
+		assertEquals("Combat 60!", skill.with(top).cheer());
+		assertEquals("Combat 15!", skill.with(new Cheer.Pending(Cheer.Size.SMALL, "Mining 3.", null)).cheer());
+	}
 }

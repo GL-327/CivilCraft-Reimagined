@@ -2,6 +2,7 @@ package com.civilcraft.assistant;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.List;
@@ -56,5 +57,36 @@ class GrudgeTest {
 		assertFalse(Worry.quiet(1_000, last, Worry.QUIET_TICKS));
 		assertTrue(Worry.quiet(950 + Worry.QUIET_TICKS, last, Worry.QUIET_TICKS));
 		assertFalse(Worry.rested(1_000, 1_000 - Grudges.GAP_TICKS + 1, Grudges.GAP_TICKS));
+	}
+
+	@Test
+	void sheKnowsANemesisByNameAndTheKillerByItsKind() {
+		List<String> nemeses = List.of("Grothak the Hungry");
+		assertEquals(new Grudges.Sighting(Grudges.Kind.NEMESIS, "Grothak the Hungry"), Grudges.sighting(true, "Grothak the Hungry", nemeses, ""));
+		// A Nemesis is watched for after a death to a player too, when there is no creature grudge.
+		assertEquals(Grudges.Kind.NEMESIS, Grudges.sighting(true, "grothak the hungry", nemeses, "").kind());
+		assertEquals(Grudges.Kind.CREATURE, Grudges.sighting(false, "Zombie", nemeses, "zombie").kind());
+		assertNull(Grudges.sighting(false, "Zombie", nemeses, ""));
+		assertNull(Grudges.sighting(false, "Grothak the Hungry", nemeses, ""));
+	}
+
+	@Test
+	void sheSpeaksOfEachDeathOnceAfterTheRestart() {
+		long died = 1_000_000;
+		assertTrue(Grudges.speaksOf(died, 0, died + 5_000, "a zombie"));
+		// A restart in a copy records no new death: the one she spoke of is not told again.
+		assertFalse(Grudges.speaksOf(died, died, died + 60_000, "a zombie"));
+		assertFalse(Grudges.speaksOf(died, 0, died + Grudges.FRESH_MILLIS + 1, "a zombie"));
+		assertFalse(Grudges.speaksOf(0, 0, 5_000, "a zombie"));
+		assertFalse(Grudges.speaksOf(died, 0, died + 5_000, ""));
+	}
+
+	@Test
+	void sheLooksAroundForAGrudgeEveryFewSeconds() {
+		int looks = 0;
+		for (long tick = 0; tick < 20L * 20; tick += 20) {
+			looks += Worry.grudgeScan(tick) ? 1 : 0;
+		}
+		assertEquals(20 / Worry.GRUDGE_SCANS, looks);
 	}
 }

@@ -61,7 +61,27 @@ public final class Cheer {
 		"Did you see that? {boss}, gone. I'm so proud of you.",
 		"{boss} won't trouble anyone now. That was you, {name}.");
 
-	private record Pending(Size size, String line, String fallback) {
+	/** What she is gathering: the line to cheer, a line that must be said either way, and whether the cheer already says it. */
+	record Pending(Size size, String line, String fallback, boolean covered) {
+		Pending(Size size, String line, String fallback) {
+			this(size, line, fallback, true);
+		}
+
+		/**
+		 * The bigger of the two is kept; of two the same size, the one with a line that must be said, so a slayer boss is not lost
+		 * behind the combat level it brought. A line that must be said is kept with whichever wins.
+		 */
+		Pending with(Pending next) {
+			boolean wins = next.size.compareTo(size) > 0 || next.size == size && next.fallback != null;
+			String kept = fallback != null ? fallback : next.fallback;
+			boolean said = wins ? next.fallback != null || kept == null : fallback != null ? covered : next.fallback == null;
+			return new Pending(wins ? next.size : size, wins ? next.line : line, kept, said);
+		}
+
+		/** What she says when she cheers: the line, and after it the one that must be said if the line does not say it already. */
+		String cheer() {
+			return covered || fallback == null ? line : line + " " + fallback;
+		}
 	}
 
 	private static final Map<UUID, Pending> PENDING = new HashMap<>();
@@ -77,10 +97,8 @@ public final class Cheer {
 				worldBoss(fight);
 			}
 		});
-		ServerPlayerEvents.LEAVE.register(player -> {
-			PENDING.remove(player.getUUID());
-			LAST.remove(player.getUUID());
-		});
+		// The pauses are kept until the server stops, so a relog does not bring a cheer straight back.
+		ServerPlayerEvents.LEAVE.register(player -> PENDING.remove(player.getUUID()));
 		ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
 			PENDING.clear();
 			LAST.clear();
@@ -172,8 +190,7 @@ public final class Cheer {
 		Pending was = PENDING.get(who);
 		if (was != null) {
 			// Already gathering: the bigger of the two is kept, and a line that must be said is kept with it.
-			boolean bigger = size.compareTo(was.size()) > 0;
-			PENDING.put(who, new Pending(bigger ? size : was.size(), bigger ? line : was.line(), was.fallback() != null ? was.fallback() : fallback));
+			PENDING.put(who, was.with(new Pending(size, line, fallback)));
 			return;
 		}
 		PENDING.put(who, new Pending(size, line, fallback));
@@ -196,6 +213,6 @@ public final class Cheer {
 			return;
 		}
 		last.put(pending.size(), now);
-		Assistant.say(player, pending.line(), direction(pending.size()));
+		Assistant.say(player, pending.cheer(), direction(pending.size()));
 	}
 }

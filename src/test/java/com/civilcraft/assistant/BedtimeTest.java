@@ -1,5 +1,6 @@
 package com.civilcraft.assistant;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -38,5 +39,14 @@ class BedtimeTest {
 				assertFalse(line.replace("{name}", "Sam").contains("{"), line);
 			}
 		}
+	}
+
+	@Test
+	void sheLiesDownOnceSheIsBackOnHerSpot() {
+		// Out and on her spot she goes down at once; away from it, once the walk back is over.
+		assertEquals(100, Stage.lieDownAt(true, 100, 100));
+		assertEquals(160, Stage.lieDownAt(true, 100, 160));
+		// In the sidebar she is simply found asleep.
+		assertEquals(100 - Stage.FADE_TICKS, Stage.lieDownAt(false, 100, 160));
 	}
 }

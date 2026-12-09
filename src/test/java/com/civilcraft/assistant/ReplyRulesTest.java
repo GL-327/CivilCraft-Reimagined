@@ -175,4 +175,28 @@ class ReplyRulesTest {
 		// A model that goes on to write the next turn's line about the surroundings is stopped there.
 		assertEquals("I can see a creeper.", Replies.out("I can see a creeper. AROUND: plains, day", "M.I.C.A"));
 	}
+
+	@Test
+	void theNotesAndTheTruthAreNotEchoedEither() {
+		assertEquals("Sure.", Replies.out("Sure. NOTES: they asked you to remember 1) the oak", "M.I.C.A"));
+		assertEquals("Sure.", Replies.out("Sure. TRUTH: The door is gone.", "M.I.C.A"));
+		for (String stop : Prompt.STOPS) {
+			assertEquals("Hi.", Replies.out("Hi. " + stop.strip() + " more", "M.I.C.A"), stop);
+		}
+	}
+
+	@Test
+	void aSlowEndpointLeavesTheLocalModelTimeBeforeTheDeadline() {
+		HttpRequest http = EndpointBrain.request("http://localhost:11434/v1", "", "{}");
+		assertEquals(Brains.ENDPOINT_MILLIS, http.timeout().orElseThrow().toMillis());
+		assertTrue(AiCommand.DEADLINE_MILLIS - Brains.ENDPOINT_MILLIS >= 20_000);
+	}
+
+	@Test
+	void anAmpersandInHerWordsIsNotAColourCode() {
+		assertEquals(-1, CutOff.glitchAt("Ask me in the Q&A."));
+		assertEquals(-1, CutOff.glitchAt("R&D is upstairs &k"));
+		String cut = "The door is " + CutOff.glitch(7);
+		assertEquals("The door is ".length(), CutOff.glitchAt(cut));
+	}
 }

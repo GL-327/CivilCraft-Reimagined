@@ -205,6 +205,8 @@ public final class Config {
 
 	/** What she was called before she was renamed. A file that still has it is brought up to her new name. */
 	private static final String OLD_ASSISTANT_NAME = "Cara";
+	/** The furthest she may roam, in GUI pixels. */
+	static final int MAX_ROAM = 120;
 
 	private static Config current = new Config();
 
@@ -225,6 +227,10 @@ public final class Config {
 				loaded = Json.GSON.fromJson(reader, Config.class);
 				if (loaded != null && OLD_ASSISTANT_NAME.equals(loaded.assistantName)) {
 					loaded.assistantName = new Config().assistantName;
+				}
+				if (loaded != null) {
+					// Further than this and she walks off the screen.
+					loaded.assistantRoam = Math.clamp(loaded.assistantRoam, 0, MAX_ROAM);
 				}
 			} catch (JsonParseException | IOException e) {
 				CivilCraft.LOGGER.error("Could not read {}: {}", file, e.getMessage());

@@ -50,6 +50,13 @@ class ConfigTest {
 			assertTrue(Config.load(file, false));
 			assertEquals(0, Config.get().assistantRoam);
 			assertFalse(Config.get().assistantCrossHotbar);
+			// Too far and she would walk off the screen; less than nothing is nothing.
+			Files.writeString(file, "{\"assistantRoam\": 5000}");
+			assertTrue(Config.load(file, false));
+			assertEquals(Config.MAX_ROAM, Config.get().assistantRoam);
+			Files.writeString(file, "{\"assistantRoam\": -3}");
+			assertTrue(Config.load(file, false));
+			assertEquals(0, Config.get().assistantRoam);
 		} finally {
 			Config.load(folder.resolve("fresh.json"), true);
 		}

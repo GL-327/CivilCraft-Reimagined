@@ -53,6 +53,8 @@ public final class AssistantData {
 	/** What she holds a grudge against since that death: a kind of creature or a player's name, or nothing. */
 	public String grudge = "";
 	public boolean grudgePlayer;
+	/** The death she last spoke of after a restart, by its time, so each one is told once. */
+	public long spokenOf;
 	/** True while she is asleep because her player went to bed, so that she gets up with them in the morning. */
 	public boolean bedtime;
 	/** The season, who held the Chair and the crisis on when she last looked, to tell the player what changed while they were gone. */
@@ -104,7 +106,7 @@ public final class AssistantData {
 
 	/** Keeps a note, cut to length on a word. The oldest goes when there are too many. Returns the note as kept, or nothing if it was empty. */
 	String note(String text) {
-		String clean = text.strip().replaceAll("\\s+", " ");
+		String clean = Replies.unlabelled(text).strip().replaceAll("\\s+", " ");
 		if (clean.length() > NOTE_LENGTH) {
 			int space = clean.lastIndexOf(' ', NOTE_LENGTH);
 			clean = clean.substring(0, space > NOTE_LENGTH / 2 ? space : NOTE_LENGTH).strip();

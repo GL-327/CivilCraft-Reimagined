@@ -37,10 +37,8 @@ final class Helm {
 
 	static void init() {
 		ServerLifecycleEvents.SERVER_STARTED.register(server -> Tasks.every(SCAN_TICKS, Helm::scan));
-		ServerPlayerEvents.LEAVE.register(player -> {
-			LISTENING.remove(player.getUUID());
-			LAST.remove(player.getUUID());
-		});
+		// When she last spoke is kept until the server stops, so a relog does not bring the line straight back.
+		ServerPlayerEvents.LEAVE.register(player -> LISTENING.remove(player.getUUID()));
 		ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
 			LISTENING.clear();
 			LAST.clear();

@@ -118,6 +118,14 @@ final class Grudges {
 		return null;
 	}
 
+	/**
+	 * True when the restart is for a death she has not spoken of yet. A restart after a death in a copy records no new death, so
+	 * without {@code spokenOf} the last one would be told again.
+	 */
+	static boolean speaksOf(long diedAt, long spokenOf, long now, String killedBy) {
+		return diedAt > 0 && now - diedAt <= FRESH_MILLIS && !killedBy.isBlank() && spokenOf != diedAt;
+	}
+
 	/** Once the restart is done she says what did it, if it was something worth naming. */
 	static void back(UUID who) {
 		ServerPlayer player = Tasks.server().getPlayerList().getPlayer(who);
@@ -125,10 +133,10 @@ final class Grudges {
 			return;
 		}
 		AssistantData data = data(player);
-		long now = System.currentTimeMillis();
-		if (data.diedAt <= 0 || now - data.diedAt > FRESH_MILLIS || data.killedBy.isBlank()) {
+		if (!speaksOf(data.diedAt, data.spokenOf, System.currentTimeMillis(), data.killedBy)) {
 			return;
 		}
+		data.spokenOf = data.diedAt;
 		Kind kind;
 		String killer;
 		Grudge made = data.grudgePlayer ? null : nemesis(player, data);
@@ -170,29 +178,42 @@ final class Grudges {
 					return new Sighting(Kind.PLAYER, other.getPlainTextName());
 				}
 			}
-			return null;
 		}
+		// A player killed them, but their Nemeses still hunt them.
+		boolean creature = fresh && !data.grudgePlayer;
 		List<String> names = new ArrayList<>();
 		for (Grudge grudge : nemeses) {
 			if (grudge.name != null) {
 				names.add(grudge.name);
 			}
 		}
+		if (!creature && names.isEmpty()) {
+			return null;
+		}
+		// Only what she could name is gathered: a Nemesis, or the kind of creature that did it.
 		for (LivingEntity near : player.level().getEntitiesOfClass(LivingEntity.class, player.getBoundingBox().inflate(RANGE),
-			mob -> mob.isAlive() && !(mob instanceof ServerPlayer))) {
-			String seen = Mobs.plainName(near);
-			if (Nemeses.isNemesis(near)) {
-				for (String name : names) {
-					if (matches(name, seen)) {
-						return new Sighting(Kind.NEMESIS, name);
-					}
-				}
-			}
-			if (fresh && !data.grudgePlayer && matches(data.grudge, seen)) {
-				return new Sighting(Kind.CREATURE, Surroundings.counted(Surroundings.plain(seen), 1));
+			mob -> mob.isAlive() && !(mob instanceof ServerPlayer) && (!names.isEmpty() && Nemeses.isNemesis(mob) || creature && matches(data.grudge, Mobs.plainName(mob))))) {
+			Sighting sighting = sighting(Nemeses.isNemesis(near), Mobs.plainName(near), names, creature ? data.grudge : "");
+			if (sighting != null) {
+				return sighting;
 			}
 		}
 		return null;
+	}
+
+	/**
+	 * What she would warn of in a creature she sees, or null. {@code nemeses} are the names of the player's Nemeses and
+	 * {@code grudge} the kind of creature she holds their death against, or nothing.
+	 */
+	static Sighting sighting(boolean nemesis, String seen, List<String> nemeses, String grudge) {
+		if (nemesis) {
+			for (String name : nemeses) {
+				if (matches(name, seen)) {
+					return new Sighting(Kind.NEMESIS, name);
+				}
+			}
+		}
+		return matches(grudge, seen) ? new Sighting(Kind.CREATURE, Surroundings.counted(Surroundings.plain(seen), 1)) : null;
 	}
 
 	/** Something she holds a grudge against, near the player, and how she names it. */

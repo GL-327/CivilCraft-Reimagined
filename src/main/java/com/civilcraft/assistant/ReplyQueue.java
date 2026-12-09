@@ -10,7 +10,7 @@ import java.util.UUID;
 
 /**
  * The line of questions waiting for the one model. Twelve may wait, a player has at most one question in it (waiting or being
- * answered), a player who leaves loses theirs and anything that waits two minutes is given up on.
+ * answered) besides one given up on, a player who leaves loses theirs and anything that waits two minutes is given up on.
  */
 final class ReplyQueue<T> {
 	static final int MAX_WAITING = 12;
@@ -29,7 +29,8 @@ final class ReplyQueue<T> {
 	private UUID running;
 
 	synchronized Offer offer(UUID player, T job, long nowMillis) {
-		if (pending.contains(player)) {
+		// A question given up on while it runs only holds its place until the worker notices: a new one may wait behind it.
+		if (pending.contains(player) && !(player.equals(running) && abandoned.contains(player) && !waits(player))) {
 			return Offer.BUSY;
 		}
 		if (waiting.size() >= MAX_WAITING) {
@@ -64,11 +65,22 @@ final class ReplyQueue<T> {
 	}
 
 	synchronized void finish(UUID player) {
-		pending.remove(player);
+		if (!waits(player)) {
+			pending.remove(player);
+		}
 		abandoned.remove(player);
 		if (player.equals(running)) {
 			running = null;
 		}
+	}
+
+	private boolean waits(UUID player) {
+		for (Entry<T> entry : waiting) {
+			if (entry.player.equals(player)) {
+				return true;
+			}
+		}
+		return false;
 	}
 
 	/** The player left. A waiting question is removed and returned; a running one is flagged so the worker stops. */

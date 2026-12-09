@@ -22,8 +22,10 @@ final class Replies {
 	/** What a reasoning model thinks before it answers. An unclosed block means the answer never came. */
 	private static final Pattern THINKING = Pattern.compile("(?is)<think(?:ing)?>.*?(?:</think(?:ing)?>|\\z)");
 	/** The labels of our own prompt. A model that writes one has started on the next turn by itself. */
-	private static final Pattern NEXT_TURN = Pattern.compile("\\b(?:QUESTION|PLAYER|AROUND|FACTS|YOU|STATE|RECENT):");
-	private static final Pattern LABEL = Pattern.compile("^(?:answer|assistant|reply|response)\\s*:\\s*", Pattern.CASE_INSENSITIVE);
+	private static final Pattern NEXT_TURN = Pattern.compile("\\b(?:QUESTION|PLAYER|AROUND|FACTS|YOU|STATE|RECENT|NOTES|TRUTH):");
+	/** The same labels in any case, as a player might type them into a note. */
+	private static final Pattern ANY_TURN = Pattern.compile("\\b(QUESTION|PLAYER|AROUND|FACTS|YOU|STATE|RECENT|NOTES|TRUTH)\\s*:", Pattern.CASE_INSENSITIVE);
+	private static final Pattern LABEL =Pattern.compile("^(?:answer|assistant|reply|response)\\s*:\\s*", Pattern.CASE_INSENSITIVE);
 	private static final Pattern SENTENCE_END = Pattern.compile("[.!?][\"')\\]]*(?=\\s|\\z)");
 
 	private Replies() {
@@ -41,6 +43,11 @@ final class Replies {
 	/** Text without colour codes, line breaks or runs of spaces. */
 	static String strip(String text) {
 		return SPACES.matcher(CODES.matcher(text).replaceAll("")).replaceAll(" ").trim();
+	}
+
+	/** Text with the colon taken off any label of our prompt, so a note cannot pass itself off as a part of it. The words stay. */
+	static String unlabelled(String text) {
+		return ANY_TURN.matcher(text).replaceAll("$1");
 	}
 
 	static String out(String reply) {

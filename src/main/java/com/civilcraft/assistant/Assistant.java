@@ -7,7 +7,9 @@ import com.civilcraft.core.player.ProfileKey;
 import com.civilcraft.core.player.Profiles;
 import com.civilcraft.core.text.Txt;
 import java.util.function.Predicate;
+import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.server.level.ServerPlayer;
 
 /** The assistant that lives in each player's head. Personal moments use its voice; official notices stay on {@code Sys}. */
@@ -95,11 +97,20 @@ public final class Assistant {
 	static void answer(ServerPlayer player, String text, Direction direction) {
 		if (Power.asleep(player)) {
 			// Asleep, whatever she has to say comes out as a murmur, and she does not stir for it.
-			player.sendSystemMessage(Txt.of("&8" + name() + " &8» &7&o" + text));
+			player.sendSystemMessage(Component.empty().append(Txt.of("&8" + name() + " &8» ")).append(words(text).withStyle(ChatFormatting.GRAY, ChatFormatting.ITALIC)));
 			return;
 		}
-		player.sendSystemMessage(Txt.of(prefix(player) + text));
+		player.sendSystemMessage(Component.empty().append(Txt.of(prefix(player))).append(words(text).withStyle(ChatFormatting.WHITE)));
 		Stage.perform(player, text, direction);
+	}
+
+	/** Her words as they are, so "Q&A" stays "Q&A". Only the glitch of a cut-off at the end is drawn as one. */
+	static MutableComponent words(String text) {
+		int glitch = CutOff.glitchAt(text);
+		if (glitch < 0) {
+			return Component.literal(text);
+		}
+		return Component.literal(text.substring(0, glitch)).append(Txt.of(text.substring(glitch)));
 	}
 
 	/** The sidebar title for this player: her portrait, then her name. */

@@ -6,6 +6,8 @@ import java.util.concurrent.TimeUnit;
 /** Chooses who answers: the endpoint if it is set and answering, else the local model if it is loaded, else the scripted answers. */
 final class Brains {
 	private static final long LOCAL_GRACE_MILLIS = 15_000;
+	/** The endpoint has this long, well inside the deadline, so a slow one still leaves time for the local model. */
+	static final long ENDPOINT_MILLIS = 20_000;
 
 	final ScriptedBrain scripted = new ScriptedBrain();
 	final LocalBrain local = new LocalBrain();
@@ -28,7 +30,7 @@ final class Brains {
 	/** The same, saying which kind of brain answered. */
 	CompletableFuture<Answer> answer(Brain.Request request) {
 		if (endpoint.available()) {
-			return guarded(endpoint, request).handle((text, error) -> good(text, error) ? CompletableFuture.completedFuture(new Answer(text, false)) : viaLocal(request))
+			return guarded(endpoint, request).orTimeout(ENDPOINT_MILLIS, TimeUnit.MILLISECONDS).handle((text, error) -> good(text, error) ? CompletableFuture.completedFuture(new Answer(text, false)) : viaLocal(request))
 				.thenCompose(f -> f);
 		}
 		return viaLocal(request);

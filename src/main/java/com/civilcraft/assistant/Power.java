@@ -103,7 +103,7 @@ public final class Power {
 			DOZING.remove(player.getUUID());
 			WAKING.remove(player.getUUID());
 			SAVED.remove(player.getUUID());
-			BED.remove(player.getUUID());
+			// When she last said good night stays until the server stops, so a relog does not bring it straight back.
 		});
 		ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
 			DOZING.clear();

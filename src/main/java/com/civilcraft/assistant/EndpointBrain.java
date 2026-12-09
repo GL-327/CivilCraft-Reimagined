@@ -16,7 +16,8 @@ import java.util.concurrent.CompletableFuture;
 /** For owners with a GPU: any OpenAI compatible server, such as a local Ollama at http://localhost:11434/v1. Same prompt as the local model. */
 final class EndpointBrain implements Brain {
 	static final long RETRY_MILLIS = 60_000;
-	private static final Duration TIMEOUT = Duration.ofSeconds(120);
+	/** A server that has not answered by then counts as down for a while, like one that refused. */
+	static final Duration TIMEOUT = Duration.ofMillis(Brains.ENDPOINT_MILLIS);
 
 	private final HttpClient client = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(5)).build();
 	private volatile long retryAt;
