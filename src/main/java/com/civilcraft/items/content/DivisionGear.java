@@ -62,8 +62,10 @@ public final class DivisionGear {
 		Recipe.shapeless(DRIUS_HELM, 1).with(PLATE_HELM, 1).with("drius_core", 1).station(Station.ALTAR).register();
 	}
 
+	private static final String[] ICON = {"division_helmet", "division_chestplate", "division_leggings", "division_boots"};
+
 	private static Look look(int slot) {
-		return Look.of(IRON[slot]).armor(ArmorLook.IRON).trim("vex", "netherite");
+		return Look.of(IRON[slot]).armor(ArmorLook.IRON).trim("vex", "netherite").model(ICON[slot]);
 	}
 
 	private static void piece(int slot, String id, String name, double health, double defense, double strength, double critDamage,

@@ -47,15 +47,10 @@ deepdelver_helmet
 deepdelver_leggings
 deepsworn_core
 deepsworn_heartstone
-division_boots
-division_chestplate
-division_helmet
-division_leggings
 division_scrap
 doorless_key
 drius_core
 drius_core_fragment
-drius_helm
 drowned_lodestone
 echoing_bell
 echoplate_boots
