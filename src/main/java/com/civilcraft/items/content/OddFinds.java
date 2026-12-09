@@ -33,7 +33,7 @@ final class OddFinds {
 	}
 
 	static void register() {
-		find("traffic_cone", "Traffic Cone", Rarity.COMMON, 0, 4, 0.02, 150, Look.of(Items.ORANGE_DYE),
+		find("traffic_cone", "Traffic Cone", Rarity.COMMON, 0, 4, 0.02, 150, Look.of(Items.COPPER_INGOT),
 			"&7It closes off a lane. There is no lane.", HEALTH, 4);
 		find("hollow_brick", "Hollow Brick", Rarity.COMMON, 0, 4, 0.02, 200, Look.of(Items.BRICK),
 			"&7Knock and it answers. Something in there knocks back.", DEFENSE, 3);
