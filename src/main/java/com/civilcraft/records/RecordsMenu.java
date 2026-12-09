@@ -17,10 +17,9 @@ import net.minecraft.world.item.Items;
 
 /** The recovered paperwork, one icon per record and a tab for each kind. Click a found one to read it. */
 public final class RecordsMenu extends PagedMenu<Doc> {
-	private static final int ROWS = 5;
 
 	private RecordsMenu(ServerPlayer player) {
-		super(player, "&8Records", ROWS);
+		super(player, "&8Records");
 	}
 
 	public static void open(ServerPlayer player) {
@@ -70,7 +69,7 @@ public final class RecordsMenu extends PagedMenu<Doc> {
 		super.draw();
 		Set<String> found = found();
 		long recovered = Records.catalog().all().stream().filter(doc -> !doc.hidden() && found.contains(doc.id())).count();
-		set((ROWS - 1) * 9 + 7, Icon.of(Items.WRITABLE_BOOK).name("&f" + recovered + " of " + Records.catalog().countable() + " recovered"));
+		set(4, Icon.of(Items.WRITABLE_BOOK).name("&f" + recovered + " of " + Records.catalog().countable() + " recovered"));
 	}
 
 	/** Opens the record as a book: the title on the first page, then the text. */

@@ -75,6 +75,9 @@ class CatalogTest {
 		assertThrows(IllegalStateException.class, () -> CustomItem.of("test_sword", "x", ItemKind.SWORD, Rarity.COMMON).look(Look.of(Items.IRON_SWORD)).stack(8).register());
 		assertThrows(IllegalStateException.class, () -> coal("test_block").look(Look.of(Items.STONE).tint(0xFF0000)).register());
 		assertThrows(IllegalStateException.class, () -> coal("test_model").look(Look.of(Items.COAL).model("does_not_exist")).register());
+		assertThrows(IllegalStateException.class, () -> CustomItem.of("test_worn", "x", ItemKind.HELMET, Rarity.COMMON)
+			.look(Look.of(Items.IRON_HELMET).armor(ArmorLook.IRON).worn("no_such_set")).register());
+		assertThrows(IllegalStateException.class, () -> coal("test_dressed").look(Look.of(Items.COAL).worn("leafwrap")).register());
 		assertThrows(IllegalArgumentException.class, () -> coal("test_tier").tier(6));
 		assertThrows(IllegalStateException.class, () -> coal("test_noupgrade").upgradedAbility(Ability.of("x", Trigger.PASSIVE, "x", use -> true)));
 	}

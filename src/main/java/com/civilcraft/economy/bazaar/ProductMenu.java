@@ -3,6 +3,7 @@ package com.civilcraft.economy.bazaar;
 import com.civilcraft.core.config.Config;
 import com.civilcraft.core.gui.Confirm;
 import com.civilcraft.core.gui.Icon;
+import com.civilcraft.core.gui.Layout;
 import com.civilcraft.core.gui.Menu;
 import com.civilcraft.core.gui.TextInput;
 import com.civilcraft.core.text.Txt;
@@ -49,25 +50,33 @@ final class ProductMenu extends Menu {
 		set(2, Icon.of(Items.EMERALD).name("&aBuy orders").lore(depth(book.depth(true, 5), "No buy orders")));
 		set(6, Icon.of(Items.GOLD_INGOT).name("&6Sell offers").lore(depth(book.depth(false, 5), "Nothing for sale")));
 		chart();
-		set(36, Icon.of(Items.DYE.lime()).name("&aBuy now").lore("&7Click an amount, or type one"));
-		set(45, Icon.of(Items.DYE.red()).name("&cSell now").lore("&7Click an amount, or type one"));
+		fill(9, 35, Icon.of(Items.STAINED_GLASS_PANE.black()).name("&r"));
+		int[] row = Layout.row(4, PRESETS.length + 1);
 		for (int i = 0; i < PRESETS.length; i++) {
 			int amount = PRESETS[i];
-			set(37 + i, Icon.of(Items.CONCRETE.lime()).name("&aBuy " + amount).count(amount), () -> buy(amount));
-			set(46 + i, Icon.of(Items.CONCRETE.red()).name("&cSell " + amount).count(amount), () -> sell(amount));
+			set(row[i], Icon.of(Items.GOLD_NUGGET).name("&e" + amount + " at the market price").lore("&aLeft click: buy " + amount, "&cRight click: sell " + amount)
+				.count(amount), click -> {
+				if (click.isRight) {
+					sell(amount);
+				} else {
+					buy(amount);
+				}
+			});
 		}
-		set(41, Icon.of(Items.NAME_TAG).name("&aBuy: custom amount"), () -> TextInput.askAmount(player, "&8Buy how many?", "1", n -> {
-			buy((int) Math.min(n, MAX_QUANTITY));
-			open();
-		}));
-		set(50, Icon.of(Items.NAME_TAG).name("&cSell: custom amount"), () -> TextInput.askAmount(player, "&8Sell how many?", "1", n -> {
-			sell((int) Math.min(n, MAX_QUANTITY));
-			open();
-		}));
-		set(43, Icon.of(Items.WRITABLE_BOOK).name("&aNew buy order").lore("&7Name your price and wait", "&7for a seller. Coins are held."), this::newBuyOrder);
-		set(52, Icon.of(Items.CHEST).name("&6New sell offer").lore("&7Name your price and wait", "&7for a buyer. Items are held."), this::newSellOffer);
-		set(51, Icon.of(Items.HOPPER).name("&eMy orders").lore("&7Claim and cancel"), () -> new OrdersMenu(player).open());
-		backButton(53);
+		set(row[PRESETS.length], Icon.of(Items.NAME_TAG).name("&eAnother amount").lore("&aLeft click: buy", "&cRight click: sell"), click -> {
+			boolean buying = !click.isRight;
+			TextInput.askAmount(player, buying ? "&8Buy how many?" : "&8Sell how many?", "1", n -> {
+				if (buying) {
+					buy((int) Math.min(n, MAX_QUANTITY));
+				} else {
+					sell((int) Math.min(n, MAX_QUANTITY));
+				}
+				open();
+			});
+		});
+		set(0, Icon.of(Items.WRITABLE_BOOK).name("&aNew buy order").lore("&7Name your price and wait", "&7for a seller. Coins are held."), this::newBuyOrder);
+		set(8, Icon.of(Items.CHEST).name("&6New sell offer").lore("&7Name your price and wait", "&7for a buyer. Items are held."), this::newSellOffer);
+		set(bottom(4), Icon.of(Items.HOPPER).name("&eMy orders").lore("&7Claim and cancel"), () -> new OrdersMenu(player).open());
 	}
 
 	private static List<String> depth(List<OrderBook.Level> levels, String empty) {

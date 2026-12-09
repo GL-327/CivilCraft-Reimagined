@@ -22,9 +22,10 @@ import net.minecraft.world.item.Items;
  * the player when the menu closes for any reason.
  */
 final class CraftMenu extends Menu {
-	private static final int[] GRID = {1, 2, 3, 10, 11, 12, 19, 20, 21};
-	private static final int ARROW = 13;
-	private static final int RESULT = 15;
+	// The same place on screen as the grid of a recipe page.
+	private static final int[] GRID = {10, 11, 12, 19, 20, 21, 28, 29, 30};
+	private static final int ARROW = 23;
+	private static final int RESULT = 25;
 
 	private final SimpleContainer grid = new SimpleContainer(9) {
 		@Override
@@ -35,7 +36,7 @@ final class CraftMenu extends Menu {
 	};
 
 	private CraftMenu(ServerPlayer player) {
-		super(player, "&8Crafting Grid", 3);
+		super(player, "&8Crafting Grid", 5);
 	}
 
 	static void open(ServerPlayer player) {
@@ -44,15 +45,13 @@ final class CraftMenu extends Menu {
 
 	@Override
 	protected void draw() {
-		// Dark panes, so the nine open slots of the grid stand out; the usual gray filler is almost the colour of an empty slot.
-		fill(Icon.of(Items.STAINED_GLASS_PANE.black()).name("&r"));
-		backButton(18);
-		set(8, Icon.of(Items.KNOWLEDGE_BOOK).name("&eRecipes").lore("&7Browse everything you can craft"), () -> ItemBrowser.open(player, true, null));
-		closeButton(26);
+		set(4, Icon.of(Items.KNOWLEDGE_BOOK).name("&eRecipes").lore("&7Browse everything you can craft"), () -> ItemBrowser.open(player, true, null));
 		for (int i = 0; i < GRID.length; i++) {
 			setSlot(GRID[i], new Slot(grid, i, 0, 0));
 		}
 		updateResult();
+		// Dark panes around the grid, so its nine open slots stand out; a light pane is almost the colour of an empty slot.
+		fill(9, 35, Icon.of(Items.STAINED_GLASS_PANE.black()).name("&r"));
 	}
 
 	private ItemStack[] stacks() {

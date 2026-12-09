@@ -139,7 +139,7 @@ public final class AuctionMenu {
 		private Sort sort = Sort.ENDING;
 
 		ListingList(ServerPlayer player, String title, Predicate<Listing> filter, boolean browse) {
-			super(player, title, 6);
+			super(player, title);
 			this.filter = filter;
 			this.browse = browse;
 			autoRefresh(100);
@@ -205,12 +205,12 @@ public final class AuctionMenu {
 		protected void draw() {
 			super.draw();
 			if (browse) {
-				set(46, Icon.of(Items.EMERALD).name("&aSell an item").lore("&7List a stack for a price", "&7or put it up for auction"), () -> new Setup(player).open());
-				set(51, Icon.of(Items.COMPARATOR).name("&eSort: &f" + sort.label).lore("&7Click to change"), () -> {
+				set(4, Icon.of(Items.EMERALD).name("&aSell an item").lore("&7List a stack for a price", "&7or put it up for auction"), () -> new Setup(player).open());
+				set(2, Icon.of(Items.COMPARATOR).name("&eSort: &f" + sort.label).lore("&7Click to change"), () -> {
 					sort = Sort.values()[(sort.ordinal() + 1) % Sort.values().length];
 					refresh();
 				});
-				set(52, Icon.of(Items.WRITABLE_BOOK).name("&eMy auctions").lore("&7Your listings, bids and claims"), () -> new Mine(player).open());
+				set(6, Icon.of(Items.WRITABLE_BOOK).name("&eMy auctions").lore("&7Your listings, bids and claims"), () -> new Mine(player).open());
 			}
 		}
 	}
@@ -227,9 +227,6 @@ public final class AuctionMenu {
 
 		@Override
 		protected void draw() {
-			fill(Icon.filler());
-			backButton(36);
-			closeButton(44);
 			Listing listing = AuctionHouse.find(id);
 			if (listing == null) {
 				set(22, Icon.of(Items.BARRIER).name("&7This listing is gone"));
@@ -238,7 +235,7 @@ public final class AuctionMenu {
 			UUID me = player.getUUID();
 			ItemStack stack = StackCodec.decode(listing.item);
 			set(13, stack.isEmpty() ? Icon.of(Items.BARRIER).name("&cUnavailable") : Icon.of(stack));
-			set(11, Icon.of(Items.PAPER).name("&6" + (listing.auction ? "Auction" : "Buy it now")).lore(details(listing, me)));
+			set(4, Icon.of(Items.PAPER).name("&6" + (listing.auction ? "Auction" : "Buy it now")).lore(details(listing, me)));
 			if (me.equals(listing.seller)) {
 				if (listing.bidder == null) {
 					set(31, Icon.of(Items.DYE.red()).name("&cTake it down").lore("&7The item returns to your claims", "&7The listing fee is not refunded"), this::cancel);
@@ -291,7 +288,6 @@ public final class AuctionMenu {
 
 		@Override
 		protected void draw() {
-			fill(Icon.filler());
 			UUID me = player.getUUID();
 			int active = AuctionHouse.activeCount(me);
 			set(11, Icon.of(Items.CHEST).name("&6My listings").lore("&7Active: &f" + active + "&8/&f" + com.civilcraft.core.config.Config.get().auctionMaxListings),
@@ -308,8 +304,6 @@ public final class AuctionMenu {
 					refresh();
 				});
 			}
-			backButton(18);
-			closeButton(26);
 		}
 	}
 
@@ -325,7 +319,6 @@ public final class AuctionMenu {
 
 		@Override
 		protected void draw() {
-			fill(Icon.filler());
 			set(10, Icon.of(auction ? Items.CLOCK : Items.EMERALD).name(auction ? "&6Timed auction" : "&aBuy it now")
 				.lore(auction ? "&7Bidders compete, the price starts at yours" : "&7Sold at once for your price", "&eClick to switch"), () -> {
 					auction = !auction;
@@ -348,8 +341,6 @@ public final class AuctionMenu {
 					new Place(player, auction, price, AuctionHouse.HOURS[hours]).open();
 				}
 			});
-			backButton(18);
-			closeButton(26);
 		}
 	}
 
@@ -369,13 +360,10 @@ public final class AuctionMenu {
 
 		@Override
 		protected void draw() {
-			fill(Icon.filler());
 			setSlot(13, new Slot(box, 0, 0, 0));
 			set(11, Icon.of(Items.PAPER).name("&6" + (auction ? "Auction from " : "For sale at ") + Txt.num(price))
 				.lore("&7Duration: &f" + hours + " hours", "&7Listing fee: &6" + Txt.num(AuctionHouse.listingFee(price))));
 			set(15, Icon.of(Items.EMERALD).name("&aList it").lore("&7Click once the item is in the slot"), this::list);
-			backButton(18);
-			closeButton(26);
 		}
 
 		private void list() {

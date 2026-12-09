@@ -4,13 +4,16 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import com.civilcraft.core.Ids;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import com.mojang.serialization.JsonOps;
 import net.minecraft.client.renderer.item.ClientItem;
 import net.minecraft.client.resources.model.EquipmentClientInfo;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.equipment.EquipmentAssets;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
@@ -88,5 +91,33 @@ class PackTest {
 			var parsed = EquipmentClientInfo.CODEC.parse(JsonOps.INSTANCE, JsonParser.parseString(Pack.equipmentAsset(armor)));
 			assertTrue(parsed.result().isPresent(), () -> parsed.error().map(error -> error.message()).orElse("") + " for " + armor);
 		}
+	}
+
+	@Test
+	void aSetWithItsOwnTexturesWearsThemAndBabiesKeepTheMaterial() {
+		JsonObject layers = JsonParser.parseString(Pack.wornAsset("leafwrap", ArmorLook.LEATHER)).getAsJsonObject().getAsJsonObject("layers");
+		for (String type : Look.WORN_LAYERS) {
+			JsonArray list = layers.getAsJsonArray(type);
+			assertEquals(1, list.size(), type);
+			assertEquals("civilcraft:leafwrap", list.get(0).getAsJsonObject().get("texture").getAsString());
+			assertFalse(list.get(0).getAsJsonObject().has("dyeable"), "painted textures are not dyed");
+		}
+		JsonArray baby = layers.getAsJsonArray("humanoid_baby");
+		assertEquals("minecraft:leather", baby.get(0).getAsJsonObject().get("texture").getAsString());
+		assertEquals(2, baby.size());
+		for (ArmorLook fallback : ArmorLook.values()) {
+			var parsed = EquipmentClientInfo.CODEC.parse(JsonOps.INSTANCE, JsonParser.parseString(Pack.wornAsset("leafwrap", fallback)));
+			assertTrue(parsed.result().isPresent(), () -> parsed.error().map(error -> error.message()).orElse("") + " for " + fallback);
+		}
+	}
+
+	@Test
+	void aLookIsWornWithItsOwnAssetOrTheTintedMaterial() {
+		Look plain = Look.of(Items.IRON_HELMET).armor(ArmorLook.IRON);
+		assertEquals(ArmorLook.IRON.asset(), plain.wornAsset());
+		assertEquals(ResourceKey.create(EquipmentAssets.ROOT_ID, Ids.of("leafwrap")), plain.worn("leafwrap").wornAsset());
+		// The material stays, because it is what a client without the pack is shown.
+		assertEquals(ArmorLook.IRON, plain.worn("leafwrap").armor());
+		assertEquals("leafwrap", plain.worn("leafwrap").trim("coast", "gold").glint().model("leafwrap_helmet").tint(1).worn());
 	}
 }

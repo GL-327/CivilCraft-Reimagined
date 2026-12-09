@@ -71,6 +71,14 @@ public final class ItemTags {
 		gear.forEach(id -> SLAYER_GEAR.put(id, family));
 	}
 
+	/**
+	 * Files items under one record line: {@code file("Improvised kit | Made on site", "leafwrap", "bone_club")}. A name is an item id or
+	 * a set id, which covers every piece of the set. A batch of content calls this from its own {@code register()}.
+	 */
+	public static void file(String text, String... ids) {
+		fixed(text, ids);
+	}
+
 	/** Armor pieces are listed by set id, so a name here matches the item itself or any item of that set. */
 	private static void fixed(String text, String... ids) {
 		for (String id : ids) {

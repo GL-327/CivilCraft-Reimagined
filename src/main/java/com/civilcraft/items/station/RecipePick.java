@@ -1,6 +1,7 @@
 package com.civilcraft.items.station;
 
 import com.civilcraft.core.gui.Icon;
+import com.civilcraft.core.gui.Layout;
 import com.civilcraft.core.gui.Menu;
 import com.civilcraft.items.CustomItem;
 import com.civilcraft.items.CustomItems;
@@ -12,30 +13,26 @@ import net.minecraft.server.level.ServerPlayer;
 
 /** The small menu that asks which recipe to start when the item in hand fits several. */
 final class RecipePick extends Menu {
-	private static final int FIRST_SLOT = 10;
-	private static final int PER_ROW = 7;
 
 	private final List<Recipe> options;
 	private final Consumer<Recipe> chosen;
 
 	RecipePick(ServerPlayer player, List<Recipe> options, Consumer<Recipe> chosen) {
-		super(player, "&5Choose a recipe", 4);
+		super(player, "&5Choose a recipe", Layout.height(options.size()));
 		this.options = options;
 		this.chosen = chosen;
 	}
 
 	@Override
 	protected void draw() {
-		border(Icon.filler());
-		for (int i = 0; i < options.size() && i < PER_ROW * 2; i++) {
+		int[] slots = Layout.grid(1, Math.min(options.size(), 4 * Layout.PER_ROW));
+		for (int i = 0; i < slots.length; i++) {
 			Recipe recipe = options.get(i);
-			int slot = FIRST_SLOT + i % PER_ROW + i / PER_ROW * 9;
-			set(slot, Icon.of(CustomItems.resolve(recipe.result(), 1)).name(title(recipe)).lore(needs(recipe)), () -> {
+			set(slots[i], Icon.of(CustomItems.resolve(recipe.result(), 1)).name(title(recipe)).lore(needs(recipe)), () -> {
 				close();
 				chosen.accept(recipe);
 			});
 		}
-		closeButton(31);
 	}
 
 	static String title(Recipe recipe) {

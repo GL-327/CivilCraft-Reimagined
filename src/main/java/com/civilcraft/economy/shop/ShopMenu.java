@@ -20,7 +20,7 @@ final class ShopMenu extends PagedMenu<Entry> {
 	private final Category category;
 
 	ShopMenu(ServerPlayer player, Category category) {
-		super(player, "&8" + category.label, 6);
+		super(player, "&8" + category.label);
 		this.category = category;
 		autoRefresh(40);
 	}
@@ -70,8 +70,8 @@ final class ShopMenu extends PagedMenu<Entry> {
 	@Override
 	protected void draw() {
 		super.draw();
-		set(46, Icon.of(Items.GOLD_INGOT).name("&6Purse &f" + Txt.num(Coins.purse(player.getUUID()))));
-		set(51, Icon.of(Items.HOPPER).name("&eSell held item").lore("&7Sells the stack in your hand", "&7at the shop's price."), () -> {
+		set(4, Icon.of(Items.GOLD_INGOT).name("&6Purse &f" + Txt.num(Coins.purse(player.getUUID()))));
+		set(6, Icon.of(Items.HOPPER).name("&eSell held item").lore("&7Sells the stack in your hand", "&7at the shop's price."), () -> {
 			String id = CustomItems.idOf(player.getMainHandItem());
 			long received = id == null ? -1 : Shop.sell(player, id, player.getMainHandItem().getCount());
 			Shop.report(player, received, 1);

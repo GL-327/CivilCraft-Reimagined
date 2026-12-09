@@ -22,13 +22,10 @@ final class NominationMenu extends Menu {
 
 	@Override
 	protected void draw() {
-		fill(Icon.filler());
 		slot(11, Office.CHAIR, Items.GOLDEN_HELMET);
 		slot(15, Office.JUDGE, Items.BOOK);
 		set(13, Icon.of(Items.WRITABLE_BOOK).name("&6Candidates")
 			.lore(candidateLines()).lore("&7Nominations close in &f" + Txt.time(Election.timeLeft(Government.now()) / 1000)));
-		backButton(18);
-		closeButton(26);
 	}
 
 	private void slot(int slot, Office office, Item item) {

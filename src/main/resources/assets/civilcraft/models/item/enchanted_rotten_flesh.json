@@ -1,0 +1,140 @@
+{
+	"textures": {
+		"t0": "minecraft:block/brown_concrete",
+		"t1": "minecraft:block/red_nether_bricks",
+		"t2": "minecraft:block/green_terracotta",
+		"t3": "minecraft:block/moss_block",
+		"t4": "minecraft:block/amethyst_block",
+		"t5": "minecraft:block/brown_wool",
+		"particle": "minecraft:block/brown_concrete"
+	},
+	"elements": [
+		{"from": [3, 0, 4], "to": [13, 2.5, 12], "faces": {"north": {"uv": [3.0, 13.5, 13.0, 16.0], "texture": "#t0"}, "south": {"uv": [3.0, 13.5, 13.0, 16.0], "texture": "#t0"}, "east": {"uv": [4.0, 13.5, 12.0, 16.0], "texture": "#t0"}, "west": {"uv": [4.0, 13.5, 12.0, 16.0], "texture": "#t0"}, "up": {"uv": [3.0, 4.0, 13.0, 12.0], "texture": "#t0"}, "down": {"uv": [3.0, 4.0, 13.0, 12.0], "texture": "#t0"}}},
+		{"from": [4, 2.5, 5], "to": [12, 3.5, 11], "faces": {"north": {"uv": [4.0, 12.5, 12.0, 13.5], "texture": "#t1"}, "south": {"uv": [4.0, 12.5, 12.0, 13.5], "texture": "#t1"}, "east": {"uv": [5.0, 12.5, 11.0, 13.5], "texture": "#t1"}, "west": {"uv": [5.0, 12.5, 11.0, 13.5], "texture": "#t1"}, "up": {"uv": [4.0, 5.0, 12.0, 11.0], "texture": "#t1"}, "down": {"uv": [4.0, 5.0, 12.0, 11.0], "texture": "#t1"}}},
+		{"from": [5, 3.5, 6], "to": [8, 4.2, 9], "faces": {"north": {"uv": [5.0, 11.8, 8.0, 12.5], "texture": "#t2"}, "south": {"uv": [5.0, 11.8, 8.0, 12.5], "texture": "#t2"}, "east": {"uv": [6.0, 11.8, 9.0, 12.5], "texture": "#t2"}, "west": {"uv": [6.0, 11.8, 9.0, 12.5], "texture": "#t2"}, "up": {"uv": [5.0, 6.0, 8.0, 9.0], "texture": "#t2"}, "down": {"uv": [5.0, 6.0, 8.0, 9.0], "texture": "#t2"}}},
+		{"from": [9, 3.5, 7], "to": [11.5, 4, 10], "faces": {"north": {"uv": [9.0, 12.0, 11.5, 12.5], "texture": "#t3"}, "south": {"uv": [9.0, 12.0, 11.5, 12.5], "texture": "#t3"}, "east": {"uv": [7.0, 12.0, 10.0, 12.5], "texture": "#t3"}, "west": {"uv": [7.0, 12.0, 10.0, 12.5], "texture": "#t3"}, "up": {"uv": [9.0, 7.0, 11.5, 10.0], "texture": "#t3"}, "down": {"uv": [9.0, 7.0, 11.5, 10.0], "texture": "#t3"}}},
+		{"from": [6.5, 3.5, 9], "to": [9.5, 4.4, 10.4], "light_emission": 15, "faces": {"north": {"uv": [6.5, 11.6, 9.5, 12.5], "texture": "#t4"}, "south": {"uv": [6.5, 11.6, 9.5, 12.5], "texture": "#t4"}, "east": {"uv": [9.0, 11.6, 10.4, 12.5], "texture": "#t4"}, "west": {"uv": [9.0, 11.6, 10.4, 12.5], "texture": "#t4"}, "up": {"uv": [6.5, 9.0, 9.5, 10.4], "texture": "#t4"}, "down": {"uv": [6.5, 9.0, 9.5, 10.4], "texture": "#t4"}}},
+		{"from": [2.4, 0.5, 6], "to": [3.4, 2, 9], "faces": {"north": {"uv": [2.4, 14.0, 3.4, 15.5], "texture": "#t5"}, "south": {"uv": [2.4, 14.0, 3.4, 15.5], "texture": "#t5"}, "east": {"uv": [6.0, 14.0, 9.0, 15.5], "texture": "#t5"}, "west": {"uv": [6.0, 14.0, 9.0, 15.5], "texture": "#t5"}, "up": {"uv": [2.4, 6.0, 3.4, 9.0], "texture": "#t5"}, "down": {"uv": [2.4, 6.0, 3.4, 9.0], "texture": "#t5"}}}
+	],
+	"display": {
+		"thirdperson_righthand": {
+			"rotation": [
+				75.0,
+				45.0,
+				0.0
+			],
+			"translation": [
+				0.0,
+				2.5,
+				0.0
+			],
+			"scale": [
+				0.4,
+				0.4,
+				0.4
+			]
+		},
+		"thirdperson_lefthand": {
+			"rotation": [
+				75.0,
+				315.0,
+				0.0
+			],
+			"translation": [
+				0.0,
+				2.5,
+				0.0
+			],
+			"scale": [
+				0.4,
+				0.4,
+				0.4
+			]
+		},
+		"firstperson_righthand": {
+			"rotation": [
+				0.0,
+				45.0,
+				0.0
+			],
+			"translation": [
+				0.0,
+				1.0,
+				-1.0
+			],
+			"scale": [
+				0.35,
+				0.35,
+				0.35
+			]
+		},
+		"firstperson_lefthand": {
+			"rotation": [
+				0.0,
+				315.0,
+				0.0
+			],
+			"translation": [
+				0.0,
+				1.0,
+				-1.0
+			],
+			"scale": [
+				0.35,
+				0.35,
+				0.35
+			]
+		},
+		"gui": {
+			"rotation": [
+				30.0,
+				225.0,
+				0.0
+			],
+			"translation": [
+				-0.0,
+				6.796,
+				0.0
+			],
+			"scale": [
+				1.179,
+				1.179,
+				1.179
+			]
+		},
+		"ground": {
+			"rotation": [
+				0.0,
+				0.0,
+				0.0
+			],
+			"translation": [
+				0.0,
+				3.0,
+				0.0
+			],
+			"scale": [
+				0.4,
+				0.4,
+				0.4
+			]
+		},
+		"fixed": {
+			"rotation": [
+				0.0,
+				180.0,
+				0.0
+			],
+			"translation": [
+				-0.396,
+				7.66,
+				0.0
+			],
+			"scale": [
+				1.0,
+				1.0,
+				1.0
+			]
+		}
+	}
+}

@@ -28,7 +28,6 @@ final class BankMenu extends Menu {
 	protected void draw() {
 		UUID id = player.getUUID();
 		BankTier tier = Bank.tier(id);
-		fill(Icon.filler());
 		set(4, Icon.of(Items.GOLD_INGOT).name("&6" + tier.label + " account").lore(
 			"&7Purse &f" + Txt.num(Coins.purse(id)),
 			"&7Bank &f" + Txt.num(Coins.bank(id)) + " &8/ " + Txt.num(tier.depositCap),
@@ -68,10 +67,8 @@ final class BankMenu extends Menu {
 			Txt.send(player, problem == null ? "&aYour bank is now " + Bank.tier(id).label + "." : "&c" + problem);
 			refresh();
 		});
-		set(22, Icon.of(Items.BOOK).name("&fRecent transactions"), () -> new History(player).open());
-		set(20, Icon.of(Items.CLOCK).name("&7Interest").lore("&7Paid daily from the Treasury:", "&f" + Txt.num(Math.round(Government.bankInterestRate() * 10_000) / 100.0) + "% &7a week"));
-		backButton(27);
-		closeButton(35);
+		set(23, Icon.of(Items.BOOK).name("&fRecent transactions"), () -> new History(player).open());
+		set(21, Icon.of(Items.CLOCK).name("&7Interest").lore("&7Paid daily from the Treasury:", "&f" + Txt.num(Math.round(Government.bankInterestRate() * 10_000) / 100.0) + "% &7a week"));
 	}
 
 	private void moved(long amount, String verb) {
@@ -92,7 +89,7 @@ final class BankMenu extends Menu {
 		private static final DateTimeFormatter TIME = DateTimeFormatter.ofPattern("MM-dd HH:mm");
 
 		History(ServerPlayer player) {
-			super(player, "&8Recent transactions", 6);
+			super(player, "&8Recent transactions");
 		}
 
 		@Override

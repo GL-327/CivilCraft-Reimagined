@@ -1,6 +1,7 @@
 package com.civilcraft.slayer;
 
 import com.civilcraft.core.gui.Icon;
+import com.civilcraft.core.gui.Layout;
 import com.civilcraft.core.gui.Menu;
 import com.civilcraft.core.text.Txt;
 import java.util.ArrayList;
@@ -10,11 +11,10 @@ import net.minecraft.world.item.Items;
 
 /** {@code /slayer}: your level in every family, your quest, and each boss with its drops. Quests start at an altar. */
 final class SlayerMenu extends Menu {
-	private static final int FIRST_FAMILY_SLOT = 10;
 	private static final int MAX_FAMILIES = 7;
 
 	private SlayerMenu(ServerPlayer player) {
-		super(player, "&5Slayers", 5);
+		super(player, "&5Slayers", Layout.rows(shown()) + 3);
 		autoRefresh(20);
 	}
 
@@ -24,14 +24,16 @@ final class SlayerMenu extends Menu {
 
 	@Override
 	protected void draw() {
-		border(Icon.filler());
 		List<SlayerFamily> families = new ArrayList<>(Slayers.families());
-		for (int i = 0; i < families.size() && i < MAX_FAMILIES; i++) {
-			set(FIRST_FAMILY_SLOT + i, familyIcon(families.get(i)));
+		int[] slots = Layout.grid(1, shown());
+		for (int i = 0; i < slots.length; i++) {
+			set(slots[i], familyIcon(families.get(i)));
 		}
-		drawQuest();
-		backButton(36);
-		closeButton(44);
+		drawQuest((1 + Layout.rows(shown())) * 9 + 4);
+	}
+
+	private static int shown() {
+		return Math.min(Slayers.families().size(), MAX_FAMILIES);
 	}
 
 	private Icon familyIcon(SlayerFamily family) {
@@ -49,14 +51,14 @@ final class SlayerMenu extends Menu {
 		return Icon.of(family.icon()).name("&d" + family.name() + " Slayer").lore(lore);
 	}
 
-	private void drawQuest() {
+	private void drawQuest(int slot) {
 		Quest quest = Slayers.quest(player);
 		SlayerFamily family = quest == null ? null : Slayers.family(quest.family);
 		if (quest == null || family == null) {
-			set(31, Icon.of(Items.PAPER).name("&7No active quest").lore("&7Pay the fee at a Slayer Altar", "&7to start one."));
+			set(slot, Icon.of(Items.PAPER).name("&7No active quest").lore("&7Pay the fee at a Slayer Altar", "&7to start one."));
 			return;
 		}
-		set(31, Icon.of(family.icon()).name("&dYour quest: " + family.boss() + " &7(tier " + Txt.roman(quest.tier) + ")").lore(
+		set(slot, Icon.of(family.icon()).name("&dYour quest: " + family.boss() + " &7(tier " + Txt.roman(quest.tier) + ")").lore(
 			SlayerText.bar(quest.progress(), 20),
 			"&7Charge: &f" + Txt.num(Math.floor(quest.charge)) + "&7/&f" + Txt.num(quest.needed),
 			quest.fighting ? "&cThe boss is up" : quest.isFull() ? "&aFully charged" : "&7Kill " + family.name().toLowerCase() + " mobs to charge it"));

@@ -19,7 +19,7 @@ final class MembersMenu extends PagedMenu<UUID> {
 	private final Settlement settlement;
 
 	private MembersMenu(ServerPlayer player, Settlement settlement) {
-		super(player, "&8Members of " + settlement.name, 4);
+		super(player, "&8Members of " + settlement.name);
 		this.settlement = settlement;
 	}
 
@@ -91,7 +91,7 @@ final class MembersMenu extends PagedMenu<UUID> {
 
 	private static final class Invites extends PagedMenu<Settlement> {
 		Invites(ServerPlayer player) {
-			super(player, "&8Settlement invitations", 3);
+			super(player, "&8Settlement invitations");
 		}
 
 		@Override

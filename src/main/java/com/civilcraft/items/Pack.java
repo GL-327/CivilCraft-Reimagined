@@ -9,14 +9,17 @@ import eu.pb4.polymer.resourcepack.api.AssetPaths;
 import eu.pb4.polymer.resourcepack.api.PolymerResourcePackUtils;
 import eu.pb4.polymer.resourcepack.api.ResourcePackBuilder;
 import java.util.EnumSet;
+import java.util.Map;
 import java.util.Set;
+import java.util.TreeMap;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.Items;
 
 /**
- * The server resource pack. Hand-made models and textures are plain files under {@code assets/civilcraft}; the item
- * model definitions (tints, model choice) and equipment assets are generated here from each item's {@link Look}.
+ * The server resource pack. Models and textures are plain files under {@code assets/civilcraft}, most of them written by the
+ * scripts in {@code tools}; the item model definitions (tints, model choice) and equipment assets are generated here from each
+ * item's {@link Look}.
  */
 public final class Pack {
 	private static final int WHITE = 0xFFFFFF;
@@ -33,18 +36,26 @@ public final class Pack {
 
 	private static void build(ResourcePackBuilder builder) {
 		Set<ArmorLook> armor = EnumSet.noneOf(ArmorLook.class);
+		Map<String, ArmorLook> worn = new TreeMap<>();
 		for (CustomItem item : CustomItems.all()) {
 			Look look = item.look();
 			if (look.needsModelDefinition()) {
 				builder.addStringData(AssetPaths.itemAsset(Ids.of(item.id())), itemDefinition(look));
 			}
-			if (look.armor() != null) {
+			if (look.worn() != null) {
+				worn.putIfAbsent(look.worn(), look.armor());
+			} else if (look.armor() != null) {
 				armor.add(look.armor());
 			}
 		}
 		for (ArmorLook look : armor) {
-			builder.addStringData("assets/" + CivilCraft.MOD_ID + "/equipment/" + look.assetName() + ".json", equipmentAsset(look));
+			builder.addStringData(equipmentPath(look.assetName()), equipmentAsset(look));
 		}
+		worn.forEach((name, fallback) -> builder.addStringData(equipmentPath(name), wornAsset(name, fallback)));
+	}
+
+	private static String equipmentPath(String name) {
+		return "assets/" + CivilCraft.MOD_ID + "/equipment/" + name + ".json";
 	}
 
 	/**
@@ -77,6 +88,13 @@ public final class Pack {
 		}
 		if (look.base() == Items.FISHING_ROD) {
 			return condition("minecraft:fishing_rod/cast", plain(variant(base, "_cast"), look), plain(variant(base, ""), look));
+		}
+		// A clock and a compass have no one model of their own: the client picks a frame by the time or the heading. Take one frame.
+		if (look.base() == Items.CLOCK) {
+			return plain(variant(base, "_00"), look);
+		}
+		if (look.base() == Items.COMPASS || look.base() == Items.RECOVERY_COMPASS) {
+			return plain(variant(base, "_16"), look);
 		}
 		return plain(variant(base, ""), look);
 	}
@@ -123,18 +141,42 @@ public final class Pack {
 	static String equipmentAsset(ArmorLook look) {
 		JsonObject layers = new JsonObject();
 		for (String type : new String[] {"humanoid", "humanoid_leggings", "humanoid_baby"}) {
-			JsonArray list = new JsonArray();
-			list.add(layer(look.material(), look == ArmorLook.LEATHER ? ArmorLook.LEATHER_BROWN : WHITE));
-			if (look.hasOverlay()) {
-				JsonObject overlay = new JsonObject();
-				overlay.addProperty("texture", "minecraft:" + look.material() + "_overlay");
-				list.add(overlay);
-			}
-			layers.add(type, list);
+			layers.add(type, material(look));
 		}
 		JsonObject root = new JsonObject();
 		root.add("layers", layers);
 		return Json.GSON.toJson(root);
+	}
+
+	/**
+	 * A set's own worn textures, painted by {@code tools/armor.py}: one sheet for the helmet, chestplate and boots and one for the
+	 * leggings, both named after the set. Baby mobs use a sheet with another layout that the sets do not paint, so one that picks
+	 * a piece up wears the plain material.
+	 */
+	static String wornAsset(String name, ArmorLook fallback) {
+		JsonObject layers = new JsonObject();
+		for (String type : Look.WORN_LAYERS) {
+			JsonObject layer = new JsonObject();
+			layer.addProperty("texture", Ids.of(name).toString());
+			JsonArray list = new JsonArray();
+			list.add(layer);
+			layers.add(type, list);
+		}
+		layers.add("humanoid_baby", material(fallback));
+		JsonObject root = new JsonObject();
+		root.add("layers", layers);
+		return Json.GSON.toJson(root);
+	}
+
+	private static JsonArray material(ArmorLook look) {
+		JsonArray list = new JsonArray();
+		list.add(layer(look.material(), look == ArmorLook.LEATHER ? ArmorLook.LEATHER_BROWN : WHITE));
+		if (look.hasOverlay()) {
+			JsonObject overlay = new JsonObject();
+			overlay.addProperty("texture", "minecraft:" + look.material() + "_overlay");
+			list.add(overlay);
+		}
+		return list;
 	}
 
 	private static JsonObject layer(String texture, int colorWhenUndyed) {

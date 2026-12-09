@@ -1,6 +1,7 @@
 package com.civilcraft.settlement;
 
 import com.civilcraft.core.gui.Icon;
+import com.civilcraft.core.gui.Layout;
 import com.civilcraft.core.gui.Menu;
 import com.civilcraft.core.text.Txt;
 import com.civilcraft.world.station.StationType;
@@ -16,7 +17,7 @@ final class StationsMenu extends Menu {
 	private final Settlement settlement;
 
 	private StationsMenu(ServerPlayer player, Settlement settlement) {
-		super(player, "&8Stations of " + settlement.name, 3);
+		super(player, "&8Stations of " + settlement.name, Layout.height(offers().size()));
 		this.settlement = settlement;
 	}
 
@@ -24,33 +25,44 @@ final class StationsMenu extends Menu {
 		new StationsMenu(player, settlement).open();
 	}
 
-	@Override
-	protected void draw() {
-		border(Icon.filler());
-		backButton(22);
-		closeButton(26);
-		int slot = 10;
+	private record Offer(Tiers.Tier tier, StationType type) {
+	}
+
+	/** Every station a settlement can place, in the order the tiers unlock them. */
+	private static List<Offer> offers() {
+		List<Offer> offers = new ArrayList<>();
 		for (Tiers.Tier tier : Tiers.ALL) {
 			for (String id : tier.stations()) {
 				StationType type = StationTypes.get(id);
-				if (type == null || !type.settlementsMayPlace()) {
-					continue;
+				if (type != null && type.settlementsMayPlace()) {
+					offers.add(new Offer(tier, type));
 				}
-				boolean unlocked = tier.level() <= settlement.tier;
-				boolean placed = Stations.ofType(type).stream().anyMatch(s -> settlement.id.equals(s.get(Cornerstone.OWNER_KEY)));
-				List<String> lines = new ArrayList<>();
-				lines.add(unlocked ? (placed ? "&7Already in town." : "&aUnlocked.") : "&cUnlocks at " + tier.name() + ".");
-				if (unlocked && !placed) {
-					lines.add("&7Aim at the ground, then click.");
-				}
-						set(slot++, Icon.of(unlocked ? Items.LECTERN : Items.BARRIER).name(type.name()).lore(lines), () -> {
-					if (unlocked && !placed) {
-						close();
-						String problem = TownBoard.place(player, settlement, type);
-						Txt.send(player, problem != null ? "&c" + problem : "&7Placed " + type.name() + "&7.");
-					}
-				});
 			}
+		}
+		return offers;
+	}
+
+	@Override
+	protected void draw() {
+		List<Offer> offers = offers();
+		int[] slots = Layout.grid(1, offers.size());
+		for (int i = 0; i < slots.length; i++) {
+			Tiers.Tier tier = offers.get(i).tier();
+			StationType type = offers.get(i).type();
+			boolean unlocked = tier.level() <= settlement.tier;
+			boolean placed = Stations.ofType(type).stream().anyMatch(s -> settlement.id.equals(s.get(Cornerstone.OWNER_KEY)));
+			List<String> lines = new ArrayList<>();
+			lines.add(unlocked ? (placed ? "&7Already in town." : "&aUnlocked.") : "&cUnlocks at " + tier.name() + ".");
+			if (unlocked && !placed) {
+				lines.add("&7Aim at the ground, then click.");
+			}
+			set(slots[i], Icon.of(unlocked ? Items.LECTERN : Items.BARRIER).name(type.name()).lore(lines), () -> {
+				if (unlocked && !placed) {
+					close();
+					String problem = TownBoard.place(player, settlement, type);
+					Txt.send(player, problem != null ? "&c" + problem : "&7Placed " + type.name() + "&7.");
+				}
+			});
 		}
 	}
 }

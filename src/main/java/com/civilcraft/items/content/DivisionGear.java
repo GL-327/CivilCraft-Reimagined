@@ -55,21 +55,23 @@ public final class DivisionGear {
 		ArmorSet.of(SET, "Division Plate").bonus(4, BONUS).register();
 
 		CustomItem.of(DRIUS_HELM, "Drius Helm", ItemKind.HELMET, Rarity.LEGENDARY)
-			.look(look(0))
+			.look(look(0).worn("drius_helm"))
 			.stats(HEALTH, 126, DEFENSE, 83, STRENGTH, 7, CRIT_DAMAGE, 7)
 			.lore("&7The visor lights up when you put it on.", "&7Counts as a Division Plate helm.")
 			.tier(3).source(Source.CRAFTED).sell(150_000).register();
 		Recipe.shapeless(DRIUS_HELM, 1).with(PLATE_HELM, 1).with("drius_core", 1).station(Station.ALTAR).register();
 	}
 
+	private static final String[] ICON = {"division_helmet", "division_chestplate", "division_leggings", "division_boots"};
+
 	private static Look look(int slot) {
-		return Look.of(IRON[slot]).armor(ArmorLook.IRON).trim("vex", "netherite");
+		return Look.of(IRON[slot]).armor(ArmorLook.IRON).trim("vex", "netherite").model(ICON[slot]);
 	}
 
 	private static void piece(int slot, String id, String name, double health, double defense, double strength, double critDamage,
 		int scrap, int iron, int redstone) {
 		CustomItem.of(id, name, KIND[slot], Rarity.EPIC)
-			.look(look(slot))
+			.look(look(slot).worn(SET))
 			.stats(HEALTH, health, DEFENSE, defense, STRENGTH, strength, CRIT_DAMAGE, critDamage)
 			.set(SET)
 			.lore("&7Somebody's issue. Nobody came back for it.")

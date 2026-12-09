@@ -26,7 +26,6 @@ final class RelicCurator {
 			int slots = RelicBag.slots(player);
 			int tiers = Relics.collectionTiers(player);
 			int slayer = Relics.bestSlayerLevel(player);
-			border(Icon.filler());
 			Slots.Step next = Slots.next(slots);
 			set(11, Icon.of(Items.ECHO_SHARD).name("&dYour bag: " + slots + " slots")
 				.lore("&7Collection tiers: &f" + (tiers == Integer.MAX_VALUE ? "all" : Txt.num(tiers)), "&7Best slayer level: &f" + slayer));
@@ -40,8 +39,6 @@ final class RelicCurator {
 					() -> Confirm.ask(player, "&8Buy " + next.slots() + " slots", Icon.of(Items.ECHO_SHARD).name("&dBag of " + next.slots())
 						.lore("&7Cost: &6" + Txt.num(next.cost())), () -> buy(next)));
 			}
-			backButton(18);
-			closeButton(26);
 		}
 
 		private String needs(Slots.Step step) {

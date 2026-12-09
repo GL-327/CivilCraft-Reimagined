@@ -26,7 +26,7 @@ final class Librarian {
 
 	private static final class Menu extends PagedMenu<Offer> {
 		Menu(ServerPlayer player) {
-			super(player, "&8Enchanted Books", 6);
+			super(player, "&8Enchanted Books");
 			autoRefresh(100);
 		}
 

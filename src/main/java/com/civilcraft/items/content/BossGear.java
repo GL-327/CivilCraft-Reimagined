@@ -55,7 +55,7 @@ final class BossGear {
 		int[][] cost = {{4, 1, 16, 32}, {6, 1, 24, 48}, {5, 1, 20, 40}, {3, 1, 12, 24}};
 		for (int i = 0; i < ids.length; i++) {
 			CustomItem.of(ids[i], names[i], KIND[i], Rarity.LEGENDARY)
-				.look(Look.of(NETHERITE[i]).armor(ArmorLook.NETHERITE).trim("shaper", "iron"))
+				.look(Look.of(NETHERITE[i]).armor(ArmorLook.NETHERITE).trim("shaper", "iron").worn(LivingStone.SET))
 				.stats(HEALTH, stats[i][0], DEFENSE, stats[i][1], STRENGTH, stats[i][2], CRIT_DAMAGE, stats[i][3])
 				.set(LivingStone.SET)
 				.lore("&7Cut from the ridge after it sat back down.")

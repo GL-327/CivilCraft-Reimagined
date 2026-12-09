@@ -88,7 +88,7 @@ final class FarmingGear {
 
 	private static void overalls() {
 		CustomItem.of("garden_heart_overalls", "Garden Heart Overalls", ItemKind.LEGGINGS, Rarity.LEGENDARY)
-			.look(Look.of(Items.LEATHER_LEGGINGS).armor(ArmorLook.LEATHER, 0x3B6EA8).trim("wild", "emerald").glint())
+			.look(Look.of(Items.LEATHER_LEGGINGS).armor(ArmorLook.LEATHER, 0x3B6EA8).trim("wild", "emerald").worn("garden_heart_overalls").glint())
 			.stats(HEALTH, 125, DEFENSE, 85, FARMING_FORTUNE, 120, SPEED, 15)
 			.ability(Ability.of("Heartbeat Bloom", Trigger.PASSIVE, "If you harvested a crop in the last 8s, a green pulse advances every crop within 5 blocks by one growth stage.", FarmAbilities::heartbeat).cooldown(8))
 			.ability(Ability.of("Harvest Combo", Trigger.PASSIVE, "Each crop harvested within 1s of the last adds +1 Farming Fortune (max +40), reset after 2s idle.", Gear::onEvents))

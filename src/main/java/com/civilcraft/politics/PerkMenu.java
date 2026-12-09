@@ -13,7 +13,7 @@ import net.minecraft.world.item.Items;
 /** The twelve National Perks: click to switch one on or off if you hold the office that may. */
 final class PerkMenu extends PagedMenu<Perk> {
 	PerkMenu(ServerPlayer player) {
-		super(player, "&8National Perks", 4);
+		super(player, "&8National Perks");
 		autoRefresh(40);
 	}
 

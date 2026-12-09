@@ -356,13 +356,11 @@ final class UndergroundStage implements Underground.Listener {
 
 		@Override
 		protected void draw() {
-			fill(Icon.filler());
 			Session session = Underground.session();
 			if (session == null || session.bidding == null) {
 				var next = Underground.upcoming();
 				set(13, Icon.of(Items.CLOCK).name("&7Nothing is up for bid")
 					.lore(next == null ? "&8No event is scheduled" : "&7Next: &f" + next.format(DateTimeFormatter.ofPattern("EEE HH:mm"))));
-				closeButton(22);
 				return;
 			}
 			CollectorLot lot = session.bidding;
@@ -379,7 +377,6 @@ final class UndergroundStage implements Underground.Listener {
 					placeBid(player, amount);
 					open();
 				}));
-			closeButton(22);
 		}
 
 		private void bid(long amount) {

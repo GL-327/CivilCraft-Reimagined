@@ -14,7 +14,7 @@ final class RecordMenu extends PagedMenu<Entry> {
 	private static final int WRAP = 40;
 
 	RecordMenu(ServerPlayer player) {
-		super(player, "&8Public record", 6);
+		super(player, "&8Public record");
 	}
 
 	@Override

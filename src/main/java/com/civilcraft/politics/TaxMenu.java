@@ -1,6 +1,7 @@
 package com.civilcraft.politics;
 
 import com.civilcraft.core.gui.Icon;
+import com.civilcraft.core.gui.Layout;
 import com.civilcraft.core.gui.Menu;
 import eu.pb4.sgui.api.ClickType;
 import java.util.UUID;
@@ -13,7 +14,7 @@ final class TaxMenu extends Menu {
 	private static final int INTEREST_STEP = 10;
 
 	TaxMenu(ServerPlayer player) {
-		super(player, "&8Taxes and interest", 4);
+		super(player, "&8Taxes and interest", Layout.rows(Taxes.Kind.values().length) + 3);
 		autoRefresh(40);
 	}
 
@@ -23,9 +24,9 @@ final class TaxMenu extends Menu {
 
 	@Override
 	protected void draw() {
-		fill(Icon.filler());
 		Taxes.Kind[] kinds = Taxes.Kind.values();
-		for (int i = 0; i < kinds.length; i++) {
+		int[] slots = Layout.grid(1, kinds.length);
+		for (int i = 0; i < slots.length; i++) {
 			Taxes.Kind kind = kinds[i];
 			Icon icon = Icon.of(item(kind)).name("&6" + kind.label).lore("&7Now &f" + kind.format(Taxes.rate(kind)),
 				"&7Bounds &f" + kind.format(kind.min) + " &7to &f" + kind.format(kind.ceiling(Government.isDictatorship())),
@@ -33,16 +34,14 @@ final class TaxMenu extends Menu {
 			if (mayEdit()) {
 				icon.lore("&eLeft click: raise, right click: lower", "&eShift: a quarter step");
 			}
-			set(10 + i, icon, click -> change(kind, click));
+			set(slots[i], icon, click -> change(kind, click));
 		}
 		Icon interest = Icon.of(Items.GOLD_INGOT).name("&6Bank interest").lore(
 			"&7Now &f" + String.format("%.2f", Government.bankInterestRate() * 100) + "% &7a week", "&7Bounds &f0% &7to &f1.5%", "&8Paid daily from the Treasury");
 		if (mayEdit()) {
 			interest.lore("&eLeft click: raise, right click: lower", "&eShift: smaller step");
 		}
-		set(22, interest, this::changeInterest);
-		backButton(27);
-		closeButton(35);
+		set((1 + Layout.rows(kinds.length)) * 9 + 4, interest, this::changeInterest);
 	}
 
 	private void change(Taxes.Kind kind, ClickType click) {

@@ -319,7 +319,7 @@ final class SlayerGear {
 		for (int i = 0; i < pieces.length; i++) {
 			Piece piece = pieces[i];
 			CustomItem.of(piece.id(), piece.name(), KIND[i], rarity)
-				.look(looks[i])
+				.look(looks[i].worn(setId))
 				.stats(pairs(columns, piece.base()))
 				.upgraded("Ascended", StatMap.of(pairs(columns, piece.ascended())))
 				.set(setId)

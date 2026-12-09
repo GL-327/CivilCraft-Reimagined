@@ -1,6 +1,7 @@
 package com.civilcraft.skills;
 
 import com.civilcraft.core.gui.Icon;
+import com.civilcraft.core.gui.Layout;
 import com.civilcraft.core.gui.Menu;
 import com.civilcraft.core.text.Txt;
 import java.util.ArrayList;
@@ -11,10 +12,9 @@ import net.minecraft.world.item.Items;
 
 /** {@code /skills}: the seven skills with their level and progress. */
 final class SkillsMenu extends Menu {
-	private static final int FIRST_SLOT = 10;
 
 	private SkillsMenu(ServerPlayer player) {
-		super(player, "&aSkills", 3);
+		super(player, "&aSkills", Layout.height(Skill.values().length));
 	}
 
 	static void open(ServerPlayer player) {
@@ -65,19 +65,17 @@ final class SkillsMenu extends Menu {
 
 	@Override
 	protected void draw() {
-		border(Icon.filler());
 		SkillData data = Skills.data(player);
 		Skill[] skills = Skill.values();
-		for (int i = 0; i < skills.length; i++) {
+		int[] slots = Layout.grid(1, skills.length);
+		for (int i = 0; i < slots.length; i++) {
 			Skill skill = skills[i];
 			Icon icon = summary(player, skill, true);
 			boolean waiting = hasOpenChoice(data, skill);
-			set(FIRST_SLOT + i, waiting ? icon.glint() : icon, () -> new SkillPage(player, skill).open());
+			set(slots[i], waiting ? icon.glint() : icon, () -> new SkillPage(player, skill).open());
 		}
 		set(4, Icon.of(Items.NETHER_STAR).name("&6Total skill levels").lore("&f" + data.totalLevels() + "&8/&f" + skills.length * SkillMath.MAX_LEVEL,
 			"", "&7Glowing skills have a perk", "&7waiting to be chosen."));
-		backButton(18);
-		closeButton(22);
 	}
 
 	private static boolean hasOpenChoice(SkillData data, Skill skill) {

@@ -105,7 +105,7 @@ final class ChaseGear {
 		for (int i = 0; i < slots.length; i++) {
 			String id = set + "_" + slots[i];
 			CustomItem.of(id, setName + " " + suffix[i], KIND[i], Rarity.MYTHIC)
-				.look(Look.of(material[i]).armor(worn).trim(pattern, trimMaterial).glint())
+				.look(Look.of(material[i]).armor(worn).trim(pattern, trimMaterial).worn(set).glint())
 				.stats(pairs(columns, stats[i]))
 				.upgraded("Awakened", StatMap.of(pairs(columns, awakened[i])))
 				.set(set)

@@ -15,13 +15,15 @@ import net.minecraft.world.item.Items;
 
 /** One item: its tooltip, how it is made on a 3x3 grid with the station and requirements, and where it is used. */
 final class ItemPage extends Menu {
+	private static final int INFO = 2;
 	private static final int ITEM = 4;
-	private static final int UPGRADE_TOGGLE = 5;
-	private static final int STATION = 15;
+	private static final int UPGRADE_TOGGLE = 6;
+	/** The recipe's 3x3 grid starts here: columns 1 to 3 of the three middle rows. */
+	private static final int GRID = 10;
+	private static final int STATION = 14;
 	private static final int ARROW = 23;
-	private static final int RESULT = 24;
-	private static final int GATES = 33;
-	private static final int INFO = 40;
+	private static final int RESULT = 25;
+	private static final int GATES = 32;
 
 	private final CustomItem item;
 	private final List<Recipe> recipes = new ArrayList<>();
@@ -29,7 +31,7 @@ final class ItemPage extends Menu {
 	private boolean showUpgraded;
 
 	ItemPage(ServerPlayer player, CustomItem item) {
-		super(player, "&8" + item.name(), 6);
+		super(player, "&8" + item.name(), 5);
 		this.item = item;
 		recipes.addAll(Recipes.byResult(item.id()));
 		recipes.addAll(Recipes.byBase(item.id()));
@@ -37,7 +39,6 @@ final class ItemPage extends Menu {
 
 	@Override
 	protected void draw() {
-		fill(Icon.filler());
 		ItemStack shown = CustomItems.stack(item.id(), 1);
 		if (showUpgraded) {
 			ItemData.setUpgraded(shown, true);
@@ -55,11 +56,15 @@ final class ItemPage extends Menu {
 			});
 		}
 		drawRecipe();
-		set(INFO, Icon.of(Items.NAME_TAG).name("&fTier " + item.tier()).lore("&7Source: &f" + item.source().displayName(),
+		// Dark panes behind the recipe, as on the crafting grid, so the 3x3 shows with its empty cells.
+		fill(9, 35, Icon.of(Items.STAINED_GLASS_PANE.black()).name("&r"));
+		set(INFO, Icon.of(Items.NAME_TAG).name("&eAbout this item").lore(
+			"&7Kind: &f" + ItemBrowser.kindName(item.kind()),
+			"&7Rarity: " + String.format("&#%06x", item.rarity().color()) + item.rarity().displayName(),
+			"&7Tier: &f" + item.tier(),
+			"&7Source: &f" + item.source().displayName(),
 			item.sellPrice() > 0 ? "&7Sells for &6" + Txt.num(item.sellPrice()) + " coins" : "&7Cannot be sold to NPCs"));
-		backButton(45);
-		set(49, Icon.of(Items.BOOKSHELF).name("&eUsed in").lore("&7Recipes that need this item"), () -> new UsedIn(player, item.id(), item.name()).open());
-		closeButton(53);
+		set(bottom(4), Icon.of(Items.BOOKSHELF).name("&eUsed in").lore("&7Recipes that need this item"), () -> new UsedIn(player, item.id(), item.name()).open());
 	}
 
 	private void drawRecipe() {
@@ -71,8 +76,11 @@ final class ItemPage extends Menu {
 		for (int y = 0; y < Recipe.SIZE; y++) {
 			for (int x = 0; x < Recipe.SIZE; x++) {
 				Recipe.Ingredient ingredient = recipe.displayCell(x, y);
+				int slot = GRID + y * 9 + x;
 				if (ingredient != null) {
-					set(11 + y * 9 + x, ingredientIcon(ingredient), () -> openIngredient(ingredient));
+					set(slot, ingredientIcon(ingredient), () -> openIngredient(ingredient));
+				} else {
+					leaveEmpty(slot);
 				}
 			}
 		}
@@ -94,8 +102,8 @@ final class ItemPage extends Menu {
 		}
 		if (recipes.size() > 1) {
 			String position = " &7(" + (index + 1) + "/" + recipes.size() + ")";
-			set(47, Icon.of(Items.ARROW).name("&ePrevious recipe" + position), () -> turn(-1));
-			set(51, Icon.of(Items.ARROW).name("&eNext recipe" + position), () -> turn(1));
+			set(bottom(2), Icon.of(Items.ARROW).name("&ePrevious recipe" + position), () -> turn(-1));
+			set(bottom(6), Icon.of(Items.ARROW).name("&eNext recipe" + position), () -> turn(1));
 		}
 	}
 
@@ -124,7 +132,7 @@ final class ItemPage extends Menu {
 		private final String id;
 
 		UsedIn(ServerPlayer player, String id, String name) {
-			super(player, "&8Used in: " + name, 4);
+			super(player, "&8Used in: " + name);
 			this.id = id;
 		}
 

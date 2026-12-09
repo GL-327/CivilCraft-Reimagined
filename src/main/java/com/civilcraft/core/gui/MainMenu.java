@@ -8,20 +8,21 @@ import java.util.function.Consumer;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.minecraft.commands.Commands;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.item.Items;
 
 /** The {@code /cc} hub. Each feature adds its own entry with {@link #add}. */
 public final class MainMenu extends Menu {
 	private record Entry(int order, Icon icon, Consumer<ServerPlayer> open) {
 	}
 
-	private static final int PER_ROW = 7;
-	private static final int MAX_CONTENT_ROWS = 4;
+	private static final int PAGE = 4 * Layout.PER_ROW;
 	private static final List<Entry> ENTRIES = new ArrayList<>();
 
 	private final List<Entry> entries;
+	private int page;
 
 	private MainMenu(ServerPlayer player, List<Entry> entries) {
-		super(player, "&8" + Assistant.name(), Math.clamp((entries.size() + PER_ROW - 1) / PER_ROW, 1, MAX_CONTENT_ROWS) + 2);
+		super(player, "&8" + Assistant.name(), Layout.rows(Math.min(entries.size(), PAGE)) + 2);
 		this.entries = entries;
 	}
 
@@ -45,11 +46,23 @@ public final class MainMenu extends Menu {
 
 	@Override
 	protected void draw() {
-		border(Icon.filler());
-		for (int i = 0; i < entries.size() && i < PER_ROW * MAX_CONTENT_ROWS; i++) {
-			Entry entry = entries.get(i);
-			set((1 + i / PER_ROW) * 9 + 1 + i % PER_ROW, entry.icon, () -> entry.open.accept(player));
+		int from = page * PAGE;
+		int[] slots = Layout.grid(1, Math.min(entries.size() - from, PAGE));
+		for (int i = 0; i < slots.length; i++) {
+			Entry entry = entries.get(from + i);
+			set(slots[i], entry.icon, () -> entry.open.accept(player));
 		}
-		closeButton((getHeight() - 1) * 9 + 4);
+		// More features than one screen holds: the bottom bar turns the page.
+		if (page > 0) {
+			set(bottom(2), Icon.of(Items.ARROW).name("&ePrevious page"), () -> turn(-1));
+		}
+		if (from + PAGE < entries.size()) {
+			set(bottom(6), Icon.of(Items.ARROW).name("&eNext page"), () -> turn(1));
+		}
+	}
+
+	private void turn(int delta) {
+		page += delta;
+		refresh();
 	}
 }

@@ -1,6 +1,7 @@
 package com.civilcraft.politics;
 
 import com.civilcraft.core.gui.Icon;
+import com.civilcraft.core.gui.Layout;
 import com.civilcraft.core.gui.Menu;
 import com.civilcraft.core.gui.PagedMenu;
 import com.civilcraft.core.gui.TextInput;
@@ -24,34 +25,33 @@ final class CourtMenu extends Menu {
 
 	@Override
 	protected void draw() {
-		fill(Icon.filler());
 		UUID me = player.getUUID();
 		long now = Government.now();
-		set(10, Icon.of(Items.WRITABLE_BOOK).name("&6Report a player").lore("&7For a server-rule matter.", "&7Two players must report before", "&7the Judge can open a case."),
+		long jailed = Court.jailedUntil(me);
+		long exiled = Court.exiledUntil(me);
+		int[] top = Layout.row(1, jailed > now || exiled > now ? 3 : 2);
+		set(top[0], Icon.of(Items.WRITABLE_BOOK).name("&6Report a player").lore("&7For a server-rule matter.", "&7Two players must report before", "&7the Judge can open a case."),
 			this::report);
 		Fine fine = Government.state().fines.stream()
 			.filter(f -> f.target.equals(me) && !f.appealed && now - f.time <= Government.DAY).findFirst().orElse(null);
 		if (fine != null) {
-			set(12, Icon.of(Items.SHIELD).name("&6Appeal your fine").lore("&7Fined &6" + Txt.num(fine.amount), "&7A 24 hour vote: refunded with 60% yes", "&7and 20% turnout", "&eClick to appeal"),
+			set(top[1], Icon.of(Items.SHIELD).name("&6Appeal your fine").lore("&7Fined &6" + Txt.num(fine.amount), "&7A 24 hour vote: refunded with 60% yes", "&7and 20% turnout", "&eClick to appeal"),
 				() -> {
 					Politics.tell(player, Polls.appeal(me, fine.id, Government.now()), "Your appeal is open for a vote.");
 					refresh();
 				});
 		} else {
-			set(12, Icon.of(Items.SHIELD).name("&6Appeal a fine").lore("&7Fines can be appealed for 24 hours."));
+			set(top[1], Icon.of(Items.SHIELD).name("&6Appeal a fine").lore("&7Fines can be appealed for 24 hours."));
 		}
-		long jailed = Court.jailedUntil(me);
-		long exiled = Court.exiledUntil(me);
 		if (jailed > now || exiled > now) {
-			set(14, Icon.of(Items.IRON_BARS).name("&cYour sentence").lore(jailed > now ? "&7Jail ends in &f" + Txt.time((jailed - now) / 1000) : "&7Exile ends in &f" + Txt.time((exiled - now) / 1000)));
+			set(top[2], Icon.of(Items.IRON_BARS).name("&cYour sentence").lore(jailed > now ? "&7Jail ends in &f" + Txt.time((jailed - now) / 1000) : "&7Exile ends in &f" + Txt.time((exiled - now) / 1000)));
 		}
 		if (Government.isJudge(me)) {
-			set(20, Icon.of(Items.BOOK).name("&6Reports and cases").lore("&7" + Court.reported(now).size() + " players reported twice", "&7" + Government.state().cases.size() + " cases open"),
+			int[] bench = Layout.row(2, 2);
+			set(bench[0], Icon.of(Items.BOOK).name("&6Reports and cases").lore("&7" + Court.reported(now).size() + " players reported twice", "&7" + Government.state().cases.size() + " cases open"),
 				() -> new Cases(player).open());
-			set(22, Icon.of(Items.TOTEM_OF_UNDYING).name("&6Pardons").lore("&7End a jail or exile early"), () -> new Sentenced(player).open());
+			set(bench[1], Icon.of(Items.TOTEM_OF_UNDYING).name("&6Pardons").lore("&7End a jail or exile early"), () -> new Sentenced(player).open());
 		}
-		backButton(27);
-		closeButton(35);
 	}
 
 	private void report() {
@@ -70,7 +70,7 @@ final class CourtMenu extends Menu {
 	/** Players reported by two others, and open cases. */
 	static final class Cases extends PagedMenu<UUID> {
 		Cases(ServerPlayer player) {
-			super(player, "&8Cases", 4);
+			super(player, "&8Cases");
 		}
 
 		@Override
@@ -114,7 +114,6 @@ final class CourtMenu extends Menu {
 
 		@Override
 		protected void draw() {
-			fill(Icon.filler());
 			set(10, Icon.of(Items.GOLD_INGOT).name("&6Fine").lore("&7Up to &6" + Txt.num(Court.MAX_FINE) + " &7to the Treasury"),
 				() -> TextInput.askAmount(player, "&8Fine (coins)", "", amount -> done(Court.fine(player.getUUID(), caseId, amount, Government.now()), "Fined.")));
 			set(12, Icon.of(Items.IRON_BARS).name("&6Jail").lore("&7Up to " + Config.get().jailMaxMinutes + " minutes in the holding area",
@@ -123,7 +122,6 @@ final class CourtMenu extends Menu {
 			set(14, Icon.of(Items.BARRIER).name("&6Exile").lore("&7Up to " + Config.get().exileMaxHours + " hours out of the Capitol"),
 				() -> TextInput.askAmount(player, "&8Exile (hours)", "", hours -> done(Court.exile(player.getUUID(), caseId, (int) Math.min(hours, 100_000), Government.now()), "Exiled.")));
 			set(16, Icon.of(Items.PAPER).name("&6Dismiss the case"), () -> done(Court.dismiss(player.getUUID(), caseId), "Case dismissed."));
-			backButton(18);
 		}
 
 		private void done(String problem, String message) {
@@ -136,7 +134,7 @@ final class CourtMenu extends Menu {
 	/** Players serving a sentence, for pardons. */
 	static final class Sentenced extends PagedMenu<UUID> {
 		Sentenced(ServerPlayer player) {
-			super(player, "&8Pardons", 4);
+			super(player, "&8Pardons");
 		}
 
 		@Override

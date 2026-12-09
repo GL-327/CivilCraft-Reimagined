@@ -4,6 +4,7 @@ import com.civilcraft.assistant.Assistant;
 import com.civilcraft.bestiary.Bestiary;
 import com.civilcraft.collections.Collecting;
 import com.civilcraft.core.Core;
+import com.civilcraft.core.admin.Admin;
 import com.civilcraft.drius.Drius;
 import com.civilcraft.fishing.Angler;
 import com.civilcraft.gather.Gathering;
@@ -48,6 +49,7 @@ public class CivilCraft implements ModInitializer {
 	@Override
 	public void onInitialize() {
 		Core.init();
+		Admin.init();
 		SceneVfx.init();
 		Economy.init();
 		Damage.init();

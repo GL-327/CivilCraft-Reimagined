@@ -9,7 +9,8 @@
 			"com.civilcraft.test.HiddenDesktopGuard"
 		],
 		"fabric-gametest": [
-			"com.civilcraft.test.ServerTests"
+			"com.civilcraft.test.ServerTests",
+			"com.civilcraft.core.admin.AdminMenuTest"
 		],
 		"fabric-client-gametest": [
 			"com.civilcraft.test.SmokeClientTest",

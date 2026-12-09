@@ -1,5 +1,6 @@
 package com.civilcraft.items;
 
+import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -10,6 +11,13 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import java.io.IOException;
+import java.io.Reader;
+import java.net.URISyntaxException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.List;
+import java.util.stream.Stream;
+import net.minecraft.client.resources.model.cuboid.CuboidModel;
 import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
@@ -65,10 +73,33 @@ class ModelFilesTest {
 				String path = texture.getValue().getAsString();
 				assertTrue(path.startsWith("minecraft:") && VANILLA_TEXTURES.contains(path.substring("minecraft:".length())), model + " uses an unknown texture " + path);
 			}
-			if (item.kind().isArmor()) {
+			if (RealItems.wornAsModel(item)) {
 				assertTrue(json.getAsJsonObject("display").has("head"), model + " is worn but has no head display");
 			}
 		}
 		assertTrue(checked >= 19, "expected the 19 hero models, found " + checked);
+	}
+
+	/** Every model in the folder, used or not, goes through the parser the game reads them with. */
+	@Test
+	void everyModelFileParsesWithTheClient() throws IOException, URISyntaxException {
+		Path folder = Path.of(ModelFilesTest.class.getResource("/assets/civilcraft/models/item").toURI());
+		List<Path> files;
+		try (Stream<Path> listed = Files.list(folder)) {
+			files = listed.filter(file -> file.toString().endsWith(".json")).sorted().toList();
+		}
+		assertFalse(files.isEmpty());
+		for (Path file : files) {
+			try (Reader reader = Files.newBufferedReader(file, StandardCharsets.UTF_8)) {
+				CuboidModel model = assertDoesNotThrow(() -> CuboidModel.fromStream(reader), file.getFileName().toString());
+				assertNotNull(model.geometry(), file.getFileName() + " has no elements");
+			}
+			JsonObject json = JsonParser.parseString(Files.readString(file)).getAsJsonObject();
+			for (var texture : json.getAsJsonObject("textures").entrySet()) {
+				String path = texture.getValue().getAsString();
+				assertTrue(path.startsWith("minecraft:") && VANILLA_TEXTURES.contains(path.substring("minecraft:".length())), file.getFileName() + " uses an unknown texture " + path);
+			}
+			assertTrue(json.has("display") && json.getAsJsonObject("display").has("gui"), file.getFileName() + " has no inventory display");
+		}
 	}
 }

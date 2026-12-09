@@ -14,7 +14,7 @@ final class CitizensMenu extends PagedMenu<Citizen> {
 	private final Settlement settlement;
 
 	private CitizensMenu(ServerPlayer player, Settlement settlement) {
-		super(player, "&8Citizens of " + settlement.name, 4);
+		super(player, "&8Citizens of " + settlement.name);
 		this.settlement = settlement;
 	}
 

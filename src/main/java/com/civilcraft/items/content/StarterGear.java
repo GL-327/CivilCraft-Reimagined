@@ -54,7 +54,7 @@ final class StarterGear {
 			{"feral_essence", 48, "enchanted_string", 3}};
 		for (int i = 0; i < KINDS; i++) {
 			CustomItem.of(ids[i], names[i], KIND[i], Rarity.UNCOMMON)
-				.look(Look.of(LEATHER[i]).armor(ArmorLook.LEATHER, WILD_COLOUR).trim("wild", "copper"))
+				.look(Look.of(LEATHER[i]).armor(ArmorLook.LEATHER, WILD_COLOUR).trim("wild", "copper").worn("wildstalker"))
 				.stats(HEALTH, stats[i][0], DEFENSE, stats[i][1], STRENGTH, stats[i][2], CRIT_CHANCE, stats[i][3], CRIT_DAMAGE, stats[i][4])
 				.set("wildstalker")
 				.lore("&7Cut from hides that did not stay down.")
@@ -73,7 +73,7 @@ final class StarterGear {
 		int[][] cost = {{3, 2, 4}, {5, 3, 6}, {4, 3, 5}, {3, 2, 3}};
 		for (int i = 0; i < KINDS; i++) {
 			CustomItem.of(ids[i], names[i], KIND[i], Rarity.UNCOMMON)
-				.look(Look.of(IRON[i]).armor(ArmorLook.IRON).trim("rib", "copper"))
+				.look(Look.of(IRON[i]).armor(ArmorLook.IRON).trim("rib", "copper").worn("ironbark"))
 				.stats(HEALTH, stats[i][0], DEFENSE, stats[i][1])
 				.set("ironbark")
 				.lore("&7Iron plate over a core of old oak.")

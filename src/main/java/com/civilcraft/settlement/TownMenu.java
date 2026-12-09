@@ -3,6 +3,7 @@ package com.civilcraft.settlement;
 import com.civilcraft.core.config.Config;
 import com.civilcraft.core.gui.Confirm;
 import com.civilcraft.core.gui.Icon;
+import com.civilcraft.core.gui.Layout;
 import com.civilcraft.core.gui.MainMenu;
 import com.civilcraft.core.gui.Menu;
 import com.civilcraft.core.gui.TextInput;
@@ -52,20 +53,24 @@ final class TownMenu extends Menu {
 
 	@Override
 	protected void draw() {
-		border(Icon.filler());
-		closeButton(40);
 		set(4, Icon.of(Items.BANNER.pick(DyeColor.byName(settlement.color, DyeColor.WHITE))).name("&l" + ClaimRules.coloured(settlement))
 			.lore(overview()).glint());
 		if (role == null) {
 			visitor();
 			return;
 		}
-		set(10, appealIcon(), () -> AppealMenu.open(player, settlement));
-		set(11, Icon.of(Items.VILLAGER_SPAWN_EGG).name("&eCitizens")
+		// First row: the town itself. Second: its works. Third: what you can do here.
+		boolean steward = role.atLeast(Role.STEWARD);
+		int[] town = Layout.row(1, 5);
+		int[] works = Layout.row(2, 1 + (role == Role.MAYOR ? 1 : 0) + (steward ? 2 : 0));
+		int[] acts = Layout.row(3, 2 + (settlement.canInvite(player.getUUID()) ? 1 : 0));
+		int work = 0;
+		set(town[0], appealIcon(), () -> AppealMenu.open(player, settlement));
+		set(town[1], Icon.of(Items.VILLAGER_SPAWN_EGG).name("&eCitizens")
 			.lore("&7" + settlement.citizens.size() + " of " + Tiers.of(settlement.tier).citizens() + " homes with a job",
 				"&8A bed and a workstation in a counted room", "&8make a citizen.", "", "&aClick to see them"), () -> CitizensMenu.open(player, settlement));
-		set(12, goodsIcon());
-		set(13, treasuryIcon(), click -> {
+		set(town[2], goodsIcon());
+		set(town[3], treasuryIcon(), click -> {
 			if (click.isRight) {
 				askAmount("&8Withdraw", amount -> {
 					String problem = Settlements.withdraw(settlement, player, amount);
@@ -78,29 +83,29 @@ final class TownMenu extends Menu {
 				});
 			}
 		});
-		set(14, Icon.of(Items.PLAYER_HEAD).name("&eMembers").lore("&7" + settlement.members.size() + " of " + Config.get().settlementMaxMembers, "", "&aClick to see them"),
+		set(town[4], Icon.of(Items.PLAYER_HEAD).name("&eMembers").lore("&7" + settlement.members.size() + " of " + Config.get().settlementMaxMembers, "", "&aClick to see them"),
 			() -> MembersMenu.open(player, settlement));
 		if (role == Role.MAYOR) {
-			set(15, Icon.of(Items.COMPARATOR).name("&eSettings").lore("&7Name colour and who may invite"), () -> SettingsMenu.open(player, settlement));
+			set(works[work++], Icon.of(Items.COMPARATOR).name("&eSettings").lore("&7Name colour and who may invite"), () -> SettingsMenu.open(player, settlement));
 		}
-		if (role.atLeast(Role.STEWARD)) {
-			set(16, Icon.of(Items.LECTERN).name("&eStations").lore("&7Place the settlement's own stations."), () -> StationsMenu.open(player, settlement));
+		if (steward) {
+			set(works[work++], Icon.of(Items.LECTERN).name("&eStations").lore("&7Place the settlement's own stations."), () -> StationsMenu.open(player, settlement));
 		}
-		if (role.atLeast(Role.STEWARD)) {
+		if (steward) {
 			if (settlement.tier >= 2) {
-				set(29, Icon.of(Items.LLAMA_SPAWN_EGG).name("&eCaravan").lore("&7Send Trade Goods to market by llama train.", "", "&aClick to open"),
+				set(works[work++], Icon.of(Items.LLAMA_SPAWN_EGG).name("&eCaravan").lore("&7Send Trade Goods to market by llama train.", "", "&aClick to open"),
 					() -> CaravanMenu.open(player, settlement));
 			} else {
-				set(29, Icon.of(Items.BARRIER).name("&7Caravan").lore("&8Unlocks at Hamlet."));
+				set(works[work++], Icon.of(Items.BARRIER).name("&7Caravan").lore("&8Unlocks at Hamlet."));
 			}
 		}
-		set(31, Icon.of(Items.NETHERITE_SWORD).name("&cWar").lore(warLore()), () -> WarMenu.open(player, settlement));
-		set(20, Icon.of(Items.SPYGLASS).name("&eShow border").lore("&7A ring of light along the claim edge."), () -> {
+		set(works[work], Icon.of(Items.NETHERITE_SWORD).name("&cWar").lore(warLore()), () -> WarMenu.open(player, settlement));
+		set(acts[0], Icon.of(Items.SPYGLASS).name("&eShow border").lore("&7A ring of light along the claim edge."), () -> {
 			close();
 			ClaimRules.showBorder(player, settlement);
 		});
 		if (settlement.canInvite(player.getUUID())) {
-			set(22, Icon.of(Items.WRITABLE_BOOK).name("&eInvite a player").lore("&7Type the name of someone online."), () ->
+			set(acts[1], Icon.of(Items.WRITABLE_BOOK).name("&eInvite a player").lore("&7Type the name of someone online."), () ->
 				TextInput.ask(player, "&8Invite whom?", "", name -> {
 					String problem = TownActions.invite(settlement, player, name);
 					if (problem != null) {
@@ -110,9 +115,9 @@ final class TownMenu extends Menu {
 				}));
 		}
 		if (role == Role.MAYOR) {
-			set(24, Icon.of(Items.TNT).name("&cDisband").lore("&7End the settlement for good."), () -> Cornerstone.askToDisband(player, settlement));
+			set(acts[acts.length - 1], Icon.of(Items.TNT).name("&cDisband").lore("&7End the settlement for good."), () -> Cornerstone.askToDisband(player, settlement));
 		} else {
-			set(24, Icon.of(Items.OAK_DOOR).name("&cLeave").lore("&7Leave " + settlement.name + "."), () ->
+			set(acts[acts.length - 1], Icon.of(Items.OAK_DOOR).name("&cLeave").lore("&7Leave " + settlement.name + "."), () ->
 				Confirm.ask(player, "&4Leave " + settlement.name + "?", Icon.of(Items.OAK_DOOR).name("&cLeave " + settlement.name), () -> {
 					String problem = TownActions.leave(settlement, player);
 					if (problem != null) {
@@ -128,9 +133,10 @@ final class TownMenu extends Menu {
 	}
 
 	private void visitor() {
-		set(31, Icon.of(Items.NETHERITE_SWORD).name("&cWar").lore(warLore()), () -> WarMenu.open(player, settlement));
+		int[] slots = Layout.row(2, Settlements.invited(settlement, player.getUUID()) ? 2 : 1);
+		set(slots[0], Icon.of(Items.NETHERITE_SWORD).name("&cWar").lore(warLore()), () -> WarMenu.open(player, settlement));
 		if (Settlements.invited(settlement, player.getUUID())) {
-			set(22, Icon.of(Items.DYE.lime()).name("&aJoin " + settlement.name).lore("&7You have been invited."), () -> {
+			set(slots[1], Icon.of(Items.DYE.lime()).name("&aJoin " + settlement.name).lore("&7You have been invited."), () -> {
 				String problem = TownActions.join(settlement, player);
 				if (problem != null) {
 					Txt.send(player, "&c" + problem);
