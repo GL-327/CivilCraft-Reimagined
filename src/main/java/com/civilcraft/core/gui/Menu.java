@@ -25,7 +25,7 @@ import net.minecraft.world.item.Items;
  * and the panes are put in whatever it left empty.
  */
 public abstract class Menu extends SimpleGui {
-	private final BitSet open = new BitSet();
+	private final BitSet bare = new BitSet();
 	private Menu parent;
 	private int refreshEvery;
 
@@ -41,7 +41,7 @@ public abstract class Menu extends SimpleGui {
 		for (int slot = 0; slot < getVirtualSize(); slot++) {
 			clearSlot(slot);
 		}
-		open.clear();
+		bare.clear();
 		draw();
 		if (framed()) {
 			frame();
@@ -75,7 +75,7 @@ public abstract class Menu extends SimpleGui {
 	}
 
 	private boolean isFree(int slot) {
-		return !open.get(slot) && getGuiElement(slot) == null && getCustomSlot(slot) == null;
+		return !bare.get(slot) && getGuiElement(slot) == null && getCustomSlot(slot) == null;
 	}
 
 	/** A slot of the bottom bar by column. */
@@ -104,7 +104,7 @@ public abstract class Menu extends SimpleGui {
 
 	/** Keeps a slot bare when the panes go in, for an empty cell of a crafting grid. */
 	protected void leaveEmpty(int slot) {
-		open.set(slot);
+		bare.set(slot);
 	}
 
 	/**

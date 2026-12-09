@@ -50,6 +50,8 @@ final class CraftMenu extends Menu {
 			setSlot(GRID[i], new Slot(grid, i, 0, 0));
 		}
 		updateResult();
+		// Dark panes around the grid, so its nine open slots stand out; a light pane is almost the colour of an empty slot.
+		fill(9, 35, Icon.of(Items.STAINED_GLASS_PANE.black()).name("&r"));
 	}
 
 	private ItemStack[] stacks() {

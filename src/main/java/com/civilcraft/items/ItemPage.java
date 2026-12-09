@@ -56,6 +56,8 @@ final class ItemPage extends Menu {
 			});
 		}
 		drawRecipe();
+		// Dark panes behind the recipe, as on the crafting grid, so the 3x3 shows with its empty cells.
+		fill(9, 35, Icon.of(Items.STAINED_GLASS_PANE.black()).name("&r"));
 		set(INFO, Icon.of(Items.NAME_TAG).name("&eAbout this item").lore(
 			"&7Kind: &f" + ItemBrowser.kindName(item.kind()),
 			"&7Rarity: " + String.format("&#%06x", item.rarity().color()) + item.rarity().displayName(),
