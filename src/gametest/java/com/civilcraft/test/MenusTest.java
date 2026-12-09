@@ -20,7 +20,7 @@ public class MenusTest implements FabricClientGameTest {
 	/** Menus that must open for a fresh player standing in the Capitol. */
 	private static final List<String> REQUIRED = List.of(
 		"cc", "skills", "collections", "bestiary", "pets", "relics", "recipe", "customitems", "gov", "hunt", "slayer", "craft", "records");
-	/** These depend on where the player stands or what is going on; they are photographed but may answer in chat. */
+	/** These depend on where the player stands, what is going on or who the player is; they are photographed but may answer in chat. */
 	private static final List<String> SITUATIONAL = List.of("bank", "stocks", "party", "town", "vote", "caravan",
 		"recipe the gavel", "recipe pickaxe", "cca");
 
