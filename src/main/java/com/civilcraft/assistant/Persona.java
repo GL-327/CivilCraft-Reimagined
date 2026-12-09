@@ -4,6 +4,8 @@ import com.civilcraft.core.config.Config;
 import java.io.IOException;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
+import java.util.HashMap;
+import java.util.Map;
 
 /** Who is talking: M.I.C.A in every head, or Drius in the armour. Each has one fixed system prompt, so a model can keep it cached. */
 enum Persona {
@@ -13,8 +15,8 @@ enum Persona {
 	private final String resource;
 	private final String key;
 	private String template;
-	private String filledFor;
-	private String system;
+	/** The prompt as filled in, by name, title, personality and note. Few of them are ever in use, so a model can keep each cached. */
+	private final Map<String, String> filled = new HashMap<>();
 
 	Persona(String resource, String key) {
 		this.resource = resource;
@@ -30,8 +32,16 @@ enum Persona {
 		return this == DRIUS ? "&9Drius &8» &f" : "&d" + Assistant.name() + " &8» &f";
 	}
 
-	/** The same text for every player. Only her name and what it stands for are filled in, and again only if a reload of the config changed them. */
-	synchronized String system() {
+	/** Her system prompt with the server's personality. */
+	String system() {
+		return system("");
+	}
+
+	/**
+	 * The same text for every player with this personality. Her name, what it stands for, the personality and the owner's note are
+	 * filled in from the config. An empty name, or one that is no personality, gives the server's.
+	 */
+	synchronized String system(String personality) {
 		if (template == null) {
 			try (InputStream in = Persona.class.getResourceAsStream(resource)) {
 				if (in == null) {
@@ -42,29 +52,50 @@ enum Persona {
 				throw new IllegalStateException(error);
 			}
 		}
-		String name = Config.get().assistantName;
-		String title = Config.get().assistantTitle;
-		String key = name + "|" + title;
-		if (!key.equals(filledFor)) {
-			system = fill(template, name, title);
-			filledFor = key;
+		Config config = Config.get();
+		String manner = Personality.chosen(personality, config.assistantPersonality).text();
+		String note = config.assistantPersonalityNote;
+		String key = config.assistantName + "|" + config.assistantTitle + "|" + manner + "|" + note;
+		if (filled.size() > CACHED) {
+			// Only a reload or an admin's change makes new ones: the old ones are of no more use.
+			filled.clear();
 		}
-		return system;
+		return filled.computeIfAbsent(key, k -> fill(template, config.assistantName, config.assistantTitle, manner, note));
 	}
+
+	/** How many filled prompts are kept before they are all let go. */
+	private static final int CACHED = 16;
 
 	static String fill(String template, String name) {
 		return fill(template, name, "");
 	}
 
-	/** A line of the template that speaks of what her name stands for is left out when it stands for nothing. */
 	static String fill(String template, String name, String title) {
+		return fill(template, name, title, Personality.of(Personality.DEFAULT).text(), "");
+	}
+
+	/**
+	 * A line of the template that speaks of what her name stands for is left out when it stands for nothing. The line
+	 * {@code {manner}} becomes the personality and {@code {owner}} the owner's note under its heading, or nothing. Both are put in
+	 * as they are, so a name or a brace in them is never read as a part of the template.
+	 */
+	static String fill(String template, String name, String title, String manner, String note) {
 		StringBuilder out = new StringBuilder();
 		for (String line : template.split("\n", -1)) {
 			if (title.isBlank() && line.contains("{title}")) {
 				continue;
 			}
-			out.append(line).append('\n');
+			switch (line.strip()) {
+				case "{manner}" -> out.append(manner).append('\n');
+				case "{owner}" -> {
+					String block = Personality.ownerBlock(note);
+					if (!block.isEmpty()) {
+						out.append(block).append('\n');
+					}
+				}
+				default -> out.append(line.replace("{title}", title).replace("{name}", name)).append('\n');
+			}
 		}
-		return out.toString().replace("{title}", title).replace("{name}", name).stripTrailing();
+		return out.toString().stripTrailing();
 	}
 }

@@ -31,6 +31,16 @@ Both run on a language model inside the server, free and offline:
 - With a graphics card, run the model in Ollama or LM Studio and set `assistantEndpoint` (for example `http://localhost:11434/v1`, with the `http://`) and `assistantEndpointModel`. That is much faster and can run a bigger model. A server that wants a key gets it from `assistantEndpointKey`. If the endpoint stops answering, the local model takes over and the endpoint is tried again a minute later.
 - `/cca ai status` shows which brain is answering, the download, the queue and the speed. `/cca ai test <text>` asks a question as an admin and shows which brain answered and how long it took.
 
+Admins have a say over her too, under `/cca ai`, with tab completion:
+
+- `/cca ai wardrobe` lists every piece of every part with its state. `/cca ai wardrobe <piece> on|staff|off` sets one for the whole server: `on` anybody may pick it, `staff` only staff, `off` nobody. Someone wearing a piece that is switched off sees her in the default piece of that part (the first in her wardrobe) until it is back. The default of each part cannot be switched off, so she always wears something on every part. The states are saved in `assistantWardrobe` in the config and apply at once. A piece left out of it is offered as it was made, and `assistantStaffWardrobe` off still hides the staff pieces from everyone.
+- `/cca ai dress <player> top|bottom|legs <piece>` and `/cca ai dress <player> hair|eyes <colour>` change one online player's M.I.C.A, whatever the piece's state.
+- `/cca ai skirtlift on|off` says whether a draught may lift her skirt all the way. Off, it goes no higher than the small lift of a hop (`assistantSkirtLift`, on by default).
+- `/cca ai persona` shows how she sounds. `/cca ai persona <name>` sets it for the server (`assistantPersonality`): default, gentle, playful, stern, shy or formal. `/cca ai persona <player> <name>` gives one online player's M.I.C.A another, kept with their profile, and `/cca ai persona <player> default` gives them back the server's. Each personality is a short paragraph in her system prompt where her tone is set.
+- `/cca ai persona note <text>` adds up to 300 characters of the owner's own words about her, sent to the model under a heading that says they come from the owner (`assistantPersonalityNote`). Colour codes, line breaks, square brackets and the labels of her prompt are taken out. `/cca ai persona note clear` removes it.
+
+Her rules always come after the personality and the note in her prompt, and neither can change them: affection only and nothing sexual or crude, no invented numbers, the one true thing she may start to say and the format of her tags.
+
 Nothing a player types can make either of them give items or run commands. They only talk.
 
 ## Requirements

@@ -80,6 +80,8 @@ public final class AssistantData {
 	public List<String> notes = new ArrayList<>();
 	/** How this player's M.I.C.A looks. */
 	public Look look = new Look();
+	/** The personality an admin gave this player's M.I.C.A, or empty for the server's. */
+	public String personality = "";
 	public Set<String> seen = new HashSet<>();
 	/** Keyed by persona: "assistant" for M.I.C.A, "drius" for Drius. */
 	public Map<String, List<Turn>> history = new HashMap<>();

@@ -1,6 +1,7 @@
 package com.civilcraft.assistant;
 
 import com.civilcraft.assistant.Puppet.Frames;
+import com.civilcraft.core.config.Config;
 
 /**
  * What follows her when she moves. Her bust, her hair and her skirt are not fixed to her: each trails after her on a
@@ -57,7 +58,7 @@ final class Follow {
 		double toss = hairLift.follow(2 * y) * HAIR_TOSS - lifted * HAIR_DRAUGHT;
 		double sweep = skirtSide.follow(2 * x) * SKIRT_GIVE;
 		double billow = skirtLift.follow(2 * y) * SKIRT_TOSS - lifted * SKIRT_DRAUGHT;
-		return new Frames(bustFrame(chest), backFrame(swing, toss), frontFrame(swing, toss), skirtFrame(sweep, billow), legs);
+		return new Frames(bustFrame(chest), backFrame(swing, toss), frontFrame(swing, toss), skirtFrame(sweep, billow, Config.get().assistantSkirtLift), legs);
 	}
 
 	/** She has turned round: her hair and her skirt are swung to one side by it, and come back by themselves. */
@@ -157,6 +158,12 @@ final class Follow {
 			return down > 1.7 ? "down" : "downh";
 		}
 		return swung(side, 0.9, 3);
+	}
+
+	/** The same, and with {@code lift} off a draught takes her skirt no higher than the small lift of a hop. */
+	static String skirtFrame(double side, double down, boolean lift) {
+		String frame = skirtFrame(side, down);
+		return !lift && lifted(frame) ? "up" : frame;
 	}
 
 	/** How far up her skirt has to be for each picture of it lifting. */

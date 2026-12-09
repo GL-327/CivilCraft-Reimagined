@@ -49,7 +49,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
 
-/** {@code /ai <message>} talks to M.I.C.A, {@code /drius <message>} to Drius, {@code /ai tips on|off} switches the tips, {@code /ai forget} clears what she remembers of your talks, {@code /ai remember <text>}, {@code /ai notes} and {@code /ai forget <number|all>} keep, list and drop short notes, {@code /ai do <move>} asks her for one of her movements,{@code /ai body on|off|stay} says whether she may stand beside you, {@code /ai voice on|off} switches the sounds she makes as she speaks, {@code /ai ui on|off} switches the player's display, {@code /ai wake} and {@code /ai sleep} wake her and let her rest, {@code /ai turn} has her turn round, {@code /ai home} asks her the way to the nearest town or the Capitol, {@code /ai power} says how much charge she has, {@code /ai bond} shows how close the two of you are, {@code /ai look} opens her wardrobe, {@code /cca ai} is for admins. */
+/** {@code /ai <message>} talks to M.I.C.A, {@code /drius <message>} to Drius, {@code /ai tips on|off} switches the tips, {@code /ai forget} clears what she remembers of your talks, {@code /ai remember <text>}, {@code /ai notes} and {@code /ai forget <number|all>} keep, list and drop short notes, {@code /ai do <move>} asks her for one of her movements,{@code /ai body on|off|stay} says whether she may stand beside you, {@code /ai voice on|off} switches the sounds she makes as she speaks, {@code /ai ui on|off} switches the player's display, {@code /ai wake} and {@code /ai sleep} wake her and let her rest, {@code /ai turn} has her turn round, {@code /ai home} asks her the way to the nearest town or the Capitol, {@code /ai power} says how much charge she has, {@code /ai bond} shows how close the two of you are, {@code /ai look} opens her wardrobe, {@code /cca ai} is for admins (see {@link AiAdmin}). */
 final class AiCommand {
 	private static final long ASK_GAP_MILLIS = 4_000;
 	/** From question to answer, at most this long. Past it the scripted answer is given. */
@@ -153,6 +153,10 @@ final class AiCommand {
 				})));
 			dispatcher.register(Commands.literal("cca").then(Commands.literal("ai").requires(Perms.admin())
 				.then(Commands.literal("status").executes(context -> status(context.getSource())))
+				.then(AiAdmin.wardrobe())
+				.then(AiAdmin.dress())
+				.then(AiAdmin.skirtLift())
+				.then(AiAdmin.persona())
 				.then(Commands.literal("test").then(Commands.argument("text", StringArgumentType.greedyString())
 					.executes(context -> test(context.getSource(), StringArgumentType.getString(context, "text")))))));
 		});
@@ -404,7 +408,7 @@ final class AiCommand {
 		Leaks.Truth truth = mica ? Leaks.next(data.truths, Records.found(player)) : null;
 		Brain.Request request = new Brain.Request(persona, context, self, data.exchanges(persona.key()), facts, message,
 			mica ? Assistant.SAID.recent(who, System.currentTimeMillis()) : "", mica ? stateOf(player, data) : "", mica ? data.notesLine() : "",
-			truth == null ? "" : truth.line());
+			truth == null ? "" : truth.line(), mica ? data.personality : "");
 		long ticket = TICKETS.incrementAndGet();
 		ASKED.put(who, ticket);
 		Sidebar.touch(player);
@@ -630,7 +634,10 @@ final class AiCommand {
 		String name = player != null ? player.getPlainTextName() : "Admin";
 		Brain.Context context = player != null ? contextOf(player) : new Brain.Context(who, name, "Capitol Lands", 100, 0, "none", false);
 		String message = Replies.in(text);
-		Brain.Request request = new Brain.Request(Persona.MICA, context, Traits.line(who), List.of(), Knowledge.factsFor(message, ""), message);
+		// The admin's own M.I.C.A answers, with the personality she has for them.
+		String personality = player != null ? Profiles.of(player).get(Assistant.DATA).personality : "";
+		Brain.Request request = new Brain.Request(Persona.MICA, context, Traits.line(who), List.of(), Knowledge.factsFor(message, ""), message, "", "", "", "",
+			personality);
 		String brain = BRAINS.which();
 		long started = System.currentTimeMillis();
 		source.sendSystemMessage(Component.literal("Asking the " + brain + " brain..."));

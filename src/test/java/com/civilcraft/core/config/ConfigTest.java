@@ -130,6 +130,47 @@ class ConfigTest {
 	}
 
 	@Test
+	void herWardrobeAndHerPersonalityHaveDefaultsSoOldFilesLoad(@TempDir Path folder) throws Exception {
+		Path file = folder.resolve("civilcraft.json");
+		try {
+			// A file from before these settings were added.
+			Files.writeString(file, "{\"assistantRoam\": 30}");
+			assertTrue(Config.load(file, true));
+			Config config = Config.get();
+			assertTrue(config.assistantSkirtLift);
+			assertTrue(config.assistantWardrobe.isEmpty());
+			assertEquals("default", config.assistantPersonality);
+			assertEquals("", config.assistantPersonalityNote);
+			String written = Files.readString(file);
+			for (String name : new String[] {"assistantWardrobe", "assistantSkirtLift", "assistantPersonality", "assistantPersonalityNote"}) {
+				assertTrue(written.contains(name), name);
+			}
+			// What a command sets is saved and read back.
+			config.assistantWardrobe.put("tube", "off");
+			config.assistantSkirtLift = false;
+			config.assistantPersonality = "shy";
+			config.assistantPersonalityNote = "She likes cats.";
+			assertTrue(Config.save(file));
+			assertTrue(Config.load(file, false));
+			config = Config.get();
+			assertEquals("off", config.assistantWardrobe.get("tube"));
+			assertFalse(config.assistantSkirtLift);
+			assertEquals("shy", config.assistantPersonality);
+			assertEquals("She likes cats.", config.assistantPersonalityNote);
+			// A file that wrote null for them reads as having none.
+			Files.writeString(file, "{\"assistantWardrobe\": null, \"assistantPersonality\": null, \"assistantPersonalityNote\": null}");
+			assertTrue(Config.load(file, false));
+			config = Config.get();
+			assertTrue(config.assistantWardrobe.isEmpty());
+			assertEquals("default", config.assistantPersonality);
+			assertEquals("", config.assistantPersonalityNote);
+		} finally {
+			Config.load(folder.resolve("fresh.json"), true);
+		}
+		assertTrue(Config.get().assistantSkirtLift);
+	}
+
+	@Test
 	void aFileFromBeforeSheWasRenamedIsBroughtUpToHerNewName(@TempDir Path folder) throws Exception {
 		Path file = folder.resolve("civilcraft.json");
 		try {

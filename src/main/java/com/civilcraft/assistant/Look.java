@@ -1,8 +1,10 @@
 package com.civilcraft.assistant;
 
+import com.civilcraft.core.config.Config;
 import java.util.HexFormat;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.OptionalInt;
 
 /**
@@ -18,6 +20,42 @@ public final class Look {
 	public record Piece(String id, String label, String worn, boolean staff) {
 		public Piece(String id, String label, String worn) {
 			this(id, label, worn, false);
+		}
+	}
+
+	/** Who may pick a piece for the whole server: anybody, only staff, or nobody. */
+	enum Offer {
+		ON, STAFF, OFF;
+
+		String key() {
+			return name().toLowerCase(Locale.ROOT);
+		}
+
+		/** The offer of this name, or null for a name that is none of them. */
+		static Offer of(String name) {
+			for (Offer offer : values()) {
+				if (offer.key().equalsIgnoreCase(name == null ? "" : name.strip())) {
+					return offer;
+				}
+			}
+			return null;
+		}
+	}
+
+	/** A part of her and the pieces she can wear on it. The first piece is the default, which she wears when the one chosen is switched off. */
+	record Part(String name, List<Piece> pieces) {
+		Piece fallback() {
+			return pieces.getFirst();
+		}
+
+		/** The piece of this part with this id, or null. */
+		Piece piece(String id) {
+			for (Piece piece : pieces) {
+				if (piece.id().equals(id)) {
+					return piece;
+				}
+			}
+			return null;
 		}
 	}
 
@@ -38,12 +76,14 @@ public final class Look {
 	public static final List<Piece> LEGS = List.of(
 		new Piece("thigh_highs", "Thigh-high stockings", "thigh-high stockings"), new Piece("tights", "Tights", "tights"),
 		new Piece("socks", "Knee socks", "knee socks"), new Piece("bare", "Bare legs", "bare legs"));
+	/** Every part she wears something on, by the name a command gives it. */
+	static final List<Part> PARTS = List.of(new Part("top", TOPS), new Part("bottom", BOTTOMS), new Part("legs", LEGS));
 	/** A colour darker than this in every channel is lifted, or her hair would be a black shape. */
 	static final int DARKEST = 0x58;
 
 	public int hair = HAIR.getFirst().rgb();
 	public int eyes = EYES.getFirst().rgb();
-	public String top = "blouse";
+	public String top = TOPS.getFirst().id();
 	public String bottom = BOTTOMS.getFirst().id();
 	public String legs = LEGS.getFirst().id();
 	/** True once the player has been shown the choice. Nobody is asked twice. */
@@ -104,6 +144,105 @@ public final class Look {
 		return best.name().toLowerCase(Locale.ROOT);
 	}
 
+	/** The part of this name, or null. */
+	static Part part(String name) {
+		for (Part part : PARTS) {
+			if (part.name().equalsIgnoreCase(name)) {
+				return part;
+			}
+		}
+		return null;
+	}
+
+	/** The part a piece of this id is worn on, or null for a piece nobody made. */
+	static Part partOf(String id) {
+		for (Part part : PARTS) {
+			if (part.piece(id) != null) {
+				return part;
+			}
+		}
+		return null;
+	}
+
+	/**
+	 * Who may pick this piece, from what the server set. A piece the server said nothing of is offered as it was made: to staff
+	 * if it is kept for them, else to anybody. The default of a part is never off, whatever the file says.
+	 */
+	static Offer offer(Piece piece, Map<String, String> set) {
+		Offer chosen = set == null ? null : Offer.of(set.get(piece.id()));
+		if (chosen == null) {
+			chosen = piece.staff() ? Offer.STAFF : Offer.ON;
+		}
+		Part part = partOf(piece.id());
+		return chosen == Offer.OFF && part != null && part.fallback().equals(piece) ? Offer.ON : chosen;
+	}
+
+	/** Sets who may pick a piece. Returns why it cannot be done, or null once it is done. */
+	static String setOffer(Map<String, String> set, String id, Offer offer) {
+		Part part = partOf(id);
+		if (part == null) {
+			return "There is no piece called " + id + ".";
+		}
+		if (offer == Offer.OFF && part.fallback().id().equals(id)) {
+			return id + " is the default " + part.name() + " and cannot be switched off. She always wears something there.";
+		}
+		set.put(id, offer.key());
+		return null;
+	}
+
+	/** The piece she wears on this part: the one chosen, or the default while the one chosen is switched off. */
+	static String wearing(Part part, String id, Map<String, String> set) {
+		Piece piece = part.piece(id);
+		// A piece the code does not know yet may still have been drawn: it is left for the pictures to sort out.
+		return piece != null && offer(piece, set) == Offer.OFF ? part.fallback().id() : id;
+	}
+
+	/** How she looks with the server's switches applied. The look itself keeps what was chosen, for when a piece comes back. */
+	Look shown(Map<String, String> set) {
+		String wornTop = wearing(PARTS.get(0), top, set);
+		String wornBottom = wearing(PARTS.get(1), bottom, set);
+		String wornLegs = wearing(PARTS.get(2), legs, set);
+		if (wornTop.equals(top) && wornBottom.equals(bottom) && wornLegs.equals(legs)) {
+			return this;
+		}
+		Look out = new Look();
+		out.hair = hair;
+		out.eyes = eyes;
+		out.top = wornTop;
+		out.bottom = wornBottom;
+		out.legs = wornLegs;
+		out.chosen = chosen;
+		return out;
+	}
+
+	/** How she looks with the switches in the config applied. */
+	Look shown() {
+		return shown(Config.get().assistantWardrobe);
+	}
+
+	/** What this part has on it now, by id. */
+	String on(Part part) {
+		return switch (part.name()) {
+			case "top" -> top;
+			case "bottom" -> bottom;
+			default -> legs;
+		};
+	}
+
+	/** Puts a piece on the part it belongs to. False for a piece nobody made. */
+	boolean put(String id) {
+		Part part = partOf(id);
+		if (part == null) {
+			return false;
+		}
+		switch (part.name()) {
+			case "top" -> top = id;
+			case "bottom" -> bottom = id;
+			default -> legs = id;
+		}
+		return true;
+	}
+
 	private static String worn(List<Piece> pieces, String id) {
 		for (Piece piece : pieces) {
 			if (piece.id().equals(id)) {
@@ -115,6 +254,11 @@ public final class Look {
 
 	/** Her look in words, for the model: "lilac hair and pink eyes, a blouse, a skirt and thigh-high stockings". */
 	String describe() {
+		Look look = shown();
+		return look.describeAsIs();
+	}
+
+	private String describeAsIs() {
 		return nameOf(hair, HAIR) + " hair and " + nameOf(eyes, EYES) + " eyes, " + worn(TOPS, top) + ", " + worn(BOTTOMS, bottom) + " and " + worn(LEGS, legs);
 	}
 }

@@ -3,7 +3,10 @@ package com.civilcraft.assistant;
 import java.util.ArrayList;
 import java.util.List;
 
-/** Builds what the model reads. The system prompt never varies; everything about the asker goes in the user turn. */
+/**
+ * Builds what the model reads. The system prompt varies only with the personality an admin chose and the owner's note, so each
+ * stays cached; everything about the asker goes in the user turn.
+ */
 final class Prompt {
 	record Message(String role, String content) {
 	}
@@ -50,7 +53,7 @@ final class Prompt {
 	/** System, then the earlier exchanges as plain question and answer turns, then this question. */
 	static List<Message> messages(Brain.Request request) {
 		List<Message> list = new ArrayList<>();
-		list.add(new Message("system", request.persona().system()));
+		list.add(new Message("system", request.persona().system(request.personality())));
 		for (Brain.Exchange past : request.history()) {
 			list.add(new Message("user", "QUESTION: " + past.user()));
 			list.add(new Message("assistant", past.reply()));

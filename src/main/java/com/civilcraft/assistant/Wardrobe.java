@@ -101,10 +101,12 @@ final class Wardrobe extends Menu {
 			Look.Swatch swatch = Look.EYES.get(i);
 			swatch(EYES_ROW + i, Items.LEATHER_HORSE_ARMOR, "Eyes", swatch, look.eyes == swatch.rgb(), () -> look.eyes = swatch.rgb());
 		}
-		pieces(BOTTOMS_ROW, Items.LEATHER_LEGGINGS, "bottom", Look.BOTTOMS, look.bottom, id -> look.bottom = id);
+		// What she has on: a piece switched off since it was chosen shows as the default she wears instead.
+		Look worn = look.shown();
+		pieces(BOTTOMS_ROW, Items.LEATHER_LEGGINGS, "bottom", Look.BOTTOMS, worn.bottom, id -> look.bottom = id);
 		// A top is drawn as her whole upper body, so what says it has been drawn is the part of it that moves.
-		pieces(TOPS_ROW, Items.LEATHER_CHESTPLATE, "bust", Look.TOPS, look.top, id -> look.top = id);
-		pieces(LEGS_ROW, Items.LEATHER_BOOTS, "legs", Look.LEGS, look.legs, id -> look.legs = id);
+		pieces(TOPS_ROW, Items.LEATHER_CHESTPLATE, "bust", Look.TOPS, worn.top, id -> look.top = id);
+		pieces(LEGS_ROW, Items.LEATHER_BOOTS, "legs", Look.LEGS, worn.legs, id -> look.legs = id);
 		set(SURPRISE, Icon.of(Items.GLOWSTONE_DUST).name("&dSurprise me").lore("&7A hair and an eye colour picked for you."), () -> {
 			ThreadLocalRandom random = ThreadLocalRandom.current();
 			look.hair = Look.HAIR.get(random.nextInt(Look.HAIR.size())).rgb();
@@ -143,12 +145,15 @@ final class Wardrobe extends Menu {
 	private void pieces(int first, Item item, String part, List<Look.Piece> pieces, String worn, java.util.function.Consumer<String> wear) {
 		int slot = first;
 		for (Look.Piece piece : pieces) {
-			if (!Stage.sheet().body.has(part, piece.id()) || piece.staff() && !(Config.get().assistantStaffWardrobe && Perms.isAdmin(player))) {
+			// What the server switched off is offered to nobody, and what it keeps for staff only to them.
+			Look.Offer offer = Look.offer(piece, Config.get().assistantWardrobe);
+			boolean staffOnly = offer == Look.Offer.STAFF;
+			if (!Stage.sheet().body.has(part, piece.id()) || offer == Look.Offer.OFF || staffOnly && !(Config.get().assistantStaffWardrobe && Perms.isAdmin(player))) {
 				continue;
 			}
 			boolean chosen = piece.id().equals(worn);
 			String pick = chosen ? "&aI'm wearing this" : "&eClick to choose";
-			Icon icon = piece.staff() ? Icon.of(item).name("&6" + piece.label()).lore("&7Kept for staff", pick) : Icon.of(item).name("&f" + piece.label()).lore(pick);
+			Icon icon = staffOnly ? Icon.of(item).name("&6" + piece.label()).lore("&7Kept for staff", pick) : Icon.of(item).name("&f" + piece.label()).lore(pick);
 			set(slot++, chosen ? icon.glint() : icon, () -> {
 				wear.accept(piece.id());
 				changed(player);

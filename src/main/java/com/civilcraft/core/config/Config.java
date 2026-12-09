@@ -11,7 +11,9 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.commands.CommandSourceStack;
@@ -166,6 +168,17 @@ public final class Config {
 	public boolean assistantVoice = true;
 	/** Whether staff see the pieces of her wardrobe that are kept for them. Off, nobody is offered those. */
 	public boolean assistantStaffWardrobe = true;
+	/**
+	 * Who may pick each piece of her wardrobe, by the piece's id: "on" anybody, "staff" only staff, "off" nobody. A piece left out
+	 * is offered as it was made. Set with /cca ai wardrobe. The default piece of each part is never off.
+	 */
+	public Map<String, String> assistantWardrobe = new LinkedHashMap<>();
+	/** Whether a draught may lift her skirt all the way. Off, it goes no higher than the small lift of a hop. */
+	public boolean assistantSkirtLift = true;
+	/** The personality she has on this server, by name. A player can be given another with /cca ai persona. */
+	public String assistantPersonality = "default";
+	/** The owner's own words about her, sent to the model ahead of her rules. Empty for none. */
+	public String assistantPersonalityNote = "";
 	/** How far she may wander, in GUI pixels, from her spot beside the hotbar along the bottom of the screen. 0 keeps her on her spot. */
 	public int assistantRoam = 60;
 	/** Whether she may walk across the hotbar to stand on its other side. */
@@ -235,6 +248,10 @@ public final class Config {
 				if (loaded != null) {
 					// Further than this and she walks off the screen.
 					loaded.assistantRoam = Math.clamp(loaded.assistantRoam, 0, MAX_ROAM);
+					// A file that wrote null for these reads as having none.
+					loaded.assistantWardrobe = loaded.assistantWardrobe == null ? new LinkedHashMap<>() : new LinkedHashMap<>(loaded.assistantWardrobe);
+					loaded.assistantPersonality = loaded.assistantPersonality == null ? "default" : loaded.assistantPersonality;
+					loaded.assistantPersonalityNote = loaded.assistantPersonalityNote == null ? "" : loaded.assistantPersonalityNote;
 				}
 			} catch (JsonParseException | IOException e) {
 				CivilCraft.LOGGER.error("Could not read {}: {}", file, e.getMessage());
@@ -248,12 +265,23 @@ public final class Config {
 		}
 		// A reload with no file keeps what is running and writes it back. Only a start without a file begins from the defaults.
 		current = loaded != null ? loaded : setAsideIfBroken ? new Config() : current;
+		save(file);
+		return true;
+	}
+
+	/** Writes the running values to the file, after a command changed one. True if it was written. */
+	public static boolean save() {
+		return save(FabricLoader.getInstance().getConfigDir().resolve("civilcraft.json"));
+	}
+
+	static boolean save(Path file) {
 		try {
 			Json.writeAtomically(file, Json.GSON.toJson(current));
+			return true;
 		} catch (IOException e) {
 			CivilCraft.LOGGER.error("Could not write {}", file, e);
+			return false;
 		}
-		return true;
 	}
 
 	private static void registerCommand(CommandDispatcher<CommandSourceStack> dispatcher) {

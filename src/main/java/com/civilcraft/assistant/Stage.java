@@ -210,6 +210,11 @@ public final class Stage {
 		return Profiles.of(player).get(Assistant.DATA);
 	}
 
+	/** What she has on for this player, with the pieces the server switched off put back to the default of their part. */
+	private static Look worn(ServerPlayer player) {
+		return data(player).look.shown();
+	}
+
 	private static Actor actor(ServerPlayer player) {
 		return ACTORS.computeIfAbsent(player.getUUID(), id -> {
 			Actor fresh = new Actor();
@@ -706,7 +711,7 @@ public final class Stage {
 
 	/** Sends her as she is now, in both places, if either looks different from what the player last got. */
 	private static void show(ServerPlayer player, Actor actor, long now) {
-		Look look = data(player).look;
+		Look look = worn(player);
 		Pose pose = pose(player, actor, now);
 		Object body = "in";
 		if (actor.lying) {
@@ -722,7 +727,7 @@ public final class Stage {
 			actor.sentBody = body;
 			ActionBar.send(player);
 		}
-		Object face = List.of(pose.face(), actor.out, look.hair, look.eyes);
+		Object face = List.of(pose.face(), actor.out, look.hair, look.eyes, look.top);
 		if (!face.equals(actor.sentFace)) {
 			actor.sentFace = face;
 			Sidebar.retitle(player);
@@ -765,7 +770,7 @@ public final class Stage {
 			actor.armsChanged = now;
 		}
 		String arms = arms(actor.armsWas, actor.armsNow, now - actor.armsChanged);
-		if (arms.indexOf('~') >= 0 && !sheet.body.has("arm", data(player).look.top + "/" + arms)) {
+		if (arms.indexOf('~') >= 0 && !sheet.body.has("arm", worn(player).top + "/" + arms)) {
 			// Nobody has drawn her arms on the way between these two poses: they change at once, and she takes a beat as they do.
 			arms = beat(actor.armsNow, now - actor.armsChanged);
 		}
@@ -890,20 +895,20 @@ public final class Stage {
 			if (parts.empty() || !allowed(player)) {
 				return line;
 			}
-			List<Puppet.Glyph> glyphs = Puppet.glyphs(parts, data(player).look, asleep(actor, now), actor.light);
+			List<Puppet.Glyph> glyphs = Puppet.glyphs(parts, worn(player), asleep(actor, now), actor.light);
 			return Component.empty().append(line).append(text(Puppet.runs(parts, glyphs, LYING_OFFSET - half, 0), LYING));
 		}
 		Parts parts = parts(sheet, actor.view);
 		if (!actor.out || parts.empty()) {
 			return line;
 		}
-		List<Puppet.Glyph> glyphs = Puppet.glyphs(parts, data(player).look, pose(player, actor, now), actor.light);
+		List<Puppet.Glyph> glyphs = Puppet.glyphs(parts, worn(player), pose(player, actor, now), actor.light);
 		return Component.empty().append(line).append(text(Puppet.runs(parts, glyphs, OFFSET + x(actor, now) - half, 0), style(sheet, actor.view)));
 	}
 
 	/** The sidebar's title for this player: her portrait in their colours, dim while she is out, and her name in the colour of her eyes. */
 	public static Component title(ServerPlayer player) {
-		Look look = data(player).look;
+		Look look = worn(player);
 		MutableComponent out = Component.empty();
 		Parts parts = sheet.face;
 		if (!parts.empty()) {
