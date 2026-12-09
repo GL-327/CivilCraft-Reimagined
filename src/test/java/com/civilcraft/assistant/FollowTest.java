@@ -1,6 +1,7 @@
 package com.civilcraft.assistant;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.civilcraft.assistant.Puppet.Frames;
@@ -8,6 +9,7 @@ import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
+import java.util.SplittableRandom;
 import java.util.function.Function;
 import org.junit.jupiter.api.Test;
 
@@ -167,8 +169,8 @@ class FollowTest {
 	}
 
 	@Test
-	void aDraughtFromBelowTakesHerSkirtUpThroughTheLiftsAndItFallsBackWhenItStops() {
-		Follow follow = new Follow();
+	void aDraughtFromBelowLiftsHerSkirtUntilSheHoldsItDownAndSheLetsGoWhenItStops() {
+		Follow follow = new Follow(new SplittableRandom(7));
 		for (long tick = 0; tick < LEAD; tick++) {
 			follow.step(0, 0, 0, tick, Frames.AT_REST);
 		}
@@ -176,44 +178,58 @@ class FollowTest {
 		for (long tick = LEAD; tick < LEAD + 60; tick++) {
 			rising.add(follow.step(0, 0, 0, tick, Frames.AT_REST, 1).skirt());
 		}
-		int top = rising.indexOf("lift5");
-		assertTrue(top > 0, rising.toString());
-		assertTrue(rising.contains("lift1"), rising.toString());
-		// On the way up it goes from one lift to the next and never back down.
-		for (int i = 1; i <= top; i++) {
-			assertTrue(lift(rising.get(i)) >= lift(rising.get(i - 1)), rising.toString());
+		int first = rising.indexOf("lift1");
+		assertTrue(first >= 0, rising.toString());
+		// On the way up it goes from one lift to the next and never back down, until she catches it.
+		int caught = first;
+		while (Follow.lifted(rising.get(caught))) {
+			assertTrue(caught == first || lift(rising.get(caught)) >= lift(rising.get(caught - 1)), rising.toString());
+			caught++;
 		}
-		// Held, it stays up.
-		assertEquals("lift5", rising.getLast(), rising.toString());
+		assertTrue(caught - first <= Follow.REACT_TO, rising.toString());
+		// Held, it stays pressed down however long the air goes on.
+		assertTrue(follow.holding());
+		assertTrue(Set.of("down", "downh", Frames.AT_REST).containsAll(rising.subList(caught, rising.size())), rising.toString());
 		List<String> falling = new ArrayList<>();
 		for (long tick = LEAD + 60; tick < LEAD + 200; tick++) {
 			falling.add(follow.step(0, 0, 0, tick, Frames.AT_REST, 0).skirt());
 		}
-		assertEquals(Frames.AT_REST, falling.getLast(), falling.toString());
+		assertTrue(falling.stream().noneMatch(Follow::lifted), falling.toString());
+		assertFalse(follow.holding());
 		assertEquals(Set.of(Frames.AT_REST), new HashSet<>(falling.subList(falling.size() - 30, falling.size())), falling.toString());
 	}
 
 	@Test
-	void anOrdinaryHopLiftsHerSkirtNoFurtherThanTheFirstLift() {
-		for (Motion motion : List.of(Motion.HOP, Motion.JUMP, Motion.BOUNCE, Motion.SKIP, Motion.TWIRL)) {
+	void anOrdinaryHopATwirlOrATurnLiftsHerSkirtNoHigherThanUp() {
+		for (Motion motion : List.of(Motion.HOP, Motion.JUMP, Motion.BOUNCE, Motion.SKIP, Motion.TWIRL, Motion.TURN, Motion.STRETCH)) {
 			for (Frames frames : play(new Follow(), motion, 40)) {
-				assertTrue(lift(frames.skirt()) <= 1, motion + " " + frames.skirt());
+				assertFalse(Follow.lifted(frames.skirt()), motion + " " + frames.skirt());
 			}
+		}
+		// A turn kicks hardest of all, and still not past up.
+		Follow follow = new Follow();
+		follow.step(0, 0, 0, 0, Frames.AT_REST);
+		follow.kick(Stage.TURN_KICK);
+		follow.kick(-Stage.TURN_KICK);
+		for (long tick = 1; tick < 60; tick++) {
+			assertFalse(Follow.lifted(follow.step(0, -3, 0, tick, Frames.AT_REST).skirt()));
 		}
 	}
 
 	@Test
-	void aGustLiftsHerSkirtAndItComesDownByItself() {
+	void aGustLiftsHerSkirtNoHigherThanUpAndItComesDownByItself() {
 		Follow follow = new Follow();
 		for (long tick = 0; tick < LEAD; tick++) {
 			follow.step(0, 0, 0, tick, Frames.AT_REST);
 		}
 		follow.gust(0.3);
+		follow.blast(1, 1);
 		List<String> skirt = new ArrayList<>();
 		for (long tick = LEAD; tick < LEAD + 120; tick++) {
 			skirt.add(follow.step(0, 0, 0, tick, Frames.AT_REST).skirt());
 		}
-		assertTrue(skirt.stream().anyMatch(Follow::lifted), skirt.toString());
+		assertTrue(skirt.contains("up"), skirt.toString());
+		assertTrue(skirt.stream().noneMatch(Follow::lifted), skirt.toString());
 		assertEquals(Frames.AT_REST, skirt.getLast(), skirt.toString());
 		// Before it was ever placed, a gust does nothing.
 		Follow fresh = new Follow();

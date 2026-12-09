@@ -210,9 +210,9 @@ class WalkTest {
 	@Test
 	void airComesUpUnderHerOnlyOnceHerPlayerIsReallyFalling() {
 		assertEquals(0, Stage.draught(0));
-		assertEquals(0, Stage.draught(2.5));
-		assertEquals(0.5, Stage.draught(6.75), 1e-9);
-		assertEquals(1, Stage.draught(11));
+		assertEquals(0, Stage.draught(10));
+		assertEquals(0.5, Stage.draught(19), 1e-9);
+		assertEquals(1, Stage.draught(28));
 		assertEquals(1, Stage.draught(40));
 		for (double fallen = 0.5; fallen < 12; fallen += 0.5) {
 			assertTrue(Stage.draught(fallen) >= Stage.draught(fallen - 0.5));

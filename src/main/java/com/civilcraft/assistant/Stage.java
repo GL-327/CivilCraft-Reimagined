@@ -66,10 +66,7 @@ public final class Stage {
 	static final int PACE_PAUSE_TICKS = 14;
 	/** Less room than this to pace in and she stands still to think. */
 	static final int LEAST_PACE = 8;
-	/** Air comes up under her once her player has fallen this far, and lifts her skirt all the way once they have fallen this far. */
-	static final double DRAUGHT_FROM = 2.5;
-	static final double DRAUGHT_FULL = 11;
-	/** The same for her lying down. She is twice as long that way, so she starts right at the end of the hotbar. */
+	/** Her offset from the middle of the screen for her lying down. She is twice as long that way, so she starts right at the end of the hotbar. */
 	static final int LYING_OFFSET = 92;
 	/** How far to the side she starts from and leaves to. */
 	static final int SLIDE = 40;
@@ -125,6 +122,9 @@ public final class Stage {
 	private static final Style LYING = Style.EMPTY.withFont(new FontDescription.Resource(Ids.of("mica_lying"))).withBold(false).withItalic(false);
 	private static final Style LEFT = Style.EMPTY.withFont(new FontDescription.Resource(Ids.of("mica_left"))).withBold(false).withItalic(false);
 	private static final Style RIGHT = Style.EMPTY.withFont(new FontDescription.Resource(Ids.of("mica_right"))).withBold(false).withItalic(false);
+	private static final Style FX = Style.EMPTY.withFont(new FontDescription.Resource(Ids.of("mica_fx"))).withBold(false).withItalic(false);
+	/** Effects that give off their own light are drawn in it, not in the light of the place. */
+	private static final Set<String> GLOWING = Set.of("fire", "sparks");
 
 	private static final class Actor {
 		boolean out;
@@ -148,8 +148,13 @@ public final class Stage {
 		/** The line she is saying and when she began it, for the sound of her voice and the shape of her mouth. */
 		String speech = "";
 		long talkFrom;
-		/** The colour of the light where the player stands. */
+		/** The colour of the light where the player stands, with what the world does to her on top, and the same for her lower half. */
 		int light = Puppet.WHITE;
+		int lower = Puppet.WHITE;
+		/** The light of the place alone, for an effect drawn over her. */
+		int ambient = Puppet.WHITE;
+		/** The picture of the effect over her this tick, or null. */
+		String fx;
 		long blinkAt;
 		long blinkUntil;
 		long fidgetAt;
@@ -630,8 +635,12 @@ public final class Stage {
 					// Out in the rain the air catches her now and then.
 					actor.follow.gust(puff.lift(), puff.side());
 				}
+				// What the world does to her player does to her: wet weighs her down, water and levitation lift her, wind streams her
+				// towards the hotbar.
+				Conditions.Now feels = Elements.now(player);
+				actor.follow.feel(feels.wet(), feels.drift(), feels.wind(), onLeft(where(actor)) ? 1 : -1);
 				actor.frames = actor.follow.step(x(actor, now), actor.step.all() + actor.step.upper(), actor.step.headX(), now, actor.step.legs(),
-					draught(player.fallDistance));
+					Elements.draught(player));
 			} else {
 				actor.step = Motion.STILL;
 				actor.view = View.FRONT;
@@ -697,7 +706,8 @@ public final class Stage {
 		return FADE_FLOOR + (1 - FADE_FLOOR) * there;
 	}
 
-	private static int lit(ServerPlayer player, Actor actor, long now) {
+	/** Her light this tick, and with it her lower half's and the effect over her: the light of the place with what she feels on top. */
+	private static void lit(ServerPlayer player, Actor actor, long now) {
 		int light = Light.at(player);
 		if (actor.lying) {
 			light = Puppet.times(light, ASLEEP);
@@ -706,7 +716,15 @@ public final class Stage {
 			int grey = (int) Math.round(255 * fade(now - actor.turning));
 			light = Puppet.times(light, grey << 16 | grey << 8 | grey);
 		}
-		return light;
+		Conditions.Now feels = Elements.now(player);
+		actor.ambient = light;
+		actor.light = Conditions.lit(light, Conditions.tint(feels, now));
+		actor.lower = Conditions.lit(light, Conditions.lowerTint(feels, now));
+		String form = actor.lying ? null : Conditions.form(feels, sheet.fx);
+		actor.fx = form == null ? null : Conditions.frame(sheet.fx, form, now);
+		if (form != null && GLOWING.contains(form)) {
+			actor.ambient = Puppet.WHITE;
+		}
 	}
 
 	/** Sends her as she is now, in both places, if either looks different from what the player last got. */
@@ -716,12 +734,13 @@ public final class Stage {
 		Object body = "in";
 		if (actor.lying) {
 			if (allowed(player) && !sheet.lying.empty()) {
-				actor.light = lit(player, actor, now);
+				lit(player, actor, now);
 				body = List.of("lying", asleep(actor, now), look.hair, look.eyes, look.bottom + look.legs + look.top, actor.light);
 			}
 		} else if (actor.out) {
-			actor.light = lit(player, actor, now);
-			body = List.of(pose, x(actor, now), look.hair, look.eyes, look.bottom + look.legs + look.top, actor.light, actor.view);
+			lit(player, actor, now);
+			body = List.of(pose, x(actor, now), look.hair, look.eyes, look.bottom + look.legs + look.top, actor.light, actor.view, actor.lower,
+				actor.fx == null ? "" : actor.fx, actor.ambient);
 		}
 		if (!body.equals(actor.sentBody)) {
 			actor.sentBody = body;
@@ -756,6 +775,13 @@ public final class Stage {
 			face = "sleepy";
 			if (sign == null && Math.floorMod(now, LOW_SIGN_EVERY) < LOW_SIGN_TICKS) {
 				sign = "battery";
+			}
+		}
+		if (actor.out && actor.follow.holding()) {
+			// Her skirt went up: she holds it down, surprised and then shy, until the air is still again.
+			face = actor.follow.heldFor() < Follow.SURPRISE_TICKS ? "surprised" : "shy";
+			if (actor.view == View.FRONT) {
+				held = "clasp";
 			}
 		}
 		String mouth = null;
@@ -902,8 +928,16 @@ public final class Stage {
 		if (!actor.out || parts.empty()) {
 			return line;
 		}
-		List<Puppet.Glyph> glyphs = Puppet.glyphs(parts, worn(player), pose(player, actor, now), actor.light);
-		return Component.empty().append(line).append(text(Puppet.runs(parts, glyphs, OFFSET + x(actor, now) - half, 0), style(sheet, actor.view)));
+		Pose pose = pose(player, actor, now);
+		int origin = OFFSET + x(actor, now) - half;
+		List<Puppet.Glyph> glyphs = Puppet.glyphs(parts, worn(player), pose, actor.light, actor.lower);
+		MutableComponent out = Component.empty().append(line).append(text(Puppet.runs(parts, glyphs, origin, 0), style(sheet, actor.view)));
+		// What the world does to her drawn over her, in its own font, the same whichever way she faces.
+		Puppet.Glyph effect = actor.fx == null ? null : Puppet.effect(sheet.fx, actor.fx, pose.all(), actor.ambient);
+		if (effect != null) {
+			out.append(text(Puppet.runs(sheet.fx, List.of(effect), origin, 0), FX));
+		}
+		return out;
 	}
 
 	/** The sidebar's title for this player: her portrait in their colours, dim while she is out, and her name in the colour of her eyes. */
@@ -1023,7 +1057,49 @@ public final class Stage {
 
 	/** How strongly air comes up under her after her player has fallen this far: nothing at first, then evenly up to all of it. */
 	static double draught(double fallen) {
-		return Math.clamp((fallen - DRAUGHT_FROM) / (DRAUGHT_FULL - DRAUGHT_FROM), 0.0, 1.0);
+		return Conditions.draught(fallen, false, 0);
+	}
+
+	/**
+	 * She holds herself for a moment the way the world makes her: a shiver, a start, a shake. Only while she stands beside the player
+	 * with nothing else to do, awake and not talking; a sudden thing also cuts short a movement she is in.
+	 */
+	static void react(ServerPlayer player, Elements.Act act) {
+		Actor actor = ACTORS.get(player.getUUID());
+		long now = Tasks.tick();
+		if (actor == null || !actor.out || actor.leaving >= 0 || actor.lying || actor.turning >= 0 || now < actor.talkUntil || actor.walk != null
+			|| Power.asleep(player) || Reboot.active(player) || now - actor.entered < ENTER_TICKS) {
+			return;
+		}
+		if (actor.motion != Motion.IDLE && !act.urgent()) {
+			return;
+		}
+		int hold = act.motion().length() + 20;
+		actor.motion = act.motion();
+		actor.motionSince = now;
+		if (act.face() != null) {
+			actor.face = act.face();
+			actor.faceUntil = now + hold;
+		}
+		if (act.arms() != null) {
+			actor.arms = act.arms();
+			actor.armsUntil = now + hold;
+			actor.armsSince = now;
+		}
+		if (act.sign() != null) {
+			actor.sign = act.sign();
+			actor.signUntil = now + SIGN_TICKS;
+		}
+		actor.fidgetAt = Math.max(actor.fidgetAt, now + hold + 100);
+		show(player, actor, now);
+	}
+
+	/** A blast throws her hair and her skirt to one side and up for a moment, right being positive. */
+	static void blast(ServerPlayer player, double strength, int side) {
+		Actor actor = ACTORS.get(player.getUUID());
+		if (actor != null && actor.out) {
+			actor.follow.blast(strength, side);
+		}
 	}
 
 	/** The pictures she is drawn from facing this way, or her pictures from the front where nobody has drawn that way yet. */

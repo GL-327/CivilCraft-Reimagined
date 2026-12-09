@@ -400,7 +400,8 @@ final class AiCommand {
 		}
 		Brain.Context context = contextOf(player);
 		// What she is like, what she looks like to this player and where she is: so she can speak of it and decide to step out or in.
-		String self = persona == Persona.MICA ? Traits.line(who) + "; you have " + data.look.describe() + "; " + Stage.whereabouts(player) + "; " + Power.selfLine(player) : "";
+		String self = persona == Persona.MICA ? Traits.line(who) + "; you have " + data.look.describe() + "; " + Stage.whereabouts(player) + "; " + Power.selfLine(player)
+			+ (Elements.describe(player).isEmpty() ? "" : "; " + Elements.describe(player)) : "";
 		// A follow-up leans on what was just asked, and "this" or "it" on what is in the hand, which weighs on its own.
 		String facts = Knowledge.factsFor(message, data.recentQuestions(persona.key()), context.holding());
 		boolean mica = persona == Persona.MICA;

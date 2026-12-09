@@ -68,9 +68,10 @@ final class StageSheet {
 		Parts back;
 		Parts left;
 		Parts right;
+		Parts fx;
 	}
 
-	static final StageSheet EMPTY = new StageSheet(new Parts(), new Parts(), new Parts(), new Parts(), new Parts(), new Parts());
+	static final StageSheet EMPTY = new StageSheet(new Parts(), new Parts(), new Parts(), new Parts(), new Parts(), new Parts(), new Parts());
 
 	final Parts body;
 	final Parts face;
@@ -81,14 +82,17 @@ final class StageSheet {
 	/** Her whole figure facing the left edge of the screen and facing the right, for turning and walking. Empty until drawn. */
 	final Parts left;
 	final Parts right;
+	/** What the world does to her drawn over her, wet, fire, frost and the rest, the same whichever way she faces. Empty until drawn. */
+	final Parts fx;
 
-	private StageSheet(Parts body, Parts face, Parts lying, Parts back, Parts left, Parts right) {
+	private StageSheet(Parts body, Parts face, Parts lying, Parts back, Parts left, Parts right, Parts fx) {
 		this.body = body;
 		this.face = face;
 		this.lying = lying;
 		this.back = back;
 		this.left = left;
 		this.right = right;
+		this.fx = fx;
 	}
 
 	static StageSheet load() throws IOException {
@@ -118,7 +122,10 @@ final class StageSheet {
 		if (file.right == null) {
 			file.right = new Parts();
 		}
-		for (Parts parts : new Parts[] {file.body, file.face, file.lying, file.back, file.left, file.right}) {
+		if (file.fx == null) {
+			file.fx = new Parts();
+		}
+		for (Parts parts : new Parts[] {file.body, file.face, file.lying, file.back, file.left, file.right, file.fx}) {
 			if (parts.advance < 1 || parts.lifts == null || parts.lifts.isEmpty() || parts.order == null || parts.parts == null) {
 				throw new IllegalArgumentException("The list of parts is incomplete");
 			}
@@ -132,6 +139,6 @@ final class StageSheet {
 				parts.stride = Parts.STRIDE;
 			}
 		}
-		return new StageSheet(file.body, file.face, file.lying, file.back, file.left, file.right);
+		return new StageSheet(file.body, file.face, file.lying, file.back, file.left, file.right, file.fx);
 	}
 }

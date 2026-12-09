@@ -83,6 +83,11 @@ final class Puppet {
 
 	/** Her parts for this look and pose, from the back to the front. A part nobody has drawn is left out. */
 	static List<Glyph> glyphs(Parts parts, Look look, Pose pose, int shade) {
+		return glyphs(parts, look, pose, shade, shade);
+	}
+
+	/** The same, with the parts of her lower half in a shade of their own: soot settles there. */
+	static List<Glyph> glyphs(Parts parts, Look look, Pose pose, int shade, int lower) {
 		List<Glyph> out = new ArrayList<>();
 		Face face = pose.face();
 		Frames frames = pose.frames();
@@ -118,9 +123,15 @@ final class Puppet {
 			int dx = group.equals("head") ? pose.headX() : 0;
 			String tint = parts.tint.get(part);
 			int rgb = tint == null ? WHITE : tint.equals("eyes") ? look.eyes : look.hair;
-			out.add(new Glyph(tile, dx, parts.lift(dy), times(rgb, shade)));
+			out.add(new Glyph(tile, dx, parts.lift(dy), times(rgb, group.equals("lower") ? lower : shade)));
 		}
 		return out;
+	}
+
+	/** The picture of an effect over her, moving with all of her, or null when it was not drawn. */
+	static Glyph effect(Parts fx, String frame, int all, int rgb) {
+		int tile = fx.tile(Conditions.FX, frame);
+		return tile < 0 ? null : new Glyph(tile, 0, fx.lift(all), rgb);
 	}
 
 	/** The picture of this part in this frame, or the part at rest when nobody drew that frame of it. */

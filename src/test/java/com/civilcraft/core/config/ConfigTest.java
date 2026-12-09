@@ -109,6 +109,31 @@ class ConfigTest {
 	}
 
 	@Test
+	void herFeelingTheWorldAndHerWordsAboutItAreOnUnlessTheConfigSaysOtherwise(@TempDir Path folder) throws Exception {
+		Path file = folder.resolve("civilcraft.json");
+		try {
+			assertTrue(Config.load(file, true));
+			Config config = Config.get();
+			assertTrue(config.assistantElements && config.assistantElementLines);
+			String written = Files.readString(file);
+			for (String name : new String[] {"assistantElements", "assistantElementLines"}) {
+				assertTrue(written.contains(name), name);
+			}
+			Files.writeString(file, "{\"assistantElements\": false, \"assistantElementLines\": false}");
+			assertTrue(Config.load(file, false));
+			config = Config.get();
+			assertFalse(config.assistantElements || config.assistantElementLines);
+			// A file from before they were added has them on.
+			Files.writeString(file, "{\"assistantRoam\": 30}");
+			assertTrue(Config.load(file, false));
+			assertTrue(Config.get().assistantElements && Config.get().assistantElementLines);
+		} finally {
+			Config.load(folder.resolve("fresh.json"), true);
+		}
+		assertTrue(Config.get().assistantElements);
+	}
+
+	@Test
 	void herBondAndHerNoticingOthersAreOnUnlessTheConfigSaysOtherwise(@TempDir Path folder) throws Exception {
 		Path file = folder.resolve("civilcraft.json");
 		try {

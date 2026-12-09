@@ -203,6 +203,13 @@ public final class Config {
 	public boolean assistantBedtime = true;
 	/** Whether rain and storms move her hair and her skirt under open sky, with a word about it now and then. */
 	public boolean assistantWeather = true;
+	/**
+	 * Whether she feels what her player is in: wet, under water, burning, frozen, hot, wind, a heavy fall, floating, a blast,
+	 * lightning, sickness and the dark move her, tint her, show over her and change how she holds herself.
+	 */
+	public boolean assistantElements = true;
+	/** Whether she says something about those now and then. Off, she still feels them but keeps quiet about it. */
+	public boolean assistantElementLines = true;
 	/** Whether she paces to and fro beside the hotbar while the model takes its time over an answer. */
 	public boolean assistantPace = true;
 	/** Whether she grows uneasy about her player deep in the copies or where fidelity is low, and now and then flickers. */

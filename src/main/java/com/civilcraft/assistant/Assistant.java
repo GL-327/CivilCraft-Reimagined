@@ -58,6 +58,7 @@ public final class Assistant {
 		Welcome.init();
 		Helm.init();
 		Weather.init();
+		Elements.init();
 		Dread.init();
 		Town.init();
 		WayHome.init();
