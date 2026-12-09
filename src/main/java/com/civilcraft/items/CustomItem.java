@@ -4,6 +4,7 @@ import com.civilcraft.stats.StatMap;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.regex.Pattern;
+import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import org.jspecify.annotations.Nullable;
@@ -165,6 +166,10 @@ public final class CustomItem {
 	void check() {
 		if (look == null) {
 			throw new IllegalStateException(id + ": no look");
+		}
+		// A model drawn under the item's own id is picked up without the declaration naming it.
+		if (look.model() == null && !(look.base() instanceof BlockItem) && Look.hasModel(id)) {
+			look = look.model(id);
 		}
 		look.validate(id);
 		if (kind.isArmor() != (look.armor() != null)) {

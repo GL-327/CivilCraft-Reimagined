@@ -84,6 +84,11 @@ public record Look(Item base, int tint, boolean glinting, @Nullable String model
 		return worn != null ? ResourceKey.create(EquipmentAssets.ROOT_ID, Ids.of(worn)) : armor.asset();
 	}
 
+	/** Whether {@code tools/models.py} has written a model of this name. */
+	static boolean hasModel(String name) {
+		return Look.class.getResource("/assets/civilcraft/models/item/" + name + ".json") != null;
+	}
+
 	/** Problems that would only show up as a broken texture in game. */
 	void validate(String itemId) {
 		if (needsModelDefinition() && base instanceof BlockItem) {
