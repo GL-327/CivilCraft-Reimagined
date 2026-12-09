@@ -97,6 +97,8 @@ public final class Stage {
 	static final int MOUTH_TICKS = 2;
 	/** Half woken, her eyes are open a little for this long. */
 	static final int STIR_TICKS = 40;
+	/** She looks towards another assistant she noticed for this long. */
+	static final int NOTICE_GAZE_TICKS = 50;
 	static final int ZZZ_TICKS = 14;
 	static final int SLEEP_BREATH_TICKS = 96;
 	/** How often the sign of an empty cell shows over her head while her charge is low, and for how long. */
@@ -291,7 +293,8 @@ public final class Stage {
 		if (!allowed(player)) {
 			actor.out = false;
 		} else if (direction.place() == Place.OUT || stays(player)) {
-			stepOut(actor, now, talk + OUT_TICKS);
+			// The closer the two of them are, the longer she stays out.
+			stepOut(actor, now, talk + OUT_TICKS + Bond.linger(Bond.levelOf(player)));
 		} else if (direction.place() == Place.IN) {
 			stepIn(actor, now);
 		} else if (actor.out && actor.leaving < 0) {
@@ -303,7 +306,7 @@ public final class Stage {
 			int target = switch (direction.move()) {
 				case "cross" -> across(actor.place, roam, config.assistantCrossHotbar);
 				case "home" -> 0;
-				default -> wanderTo(actor.place, roam, config.assistantCrossHotbar, false, ThreadLocalRandom.current().nextDouble());
+				default -> wanderAway(actor.place, roam, config.assistantCrossHotbar, ThreadLocalRandom.current().nextDouble());
 			};
 			walk(actor, target, now);
 		}
@@ -406,6 +409,37 @@ public final class Stage {
 		}
 		actor.sentBody = null;
 		actor.sentFace = null;
+		show(player, actor, now);
+	}
+
+	/** She steps out and waves without a word: as her player logs in, once the two of them are inseparable. */
+	static void wave(ServerPlayer player) {
+		if (!allowed(player) || Power.asleep(player)) {
+			return;
+		}
+		Actor actor = actor(player);
+		long now = Tasks.tick();
+		halt(actor);
+		actor.face = "happy";
+		actor.faceUntil = now + BEATS_TICKS + HOLD_TICKS;
+		actor.arms = "wave";
+		actor.armsUntil = now + BEATS_TICKS + HOLD_TICKS;
+		actor.armsSince = now;
+		stepOut(actor, now, BEATS_TICKS + LINGER_TICKS);
+		show(player, actor, now);
+	}
+
+	/** She looks towards one side for a moment: {@code "l"} or {@code "r"}, as the player sees it. For another assistant she noticed. */
+	static void look(ServerPlayer player, String side) {
+		Actor actor = ACTORS.get(player.getUUID());
+		long now = Tasks.tick();
+		if (actor == null || !actor.out || actor.leaving >= 0 || now < actor.talkUntil || Power.asleep(player)) {
+			return;
+		}
+		// Her gaze is kept as she sees it from her own side and turned round on the other, so it is turned round here first.
+		actor.gaze = glance(side, onLeft(where(actor)));
+		actor.gazeUntil = now + NOTICE_GAZE_TICKS;
+		actor.glanceAt = Math.max(actor.glanceAt, actor.gazeUntil + 60);
 		show(player, actor, now);
 	}
 
@@ -923,6 +957,26 @@ public final class Stage {
 		boolean left = onLeft(place) != (across && cross);
 		int low = left ? MIRROR - roam : 0;
 		return keep(low + (int) Math.round(where * roam), roam, cross);
+	}
+
+	/**
+	 * Somewhere on her own side to wander to that is a real walk away from where she stands, or her place itself when there is no
+	 * such spot. {@code where} is 0 to 1 along the spots there are.
+	 */
+	static int wanderAway(int place, int roam, boolean cross, double where) {
+		boolean left = onLeft(place) && cross;
+		int low = left ? MIRROR - roam : 0;
+		int high = low + Math.max(0, roam);
+		int here = keep(place, roam, cross);
+		// A short side is walked in short steps, but never none.
+		int least = Math.max(1, Math.min(LEAST_WALK, roam / 2));
+		int below = Math.max(0, here - least - low + 1);
+		int above = Math.max(0, high - (here + least) + 1);
+		if (below + above == 0) {
+			return place;
+		}
+		int pick = (int) Math.clamp((long) Math.floor(where * (below + above)), 0, below + above - 1);
+		return pick < below ? low + pick : here + least + pick - below;
 	}
 
 	/** True once she has been thinking long enough to pace. */

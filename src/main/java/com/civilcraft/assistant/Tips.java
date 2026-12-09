@@ -69,10 +69,8 @@ final class Tips {
 	static void init() {
 		ServerLifecycleEvents.SERVER_STARTED.register(server -> Tasks.every(SCAN_TICKS, Tips::scan));
 		DamageEvents.PLAYER_KILLED.register((victim, killer, cause) -> want(victim, Tip.DEATH));
-		ServerPlayerEvents.LEAVE.register(player -> {
-			LAST.remove(player.getUUID());
-			WANTED.remove(player.getUUID());
-		});
+		// The pause between tips is kept until the server stops, so a relog does not bring a tip straight back.
+		ServerPlayerEvents.LEAVE.register(player -> WANTED.remove(player.getUUID()));
 		ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
 			LAST.clear();
 			WANTED.clear();

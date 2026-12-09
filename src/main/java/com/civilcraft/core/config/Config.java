@@ -198,6 +198,10 @@ public final class Config {
 	public boolean assistantTown = true;
 	/** Whether she offers the way to the nearest town or the Capitol to a player lost far out at night. /ai home works either way. */
 	public boolean assistantWayHome = true;
+	/** Whether a bond grows between her and her player, with a small moment at each stage and lines of its own. */
+	public boolean assistantBond = true;
+	/** Whether assistants out beside two players standing close notice each other now and then. */
+	public boolean assistantNotice = true;
 	/** Sent as a Bearer token when the endpoint wants a key. Leave empty for Ollama or LM Studio. */
 	public String assistantEndpointKey = "";
 	/** The SHA-256 of the model file, in hex. When set, a download that does not match is thrown away. */

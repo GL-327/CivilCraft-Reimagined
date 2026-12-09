@@ -62,6 +62,19 @@ class WayHomeTest {
 	}
 
 	@Test
+	void lostMeansThePlayerIsLostAndNotSomethingTheyLost() {
+		for (String lost : List.of("I'm lost", "im lost", "I am lost", "we're lost", "I got lost", "lost", "help I'm so lost")) {
+			assertTrue(ScriptedBrain.asksWay(" " + lost.toLowerCase(java.util.Locale.ROOT).replaceAll("[^a-z0-9]+", " ").trim() + " "), lost);
+		}
+		for (String thing : List.of("I lost my sword", "lost all my coins", "we lost the siege", "what happens to the items I lost", "my sword got lost")) {
+			assertFalse(ScriptedBrain.asksWay(" " + thing.toLowerCase(java.util.Locale.ROOT).replaceAll("[^a-z0-9]+", " ").trim() + " "), thing);
+		}
+		WayHome.Way way = new WayHome.Way(WayHome.CAPITOL, 812, "south");
+		String around = "plains, night, under open sky, " + WayHome.around(way);
+		assertFalse(ScriptedBrain.answer(Persona.MICA, "Sam", "I lost my sword", "", 1, 0, around).contains("Capitol"));
+	}
+
+	@Test
 	void everyLineIsFilledIn() {
 		WayHome.Way way = new WayHome.Way(WayHome.CAPITOL, 500, "north-west");
 		for (String line : WayHome.LOST_LINES) {

@@ -66,6 +66,16 @@ public final class AssistantData {
 	public int seenTier;
 	/** The true things she has started to say to this player before she was cut off, since the story last began. */
 	public Set<String> truths = new LinkedHashSet<>();
+	/** When she met this player, in milliseconds, or 0 before she has. A profile from before the bond meets her the next time it is seen. */
+	public long met;
+	/** What the two of them have done together, for the bond: seconds online, questions asked, bosses seen through, nights slept and restarts. */
+	public long together;
+	public int asked;
+	public int bosses;
+	public int nights;
+	public int restarts;
+	/** The highest stage of the bond she has had her moment for, so each is had once. It never goes down. */
+	public int bond;
 	/** Short notes the player asked her to keep, oldest first. */
 	public List<String> notes = new ArrayList<>();
 	/** How this player's M.I.C.A looks. */

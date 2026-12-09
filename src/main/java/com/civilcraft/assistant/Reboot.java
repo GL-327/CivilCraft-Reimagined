@@ -120,6 +120,7 @@ public final class Reboot {
 		long docked = DOCKED.getOrDefault(who, 0L);
 		DOCKED.remove(who);
 		STARTED.put(who, Tasks.tick());
+		Bond.restart(player);
 		ThreadLocalRandom random = ThreadLocalRandom.current();
 		String middle = middleLine(random.nextDouble(), random.nextInt(GLITCHES.length));
 		Tasks.Handle refresh = Tasks.every(10, () -> touch(who));

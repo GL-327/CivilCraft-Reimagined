@@ -109,6 +109,27 @@ class ConfigTest {
 	}
 
 	@Test
+	void herBondAndHerNoticingOthersAreOnUnlessTheConfigSaysOtherwise(@TempDir Path folder) throws Exception {
+		Path file = folder.resolve("civilcraft.json");
+		try {
+			assertTrue(Config.load(file, true));
+			Config config = Config.get();
+			assertTrue(config.assistantBond && config.assistantNotice);
+			String written = Files.readString(file);
+			for (String name : new String[] {"assistantBond", "assistantNotice"}) {
+				assertTrue(written.contains(name), name);
+			}
+			Files.writeString(file, "{\"assistantBond\": false, \"assistantNotice\": false}");
+			assertTrue(Config.load(file, false));
+			config = Config.get();
+			assertFalse(config.assistantBond || config.assistantNotice);
+		} finally {
+			Config.load(folder.resolve("fresh.json"), true);
+		}
+		assertTrue(Config.get().assistantBond && Config.get().assistantNotice);
+	}
+
+	@Test
 	void aFileFromBeforeSheWasRenamedIsBroughtUpToHerNewName(@TempDir Path folder) throws Exception {
 		Path file = folder.resolve("civilcraft.json");
 		try {

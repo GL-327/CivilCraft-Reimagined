@@ -148,8 +148,10 @@ final class Welcome {
 			Profiles.of(player).markDirty();
 		}
 		UUID who = player.getUUID();
-		int size = greeting(away, now, HELLO.get(who));
-		if (size == 0 || !Config.get().assistantWelcome) {
+		int size = Config.get().assistantWelcome ? greeting(away, now, HELLO.get(who)) : 0;
+		// As close as the two of them can be, she steps out and waves as they log in, even with nothing to say.
+		boolean wave = size == 0 && Bond.waves(Bond.levelOf(player));
+		if (size == 0 && !wave) {
 			return;
 		}
 		String change = size == 2 ? change(then, seen) : "";
@@ -158,14 +160,24 @@ final class Welcome {
 			if (there == null || !Tips.enabled(there) || Reboot.active(there) || Assistant.silenced(there)) {
 				return;
 			}
+			if (wave) {
+				Stage.wave(there);
+				return;
+			}
 			HELLO.put(who, System.currentTimeMillis());
 			String name = there.getPlainTextName();
+			// Her greetings, with her own for how close the two of them are.
 			if (size == 2) {
-				String line = Lines.pick(who, LONG_LINES, "name", name, "away", State.ago(away));
+				String line = Lines.pick(who, Bond.welcomes(there, LONG_LINES), "name", name, "away", State.ago(away));
 				Assistant.say(there, change.isEmpty() ? line : line + " " + change, LONG_WAY);
 			} else {
-				Assistant.say(there, Lines.pick(who, SHORT_LINES, "name", name), SHORT_WAY);
+				Assistant.say(there, Lines.pick(who, Bond.hellos(there, SHORT_LINES), "name", name), shortWay(Bond.levelOf(there)));
 			}
 		});
+	}
+
+	/** How she says a small hello: with a heart over her head once the two of them are close. */
+	static Direction shortWay(int bond) {
+		return Bond.hearts(bond) ? Direction.of(SHORT_WAY.face(), SHORT_WAY.arms(), SHORT_WAY.move(), "heart", SHORT_WAY.place()) : SHORT_WAY;
 	}
 }

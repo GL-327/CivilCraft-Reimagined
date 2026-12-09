@@ -95,7 +95,8 @@ final class ScriptedBrain implements Brain {
 		" is it safe ", " am i safe ", " what time ", " the weather ", " who is near ", " anything near ", " what is near ", " what biome ", " behind me ");
 
 	/** A question about the way back to a town. Going home in the other sense is a question about leaving, and that is deflected first. */
-	private static final List<String> WAY = List.of(" lost ", " which way ", " way back ", " get back ", " nearest town ", " way to town ", " way to the capitol ",
+	private static final List<String> WAY = List.of(" m lost ", " im lost ", " am lost ", " we re lost ", " we are lost ", " i got lost ", " we got lost ", " getting lost ", " so lost ",
+		" totally lost ", " completely lost ", " lost here ", " which way ", " way back ", " get back ", " nearest town ", " way to town ", " way to the capitol ",
 		" where is town ", " where is the capitol ");
 
 	@Override
@@ -199,8 +200,14 @@ final class ScriptedBrain implements Brain {
 		return "We're " + place + (hour.isEmpty() ? "" : ", " + hour) + ". Nothing hostile close, and I'm watching.";
 	}
 
-	/** True for a question about the way back to a town. {@code words} is the message in lower case between spaces. */
+	/**
+	 * True for a question about the way back to a town. {@code words} is the message in lower case between spaces. Lost means the
+	 * player is lost, as in "I'm lost", and never a thing they lost, as in "I lost my sword".
+	 */
 	static boolean asksWay(String words) {
+		if (words.equals(" lost ")) {
+			return true;
+		}
 		for (String asked : WAY) {
 			if (words.contains(asked)) {
 				return true;

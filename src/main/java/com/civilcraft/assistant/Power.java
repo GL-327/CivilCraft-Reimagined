@@ -228,7 +228,12 @@ public final class Power {
 			}
 			if (data.bedtime && data.asleep && !player.isSleeping()) {
 				// Her player is up, so she is up: the night is over, or they could not sleep.
-				wake(player, true, morning(Surroundings.hour(player.level().getOverworldClockTime())) ? MORNING_LINES : EARLY_LINES);
+				boolean morning = morning(Surroundings.hour(player.level().getOverworldClockTime()));
+				if (morning) {
+					// A night slept through together.
+					Bond.night(player);
+				}
+				wake(player, true, morning ? MORNING_LINES : EARLY_LINES);
 			} else if (data.asleep && (tunnel || !counted()) && !(data.bedtime && player.isSleeping())) {
 				wake(player, true);
 			}
@@ -303,7 +308,8 @@ public final class Power {
 		UUID who = player.getUUID();
 		BED.put(who, Tasks.tick());
 		DOZING.add(who);
-		Assistant.say(player, line(BED_LINES, player), Direction.of("sleepy", "yawn", "yawn", "heart", Direction.Place.OUT));
+		// Her good nights, with her own for how close the two of them are.
+		Assistant.say(player, line(Bond.nights(player, BED_LINES), player), Direction.of("sleepy", "yawn", "yawn", "heart", Direction.Place.OUT));
 		Tasks.later(DOZE_TICKS, () -> {
 			DOZING.remove(who);
 			ServerPlayer there = Tasks.server().getPlayerList().getPlayer(who);

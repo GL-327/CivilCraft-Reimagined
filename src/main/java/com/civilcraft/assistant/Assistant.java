@@ -61,6 +61,8 @@ public final class Assistant {
 		Dread.init();
 		Town.init();
 		WayHome.init();
+		Bond.init();
+		Notice.init();
 		Stage.init();
 		AiCommand.init();
 		Wardrobe.init();

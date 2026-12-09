@@ -48,7 +48,28 @@ class MovesTest {
 		assertNull(Moves.nowhere("cross", 0, 60, true));
 		assertNotNull(Moves.nowhere("wander", 0, 0, true));
 		assertNull(Moves.nowhere("wander", 0, 60, true));
+		assertNull(Moves.nowhere("wander", 0, 1, false));
 		assertNull(Moves.nowhere("twirl", 0, 0, false));
 		assertNull(Moves.nowhere(null, 0, 0, false));
+	}
+
+	@Test
+	void aWanderAlwaysTakesHerSomewhere() {
+		for (int roam : new int[] {1, 2, 5, 24, 60}) {
+			for (int place : new int[] {0, roam / 2, roam}) {
+				for (double where = 0; where <= 1.0; where += 0.05) {
+					int to = Stage.wanderAway(place, roam, false, where);
+					assertNotEquals(place, to, "roam " + roam + " from " + place);
+					assertTrue(to >= 0 && to <= roam, "roam " + roam + " to " + to);
+				}
+			}
+		}
+		// A real walk where there is room for one.
+		for (double where = 0; where <= 1.0; where += 0.05) {
+			assertTrue(Math.abs(Stage.wanderAway(30, 60, false, where) - 30) >= Stage.LEAST_WALK);
+			int left = Stage.wanderAway(Stage.MIRROR, 60, true, where);
+			assertTrue(left >= Stage.MIRROR - 60 && left <= Stage.MIRROR - Stage.LEAST_WALK, "on her other side: " + left);
+		}
+		assertEquals(0, Stage.wanderAway(0, 0, true, 0.5));
 	}
 }

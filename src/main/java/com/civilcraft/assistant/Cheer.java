@@ -160,6 +160,7 @@ public final class Cheer {
 	 * just now.
 	 */
 	public static void slayer(ServerPlayer player, String boss, int tier) {
+		Bond.boss(player);
 		Size size = slayerSize(tier);
 		List<String> lines = size == Size.BIG ? SLAYER_BIG : SLAYER;
 		offer(player, size, Lines.pick(player.getUUID(), lines, "name", player.getPlainTextName(), "boss", boss), LOGGED);
@@ -173,6 +174,7 @@ public final class Cheer {
 			double dx = player.getX() - centre.x;
 			double dz = player.getZ() - centre.z;
 			if (!player.isSpectator() && dx * dx + dz * dz <= WorldBossFight.COUNT_RADIUS * WorldBossFight.COUNT_RADIUS) {
+				Bond.boss(player);
 				offer(player, Size.BIG, Lines.pick(player.getUUID(), WORLD, "name", player.getPlainTextName(), "boss", boss), null);
 			}
 		}

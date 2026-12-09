@@ -51,7 +51,7 @@ final class Moves {
 		return switch (move) {
 			case "home" -> place == 0 ? "I'm already in my spot." : null;
 			case "cross" -> !cross ? "I'd better stay on this side of the hotbar." : Stage.across(place, roam, true) == place ? "There's no room over there." : null;
-			case "wander" -> roam <= 0 ? "I'll stay right here, if it's all the same to you." : null;
+			case "wander" -> Stage.wanderAway(place, roam, cross, 0) == place ? "I'll stay right here, if it's all the same to you." : null;
 			default -> null;
 		};
 	}

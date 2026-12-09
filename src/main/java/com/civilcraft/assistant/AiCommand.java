@@ -49,7 +49,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
 
-/** {@code /ai <message>} talks to M.I.C.A, {@code /drius <message>} to Drius, {@code /ai tips on|off} switches the tips, {@code /ai forget} clears what she remembers of your talks, {@code /ai remember <text>}, {@code /ai notes} and {@code /ai forget <number|all>} keep, list and drop short notes, {@code /ai do <move>} asks her for one of her movements,{@code /ai body on|off|stay} says whether she may stand beside you, {@code /ai voice on|off} switches the sounds she makes as she speaks, {@code /ai ui on|off} switches the player's display, {@code /ai wake} and {@code /ai sleep} wake her and let her rest, {@code /ai turn} has her turn round, {@code /ai home} asks her the way to the nearest town or the Capitol, {@code /ai power} says how much charge she has, {@code /ai look} opens her wardrobe, {@code /cca ai} is for admins. */
+/** {@code /ai <message>} talks to M.I.C.A, {@code /drius <message>} to Drius, {@code /ai tips on|off} switches the tips, {@code /ai forget} clears what she remembers of your talks, {@code /ai remember <text>}, {@code /ai notes} and {@code /ai forget <number|all>} keep, list and drop short notes, {@code /ai do <move>} asks her for one of her movements,{@code /ai body on|off|stay} says whether she may stand beside you, {@code /ai voice on|off} switches the sounds she makes as she speaks, {@code /ai ui on|off} switches the player's display, {@code /ai wake} and {@code /ai sleep} wake her and let her rest, {@code /ai turn} has her turn round, {@code /ai home} asks her the way to the nearest town or the Capitol, {@code /ai power} says how much charge she has, {@code /ai bond} shows how close the two of you are, {@code /ai look} opens her wardrobe, {@code /cca ai} is for admins. */
 final class AiCommand {
 	private static final long ASK_GAP_MILLIS = 4_000;
 	/** From question to answer, at most this long. Past it the scripted answer is given. */
@@ -124,6 +124,7 @@ final class AiCommand {
 				.then(Commands.literal("wake").executes(context -> wake(context.getSource().getPlayerOrException())))
 				.then(Commands.literal("sleep").executes(context -> rest(context.getSource().getPlayerOrException())))
 				.then(Commands.literal("power").executes(context -> power(context.getSource().getPlayerOrException())))
+				.then(Commands.literal("bond").executes(context -> Bond.show(context.getSource().getPlayerOrException())))
 				.then(Commands.literal("voice")
 					.then(Commands.literal("on").executes(context -> voice(context.getSource().getPlayerOrException(), true)))
 					.then(Commands.literal("off").executes(context -> voice(context.getSource().getPlayerOrException(), false))))
@@ -230,6 +231,10 @@ final class AiCommand {
 			player.sendSystemMessage(Txt.of("&7(" + Assistant.name() + " is asleep. Her charge is " + percent + "%.)"));
 		} else {
 			Assistant.say(player, Power.low(player) ? "I'm at " + percent + "%. I should rest soon." : "I'm at " + percent + "%. Plenty left for you.");
+		}
+		String bond = Bond.briefOf(player);
+		if (bond != null) {
+			player.sendSystemMessage(Txt.of(bond));
 		}
 		return 1;
 	}
@@ -387,6 +392,7 @@ final class AiCommand {
 		AssistantData data = Profiles.of(player).get(Assistant.DATA);
 		if (persona == Persona.MICA) {
 			Power.spend(player, Power.QUESTION);
+			Bond.asked(player);
 		}
 		Brain.Context context = contextOf(player);
 		// What she is like, what she looks like to this player and where she is: so she can speak of it and decide to step out or in.
@@ -470,7 +476,9 @@ final class AiCommand {
 			slayers.put(family.name().toLowerCase(Locale.ROOT), Levels.forXp(xp.getOrDefault(family.id(), 0L)));
 		}
 		long now = System.currentTimeMillis();
-		return State.line(skills, slayers, Coins.bank(who), data.diedAt > 0 ? now - data.diedAt : 0, data.killedBy, data.awayFor, data.sleptFor);
+		String line = State.line(skills, slayers, Coins.bank(who), data.diedAt > 0 ? now - data.diedAt : 0, data.killedBy, data.awayFor, data.sleptFor);
+		String bond = Bond.stateOf(player);
+		return bond.isEmpty() ? line : line + "; " + bond;
 	}
 
 	/** Cleans the reply, applies the cut-off for M.I.C.A, says it and remembers it, unless no mind wrote it. */
