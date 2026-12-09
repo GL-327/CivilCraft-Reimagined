@@ -1,6 +1,7 @@
 package com.civilcraft.bestiary;
 
 import com.civilcraft.core.gui.Icon;
+import com.civilcraft.core.gui.Layout;
 import com.civilcraft.core.gui.Menu;
 import com.civilcraft.core.text.Txt;
 import java.util.ArrayList;
@@ -12,7 +13,7 @@ final class BestiaryMenu extends Menu {
 	private static final int BAR_WIDTH = 20;
 
 	private BestiaryMenu(ServerPlayer player) {
-		super(player, "&8Bestiary", 5);
+		super(player, "&8Bestiary", Layout.height(BestiaryFamily.values().length));
 	}
 
 	static void open(ServerPlayer player) {
@@ -22,8 +23,9 @@ final class BestiaryMenu extends Menu {
 	@Override
 	protected void draw() {
 		BestiaryFamily[] families = BestiaryFamily.values();
-		for (int i = 0; i < families.length; i++) {
-			set(10 + (i / 7) * 9 + i % 7, icon(families[i]));
+		int[] slots = Layout.grid(1, families.length);
+		for (int i = 0; i < slots.length; i++) {
+			set(slots[i], icon(families[i]));
 		}
 	}
 

@@ -45,6 +45,11 @@ public final class Layout {
 		return Math.max(1, (count + PER_ROW - 1) / PER_ROW);
 	}
 
+	/** How tall a menu is that shows {@code count} icons between its two bars. */
+	public static int height(int count) {
+		return Math.min(rows(count), 4) + 2;
+	}
+
 	/** The slot of entry {@code index} in a list that fills its rows from the left, starting on {@code firstRow}. */
 	public static int list(int firstRow, int index) {
 		return (firstRow + index / PER_ROW) * 9 + index % PER_ROW * 2;

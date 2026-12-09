@@ -1,6 +1,7 @@
 package com.civilcraft.economy.bazaar;
 
 import com.civilcraft.core.gui.Icon;
+import com.civilcraft.core.gui.Layout;
 import com.civilcraft.core.gui.MainMenu;
 import com.civilcraft.core.gui.Menu;
 import com.civilcraft.core.gui.PagedMenu;
@@ -56,20 +57,22 @@ public final class BazaarMenu extends Menu {
 	@Override
 	protected void draw() {
 		Category[] categories = Category.values();
-		for (int i = 0; i < categories.length; i++) {
+		int[] slots = Layout.grid(1, categories.length);
+		for (int i = 0; i < slots.length; i++) {
 			Category category = categories[i];
-			set(10 + i % 7 + i / 7 * 9, Icon.of(icon(category)).name("&6" + category.label)
+			set(slots[i], Icon.of(icon(category)).name("&6" + category.label)
 				.lore("&7" + Products.all().stream().filter(p -> p.category() == category).count() + " products"),
 				() -> new ProductList(player, category).open());
 		}
-		set(29, Icon.of(Items.SPYGLASS).name("&eAll products").lore("&7Search by name"), () -> new ProductList(player, null).open());
-		set(31, Icon.of(Items.WRITABLE_BOOK).name("&eMy orders").lore("&7Open orders, claim and cancel"), () -> new OrdersMenu(player).open());
+		int[] actions = Layout.row(1 + Layout.rows(categories.length), 3);
+		set(actions[0], Icon.of(Items.SPYGLASS).name("&eAll products").lore("&7Search by name"), () -> new ProductList(player, null).open());
+		set(actions[1], Icon.of(Items.WRITABLE_BOOK).name("&eMy orders").lore("&7Open orders, claim and cancel"), () -> new OrdersMenu(player).open());
 		Bazaar.Claim claim = Bazaar.claim(player.getUUID());
 		Icon claimIcon = Icon.of(Items.HOPPER).name("&aClaim");
 		if (claim.isEmpty()) {
-			set(33, claimIcon.lore("&7Nothing waiting"));
+			set(actions[2], claimIcon.lore("&7Nothing waiting"));
 		} else {
-			set(33, claimIcon.lore("&7Coins: &6" + Txt.num(claim.refund + claim.proceeds), "&7Items: &f" + claim.items.values().stream().mapToInt(Integer::intValue).sum()).glint(),
+			set(actions[2], claimIcon.lore("&7Coins: &6" + Txt.num(claim.refund + claim.proceeds), "&7Items: &f" + claim.items.values().stream().mapToInt(Integer::intValue).sum()).glint(),
 				() -> {
 					deliver(player);
 					refresh();

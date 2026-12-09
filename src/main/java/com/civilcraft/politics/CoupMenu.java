@@ -51,22 +51,21 @@ final class CoupMenu extends PagedMenu<ServerPlayer> {
 	@Override
 	protected void draw() {
 		super.draw();
-		int base = (getHeight() - 1) * 9;
 		String kind = Coup.isRevolution() ? "Revolution" : "Coup";
 		long fee = Coup.fee();
 		Party party = Parties.of(player.getUUID());
 		boolean fundCovers = party != null && Parties.fund(party).balance() >= fee;
-		set(base + 1, Icon.of(Items.NETHER_STAR).name("&c" + kind).lore("&7Costs &6" + Txt.num(fee) + " &7(lost if it fails)",
+		set(4, Icon.of(Items.NETHER_STAR).name("&c" + kind).lore("&7Costs &6" + Txt.num(fee) + " &7(lost if it fails)",
 			"&7Needs " + Coup.partySize() + " players including you, all here",
 			"&7Hold the ring with two of you for &f" + Txt.time(Coup.HOLD_MS / 1000) + " &7inside &f" + Txt.time(Coup.WINDOW_MS / 1000),
 			"&7Selected &f" + (picked.size() + 1) + "&7 of " + Coup.partySize()));
 		if (fundCovers) {
-			set(base + 7, Icon.of(Items.GOLD_INGOT).name(fromFund ? "&aPaying from the party fund" : "&7Paying from your purse").lore("&eClick to switch"), () -> {
+			set(2, Icon.of(Items.GOLD_INGOT).name(fromFund ? "&aPaying from the party fund" : "&7Paying from your purse").lore("&eClick to switch"), () -> {
 				fromFund = !fromFund;
 				refresh();
 			});
 		}
-		set(base + 6, Icon.of(Items.TNT).name("&c&lBegin the " + kind.toLowerCase()).lore("&7This announces it to the whole server"), this::begin);
+		set(6, Icon.of(Items.TNT).name("&c&lBegin the " + kind.toLowerCase()).lore("&7This announces it to the whole server"), this::begin);
 	}
 
 	private void begin() {

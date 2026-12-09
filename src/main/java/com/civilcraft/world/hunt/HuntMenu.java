@@ -3,6 +3,7 @@ package com.civilcraft.world.hunt;
 import com.civilcraft.core.config.Config;
 import com.civilcraft.core.gui.Confirm;
 import com.civilcraft.core.gui.Icon;
+import com.civilcraft.core.gui.Layout;
 import com.civilcraft.core.gui.Menu;
 import com.civilcraft.core.text.Txt;
 import com.civilcraft.gather.Gathering;
@@ -26,8 +27,9 @@ final class HuntMenu extends Menu {
 		new Offer("pet_hivekeeper_bee", "Hivekeeper Bee", 25, Items.HONEYCOMB),
 		new Offer("pet_caravan_tortoise", "Caravan Tortoise", 40, Items.TURTLE_SCUTE));
 
-	private static final int[] QUARRY_SLOTS = {10, 11, 12, 13, 14};
-	private static final int[] BOARD_SLOTS = {28, 29, 30, 31, 32, 37, 38, 39, 40, 41};
+	// The five Quarry on the first row, a row of panes, then the top ten on two rows.
+	private static final int[] QUARRY_SLOTS = Layout.row(1, 5);
+	private static final int[] BOARD_SLOTS = {27, 29, 31, 33, 35, 36, 38, 40, 42, 44};
 
 	private HuntMenu(ServerPlayer player) {
 		super(player, "&6The Great Hunt", 6);
@@ -115,7 +117,7 @@ final class HuntMenu extends Menu {
 			lore.add("&7Points are counted during a hunt.");
 		}
 		lore.add("&7Hunter's Marks held &b" + Hunt.countTokens(player));
-		set(16, Icon.of(Items.RABBIT_FOOT).name("&eYour hunt").lore(lore));
+		set(2, Icon.of(Items.RABBIT_FOOT).name("&eYour hunt").lore(lore));
 	}
 
 	private void drawBoard() {
@@ -130,7 +132,7 @@ final class HuntMenu extends Menu {
 				set(BOARD_SLOTS[i], Icon.of(Items.STAINED_GLASS_PANE.gray()).name("&8#" + (i + 1)).lore(live ? "&7Unclaimed" : "&7No result"));
 			}
 		}
-		set(19, Icon.of(Items.PAPER).name(live ? "&6Standing now" : "&6Last hunt's board").lore("&7Top ten by points"));
+		set(6, Icon.of(Items.PAPER).name(live ? "&6Standing now" : "&6Last hunt's board").lore("&7Top ten by points"));
 	}
 
 	private static String reward(int rank, double points) {

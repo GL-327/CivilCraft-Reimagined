@@ -2,7 +2,7 @@ package com.civilcraft.items.relic;
 
 import com.civilcraft.core.gui.Icon;
 import com.civilcraft.core.gui.MainMenu;
-import com.civilcraft.core.gui.Menu;
+import com.civilcraft.core.gui.PagedMenu;
 import com.civilcraft.core.player.Profile;
 import com.civilcraft.core.player.ProfileKey;
 import com.civilcraft.core.player.Profiles;
@@ -13,6 +13,7 @@ import com.civilcraft.items.ItemKind;
 import com.civilcraft.items.station.StationItems;
 import com.civilcraft.records.Records;
 import com.civilcraft.stats.PlayerStats;
+import eu.pb4.sgui.api.ClickType;
 import java.util.ArrayList;
 import java.util.List;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
@@ -30,49 +31,81 @@ public final class RelicBag {
 
 	static final ProfileKey<Data> KEY = ProfileKey.of("relics", Data.class, Data::new);
 
-	private static final int COLUMNS = 7;
+	/** One relic in the list: a place in the bag, or an inventory slot holding a relic that could go in. */
+	private record Cell(boolean inBag, int index) {
+	}
 
-	private static final class BagMenu extends Menu {
+	private static final class BagMenu extends PagedMenu<Cell> {
 		BagMenu(ServerPlayer player) {
-			super(player, "&8Relic Bag", 5);
+			super(player, "&8Relic Bag");
+		}
+
+		@Override
+		protected List<Cell> entries() {
+			List<Cell> cells = new ArrayList<>();
+			Data data = Profiles.of(player).get(KEY);
+			for (int i = 0; i < data.relics.size(); i++) {
+				cells.add(new Cell(true, i));
+			}
+			for (int slot : carried()) {
+				cells.add(new Cell(false, slot));
+			}
+			return cells;
+		}
+
+		@Override
+		protected List<Tab<Cell>> tabs() {
+			Data data = Profiles.of(player).get(KEY);
+			return List.of(
+				new Tab<>(Icon.of(Items.ECHO_SHARD).name("&dIn the bag &7(" + data.relics.size() + "/" + data.slots + ")")
+					.lore("&7Click a relic to take it out"), Cell::inBag),
+				new Tab<>(Icon.of(Items.CHEST).name("&eIn your inventory &7(" + carried().size() + ")")
+					.lore("&7Click a relic to put it in the bag"), cell -> !cell.inBag()));
+		}
+
+		@Override
+		protected Icon icon(Cell cell) {
+			if (!cell.inBag()) {
+				return Icon.of(player.getInventory().getItem(cell.index())).lore("&eClick to put in the bag");
+			}
+			String id = Profiles.of(player).get(KEY).relics.get(cell.index());
+			CustomItem relic = CustomItems.find(id);
+			if (relic == null) {
+				// A relic this version no longer has. Drawing it would crash the bag, so show what it was.
+				return Icon.of(Items.BARRIER).name("&cUnknown relic").lore("&7" + id + " no longer exists.", "&eClick to clear the slot");
+			}
+			return Icon.of(CustomItems.stack(relic.id(), 1)).lore("&eClick to take out");
+		}
+
+		@Override
+		protected void clicked(Cell cell, ClickType click) {
+			List<String> relics = Profiles.of(player).get(KEY).relics;
+			if (!cell.inBag()) {
+				put(cell.index());
+			} else if (cell.index() < relics.size() && CustomItems.find(relics.get(cell.index())) == null) {
+				discard(cell.index());
+			} else {
+				take(cell.index());
+			}
+		}
+
+		@Override
+		protected String emptyText() {
+			return "&7No relics here";
 		}
 
 		@Override
 		protected void draw() {
+			super.draw();
 			Data data = Profiles.of(player).get(KEY);
 			set(4, Icon.of(Items.PAPER).name("&6Relic Bag &7(" + data.relics.size() + "/" + data.slots + ")")
 				.lore("&7Each relic counts once, whatever", "&7is in the bag.", "&7More slots: the Relic Curator at the Capitol."));
-			for (int i = 0; i < Slots.MAX; i++) {
-				int slot = 9 + (i / COLUMNS) * 9 + 1 + i % COLUMNS;
-				if (i >= data.slots) {
-					set(slot, Icon.of(Items.STAINED_GLASS_PANE.red()).name("&cLocked").lore("&7Buy slots from the Relic Curator."));
-				} else if (i < data.relics.size()) {
-					CustomItem relic = CustomItems.find(data.relics.get(i));
-					int index = i;
-					if (relic == null) {
-						// A relic this version no longer has. Drawing it would crash the bag, so show what it was.
-						set(slot, Icon.of(Items.BARRIER).name("&cUnknown relic").lore("&7" + data.relics.get(i) + " no longer exists.", "&eClick to clear the slot"), () -> discard(index));
-					} else {
-						set(slot, Icon.of(CustomItems.stack(relic.id(), 1)).lore("&eClick to take out"), () -> take(index));
-					}
-				} else {
-					set(slot, Icon.of(Items.STAINED_GLASS_PANE.gray()).name("&7Empty slot"));
-				}
-			}
-			List<Integer> carried = carried();
-			for (int i = 0; i < COLUMNS; i++) {
-				int base = 36 + 1 + i;
-				if (i < carried.size()) {
-					int inventorySlot = carried.get(i);
-					set(base, Icon.of(player.getInventory().getItem(inventorySlot)).lore("&eClick to put in the bag"), () -> put(inventorySlot));
-				}
-			}
 		}
 
-		/** Inventory slots holding relics, first seven. */
+		/** Inventory slots holding relics. */
 		private List<Integer> carried() {
 			List<Integer> slots = new ArrayList<>();
-			for (int i = 0; i < player.getInventory().getContainerSize() && slots.size() < COLUMNS; i++) {
+			for (int i = 0; i < player.getInventory().getContainerSize(); i++) {
 				CustomItem item = CustomItems.of(player.getInventory().getItem(i));
 				if (item != null && item.kind() == ItemKind.RELIC) {
 					slots.add(i);

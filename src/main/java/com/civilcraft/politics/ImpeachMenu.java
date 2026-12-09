@@ -2,6 +2,7 @@ package com.civilcraft.politics;
 
 import com.civilcraft.core.gui.Confirm;
 import com.civilcraft.core.gui.Icon;
+import com.civilcraft.core.gui.Layout;
 import com.civilcraft.core.gui.Menu;
 import com.civilcraft.core.config.Config;
 import com.civilcraft.core.text.Txt;
@@ -15,7 +16,6 @@ import net.minecraft.world.item.Items;
 
 /** Petitions, impeachment votes and fine appeals: sign, vote yes with a left click and no with a right click. */
 final class ImpeachMenu extends Menu {
-	private static final int[] OFFICE_SLOTS = {10, 13, 16};
 
 	ImpeachMenu(ServerPlayer player) {
 		super(player, "&8Impeachment and votes", 4);
@@ -25,14 +25,16 @@ final class ImpeachMenu extends Menu {
 	@Override
 	protected void draw() {
 		Office[] offices = Office.values();
-		for (int i = 0; i < offices.length; i++) {
+		int[] top = Layout.row(1, offices.length);
+		for (int i = 0; i < top.length; i++) {
 			Office office = offices[i];
-			set(OFFICE_SLOTS[i], officeIcon(office), click -> clickedOffice(office, click));
+			set(top[i], officeIcon(office), click -> clickedOffice(office, click));
 		}
-		List<Poll> appeals = Government.state().polls.stream().filter(p -> p.kind == Poll.Kind.APPEAL).limit(7).toList();
-		for (int i = 0; i < appeals.size(); i++) {
+		List<Poll> appeals = Government.state().polls.stream().filter(p -> p.kind == Poll.Kind.APPEAL).limit(Layout.PER_ROW).toList();
+		int[] below = Layout.row(2, appeals.size());
+		for (int i = 0; i < below.length; i++) {
 			Poll poll = appeals.get(i);
-			set(19 + i, pollIcon(poll, Icon.of(Items.PAPER).name("&6" + Polls.describe(poll))), click -> vote(poll, click));
+			set(below[i], pollIcon(poll, Icon.of(Items.PAPER).name("&6" + Polls.describe(poll))), click -> vote(poll, click));
 		}
 	}
 

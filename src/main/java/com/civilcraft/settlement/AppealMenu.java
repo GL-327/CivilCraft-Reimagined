@@ -1,6 +1,7 @@
 package com.civilcraft.settlement;
 
 import com.civilcraft.core.gui.Icon;
+import com.civilcraft.core.gui.Layout;
 import com.civilcraft.core.gui.Menu;
 import com.civilcraft.core.gui.PagedMenu;
 import com.civilcraft.core.text.Txt;
@@ -23,7 +24,7 @@ final class AppealMenu extends Menu {
 	private final Settlement settlement;
 
 	private AppealMenu(ServerPlayer player, Settlement settlement) {
-		super(player, "&8Appeal of " + settlement.name, 4);
+		super(player, "&8Appeal of " + settlement.name, 5);
 		this.settlement = settlement;
 		autoRefresh(40);
 	}
@@ -35,22 +36,26 @@ final class AppealMenu extends Menu {
 	@Override
 	protected void draw() {
 		Appeal appeal = Settlements.appealOf(settlement);
+		Role role = settlement.role(player.getUUID());
+		boolean steward = role != null && role.atLeast(Role.STEWARD);
+		// What the score is made of on two rows, then the scan itself.
+		int[] parts = Layout.grid(1, 7);
+		int[] tools = Layout.row(3, steward ? 3 : 2);
 		set(4, Icon.of(Items.EMERALD).name("&eAppeal &f" + Txt.num(appeal.total())).lore(tierLines(appeal)).glint());
-		set(10, Icon.of(Items.BED.red()).name("&eRooms &f" + Txt.num(appeal.roomScore()))
+		set(parts[0], Icon.of(Items.BED.red()).name("&eRooms &f" + Txt.num(appeal.roomScore()))
 			.lore("&7" + appeal.rooms().size() + " of " + Appeal.MAX_ROOMS + " counted",
 				"&7Walls on every side, a door, light, space to live in.", "", "&aClick to list them"), () -> RoomsMenu.open(player, settlement));
-		set(11, Icon.of(Items.DIRT_PATH).name("&eRoads &f" + appeal.roads()).lore("&7Path and stone brick roads: 1 per " + Appeal.ROAD_BLOCKS_PER_POINT + " blocks, up to " + Appeal.MAX_ROADS));
-		set(12, Icon.of(Items.WHEAT).name("&eFarms &f" + appeal.farms()).lore("&7" + Appeal.PER_PLOT + " per field of " + Appeal.FARM_CROPS_PER_PLOT + " crops, up to " + Appeal.MAX_FARMS));
-		set(13, Icon.of(Items.HAY_BLOCK).name("&ePens &f" + appeal.pens()).lore("&7" + Appeal.PER_PEN + " per fenced pen of 4+ animals, up to " + Appeal.MAX_PENS));
-		set(14, Icon.of(Items.BELL).name("&eBell &f" + appeal.bell()).lore("&7" + Appeal.BELL_SCORE + " for a bell in the claim"));
-		set(15, Icon.of(Items.LANTERN).name("&eLighting &f" + appeal.light()).lore("&7Up to " + Appeal.LIGHT_SCORE + " by how much of the claim is lit"));
-		set(16, Icon.of(Items.STONECUTTER).name("&eMasons and events &f" + String.format("%+d", appeal.masonPercent()) + "%").lore("&7Each mason adds 1%, up to 5%", "&7Wars and sieges add or take away 10%"));
-		set(20, Icon.of(Items.CLOCK).name("&eScan").lore(scanLines()));
-		set(22, Icon.of(Items.BARRIER).name("&eSpaces that did not count").lore(rejectLines(appeal)));
-		Role role = settlement.role(player.getUUID());
-		if (role != null && role.atLeast(Role.STEWARD)) {
+		set(parts[1], Icon.of(Items.DIRT_PATH).name("&eRoads &f" + appeal.roads()).lore("&7Path and stone brick roads: 1 per " + Appeal.ROAD_BLOCKS_PER_POINT + " blocks, up to " + Appeal.MAX_ROADS));
+		set(parts[2], Icon.of(Items.WHEAT).name("&eFarms &f" + appeal.farms()).lore("&7" + Appeal.PER_PLOT + " per field of " + Appeal.FARM_CROPS_PER_PLOT + " crops, up to " + Appeal.MAX_FARMS));
+		set(parts[3], Icon.of(Items.HAY_BLOCK).name("&ePens &f" + appeal.pens()).lore("&7" + Appeal.PER_PEN + " per fenced pen of 4+ animals, up to " + Appeal.MAX_PENS));
+		set(parts[4], Icon.of(Items.BELL).name("&eBell &f" + appeal.bell()).lore("&7" + Appeal.BELL_SCORE + " for a bell in the claim"));
+		set(parts[5], Icon.of(Items.LANTERN).name("&eLighting &f" + appeal.light()).lore("&7Up to " + Appeal.LIGHT_SCORE + " by how much of the claim is lit"));
+		set(parts[6], Icon.of(Items.STONECUTTER).name("&eMasons and events &f" + String.format("%+d", appeal.masonPercent()) + "%").lore("&7Each mason adds 1%, up to 5%", "&7Wars and sieges add or take away 10%"));
+		set(tools[0], Icon.of(Items.CLOCK).name("&eScan").lore(scanLines()));
+		set(tools[1], Icon.of(Items.BARRIER).name("&eSpaces that did not count").lore(rejectLines(appeal)));
+		if (steward) {
 			long wait = LAST_RESCAN.getOrDefault(settlement.id, 0L) + RESCAN_COOLDOWN_MILLIS - System.currentTimeMillis();
-			set(24, Icon.of(Items.SPYGLASS).name("&eScan again")
+			set(tools[2], Icon.of(Items.SPYGLASS).name("&eScan again")
 				.lore(wait > 0 ? List.of("&7Available in &f" + Txt.time(wait / 1000)) : List.of("&7Look at the whole claim again now.", "&8Changes are picked up on their own.")), () -> {
 				if (wait <= 0) {
 					LAST_RESCAN.put(settlement.id, System.currentTimeMillis());

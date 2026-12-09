@@ -205,12 +205,12 @@ public final class AuctionMenu {
 		protected void draw() {
 			super.draw();
 			if (browse) {
-				set(46, Icon.of(Items.EMERALD).name("&aSell an item").lore("&7List a stack for a price", "&7or put it up for auction"), () -> new Setup(player).open());
-				set(51, Icon.of(Items.COMPARATOR).name("&eSort: &f" + sort.label).lore("&7Click to change"), () -> {
+				set(4, Icon.of(Items.EMERALD).name("&aSell an item").lore("&7List a stack for a price", "&7or put it up for auction"), () -> new Setup(player).open());
+				set(2, Icon.of(Items.COMPARATOR).name("&eSort: &f" + sort.label).lore("&7Click to change"), () -> {
 					sort = Sort.values()[(sort.ordinal() + 1) % Sort.values().length];
 					refresh();
 				});
-				set(52, Icon.of(Items.WRITABLE_BOOK).name("&eMy auctions").lore("&7Your listings, bids and claims"), () -> new Mine(player).open());
+				set(6, Icon.of(Items.WRITABLE_BOOK).name("&eMy auctions").lore("&7Your listings, bids and claims"), () -> new Mine(player).open());
 			}
 		}
 	}
@@ -235,7 +235,7 @@ public final class AuctionMenu {
 			UUID me = player.getUUID();
 			ItemStack stack = StackCodec.decode(listing.item);
 			set(13, stack.isEmpty() ? Icon.of(Items.BARRIER).name("&cUnavailable") : Icon.of(stack));
-			set(11, Icon.of(Items.PAPER).name("&6" + (listing.auction ? "Auction" : "Buy it now")).lore(details(listing, me)));
+			set(4, Icon.of(Items.PAPER).name("&6" + (listing.auction ? "Auction" : "Buy it now")).lore(details(listing, me)));
 			if (me.equals(listing.seller)) {
 				if (listing.bidder == null) {
 					set(31, Icon.of(Items.DYE.red()).name("&cTake it down").lore("&7The item returns to your claims", "&7The listing fee is not refunded"), this::cancel);

@@ -3,6 +3,7 @@ package com.civilcraft.slayer;
 import com.civilcraft.assistant.Assistant;
 import com.civilcraft.core.gui.Confirm;
 import com.civilcraft.core.gui.Icon;
+import com.civilcraft.core.gui.Layout;
 import com.civilcraft.core.gui.Menu;
 import com.civilcraft.core.text.Txt;
 import com.civilcraft.vfx.Sfx;
@@ -17,7 +18,6 @@ import org.jspecify.annotations.Nullable;
 
 /** The altar's chest menu: pick a family, then a tier, see the price, the requirements and the drops. */
 final class AltarMenu extends Menu {
-	private static final int FIRST_FAMILY_SLOT = 10;
 	private static final int MAX_FAMILIES = 7;
 
 	private final Station station;
@@ -28,7 +28,7 @@ final class AltarMenu extends Menu {
 	}
 
 	private AltarMenu(ServerPlayer player, Station station, @Nullable SlayerFamily family) {
-		super(player, family == null ? "&5Slayer Altar" : "&5" + family.boss(), family == null ? 3 : 4);
+		super(player, family == null ? "&5Slayer Altar" : "&5" + family.boss(), Layout.height(family == null ? Math.min(Slayers.families().size(), MAX_FAMILIES) : family.tiers().size()));
 		this.station = station;
 		this.family = family;
 		autoRefresh(20);
@@ -48,7 +48,8 @@ final class AltarMenu extends Menu {
 
 	private void drawFamilies() {
 		List<SlayerFamily> families = new ArrayList<>(Slayers.families());
-		for (int i = 0; i < families.size() && i < MAX_FAMILIES; i++) {
+		int[] slots = Layout.grid(1, Math.min(families.size(), MAX_FAMILIES));
+		for (int i = 0; i < slots.length; i++) {
 			SlayerFamily each = families.get(i);
 			int level = Slayers.level(player, each.mobs());
 			List<String> lore = new ArrayList<>();
@@ -56,7 +57,7 @@ final class AltarMenu extends Menu {
 			lore.add("&7Your level: &d" + (level == 0 ? "none yet" : Txt.roman(level)));
 			lore.add("");
 			lore.add("&eClick to choose a tier");
-			set(FIRST_FAMILY_SLOT + i, Icon.of(each.icon()).name("&d" + each.name() + " Slayer").lore(lore),
+			set(slots[i], Icon.of(each.icon()).name("&d" + each.name() + " Slayer").lore(lore),
 				() -> new AltarMenu(player, station, each).open());
 		}
 	}
@@ -68,9 +69,11 @@ final class AltarMenu extends Menu {
 		info.add("&7Boss: &f" + chosen.boss() + " &8| &7Specimen " + chosen.designation());
 		info.add("&7Level: &d" + (level == 0 ? "none yet" : Txt.roman(level)));
 		info.add("&7XP: &f" + Txt.num(xp) + (Levels.toNext(xp) > 0 ? " &7(" + Txt.num(Levels.toNext(xp)) + " to next)" : ""));
-		set(13, Icon.of(chosen.icon()).name("&d" + chosen.name() + " Slayer").lore(info));
-		int slot = 11;
+		set(4, Icon.of(chosen.icon()).name("&d" + chosen.name() + " Slayer").lore(info));
+		int[] slots = Layout.grid(1, chosen.tiers().size());
+		int at = 0;
 		for (SlayerTier tier : chosen.tiers()) {
+			int slot = slots[at++];
 			List<String> lore = new ArrayList<>(SlayerText.tierLines(tier));
 			String denial = chosen.denial(tier.number(), Slayers.combatLevel(player), id -> Slayers.level(player.getUUID(), mobsOf(id)));
 			lore.add("");
@@ -86,7 +89,6 @@ final class AltarMenu extends Menu {
 					Txt.send(player, "&c" + denial);
 				}
 			});
-			slot += 4;
 		}
 	}
 

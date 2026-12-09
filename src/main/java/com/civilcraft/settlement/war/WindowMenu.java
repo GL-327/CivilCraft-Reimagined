@@ -49,7 +49,7 @@ final class WindowMenu extends Menu {
 				}
 			}
 		}
-		set(49, Icon.of(Items.BELL).name("&eSiege windows").lore("&7Each lasts one hour. Attackers must hold your",
+		set(8, Icon.of(Items.BELL).name("&eSiege windows").lore("&7Each lasts one hour. Attackers must hold your",
 			"&7Cornerstone for 10 minutes in total across both.", "&7Locked an hour before the first window."));
 	}
 

@@ -53,11 +53,10 @@ final class OrdersMenu extends PagedMenu<OrdersMenu.Row> {
 	protected void draw() {
 		super.draw();
 		Bazaar.Claim claim = Bazaar.claim(player.getUUID());
-		int base = (getHeight() - 1) * 9;
 		if (claim.isEmpty()) {
-			set(base + 7, Icon.of(Items.HOPPER).name("&aClaim").lore("&7Nothing waiting"));
+			set(4, Icon.of(Items.HOPPER).name("&aClaim").lore("&7Nothing waiting"));
 		} else {
-			set(base + 7, Icon.of(Items.HOPPER).name("&aClaim").lore("&7Coins: &6" + Txt.num(claim.refund + claim.proceeds),
+			set(4, Icon.of(Items.HOPPER).name("&aClaim").lore("&7Coins: &6" + Txt.num(claim.refund + claim.proceeds),
 				"&7Items: &f" + claim.items.values().stream().mapToInt(Integer::intValue).sum()).glint(), () -> {
 				BazaarMenu.deliver(player);
 				refresh();

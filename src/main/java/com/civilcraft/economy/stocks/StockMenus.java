@@ -2,6 +2,7 @@ package com.civilcraft.economy.stocks;
 
 import com.civilcraft.core.gui.Confirm;
 import com.civilcraft.core.gui.Icon;
+import com.civilcraft.core.gui.Layout;
 import com.civilcraft.core.gui.MainMenu;
 import com.civilcraft.core.gui.Menu;
 import com.civilcraft.core.gui.PagedMenu;
@@ -153,7 +154,7 @@ public final class StockMenus {
 		@Override
 		protected void draw() {
 			super.draw();
-			set(getHeight() * 9 - 8, Icon.of(Items.BOOK).name("&ePortfolio").lore("&7Your positions and profit"), () -> new Portfolio(player).open());
+			set(4, Icon.of(Items.BOOK).name("&ePortfolio").lore("&7Your positions and profit"), () -> new Portfolio(player).open());
 		}
 	}
 
@@ -192,21 +193,19 @@ public final class StockMenus {
 			List<NewsItem> news = market.news.stream().filter(n -> n.symbol.equals(listing.symbol())).toList();
 			set(6, Icon.of(Items.PAPER).name("&eLatest news").lore(news.isEmpty() ? "&7Nothing lately" : "&f" + news.get(news.size() - 1).headline));
 			chart(market.history(listing.symbol()));
-			set(36, Icon.of(Items.DYE.lime()).name("&aBuy").lore("&7Shows the cost before you confirm"));
-			set(45, Icon.of(Items.DYE.red()).name("&cSell").lore("&7Shows the proceeds before you confirm"));
+			fill(9, 35, Icon.of(Items.STAINED_GLASS_PANE.black()).name("&r"));
+			int[] row = Layout.row(4, PRESETS.length + 1);
 			for (int i = 0; i < PRESETS.length; i++) {
 				int amount = PRESETS[i];
-				set(37 + i, Icon.of(Items.CONCRETE.lime()).name("&aBuy " + amount).count(amount), () -> trade(true, amount));
-				set(46 + i, Icon.of(Items.CONCRETE.red()).name("&cSell " + amount).count(amount), () -> trade(false, amount));
+				set(row[i], Icon.of(Items.GOLD_NUGGET).name("&e" + amount + " shares").lore("&aLeft click: buy " + amount, "&cRight click: sell " + amount,
+					"&7Shows the price before you confirm").count(amount), click -> trade(!click.isRight, amount));
 			}
-			set(41, Icon.of(Items.NAME_TAG).name("&aBuy: custom amount"), () -> TextInput.askAmount(player, "&8Buy how many?", "1", n -> {
-				trade(true, (int) Math.min(n, Integer.MAX_VALUE));
-			}));
-			set(50, Icon.of(Items.NAME_TAG).name("&cSell: custom amount"), () -> TextInput.askAmount(player, "&8Sell how many?", "1", n -> {
-				trade(false, (int) Math.min(n, Integer.MAX_VALUE));
-			}));
-			set(51, Icon.of(Items.CONCRETE.orange()).name("&6Sell everything"), () -> trade(false, Stocks.held(player.getUUID(), listing.symbol())));
-			set(52, Icon.of(Items.BOOK).name("&ePortfolio"), () -> new Portfolio(player).open());
+			set(row[PRESETS.length], Icon.of(Items.NAME_TAG).name("&eAnother amount").lore("&aLeft click: buy", "&cRight click: sell"), click -> {
+				boolean buy = !click.isRight;
+				TextInput.askAmount(player, buy ? "&8Buy how many?" : "&8Sell how many?", "1", n -> trade(buy, (int) Math.min(n, Integer.MAX_VALUE)));
+			});
+			set(0, Icon.of(Items.BOOK).name("&ePortfolio").lore("&7Your positions and profit"), () -> new Portfolio(player).open());
+			set(8, Icon.of(Items.CONCRETE.orange()).name("&6Sell everything"), () -> trade(false, Stocks.held(player.getUUID(), listing.symbol())));
 		}
 
 		/** Candles in groups, one column each: body in green (rose) or red (fell), thin grey wick above and below. */
@@ -311,7 +310,7 @@ public final class StockMenus {
 		@Override
 		protected void draw() {
 			super.draw();
-			set(getHeight() * 9 - 8, Icon.of(Items.GOLD_NUGGET).name("&7Purse &6" + Txt.num(Coins.purse(player.getUUID()))));
+			set(4, Icon.of(Items.GOLD_NUGGET).name("&7Purse &6" + Txt.num(Coins.purse(player.getUUID()))));
 		}
 	}
 }

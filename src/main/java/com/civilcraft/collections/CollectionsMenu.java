@@ -1,6 +1,7 @@
 package com.civilcraft.collections;
 
 import com.civilcraft.core.gui.Icon;
+import com.civilcraft.core.gui.Layout;
 import com.civilcraft.core.gui.Menu;
 import com.civilcraft.core.text.Txt;
 import com.civilcraft.items.ArmorSet;
@@ -67,14 +68,15 @@ final class CollectionsMenu {
 
 		@Override
 		protected void draw() {
-			for (int i = 0; i < CATEGORIES.length; i++) {
+			int[] slots = Layout.row(1, CATEGORIES.length);
+			for (int i = 0; i < slots.length; i++) {
 				Skill skill = CATEGORIES[i];
 				int tiers = 0;
 				List<Collection> collections = CollectionTable.of(skill);
 				for (Collection collection : collections) {
 					tiers += Collecting.tier(player, collection.key());
 				}
-				set(11 + i, Icon.of(CATEGORY_ICONS[i]).name("&f" + skill.displayName).lore("&7Collections: &f" + collections.size(),
+				set(slots[i], Icon.of(CATEGORY_ICONS[i]).name("&f" + skill.displayName).lore("&7Collections: &f" + collections.size(),
 					"&7Tiers: &f" + tiers + "&7/" + collections.size() * Collection.MAX_TIER), () -> new Category(player, skill).open());
 			}
 		}
@@ -84,14 +86,15 @@ final class CollectionsMenu {
 		private final Skill skill;
 
 		Category(ServerPlayer player, Skill skill) {
-			super(player, "&8" + skill.displayName + " collections", 4);
+			super(player, "&8" + skill.displayName + " collections", Layout.height(CollectionTable.of(skill).size()));
 			this.skill = skill;
 		}
 
 		@Override
 		protected void draw() {
 			List<Collection> collections = CollectionTable.of(skill);
-			for (int i = 0; i < collections.size(); i++) {
+			int[] slots = Layout.grid(1, collections.size());
+			for (int i = 0; i < slots.length; i++) {
 				Collection collection = collections.get(i);
 				long count = Collecting.count(player, collection.key());
 				int tier = collection.tierOf(count);
@@ -106,7 +109,7 @@ final class CollectionsMenu {
 					lore.add("&7Collected: &f" + Txt.num(count) + " &6complete");
 				}
 				lore.add("&eClick to see the unlocks");
-				set(10 + (i / 7) * 9 + i % 7, Icon.of(collection.icon()).name("&f" + collection.name()).lore(lore),
+				set(slots[i], Icon.of(collection.icon()).name("&f" + collection.name()).lore(lore),
 					() -> new Detail(player, collection).open());
 			}
 		}
@@ -121,7 +124,7 @@ final class CollectionsMenu {
 		private final Collection collection;
 
 		Detail(ServerPlayer player, Collection collection) {
-			super(player, "&8" + collection.name() + " collection", 5);
+			super(player, "&8" + collection.name() + " collection", 6);
 			this.collection = collection;
 		}
 
@@ -129,25 +132,35 @@ final class CollectionsMenu {
 		protected void draw() {
 			long count = Collecting.count(player, collection.key());
 			int tier = collection.tierOf(count);
+			// Tiers one to four on the first line and five to seven on the second, each with what it unlocks underneath.
+			int[] slots = Layout.grid(1, Collection.MAX_TIER, 2);
 			for (int t = 1; t <= Collection.MAX_TIER; t++) {
 				boolean reached = t <= tier;
-				set(9 + t, Icon.of(reached ? Items.STAINED_GLASS_PANE.lime() : Items.STAINED_GLASS_PANE.gray())
+				int slot = slots[t - 1];
+				set(slot, Icon.of(reached ? Items.STAINED_GLASS_PANE.lime() : Items.STAINED_GLASS_PANE.gray())
 					.name((reached ? "&a" : "&7") + "Tier " + Txt.roman(t)).lore("&7Needs &f" + Txt.num(collection.threshold(t)) + " &7collected",
 						reached ? "&aReached" : "&7You have &f" + Txt.num(count)).count(t));
 				List<String> unlocks = collection.unlocksAt(t);
-				for (int u = 0; u < unlocks.size() && u < 2; u++) {
-					String unlock = unlocks.get(u);
-					Icon icon = unlockIcon(unlock, reached);
-					String item = recipeItem(unlock);
-					if (icon != null && item != null) {
-						set(18 + u * 9 + t, icon, () -> ItemBrowser.openItem(player, item));
-					} else if (icon != null) {
-						set(18 + u * 9 + t, icon);
+				Icon icon = unlocks.isEmpty() ? null : unlockIcon(unlocks.get(0), reached);
+				if (icon == null) {
+					set(slot + 9, Icon.of(Items.PAPER).name("&7Skill XP and relic bag progress"));
+					continue;
+				}
+				String first = recipeItem(unlocks.get(0));
+				Icon other = unlocks.size() > 1 ? unlockIcon(unlocks.get(1), reached) : null;
+				String second = other == null ? null : recipeItem(unlocks.get(1));
+				if (other != null) {
+					icon.lore("&7Also unlocks &f" + other.plainName());
+					if (second != null) {
+						icon.lore("&eRight click for its recipe");
 					}
 				}
-				if (unlocks.isEmpty()) {
-					set(18 + t, Icon.of(Items.PAPER).name("&7Skill XP and relic bag progress"));
-				}
+				set(slot + 9, icon, click -> {
+					String item = click.isRight && second != null ? second : first;
+					if (item != null) {
+						ItemBrowser.openItem(player, item);
+					}
+				});
 			}
 			set(4, Icon.of(collection.icon()).name("&f" + collection.name()).lore("&7Collected: &f" + Txt.num(count)));
 		}

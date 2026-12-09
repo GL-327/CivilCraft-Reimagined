@@ -104,16 +104,11 @@ public abstract class PagedMenu<T> extends Menu {
 			}
 			return;
 		}
-		List<String> lines = new ArrayList<>();
-		for (int i = 0; i < tabs.size(); i++) {
-			lines.add((i == tab ? "&a\u00bb &f" : "&8  &7") + tabs.get(i).icon().plainName());
+		List<String> names = new ArrayList<>();
+		for (Tab<T> each : tabs) {
+			names.add(each.icon().plainName());
 		}
-		lines.add("");
-		lines.add("&eClick: next");
-		lines.add("&eRight click: previous");
-		Icon current = tabs.get(tab).icon();
-		set(0, current.copy().name("&eShowing: &f" + current.plainName()).lore(lines).glint(),
-			click -> selectTab(Math.floorMod(tab + (click.isRight ? -1 : 1), tabs.size())));
+		cycle(0, tabs.get(tab).icon().copy().glint(), "Showing", names, tab, this::selectTab);
 	}
 
 	private boolean matchesQuery(T entry) {
@@ -132,6 +127,11 @@ public abstract class PagedMenu<T> extends Menu {
 			page = 0;
 			open();
 		});
+	}
+
+	/** Back to the first page, for a subclass whose own filters changed what is listed. */
+	protected void firstPage() {
+		page = 0;
 	}
 
 	private void turn(int delta) {

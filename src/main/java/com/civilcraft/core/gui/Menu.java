@@ -6,7 +6,11 @@ import eu.pb4.sgui.api.ClickType;
 import eu.pb4.sgui.api.SguiUtils;
 import eu.pb4.sgui.api.elements.GuiElementBuilder;
 import eu.pb4.sgui.api.gui.SimpleGui;
+import java.util.ArrayList;
+import java.util.BitSet;
+import java.util.List;
 import java.util.function.Consumer;
+import java.util.function.IntConsumer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.inventory.MenuType;
 import net.minecraft.world.item.Items;
@@ -21,6 +25,7 @@ import net.minecraft.world.item.Items;
  * and the panes are put in whatever it left empty.
  */
 public abstract class Menu extends SimpleGui {
+	private final BitSet open = new BitSet();
 	private Menu parent;
 	private int refreshEvery;
 
@@ -36,6 +41,7 @@ public abstract class Menu extends SimpleGui {
 		for (int slot = 0; slot < getVirtualSize(); slot++) {
 			clearSlot(slot);
 		}
+		open.clear();
 		draw();
 		if (framed()) {
 			frame();
@@ -69,7 +75,7 @@ public abstract class Menu extends SimpleGui {
 	}
 
 	private boolean isFree(int slot) {
-		return getGuiElement(slot) == null && getCustomSlot(slot) == null;
+		return !open.get(slot) && getGuiElement(slot) == null && getCustomSlot(slot) == null;
 	}
 
 	/** A slot of the bottom bar by column. */
@@ -94,6 +100,36 @@ public abstract class Menu extends SimpleGui {
 		setSlot(slot, new GuiElementBuilder(icon.stack())
 			.setCallback((index, type, action, gui) -> onClick.accept(type))
 			.build());
+	}
+
+	/** Keeps a slot bare when the panes go in, for an empty cell of a crafting grid. */
+	protected void leaveEmpty(int slot) {
+		open.set(slot);
+	}
+
+	/**
+	 * A button that steps through options. Its name shows the current one and its lore lists them all.
+	 * Left click goes on to the next, right click goes back.
+	 */
+	protected void cycle(int slot, Icon icon, String label, List<String> options, int current, IntConsumer chosen) {
+		List<String> lines = new ArrayList<>();
+		for (int i = 0; i < options.size(); i++) {
+			lines.add((i == current ? "&a» &f" : "&8  &7") + options.get(i));
+		}
+		lines.add("");
+		lines.add("&eClick: next");
+		lines.add("&eRight click: previous");
+		set(slot, icon.name("&e" + label + ": &f" + options.get(current)).lore(lines),
+			click -> chosen.accept(Math.floorMod(current + (click.isRight ? -1 : 1), options.size())));
+	}
+
+	/** Fills the empty slots from {@code first} to {@code last}, for an area with a background of its own such as a chart. */
+	protected void fill(int first, int last, Icon icon) {
+		for (int slot = first; slot <= last && slot < getVirtualSize(); slot++) {
+			if (isFree(slot)) {
+				set(slot, icon);
+			}
+		}
 	}
 
 	/** Fills every empty slot. */

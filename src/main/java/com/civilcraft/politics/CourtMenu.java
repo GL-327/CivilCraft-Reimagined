@@ -1,6 +1,7 @@
 package com.civilcraft.politics;
 
 import com.civilcraft.core.gui.Icon;
+import com.civilcraft.core.gui.Layout;
 import com.civilcraft.core.gui.Menu;
 import com.civilcraft.core.gui.PagedMenu;
 import com.civilcraft.core.gui.TextInput;
@@ -26,28 +27,30 @@ final class CourtMenu extends Menu {
 	protected void draw() {
 		UUID me = player.getUUID();
 		long now = Government.now();
-		set(10, Icon.of(Items.WRITABLE_BOOK).name("&6Report a player").lore("&7For a server-rule matter.", "&7Two players must report before", "&7the Judge can open a case."),
+		long jailed = Court.jailedUntil(me);
+		long exiled = Court.exiledUntil(me);
+		int[] top = Layout.row(1, jailed > now || exiled > now ? 3 : 2);
+		set(top[0], Icon.of(Items.WRITABLE_BOOK).name("&6Report a player").lore("&7For a server-rule matter.", "&7Two players must report before", "&7the Judge can open a case."),
 			this::report);
 		Fine fine = Government.state().fines.stream()
 			.filter(f -> f.target.equals(me) && !f.appealed && now - f.time <= Government.DAY).findFirst().orElse(null);
 		if (fine != null) {
-			set(12, Icon.of(Items.SHIELD).name("&6Appeal your fine").lore("&7Fined &6" + Txt.num(fine.amount), "&7A 24 hour vote: refunded with 60% yes", "&7and 20% turnout", "&eClick to appeal"),
+			set(top[1], Icon.of(Items.SHIELD).name("&6Appeal your fine").lore("&7Fined &6" + Txt.num(fine.amount), "&7A 24 hour vote: refunded with 60% yes", "&7and 20% turnout", "&eClick to appeal"),
 				() -> {
 					Politics.tell(player, Polls.appeal(me, fine.id, Government.now()), "Your appeal is open for a vote.");
 					refresh();
 				});
 		} else {
-			set(12, Icon.of(Items.SHIELD).name("&6Appeal a fine").lore("&7Fines can be appealed for 24 hours."));
+			set(top[1], Icon.of(Items.SHIELD).name("&6Appeal a fine").lore("&7Fines can be appealed for 24 hours."));
 		}
-		long jailed = Court.jailedUntil(me);
-		long exiled = Court.exiledUntil(me);
 		if (jailed > now || exiled > now) {
-			set(14, Icon.of(Items.IRON_BARS).name("&cYour sentence").lore(jailed > now ? "&7Jail ends in &f" + Txt.time((jailed - now) / 1000) : "&7Exile ends in &f" + Txt.time((exiled - now) / 1000)));
+			set(top[2], Icon.of(Items.IRON_BARS).name("&cYour sentence").lore(jailed > now ? "&7Jail ends in &f" + Txt.time((jailed - now) / 1000) : "&7Exile ends in &f" + Txt.time((exiled - now) / 1000)));
 		}
 		if (Government.isJudge(me)) {
-			set(20, Icon.of(Items.BOOK).name("&6Reports and cases").lore("&7" + Court.reported(now).size() + " players reported twice", "&7" + Government.state().cases.size() + " cases open"),
+			int[] bench = Layout.row(2, 2);
+			set(bench[0], Icon.of(Items.BOOK).name("&6Reports and cases").lore("&7" + Court.reported(now).size() + " players reported twice", "&7" + Government.state().cases.size() + " cases open"),
 				() -> new Cases(player).open());
-			set(22, Icon.of(Items.TOTEM_OF_UNDYING).name("&6Pardons").lore("&7End a jail or exile early"), () -> new Sentenced(player).open());
+			set(bench[1], Icon.of(Items.TOTEM_OF_UNDYING).name("&6Pardons").lore("&7End a jail or exile early"), () -> new Sentenced(player).open());
 		}
 	}
 

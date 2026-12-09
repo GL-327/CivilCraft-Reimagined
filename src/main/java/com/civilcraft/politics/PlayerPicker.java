@@ -69,7 +69,7 @@ final class PlayerPicker extends PagedMenu<ServerPlayer> {
 	protected void draw() {
 		super.draw();
 		if (actionIcon != null && action != null) {
-			set((getHeight() - 1) * 9 + 6, actionIcon, action);
+			set(4, actionIcon, action);
 		}
 	}
 }

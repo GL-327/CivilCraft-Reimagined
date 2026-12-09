@@ -67,8 +67,8 @@ final class BankMenu extends Menu {
 			Txt.send(player, problem == null ? "&aYour bank is now " + Bank.tier(id).label + "." : "&c" + problem);
 			refresh();
 		});
-		set(22, Icon.of(Items.BOOK).name("&fRecent transactions"), () -> new History(player).open());
-		set(20, Icon.of(Items.CLOCK).name("&7Interest").lore("&7Paid daily from the Treasury:", "&f" + Txt.num(Math.round(Government.bankInterestRate() * 10_000) / 100.0) + "% &7a week"));
+		set(23, Icon.of(Items.BOOK).name("&fRecent transactions"), () -> new History(player).open());
+		set(21, Icon.of(Items.CLOCK).name("&7Interest").lore("&7Paid daily from the Treasury:", "&f" + Txt.num(Math.round(Government.bankInterestRate() * 10_000) / 100.0) + "% &7a week"));
 	}
 
 	private void moved(long amount, String verb) {
