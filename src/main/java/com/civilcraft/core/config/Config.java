@@ -190,6 +190,14 @@ public final class Config {
 	public boolean assistantBedtime = true;
 	/** Whether rain and storms move her hair and her skirt under open sky, with a word about it now and then. */
 	public boolean assistantWeather = true;
+	/** Whether she paces to and fro beside the hotbar while the model takes its time over an answer. */
+	public boolean assistantPace = true;
+	/** Whether she grows uneasy about her player deep in the copies or where fidelity is low, and now and then flickers. */
+	public boolean assistantDread = true;
+	/** Whether she has a word when her player's town changes tier, and warns them of a siege owed to it before the night it comes. */
+	public boolean assistantTown = true;
+	/** Whether she offers the way to the nearest town or the Capitol to a player lost far out at night. /ai home works either way. */
+	public boolean assistantWayHome = true;
 	/** Sent as a Bearer token when the endpoint wants a key. Leave empty for Ollama or LM Studio. */
 	public String assistantEndpointKey = "";
 	/** The SHA-256 of the model file, in hex. When set, a download that does not match is thrown away. */

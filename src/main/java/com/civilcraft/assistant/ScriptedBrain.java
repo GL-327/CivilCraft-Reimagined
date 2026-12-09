@@ -94,11 +94,15 @@ final class ScriptedBrain implements Brain {
 	private static final List<String> AROUND = List.of(" where am i ", " around me ", " around us ", " look around ", " what do you see ", " can you see ",
 		" is it safe ", " am i safe ", " what time ", " the weather ", " who is near ", " anything near ", " what is near ", " what biome ", " behind me ");
 
+	/** A question about the way back to a town. Going home in the other sense is a question about leaving, and that is deflected first. */
+	private static final List<String> WAY = List.of(" lost ", " which way ", " way back ", " get back ", " nearest town ", " way to town ", " way to the capitol ",
+		" where is town ", " where is the capitol ");
+
 	@Override
 	public CompletableFuture<String> reply(Request request) {
 		ThreadLocalRandom random = ThreadLocalRandom.current();
 		return CompletableFuture.completedFuture(answer(request.persona(), request.context().player(), request.message(), request.facts(), random.nextDouble(),
-			random.nextInt(CutOff.LEAKS.size()), request.context().around(), random.nextInt(1_000)));
+			Leaks.indexOf(request.truth()), request.context().around(), random.nextInt(1_000)));
 	}
 
 	static String answer(String player, String message) {
@@ -137,6 +141,10 @@ final class ScriptedBrain implements Brain {
 				}
 			}
 			return deflection.answer(variant);
+		}
+		String way = WayHome.fromAround(around);
+		if (!way.isEmpty() && asksWay(words)) {
+			return way;
 		}
 		if (!around.isBlank() && asksAround(words)) {
 			return glance(around);
@@ -189,6 +197,16 @@ final class ScriptedBrain implements Brain {
 			return "Careful. " + Character.toUpperCase(threat.charAt(0)) + threat.substring(1) + " close by" + (behind ? ", and one is behind you." : ".");
 		}
 		return "We're " + place + (hour.isEmpty() ? "" : ", " + hour) + ". Nothing hostile close, and I'm watching.";
+	}
+
+	/** True for a question about the way back to a town. {@code words} is the message in lower case between spaces. */
+	static boolean asksWay(String words) {
+		for (String asked : WAY) {
+			if (words.contains(asked)) {
+				return true;
+			}
+		}
+		return false;
 	}
 
 	/** True for a question about where the player is and what is near them. {@code words} is the message in lower case between spaces. */

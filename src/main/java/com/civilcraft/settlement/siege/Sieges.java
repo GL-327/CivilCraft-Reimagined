@@ -101,6 +101,16 @@ public final class Sieges {
 		}
 	}
 
+	/**
+	 * True when this settlement is owed a siege at tonight's check: it was postponed or forced, so it comes without a roll as long as
+	 * two of its members are online, and tonight's check has not run yet.
+	 */
+	public static boolean owedTonight(Settlement settlement) {
+		State state = STORE.get();
+		return state.carried.contains(settlement.id) && state.rollDay != LocalDateTime.now().toLocalDate().toEpochDay()
+			&& settlement.tier >= SiegeRules.MIN_TIER && !ACTIVE.containsKey(settlement.id);
+	}
+
 	public static boolean isActive(Settlement settlement) {
 		return ACTIVE.containsKey(settlement.id);
 	}

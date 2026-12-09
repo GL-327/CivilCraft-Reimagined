@@ -9,14 +9,14 @@ final class Prompt {
 	}
 
 	/** Where a model must stop: it has started to write the next turn by itself. */
-	static final List<String> STOPS = List.of("\nQUESTION:", "\nPLAYER:", "\nAROUND:", "\nFACTS:", "\nSTATE:", "\nRECENT:", "\nNOTES:");
+	static final List<String> STOPS = List.of("\nQUESTION:", "\nPLAYER:", "\nAROUND:", "\nFACTS:", "\nSTATE:", "\nRECENT:", "\nNOTES:", "\nTRUTH:");
 
 	private Prompt() {
 	}
 
 	/**
 	 * The user turn: the persona's quirks, the asker, what she knows of them, what is around them, the notes they asked her to keep,
-	 * what she said lately by herself, the facts and the question, in that order. Drius listening never reaches a model: she gives her one scripted line then.
+	 * what she said lately by herself, the one true thing she may let slip, the facts and the question, in that order. Drius listening never reaches a model: she gives her one scripted line then.
 	 */
 	static String userTurn(Brain.Request request) {
 		Brain.Context c = request.context();
@@ -38,6 +38,9 @@ final class Prompt {
 		}
 		if (!request.recent().isBlank()) {
 			out.append("RECENT: you said by yourself ").append(request.recent()).append('\n');
+		}
+		if (!request.truth().isBlank()) {
+			out.append("TRUTH: ").append(request.truth()).append('\n');
 		}
 		out.append("FACTS:\n").append(request.facts().isBlank() ? "(none)" : request.facts()).append('\n');
 		out.append("QUESTION: ").append(request.message());

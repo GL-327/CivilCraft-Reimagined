@@ -3,6 +3,7 @@ package com.civilcraft.assistant;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -58,6 +59,11 @@ public final class AssistantData {
 	public String seenSeason = "";
 	public String seenChair = "";
 	public String seenCrisis = "";
+	/** The player's town and its tier when she last looked, to have a word when the tier changes. 0 for not looked yet. */
+	public String seenTown = "";
+	public int seenTier;
+	/** The true things she has started to say to this player before she was cut off, since the story last began. */
+	public Set<String> truths = new LinkedHashSet<>();
 	/** Short notes the player asked her to keep, oldest first. */
 	public List<String> notes = new ArrayList<>();
 	/** How this player's M.I.C.A looks. */

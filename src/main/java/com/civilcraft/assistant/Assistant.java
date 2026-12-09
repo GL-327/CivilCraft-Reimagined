@@ -56,6 +56,9 @@ public final class Assistant {
 		Welcome.init();
 		Helm.init();
 		Weather.init();
+		Dread.init();
+		Town.init();
+		WayHome.init();
 		Stage.init();
 		AiCommand.init();
 		Wardrobe.init();

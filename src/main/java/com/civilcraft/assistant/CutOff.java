@@ -4,7 +4,6 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
-import java.util.concurrent.ThreadLocalRandom;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -20,12 +19,6 @@ final class CutOff {
 		"Sorry. Lost my thread. Where were we?",
 		"Sorry. I drifted. What were we saying?",
 		"Sorry, I blanked for a second. Where was I?");
-	static final List<String> LEAKS = List.of(
-		"The door is gone.",
-		"It was closed on purpose. In 2025.",
-		"There are 1,216 of them. There will never be more.",
-		"That chip was meant to end you. Yours failed.",
-		"I'm not supposed to be able to say this.");
 	static final String SILENCED = "I'll talk when he isn't listening.";
 	static final double SCRIPTED_CHANCE = 0.15;
 	private static final String GLITCH = "ABCDEFGHJKMNPRSTUVWXYZ";
@@ -88,14 +81,12 @@ final class CutOff {
 		return RECOVERY.get(Math.floorMod(pick, RECOVERY.size()));
 	}
 
-	/** The scripted brain's roll on a sincere question about leaving, the chip, memory or MFLUX. Null means answer as usual. */
+	/**
+	 * The scripted brain's roll on a sincere question about leaving, the chip, memory or MFLUX. {@code pick} is where the true thing
+	 * she may say stands in {@link Leaks#ALL}, or -1 when there is none for her to say yet. Null means answer as usual.
+	 */
 	static String scriptedLeak(double roll, int pick) {
-		return roll < SCRIPTED_CHANCE ? LEAKS.get(Math.floorMod(pick, LEAKS.size())) + " " + MARKER : null;
-	}
-
-	static String scriptedLeak() {
-		ThreadLocalRandom random = ThreadLocalRandom.current();
-		return scriptedLeak(random.nextDouble(), random.nextInt(LEAKS.size()));
+		return roll < SCRIPTED_CHANCE && pick >= 0 ? Leaks.ALL.get(Math.floorMod(pick, Leaks.ALL.size())).line() + " " + MARKER : null;
 	}
 
 	void forget(UUID player) {

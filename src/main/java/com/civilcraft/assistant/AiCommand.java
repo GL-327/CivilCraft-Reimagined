@@ -10,6 +10,7 @@ import com.civilcraft.core.text.Txt;
 import com.civilcraft.economy.Coins;
 import com.civilcraft.items.CustomItem;
 import com.civilcraft.items.CustomItems;
+import com.civilcraft.records.Records;
 import com.civilcraft.mobs.Danger;
 import com.civilcraft.skills.Skill;
 import com.civilcraft.skills.Skills;
@@ -46,7 +47,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
 
-/** {@code /ai <message>} talks to M.I.C.A, {@code /drius <message>} to Drius, {@code /ai tips on|off} switches the tips, {@code /ai forget} clears what she remembers of your talks, {@code /ai remember <text>}, {@code /ai notes} and {@code /ai forget <number|all>} keep, list and drop short notes, {@code /ai do <move>} asks her for one of her movements,{@code /ai body on|off|stay} says whether she may stand beside you, {@code /ai voice on|off} switches the sounds she makes as she speaks, {@code /ai ui on|off} switches the player's display, {@code /ai wake} and {@code /ai sleep} wake her and let her rest, {@code /ai turn} has her turn round, {@code /ai power} says how much charge she has, {@code /ai look} opens her wardrobe, {@code /cca ai} is for admins. */
+/** {@code /ai <message>} talks to M.I.C.A, {@code /drius <message>} to Drius, {@code /ai tips on|off} switches the tips, {@code /ai forget} clears what she remembers of your talks, {@code /ai remember <text>}, {@code /ai notes} and {@code /ai forget <number|all>} keep, list and drop short notes, {@code /ai do <move>} asks her for one of her movements,{@code /ai body on|off|stay} says whether she may stand beside you, {@code /ai voice on|off} switches the sounds she makes as she speaks, {@code /ai ui on|off} switches the player's display, {@code /ai wake} and {@code /ai sleep} wake her and let her rest, {@code /ai turn} has her turn round, {@code /ai home} asks her the way to the nearest town or the Capitol, {@code /ai power} says how much charge she has, {@code /ai look} opens her wardrobe, {@code /cca ai} is for admins. */
 final class AiCommand {
 	private static final long ASK_GAP_MILLIS = 4_000;
 	/** From question to answer, at most this long. Past it the scripted answer is given. */
@@ -117,6 +118,7 @@ final class AiCommand {
 					.then(Commands.literal("on").executes(context -> ui(context.getSource().getPlayerOrException(), true)))
 					.then(Commands.literal("off").executes(context -> ui(context.getSource().getPlayerOrException(), false))))
 				.then(Commands.literal("turn").executes(context -> turn(context.getSource().getPlayerOrException())))
+				.then(Commands.literal("home").executes(context -> WayHome.ask(context.getSource().getPlayerOrException())))
 				.then(Commands.literal("wake").executes(context -> wake(context.getSource().getPlayerOrException())))
 				.then(Commands.literal("sleep").executes(context -> rest(context.getSource().getPlayerOrException())))
 				.then(Commands.literal("power").executes(context -> power(context.getSource().getPlayerOrException())))
@@ -354,8 +356,11 @@ final class AiCommand {
 		// A follow-up leans on what was just asked, and "this" or "it" on what is in the hand, which weighs on its own.
 		String facts = Knowledge.factsFor(message, data.recentQuestions(persona.key()), context.holding());
 		boolean mica = persona == Persona.MICA;
+		// The one true thing she may start to say this time, if the question calls for it: the next of her story that fits what they found.
+		Leaks.Truth truth = mica ? Leaks.next(data.truths, Records.found(player)) : null;
 		Brain.Request request = new Brain.Request(persona, context, self, data.exchanges(persona.key()), facts, message,
-			mica ? Assistant.SAID.recent(who, System.currentTimeMillis()) : "", mica ? stateOf(player, data) : "", mica ? data.notesLine() : "");
+			mica ? Assistant.SAID.recent(who, System.currentTimeMillis()) : "", mica ? stateOf(player, data) : "", mica ? data.notesLine() : "",
+			truth == null ? "" : truth.line());
 		long ticket = TICKETS.incrementAndGet();
 		ASKED.put(who, ticket);
 		Sidebar.touch(player);
@@ -450,6 +455,12 @@ final class AiCommand {
 		Direction direction = staged.direction().or(Direction.guess(result.text()));
 		speak(player, persona, result.text(), result.cut() ? Direction.of("surprised", null, null, null, direction.place()) : direction);
 		if (result.cut()) {
+			Leaks.Truth truth = Leaks.of(request.truth());
+			if (truth != null) {
+				// She got the start of it out: the next time it will be the next one.
+				Leaks.said(Profiles.of(player).get(Assistant.DATA).truths, truth);
+				Profiles.of(player).markDirty();
+			}
 			int pick = ThreadLocalRandom.current().nextInt(CutOff.RECOVERY.size());
 			Tasks.later(CutOff.NOTICE_TICKS, () -> toPlayer(who, CutOff.NOTICE));
 			Tasks.later(CutOff.NOTICE_TICKS, () -> {
@@ -499,8 +510,11 @@ final class AiCommand {
 		ServerLevel level = player.level();
 		Quest quest = Profiles.of(player).get(SlayerData.KEY).quest;
 		String active = quest == null ? "none" : quest.family + " tier " + quest.tier;
+		// The way to the nearest town goes with what she sees, so "which way is town?" has an answer.
+		String around = Surroundings.of(player).line();
+		String way = WayHome.aroundFor(player);
 		return new Brain.Context(player.getUUID(), player.getPlainTextName(), where(level, player), Miscopy.fidelity(level, player.blockPosition()),
-			Coins.purse(player.getUUID()), active, Assistant.silenced(player), holding(player), Surroundings.of(player).line());
+			Coins.purse(player.getUUID()), active, Assistant.silenced(player), holding(player), way.isEmpty() ? around : around + ", " + way);
 	}
 
 	/** What is in the player's hand: a custom item under the name its fact goes by, any other by its own name. So "what does this do" has a subject. */

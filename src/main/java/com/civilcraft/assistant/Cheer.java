@@ -28,8 +28,6 @@ public final class Cheer {
 		SMALL, MEDIUM, BIG
 	}
 
-	/** A perk choice comes every fifth level, as in {@code Perk.MILESTONES}. Read from there it would load every block in the game. */
-	static final int PERK_EVERY = 5;
 	/** She waits this long for anything else that comes with it, and cheers only the biggest. */
 	static final int GATHER_TICKS = 10;
 	/** At most one cheer of this size in this long. A big one always gets its cheer. */
@@ -89,12 +87,12 @@ public final class Cheer {
 		});
 	}
 
-	/** How big a skill level is: the last one is big, one that comes with a perk is bigger than the rest. */
+	/** How big a skill level is: the last one is big, one that comes with a perk, at the levels {@code Perk.MILESTONES} has, is bigger than the rest. */
 	static Size skillSize(int from, int to) {
 		if (to >= SkillMath.MAX_LEVEL) {
 			return Size.BIG;
 		}
-		return to / PERK_EVERY > from / PERK_EVERY ? Size.MEDIUM : Size.SMALL;
+		return SkillMath.perkBetween(from, to) ? Size.MEDIUM : Size.SMALL;
 	}
 
 	/** How big a slayer boss is: the higher tiers are big. */

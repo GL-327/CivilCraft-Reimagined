@@ -81,6 +81,27 @@ class ConfigTest {
 	}
 
 	@Test
+	void herLatestHabitsAreOnUnlessTheConfigSaysOtherwise(@TempDir Path folder) throws Exception {
+		Path file = folder.resolve("civilcraft.json");
+		try {
+			assertTrue(Config.load(file, true));
+			Config config = Config.get();
+			assertTrue(config.assistantPace && config.assistantDread && config.assistantTown && config.assistantWayHome);
+			String written = Files.readString(file);
+			for (String name : new String[] {"assistantPace", "assistantDread", "assistantTown", "assistantWayHome"}) {
+				assertTrue(written.contains(name), name);
+			}
+			Files.writeString(file, "{\"assistantPace\": false, \"assistantDread\": false, \"assistantTown\": false, \"assistantWayHome\": false}");
+			assertTrue(Config.load(file, false));
+			config = Config.get();
+			assertFalse(config.assistantPace || config.assistantDread || config.assistantTown || config.assistantWayHome);
+		} finally {
+			Config.load(folder.resolve("fresh.json"), true);
+		}
+		assertTrue(Config.get().assistantWayHome);
+	}
+
+	@Test
 	void aFileFromBeforeSheWasRenamedIsBroughtUpToHerNewName(@TempDir Path folder) throws Exception {
 		Path file = folder.resolve("civilcraft.json");
 		try {

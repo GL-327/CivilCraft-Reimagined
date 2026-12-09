@@ -17,6 +17,7 @@ import com.civilcraft.world.station.Stations;
 import java.io.IOException;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
+import java.util.Collections;
 import java.util.Locale;
 import java.util.Set;
 import java.util.concurrent.ThreadLocalRandom;
@@ -72,6 +73,11 @@ public final class Records {
 
 	public static Catalog catalog() {
 		return catalog;
+	}
+
+	/** The ids of the pages this player holds. Read only. */
+	public static Set<String> found(ServerPlayer player) {
+		return Collections.unmodifiableSet(data(player).found);
 	}
 
 	static RecordData data(ServerPlayer player) {

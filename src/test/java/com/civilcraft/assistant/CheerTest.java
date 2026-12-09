@@ -24,6 +24,18 @@ class CheerTest {
 	}
 
 	@Test
+	void aPerkLevelIsWhereverTheSkillsSayItIs() {
+		// Every level that brings a perk choice is a bigger cheer, and every level that does not is a small one.
+		for (int level = 2; level < SkillMath.MAX_LEVEL; level++) {
+			int to = level;
+			boolean perk = java.util.Arrays.stream(SkillMath.PERK_LEVELS).anyMatch(each -> each == to);
+			assertEquals(perk ? Cheer.Size.MEDIUM : Cheer.Size.SMALL, Cheer.skillSize(level - 1, level), "level " + level);
+		}
+		assertTrue(SkillMath.perkBetween(3, 7));
+		assertFalse(SkillMath.perkBetween(5, 9));
+	}
+
+	@Test
 	void smallThingsWaitTheirTurnAndBigOnesNever() {
 		Map<Cheer.Size, Long> last = new EnumMap<>(Cheer.Size.class);
 		assertTrue(Cheer.due(Cheer.Size.SMALL, 100, last));

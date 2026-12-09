@@ -184,7 +184,8 @@ public final class Perk {
 		return ALL.stream().filter(perk -> perk.skill == skill && perk.level == level).toList();
 	}
 
-	public static final int[] MILESTONES = {5, 10, 15, 20, 25, 30, 35, 40, 45, 50};
+	/** The levels that bring a perk choice. Kept in {@link SkillMath} so that what only needs the levels does not load this table. */
+	public static final int[] MILESTONES = SkillMath.PERK_LEVELS;
 
 	private static Predicate<Harvest> block(Block... blocks) {
 		return harvest -> {

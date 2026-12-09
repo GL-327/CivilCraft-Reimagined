@@ -59,6 +59,13 @@ public final class Stage {
 	static final int ACROSS_ODDS = 5;
 	/** A walk she takes by herself is at least this long, or it is not worth turning round for. */
 	static final int LEAST_WALK = 12;
+	/** While the model works on an answer she paces: only once it has taken this long, so a quick answer changes nothing. */
+	static final int PACE_AFTER_TICKS = 30;
+	/** She paces to and fro over this many GUI pixels, and stops at each end this long to turn. */
+	static final int PACE_WIDTH = 28;
+	static final int PACE_PAUSE_TICKS = 14;
+	/** Less room than this to pace in and she stands still to think. */
+	static final int LEAST_PACE = 8;
 	/** Air comes up under her once her player has fallen this far, and lifts her skirt all the way once they have fallen this far. */
 	static final double DRAUGHT_FROM = 2.5;
 	static final double DRAUGHT_FULL = 11;
@@ -160,6 +167,11 @@ public final class Stage {
 		long walkSince;
 		/** Where the walk has her this tick, or null while she is not walking. */
 		Walk.At pace;
+		/** When the question she is thinking about came in, or -1. While she paces, where she started and when she next sets off. */
+		long thinkSince = -1;
+		boolean pacing;
+		int paceFrom;
+		long paceAt;
 		/** Asleep on the ground. {@code turning} is the tick she began to lie down or to get up, and {@code toLying} which. */
 		boolean lying;
 		long turning = -1;
@@ -253,8 +265,9 @@ public final class Stage {
 			actor.sign = direction.sign();
 			actor.signUntil = now + SIGN_TICKS;
 		}
-		// Whatever she was walking to, she stops where she is to say this.
+		// Whatever she was walking to, she stops where she is to say this. Pacing while she thought is over too.
 		halt(actor);
+		actor.pacing = false;
 		boolean walks = direction.move() != null && WALKS.contains(direction.move());
 		// A movement she was told to make, or the one that goes with her face, or the small dip of her arms changing.
 		Motion chosen = walks ? Motion.IDLE : direction.move() != null ? Motion.of(direction.move()) : Motion.forFace(direction.face());
@@ -376,6 +389,8 @@ public final class Stage {
 		}
 		long now = Tasks.tick();
 		actor.talkUntil = Math.min(actor.talkUntil, now);
+		actor.thinkSince = now;
+		actor.paceAt = now + PACE_AFTER_TICKS;
 		show(player, actor, now);
 	}
 
@@ -444,7 +459,33 @@ public final class Stage {
 				actor.motionSince = now;
 			}
 			boolean talking = now < actor.talkUntil;
-			if (actor.out && actor.motion == Motion.IDLE && actor.walk == null && !talking && now >= actor.fidgetAt) {
+			boolean thinking = actor.thinkSince >= 0 && AiCommand.thinking(player.getUUID()) && !Reboot.active(player);
+			if (!thinking) {
+				actor.thinkSince = -1;
+				if (actor.pacing) {
+					// The answer is ready: she stops where she is and faces the player.
+					actor.pacing = false;
+					halt(actor);
+				}
+			}
+			boolean paces = thinking && paces(now - actor.thinkSince) && Config.get().assistantPace;
+			if (paces && actor.out && actor.leaving < 0 && now - actor.entered >= ENTER_TICKS && actor.motion == Motion.IDLE && actor.walk == null && !talking
+				&& now >= actor.paceAt) {
+				// The answer is taking a while: she walks a few steps to and fro on her own side while she thinks.
+				if (!actor.pacing) {
+					actor.paceFrom = actor.place;
+				}
+				Config config = Config.get();
+				int target = paceTo(actor.paceFrom, actor.place, Math.max(0, config.assistantRoam), config.assistantCrossHotbar);
+				if (target == actor.place) {
+					actor.paceAt = Long.MAX_VALUE;
+				} else {
+					walk(actor, target, now);
+					actor.pacing = true;
+					actor.paceAt = actor.walkSince + actor.walk.ticks() + PACE_PAUSE_TICKS;
+				}
+			}
+			if (actor.out && actor.motion == Motion.IDLE && actor.walk == null && !talking && !paces && now >= actor.fidgetAt) {
 				// Nobody stands quite still. Now and then she shifts, so she is alive even when nothing is said.
 				Motion fidget = FIDGETS.get(random.nextInt(FIDGETS.size()));
 				if (fidget == Motion.STROLL && walksSideways()) {
@@ -842,6 +883,28 @@ public final class Stage {
 		boolean left = onLeft(place) != (across && cross);
 		int low = left ? MIRROR - roam : 0;
 		return keep(low + (int) Math.round(where * roam), roam, cross);
+	}
+
+	/** True once she has been thinking long enough to pace. */
+	static boolean paces(long thinkingFor) {
+		return thinkingFor >= PACE_AFTER_TICKS;
+	}
+
+	/**
+	 * The next end of her pacing: she paces over a short stretch around where she began, on her own side and inside how far she may
+	 * roam, and each time goes to the end she is further from. Where there is no room she stays where she is.
+	 */
+	static int paceTo(int from, int place, int roam, boolean cross) {
+		boolean left = onLeft(from) && cross;
+		int low = left ? MIRROR - roam : 0;
+		int high = left ? MIRROR : roam;
+		int width = Math.min(PACE_WIDTH, high - low);
+		if (width < LEAST_PACE) {
+			return place;
+		}
+		int start = Math.clamp(from - width / 2, low, high - width);
+		int end = start + width;
+		return Math.abs(place - start) >= Math.abs(place - end) ? start : end;
 	}
 
 	/** Her glance: to what the player looks at, which from the other side of the hotbar is the other way. */

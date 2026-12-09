@@ -3,6 +3,8 @@ package com.civilcraft.skills;
 /** The XP curve. Level 1 is where everyone starts; {@code need(L)} is the XP from level L to L+1. */
 public final class SkillMath {
 	public static final int MAX_LEVEL = 50;
+	/** The levels that bring a perk choice, as {@code Perk.MILESTONES} has them. Plain numbers, so reading them loads nothing else. */
+	public static final int[] PERK_LEVELS = {5, 10, 15, 20, 25, 30, 35, 40, 45, 50};
 
 	private static final double[] TOTAL = new double[MAX_LEVEL + 1];
 
@@ -13,6 +15,16 @@ public final class SkillMath {
 	}
 
 	private SkillMath() {
+	}
+
+	/** True when going from one level to another passes a level that brings a perk choice, the one arrived at included. */
+	public static boolean perkBetween(int from, int to) {
+		for (int level : PERK_LEVELS) {
+			if (level > from && level <= to) {
+				return true;
+			}
+		}
+		return false;
 	}
 
 	public static long need(int level) {

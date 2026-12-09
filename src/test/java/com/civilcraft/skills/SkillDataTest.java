@@ -3,6 +3,7 @@ package com.civilcraft.skills;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.civilcraft.core.data.Json;
@@ -93,6 +94,8 @@ class SkillDataTest {
 			assertEquals(perk, Perk.byId(perk.id));
 		}
 		assertEquals(140, Perk.all().size());
+		// What reads only the levels, such as her cheer, reads the very same ones.
+		assertSame(SkillMath.PERK_LEVELS, Perk.MILESTONES);
 	}
 
 	@Test

@@ -25,10 +25,17 @@ interface Brain {
 	/**
 	 * One question. {@code recent} is what she said lately by herself, so a question about it has something to stand on, and
 	 * {@code state} what she knows of the player beyond the moment: levels, savings, their last death, how long they were away.
-	 * {@code notes} are the things the player asked her to remember.
+	 * {@code notes} are the things the player asked her to remember, and {@code truth} the one true thing she may start to say before
+	 * she is cut off, or nothing when there is none for her to say yet.
 	 */
 	record Request(Persona persona, Context context, String quirks, List<Exchange> history, String facts, String message, String recent, String state,
-				   String notes) {
+				   String notes, String truth) {
+		/** A question with no true thing for her to let slip. */
+		Request(Persona persona, Context context, String quirks, List<Exchange> history, String facts, String message, String recent, String state,
+				String notes) {
+			this(persona, context, quirks, history, facts, message, recent, state, notes, "");
+		}
+
 		/** A question with nothing said lately and nothing known beyond the moment. */
 		Request(Persona persona, Context context, String quirks, List<Exchange> history, String facts, String message) {
 			this(persona, context, quirks, history, facts, message, "", "", "");
