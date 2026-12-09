@@ -82,6 +82,24 @@ class RecordsTest {
 	}
 
 	@Test
+	void theTunnelWasShutAndTheSealWentUnmaintained() throws IOException {
+		try (var in = RecordsTest.class.getResourceAsStream("/civilcraft/records.txt")) {
+			Catalog catalog = Catalog.parse(new String(in.readAllBytes(), StandardCharsets.UTF_8));
+			String closure = String.join("\n", catalog.get("closure_order").body());
+			assertTrue(closure.contains("The origin tunnel is to be shut today."), closure);
+			assertFalse(closure.contains("destroyed"), closure);
+			Doc seal = catalog.get("seal_log");
+			assertNotNull(seal);
+			assertEquals("monument_night", seal.source());
+			assertTrue(seal.hidden());
+			assertTrue(seal.body().contains("Seal status: no reading."));
+			// The note gives the reason he went into the implants, not the reason he was made.
+			String note = String.join("\n", catalog.get("drius_note").body());
+			assertTrue(note.contains("the reason for putting DRIUS in the implants"), note);
+		}
+	}
+
+	@Test
 	void pagesStartWithTheTitleAndStayUnderTheLimit() {
 		String words = ("alpha beta gamma delta ").repeat(60).strip();
 		List<String> pages = Pages.split("Title", List.of(words));

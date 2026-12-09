@@ -179,7 +179,12 @@ class AnswerRulesTest {
 		String system = Persona.MICA.system();
 		assertTrue(system.contains("protect them at all costs"), system);
 		assertTrue(system.contains("Divisions 2-A alpha and 2-A beta"), system);
-		// The players stay Division 5 until the owner says otherwise.
+		// The owner's answers: the prototype went against the order, she hides the truth so they stay sane, Drius dates from about 1993.
+		assertTrue(system.contains("every other version obeyed"), system);
+		assertTrue(system.contains("You want them to stay sane."), system);
+		assertTrue(Persona.DRIUS.system().contains("You were made about 1993"));
+		assertFalse(Persona.DRIUS.system().contains("built to replace"));
+		// The players are Division 5.
 		assertFalse(system.contains("Division 6") || Persona.DRIUS.system().contains("Division 6"));
 	}
 

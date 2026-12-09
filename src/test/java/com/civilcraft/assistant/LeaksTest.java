@@ -53,6 +53,13 @@ class LeaksTest {
 	}
 
 	@Test
+	void theChipFailedBecauseSheDidNotLetIt() {
+		Leaks.Truth chip = Leaks.ALL.stream().filter(truth -> truth.id().equals("chip")).findFirst().orElseThrow();
+		assertEquals("That chip was meant to end you. I didn't let it.", chip.line());
+		assertEquals(Set.of("fault_report", "termination_order"), chip.records());
+	}
+
+	@Test
 	void theSealedFilesComeLastAndOnlyAfterTheRedactedFile() {
 		assertEquals("sealed", Leaks.ALL.getLast().id());
 		Set<String> said = new LinkedHashSet<>();
