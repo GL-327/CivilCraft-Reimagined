@@ -1,1256 +1,793 @@
-#!/usr/bin/env python3
-"""
-Draws M.I.C.A as a paper doll: every part of her (hair, eyes, clothes, arms, mouth) is its own picture, and the game
-puts the parts on top of each other. Hair and irises are drawn in greys, because the game tints them with the colours
-each player chose. That is how one set of pictures gives every player their own M.I.C.A.
+"""Builds M.I.C.A's pictures for the game from her drawn layers.
 
-    python tools/mica.py --tries DIR     write a sheet of looks and faces into DIR, to judge the design
-    python tools/mica.py --export        write the sheets, the fonts and the list of parts into src/main/resources
+Her art lives in tools/mica_art/ as one picture per layer, twice the size of a tile, with the measurements of her figure in
+rig.json. This turns those layers into the tiles of her paper doll: it makes the frames her hair, her bust and her skirt move
+through, her other eyes and mouths, her face for the sidebar, her lying asleep and her from behind, and writes the fonts, the
+sheets and the list of parts the mod reads.
 
-Every solid part is shaded as if it were round: its height is worked out from its outline, a light from the top left
-falls on it, and the brightness is cut into the tones of that material with a dither between them. Her face is the
-exception: its skin is flat, with the one shadow her fringe throws on it, and her eyes, mouth, brows and blush are
-placed pixel by pixel. Her face for the sidebar (48 x 60) is cut out of her whole figure
-(120 x 240), so the two cannot drift apart. Needs Pillow and numpy (pip install pillow numpy).
+A tile of her standing is 240 by 480, four pixels to one of the GUI. A glyph can be no taller than 256, so each tile is stored as
+the band of rows it paints, and its font places the band where it belongs.
+
+    python tools/mica.py --export          write the game's files under src/main/resources
+    python tools/mica.py --sheet out.png   a sheet of her to look at
 """
 import json
-import math
 import os
 import sys
 
 import numpy as np
 from PIL import Image, ImageDraw
 
-FLOOR = 480                 # the rig is drawn in its own units: 480 from the top of her hair to the floor
-
-
-class View:
-    """Where the rig lands on the canvas: its size, the zoom and the offset."""
-    W, H, Z, CX, OY = 120, 240, 0.5, 60, 0
-
-
-def use(width, height, zoom, cx, oy):
-    View.W, View.H, View.Z, View.CX, View.OY = width, height, zoom, cx, oy
-
-
-def rgb(text, alpha=255):
-    text = text.lstrip('#')
-    return (int(text[0:2], 16), int(text[2:4], 16), int(text[4:6], 16), alpha)
-
-
-# Each material from its deepest shadow to its brightest light. A surface that faces us takes the tone BASE says.
-RAMPS = {name: [rgb(value) for value in values] for name, values in {
-    'skin': ('#b9727c', '#eca79c', '#ffe0cf', '#fff1e6', '#fffaf4'),
-    'blouse': ('#55556e', '#8383a0', '#b2b2c8', '#d6d6e6', '#f4f4fb'),
-    'dark': ('#1d1d28', '#31313e', '#484858', '#646478', '#8686a0'),
-    'skirt': ('#0f0f16', '#1c1c28', '#2e2e3e', '#4a4a60', '#70708c'),
-    'bow': ('#07070b', '#14141c', '#252534', '#3f3f55', '#62627e'),
-    'sock': ('#0d0d14', '#1a1a25', '#2b2b3b', '#47475c', '#6c6c88'),
-    'sheer': ('#2a1f28', '#3d3039', '#54444e', '#6e5b66', '#8c7884'),
-    'shoe': ('#060609', '#12121a', '#21212d', '#3b3b4c', '#60607a'),
-    'bell': ('#5d6684', '#8d96b2', '#c6ccde', '#eef1f8', '#ffffff'),
-    'frill': ('#5c5c78', '#8888a6', '#b6b6cc', '#dcdcea', '#ffffff'),
-    # hair is grey: white is the colour the player chose, and the darker greys are its shades
-    'hair': ('#585858', '#888888', '#bcbcbc', '#ececec', '#ffffff'),
-}.items()}
-BASE = {'hair': 3}
-OUT = {name: tuple(int(v * 0.55) for v in tones[0][:3]) + (255,) for name, tones in RAMPS.items()}
-OUT['skin'] = rgb('#7d4048')
-OUT['hair'] = rgb('#3a3a3a')
-TONES = {name: np.array(tones, np.uint8) for name, tones in RAMPS.items()}
-INK = {name: rgb(value) for name, value in {
-    'white': '#ffffff', 'lash': '#2a1630', 'mouth': '#1d0b16', 'tongue': '#ff7a9a', 'blush': '#ffa3b6', 'blush_d': '#f47a94', 'blush_l': '#ffcbd0', 'cast': '#f6c4bc', 'lid': '#f0a3b0', 'under': '#f0b4b0',
-    'iris': '#ffffff', 'iris_d': '#9a9a9a', 'iris_l': '#ffffff', 'pupil': '#383838', 'brow': '#2e2e2e',
-    'stitch': '#f2f2fa', 'heart': '#ff5c93', 'heart_d': '#c22f63', 'sweat': '#9fd8ff', 'ink': '#1c1420',
-}.items()}
-INK['gloss'] = rgb('#ffffff', 130)
-INK['gleam'] = rgb('#ffffff', 100)
-# the shade one part of her throws on another part that is a picture of its own: dark, and partly clear
-INK['shade'] = rgb('#24101f', 104)
-INK['shade_l'] = rgb('#24101f', 52)
-
-# Light from the top left and a little towards us. FLAT is how bright a surface is that faces us squarely.
-LIGHT = np.array([-0.50, -0.60, 0.62])
-# Shadows fall away from the light: to the right while it comes from the left. Drawn lying down she is lit from the other
-# side, so that the light is at the top left again once the picture is turned over, and this is -1.
-SIDE = 1
-FLAT = float(LIGHT[2])
-BAYER = (np.array([[0, 8, 2, 10], [12, 4, 14, 6], [3, 11, 1, 9], [15, 7, 13, 5]], np.float32) + 0.5) / 16.0 - 0.5
-
-
-# ---------------------------------------------------------------- shapes
-
-def spline(points, n=6):
-    """A closed Catmull-Rom curve through the points."""
-    out = []
-    count = len(points)
-    for i in range(count):
-        p0, p1, p2, p3 = points[i - 1], points[i], points[(i + 1) % count], points[(i + 2) % count]
-        for step in range(n):
-            out.append(catmull(p0, p1, p2, p3, step / n))
-    return out
-
-
-def path(points, n=8):
-    """An open Catmull-Rom curve through the points, from the first to the last."""
-    pts = [points[0]] + list(points) + [points[-1]]
-    out = []
-    for i in range(1, len(pts) - 2):
-        for step in range(n):
-            out.append(catmull(pts[i - 1], pts[i], pts[i + 1], pts[i + 2], step / n))
-    out.append(points[-1])
-    return out
-
-
-def catmull(p0, p1, p2, p3, t):
-    t2, t3 = t * t, t * t * t
-    return tuple(0.5 * ((2 * p1[k]) + (-p0[k] + p2[k]) * t + (2 * p0[k] - 5 * p1[k] + 4 * p2[k] - p3[k]) * t2
-                        + (-p0[k] + 3 * p1[k] - 3 * p2[k] + p3[k]) * t3) for k in (0, 1))
-
-
-def mirror(points):
-    return [(-x, y) for x, y in points]
-
-
-def ell(cx, cy, rx, ry, rot=0.0, n=44):
-    c, s = math.cos(math.radians(rot)), math.sin(math.radians(rot))
-    out = []
-    for i in range(n):
-        a = 2 * math.pi * i / n
-        x, y = rx * math.cos(a), ry * math.sin(a)
-        out.append((cx + x * c - y * s, cy + x * s + y * c))
-    return out
-
-
-def cap(p0, r0, p1, r1, n=10):
-    """A limb: two circles and what lies between them."""
-    a = math.atan2(p1[1] - p0[1], p1[0] - p0[0])
-    out = []
-    for i in range(n + 1):
-        t = a + math.pi / 2 + math.pi * i / n
-        out.append((p0[0] + r0 * math.cos(t), p0[1] + r0 * math.sin(t)))
-    for i in range(n + 1):
-        t = a - math.pi / 2 + math.pi * i / n
-        out.append((p1[0] + r1 * math.cos(t), p1[1] + r1 * math.sin(t)))
-    return out
-
-
-def strand(points, wide, tip=0.5, swell=0.18):
-    """A lock of hair: it follows the points, full at the root, a little fuller halfway, down to nothing at its tip."""
-    pts = path(points, 8)
-    last = len(pts) - 1
-    left, right = [], []
-    for i, (x, y) in enumerate(pts):
-        t = i / last
-        w = (wide * (1 - t) + tip * t) * (1 + swell * math.sin(math.pi * t))
-        x0, y0 = pts[max(0, i - 1)]
-        x1, y1 = pts[min(last, i + 1)]
-        d = math.hypot(x1 - x0, y1 - y0) or 1.0
-        nx, ny = -(y1 - y0) / d, (x1 - x0) / d
-        left.append((x + nx * w, y + ny * w))
-        right.append((x - nx * w, y - ny * w))
-    return left + right[::-1]
-
-
-def place(points, t=None):
-    """Rig coordinates (x from her centre line) to canvas pixels, through a transform if there is one."""
-    out = []
-    for x, y in points:
-        if t is not None:
-            x, y = t(x, y)
-        out.append((x * View.Z + View.CX, y * View.Z + View.OY))
-    return out
-
-
-def blank():
-    return np.zeros((View.H, View.W), bool)
-
-
-def mask(points, t=None):
-    im = Image.new('L', (View.W, View.H), 0)
-    ImageDraw.Draw(im).polygon(place(points, t), fill=255)
-    return np.asarray(im) > 0
-
-
-def line(points, width, t=None):
-    im = Image.new('L', (View.W, View.H), 0)
-    d = ImageDraw.Draw(im)
-    pts = place(points, t)
-    w = max(1, int(round(width * View.Z)))
-    d.line(pts, fill=255, width=w, joint='curve')
-    if w >= 2:
-        r = w / 2.0
-        for x, y in (pts[0], pts[-1]):
-            d.ellipse((x - r, y - r, x + r, y + r), fill=255)
-    return np.asarray(im) > 0
-
-
-def band(y0, y1):
-    m = blank()
-    a = max(0, int(round(y0 * View.Z + View.OY)))
-    b = min(View.H - 1, int(round(y1 * View.Z + View.OY)))
-    if b >= a:
-        m[a:b + 1] = True
-    return m
-
-
-def spread(m, corners):
-    p = np.pad(m, 1)
-    out = p[1:-1, 1:-1] | p[:-2, 1:-1] | p[2:, 1:-1] | p[1:-1, :-2] | p[1:-1, 2:]
-    if corners:
-        out = out | p[:-2, :-2] | p[:-2, 2:] | p[2:, :-2] | p[2:, 2:]
-    return out
-
-
-def shrink(m, corners):
-    p = np.pad(m, 1)
-    out = p[1:-1, 1:-1] & p[:-2, 1:-1] & p[2:, 1:-1] & p[1:-1, :-2] & p[1:-1, 2:]
-    if corners:
-        out = out & p[:-2, :-2] & p[:-2, 2:] & p[2:, :-2] & p[2:, 2:]
-    return out
-
-
-def grow(m, r):
-    for i in range(max(1, int(round(r * View.Z)))):
-        m = spread(m, i % 2 == 1)
-    return m
-
-
-def pixels(units):
-    if units == 0:
-        return 0
-    return int(math.copysign(max(1, round(abs(units) * View.Z)), units))
-
-
-def shift(m, dx, dy):
-    px, py = pixels(dx), pixels(dy)
-    out = blank()
-    h, w = m.shape
-    out[max(0, py):h + min(0, py), max(0, px):w + min(0, px)] = m[max(0, -py):h - max(0, py), max(0, -px):w - max(0, px)]
-    return out
-
-
-def both(a, b):
-    return a & b
-
-
-def minus(a, b):
-    return a & ~b
-
-
-def either(a, b):
-    return a | b
-
-
-def clamp(v, lo=0.0, hi=1.0):
-    return max(lo, min(hi, v))
-
-
-# ---------------------------------------------------------------- paint
-
-def tone(ramp, index):
-    return RAMPS[ramp][int(clamp(index, 0, len(RAMPS[ramp]) - 1))]
-
-
-def paint(im, m, colour):
-    """Flat colour where the mask is. A colour that is partly clear is laid over what is there."""
-    value = colour if isinstance(colour, tuple) else INK[colour]
-    if value[3] == 255:
-        im[m] = value
-        return
-    a = value[3] / 255.0
-    under = im[m].astype(np.float32)
-    under_a = under[:, 3:4] / 255.0
-    out_a = a + under_a * (1 - a)
-    colour_out = (np.array(value[:3], np.float32) * a + under[:, :3] * under_a * (1 - a)) / np.maximum(out_a, 1e-6)
-    im[m] = np.concatenate([colour_out, out_a * 255.0], axis=1).astype(np.uint8)
-
-
-def height(m, deep):
-    """
-    How far each pixel of a shape stands out: nothing at its edge, rising round to its full height `deep` pixels in.
-    The distance to the edge is measured as the crow flies, so a round shape is lit round and not in facets.
-    """
-    padded = np.pad(m, 1)
-    edge = np.argwhere(spread(padded, False) & ~padded).astype(np.float32)
-    inside = np.argwhere(padded)
-    far = np.zeros(padded.shape, np.float32)
-    if len(inside) and len(edge):
-        points = inside.astype(np.float32)
-        nearest = np.full(len(points), 1e9, np.float32)
-        for start in range(0, len(edge), 256):
-            some = edge[start:start + 256]
-            apart = (points[:, None, 0] - some[None, :, 0]) ** 2 + (points[:, None, 1] - some[None, :, 1]) ** 2
-            nearest = np.minimum(nearest, apart.min(axis=1))
-        far[inside[:, 0], inside[:, 1]] = np.sqrt(nearest)
-    far = far[1:-1, 1:-1]
-    # no deeper than the shape is thick: a thin piece is a rounded rod, not a ridge with a light side and a dark side
-    deep = max(1.0, min(float(deep), float(far.max())))
-    z = np.sin(np.clip(far / deep, 0, 1) * (math.pi / 2)) * deep
-    for _ in range(2 if deep > 3 else 1):
-        p = np.pad(z, 1, mode='edge')
-        z = (p[:-2, :-2] + p[:-2, 1:-1] + p[:-2, 2:] + p[1:-1, :-2] + p[1:-1, 1:-1] + p[1:-1, 2:] + p[2:, :-2] + p[2:, 1:-1] + p[2:, 2:]) / 9.0
-    return z * m
-
-
-def form(im, m, ramp, depth=12, out=True, shadow=None, glow=None, gain=5.0, dither=0.035, r=2):
-    """
-    One solid piece of her. An outline in a dark tone of the material, then its surface: as round as `depth` says, lit
-    from the top left, cut into the tones of the material with a dither where two tones meet. `shadow` is where
-    something else keeps the light off it and `glow` where it catches more.
-    """
-    if not m.any():
-        return
-    if out:
-        im[grow(m, r)] = OUT[ramp]
-    deep = max(1, int(round(depth * View.Z)))
-    z = height(m, deep)
-    gy, gx = np.gradient(z)
-    normal = np.dstack([-gx, -gy, np.ones_like(z)])
-    normal /= np.linalg.norm(normal, axis=2, keepdims=True)
-    light = np.clip(normal @ LIGHT, 0, 1)
-    if shadow is not None:
-        light = np.where(shadow, light * 0.6 - 0.06, light)
-    if glow is not None:
-        light = np.where(glow, light + 0.22, light)
-    tones = TONES[ramp]
-    grain = np.tile(BAYER, (m.shape[0] // 4 + 1, m.shape[1] // 4 + 1))[:m.shape[0], :m.shape[1]]
-    index = np.clip(np.floor((light - FLAT + grain * dither) * gain + BASE.get(ramp, 2) + 0.5), 0, len(tones) - 1).astype(int)
-    im[m] = tones[index][m]
-
-
-def cast(m, dx, dy):
-    """A shape moved to where its shadow falls."""
-    return shift(m, dx * SIDE, dy)
-
-
-def deepen(im, m, ramp, steps=1):
-    """One piece throws its shadow on another: where the mask is, every tone of that material goes down a step."""
-    before = im.copy()
-    tones = RAMPS[ramp]
-    for i, t in enumerate(tones):
-        hit = m & (before[..., 0] == t[0]) & (before[..., 1] == t[1]) & (before[..., 2] == t[2]) & (before[..., 3] == 255)
-        im[hit] = tones[max(0, i - steps)]
-
-
-def crease(im, m, ramp, index):
-    """A fold, a seam or a strand: one tone of the material where the mask is."""
-    im[m] = tone(ramp, index)
-
-
-def cross(im, x, y, t=None):
-    """A small white cross stitch, three pixels each way."""
-    px, py = place([(x, y)], t)[0]
-    px, py = int(round(px)), int(round(py))
-    for dx, dy in ((0, 0), (-1, 0), (1, 0), (0, -1), (0, 1)):
-        if 0 <= px + dx < View.W and 0 <= py + dy < View.H:
-            im[py + dy, px + dx] = INK['stitch']
-
-
-class Layers(dict):
-    """Her parts, each on its own sheet of glass."""
-
-    def use(self, name):
-        if name not in self:
-            self[name] = np.zeros((View.H, View.W, 4), np.uint8)
-        return self[name]
-
-
-# ---------------------------------------------------------------- the rig
-
-# Each arm: elbow, wrist and how the hand is held. The left one of each pair is the one on the left of the picture.
-ARMS = {
-    'chest': (((-50, 160), (-29, 149), 'flat'), ((44, 164), (47, 211), 'relaxed')),
-    'clasp': (((-43, 162), (-10, 211), 'fist'), ((43, 162), (10, 211), 'fist')),
-    'cheek': (((-48, 152), (-34, 108), 'flat'), ((60, 160), (41, 197), 'fist')),
-    'side': (((-44, 164), (-47, 211), 'relaxed'), ((44, 164), (47, 211), 'relaxed')),
-    'wave': (((-44, 164), (-47, 211), 'relaxed'), ((56, 134), (67, 90), 'flat')),
-    'hips': (((-59, 158), (-40, 197), 'fist'), ((59, 158), (40, 197), 'fist')),
-    'think': (((-42, 168), (15, 181), 'fist'), ((44, 152), (22, 107), 'flat')),
-    'cheer': (((-47, 152), (-31, 122), 'fist'), ((47, 152), (31, 122), 'fist')),
-    # the second beat of a wave and of a cheer, a stretch on waking and a hand over a yawn
-    'wave2': (((-44, 164), (-47, 211), 'relaxed'), ((56, 134), (54, 88), 'flat')),
-    'cheer2': (((-49, 147), (-35, 113), 'fist'), ((49, 147), (35, 113), 'fist')),
-    'stretch': (((-52, 100), (-40, 58), 'fist'), ((52, 100), (40, 58), 'fist')),
-    'yawn': (((-44, 164), (-47, 211), 'relaxed'), ((44, 150), (14, 90), 'flat')),
-}
+HERE = os.path.dirname(os.path.abspath(__file__))
+ART = os.path.join(HERE, 'mica_art')
+ROOT = os.path.join(HERE, '..', 'src', 'main', 'resources')
+W, H = 480, 960             # a layer
+K = W / 360.0               # the measures below were taken on a layer 360 wide
+PX = W / 120.0              # layer pixels to half a pixel of the GUI
+XC = W / 2.0
+TILE = (240, 480)
+SMALL = (120, 240)
+
+ARMS = ('side', 'clasp', 'hips', 'chest', 'cheek', 'think', 'wave', 'wave2', 'cheer', 'cheer2', 'stretch', 'yawn')
+TOPS = ('blouse', 'tube')
 LEGS = ('thigh_highs', 'tights', 'socks', 'bare')
 BOTTOMS = ('skirt', 'skirt_short', 'skirt_long', 'shorts')
-EYES = ('half', 'open', 'wide', 'happy', 'closed', 'wink')
-SEEING = ('half', 'open', 'wide', 'wink')
-MOUTHS = ('smug', 'smile', 'open', 'small', 'o', 'pout', 'flat', 'wavy', 'grin')
+SEEING = ('half', 'open', 'wide', 'wink', 'lid')
+GLANCING = ('half', 'open')
+MOUTHS = ('smug', 'smile', 'open', 'small', 'o', 'pout', 'flat', 'wavy', 'grin', 'ah', 'ee')
 BROWS = ('neutral', 'worried', 'raised', 'stern')
 EMOTES = ('heart', 'sweat', 'exclaim', 'question', 'dots', 'battery', 'note')
 
-LEG_L = [(-47, 238), (-51, 262), (-48, 290), (-41, 318), (-33, 340), (-32, 352), (-35, 372), (-35, 392), (-30, 416),
-         (-25, 436), (-25, 448), (-11, 448), (-10, 436), (-8, 414), (-5, 390), (-6, 366), (-7, 350), (-5, 336), (-2, 310),
-         (0, 280), (0, 250), (-1, 238)]
-LEG_R = [(47, 238), (51, 262), (48, 290), (42, 318), (35, 338), (36, 352), (40, 372), (41, 392), (38, 416), (35, 436),
-         (36, 448), (22, 448), (22, 436), (18, 414), (13, 390), (10, 366), (8, 350), (7, 336), (3, 310), (0, 280),
-         (-1, 250), (0, 238)]
-SHOE_L = [(-31, 444), (-8, 444), (-5, 455), (-6, 466), (-35, 466), (-41, 460), (-37, 450)]
-SHOE_R = [(19, 444), (38, 444), (49, 455), (52, 466), (22, 466), (17, 458)]
-
-# Her hair is many locks. Each: the points it follows, and how wide it is at the root.
-BACK_LOCKS = (
-    ([(-38, 72), (-52, 120), (-62, 170), (-66, 208), (-80, 230)], 9), ([(-40, 90), (-50, 150), (-56, 200), (-58, 238), (-50, 262)], 10),
-    ([(-34, 110), (-42, 170), (-46, 220), (-48, 250), (-62, 270)], 9), ([(-24, 130), (-30, 190), (-33, 236), (-29, 264)], 9),
-    ([(-45, 96), (-56, 118), (-70, 124)], 6), ([(-57, 158), (-67, 180), (-81, 184)], 5),
-    ([(38, 72), (53, 120), (62, 170), (65, 212), (77, 236)], 9), ([(40, 90), (51, 150), (56, 200), (57, 240), (51, 266)], 10),
-    ([(34, 110), (43, 170), (46, 220), (47, 250), (59, 268)], 9), ([(24, 130), (30, 190), (32, 236), (30, 262)], 9),
-    ([(46, 100), (58, 120), (71, 122)], 6), ([(58, 164), (68, 186), (80, 192)], 5),
-)
-FRINGE_LOCKS = (
-    # the two that frame her face
-    ([(-27, 37), (-32, 49), (-33, 62), (-30, 76)], 6), ([(27, 37), (32, 49), (34, 62), (31, 77)], 6),
-    # her fringe, cut straight across at her brows
-    ([(-24, 30), (-27, 42), (-25, 53)], 6), ([(24, 30), (27, 42), (26, 54)], 6),
-    ([(-15, 28), (-18, 40), (-16, 54)], 6), ([(15, 28), (18, 40), (17, 53)], 6),
-    ([(-7, 28), (-9, 40), (-8, 53)], 5.5), ([(7, 28), (9, 40), (9, 54)], 5.5),
-    # and the one lock that falls between her eyes
-    ([(0, 28), (-1, 42), (0, 59)], 5),
-)
-# Her hair as it falls down her back when she is seen from behind: narrower than the mass that shows round her from the front.
-FALL_BEHIND = [(0, 21), (20, 24), (31, 37), (35, 60), (39, 100), (41, 140), (40, 180), (35, 212), (25, 234), (11, 246), (0, 250),
-               (-11, 246), (-25, 234), (-35, 212), (-40, 180), (-41, 140), (-39, 100), (-35, 60), (-31, 37), (-20, 24)]
-TOP_LOCKS = (([(-3, 24), (3, 18), (12, 15.5)], 3), ([(9, 23), (18, 19.5), (25, 22)], 2.5))
-SIDE_LOCKS = (([(-33, 47), (-38, 80), (-37, 112), (-33, 136), (-40, 152)], 6.5), ([(33, 47), (39, 80), (38, 110), (35, 132), (44, 147)], 6.5))
-
-
-def front(p):
-    """Draws her facing us. Returns her parts, each on its own layer, in the order the game stacks them."""
-    L = Layers()
-    hip = -4
-    drop = 2.0
-    behind = p.get('behind', False)
-
-    def body(x, y):
-        k = clamp((y - 100) / 140.0)
-        up = clamp((190 - y) / 80.0)
-        return x + hip * k, y + drop * (x / 36.0) * up
-
-    lean = p.get('lean', 0.0)
-
-    def leg(x, y):
-        # `lean` carries her feet to one side: lying down, it is what lets her legs rest on the ground
-        return x + hip * clamp((440 - y) / 200.0) + lean * clamp((y - 238) / 228.0), y
-
-    def head(x, y):
-        return x, y
-
-    def hair(x, y):
-        k = clamp((y - 90) / 200.0)
-        bx, by = body(x, y)
-        return x * (1 - k) + bx * k - 2.8 * k * k, y * (1 - k) + by * k
-
-    def hang(x, y, sway, lift, top, reach):
-        """Hair in motion: the further down a lock, the further it is carried to the side or thrown up, spreading as it rises."""
-        w = clamp((y - top) / float(reach)) ** 1.4
-        out = 1 if x > 0 else -1 if x < 0 else 0
-        return x + sway * w + out * max(0.0, lift) * 0.45 * w, y - lift * w
-
-    back_sway, back_lift = p.get('back', 0.0), p.get('back_lift', 0.0)
-    front_sway, front_lift = p.get('front_sway', 0.0), p.get('front_lift', 0.0)
-
-    def back_hair(x, y):
-        return hair(*hang(x, y, back_sway, back_lift, 70, 180))
-
-    def side_lock(x, y):
-        return hair(*hang(x, y, front_sway, front_lift, 50, 100))
-
-    def top_lock(x, y):
-        k = clamp((24 - y) / 9.0)
-        return x + front_sway * 0.3 * k, y - front_lift * 0.5 * k
-
-    # --- hair behind everything: a mass, and long locks over it whose ends flick away from her
-    im = L.use('hair_back')
-    mass = [(0, 21), (20, 24), (31, 38), (36, 62), (44, 100), (51, 140), (56, 180), (54, 214), (44, 236), (26, 246),
-            (0, 248), (-26, 246), (-44, 236), (-54, 214), (-56, 180), (-51, 140), (-44, 100), (-36, 62), (-31, 38), (-20, 24)]
-    body_of_hair = mask(spline(mass, 5), back_hair)
-    locks = [mask(strand(points, wide), back_hair) for points, wide in BACK_LOCKS]
-    whole = body_of_hair
-    for m in locks:
-        whole = whole | m
-    im[grow(whole, 2)] = OUT['hair']
-    form(im, body_of_hair, 'hair', depth=26, out=False, shadow=mask(ell(0, 150, 46, 110), back_hair))
-    for m, (points, wide) in zip(locks, BACK_LOCKS):
-        im[grow(m, 1) & whole & ~m] = tone('hair', 0)
-        form(im, m, 'hair', depth=wide * 1.6, out=False)
-    for sx in (-1, 1):
-        crease(im, body_of_hair & line([(sx * 46, 80), (sx * 50, 140), (sx * 53, 200)], 1.5, back_hair), 'hair', 1)
-
-    # --- legs, what she wears on them, shoes
-    im = L.use('legs')
-    wear = p.get('legs', 'thigh_highs')
-    stance = p.get('legs_frame', 'stand')
-    top_of = {'thigh_highs': 300, 'socks': 358, 'tights': 0, 'bare': FLOOR + 10}[wear]
-    cloth = 'sheer' if wear == 'tights' else 'sock'
-
-    def lifted(side):
-        return (stance == 'step_l' and side < 0) or (stance == 'step_r' and side > 0)
-
-    def raised(side, y):
-        """How far up this part of a leg is carried when its foot is lifted for a step."""
-        return 9.0 * clamp((y - 322) / 60.0) if lifted(side) else 0.0
-
-    def leg_of(side):
-        def to(x, y):
-            if stance == 'land':
-                # she has just come down: her thighs take it, a little wider and a little lower
-                k = clamp((330 - y) / 90.0)
-                x, y = x * (1 + 0.035 * k), y + 2.0 * k
-            return leg(x, y - raised(side, y))
-        return to
-
-    limbs = [mask(spline(pts, 5), leg_of(side)) for pts, side in ((LEG_R, 1), (LEG_L, -1))]
-    thighs = limbs[0] | limbs[1]
-    # the leg nearer the light throws a line of shade on the other where they meet
-    shade_r = cast(limbs[1], 6, 0) & ~limbs[1] if SIDE > 0 else None
-    shade_l = cast(limbs[0], 6, 0) & ~limbs[0] if SIDE < 0 else None
-    for m, shoe, side, shade in ((limbs[0], SHOE_R, 1, shade_r), (limbs[1], SHOE_L, -1, shade_l)):
-        form(im, m, 'skin', depth=20, gain=2.6, dither=0.0, shadow=shade)
-        if behind:
-            row = int((350 - raised(side, 350)) * View.Z + View.OY)
-            xs = np.flatnonzero(m[row])
-            if len(xs) > 6:
-                middle = (xs[0] + xs[-1]) // 2
-                im[row, middle - 2:middle + 3] = tone('skin', 1)
-        if wear != 'bare':
-            sock_top = top_of - raised(side, top_of)
-            sock = m & band(sock_top, FLOOR)
-            im[grow(sock, 2) & band(sock_top - 2, FLOOR)] = OUT[cloth]
-            form(im, sock, cloth, depth=20, out=False, shadow=shade)
-            # a line of light down the shin and the thigh, where the weave shines
-            for y in range(View.H):
-                xs = np.flatnonzero(sock[y])
-                if len(xs) > 6:
-                    if behind:
-                        im[y, (xs[0] + xs[-1]) // 2] = tone(cloth, 3)
-                    else:
-                        im[y, xs[0] + max(2, len(xs) // 4)] = tone(cloth, 4)
-            if wear != 'tights':
-                top = m & band(sock_top, sock_top + 6)
-                ribs = (np.arange(View.W)[None, :] % 2 == 0) & top
-                im[top] = tone(cloth, 3)
-                im[ribs] = tone(cloth, 2)
-                im[m & band(sock_top + 7, sock_top + 8)] = tone(cloth, 0)
-        s = mask(spline(shoe, 4), leg_of(side))
-        form(im, s, 'shoe', depth=9)
-        crease(im, s & band(446 - raised(side, 446), 448 - raised(side, 448)), 'shoe', 4)
-
-    # --- skirt or shorts
-    im = L.use('bottom')
-    kind = p.get('bottom', 'skirt')
-    if kind == 'shorts':
-        shorts = mask(spline([(-25, 198), (25, 198), (29, 206), (36, 216), (44, 228), (50, 240), (54, 252), (53, 262), (26, 264),
-                              (4, 258), (0, 250), (-4, 258), (-26, 264), (-53, 262), (-54, 252), (-50, 240), (-44, 228), (-36, 216),
-                              (-29, 206)], 4), body)
-        garment = shorts
-        form(im, shorts, 'skirt', depth=26)
-        crease(im, shorts & line([(0, 204), (0, 250)], 1.5, body), 'skirt', 0)
-        for sx in (-1, 1):
-            crease(im, shorts & line([(sx * 14, 204), (sx * 22, 214), (sx * 34, 216)], 1.5, body), 'skirt', 0)
-        if behind:
-            for sx in (-1, 1):
-                crease(im, shorts & line([(sx * 5, 247), (sx * 22, 253), (sx * 40, 246)], 1.5, body), 'skirt', 0)
-        cuff = shorts & ~shift(shorts, 0, -5)
-        im[cuff] = tone('frill', 2)
-        im[cuff & shift(cuff, 0, -2)] = tone('frill', 3)
-    else:
-        longer = {'skirt': -16, 'skirt_short': -33, 'skirt_long': 74}[kind]
-        wide = {'skirt': 0.98, 'skirt_short': 0.93, 'skirt_long': 1.02}[kind]
-        flank = [(25, 198, 0), (29, 206, 0.08), (36, 216, 0.2), (44, 228, 0.35), (51, 241, 0.5), (57, 255, 0.67), (61, 269, 0.83), (65, 284, 1)]
-        hem = [(52, 293, 1), (39, 287, 1), (26, 295, 1), (13, 289, 1), (0, 296, 1), (-13, 289, 1), (-26, 295, 1), (-39, 287, 1), (-52, 293, 1)]
-        skirt_pts = flank + hem + [(-x, y, e) for x, y, e in reversed(flank)]
-        first = len(flank)
-        # it swings from the waist: the hem is carried furthest, and it flares as it lifts
-        swing, lift = p.get('skirt_sway', 0.0), p.get('skirt_lift', 0.0)
-        skirt_xy = [((x * (1 + (wide - 1) * e) - 2 * e) * (1 + 0.035 * lift * e) + swing * e * e, y + longer * e - lift * e * e)
-                    for x, y, e in skirt_pts]
-        skirt = mask(skirt_xy, body)
-        garment = skirt
-        folds, ridges = blank(), blank()
-        for valley, peak in ((first + 1, first), (first + 3, first + 2), (first + 5, first + 4), (first + 7, first + 6)):
-            vx, vy = skirt_xy[valley]
-            px, py = skirt_xy[peak]
-            folds |= mask([(vx * 0.45, 204), (vx, vy), (px, py)], body)
-            ridges |= line([(px * 0.42, 206), (px, py - 6)], 1, body)
-        for other in (first + 8, first + 9):
-            px, py = skirt_xy[other]
-            ridges |= line([(px * 0.42, 206), (px, py - 6)], 1, body)
-        form(im, skirt, 'skirt', depth=34, shadow=folds | band(196, 207), glow=ridges & ~folds)
-        lace = skirt & ~shift(skirt, 0, -5)
-        im[lace] = tone('frill', 2)
-        im[lace & shift(lace, 0, -2)] = tone('frill', 4)
-        im[lace & ~shift(lace, 0, 2) & (np.arange(View.W)[None, :] % 2 == 0)] = tone('skirt', 1)
-        if not behind:
-            cross(im, 0, 213, body)
-
-    # what she wears keeps the light off the top of her legs. The legs are a picture of their own, so the shade is laid over them
-    bare = thighs & ~garment
-    paint(im, bare & shift(garment, 0, 9), 'shade_l')
-    paint(im, bare & shift(garment, 0, 5), 'shade')
-
-    # --- blouse, waistband and neck, and the arm behind her
-    im = L.use('top')
-    side_hair = blank()
-    for points, wide in SIDE_LOCKS:
-        side_hair |= mask(strand(points, wide), hair)
-    hair_shade = cast(side_hair, 3, 4)
-    arms = ARMS[p.get('arms', 'chest')]
-    tail_l = mask([(-5, 114), (-16, 137), (-9, 142), (-1, 120)], body)
-    tail_r = mask([(5, 114), (15, 141), (8, 144), (1, 120)], body)
-    wing = [(-3, 106), (-14, 97), (-27, 94), (-32, 104), (-30, 118), (-22, 124), (-10, 119), (-3, 115)]
-    wing_l, wing_r = mask(spline(wing, 4), body), mask(spline(mirror(wing), 4), body)
-    bow = tail_l | tail_r | wing_l | wing_r
-    torso_pts = [(-9, 99), (-24, 103), (-36, 111), (-36, 130), (-31, 160), (-22, 186), (22, 186), (31, 160), (36, 130),
-                 (36, 111), (24, 103), (9, 99)]
-    torso = mask(torso_pts, body)
-    waist = mask([(-22, 183), (22, 183), (26, 203), (-26, 203)], body)
-
-    def seam(sx, dx=0.0, dy=0.0):
-        return [(sx * 12 + dx, 118 + dy), (sx * 20 + dx, 134 + dy), (sx * 25 + dx, 151 + dy), (sx * 22 + dx, 170 + dy), (sx * 17 + dx, 184 + dy)]
-
-    form(im, torso, 'blouse', depth=22, shadow=cast(bow, 2, 5) | hair_shade)
-    for sx in (-1, 1):
-        crease(im, torso & line(seam(sx), 1.5, body), 'dark', 1)
-    draw_sleeve(im, 1, arms[1], body)
-    form(im, waist, 'dark', depth=10)
-    for x in (-13, 13):
-        for y in (189, 197):
-            px, py = place([(x, y)], body)[0]
-            im[int(py), int(px)] = tone('dark', 4)
-    for y in (188, 193, 198):
-        crease(im, line([(-4, y - 2), (4, y + 2)], 1, body) | line([(4, y - 2), (-4, y + 2)], 1, body), 'frill', 3)
-    neck = mask([(-8, 80), (8, 80), (9, 102), (-9, 102)], body)
-    face_pts = [(-24, 40), (-26, 54), (-25, 66), (-19, 78), (-9, 86), (0, 89.5), (9, 86), (19, 78), (25, 66), (26, 54),
-                (24, 40), (14, 28), (0, 25), (-14, 28)]
-    face = mask(spline(face_pts, 6), head)
-    im[grow(neck, 2)] = OUT['skin']
-    im[neck] = INK['under']                                 # all of it is under her chin, out of the light
-
-    # --- her bust, a picture of its own so that it can move by itself: lifted, at rest, or come down a pixel or two.
-    # Coming down it spreads a little and going up it draws in, the way a soft weight does.
-    im = L.use('bust')
-    down = p.get('bust', 0)
-    aside = p.get('bust_x', 0.0)
-    cy = 151 + 2.0 * down
-    rx, ry = (20 + 0.5 * down, 21.5 - 0.6 * down) if down > 0 else (20 + 0.4 * down, 21.5 - 0.8 * down)
-    rest = [mask(ell(sx * 20.5, 151, 20, 21.5), body) for sx in (-1, 1)]
-    busts = [mask(ell(sx * 20.5 + aside, cy, rx, ry), body) for sx in (-1, 1)]
-    for m, sx in zip(busts, (-1, 1)):
-        im[grow(m, 2) & band(147 + 2.0 * down, FLOOR)] = OUT['blouse']
-        im[shift(m, 0, 7) & ~(busts[0] | busts[1]) & torso & ~waist] = tone('blouse', 1)
-        form(im, m, 'blouse', depth=30, out=False, shadow=cast(bow, 2, 5) & band(0, 150) | hair_shade)
-        crease(im, m & line(seam(sx, aside, 2.0 * down), 1.5, body), 'dark', 1)
-    for y in (144, 158, 172):
-        px, py = place([(aside * 0.5, y + 2.0 * down)], body)[0]
-        im[int(py), int(px)] = tone('dark', 0)
-        im[int(py) - 1, int(px)] = tone('blouse', 4)
-
-    # --- her collar, bow and bell
-    im = L.use('collar')
-    flap = [(-8, 100), (-26, 104), (-34, 116), (-29, 131), (-14, 120), (-5, 111)]
-    for pts, sx in ((flap, -1), (mirror(flap), 1)):
-        form(im, mask(pts, body), 'dark', depth=8)
-        cross(im, sx * 26, 118, body)
-    for m in (tail_l, tail_r):
-        form(im, m, 'bow', depth=6)
-    for m, sx in ((wing_l, -1), (wing_r, 1)):
-        form(im, m, 'bow', depth=14)
-        crease(im, m & (line([(sx * 6, 110), (sx * 24, 101)], 1, body) | line([(sx * 6, 112), (sx * 25, 118)], 1, body)), 'bow', 0)
-        crease(im, m & line([(sx * 12, 100), (sx * 26, 97)], 1, body), 'bow', 4)
-    form(im, mask(ell(0, 110, 5.5, 7), body), 'bow', depth=8)
-    bell = mask(ell(0, 129, 8, 8), body)
-    form(im, bell, 'bell', depth=10)
-    crease(im, bell & line([(0, 132), (0, 138)], 1.5, body), 'bell', 0)
-
-    # --- the arm in front of her, and the shade it throws on her blouse
-    im = L.use('arm')
-    draw_sleeve(im, -1, arms[0], body, casts=torso | rest[0] | rest[1])
-
-    if behind:
-        # --- seen from behind: her blouse and waistband, both arms at her sides, and her collar across her shoulders
-        im = L.use('top_back')
-        form(im, torso, 'blouse', depth=22)
-        crease(im, torso & line([(0, 106), (0, 184)], 1.5, body), 'blouse', 1)
-        for side, arm in ((1, ARMS['side'][1]), (-1, ARMS['side'][0])):
-            draw_sleeve(im, side, arm, body)
-        form(im, waist, 'dark', depth=10)
-        for y in (188, 193, 198):
-            crease(im, line([(-4, y - 2), (4, y + 2)], 1, body) | line([(4, y - 2), (-4, y + 2)], 1, body), 'frill', 3)
-        im[grow(neck, 2)] = OUT['skin']
-        im[neck] = INK['under']
-        cape = mask(spline([(-9, 98), (-26, 102), (-35, 115), (-28, 128), (-14, 123), (0, 126), (14, 123), (28, 128), (35, 115), (26, 102),
-                            (9, 98)], 4), body)
-        form(im, cape, 'dark', depth=8)
-        im[cape & ~shift(cape, 0, -2)] = tone('dark', 4)
-        for sx in (-1, 1):
-            cross(im, sx * 26, 117, body)
-        im = L.use('hand_back')
-        for side, arm in ((1, ARMS['side'][1]), (-1, ARMS['side'][0])):
-            draw_hand(im, side, arm, body)
-
-    # --- her hair in front, worked out first because it shades her face
-    crown = mask(spline([(-33, 49), (-34, 39), (-31, 30), (-24, 24), (-13, 20.5), (0, 19.5), (13, 20.5), (24, 24), (31, 30), (34, 39), (33, 49), (30, 51),
-                         (15, 50), (0, 50), (-15, 50), (-30, 51)], 5), head)
-    fringe_masks = [mask(strand(points, wide), head) for points, wide in FRINGE_LOCKS]
-    top_masks = [mask(strand(points, wide, tip=0.4), top_lock) for points, wide in TOP_LOCKS]
-    fringe = crown
-    for m in fringe_masks:
-        fringe = fringe | m
-
-    if behind:
-        # --- seen from behind her hair is all there is of her head: the crown, then the fall of it down her back, drawn in
-        # towards its ends so that her arms and her hips show beside it, with its locks over it
-        im = L.use('hair_behind')
-        fall = mask(spline(FALL_BEHIND, 5), back_hair) | crown
-        strands = [mask(strand([(x * 0.8, y) for x, y in points], wide * 0.9), back_hair) for points, wide in BACK_LOCKS]
-        every = fall
-        for m in strands + top_masks:
-            every = every | m
-        im[grow(every, 2)] = OUT['hair']
-        form(im, fall, 'hair', depth=20, out=False)
-        # where her head ends and her hair hangs free
-        crease(im, fall & line([(-30, 60), (-17, 68), (0, 71), (17, 68), (30, 60)], 2, head), 'hair', 2)
-        # strands running down it, darker and lighter by turns, gathering towards the ends
-        for x0, x1, shade_of in ((-27, -30, 1), (-19, -19, 4), (-11, -12, 2), (-4, -4, 1), (3, 3, 4), (10, 10, 2), (18, 18, 1), (26, 28, 2)):
-            crease(im, fall & line([(x0, 38), (x0 * 1.25, 120), (x1 * 1.1, 190), (x1 * 0.45, 240)], 1.5, back_hair), 'hair', shade_of)
-        for m in top_masks:
-            form(im, m, 'hair', depth=5, out=False)
-        for m, (points, wide) in zip(strands, BACK_LOCKS):
-            im[grow(m, 1) & every & ~m] = tone('hair', 0)
-            form(im, m, 'hair', depth=wide * 1.5, out=False)
-        gloss = line([(-24, 41), (-16, 34.5), (0, 32), (16, 34.5), (24, 41)], 4, head)
-        for x in (-12, 7, 20):
-            gloss = gloss & ~line([(x, 24), (x + 1, 46)], 3, head)
-        paint(L.use('shine_back'), gloss & crown, 'gloss')
-
-    # --- her face: skin, then eyes, irises and mouth each on their own layer so they can change by themselves
-    im = L.use('head')
-    im[grow(face, 2)] = OUT['skin']
-    im[face] = tone('skin', 3)
-    im[face & ~shift(face, -4 * SIDE, -4)] = tone('skin', 2)      # the far side of her jaw, away from the light
-    paint(im, face & cast(fringe, 2, 4), 'cast')          # her fringe keeps the light off her brow
-    draw_cheeks(im, p.get('blush', 1) > 1)
-    draw_eyes(L, p.get('eyes', 'half'), fringe, p.get('gaze', 0))
-    draw_mouth(L.use('mouth'), p.get('mouth', 'smug'))
-
-    # --- hair in front: the long locks beside her face, the crown, the fringe lock by lock, and loose strands on top
-    im = L.use('hair_front')
-    for points, wide in SIDE_LOCKS:
-        m = mask(strand(points, wide), side_lock)
-        form(im, m, 'hair', depth=wide * 1.6)
-    whole = fringe
-    for m in top_masks:
-        whole = whole | m
-    im[grow(whole, 2)] = OUT['hair']
-    form(im, crown, 'hair', depth=30, out=False)
-    for m in top_masks:
-        form(im, m, 'hair', depth=5, out=False)
-    for m, (points, wide) in zip(fringe_masks, FRINGE_LOCKS):
-        im[grow(m, 1) & fringe & ~m & band(40, FLOOR)] = tone('hair', 0)
-        form(im, m, 'hair', depth=wide * 1.6, out=False)
-    stamp(im, CLIP_BIG, 68, 17, {'X': (16, 16, 20, 255), 'x': (66, 66, 82, 255)})
-    stamp(im, CLIP_SMALL, 75, 27, {'X': (16, 16, 20, 255), 'x': (66, 66, 82, 255)})
-    im = L.use('brows')
-    kind = p.get('brows', 'neutral')
-    for flip, left in ((False, 49), (True, 65)):
-        stamp(im, BROWS_PIXELS.get(kind, BROWS_PIXELS['neutral']), left, 22 if kind == 'raised' else 23, {'D': 'brow'}, flip)
-
-    # --- her hands, over the hair, so a hand at her cheek is in front of it
-    im = L.use('hand')
-    for side, arm in ((1, arms[1]), (-1, arms[0])):
-        draw_hand(im, side, arm, body)
-
-    # --- light on the hair, and the little picture over her head
-    im = L.use('shine')
-    shine = line([(-24, 41), (-16, 34.5), (0, 32), (16, 34.5), (24, 41)], 4, head)
-    for x in (-12, 7, 20):
-        shine = shine & ~line([(x, 24), (x + 1, 46)], 3, head)
-    paint(im, shine & crown, 'gloss')
-    draw_emote(L.use('emote'), p.get('emote'))
-    return L
-
-
-def arm_line(side, arm):
-    elbow, wrist, style = arm
-    shoulder = (side * 35, 114)
-    length = math.hypot(wrist[0] - elbow[0], wrist[1] - elbow[1]) or 1.0
-    return shoulder, elbow, wrist, style, ((wrist[0] - elbow[0]) / length, (wrist[1] - elbow[1]) / length)
-
-
-def draw_sleeve(im, side, arm, body, casts=None):
-    shoulder, elbow, wrist, style, (ux, uy) = arm_line(side, arm)
-    sleeve = mask(cap(shoulder, 9.5, elbow, 8), body) | mask(cap(elbow, 8, wrist, 6.2), body) | mask(ell(shoulder[0], shoulder[1], 11, 10), body)
-    if casts is not None:
-        # the arm in front throws its shadow on her blouse. The blouse is another picture, so the shade is laid over it
-        paint(im, cast(sleeve, 3, 5) & ~sleeve & casts, 'shade_l')
-    form(im, sleeve, 'dark', depth=14)
-    # the cloth bunches at the elbow
-    for back in (3, 7):
-        ex, ey = elbow[0] - ux * back, elbow[1] - uy * back
-        crease(im, sleeve & line([(ex - uy * 5, ey + ux * 5), (ex + uy * 2, ey - ux * 2)], 1, body), 'dark', 0)
-    cross(im, (shoulder[0] + elbow[0]) / 2, (shoulder[1] + elbow[1]) / 2, body)
-    form(im, mask(cap((wrist[0] - ux * 3, wrist[1] - uy * 3), 7.0, (wrist[0], wrist[1]), 7.0), body), 'blouse', depth=6)
-
-
-def draw_hand(im, side, arm, body):
-    shoulder, elbow, wrist, style, (ux, uy) = arm_line(side, arm)
-    centre = (wrist[0] + ux * 7, wrist[1] + uy * 7)
-    angle = math.degrees(math.atan2(uy, ux))
-    if style == 'fist':
-        form(im, mask(ell(centre[0], centre[1], 8.5, 7, angle), body), 'skin', depth=8, gain=2.4, dither=0.0)
-        return
-    turns = (-24, -8, 8, 24) if style == 'flat' else (-12, -4, 4, 12)
-    reach = (9, 11, 10.5, 8.5) if style == 'flat' else (6, 7.5, 7, 5.5)
-    for turn, far in zip(turns, reach):
-        a = math.radians(angle + turn)
-        root = (centre[0] + math.cos(a) * 3, centre[1] + math.sin(a) * 3)
-        tip = (centre[0] + math.cos(a) * (5 + far), centre[1] + math.sin(a) * (5 + far))
-        form(im, mask(cap(root, 2.4, tip, 2.0), body), 'skin', depth=3, gain=2.4, dither=0.0, r=1)
-    a = math.radians(angle - side * 70)
-    form(im, mask(cap(centre, 2.6, (centre[0] + math.cos(a) * 9, centre[1] + math.sin(a) * 9), 2.2), body), 'skin', depth=3, gain=2.4, dither=0.0, r=1)
-    form(im, mask(ell(centre[0], centre[1], 7, 6, angle), body), 'skin', depth=7, gain=2.4, dither=0.0, r=1)
-
-
-# Her face is placed pixel by pixel. Shrinking drawn shapes to this size gives mush; these are the pixels meant.
-# Her eyes are narrow and heavy-lidded, the lash thick and winged at the outer corner. Each is drawn as the eye on our left
-# and turned over for the other. K lash, W white of the eye, D the shaded top of the iris, I iris, P pupil, H the light in
-# the eye, L the lit lower rim, s her lower lid.
-EYE_PIXELS = {
-    'half': ("K........", ".KKKKKKKK", "KKWDDDDDW", ".KWIHPPIW", "...LLLLL.", "...sssss.", "........."),
-    'open': ("KKKKKKKKK", "KKWDDDDDW", ".KWIHPPIW", "..WIIPPIW", "...LLLLL.", "...sssss.", "........."),
-    'wide': ("..KKKKKK.", ".KWWWWWWK", "K.WDPPDW.", "..WHPPIW.", "..WIIILW.", "..WWWWWW.", "...ssss.."),
-    'happy': (".........", ".........", "..KKKKK..", ".KK...KK.", "K.......K", ".........", "........."),
-    'closed': (".........", ".........", ".........", "K.......K", ".KK...KK.", "..KKKKK..", "........."),
-}
-# Her mouth. M is the dark inside of it, T her tongue and W a tooth.
-MOUTH_PIXELS = {
-    'smug': ("..........", "..........", "..K..K..K.", "...KK.KK.."),
-    'smile': ("..........", "..........", ".K......K.", "..KKKKKK..", "......W..."),
-    'open': ("..........", "..........", ".KKKKKKKK.", ".KMWMMMMK.", "..KMTTMK..", "...KKKK..."),
-    'small': ("..........", "..........", "...KKKK...", "...KMMK...", "....KK...."),
-    'o': ("..........", "..........", "....KK....", "...KMMK...", "...KMMK...", "....KK...."),
-    'pout': ("..........", "..........", "..........", "...KKKK...", "..K....K.."),
-    'flat': ("..........", "..........", "..........", "..KKKKKK.."),
-    'wavy': ("..........", "..........", "..........", ".K..KK..K.", "..KK..KK.."),
-    'grin': ("..........", "..........", ".KKKKKKKK.", ".KWWWWWWK.", "..KKKKKK.."),
-}
-BROWS_PIXELS = {
-    'neutral': (".DDDDDD",),
-    'raised': (".DDDDDD",),
-    'worried': ("....DDD", "DDDD..."),
-    'stern': ("DDDD...", "....DDD"),
-}
-# The flush under her eyes. She always has a little; "blush" is the drunk one, and it runs across her nose.
-# p the flush, q where it fades.
-BLUSH = {'plain': ("..qppq..", "...qq..."), 'blush': (".qppppq.", "qppppppq", ".qqppqq.")}
-# The black cross clips in her hair, as rows of pixels: X is the clip and x its lit edge.
-CLIP_BIG = ("..xX..", "..XX..", "xXXXXX", "XXXXXX", "..XX..", "..XX..")
-CLIP_SMALL = (".x.", "xXX", ".X.")
-
-
-def stamp(im, rows, left, top, legend, flip=False, hidden=None):
-    """Pixels placed by hand: each letter is one pixel in the colour the legend gives it. Flipped for the other side of her face."""
-    width = len(rows[0])
-    for dy, row in enumerate(rows):
-        for dx, letter in enumerate(row):
-            colour = legend.get(letter)
-            if colour is None:
-                continue
-            x = left + (width - 1 - dx if flip else dx)
-            if hidden is not None and hidden[top + dy, x]:
-                continue
-            im[top + dy, x] = INK[colour] if isinstance(colour, str) else colour
-
-
-def other_eye(rows):
-    """The same eye for the other side: the lids mirror, but the light in it stays on the side the light comes from."""
-    out = []
-    for row in rows:
-        cells = list(row)
-        lit = [i for i, letter in enumerate(cells) if letter in 'IDPHL']
-        if lit:
-            a, b = lit[0], lit[-1] + 1
-            cells[a:b] = cells[a:b][::-1]
-        out.append(''.join(cells))
-    return out
-
-
-def glance(rows, by):
-    """The same eye looking to one side: on every row that has white to move into, the iris is a pixel further along."""
-    if not by:
-        return rows
-    out = []
-    for row in rows:
-        cells = list(row)
-        lit = [i for i, letter in enumerate(cells) if letter in 'IDPHL']
-        if lit and 'W' in cells:
-            a, b = lit[0], lit[-1]
-            if 0 <= a + by and b + by < len(cells) and all(cells[i] in 'WIDPHL' for i in range(a + by, b + by + 1)):
-                iris = cells[a:b + 1]
-                cells[a:b + 1] = 'W' * len(iris)
-                cells[a + by:b + by + 1] = iris
-        out.append(''.join(cells))
-    return out
-
-
-def draw_eyes(L, eyes, fringe, gaze=0):
-    """Her eyes. `gaze` is -1 to look to our left, 1 to our right; the one drawn turned over moves the other way along its rows."""
-    whites, irises, glint = L.use('eyes'), L.use('iris'), L.use('glint')
-    for right in (False, True):
-        state = eyes
-        if eyes == 'wink':
-            state = 'happy' if right else 'half'
-        rows = EYE_PIXELS[state]
-        if right:
-            rows = other_eye(rows)
-        rows = glance(rows, -gaze if right else gaze)
-        left = 64 if right else 48
-        stamp(whites, rows, left, 27, {'K': 'lash', 'W': 'white', 's': 'lid', 'I': 'white', 'D': 'white', 'P': 'white', 'H': 'white', 'L': 'white'}, right)
-        stamp(irises, rows, left, 27, {'I': 'iris', 'D': 'iris_d', 'P': 'pupil', 'H': 'iris', 'L': 'iris_l'}, right)
-        stamp(glint, rows, left, 27, {'H': 'white', 'L': 'gleam'}, right, fringe)
-
-
-def draw_cheeks(im, drunk):
-    """The flush under her eyes, and her nose: a point of shade, and when she is flushed a point of light on it."""
-    for flip, left in ((False, 49), (True, 64)):
-        stamp(im, BLUSH['blush' if drunk else 'plain'], left, 33, {'p': 'blush', 'q': 'blush_l'}, flip)
-    if drunk:
-        im[34, 57:64] = INK['blush_l']
-        im[34, 60] = INK['white']
-    im[36, 60] = INK['cast']
-
-
-def draw_mouth(im, kind):
-    stamp(im, MOUTH_PIXELS.get(kind, MOUTH_PIXELS['smile']), 55, 37, {'K': 'lash', 'M': 'mouth', 'T': 'tongue', 'W': 'white'})
-
-
-def draw_emote(im, kind):
-    if kind == 'heart':
-        shape = mask(ell(43, 22, 6, 6)) | mask(ell(53, 22, 6, 6)) | mask([(37.5, 24), (58.5, 24), (48, 38)])
-        im[grow(shape, 2)] = INK['ink']
-        paint(im, shape, 'heart')
-        paint(im, shape & ~shift(shape, -3, -3), 'heart_d')
-        paint(im, mask(ell(41, 20, 2, 2)), 'white')
-    elif kind == 'sweat':
-        shape = mask(ell(36, 43, 4, 5)) | mask([(32.5, 41), (39.5, 41), (36, 33)])
-        im[grow(shape, 2)] = INK['ink']
-        paint(im, shape, 'sweat')
-        paint(im, shape & ~shift(shape, 2, 2), 'white')
-    elif kind == 'battery':
-        # a cell nearly empty: one sliver of red left in it
-        case = mask([(37, 14), (57, 14), (57, 28), (37, 28)]) | mask([(57, 18), (61, 18), (61, 24), (57, 24)])
-        im[grow(case, 2)] = INK['ink']
-        paint(im, case, 'white')
-        paint(im, mask([(40, 17), (54, 17), (54, 25), (40, 25)]), 'ink')
-        paint(im, mask([(40, 17), (45, 17), (45, 25), (40, 25)]), 'heart')
-    elif kind == 'note':
-        shape = mask(ell(42, 31, 4.5, 3.5)) | line([(46, 31), (46, 12)], 2) | line([(46, 12), (55, 16)], 3)
-        im[grow(shape, 2)] = INK['ink']
-        paint(im, shape, 'white')
-    elif kind in ('exclaim', 'question', 'dots'):
-        if kind == 'exclaim':
-            shape = mask([(44, 6), (52, 6), (50, 26), (46, 26)]) | mask(ell(48, 33, 3.5, 3.5))
-        elif kind == 'question':
-            shape = line([(41, 12), (45, 6), (52, 6), (55, 12), (52, 18), (48, 21), (48, 26)], 5) | mask(ell(48, 33, 3.5, 3.5))
-        else:
-            shape = blank()
-            for x in (38, 48, 58):
-                shape |= mask(ell(x, 22, 3.2, 3.2))
-        im[grow(shape, 2)] = INK['ink']
-        paint(im, shape, 'white')
-
-
-# ---------------------------------------------------------------- the parts, one tile each
-
-# The order the game stacks the parts in, which of them take the player's colours, and which move together.
-ORDER = ('hair_back', 'legs', 'bottom', 'top', 'bust', 'collar', 'arm', 'head', 'eyes', 'iris', 'mouth', 'hair_front', 'brows', 'hand', 'shine',
-         'glint', 'emote')
+ORDER = ('hair_back', 'legs', 'bottom', 'top', 'bust', 'arm', 'head', 'eyes', 'iris', 'mouth', 'hair_front', 'brows', 'hand', 'shine', 'glint',
+         'emote')
 TINT = {'hair_back': 'hair', 'hair_front': 'hair', 'brows': 'hair', 'iris': 'eyes'}
-GROUP = {'legs': 'lower', 'bottom': 'lower', 'top': 'upper', 'bust': 'upper', 'collar': 'upper', 'arm': 'upper', 'hand': 'upper',
-         'emote': 'upper'}                                 # the rest move with her head
-FACE_ORDER = ('hair_back', 'top', 'collar', 'arm', 'head', 'eyes', 'iris', 'mouth', 'hair_front', 'brows', 'shine', 'glint')
-FACE_WINDOW = (36, 2, 84, 62)
+GROUP = {'legs': 'lower', 'bottom': 'lower', 'top': 'upper', 'bust': 'upper', 'arm': 'upper', 'hand': 'upper', 'emote': 'upper'}
+FACE_ORDER = ('hair_back', 'top', 'arm', 'head', 'eyes', 'iris', 'mouth', 'hair_front', 'brows', 'shine', 'glint')
+BEHIND_ORDER = ('legs', 'bottom', 'top', 'hand', 'hair_back', 'shine', 'emote')
+LYING_ORDER = ('shadow',) + ORDER
 
-# A part in motion is the same part drawn again a little differently. Its picture goes by the name of the part at rest, an @
-# and the name of the frame, and the game picks the frame from how she is moving. The numbers are rig units, two to a pixel.
-HAIR_BACK_FRAMES = (('l2', {'back': -7.0}), ('l1', {'back': -3.5}), ('r1', {'back': 3.5}), ('r2', {'back': 7.0}),
-                    ('up', {'back_lift': 6.0}), ('down', {'back_lift': -3.0}))
-HAIR_FRONT_FRAMES = (('l1', {'front_sway': -3.0}), ('r1', {'front_sway': 3.0}), ('up', {'front_lift': 4.0}))
-SKIRT_FRAMES = (('l1', {'skirt_sway': -3.0}), ('r1', {'skirt_sway': 3.0}), ('up', {'skirt_lift': 4.0}))
-BUST_FRAMES = (('up', -1), ('d1', 1), ('d2', 2))            # in pixels down from where it rests
-LEG_FRAMES = ('land', 'step_l', 'step_r')
-GAZES = (('l', -1), ('r', 1))                               # eyes that can look aside: half open and open
-GLANCING = ('half', 'open')
+RIG = {}
+YS, XS = np.mgrid[0:H, 0:W].astype(np.float32)
 
 
-def picture(layer):
-    return Image.fromarray(layer, 'RGBA')
+# ---------------------------------------------------------------- pictures
+
+def load(name, folder='front'):
+    return np.asarray(Image.open(os.path.join(ART, folder, name + '.png')).convert('RGBA'), np.float32) / 255.0
 
 
-def tiles():
-    """Every part of her whole figure in every form and frame it can take: {(part, form): picture}."""
+def drawn(name):
+    return os.path.exists(os.path.join(ART, 'front', name + '.png'))
+
+
+def blank():
+    return np.zeros((H, W, 4), np.float32)
+
+
+def smooth(t):
+    t = np.clip(t, 0.0, 1.0)
+    return t * t * (3 - 2 * t)
+
+
+def sample(img, sx, sy):
+    """The picture redrawn with each pixel taken from (sx, sy) of the old one."""
+    sx = np.broadcast_to(sx, (H, W))
+    sy = np.broadcast_to(sy, (H, W))
+    x0 = np.floor(sx).astype(int)
+    y0 = np.floor(sy).astype(int)
+    fx = (sx - x0)[..., None]
+    fy = (sy - y0)[..., None]
+    pm = img.copy()
+    pm[..., :3] *= pm[..., 3:]
+    pad = np.pad(pm, ((1, 2), (1, 2), (0, 0)))
+    x0 = np.clip(x0 + 1, 0, W + 1)
+    y0 = np.clip(y0 + 1, 0, H + 1)
+    out = (pad[y0, x0] * (1 - fx) + pad[y0, x0 + 1] * fx) * (1 - fy) + (pad[y0 + 1, x0] * (1 - fx) + pad[y0 + 1, x0 + 1] * fx) * fy
+    out[..., :3] = np.where(out[..., 3:] > 0.003, out[..., :3] / np.maximum(out[..., 3:], 0.003), 0)
+    return out.astype(np.float32)
+
+
+def moved(img, dx=0.0, dy=0.0):
+    """The picture with its pixels carried by dx and dy, which may differ from pixel to pixel."""
+    return sample(img, XS - dx, YS - dy)
+
+
+def over(below, above):
+    al = above[..., 3:]
+    out = np.empty_like(below)
+    out[..., 3:] = al + below[..., 3:] * (1 - al)
+    out[..., :3] = np.where(out[..., 3:] > 0, (above[..., :3] * al + below[..., :3] * below[..., 3:] * (1 - al)) / np.maximum(out[..., 3:], 1e-4), 0)
+    return out
+
+
+def within(img, mask):
+    out = img.copy()
+    out[..., 3] = out[..., 3] * mask
+    return out
+
+
+def mirror(img):
+    return img[:, ::-1].copy()
+
+
+def shrink(img, size, box=None):
+    """A layer at the size of a tile."""
+    pm = img.copy()
+    pm[..., :3] *= pm[..., 3:]
+    pic = Image.fromarray((np.clip(pm, 0, 1) * 255).round().astype(np.uint8), 'RGBA')
+    pic = pic.resize(size, Image.LANCZOS, box=box)
+    out = np.asarray(pic, np.float32) / 255.0
+    out[..., :3] = np.where(out[..., 3:] > 0.004, out[..., :3] / np.maximum(out[..., 3:], 0.004), 0)
+    out[..., 3] = np.where(out[..., 3] < 0.04, 0, out[..., 3])
+    return Image.fromarray((np.clip(out, 0, 1) * 255).round().astype(np.uint8), 'RGBA')
+
+
+def inked(draw_it, colour, fill=None):
+    """A mark drawn smooth: draw_it gets two pens three times the size, one for the line and one for what the line holds."""
+    big = Image.new('L', (W * 3, H * 3), 0)
+    inside = Image.new('L', (W * 3, H * 3), 0)
+    draw_it(ImageDraw.Draw(big), ImageDraw.Draw(inside))
+    out = blank()
+    if fill is not None:
+        out[..., :3] = fill
+        out[..., 3] = np.asarray(inside.resize((W, H), Image.LANCZOS), np.float32) / 255.0
+    line = blank()
+    line[..., :3] = colour
+    line[..., 3] = np.asarray(big.resize((W, H), Image.LANCZOS), np.float32) / 255.0
+    return over(out, line)
+
+
+def curve(points, n=24):
+    """A smooth line through three points, for the pens of inked()."""
+    (x0, y0), (x1, y1), (x2, y2) = points
+    cx, cy = 2 * x1 - (x0 + x2) / 2, 2 * y1 - (y0 + y2) / 2
+    out = []
+    for i in range(n + 1):
+        t = i / n
+        out.append((((1 - t) ** 2 * x0 + 2 * t * (1 - t) * cx + t * t * x2) * 3, ((1 - t) ** 2 * y0 + 2 * t * (1 - t) * cy + t * t * y2) * 3))
+    return out
+
+
+def stroke(points, width, colour):
+    return inked(lambda pen, _: pen.line(points, fill=255, width=max(2, int(round(width * 3))), joint='curve'), colour)
+
+
+# ---------------------------------------------------------------- what moves
+
+def swung(layer, top, bottom, sway, lift, drop, steps):
+    """Her hair or her skirt swung to each side in steps, lifted and dropped. It hangs from top and moves most at its end."""
+    t = np.clip((YS - top) / max(1.0, bottom - top), 0, 1.2) ** 1.5
     out = {}
-    plain = front({})
-    for name in ('hair_back', 'hair_front', 'shine'):
-        out[(name, 'default')] = picture(plain[name])
-    out[('collar', 'blouse')] = picture(plain['collar'])
-    out[('bust', 'blouse')] = picture(plain['bust'])
-    for tag, how in HAIR_BACK_FRAMES:
-        out[('hair_back', 'default@' + tag)] = picture(front(how)['hair_back'])
-    for tag, how in HAIR_FRONT_FRAMES:
-        out[('hair_front', 'default@' + tag)] = picture(front(how)['hair_front'])
-    for tag, down in BUST_FRAMES:
-        out[('bust', 'blouse@' + tag)] = picture(front({'bust': down})['bust'])
-    out[('head', 'plain')] = picture(plain['head'])
-    out[('head', 'blush')] = picture(front({'blush': 2})['head'])
-    for eyes in EYES:
-        looks = [(eyes, 0)] + ([(eyes + '_' + tag, gaze) for tag, gaze in GAZES] if eyes in GLANCING else [])
-        for name, gaze in looks:
-            drawn = front({'eyes': eyes, 'gaze': gaze})
-            out[('eyes', name)] = picture(drawn['eyes'])
-            if eyes in SEEING:
-                out[('iris', name)] = picture(drawn['iris'])
-                out[('glint', name)] = picture(drawn['glint'])
-    for mouth in MOUTHS:
-        out[('mouth', mouth)] = picture(front({'mouth': mouth})['mouth'])
-    for brows in BROWS:
-        out[('brows', brows)] = picture(front({'brows': brows})['brows'])
-    for legs in LEGS:
-        out[('legs', legs)] = picture(front({'legs': legs})['legs'])
-        for stance in LEG_FRAMES:
-            out[('legs', legs + '@' + stance)] = picture(front({'legs': legs, 'legs_frame': stance})['legs'])
-    for bottom in BOTTOMS:
-        out[('bottom', bottom)] = picture(front({'bottom': bottom})['bottom'])
-        if bottom != 'shorts':
-            for tag, how in SKIRT_FRAMES:
-                out[('bottom', bottom + '@' + tag)] = picture(front(dict(how, bottom=bottom))['bottom'])
-    for arms in ARMS:
-        drawn = front({'arms': arms})
-        out[('top', 'blouse/' + arms)] = picture(drawn['top'])
-        out[('arm', 'blouse/' + arms)] = picture(drawn['arm'])
-        out[('hand', arms)] = picture(drawn['hand'])
-    for emote in EMOTES:
-        out[('emote', emote)] = picture(front({'emote': emote})['emote'])
+    for n in range(1, steps + 1):
+        out['l%d' % n] = moved(layer, dx=-sway * n / steps * t)
+        out['r%d' % n] = moved(layer, dx=sway * n / steps * t)
+    out['uph'] = moved(layer, dy=-lift * 0.5 * t)
+    out['up'] = moved(layer, dy=-lift * t)
+    if drop:
+        out['downh'] = moved(layer, dy=drop * 0.5 * t)
+        out['down'] = moved(layer, dy=drop * t)
+    return out
+
+
+def bust_frames(layer):
+    """Her chest a little higher and lower than it rests: only the part of her top that moves."""
+    top, low = RIG['shoulders'], RIG['waist']
+    y0, peak, y1 = top + 0.30 * (low - top), top + 0.62 * (low - top), low - 2.0 * K
+    weight = np.where(YS < peak, smooth((YS - y0) / (peak - y0)), smooth((y1 - YS) / (y1 - peak)))
+    zone = ((YS > y0) & (YS < y1)).astype(np.float32)
+    steps = (('rest', 0), ('uph', -0.5), ('up', -1), ('d0h', 0.5), ('d1', 1), ('d1h', 1.5), ('d2', 2))
+    return {name: within(moved(layer, dy=by * PX * weight), zone) for name, by in steps}
+
+
+def skirt_frames(layer):
+    ys, _ = np.nonzero(layer[..., 3] > 0.5)
+    frames = swung(layer, RIG['skirt_top'], float(ys.max()), 4.5 * K, 6.0 * K, 0, 2)
+    for name in ('uph', 'up'):
+        frames[name] = moved(frames[name], dx=(XS - XC) * (0.03 if name == 'up' else 0.015) * np.clip((YS - RIG['skirt_top']) / 100.0 / K, 0, 1.2))
+    return frames
+
+
+def leg_frames(layer):
+    """Her knees giving as she lands, and each foot lifted for a step."""
+    floor, top, knee = float(RIG['floor']), float(RIG['legs_top']), float(RIG['knee'])
+    give = (floor - top - PX) / (floor - top)
+    out = {'land': sample(layer, XS + (XS - XC) * 0.012 * smooth(1 - np.abs(YS - knee) / (90 * K)), floor - (floor - YS) / give)}
+    for half, by in (('', 2.0), ('h', 1.0)):
+        lift = (floor - knee - by * PX) / (floor - knee)
+        raised = np.where(YS < knee, YS, knee + (YS - knee) / lift)
+        for name, side in (('step_l', XS < XC), ('step_r', XS >= XC)):
+            out[name + half] = sample(layer, XS, np.where(side, raised, YS))
+    return out
+
+
+# ---------------------------------------------------------------- her joints
+
+def turn(img, pivot, angle, to=None, size=1.0):
+    """The picture turned about a pivot by an angle, the pivot itself carried to another place and the picture made smaller if asked."""
+    px, py = pivot
+    tx, ty = to if to is not None else pivot
+    c, s = np.cos(angle) / size, np.sin(angle) / size
+    dx, dy = XS - tx, YS - ty
+    return sample(img, px + dx * c + dy * s, py - dx * s + dy * c)
+
+
+def angle_from(a, b):
+    return np.arctan2(b[1], b[0]) - np.arctan2(a[1], a[0])
+
+
+class Limb:
+    """
+    One arm or one leg as it was drawn, which can be bent. It is not cut at the joint and hinged: it is drawn in thin slices from
+    its root to its tip, each turned a little more than the last through the short stretch where the joint is, so that it curves the
+    way flesh does and no gap can open in it. Above its root it does not move at all, which keeps it joined to her body.
+    """
+    SLICE = 2
+
+    def __init__(self, layer, side, split, tip, root=0.07):
+        mask = (layer[..., 3] > 0.5) & side
+        rows = np.nonzero(mask.any(axis=1))[0]
+        self.first, self.last = int(rows[0]), int(rows[-1])
+        self.length = float(self.last - self.first)
+        self.left = np.zeros(H, np.float32)
+        self.right = np.zeros(H, np.float32)
+        middle = np.zeros(H, np.float32)
+        for y in range(self.first, self.last + 1):
+            cols = np.nonzero(mask[y])[0]
+            if cols.size:
+                self.left[y], self.right[y] = cols[0], cols[-1]
+            else:
+                self.left[y], self.right[y] = self.left[y - 1], self.right[y - 1]
+            middle[y] = (self.left[y] + self.right[y]) / 2.0
+        wide = int(10 * K) * 2 + 1
+        span = middle[self.first:self.last + 1]
+        self.middle = middle.copy()
+        self.middle[self.first:self.last + 1] = np.convolve(np.pad(span, wide // 2, mode='edge'), np.ones(wide) / wide, mode='valid')
+        self.root, self.joint, self.tip = (self.at(share) for share in (root, split, tip))
+        whole = within(layer, side)
+        self.paint = whole.copy()
+        self.paint[..., :3] *= self.paint[..., 3:]
+        bright = layer[..., :3].max(axis=2)
+        near = mask & (np.abs(YS - self.joint[1]) < 8 * K)
+        self.skin = np.median(layer[near & (bright > np.percentile(bright[near], 50))][:, :3], axis=0)
+        self.line = np.median(layer[mask & (bright < 0.5)][:, :3], axis=0) if (mask & (bright < 0.5)).any() else np.array(RIG['line'])
+        self.rows_of = np.zeros((H, W), np.float32)
+
+    def at(self, share):
+        y = self.first + share * self.length
+        return np.array([self.middle[int(y)], y])
+
+    def reach(self, target, outward, down=False):
+        """The two turns that put her hand or foot on the target, her elbow or knee bending outward or, if asked, downward."""
+        l1, l2 = np.linalg.norm(self.joint - self.root), np.linalg.norm(self.tip - self.joint)
+        to = np.asarray(target, np.float64) - self.root
+        far = float(np.clip(np.linalg.norm(to), abs(l1 - l2) + 1.0, l1 + l2 - 0.5))
+        to = to / max(1e-6, np.linalg.norm(to))
+        alpha = np.arccos(np.clip((l1 * l1 + far * far - l2 * l2) / (2 * l1 * far), -1, 1))
+        best = None
+        for sign in (1, -1):
+            c, s = np.cos(sign * alpha), np.sin(sign * alpha)
+            joint = self.root + l1 * np.array([to[0] * c - to[1] * s, to[0] * s + to[1] * c])
+            score = joint[1] + 0.3 * (joint[0] - XC) * outward if down else (joint[0] - XC) * outward
+            if best is None or score > best[0]:
+                best = (score, joint)
+        joint = best[1]
+        return wrapped(angle_from(self.joint - self.root, joint - self.root)), wrapped(angle_from(self.tip - self.joint, self.root + far * to - joint))
+
+    def bent(self, first, second, lift_lower=False):
+        """
+        Her limb with its upper half turned by the first angle and its lower half by the second. Returns two pictures with the
+        colour already times the alpha: the limb, and, if asked, its lower half apart so that it can be drawn over her hair.
+        """
+        paint = np.zeros((H, W, 4), np.float32)
+        self.rows_of[:] = 0
+        soft_root, soft_joint = 0.05 * self.length, 0.028 * self.length
+
+        def turned_at(y):
+            return (first * smooth((y - (self.root[1] - soft_root)) / (2 * soft_root))
+                    + (second - first) * smooth((y - (self.joint[1] - soft_joint)) / (2 * soft_joint)))
+
+        tops = list(range(self.first, self.last + 1, self.SLICE))
+        mids = [min(y + self.SLICE / 2.0, self.last) for y in tops]
+        angles = [float(turned_at(mid)) for mid in mids]
+        place = centre = None
+        angle = 0.0
+        knots = {}
+        for i, (y, mid, now) in enumerate(zip(tops, mids, angles)):
+            here = np.array([self.middle[int(mid)], mid])
+            if place is None:
+                place = here.copy()
+            else:
+                c, s = np.cos((now + angle) / 2.0), np.sin((now + angle) / 2.0)
+                step = here - centre
+                place = place + np.array([step[0] * c - step[1] * s, step[0] * s + step[1] * c])
+            centre, angle = here, now
+            for name, point in (('root', self.root), ('joint', self.joint)):
+                if name not in knots and mid >= point[1]:
+                    knots[name] = (place.copy(), (self.right[int(mid)] - self.left[int(mid)]) / 2.0)
+            # Where she bends, a slice turns away from its neighbours. On the outside of the bend that would leave a wedge
+            # open, and on the inside the two would cross. So a slice is not a strip but a wedge: it ends on the line half
+            # way between its own turn and its neighbour's, wider on the outside and narrower on the inside.
+            before = np.tan((now - angles[max(i - 1, 0)]) / 2.0)
+            after = np.tan((angles[min(i + 1, len(angles) - 1)] - now) / 2.0)
+            self.slice(paint, float(y), min(y + self.SLICE, self.last + 1.0), here, place, now, before, after)
+        for name, turn_here in (('root', first), ('joint', second - first)):
+            if abs(turn_here) > 0.12:
+                self.rounded(paint, knots[name][0], knots[name][1] * 1.6 + 8 * K)
+        if not lift_lower:
+            return paint, None
+        lower = (self.rows_of >= self.joint[1] + soft_joint + 2).astype(np.float32)[..., None]
+        return paint * (1 - lower), paint * lower
+
+    def rounded(self, paint, centre, radius):
+        """
+        The outline of her limb made whole round a joint. Bending leaves the edge there ragged and without its line, so within
+        reach of the joint the shape is smoothed and its line is drawn again along its edge.
+        """
+        x0, x1 = max(1, int(centre[0] - radius - 6)), min(W - 1, int(centre[0] + radius + 7))
+        y0, y1 = max(1, int(centre[1] - radius - 6)), min(H - 1, int(centre[1] + radius + 7))
+        if x0 >= x1 or y0 >= y1:
+            return
+        box = paint[y0:y1, x0:x1]
+        alpha = box[..., 3]
+        rgb = np.where(alpha[..., None] > 0.05, box[..., :3] / np.maximum(alpha[..., None], 0.05), self.skin)
+
+        def blurred(m, n):
+            out = m.astype(np.float32)
+            for _ in range(n):
+                p = np.pad(out, 1, mode='edge')
+                out = (p[:-2, 1:-1] + p[2:, 1:-1] + p[1:-1, :-2] + p[1:-1, 2:] + p[1:-1, 1:-1] * 2 + p[:-2, :-2] * 0.5 + p[:-2, 2:] * 0.5
+                       + p[2:, :-2] * 0.5 + p[2:, 2:] * 0.5) / 8.0
+            return out
+
+        def eroded(m):
+            p = np.pad(m, 1, mode='constant')
+            return m & p[:-2, 1:-1] & p[2:, 1:-1] & p[1:-1, :-2] & p[1:-1, 2:]
+
+        gy, gx = np.mgrid[y0:y1, x0:x1]
+        near = smooth((radius - np.hypot(gx - centre[0], gy - centre[1])) / (4.0 * K))
+        solid = blurred(alpha > 0.5, 3) > 0.5
+        edge = blurred(solid, 1)
+        inner = eroded(solid)
+        second_ring = eroded(inner)
+        ink = (1.0 * (solid & ~second_ring) + 0.5 * (second_ring & ~eroded(second_ring))) * near
+        dark = luma_of(rgb) < 0.5
+        rgb = rgb * (1 - ink[..., None] * ~dark[..., None]) + self.line * (ink[..., None] * ~dark[..., None])
+        new_alpha = alpha * (1 - near) + edge * near
+        box[..., :3] = rgb * new_alpha[..., None]
+        box[..., 3] = new_alpha
+        self.rows_of[y0:y1, x0:x1] = np.where((self.rows_of[y0:y1, x0:x1] == 0) & (new_alpha > 0.5), self.joint[1], self.rows_of[y0:y1, x0:x1])
+
+    def slice(self, out, top, bottom, centre, place, angle, before, after):
+        """One thin slice of her limb, turned and put in its place over what is already drawn. Its ends slant by before and after."""
+        reach = (self.right[int(centre[1])] - self.left[int(centre[1])]) / 2.0 + 4.0
+        grow = int(np.ceil(reach * max(abs(before), abs(after)))) + 2
+        rows = slice(max(0, int(top) - grow), min(H, int(bottom) + grow + 1))
+        x0, x1 = float(self.left[rows].min()) - 2, float(self.right[rows].max()) + 2
+        c, s = np.cos(angle), np.sin(angle)
+        corners = np.array([(x, y) for x in (x0, x1) for y in (top - grow, bottom + grow)]) - centre
+        spots = place + np.stack([corners[:, 0] * c - corners[:, 1] * s, corners[:, 0] * s + corners[:, 1] * c], axis=1)
+        ax, bx = max(0, int(np.floor(spots[:, 0].min())) - 1), min(W, int(np.ceil(spots[:, 0].max())) + 2)
+        ay, by = max(0, int(np.floor(spots[:, 1].min())) - 1), min(H, int(np.ceil(spots[:, 1].max())) + 2)
+        if ax >= bx or ay >= by:
+            return
+        gy, gx = np.mgrid[ay:by, ax:bx].astype(np.float32)
+        dx, dy = gx - place[0], gy - place[1]
+        sx = centre[0] + dx * c + dy * s
+        sy = centre[1] - dx * s + dy * c
+        side = sx - centre[0]
+        inside = ((sy - bottom <= side * after + 0.75) & (top - sy <= side * before + 0.75) & (sy >= rows.start) & (sy <= rows.stop - 1)
+                  & (sx >= x0) & (sx <= x1)).astype(np.float32)
+        fx0 = np.clip(np.floor(sx).astype(int), 0, W - 2)
+        fy0 = np.clip(np.floor(sy).astype(int), 0, H - 2)
+        fx = np.clip(sx - fx0, 0, 1)[..., None]
+        fy = np.clip(sy - fy0, 0, 1)[..., None]
+        paint = self.paint
+        got = ((paint[fy0, fx0] * (1 - fx) + paint[fy0, fx0 + 1] * fx) * (1 - fy)
+               + (paint[fy0 + 1, fx0] * (1 - fx) + paint[fy0 + 1, fx0 + 1] * fx) * fy) * inside[..., None]
+        out[ay:by, ax:bx] = got + out[ay:by, ax:bx] * (1 - got[..., 3:])
+        self.rows_of[ay:by, ax:bx] = np.where(got[..., 3] > 0.5, sy, self.rows_of[ay:by, ax:bx])
+
+
+def luma_of(rgb):
+    return rgb[..., 0] * 0.299 + rgb[..., 1] * 0.587 + rgb[..., 2] * 0.114
+
+
+def wrapped(angle):
+    """An angle as the short way round."""
+    return (angle + np.pi) % (2 * np.pi) - np.pi
+
+
+def plain(paint):
+    """A picture whose colour was kept times its alpha, as an ordinary one."""
+    out = paint.copy()
+    out[..., :3] = np.where(out[..., 3:] > 0.003, out[..., :3] / np.maximum(out[..., 3:], 0.003), 0)
+    return out
+
+
+def stacked(below, above):
+    return above + below * (1 - above[..., 3:])
+
+
+WAY = 4                     # the pictures of her arms between her resting pose and each other pose
+REST = 'clasp'
+OVER_HAIR = ('chest', 'cheek', 'think', 'yawn')
+ELBOWS_OUT = ('clasp', 'hips', 'stretch')
+
+
+def arm_poses(arm):
+    """
+    Her two arms in every pose, and on the way to each from the pose she rests in. Between two poses it is the turn of her
+    shoulders and elbows that is divided, not the path of her hands, so her arms swing the way arms do. For each picture: what
+    goes under her hair, and what goes over it when a hand comes up in front of her.
+    """
+    left, right = Limb(arm, XS < XC, 0.46, 0.90), Limb(arm, XS >= XC, 0.46, 0.90)
+    chin, top, waist, crown = RIG['chin'], RIG['shoulders'], RIG['waist'], RIG['hair'][1]
+    fx0 = RIG['face'][0]
+    mx, my = RIG['mouth'][0], RIG['mouth'][1]
+    hip, belt = RIG['hip_half'], RIG['skirt_top']
+    waving = (left.root[0] - 44 * K, crown + 58 * K)
+    if drawn('arm.wave'):                               # the wave was drawn: her arm goes up to where the drawing has her hand
+        there = (load('arm.wave')[..., 3] > 0.5) & (XS < XC)
+        rows = np.nonzero(there.any(axis=1))[0]
+        hand = there & (YS < rows[0] + 0.16 * (rows[-1] - rows[0]))
+        waving = (float(XS[hand].mean()), float(YS[hand].mean()) + 6 * K)
+    # where each hand goes, hers on the left of the picture and then the other; None leaves an arm at her side
+    goals = {
+        'clasp': ((XC - 8 * K, belt + 60 * K), (XC + 8 * K, belt + 60 * K)),
+        'hips': ((XC - hip + 8 * K, waist + 26 * K), (XC + hip - 8 * K, waist + 26 * K)),
+        'chest': ((XC - 6 * K, top + 0.58 * (waist - top)), None),
+        'cheek': ((fx0 + 6 * K, chin - 16 * K), (XC + 26 * K, waist - 22 * K)),
+        'think': ((XC - 10 * K, chin + 4 * K), (XC + 30 * K, waist - 26 * K)),
+        'wave': (waving, None),
+        'wave2': ((waving[0] + 20 * K, waving[1] - 4 * K), None),
+        'cheer': ((left.root[0] - 14 * K, top - 4 * K), (right.root[0] + 14 * K, top - 4 * K)),
+        'cheer2': ((left.root[0] - 16 * K, top - 16 * K), (right.root[0] + 16 * K, top - 16 * K)),
+        'stretch': ((left.root[0] - 26 * K, crown + 46 * K), (right.root[0] + 26 * K, crown + 46 * K)),
+        'yawn': ((mx - 2 * K, my + 4 * K), None),
+    }
+    turns = {'side': ((0.0, 0.0), (0.0, 0.0))}
+    for name, (to_left, to_right) in goals.items():
+        down = name not in ELBOWS_OUT
+        turns[name] = (left.reach(to_left, -1, down) if to_left else (0.0, 0.0), right.reach(to_right, 1, down) if to_right else (0.0, 0.0))
+    out = {}
+    for name, held in turns.items():
+        steps = [('', 1.0)]
+        if name != REST and not name.endswith('2'):
+            steps += [('~%d' % n, n / (WAY + 1.0)) for n in range(1, WAY + 1)]
+        for mark, share in steps:
+            ease = float(smooth(share))
+            under = np.zeros((H, W, 4), np.float32)
+            above = np.zeros((H, W, 4), np.float32)
+            for limb, start, end, leads in ((left, turns[REST][0], held[0], True), (right, turns[REST][1], held[1], False)):
+                first = start[0] + wrapped(end[0] - start[0]) * ease
+                second = start[1] + wrapped(end[1] - start[1]) * ease
+                body, lower = limb.bent(first, second, name in OVER_HAIR and leads and share > 0.45)
+                under = stacked(under, body)
+                if lower is not None:
+                    above = stacked(above, lower)
+            out[name + mark] = (plain(under), plain(above) if above[..., 3].any() else None)
+    return out
+
+
+def rocked(arm, degrees):
+    """Her raised forearms turned a little about their elbows, which are the lowest point of an arm whose hand is up."""
+    out = arm
+    for side, sign in ((XS < XC, 1.0), (XS >= XC, -1.0)):
+        mask = (arm[..., 3] > 0.5) & side
+        rows = np.nonzero(mask.any(axis=1))[0]
+        if rows.size == 0 or rows[-1] > RIG['waist'] + 20 * K:
+            continue                                    # this arm hangs: nothing to rock
+        low = mask & (YS > rows[-1] - 8 * K)
+        elbow = (float(XS[low].mean()), float(YS[low].mean()))
+        outer = (XS - elbow[0]) * sign < -2 * K          # her forearm runs outward and up from her elbow
+        weight = np.clip(((elbow[0] - XS) * sign - 2 * K) / (10 * K), 0, 1) * side
+        turned = turn(arm, elbow, np.radians(degrees) * sign)
+        out = over(within(out, 1 - (outer & side).astype(np.float32)), within(turned, (weight > 0).astype(np.float32)))
+    return out
+
+
+def asleep_parts(parts):
+    """Her lying on her back as seen from above: a hand by her head, a hand on her stomach, a knee turned out, her head to one side."""
+    arm = load('arm.limbs')
+    left, right = Limb(arm, XS < XC, 0.46, 0.90), Limb(arm, XS >= XC, 0.46, 0.90)
+    arms = np.zeros((H, W, 4), np.float32)
+    for limb, goal, outward in ((left, (left.root[0] - 30 * K, RIG['chin'] - 46 * K), -1), (right, (XC + 6 * K, RIG['waist'] - 34 * K), 1)):
+        arms = stacked(arms, limb.bent(*limb.reach(goal, outward))[0])
+    arms = plain(arms)
+    neck = (XC, RIG['chin'] + 10 * K)
+    out = {('hand', 'cheek'): blank()}
+    for top in TOPS:
+        out[('arm', top + '/cheek')] = arms
+        out[('top', top + '/cheek')] = parts[('top', top + '/side')]
+        out[('bust', top)] = parts[('bust', top)]
+        out[('bust', top + '@up')] = parts[('bust', top + '@up')]
+    for (part, form), picture in parts.items():
+        if part == 'legs' and '@' not in form:
+            limb = Limb(picture, XS >= XC, (RIG['knee'] - RIG['legs_top']) / float(RIG['floor'] - RIG['legs_top']), 0.93, 0.12)
+            out[(part, form)] = over(within(picture, XS < XC), plain(limb.bent(*limb.reach(limb.tip + np.array([34 * K, -52 * K]), 1))[0]))
+        elif part == 'bottom' and '@' not in form:
+            out[(part, form)] = picture
+        elif (part in ('hair_back', 'hair_front', 'shine') and form == 'default') or part == 'head' or (part, form) in (
+                ('eyes', 'closed'), ('eyes', 'half'), ('iris', 'half'), ('glint', 'half'), ('mouth', 'o'), ('mouth', 'small'), ('mouth', 'smile'),
+                ('brows', 'neutral')):
+            out[(part, form)] = turn(picture, neck, np.radians(-7.0))
+    return out
+
+
+# ---------------------------------------------------------------- her face
+
+def eye_zone(box, grow=4.0):
+    x0, y0, x1, y1 = box
+    return ((XS >= x0 - grow * K) & (XS <= x1 + grow * K) & (YS >= y0 - (grow + 8) * K) & (YS <= y1 + grow * K)).astype(np.float32)
+
+
+def taller(layer, by):
+    """Her eyes opened further: each stretched up from its lower lid."""
+    out = blank()
+    for box in RIG['eyes']:
+        low = box[3] + 1.0
+        mid = (box[0] + box[2]) / 2.0
+        out = over(out, within(sample(layer, mid + (XS - mid) / (1 + (by - 1) * 0.25), low - (low - YS) / by), eye_zone(box)))
+    return out
+
+
+def lids(kind, colour):
+    """Her eyes shut: a lash line that curves down in sleep and up in a smile."""
+    out = blank()
+    for box in RIG['eyes']:
+        x0, y0, x1, y1 = box
+        mid, at = (x0 + x1) / 2.0, y0 + 0.66 * (y1 - y0)
+        bend = (3.2 if kind == 'closed' else -4.2) * K
+        out = over(out, stroke(curve(((x0 + 0.5, at - bend * 0.5), (mid, at + bend * 0.5), (x1 - 0.5, at - bend * 0.5))), 2.4 * K, colour))
+    return out
+
+
+def lowered(eyes, iris, glint, colour, skin):
+    """Her eyes half way through a blink: the lid come down over the top of them."""
+    cover, line = blank(), blank()
+    for box in RIG['eyes']:
+        x0, y0, x1, y1 = box
+        cut = y0 + 0.52 * (y1 - y0)
+        zone = eye_zone(box, 1.0) * (YS < cut)
+        cover[..., :3] = skin
+        cover[..., 3] = np.maximum(cover[..., 3], zone * (eyes[..., 3] > 0.05))
+        line = over(line, stroke(curve(((x0 + 0.5, cut + 0.6 * K), (( x0 + x1) / 2.0, cut - 1.4 * K), (x1 - 0.5, cut + 0.6 * K))), 2.4 * K, colour))
+    keep = 1 - cover[..., 3]
+    return over(over(within(eyes, keep), cover), line), within(iris, keep), within(glint, keep)
+
+
+def only(layer, index):
+    return within(layer, eye_zone(RIG['eyes'][index], 6.0))
+
+
+def mouth(kind, line):
+    mx, my = RIG['mouth'][0], RIG['mouth'][1]
+    red, tongue = np.array([0.56, 0.17, 0.21]), np.array([0.93, 0.5, 0.52])
+
+    def arc(half, dip, lift=0.0, width=2.0):
+        return stroke(curve(((mx - half * K, my - lift * K), (mx, my + dip * K), (mx + half * K, my - lift * K))), width * K, line)
+
+    def gape(half, tall, teeth, tongue_in=True):
+        half, tall = half * K, tall * K
+        def draw(pen, inside):
+            shape = curve(((mx - half, my - 1.5 * K), (mx, my - 1.5 * K + tall * 2), (mx + half, my - 1.5 * K))) + [((mx - half) * 3, (my - 1.5 * K) * 3)]
+            inside.polygon(shape, fill=255)
+            pen.line(shape, fill=255, width=max(2, int(round(1.5 * K * 3))), joint='curve')
+        out = inked(draw, line, red)
+        hole = (out[..., 3] > 0.9) & (np.abs(out[..., 0] - red[0]) < 0.05)
+        if teeth:
+            white = inked(lambda pen, inside: inside.rectangle(((mx - half) * 3, (my - 1.5 * K) * 3, (mx + half) * 3, (my + 1.2 * K) * 3), fill=255), line, np.array([1.0, 1.0, 1.0]))
+            out = over(out, within(white, hole))
+        elif tongue_in:
+            blob = inked(lambda pen, inside: inside.ellipse(((mx - half * 0.55) * 3, (my + tall * 0.5) * 3, (mx + half * 0.55) * 3, (my + tall * 1.5) * 3), fill=255), line, tongue)
+            out = over(out, within(blob, hole))
+        return out
+
+    if kind == 'smile':
+        return arc(7.0, 3.6, 1.0)
+    if kind == 'small':
+        return arc(3.5, 1.0, 0.0)
+    if kind == 'flat':
+        return arc(6.0, 0.0)
+    if kind == 'pout':
+        return arc(5.0, -2.6, -1.6)
+    if kind == 'wavy':
+        return stroke([((mx + (i * 0.5 - 7) * K) * 3, (my + 1.3 * K * np.sin(i * 0.5 * np.pi * 3 / 14.0)) * 3) for i in range(29)], 1.9 * K, line)
+    if kind == 'open':
+        return gape(5.5, 3.4, False)
+    if kind == 'ah':
+        return gape(4.5, 2.2, False, False)
+    if kind == 'ee':
+        return gape(6.5, 1.9, True)
+    if kind == 'grin':
+        return gape(8.5, 4.6, True)
+    if kind == 'o':
+        ring = ((mx - 3.2 * K) * 3, (my - 2.5 * K) * 3, (mx + 3.2 * K) * 3, (my + 5 * K) * 3)
+        return inked(lambda pen, inside: (inside.ellipse(ring, fill=255), pen.ellipse(ring, outline=255, width=max(2, int(round(1.5 * K * 3))))), line, red)
+    raise ValueError(kind)
+
+
+def brows(kind):
+    """Her brows over her fringe, in greys that take the colour of her hair."""
+    grey = np.array([0.34, 0.34, 0.34])
+    out = blank()
+    for index, box in enumerate(RIG['eyes']):
+        x0, y0, x1, _ = box
+        seen = RIG.get('brows', [None, None])[index]
+        inner, outer = (x1, x0) if index == 0 else (x0, x1)
+        at = ((seen[1] + seen[3]) / 2.0 if seen else y0 - 7.0 * K) - (3.0 * K if kind == 'raised' else 0.0)
+        tilt = {'worried': -3.2, 'stern': 3.0}.get(kind, 0.0) * K
+        rise = (1.6 if kind in ('neutral', 'raised') else 0.4) * K
+        out = over(out, stroke(curve(((inner, at + tilt), ((inner + outer) / 2.0, at - rise), (outer, at - tilt * 0.6 + 1.0 * K))), 2.0 * K, grey))
+    return out
+
+
+# ---------------------------------------------------------------- her parts
+
+def layers():
+    """Every part of her standing and facing us, as layers: part, then form, then the picture."""
+    RIG.update(json.load(open(os.path.join(ART, 'rig.json'))))
+    line = np.array(RIG['line'])
+    parts = {}
+
+    def put(part, form, picture):
+        parts[(part, form)] = picture
+
+    back = whole_hair(load('hair_back.default'))
+    put('hair_back', 'default', back)
+    for name, picture in swung(back, RIG['chin'], RIG['hair'][3], 10.0 * K, 7.0 * K, 4.0 * K, 4).items():
+        put('hair_back', 'default@' + name, picture)
+    front = load('hair_front.default')
+    put('hair_front', 'default', front)
+    for name, picture in swung(front, RIG['eye_y'], RIG['waist'], 3.0 * K, 4.0 * K, 0, 2).items():
+        put('hair_front', 'default@' + name, picture)
+    put('shine', 'default', load('shine.default'))
+
+    for form in LEGS:
+        picture = load('legs.' + form)
+        put('legs', form, picture)
+        for name, frame in leg_frames(picture).items():
+            put('legs', form + '@' + name, frame)
+
+    skirt = load('bottom.skirt')
+    top, hem, lace = float(RIG['skirt_top']), float(RIG['hem']), 16.0 * K
+    short = sample(skirt, XS, np.where(YS > top + (hem - lace - top) * 0.80, YS + (hem - top - lace) * 0.20, top + (YS - top) / 0.80))
+    reach = 2.05
+    flare = 1 + 0.10 * np.clip((YS - hem) / (hem - top), 0, 1.2)
+    long = sample(skirt, XC + (XS - XC) / flare,
+                  np.where(YS > top + (hem - lace - top) * reach, YS - (hem - top - lace) * (reach - 1), top + (YS - top) / reach))
+    for form, picture in (('skirt', skirt), ('skirt_short', short), ('skirt_long', long), ('shorts', load('bottom.shorts'))):
+        put('bottom', form, picture)
+        if form != 'shorts':
+            for name, frame in skirt_frames(picture).items():
+                put('bottom', form + '@' + name, frame)
+
+    rows = np.nonzero(skirt[..., 3] > 0.5)
+    RIG['hip_half'] = float(np.abs(rows[1][np.abs(rows[0] - (RIG['waist'] + 26 * K)) < 2] - XC).max())
+    poses = arm_poses(load('arm.limbs'))
+    poses['side'] = (load('arm.side'), None)                 # at her sides her arms are as they were drawn, hair and all over them
+    for pose in ARMS:                                        # a pose that was drawn is better than one that was bent
+        if pose != 'side' and drawn('arm.' + pose):
+            poses[pose] = (load('arm.' + pose), load('hand.' + pose) if drawn('hand.' + pose) else None)
+            if pose + '2' in ARMS and not drawn('arm.' + pose + '2'):
+                poses[pose + '2'] = (rocked(poses[pose][0], -7.0 if pose == 'wave' else 5.0), poses[pose][1])
+    nothing = blank()
+    for pose, (under, above) in poses.items():
+        put('hand', pose, above if above is not None else nothing)
+        for top in TOPS:                                     # her arms are bare in every top, so they are the same pictures
+            put('arm', top + '/' + pose, under)
+    for top in TOPS:
+        body = load('top.' + top)
+        for pose in ARMS:
+            put('top', top + '/' + pose, body)
+        for name, picture in bust_frames(body).items():
+            put('bust', top if name == 'rest' else top + '@' + name, picture)
+
+    put('head', 'blush', load('head.blush'))
+    put('head', 'plain', load('head.plain'))
+    eyes, iris, glint = load('eyes.half'), load('iris.half'), load('glint.half')
+    lash = np.median(eyes[(eyes[..., 3] > 0.9) & (eyes[..., :3].max(axis=2) < 0.45)][:, :3], axis=0)
+    sets = {'half': (eyes, iris, glint), 'open': tuple(taller(p, 1.12) for p in (eyes, iris, glint)),
+            'wide': tuple(taller(p, 1.30) for p in (eyes, iris, glint)), 'lid': lowered(eyes, iris, glint, lash, np.array(RIG['skin']))}
+    sets['wink'] = (over(only(sets['open'][0], 0), only(lids('happy', lash), 1)), only(sets['open'][1], 0), only(sets['open'][2], 0))
+    for form, (white, colour, light) in sets.items():
+        put('eyes', form, white)
+        put('iris', form, colour)
+        put('glint', form, light)
+    for form in GLANCING:
+        white, colour, light = sets[form]
+        room = np.clip(((white[..., 3] > 0.5) & (white[..., :3].min(axis=2) > 0.8)) + (colour[..., 3] > 0.5), 0, 1).astype(np.float32)
+        for name, by in (('l', -3.0 * K), ('r', 3.0 * K)):
+            put('eyes', form + '_' + name, white.copy())
+            put('iris', form + '_' + name, within(moved(colour, dx=by), room))
+            put('glint', form + '_' + name, within(moved(light, dx=by), room))
+    put('eyes', 'closed', lids('closed', lash))
+    put('eyes', 'happy', lids('happy', lash))
+    put('mouth', 'smug', load('mouth.smug'))
+    for kind in MOUTHS[1:]:
+        put('mouth', kind, mouth(kind, line))
+    for kind in BROWS:
+        put('brows', kind, brows(kind))
+    return parts
+
+
+def whole_hair(hair):
+    """Her long hair with the part her body hides made to look like hair: it was filled in flat, and shows when her arms move."""
+    hidden = load('hair_fill.default')[..., 3]
+    left, top, right, bottom = RIG['hair']
+    ends = bottom - (24 + 18 * np.abs(np.sin(XS * np.pi / (24.0 * K)))) * K
+    hair = hair.copy()
+    hair[..., 3] *= 1 - hidden * (YS > ends)
+    strands = blank()
+    for i, x in enumerate(np.linspace(left + 24 * K, right - 24 * K, 15)):
+        lean = (x - XC) * 0.16
+        points = curve(((x - lean * 0.7, top + 30 * K), (x + lean * 0.1, (top + bottom) / 2.0), (x + lean, bottom - (26 + 9 * (i % 3)) * K)))
+        strands = over(strands, stroke(points, 1.4 * K, np.array([0.45, 0.45, 0.45])))
+    strands[..., 3] *= 0.5 * hidden * (hair[..., 3] > 0.5)
+    return over(hair, strands)
+
+
+def tiles(parts, size=TILE, box=None):
+    """The layers at the size of the game. A layer used for many forms is one tile."""
+    made = {}
+    out = {}
+    for key, picture in parts.items():
+        if id(picture) not in made:
+            made[id(picture)] = shrink(picture, size, box)
+        out[key] = made[id(picture)]
+    return out
+
+
+def signs(folder, names, times=1):
+    """The small signs over her head. They are drawn at the size of the game already."""
+    out = {}
+    for name in names:
+        picture = Image.open(os.path.join(ART, folder, name + '.png')).convert('RGBA')
+        out[('emote', name)] = picture.resize((picture.size[0] * times, picture.size[1] * times), Image.NEAREST) if times > 1 else picture
     return out
 
 
 def face_tiles(parts):
-    """Her face for the sidebar: the same parts at rest, cut out around her head and shoulders."""
+    """Her head and shoulders for the sidebar: the same layers through a small window."""
+    x, y = (RIG['face'][0] + RIG['face'][2]) / 2.0, RIG['hair'][1] - 4.0 * K
+    tall = 150.0 * K
+    wide = tall * 52 / 64
+    keep = {key: picture for key, picture in parts.items() if key[0] in FACE_ORDER and '@' not in key[1]
+            and (key[0] not in ('top', 'arm') or key[1].endswith('/side'))}
+    return tiles(keep, (52, 64), (x - wide / 2, y, x + wide / 2, y + tall))
+
+
+def other_way(form):
+    if '@' not in form:
+        return form
+    name, frame = form.split('@')
+    turned = {'step_l': 'step_r', 'step_r': 'step_l', 'step_lh': 'step_rh', 'step_rh': 'step_lh'}.get(frame, frame)
+    if frame[0] in 'lr' and frame[1:].isdigit():
+        turned = ('r' if frame[0] == 'l' else 'l') + frame[1:]
+    return name + '@' + turned
+
+
+def back_parts(parts):
+    """Her from behind: her figure the other way round, and her hair over all of it."""
     out = {}
-    for (name, form_name), image in parts.items():
-        if name not in FACE_ORDER or '@' in form_name or (name in ('top', 'arm') and form_name != 'blouse/side'):
-            continue
-        out[(name, form_name)] = image.crop(FACE_WINDOW)
+    for (part, form), picture in parts.items():
+        if part in ('legs', 'bottom'):
+            out[(part, other_way(form))] = mirror(picture)
+    for top in TOPS:
+        out[('top', top + '/side')] = mirror(parts[('top', top + '/side')])
+    out[('hand', 'side')] = mirror(parts[('arm', 'blouse/side')])
+    behind = mirror(parts[('hair_back', 'default')])
+    bottom = RIG['hair'][3]
+    out[('hair_back', 'default')] = behind
+    for name, picture in swung(behind, RIG['chin'], bottom, 10.0 * K, 7.0 * K, 4.0 * K, 4).items():
+        out[('hair_back', 'default@' + name)] = picture
+    out[('shine', 'default')] = mirror(parts[('shine', 'default')])
     return out
 
 
-# Her from behind, for when she turns round. Her hair is in front of everything then, and there is no face. She is drawn
-# with the light on the other side and every picture is turned over left to right, so what was on our left is on our right,
-# as it is when someone turns their back, and the light is at the top left again.
-BEHIND_ORDER = ('legs', 'bottom', 'top', 'hand', 'hair_back', 'shine', 'emote')
-
-
-def turned_over(layer):
-    """A picture turned over left to right and put back on her centre line."""
-    flipped = picture(layer).transpose(Image.FLIP_LEFT_RIGHT)
-    out = Image.new('RGBA', flipped.size, (0, 0, 0, 0))
-    out.paste(flipped, (1, 0))
-    return out
-
-
-def other_way(how, name):
-    """The same frame swung the other way, because the picture will be turned over."""
-    return {key: -value if key == name else value for key, value in how.items()}
-
-
-def back_tiles(parts):
-    """Her parts seen from behind, in every frame they can take. The signs over her head are the ones she has from the front."""
-    global LIGHT, SIDE
-    lit, side = LIGHT, SIDE
-    LIGHT, SIDE = np.array([0.50, -0.60, 0.62]), -1
-    try:
-        def seen(extra, name):
-            return turned_over(front(dict(extra, behind=True))[name])
-
-        out = {}
-        rest = front({'behind': True})
-        for layer, name, form_name in (('hair_behind', 'hair_back', 'default'), ('shine_back', 'shine', 'default'), ('top_back', 'top', 'blouse/side'),
-                                       ('hand_back', 'hand', 'side')):
-            out[(name, form_name)] = turned_over(rest[layer])
-        for tag, how in HAIR_BACK_FRAMES:
-            out[('hair_back', 'default@' + tag)] = seen(other_way(how, 'back'), 'hair_behind')
-        for legs in LEGS:
-            out[('legs', legs)] = seen({'legs': legs}, 'legs')
-            # turned over, the foot on our left is the one that was on our right
-            for stance, drawn_as in (('land', 'land'), ('step_l', 'step_r'), ('step_r', 'step_l')):
-                out[('legs', legs + '@' + stance)] = seen({'legs': legs, 'legs_frame': drawn_as}, 'legs')
-        for bottom in BOTTOMS:
-            out[('bottom', bottom)] = seen({'bottom': bottom}, 'bottom')
-            if bottom != 'shorts':
-                for tag, how in SKIRT_FRAMES:
-                    out[('bottom', bottom + '@' + tag)] = seen(dict(other_way(how, 'skirt_sway'), bottom=bottom), 'bottom')
-    finally:
-        LIGHT, SIDE = lit, side
-    for emote in EMOTES:
-        out[('emote', emote)] = parts[('emote', emote)]
-    return out
-
-
-# How she lies when she sleeps: on her side with her cheek on her hand. She is drawn standing, with everything that hangs
-# pulled towards the ground she will be lying on, and then every picture is turned over. Her legs, her skirt and her colours
-# are still the player's own.
-LIE = {'arms': 'cheek', 'eyes': 'closed', 'mouth': 'smile', 'back': -9.0, 'front_sway': -5.0, 'skirt_sway': -4.0, 'bust_x': -2.5, 'lean': -13.0}
-LYING_ORDER = ('shadow',) + ORDER
-LYING_SIZE = (240, 120)
-# The Z over her head while she sleeps, as rows of pixels, small to large.
-ZED = (("ZZZ", ".Z.", "ZZZ"), ("ZZZZ", "..Z.", ".Z..", "ZZZZ"), ("ZZZZZZ", "....Z.", "...Z..", "..Z...", ".Z....", "ZZZZZZ"))
-
-
-def lying_tiles():
-    """Her parts for sleeping, and the row of the picture that is the ground she lies on."""
-    global LIGHT, SIDE
-    lit, side = LIGHT, SIDE
-    # lit from the top right here, which is the top left once she is laid on her side
-    LIGHT, SIDE = np.array([0.60, -0.50, 0.62]), -1
-    try:
-        def laid(extra, name):
-            return picture(front(dict(LIE, **extra))[name]).rotate(90, expand=True)
-
-        out = {}
-        rest = front(LIE)
-        for name, form_name in (('hair_back', 'default'), ('hair_front', 'default'), ('shine', 'default'), ('collar', 'blouse'), ('bust', 'blouse'),
-                                ('top', 'blouse/cheek'), ('arm', 'blouse/cheek'), ('hand', 'cheek'), ('head', 'plain'), ('eyes', 'closed'),
-                                ('mouth', 'smile'), ('brows', 'neutral')):
-            out[(name, form_name)] = picture(rest[name]).rotate(90, expand=True)
-        out[('bust', 'blouse@up')] = laid({'bust': -1}, 'bust')
-        out[('head', 'blush')] = laid({'blush': 2}, 'head')
-        for mouth in ('small', 'o'):
-            out[('mouth', mouth)] = laid({'mouth': mouth}, 'mouth')
-        stirring = front(dict(LIE, eyes='half'))
-        for name in ('eyes', 'iris', 'glint'):
-            out[(name, 'half')] = picture(stirring[name]).rotate(90, expand=True)
-        for legs in LEGS:
-            out[('legs', legs)] = laid({'legs': legs}, 'legs')
-        for bottom in BOTTOMS:
-            out[('bottom', bottom)] = laid({'bottom': bottom}, 'bottom')
-    finally:
-        LIGHT, SIDE = lit, side
-
-    # the ground is under the lowest part of her body. Her hair lies on it and goes no lower, and she throws a soft shadow on it
-    solid = np.zeros((LYING_SIZE[1], LYING_SIZE[0]), bool)
-    for (name, form_name), image in out.items():
-        if name in ('legs', 'bottom', 'top', 'bust', 'arm', 'hand'):
-            solid |= np.asarray(image)[..., 3] > 0
-    ground = int(np.flatnonzero(solid.any(axis=1))[-1])
-    for key in [key for key in out if key[0] in ('hair_back', 'hair_front')]:
-        hair = np.array(out[key])
-        hair[ground + 1:] = 0
-        out[key] = picture(hair)
-        solid |= hair[..., 3] > 0
-    columns = solid[max(0, ground - 30):ground + 1].any(axis=0)
-    columns = columns | np.roll(columns, 1) | np.roll(columns, -1) | np.roll(columns, 2) | np.roll(columns, -2)
-    shadow = np.zeros((LYING_SIZE[1], LYING_SIZE[0], 4), np.uint8)
-    for dy, alpha in ((-1, 60), (0, 96), (1, 96), (2, 48)):
-        y = ground + dy
-        if 0 <= y < LYING_SIZE[1]:
-            shadow[y, columns] = (16, 10, 20, alpha)
-    out[('shadow', 'default')] = picture(shadow)
-
-    # the Z's rise from above her head, one more each beat
-    head_at = np.flatnonzero((np.asarray(out[('head', 'plain')])[..., 3] > 0).any(axis=0))
-    x0 = int(head_at[-1]) - 4
-    spots = ((x0, 30), (x0 + 6, 21), (x0 + 13, 9))
-    for count in (1, 2, 3):
-        im = np.zeros((LYING_SIZE[1], LYING_SIZE[0], 4), np.uint8)
-        for (x, y), rows_of in zip(spots[:count], ZED[:count]):
-            for dy, row in enumerate(rows_of):
-                for dx, letter in enumerate(row):
-                    if letter == 'Z':
-                        for ox, oy in ((-1, 0), (1, 0), (0, -1), (0, 1)):
-                            if im[y + dy + oy, x + dx + ox, 3] == 0:
-                                im[y + dy + oy, x + dx + ox] = INK['ink']
-            for dy, row in enumerate(rows_of):
-                for dx, letter in enumerate(row):
-                    if letter == 'Z':
-                        im[y + dy, x + dx] = INK['white']
-        out[('emote', 'zzz%d' % count)] = picture(im)
-    return out, ground
-
-
-def tinted(image, colour):
-    """What the game does to a grey part: every pixel times the player's colour."""
-    r, g, b = colour
-    bands = image.split()
-    return Image.merge('RGBA', (bands[0].point(lambda v: v * r // 255), bands[1].point(lambda v: v * g // 255),
-                                bands[2].point(lambda v: v * b // 255), bands[3]))
-
-
-def dressed(parts, order, look, size):
-    """
-    One picture of her from her parts, the way the game stacks them. For looking at, not for the game. `look` may carry
-    'frames': which frame of which part, as in {'hair_back': 'l1', 'bust': 'd1'}.
-    """
-    arms = look.get('arms', 'chest')
-    eyes = look.get('eyes', 'half')
-    chosen = {'shadow': 'default', 'hair_back': 'default', 'hair_front': 'default', 'shine': 'default', 'head': 'blush' if look.get('blush') else 'plain',
-              'legs': look.get('legs', 'thigh_highs'), 'bottom': look.get('bottom', 'skirt'), 'top': 'blouse/' + arms, 'bust': 'blouse',
-              'collar': 'blouse', 'arm': 'blouse/' + arms, 'hand': arms, 'eyes': eyes, 'iris': eyes, 'glint': eyes,
-              'mouth': look.get('mouth', 'smug'), 'brows': look.get('brows', 'neutral'), 'emote': look.get('emote')}
-    for name in ('top', 'arm'):
-        if (name, chosen[name]) not in parts:
-            chosen[name] = 'blouse/side'
-    for name, frame in look.get('frames', {}).items():
-        if (name, '%s@%s' % (chosen[name], frame)) in parts:
-            chosen[name] = '%s@%s' % (chosen[name], frame)
-    out = Image.new('RGBA', size, (0, 0, 0, 0))
-    for name in order:
-        image = parts.get((name, chosen.get(name)))
-        if image is None:
-            continue
-        if name in TINT:
-            image = tinted(image, look[TINT[name] + '_rgb'])
-        out.alpha_composite(image)
-    return out
-
-
-def hexrgb(text):
-    return rgb(text)[:3]
-
-
-TRIES = (
-    ('lilac, pink eyes', {'hair_rgb': hexrgb('#b98ce0'), 'eyes_rgb': hexrgb('#ff5fb0')}),
-    ('rose, red eyes, short skirt, wave', {'hair_rgb': hexrgb('#e08aa6'), 'eyes_rgb': hexrgb('#f0406e'), 'bottom': 'skirt_short', 'arms': 'wave',
-                                           'eyes': 'open', 'mouth': 'open', 'emote': 'heart'}),
-    ('silver, blue eyes, long skirt, clasp', {'hair_rgb': hexrgb('#d8dcec'), 'eyes_rgb': hexrgb('#5aa8ff'), 'bottom': 'skirt_long', 'arms': 'clasp',
-                                              'mouth': 'smile', 'legs': 'socks'}),
-    ('black, gold eyes, shorts, hips', {'hair_rgb': hexrgb('#4a4458'), 'eyes_rgb': hexrgb('#ffc24a'), 'bottom': 'shorts', 'arms': 'hips',
-                                        'mouth': 'grin', 'eyes': 'happy', 'legs': 'tights', 'brows': 'raised'}),
-    ('mint, violet eyes, think', {'hair_rgb': hexrgb('#9fe0c4'), 'eyes_rgb': hexrgb('#b06aff'), 'arms': 'think', 'mouth': 'flat',
-                                  'emote': 'question', 'eyes': 'wide', 'legs': 'bare'}),
-)
-
-
-def tries(folder):
-    os.makedirs(folder, exist_ok=True)
-    scale = 3
-    use(120, 240, 0.5, 60, 0)
-    parts = tiles()
-    faces = face_tiles(parts)
-    sheet = Image.new('RGBA', (120 * scale * len(TRIES), 240 * scale + 360), (40, 40, 50, 255))
-    draw = ImageDraw.Draw(sheet)
-    for i, (label, look) in enumerate(TRIES):
-        figure = dressed(parts, ORDER, look, (120, 240)).resize((120 * scale, 240 * scale), Image.NEAREST)
-        sheet.alpha_composite(figure, (i * 120 * scale, 24))
-        draw.text((i * 120 * scale + 8, 6), label, fill=(230, 230, 240, 255))
-        face = dressed(faces, FACE_ORDER, dict(look, arms='side'), (48, 60))
-        sheet.alpha_composite(face.resize((240, 300), Image.NEAREST), (i * 120 * scale + 10, 240 * scale + 40))
-        sheet.alpha_composite(face.resize((64, 80), Image.NEAREST), (i * 120 * scale + 270, 240 * scale + 260))
-    out = os.path.join(folder, 'mica-tries.png')
-    sheet.save(out)
-    print('wrote', out)
+def turned(tile):
+    """A standing tile laid down, her head to the left."""
+    return tile.transpose(Image.ROTATE_90)
 
 
 # ---------------------------------------------------------------- the game's files
@@ -1259,42 +796,74 @@ PER_SHEET = 8
 SPACES = 10                 # glyphs that move the cursor by +1, +2, +4 ... and the same below zero
 LIFTS = (-3, -2, -1, 0, 1, 2, 3)   # a part can be drawn this many GUI pixels lower, by a glyph of its own for each
 FIRST = 0xE100
-ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'src', 'main', 'resources')
+BAND = 16                   # a tile's rows are kept in steps of this many, so that few sizes of glyph are needed
+MOST = 256                  # the tallest a glyph may be
 
 
-def write_set(name, parts, order, size, shown, ascent, lifts):
+def band(part, picture, to_gui, ascent, lifts):
+    """The rows of a tile its glyph keeps. They reach down to the line of the text at the lowest lift, as a font asks of a glyph."""
+    box = picture.getbbox() or (0, 0, 1, 1)
+    least = (ascent - min(lifts)) * to_gui
+    low = max(-(-box[3] // BAND) * BAND, -(-least // BAND) * BAND)
+    low = min(low, picture.size[1])
+    high = min(box[1] // BAND * BAND, low - BAND)
+    if low - high > MOST and part == 'legs':
+        high = low - MOST                   # the top of her legs is under what she wears
+    if low - high > MOST:
+        print('a tile of her %s is %d rows tall: its top %d rows are left out' % (part, low - high, low - high - MOST))
+        high = low - MOST
+    return high, low
+
+
+def write_set(name, parts, order, size, shown, ascent, lifts, banded=False):
     """One font: the sheets of tiles, a glyph for every tile at every lift, and the steps."""
     wide, tall = size
+    to_gui = tall // shown
     folder = os.path.join(ROOT, 'assets', 'civilcraft', 'textures', 'font', name)
     os.makedirs(folder, exist_ok=True)
     for old in os.listdir(folder):
         os.remove(os.path.join(folder, old))
+    numbers = {}
+    pictures = []
     keys = sorted(parts, key=lambda key: (order.index(key[0]), key[1]))
+    for key in keys:
+        if id(parts[key]) not in numbers:
+            numbers[id(parts[key])] = len(pictures)
+            pictures.append((key[0], parts[key]))
     advances = {}
     for i in range(SPACES):
         advances[chr(0xE000 + i)] = 1 << i
         advances[chr(0xE010 + i)] = -(1 << i)
     providers = [{'type': 'space', 'advances': advances}]
-    for start in range(0, len(keys), PER_SHEET):
-        chunk = keys[start:start + PER_SHEET]
-        sheet = Image.new('RGBA', (wide * len(chunk), tall), (0, 0, 0, 0))
-        for i, key in enumerate(chunk):
-            sheet.paste(parts[key], (i * wide, 0))
-            # The client trims a glyph to its last painted column. One all but invisible pixel keeps every tile the same width.
-            corner = (i * wide + wide - 1, tall - 1)
-            if sheet.getpixel(corner)[3] == 0:
-                sheet.putpixel(corner, (0, 0, 0, 1))
-        file = 'sheet_%d.png' % (start // PER_SHEET)
-        sheet.save(os.path.join(folder, file))
-        for at, lift in enumerate(lifts):
-            providers.append({'type': 'bitmap', 'file': 'civilcraft:font/%s/%s' % (name, file), 'ascent': ascent - lift, 'height': shown,
-                              'chars': [''.join(chr(FIRST + at * 0x100 + start + i) for i in range(len(chunk)))]})
+    groups = {}
+    for number, (part, picture) in enumerate(pictures):
+        rows = band(part, picture, to_gui, ascent, lifts) if banded else (0, tall)
+        groups.setdefault(rows, []).append((number, picture))
+    count = 0
+    for (high, low), members in sorted(groups.items()):
+        for start in range(0, len(members), PER_SHEET):
+            chunk = members[start:start + PER_SHEET]
+            sheet = Image.new('RGBA', (wide * len(chunk), low - high), (0, 0, 0, 0))
+            for i, (_, picture) in enumerate(chunk):
+                sheet.paste(picture.crop((0, high, wide, low)), (i * wide, 0))
+                # The client trims a glyph to its last painted column. One all but invisible pixel keeps every tile the same width.
+                corner = (i * wide + wide - 1, low - high - 1)
+                if sheet.getpixel(corner)[3] == 0:
+                    sheet.putpixel(corner, (0, 0, 0, 1))
+            file = 'sheet_%d.png' % count
+            count += 1
+            sheet.save(os.path.join(folder, file), optimize=True)
+            for at, lift in enumerate(lifts):
+                providers.append({'type': 'bitmap', 'file': 'civilcraft:font/%s/%s' % (name, file), 'ascent': ascent - high // to_gui - lift,
+                                  'height': (low - high) // to_gui, 'chars': [''.join(chr(FIRST + at * 0x100 + number) for number, _ in chunk)]})
+    if len(pictures) > 0x100:
+        raise ValueError('%s has %d tiles: a lift holds 256' % (name, len(pictures)))
     with text_file(os.path.join(ROOT, 'assets', 'civilcraft', 'font', name + '.json')) as out:
         json.dump({'providers': providers}, out, indent=1)
         out.write('\n')
     listed = {}
-    for i, (part_name, form_name) in enumerate(keys):
-        listed.setdefault(part_name, {})[form_name] = i
+    for part_name, form_name in keys:
+        listed.setdefault(part_name, {})[form_name] = numbers[id(parts[(part_name, form_name)])]
     return {'advance': int(0.5 + wide * shown / float(tall)) + 1, 'lifts': list(lifts), 'order': [n for n in order if n in listed],
             'tint': {n: TINT[n] for n in order if n in TINT and n in listed}, 'group': {n: GROUP.get(n, 'head') for n in listed}, 'parts': listed}
 
@@ -1304,25 +873,90 @@ def text_file(path):
     return open(path, 'w', encoding='ascii', newline='\n')
 
 
+def build():
+    parts = layers()
+    body = tiles(parts)
+    body.update(signs('emote', EMOTES, 2))
+    behind = tiles(back_parts(parts))
+    behind.update(signs('emote', EMOTES, 2))
+    asleep = {key: turned(tile) for key, tile in tiles(asleep_parts(parts), SMALL).items()}
+    figure = np.asarray(turned(shrink(parts[('hair_back', 'default')], SMALL)))[..., 3]
+    ground = int(np.nonzero(figure.any(axis=1))[0][-1]) + 1
+    shadow = Image.new('RGBA', (240, 120), (0, 0, 0, 0))
+    ImageDraw.Draw(shadow).ellipse((14, ground - 7, 226, ground + 4), fill=(10, 8, 16, 90))
+    asleep[('shadow', 'default')] = shadow
+    asleep.update(signs('zzz', ('zzz1', 'zzz2', 'zzz3')))
+    return parts, body, face_tiles(parts), asleep, ground, behind
+
+
 def export():
-    use(120, 240, 0.5, 60, 0)
-    parts = tiles()
-    body = write_set('mica', parts, ORDER, (120, 240), 120, 55, LIFTS)
-    face = write_set('mica_face', face_tiles(parts), FACE_ORDER, (48, 60), 16, 12, (0,))
-    # Lying down she is half as tall on the screen as she is long. The ground she lies on goes where her feet stand.
-    lying, ground = lying_tiles()
-    asleep = write_set('mica_lying', lying, LYING_ORDER, LYING_SIZE, LYING_SIZE[1] // 2, int(round(ground / 2.0)) - 62, (0,))
-    behind = write_set('mica_back', back_tiles(parts), BEHIND_ORDER, (120, 240), 120, 55, LIFTS)
+    _, body, face, asleep, ground, behind = build()
+    sets = {'body': write_set('mica', body, ORDER, TILE, 120, 55, LIFTS, banded=True),
+            'face': write_set('mica_face', face, FACE_ORDER, (52, 64), 16, 12, (0,)),
+            # Lying down she is half as tall on the screen as she is long. The ground she lies on goes where her feet stand.
+            'lying': write_set('mica_lying', asleep, LYING_ORDER, (240, 120), 60, int(round(ground / 2.0)) - 62, (0,)),
+            'back': write_set('mica_back', behind, BEHIND_ORDER, TILE, 120, 55, LIFTS, banded=True)}
     with text_file(os.path.join(ROOT, 'civilcraft', 'mica_stage.json')) as out:
-        json.dump({'body': body, 'face': face, 'lying': asleep, 'back': behind}, out, indent=1)
+        json.dump(sets, out, indent=1)
         out.write('\n')
-    print('wrote', sum(len(v) for v in body['parts'].values()), 'body tiles,', sum(len(v) for v in face['parts'].values()), 'face tiles,',
-          sum(len(v) for v in asleep['parts'].values()), 'lying tiles and', sum(len(v) for v in behind['parts'].values()), 'tiles from behind')
+    print('wrote', ', '.join('%d %s tiles' % (len({n for forms in made['parts'].values() for n in forms.values()}), name) for name, made in sets.items()))
+
+
+def dressed(tileset, forms, tints, order, size=TILE):
+    """One figure put together from tiles, the way the game stacks them."""
+    out = Image.new('RGBA', size, (0, 0, 0, 0))
+    for part in order:
+        tile = tileset.get((part, forms.get(part, 'default')))
+        if tile is None:
+            continue
+        if part in TINT:
+            rgb = np.asarray(tile, np.float32)
+            rgb[..., :3] *= np.array(tints[TINT[part]]) / 255.0
+            tile = Image.fromarray(rgb.round().astype(np.uint8), 'RGBA')
+        out.alpha_composite(tile)
+    return out
+
+
+def sheet(path):
+    """Her in a few looks, moods and frames, at the size of the game on a large screen, to look at."""
+    _, body, face, asleep, _, behind = build()
+    rest = {'legs': 'thigh_highs', 'bottom': 'skirt', 'top': 'blouse/side', 'bust': 'blouse', 'arm': 'blouse/side', 'head': 'blush', 'eyes': 'half',
+            'iris': 'half', 'glint': 'half', 'mouth': 'smug', 'brows': 'neutral'}
+    lilac, pink = (0xB9, 0x8C, 0xE0), (0xFF, 0x5F, 0xB0)
+    looks = [
+        (body, ORDER, rest, lilac, pink),
+        (body, ORDER, dict(rest, eyes='open', iris='open', glint='open', mouth='smile', head='plain', legs='tights', bottom='skirt_short'), (0x4A, 0x44, 0x58), (0xF0, 0x40, 0x6E)),
+        (body, ORDER, dict(rest, eyes='happy', mouth='grin', brows='raised', legs='socks', bottom='skirt_long', emote='heart'), (0xE0, 0x8A, 0xA6), pink),
+        (body, ORDER, dict(rest, eyes='wide', iris='wide', glint='wide', mouth='o', brows='raised', legs='bare', bottom='shorts', emote='exclaim'), (0xD8, 0xDC, 0xEC), (0x5A, 0xA8, 0xFF)),
+        (body, ORDER, dict(rest, eyes='lid', iris='lid', glint='lid', mouth='small', brows='worried', hair_back='default@l4', hair_front='default@l2', bottom='skirt@l2',
+                           bust='blouse@d2', legs='thigh_highs@land'), (0x9F, 0xE0, 0xC4), (0xB0, 0x6A, 0xFF)),
+        (body, ORDER, dict(rest, eyes='wink', iris='wink', glint='wink', mouth='open', brows='stern', legs='thigh_highs@step_l', bottom='skirt@up', hair_back='default@up'),
+         (0xD8, 0x45, 0x4F), (0xFF, 0xD2, 0x4A)),
+        (behind, BEHIND_ORDER, {'legs': 'thigh_highs', 'bottom': 'skirt', 'top': 'blouse/side', 'hand': 'side'}, lilac, pink),
+    ]
+    out = Image.new('RGBA', (len(looks) * 250 + 10, 820), (36, 38, 48, 255))
+    for i, (tileset, order, forms, hair, eyes) in enumerate(looks):
+        out.alpha_composite(dressed(tileset, forms, {'hair': hair, 'eyes': eyes}, order), (10 + i * 250, 10))
+    faces = [('smug', 'half', 'neutral'), ('smile', 'open', 'neutral'), ('open', 'happy', 'raised'), ('o', 'wide', 'raised'), ('pout', 'half', 'worried'),
+             ('flat', 'open', 'stern'), ('wavy', 'open', 'worried'), ('grin', 'wink', 'raised'), ('small', 'closed', 'neutral'), ('ah', 'lid', 'neutral'),
+             ('ee', 'half_l', 'neutral')]
+    for i, (lips, eyes, brow) in enumerate(faces):
+        see = eyes if eyes in SEEING or eyes.endswith(('_l', '_r')) else None
+        crop = dressed(body, dict(rest, eyes=eyes, iris=see, glint=see, mouth=lips, brows=brow), {'hair': lilac, 'eyes': pink}, ORDER).crop((72, 12, 168, 132))
+        out.alpha_composite(crop.resize((144, 180), Image.LANCZOS), (10 + i * 150, 500))
+        forms = {'top': 'blouse/side', 'arm': 'blouse/side', 'head': 'blush', 'eyes': eyes, 'iris': see, 'glint': see, 'mouth': lips, 'brows': brow}
+        portrait = dressed(face, forms, {'hair': lilac, 'eyes': pink}, FACE_ORDER, (52, 64))
+        out.alpha_composite(portrait, (10 + i * 150 + 40, 690))
+    lying = dressed(asleep, dict(rest, top='blouse/cheek', arm='blouse/cheek', hand='cheek', eyes='closed', mouth='smile', shadow='default', emote='zzz2'),
+                    {'hair': lilac, 'eyes': pink}, LYING_ORDER, (240, 120))
+    out.alpha_composite(lying, (out.size[0] - 260, 690))
+    out.convert('RGB').save(path)
+    print('wrote', path)
 
 
 if __name__ == '__main__':
-    if len(sys.argv) >= 3 and sys.argv[1] == '--tries':
-        tries(sys.argv[2])
+    if len(sys.argv) >= 3 and sys.argv[1] == '--sheet':
+        sheet(sys.argv[2])
     elif len(sys.argv) >= 2 and sys.argv[1] == '--export':
         export()
     else:

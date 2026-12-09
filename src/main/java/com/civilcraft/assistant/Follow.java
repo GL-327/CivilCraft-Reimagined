@@ -60,15 +60,27 @@ final class Follow {
 		skirtLift.still();
 	}
 
-	/** Her bust: lifted by a breath or by coming down, at rest, or left a pixel or two below by going up or by landing. */
+	/**
+	 * Her bust: lifted by a breath or by coming down, at rest, or left a pixel or two below by going up or by landing. It has a
+	 * picture for every half pixel of that, so a breath is three pictures and not one.
+	 */
 	static String bustFrame(double down) {
-		if (down < -0.5) {
+		if (down < -0.75) {
 			return "up";
 		}
-		if (down < 0.6) {
+		if (down < -0.25) {
+			return "uph";
+		}
+		if (down < 0.3) {
 			return Frames.AT_REST;
 		}
-		return down < 1.5 ? "d1" : "d2";
+		if (down < 0.7) {
+			return "d0h";
+		}
+		if (down < 1.1) {
+			return "d1";
+		}
+		return down < 1.5 ? "d1h" : "d2";
 	}
 
 	/**
@@ -77,41 +89,32 @@ final class Follow {
 	 */
 	static String backFrame(double side, double down) {
 		if (down < -1.0 && -down > Math.abs(side)) {
-			return "up";
+			return down < -1.7 ? "up" : "uph";
 		}
 		if (down > 1.0 && down > Math.abs(side)) {
-			return "down";
+			return down > 1.7 ? "down" : "downh";
 		}
-		if (side < -1.6) {
-			return "l2";
-		}
-		if (side < -0.5) {
-			return "l1";
-		}
-		if (side > 1.6) {
-			return "r2";
-		}
-		return side > 0.5 ? "r1" : Frames.AT_REST;
+		return swung(side, 0.55, 4);
+	}
+
+	/** A swing to one side as the name of its picture: "l" or "r" and how many steps of this size it is, up to the most there are. */
+	static String swung(double side, double step, int most) {
+		int steps = (int) Math.min(most, Math.round(Math.abs(side) / step));
+		return steps == 0 ? Frames.AT_REST : (side < 0 ? "l" : "r") + steps;
 	}
 
 	/** The locks beside her face are shorter, so they move less: only a real swing or a real toss shows on them. */
 	static String frontFrame(double side, double down) {
 		if (down < -1.2) {
-			return "up";
+			return down < -2.0 ? "up" : "uph";
 		}
-		if (side < -1.0) {
-			return "l1";
-		}
-		return side > 1.0 ? "r1" : Frames.AT_REST;
+		return swung(side, 2.0, 2);
 	}
 
 	static String skirtFrame(double side, double down) {
 		if (down < -0.9 && -down > Math.abs(side)) {
-			return "up";
+			return down < -1.6 ? "up" : "uph";
 		}
-		if (side < -0.6) {
-			return "l1";
-		}
-		return side > 0.6 ? "r1" : Frames.AT_REST;
+		return swung(side, 1.2, 2);
 	}
 }

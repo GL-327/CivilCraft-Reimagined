@@ -76,7 +76,16 @@
    "ascent": 12,
    "height": 16,
    "chars": [
-    "\ue128\ue129\ue12a\ue12b\ue12c\ue12d\ue12e"
+    "\ue128\ue129\ue12a\ue12b\ue12c\ue12d\ue12e\ue12f"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "civilcraft:font/mica_face/sheet_6.png",
+   "ascent": 12,
+   "height": 16,
+   "chars": [
+    "\ue130\ue131\ue132\ue133"
    ]
   }
  ]

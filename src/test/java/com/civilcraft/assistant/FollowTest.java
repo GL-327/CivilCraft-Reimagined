@@ -60,7 +60,7 @@ class FollowTest {
 		assertTrue(up > down && up < 14, "floating as she comes down: " + bust);
 		assertTrue(landing > up && landing < 22, "pressed down as she lands: " + bust);
 		// It is over soon after: what is left is her breathing.
-		assertTrue(Set.of(Frames.AT_REST, "up").containsAll(bust.subList(bust.size() - 15, bust.size())), bust.toString());
+		assertTrue(Set.of(Frames.AT_REST, "uph", "up").containsAll(bust.subList(bust.size() - 15, bust.size())), bust.toString());
 	}
 
 	@Test
@@ -89,7 +89,7 @@ class FollowTest {
 			rest.add(frames.front());
 			rest.add(frames.skirt());
 		}
-		assertEquals(Set.of(Frames.AT_REST, "up"), bust);
+		assertEquals(Set.of(Frames.AT_REST, "uph", "up"), bust);
 		assertEquals(Set.of(Frames.AT_REST, "l1", "r1"), back);
 		assertEquals(Set.of(Frames.AT_REST), rest);
 	}
@@ -115,19 +115,30 @@ class FollowTest {
 
 	@Test
 	void theFramesAreNamedTheWayHerPicturesAre() {
-		assertEquals("up", Follow.bustFrame(-0.6));
+		assertEquals("up", Follow.bustFrame(-0.9));
+		assertEquals("uph", Follow.bustFrame(-0.5));
 		assertEquals(Frames.AT_REST, Follow.bustFrame(0));
+		assertEquals("d0h", Follow.bustFrame(0.5));
 		assertEquals("d1", Follow.bustFrame(1));
+		assertEquals("d1h", Follow.bustFrame(1.3));
 		assertEquals("d2", Follow.bustFrame(2));
-		assertEquals("l2", Follow.backFrame(-2, 0));
-		assertEquals("r1", Follow.backFrame(1, 0));
-		assertEquals("up", Follow.backFrame(0.4, -1.5));
-		assertEquals("down", Follow.backFrame(0.4, 1.5));
+		assertEquals("l4", Follow.backFrame(-2.2, 0));
+		assertEquals("l2", Follow.backFrame(-1.1, 0));
+		assertEquals("r1", Follow.backFrame(0.5, 0));
+		assertEquals(Frames.AT_REST, Follow.backFrame(0.2, 0));
+		assertEquals("uph", Follow.backFrame(0.4, -1.5));
+		assertEquals("up", Follow.backFrame(0.4, -2));
+		assertEquals("downh", Follow.backFrame(0.4, 1.5));
+		assertEquals("down", Follow.backFrame(0.4, 2));
 		// A strong swing wins over a weak toss.
-		assertEquals("r2", Follow.backFrame(2.5, -1.2));
-		assertEquals("up", Follow.frontFrame(0, -1.5));
-		assertEquals(Frames.AT_REST, Follow.frontFrame(0.8, 0));
+		assertEquals("r4", Follow.backFrame(2.5, -1.2));
+		assertEquals("uph", Follow.frontFrame(0, -1.5));
+		assertEquals("up", Follow.frontFrame(0, -2.5));
+		assertEquals(Frames.AT_REST, Follow.frontFrame(0.6, 0));
+		assertEquals("r2", Follow.frontFrame(3, 0));
 		assertEquals("l1", Follow.skirtFrame(-1, 0));
-		assertEquals("up", Follow.skirtFrame(0, -1));
+		assertEquals("l2", Follow.skirtFrame(-2, 0));
+		assertEquals("uph", Follow.skirtFrame(0, -1));
+		assertEquals("up", Follow.skirtFrame(0, -2));
 	}
 }

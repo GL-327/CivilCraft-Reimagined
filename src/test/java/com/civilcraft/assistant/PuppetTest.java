@@ -235,5 +235,10 @@ class PuppetTest {
 		other.legs = "bare";
 		other.eyes = 0x5AA8FF;
 		assertEquals("lilac hair and blue eyes, a blouse, shorts and bare legs", other.describe());
+		other.top = "tube";
+		assertEquals("lilac hair and blue eyes, a tube top, shorts and bare legs", other.describe());
+		// The pieces kept for staff say so, and what a new player is given is not one of them.
+		assertTrue(Look.TOPS.stream().anyMatch(Look.Piece::staff));
+		assertFalse(Look.TOPS.getFirst().staff());
 	}
 }

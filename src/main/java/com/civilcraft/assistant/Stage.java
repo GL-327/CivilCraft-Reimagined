@@ -61,7 +61,10 @@ public final class Stage {
 	static final int SIGN_TICKS = 50;
 	static final int MIN_TALK_TICKS = 40;
 	static final int MAX_TALK_TICKS = 200;
-	static final int BLINK_TICKS = 3;
+	/** A blink is her lids half way down, shut for the ticks between, and half way up again. */
+	static final int BLINK_TICKS = 4;
+	/** Her arms take this many pictures to come out of one pose and as many to go into the next, a tick each. */
+	static final int WAY_STEPS = 4;
 	/** Lying down and getting up she dims away and comes back: this long down, this long up. */
 	static final int FADE_TICKS = 8;
 	/** A wave and a cheer have two beats, each this long, and she keeps them up for a while. */
@@ -90,7 +93,7 @@ public final class Stage {
 	/** How hard a turn swings her hair and her skirt, in pixels of her picture a tick. */
 	static final double TURN_KICK = 2.5;
 	private static final List<String> MOUTHS_TALKING = List.of("small", "open", "small");
-	private static final List<Motion> FIDGETS = List.of(Motion.SWAY, Motion.NOD, Motion.TILT, Motion.BOUNCE);
+	private static final List<Motion> FIDGETS = List.of(Motion.SWAY, Motion.NOD, Motion.TILT, Motion.BOUNCE, Motion.STROLL, Motion.STROLL);
 	private static final Style BODY = Style.EMPTY.withFont(new FontDescription.Resource(Ids.of("mica"))).withBold(false).withItalic(false);
 	private static final Style FACE = Style.EMPTY.withFont(new FontDescription.Resource(Ids.of("mica_face"))).withBold(false).withItalic(false);
 	private static final Style BACK = Style.EMPTY.withFont(new FontDescription.Resource(Ids.of("mica_back"))).withBold(false).withItalic(false);
@@ -106,6 +109,10 @@ public final class Stage {
 		String arms = REST_ARMS;
 		long armsUntil;
 		long armsSince;
+		/** What her arms hold now, what they held before, and when they changed: she is drawn moving from the one to the other. */
+		String armsNow = REST_ARMS;
+		String armsWas = REST_ARMS;
+		long armsChanged = Long.MIN_VALUE / 2;
 		String sign;
 		long signUntil;
 		Motion motion = Motion.IDLE;
@@ -500,14 +507,14 @@ public final class Stage {
 		boolean talking = now < actor.talkUntil;
 		boolean set = now < actor.faceUntil;
 		String face = set ? actor.face : Puppet.REST;
-		String arms = now < actor.armsUntil ? beat(actor.arms, now - actor.armsSince) : REST_ARMS;
+		String held = now < actor.armsUntil ? actor.arms : REST_ARMS;
 		String sign = now < actor.signUntil ? actor.sign : null;
 		if (Reboot.active(player)) {
 			face = "sleepy";
 			sign = "dots";
 		} else if (!talking && AiCommand.thinking(player.getUUID())) {
 			face = "think";
-			arms = "think";
+			held = "think";
 			sign = "dots";
 		} else if (!set && !talking && Power.low(player)) {
 			face = "sleepy";
@@ -521,7 +528,38 @@ public final class Stage {
 			mouth = viseme(Voice.letter(actor.speech, (now - actor.talkFrom) / MOUTH_TICKS * MOUTH_TICKS, total));
 		}
 		String gaze = !talking && now < actor.gazeUntil ? actor.gaze : "";
-		return pose(Puppet.face(face), now < actor.blinkUntil, mouth, arms, sign, actor.step, actor.frames, gaze);
+		if (!held.equals(actor.armsNow)) {
+			actor.armsWas = actor.armsNow;
+			actor.armsNow = held;
+			actor.armsChanged = now;
+		}
+		String arms = arms(actor.armsWas, actor.armsNow, now - actor.armsChanged);
+		if (arms.indexOf('~') >= 0 && !sheet.body.has("arm", data(player).look.top + "/" + arms)) {
+			// Nobody has drawn her arms on the way between these two poses: they change at once, and she takes a beat as they do.
+			arms = beat(actor.armsNow, now - actor.armsChanged);
+		}
+		return pose(Puppet.face(face), blink(actor.blinkUntil - now), mouth, arms, sign, actor.step, actor.frames, gaze);
+	}
+
+	/**
+	 * The picture of her arms this many ticks after they changed: on the way out of what they held, on the way into what they hold
+	 * now, and then held. Every pose is drawn on its way from the one she rests in, so there is nothing to come out of or go into there.
+	 */
+	static String arms(String from, String to, long since) {
+		int down = from.equals(REST_ARMS) ? 0 : WAY_STEPS;
+		int up = to.equals(REST_ARMS) ? 0 : WAY_STEPS;
+		if (since < 0 || since >= down + up || from.equals(to)) {
+			return beat(to, since - down - up);
+		}
+		return since < down ? from + "~" + (WAY_STEPS - since) : to + "~" + (since - down + 1);
+	}
+
+	/** How far shut her eyes are with this many ticks of a blink left: 2 shut, 1 half way, 0 open. */
+	static int blink(long left) {
+		if (left <= 0 || left > BLINK_TICKS) {
+			return 0;
+		}
+		return left == 1 || left == BLINK_TICKS ? 1 : 2;
 	}
 
 	/** Her pose from plain values, with her mouth moving on a fixed beat. {@code talking} is the tick while she speaks and -1 while she does not. */
@@ -536,20 +574,31 @@ public final class Stage {
 
 	/** Her pose from plain values. {@code mouth} is the shape her mouth has now, or null for the one that goes with her face. */
 	static Pose pose(Face face, boolean blinking, String mouth, String arms, String sign, Motion.Step step, Frames frames, String gaze) {
-		String eyes = blinking && !face.eyes().equals("happy") && !face.eyes().equals("wink") ? "closed" : face.eyes();
+		return pose(face, blinking ? 2 : 0, mouth, arms, sign, step, frames, gaze);
+	}
+
+	/** The same, with a blink that can be half way: {@code blink} is 2 for shut, 1 for her lids half down and 0 for open. */
+	static Pose pose(Face face, int blink, String mouth, String arms, String sign, Motion.Step step, Frames frames, String gaze) {
+		boolean open = blink == 0 || face.eyes().equals("happy") || face.eyes().equals("wink") || face.eyes().equals("closed");
+		String eyes = open ? face.eyes() : blink == 1 ? "lid" : "closed";
 		return new Pose(new Face(eyes, mouth == null ? face.mouth() : mouth, face.brows(), face.blush()), arms, sign, step.all(), step.upper(),
 			step.headX(), step.headY(), frames, gaze);
 	}
 
-	/** The shape of her mouth on a letter: wide for a, e and i, round for o, u and w, nearly shut for the rest. Null between words. */
+	/**
+	 * The shape of her mouth on a letter: open for a, wide for e, i and y, round for o, u and w, shut for m, b and p, a little open for
+	 * the other letters and nearly shut for anything else. Null between words.
+	 */
 	static String viseme(char letter) {
 		if (letter == 0) {
 			return null;
 		}
 		return switch (Character.toLowerCase(letter)) {
-			case 'a', 'e', 'i' -> "open";
+			case 'a' -> "open";
+			case 'e', 'i', 'y' -> "ee";
 			case 'o', 'u', 'w' -> "o";
-			default -> "small";
+			case 'm', 'b', 'p' -> "small";
+			default -> Character.isLetter(letter) ? "ah" : "small";
 		};
 	}
 

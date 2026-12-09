@@ -41,6 +41,8 @@ enum Motion {
 	TWIRL(false, step(2, -1, 0, 0, 0), step(2, -2, 0, 0, 0), back(3, -3), back(3, -2), step(2, -1, 0, 0, 0), land(2, 0, 1), step(2, 0, 0, 0, 0)),
 	/** She turns her back, stands so for a moment, and turns round again. */
 	TURN(false, step(2, -1, 0, 0, 0), back(2, -1), back(36, 0), back(2, -1), step(2, -1, 0, 0, 0), land(2, 0, 1)),
+	/** A few steps to her side, a moment standing there, and the same steps back. */
+	STROLL(false, stroll(12, 30)),
 	/** Two skips, one foot and then the other. It carries her in and it carries her out. */
 	SKIP(false, foot(2, -1, "step_l"), foot(2, -2, "step_l"), foot(1, -1, "step_l"), land(1, 0, 0), foot(2, -1, "step_r"), foot(2, -2, "step_r"),
 		foot(1, -1, "step_r"), land(1, 0, 1));
@@ -84,6 +86,27 @@ enum Motion {
 	/** In the air with one foot lifted. */
 	private static Step foot(int ticks, int all, String legs) {
 		return new Step(ticks, all, 0, 0, 0, 0, legs, false);
+	}
+
+	/** Walking: this many pixels out, each foot lifting and coming down in turn, a wait, and back. */
+	private static Step[] stroll(int far, int wait) {
+		List<Step> steps = new java.util.ArrayList<>();
+		for (int leg = 0; leg < 2; leg++) {
+			for (int i = 1; i <= far; i++) {
+				int x = leg == 0 ? i : far - i;
+				String foot = (i - 1) / 4 % 2 == 0 ? "step_l" : "step_r";
+				String legs = switch ((i - 1) % 4) {
+					case 0, 2 -> foot + "h";
+					case 1 -> foot;
+					default -> Puppet.Frames.AT_REST;
+				};
+				steps.add(new Step(2, (i - 1) % 4 == 1 ? -1 : 0, 0, 0, 0, x, legs, false));
+			}
+			if (leg == 0) {
+				steps.add(new Step(wait, 0, 0, 0, 0, far, Puppet.Frames.AT_REST, false));
+			}
+		}
+		return steps.toArray(new Step[0]);
 	}
 
 	/** With her back to us. */

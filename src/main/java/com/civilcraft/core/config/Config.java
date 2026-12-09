@@ -164,6 +164,8 @@ public final class Config {
 	public boolean assistantBody = true;
 	/** The small sounds she makes while she speaks. A player can still switch them off with /ai voice off. */
 	public boolean assistantVoice = true;
+	/** Whether staff see the pieces of her wardrobe that are kept for them. Off, nobody is offered those. */
+	public boolean assistantStaffWardrobe = true;
 	/** Whether she runs on a charge that being used drains. Off, she never tires and never sleeps. */
 	public boolean assistantPower = true;
 	/** Minutes for her charge to fill from empty while she is left alone. Asleep it takes half as long. */

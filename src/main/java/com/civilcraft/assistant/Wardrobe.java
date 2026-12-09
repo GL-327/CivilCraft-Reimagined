@@ -1,6 +1,8 @@
 package com.civilcraft.assistant;
 
+import com.civilcraft.core.Perms;
 import com.civilcraft.core.Tasks;
+import com.civilcraft.core.config.Config;
 import com.civilcraft.core.gui.Icon;
 import com.civilcraft.core.gui.Menu;
 import com.civilcraft.core.player.Profiles;
@@ -26,6 +28,7 @@ final class Wardrobe extends Menu {
 	private static final int[] HAIR_SLOTS = {1, 2, 3, 4, 5, 6, 7, 10, 11, 12, 13, 14, 15, 16};
 	private static final int EYES_ROW = 18;
 	private static final int BOTTOMS_ROW = 28;
+	private static final int TOPS_ROW = 33;
 	private static final int LEGS_ROW = 37;
 	private static final int SURPRISE = 45;
 	private static final int VOICE = 47;
@@ -99,6 +102,8 @@ final class Wardrobe extends Menu {
 			swatch(EYES_ROW + i, Items.LEATHER_HORSE_ARMOR, "Eyes", swatch, look.eyes == swatch.rgb(), () -> look.eyes = swatch.rgb());
 		}
 		pieces(BOTTOMS_ROW, Items.LEATHER_LEGGINGS, "bottom", Look.BOTTOMS, look.bottom, id -> look.bottom = id);
+		// A top is drawn as her whole upper body, so what says it has been drawn is the part of it that moves.
+		pieces(TOPS_ROW, Items.LEATHER_CHESTPLATE, "bust", Look.TOPS, look.top, id -> look.top = id);
 		pieces(LEGS_ROW, Items.LEATHER_BOOTS, "legs", Look.LEGS, look.legs, id -> look.legs = id);
 		set(SURPRISE, Icon.of(Items.GLOWSTONE_DUST).name("&dSurprise me").lore("&7A hair and an eye colour picked for you."), () -> {
 			ThreadLocalRandom random = ThreadLocalRandom.current();
@@ -134,15 +139,16 @@ final class Wardrobe extends Menu {
 		});
 	}
 
-	/** A row of things to wear. Only what has been drawn is offered. */
+	/** A row of things to wear. Only what has been drawn is offered, and what is kept for staff only to them. */
 	private void pieces(int first, Item item, String part, List<Look.Piece> pieces, String worn, java.util.function.Consumer<String> wear) {
 		int slot = first;
 		for (Look.Piece piece : pieces) {
-			if (!Stage.sheet().body.has(part, piece.id())) {
+			if (!Stage.sheet().body.has(part, piece.id()) || piece.staff() && !(Config.get().assistantStaffWardrobe && Perms.isAdmin(player))) {
 				continue;
 			}
 			boolean chosen = piece.id().equals(worn);
-			Icon icon = Icon.of(item).name("&f" + piece.label()).lore(chosen ? "&aI'm wearing this" : "&eClick to choose");
+			String pick = chosen ? "&aI'm wearing this" : "&eClick to choose";
+			Icon icon = piece.staff() ? Icon.of(item).name("&6" + piece.label()).lore("&7Kept for staff", pick) : Icon.of(item).name("&f" + piece.label()).lore(pick);
 			set(slot++, chosen ? icon.glint() : icon, () -> {
 				wear.accept(piece.id());
 				changed(player);

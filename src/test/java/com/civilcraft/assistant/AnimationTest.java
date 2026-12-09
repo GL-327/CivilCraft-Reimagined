@@ -65,23 +65,63 @@ class AnimationTest {
 
 	@Test
 	void everyFrameAMovementCanAskForHasBeenDrawn() {
-		for (String frame : List.of("up", "d1", "d2")) {
+		for (String frame : List.of("up", "uph", "d0h", "d1", "d1h", "d2")) {
 			assertTrue(body.has("bust", "blouse@" + frame), frame);
 		}
-		for (String frame : List.of("l2", "l1", "r1", "r2", "up", "down")) {
+		for (String frame : List.of("l4", "l3", "l2", "l1", "r1", "r2", "r3", "r4", "up", "uph", "down", "downh")) {
 			assertTrue(body.has("hair_back", "default@" + frame), frame);
 		}
-		for (String frame : List.of("l1", "r1", "up")) {
+		for (String frame : List.of("l2", "l1", "r1", "r2", "up", "uph")) {
 			assertTrue(body.has("hair_front", "default@" + frame), frame);
+			assertTrue(body.has("bottom", "skirt@" + frame), frame);
 		}
 		for (Look.Piece legs : Look.LEGS) {
-			for (String frame : List.of("land", "step_l", "step_r")) {
+			for (String frame : List.of("land", "step_l", "step_r", "step_lh", "step_rh")) {
 				assertTrue(body.has("legs", legs.id() + "@" + frame), legs.id() + " " + frame);
 			}
 		}
 		for (String arms : List.of("side", "clasp", "chest", "hips", "cheek", "think", "wave", "wave2", "cheer", "cheer2", "stretch", "yawn")) {
 			assertTrue(body.has("top", "blouse/" + arms) && body.has("arm", "blouse/" + arms) && body.has("hand", arms), arms);
 		}
+		for (Look.Piece top : Look.TOPS) {
+			assertTrue(body.has("bust", top.id()) && body.has("top", top.id() + "/side") && body.has("arm", top.id() + "/wave"), top.id());
+			assertTrue(back.has("top", top.id() + "/side") && lying.has("top", top.id() + "/cheek") && lying.has("bust", top.id() + "@up"), top.id());
+		}
+		assertTrue(body.has("eyes", "lid") && body.has("iris", "lid"));
+		for (String mouth : List.of("ah", "ee")) {
+			assertTrue(body.has("mouth", mouth), mouth);
+		}
+	}
+
+	@Test
+	void herArmsComeDownOutOfOnePoseAndGoUpIntoTheNext() {
+		// From the pose she rests in there is nothing to come out of.
+		assertEquals("wave~1", Stage.arms("clasp", "wave", 0));
+		assertEquals("wave~4", Stage.arms("clasp", "wave", 3));
+		assertEquals("wave", Stage.arms("clasp", "wave", 4));
+		assertEquals("wave2", Stage.arms("clasp", "wave", 4 + Stage.BEAT_TICKS));
+		// Back to it there is nothing to go into, and between two others she passes through it.
+		assertEquals("wave~4", Stage.arms("wave", "clasp", 0));
+		assertEquals("wave~1", Stage.arms("wave", "clasp", 3));
+		assertEquals("clasp", Stage.arms("wave", "clasp", 4));
+		assertEquals("hips~1", Stage.arms("wave", "hips", 4));
+		assertEquals("hips", Stage.arms("wave", "hips", 8));
+		assertEquals("clasp", Stage.arms("clasp", "clasp", 1));
+		assertEquals("clasp", Stage.arms("wave", "clasp", 1000));
+		for (String arms : List.of("side", "chest", "hips", "cheek", "think", "wave", "cheer", "stretch", "yawn")) {
+			for (int step = 1; step <= Stage.WAY_STEPS; step++) {
+				assertTrue(body.has("arm", "blouse/" + arms + "~" + step) && body.has("hand", arms + "~" + step), arms + " " + step);
+			}
+		}
+	}
+
+	@Test
+	void aBlinkGoesThroughHerLidsHalfDown() {
+		assertEquals(List.of(0, 1, 2, 2, 1, 0), List.of(Stage.blink(5), Stage.blink(4), Stage.blink(3), Stage.blink(2), Stage.blink(1), Stage.blink(0)));
+		Puppet.Face soft = Puppet.face("soft");
+		assertEquals("lid", Stage.pose(soft, 1, null, "clasp", null, Motion.STILL, Frames.REST, "").face().eyes());
+		assertEquals("closed", Stage.pose(soft, 2, null, "clasp", null, Motion.STILL, Frames.REST, "").face().eyes());
+		assertEquals("happy", Stage.pose(Puppet.face("happy"), 1, null, "clasp", null, Motion.STILL, Frames.REST, "").face().eyes());
 		for (String sign : List.of("heart", "sweat", "question", "exclaim", "dots", "battery", "note")) {
 			assertTrue(body.has("emote", sign), sign);
 		}
@@ -122,7 +162,8 @@ class AnimationTest {
 	@Test
 	void herMouthTakesTheShapeOfTheLetterSheIsSaying() {
 		assertEquals("open", Stage.viseme('a'));
-		assertEquals("open", Stage.viseme('E'));
+		assertEquals("ee", Stage.viseme('E'));
+		assertEquals("ah", Stage.viseme('t'));
 		assertEquals("o", Stage.viseme('o'));
 		assertEquals("o", Stage.viseme('w'));
 		assertEquals("small", Stage.viseme('m'));

@@ -14,8 +14,11 @@ public final class Look {
 	public record Swatch(String name, int rgb) {
 	}
 
-	/** Something she can wear: the form of the part it draws, what the menu calls it and how a sentence says it. */
-	public record Piece(String id, String label, String worn) {
+	/** Something she can wear: the form of the part it draws, what the menu calls it, how a sentence says it, and whether only staff may choose it. */
+	public record Piece(String id, String label, String worn, boolean staff) {
+		public Piece(String id, String label, String worn) {
+			this(id, label, worn, false);
+		}
 	}
 
 	public static final List<Swatch> HAIR = List.of(
@@ -27,6 +30,7 @@ public final class Look {
 		new Swatch("Pink", 0xFF5FB0), new Swatch("Red", 0xF0406E), new Swatch("Amber", 0xFFB347), new Swatch("Gold", 0xFFD24A),
 		new Swatch("Green", 0x5FD38A), new Swatch("Teal", 0x3FC8C0), new Swatch("Blue", 0x5AA8FF), new Swatch("Violet", 0xB06AFF),
 		new Swatch("Grey", 0xB8C0D0));
+	public static final List<Piece> TOPS = List.of(new Piece("blouse", "Blouse", "a blouse"), new Piece("tube", "Tube top", "a tube top", true));
 	public static final List<Piece> BOTTOMS = List.of(
 		new Piece("skirt", "Skirt", "a skirt"), new Piece("skirt_short", "Short skirt", "a short skirt"),
 		new Piece("skirt_long", "Long skirt", "a long skirt"), new Piece("shorts", "Shorts", "shorts"));
@@ -110,6 +114,6 @@ public final class Look {
 
 	/** Her look in words, for the model: "lilac hair and pink eyes, a blouse, a skirt and thigh-high stockings". */
 	String describe() {
-		return nameOf(hair, HAIR) + " hair and " + nameOf(eyes, EYES) + " eyes, a blouse, " + worn(BOTTOMS, bottom) + " and " + worn(LEGS, legs);
+		return nameOf(hair, HAIR) + " hair and " + nameOf(eyes, EYES) + " eyes, " + worn(TOPS, top) + ", " + worn(BOTTOMS, bottom) + " and " + worn(LEGS, legs);
 	}
 }

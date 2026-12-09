@@ -8,7 +8,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * The parts she is drawn from and where each one sits in the font. {@code tools/mica.py} draws the parts and writes this list
+ * The parts she is drawn from and where each one sits in the font. {@code tools/mica.py} builds the parts from her drawn layers and writes this list
  * beside them, so a new outfit or a new face is a picture and a line here, not a change to the code.
  */
 final class StageSheet {
