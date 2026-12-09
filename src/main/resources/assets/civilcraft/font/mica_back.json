@@ -31,7 +31,7 @@
    "ascent": 58,
    "height": 60,
    "chars": [
-    "\ue17e\ue180\ue181\ue182\ue183"
+    "\ue187\ue189\ue18a\ue18b\ue18c"
    ]
   },
   {
@@ -40,7 +40,7 @@
    "ascent": 57,
    "height": 60,
    "chars": [
-    "\ue27e\ue280\ue281\ue282\ue283"
+    "\ue287\ue289\ue28a\ue28b\ue28c"
    ]
   },
   {
@@ -49,7 +49,7 @@
    "ascent": 56,
    "height": 60,
    "chars": [
-    "\ue37e\ue380\ue381\ue382\ue383"
+    "\ue387\ue389\ue38a\ue38b\ue38c"
    ]
   },
   {
@@ -58,7 +58,7 @@
    "ascent": 55,
    "height": 60,
    "chars": [
-    "\ue47e\ue480\ue481\ue482\ue483"
+    "\ue487\ue489\ue48a\ue48b\ue48c"
    ]
   },
   {
@@ -67,7 +67,7 @@
    "ascent": 54,
    "height": 60,
    "chars": [
-    "\ue57e\ue580\ue581\ue582\ue583"
+    "\ue587\ue589\ue58a\ue58b\ue58c"
    ]
   },
   {
@@ -76,7 +76,7 @@
    "ascent": 53,
    "height": 60,
    "chars": [
-    "\ue67e\ue680\ue681\ue682\ue683"
+    "\ue687\ue689\ue68a\ue68b\ue68c"
    ]
   },
   {
@@ -85,7 +85,7 @@
    "ascent": 52,
    "height": 60,
    "chars": [
-    "\ue77e\ue780\ue781\ue782\ue783"
+    "\ue787\ue789\ue78a\ue78b\ue78c"
    ]
   },
   {
@@ -94,7 +94,7 @@
    "ascent": 54,
    "height": 56,
    "chars": [
-    "\ue170\ue171\ue172\ue173\ue174\ue175\ue176\ue177"
+    "\ue179\ue17a\ue17b\ue17c\ue17d\ue17e\ue17f\ue180"
    ]
   },
   {
@@ -103,7 +103,7 @@
    "ascent": 53,
    "height": 56,
    "chars": [
-    "\ue270\ue271\ue272\ue273\ue274\ue275\ue276\ue277"
+    "\ue279\ue27a\ue27b\ue27c\ue27d\ue27e\ue27f\ue280"
    ]
   },
   {
@@ -112,7 +112,7 @@
    "ascent": 52,
    "height": 56,
    "chars": [
-    "\ue370\ue371\ue372\ue373\ue374\ue375\ue376\ue377"
+    "\ue379\ue37a\ue37b\ue37c\ue37d\ue37e\ue37f\ue380"
    ]
   },
   {
@@ -121,7 +121,7 @@
    "ascent": 51,
    "height": 56,
    "chars": [
-    "\ue470\ue471\ue472\ue473\ue474\ue475\ue476\ue477"
+    "\ue479\ue47a\ue47b\ue47c\ue47d\ue47e\ue47f\ue480"
    ]
   },
   {
@@ -130,7 +130,7 @@
    "ascent": 50,
    "height": 56,
    "chars": [
-    "\ue570\ue571\ue572\ue573\ue574\ue575\ue576\ue577"
+    "\ue579\ue57a\ue57b\ue57c\ue57d\ue57e\ue57f\ue580"
    ]
   },
   {
@@ -139,7 +139,7 @@
    "ascent": 49,
    "height": 56,
    "chars": [
-    "\ue670\ue671\ue672\ue673\ue674\ue675\ue676\ue677"
+    "\ue679\ue67a\ue67b\ue67c\ue67d\ue67e\ue67f\ue680"
    ]
   },
   {
@@ -148,7 +148,7 @@
    "ascent": 48,
    "height": 56,
    "chars": [
-    "\ue770\ue771\ue772\ue773\ue774\ue775\ue776\ue777"
+    "\ue779\ue77a\ue77b\ue77c\ue77d\ue77e\ue77f\ue780"
    ]
   },
   {
@@ -157,7 +157,7 @@
    "ascent": 54,
    "height": 56,
    "chars": [
-    "\ue178\ue179\ue17a\ue17b\ue17c\ue17d\ue17f\ue184"
+    "\ue181\ue182\ue183\ue184\ue185\ue186\ue188\ue18d"
    ]
   },
   {
@@ -166,7 +166,7 @@
    "ascent": 53,
    "height": 56,
    "chars": [
-    "\ue278\ue279\ue27a\ue27b\ue27c\ue27d\ue27f\ue284"
+    "\ue281\ue282\ue283\ue284\ue285\ue286\ue288\ue28d"
    ]
   },
   {
@@ -175,7 +175,7 @@
    "ascent": 52,
    "height": 56,
    "chars": [
-    "\ue378\ue379\ue37a\ue37b\ue37c\ue37d\ue37f\ue384"
+    "\ue381\ue382\ue383\ue384\ue385\ue386\ue388\ue38d"
    ]
   },
   {
@@ -184,7 +184,7 @@
    "ascent": 51,
    "height": 56,
    "chars": [
-    "\ue478\ue479\ue47a\ue47b\ue47c\ue47d\ue47f\ue484"
+    "\ue481\ue482\ue483\ue484\ue485\ue486\ue488\ue48d"
    ]
   },
   {
@@ -193,7 +193,7 @@
    "ascent": 50,
    "height": 56,
    "chars": [
-    "\ue578\ue579\ue57a\ue57b\ue57c\ue57d\ue57f\ue584"
+    "\ue581\ue582\ue583\ue584\ue585\ue586\ue588\ue58d"
    ]
   },
   {
@@ -202,7 +202,7 @@
    "ascent": 49,
    "height": 56,
    "chars": [
-    "\ue678\ue679\ue67a\ue67b\ue67c\ue67d\ue67f\ue684"
+    "\ue681\ue682\ue683\ue684\ue685\ue686\ue688\ue68d"
    ]
   },
   {
@@ -211,7 +211,7 @@
    "ascent": 48,
    "height": 56,
    "chars": [
-    "\ue778\ue779\ue77a\ue77b\ue77c\ue77d\ue77f\ue784"
+    "\ue781\ue782\ue783\ue784\ue785\ue786\ue788\ue78d"
    ]
   },
   {
@@ -220,7 +220,7 @@
    "ascent": 50,
    "height": 64,
    "chars": [
-    "\ue16f"
+    "\ue178"
    ]
   },
   {
@@ -229,7 +229,7 @@
    "ascent": 49,
    "height": 64,
    "chars": [
-    "\ue26f"
+    "\ue278"
    ]
   },
   {
@@ -238,7 +238,7 @@
    "ascent": 48,
    "height": 64,
    "chars": [
-    "\ue36f"
+    "\ue378"
    ]
   },
   {
@@ -247,7 +247,7 @@
    "ascent": 47,
    "height": 64,
    "chars": [
-    "\ue46f"
+    "\ue478"
    ]
   },
   {
@@ -256,7 +256,7 @@
    "ascent": 46,
    "height": 64,
    "chars": [
-    "\ue56f"
+    "\ue578"
    ]
   },
   {
@@ -265,7 +265,7 @@
    "ascent": 45,
    "height": 64,
    "chars": [
-    "\ue66f"
+    "\ue678"
    ]
   },
   {
@@ -274,7 +274,7 @@
    "ascent": 44,
    "height": 64,
    "chars": [
-    "\ue76f"
+    "\ue778"
    ]
   },
   {
@@ -283,7 +283,7 @@
    "ascent": 38,
    "height": 40,
    "chars": [
-    "\ue118\ue119\ue11a\ue136"
+    "\ue118\ue119\ue11a\ue138"
    ]
   },
   {
@@ -292,7 +292,7 @@
    "ascent": 37,
    "height": 40,
    "chars": [
-    "\ue218\ue219\ue21a\ue236"
+    "\ue218\ue219\ue21a\ue238"
    ]
   },
   {
@@ -301,7 +301,7 @@
    "ascent": 36,
    "height": 40,
    "chars": [
-    "\ue318\ue319\ue31a\ue336"
+    "\ue318\ue319\ue31a\ue338"
    ]
   },
   {
@@ -310,7 +310,7 @@
    "ascent": 35,
    "height": 40,
    "chars": [
-    "\ue418\ue419\ue41a\ue436"
+    "\ue418\ue419\ue41a\ue438"
    ]
   },
   {
@@ -319,7 +319,7 @@
    "ascent": 34,
    "height": 40,
    "chars": [
-    "\ue518\ue519\ue51a\ue536"
+    "\ue518\ue519\ue51a\ue538"
    ]
   },
   {
@@ -328,7 +328,7 @@
    "ascent": 33,
    "height": 40,
    "chars": [
-    "\ue618\ue619\ue61a\ue636"
+    "\ue618\ue619\ue61a\ue638"
    ]
   },
   {
@@ -337,7 +337,7 @@
    "ascent": 32,
    "height": 40,
    "chars": [
-    "\ue718\ue719\ue71a\ue736"
+    "\ue718\ue719\ue71a\ue738"
    ]
   },
   {
@@ -346,7 +346,7 @@
    "ascent": 26,
    "height": 28,
    "chars": [
-    "\ue126"
+    "\ue128"
    ]
   },
   {
@@ -355,7 +355,7 @@
    "ascent": 25,
    "height": 28,
    "chars": [
-    "\ue226"
+    "\ue228"
    ]
   },
   {
@@ -364,7 +364,7 @@
    "ascent": 24,
    "height": 28,
    "chars": [
-    "\ue326"
+    "\ue328"
    ]
   },
   {
@@ -373,7 +373,7 @@
    "ascent": 23,
    "height": 28,
    "chars": [
-    "\ue426"
+    "\ue428"
    ]
   },
   {
@@ -382,7 +382,7 @@
    "ascent": 22,
    "height": 28,
    "chars": [
-    "\ue526"
+    "\ue528"
    ]
   },
   {
@@ -391,7 +391,7 @@
    "ascent": 21,
    "height": 28,
    "chars": [
-    "\ue626"
+    "\ue628"
    ]
   },
   {
@@ -400,7 +400,7 @@
    "ascent": 20,
    "height": 28,
    "chars": [
-    "\ue726"
+    "\ue728"
    ]
   },
   {
@@ -409,7 +409,7 @@
    "ascent": 22,
    "height": 24,
    "chars": [
-    "\ue135\ue146"
+    "\ue11b\ue11c\ue137\ue148"
    ]
   },
   {
@@ -418,7 +418,7 @@
    "ascent": 21,
    "height": 24,
    "chars": [
-    "\ue235\ue246"
+    "\ue21b\ue21c\ue237\ue248"
    ]
   },
   {
@@ -427,7 +427,7 @@
    "ascent": 20,
    "height": 24,
    "chars": [
-    "\ue335\ue346"
+    "\ue31b\ue31c\ue337\ue348"
    ]
   },
   {
@@ -436,7 +436,7 @@
    "ascent": 19,
    "height": 24,
    "chars": [
-    "\ue435\ue446"
+    "\ue41b\ue41c\ue437\ue448"
    ]
   },
   {
@@ -445,7 +445,7 @@
    "ascent": 18,
    "height": 24,
    "chars": [
-    "\ue535\ue546"
+    "\ue51b\ue51c\ue537\ue548"
    ]
   },
   {
@@ -454,7 +454,7 @@
    "ascent": 17,
    "height": 24,
    "chars": [
-    "\ue635\ue646"
+    "\ue61b\ue61c\ue637\ue648"
    ]
   },
   {
@@ -463,7 +463,7 @@
    "ascent": 16,
    "height": 24,
    "chars": [
-    "\ue735\ue746"
+    "\ue71b\ue71c\ue737\ue748"
    ]
   },
   {
@@ -472,7 +472,7 @@
    "ascent": 18,
    "height": 20,
    "chars": [
-    "\ue125\ue145"
+    "\ue127\ue147"
    ]
   },
   {
@@ -481,7 +481,7 @@
    "ascent": 17,
    "height": 20,
    "chars": [
-    "\ue225\ue245"
+    "\ue227\ue247"
    ]
   },
   {
@@ -490,7 +490,7 @@
    "ascent": 16,
    "height": 20,
    "chars": [
-    "\ue325\ue345"
+    "\ue327\ue347"
    ]
   },
   {
@@ -499,7 +499,7 @@
    "ascent": 15,
    "height": 20,
    "chars": [
-    "\ue425\ue445"
+    "\ue427\ue447"
    ]
   },
   {
@@ -508,7 +508,7 @@
    "ascent": 14,
    "height": 20,
    "chars": [
-    "\ue525\ue545"
+    "\ue527\ue547"
    ]
   },
   {
@@ -517,7 +517,7 @@
    "ascent": 13,
    "height": 20,
    "chars": [
-    "\ue625\ue645"
+    "\ue627\ue647"
    ]
   },
   {
@@ -526,7 +526,7 @@
    "ascent": 12,
    "height": 20,
    "chars": [
-    "\ue725\ue745"
+    "\ue727\ue747"
    ]
   },
   {
@@ -535,7 +535,7 @@
    "ascent": 14,
    "height": 16,
    "chars": [
-    "\ue123\ue124\ue134\ue143\ue144"
+    "\ue125\ue126\ue136\ue145\ue146"
    ]
   },
   {
@@ -544,7 +544,7 @@
    "ascent": 13,
    "height": 16,
    "chars": [
-    "\ue223\ue224\ue234\ue243\ue244"
+    "\ue225\ue226\ue236\ue245\ue246"
    ]
   },
   {
@@ -553,7 +553,7 @@
    "ascent": 12,
    "height": 16,
    "chars": [
-    "\ue323\ue324\ue334\ue343\ue344"
+    "\ue325\ue326\ue336\ue345\ue346"
    ]
   },
   {
@@ -562,7 +562,7 @@
    "ascent": 11,
    "height": 16,
    "chars": [
-    "\ue423\ue424\ue434\ue443\ue444"
+    "\ue425\ue426\ue436\ue445\ue446"
    ]
   },
   {
@@ -571,7 +571,7 @@
    "ascent": 10,
    "height": 16,
    "chars": [
-    "\ue523\ue524\ue534\ue543\ue544"
+    "\ue525\ue526\ue536\ue545\ue546"
    ]
   },
   {
@@ -580,7 +580,7 @@
    "ascent": 9,
    "height": 16,
    "chars": [
-    "\ue623\ue624\ue634\ue643\ue644"
+    "\ue625\ue626\ue636\ue645\ue646"
    ]
   },
   {
@@ -589,7 +589,7 @@
    "ascent": 8,
    "height": 16,
    "chars": [
-    "\ue723\ue724\ue734\ue743\ue744"
+    "\ue725\ue726\ue736\ue745\ue746"
    ]
   },
   {
@@ -598,7 +598,7 @@
    "ascent": 14,
    "height": 20,
    "chars": [
-    "\ue142"
+    "\ue144"
    ]
   },
   {
@@ -607,7 +607,7 @@
    "ascent": 13,
    "height": 20,
    "chars": [
-    "\ue242"
+    "\ue244"
    ]
   },
   {
@@ -616,7 +616,7 @@
    "ascent": 12,
    "height": 20,
    "chars": [
-    "\ue342"
+    "\ue344"
    ]
   },
   {
@@ -625,7 +625,7 @@
    "ascent": 11,
    "height": 20,
    "chars": [
-    "\ue442"
+    "\ue444"
    ]
   },
   {
@@ -634,7 +634,7 @@
    "ascent": 10,
    "height": 20,
    "chars": [
-    "\ue542"
+    "\ue544"
    ]
   },
   {
@@ -643,7 +643,7 @@
    "ascent": 9,
    "height": 20,
    "chars": [
-    "\ue642"
+    "\ue644"
    ]
   },
   {
@@ -652,7 +652,7 @@
    "ascent": 8,
    "height": 20,
    "chars": [
-    "\ue742"
+    "\ue744"
    ]
   },
   {
@@ -661,7 +661,7 @@
    "ascent": 14,
    "height": 24,
    "chars": [
-    "\ue122\ue13c\ue13d\ue13e\ue13f\ue140\ue141\ue147"
+    "\ue124\ue13e\ue13f\ue140\ue141\ue142\ue143\ue149"
    ]
   },
   {
@@ -670,7 +670,7 @@
    "ascent": 13,
    "height": 24,
    "chars": [
-    "\ue222\ue23c\ue23d\ue23e\ue23f\ue240\ue241\ue247"
+    "\ue224\ue23e\ue23f\ue240\ue241\ue242\ue243\ue249"
    ]
   },
   {
@@ -679,7 +679,7 @@
    "ascent": 12,
    "height": 24,
    "chars": [
-    "\ue322\ue33c\ue33d\ue33e\ue33f\ue340\ue341\ue347"
+    "\ue324\ue33e\ue33f\ue340\ue341\ue342\ue343\ue349"
    ]
   },
   {
@@ -688,7 +688,7 @@
    "ascent": 11,
    "height": 24,
    "chars": [
-    "\ue422\ue43c\ue43d\ue43e\ue43f\ue440\ue441\ue447"
+    "\ue424\ue43e\ue43f\ue440\ue441\ue442\ue443\ue449"
    ]
   },
   {
@@ -697,7 +697,7 @@
    "ascent": 10,
    "height": 24,
    "chars": [
-    "\ue522\ue53c\ue53d\ue53e\ue53f\ue540\ue541\ue547"
+    "\ue524\ue53e\ue53f\ue540\ue541\ue542\ue543\ue549"
    ]
   },
   {
@@ -706,7 +706,7 @@
    "ascent": 9,
    "height": 24,
    "chars": [
-    "\ue622\ue63c\ue63d\ue63e\ue63f\ue640\ue641\ue647"
+    "\ue624\ue63e\ue63f\ue640\ue641\ue642\ue643\ue649"
    ]
   },
   {
@@ -715,7 +715,7 @@
    "ascent": 8,
    "height": 24,
    "chars": [
-    "\ue722\ue73c\ue73d\ue73e\ue73f\ue740\ue741\ue747"
+    "\ue724\ue73e\ue73f\ue740\ue741\ue742\ue743\ue749"
    ]
   },
   {
@@ -724,7 +724,7 @@
    "ascent": 14,
    "height": 24,
    "chars": [
-    "\ue148\ue149\ue14a\ue14b"
+    "\ue14a\ue14b\ue14c\ue14d"
    ]
   },
   {
@@ -733,7 +733,7 @@
    "ascent": 13,
    "height": 24,
    "chars": [
-    "\ue248\ue249\ue24a\ue24b"
+    "\ue24a\ue24b\ue24c\ue24d"
    ]
   },
   {
@@ -742,7 +742,7 @@
    "ascent": 12,
    "height": 24,
    "chars": [
-    "\ue348\ue349\ue34a\ue34b"
+    "\ue34a\ue34b\ue34c\ue34d"
    ]
   },
   {
@@ -751,7 +751,7 @@
    "ascent": 11,
    "height": 24,
    "chars": [
-    "\ue448\ue449\ue44a\ue44b"
+    "\ue44a\ue44b\ue44c\ue44d"
    ]
   },
   {
@@ -760,7 +760,7 @@
    "ascent": 10,
    "height": 24,
    "chars": [
-    "\ue548\ue549\ue54a\ue54b"
+    "\ue54a\ue54b\ue54c\ue54d"
    ]
   },
   {
@@ -769,7 +769,7 @@
    "ascent": 9,
    "height": 24,
    "chars": [
-    "\ue648\ue649\ue64a\ue64b"
+    "\ue64a\ue64b\ue64c\ue64d"
    ]
   },
   {
@@ -778,7 +778,7 @@
    "ascent": 8,
    "height": 24,
    "chars": [
-    "\ue748\ue749\ue74a\ue74b"
+    "\ue74a\ue74b\ue74c\ue74d"
    ]
   },
   {
@@ -787,7 +787,7 @@
    "ascent": 14,
    "height": 28,
    "chars": [
-    "\ue11c\ue11d\ue11e\ue11f\ue120\ue121\ue127\ue128"
+    "\ue11e\ue11f\ue120\ue121\ue122\ue123\ue129\ue12a"
    ]
   },
   {
@@ -796,7 +796,7 @@
    "ascent": 13,
    "height": 28,
    "chars": [
-    "\ue21c\ue21d\ue21e\ue21f\ue220\ue221\ue227\ue228"
+    "\ue21e\ue21f\ue220\ue221\ue222\ue223\ue229\ue22a"
    ]
   },
   {
@@ -805,7 +805,7 @@
    "ascent": 12,
    "height": 28,
    "chars": [
-    "\ue31c\ue31d\ue31e\ue31f\ue320\ue321\ue327\ue328"
+    "\ue31e\ue31f\ue320\ue321\ue322\ue323\ue329\ue32a"
    ]
   },
   {
@@ -814,7 +814,7 @@
    "ascent": 11,
    "height": 28,
    "chars": [
-    "\ue41c\ue41d\ue41e\ue41f\ue420\ue421\ue427\ue428"
+    "\ue41e\ue41f\ue420\ue421\ue422\ue423\ue429\ue42a"
    ]
   },
   {
@@ -823,7 +823,7 @@
    "ascent": 10,
    "height": 28,
    "chars": [
-    "\ue51c\ue51d\ue51e\ue51f\ue520\ue521\ue527\ue528"
+    "\ue51e\ue51f\ue520\ue521\ue522\ue523\ue529\ue52a"
    ]
   },
   {
@@ -832,7 +832,7 @@
    "ascent": 9,
    "height": 28,
    "chars": [
-    "\ue61c\ue61d\ue61e\ue61f\ue620\ue621\ue627\ue628"
+    "\ue61e\ue61f\ue620\ue621\ue622\ue623\ue629\ue62a"
    ]
   },
   {
@@ -841,7 +841,7 @@
    "ascent": 8,
    "height": 28,
    "chars": [
-    "\ue71c\ue71d\ue71e\ue71f\ue720\ue721\ue727\ue728"
+    "\ue71e\ue71f\ue720\ue721\ue722\ue723\ue729\ue72a"
    ]
   },
   {
@@ -850,7 +850,7 @@
    "ascent": 14,
    "height": 28,
    "chars": [
-    "\ue129\ue12a\ue12b\ue133"
+    "\ue12b\ue12c\ue12d\ue135"
    ]
   },
   {
@@ -859,7 +859,7 @@
    "ascent": 13,
    "height": 28,
    "chars": [
-    "\ue229\ue22a\ue22b\ue233"
+    "\ue22b\ue22c\ue22d\ue235"
    ]
   },
   {
@@ -868,7 +868,7 @@
    "ascent": 12,
    "height": 28,
    "chars": [
-    "\ue329\ue32a\ue32b\ue333"
+    "\ue32b\ue32c\ue32d\ue335"
    ]
   },
   {
@@ -877,7 +877,7 @@
    "ascent": 11,
    "height": 28,
    "chars": [
-    "\ue429\ue42a\ue42b\ue433"
+    "\ue42b\ue42c\ue42d\ue435"
    ]
   },
   {
@@ -886,7 +886,7 @@
    "ascent": 10,
    "height": 28,
    "chars": [
-    "\ue529\ue52a\ue52b\ue533"
+    "\ue52b\ue52c\ue52d\ue535"
    ]
   },
   {
@@ -895,7 +895,7 @@
    "ascent": 9,
    "height": 28,
    "chars": [
-    "\ue629\ue62a\ue62b\ue633"
+    "\ue62b\ue62c\ue62d\ue635"
    ]
   },
   {
@@ -904,7 +904,7 @@
    "ascent": 8,
    "height": 28,
    "chars": [
-    "\ue729\ue72a\ue72b\ue733"
+    "\ue72b\ue72c\ue72d\ue735"
    ]
   },
   {
@@ -913,7 +913,7 @@
    "ascent": 14,
    "height": 40,
    "chars": [
-    "\ue132"
+    "\ue134"
    ]
   },
   {
@@ -922,7 +922,7 @@
    "ascent": 13,
    "height": 40,
    "chars": [
-    "\ue232"
+    "\ue234"
    ]
   },
   {
@@ -931,7 +931,7 @@
    "ascent": 12,
    "height": 40,
    "chars": [
-    "\ue332"
+    "\ue334"
    ]
   },
   {
@@ -940,7 +940,7 @@
    "ascent": 11,
    "height": 40,
    "chars": [
-    "\ue432"
+    "\ue434"
    ]
   },
   {
@@ -949,7 +949,7 @@
    "ascent": 10,
    "height": 40,
    "chars": [
-    "\ue532"
+    "\ue534"
    ]
   },
   {
@@ -958,7 +958,7 @@
    "ascent": 9,
    "height": 40,
    "chars": [
-    "\ue632"
+    "\ue634"
    ]
   },
   {
@@ -967,7 +967,7 @@
    "ascent": 8,
    "height": 40,
    "chars": [
-    "\ue732"
+    "\ue734"
    ]
   },
   {
@@ -976,7 +976,7 @@
    "ascent": 14,
    "height": 48,
    "chars": [
-    "\ue12c\ue12d\ue12e\ue12f\ue130\ue131\ue137\ue138"
+    "\ue12e\ue12f\ue130\ue131\ue132\ue133\ue139\ue13a"
    ]
   },
   {
@@ -985,7 +985,7 @@
    "ascent": 13,
    "height": 48,
    "chars": [
-    "\ue22c\ue22d\ue22e\ue22f\ue230\ue231\ue237\ue238"
+    "\ue22e\ue22f\ue230\ue231\ue232\ue233\ue239\ue23a"
    ]
   },
   {
@@ -994,7 +994,7 @@
    "ascent": 12,
    "height": 48,
    "chars": [
-    "\ue32c\ue32d\ue32e\ue32f\ue330\ue331\ue337\ue338"
+    "\ue32e\ue32f\ue330\ue331\ue332\ue333\ue339\ue33a"
    ]
   },
   {
@@ -1003,7 +1003,7 @@
    "ascent": 11,
    "height": 48,
    "chars": [
-    "\ue42c\ue42d\ue42e\ue42f\ue430\ue431\ue437\ue438"
+    "\ue42e\ue42f\ue430\ue431\ue432\ue433\ue439\ue43a"
    ]
   },
   {
@@ -1012,7 +1012,7 @@
    "ascent": 10,
    "height": 48,
    "chars": [
-    "\ue52c\ue52d\ue52e\ue52f\ue530\ue531\ue537\ue538"
+    "\ue52e\ue52f\ue530\ue531\ue532\ue533\ue539\ue53a"
    ]
   },
   {
@@ -1021,7 +1021,7 @@
    "ascent": 9,
    "height": 48,
    "chars": [
-    "\ue62c\ue62d\ue62e\ue62f\ue630\ue631\ue637\ue638"
+    "\ue62e\ue62f\ue630\ue631\ue632\ue633\ue639\ue63a"
    ]
   },
   {
@@ -1030,7 +1030,7 @@
    "ascent": 8,
    "height": 48,
    "chars": [
-    "\ue72c\ue72d\ue72e\ue72f\ue730\ue731\ue737\ue738"
+    "\ue72e\ue72f\ue730\ue731\ue732\ue733\ue739\ue73a"
    ]
   },
   {
@@ -1039,7 +1039,7 @@
    "ascent": 14,
    "height": 48,
    "chars": [
-    "\ue139\ue13a\ue13b"
+    "\ue13b\ue13c\ue13d"
    ]
   },
   {
@@ -1048,7 +1048,7 @@
    "ascent": 13,
    "height": 48,
    "chars": [
-    "\ue239\ue23a\ue23b"
+    "\ue23b\ue23c\ue23d"
    ]
   },
   {
@@ -1057,7 +1057,7 @@
    "ascent": 12,
    "height": 48,
    "chars": [
-    "\ue339\ue33a\ue33b"
+    "\ue33b\ue33c\ue33d"
    ]
   },
   {
@@ -1066,7 +1066,7 @@
    "ascent": 11,
    "height": 48,
    "chars": [
-    "\ue439\ue43a\ue43b"
+    "\ue43b\ue43c\ue43d"
    ]
   },
   {
@@ -1075,7 +1075,7 @@
    "ascent": 10,
    "height": 48,
    "chars": [
-    "\ue539\ue53a\ue53b"
+    "\ue53b\ue53c\ue53d"
    ]
   },
   {
@@ -1084,7 +1084,7 @@
    "ascent": 9,
    "height": 48,
    "chars": [
-    "\ue639\ue63a\ue63b"
+    "\ue63b\ue63c\ue63d"
    ]
   },
   {
@@ -1093,133 +1093,133 @@
    "ascent": 8,
    "height": 48,
    "chars": [
-    "\ue739\ue73a\ue73b"
+    "\ue73b\ue73c\ue73d"
    ]
   },
   {
    "type": "bitmap",
    "file": "civilcraft:font/mica_back/sheet_17.png",
    "ascent": 10,
-   "height": 20,
+   "height": 16,
    "chars": [
-    "\ue11b\ue14c\ue14d\ue14e\ue14f\ue150\ue151\ue152"
+    "\ue16a\ue16b\ue16c\ue16f\ue170\ue171\ue172\ue173"
    ]
   },
   {
    "type": "bitmap",
    "file": "civilcraft:font/mica_back/sheet_17.png",
    "ascent": 9,
-   "height": 20,
+   "height": 16,
    "chars": [
-    "\ue21b\ue24c\ue24d\ue24e\ue24f\ue250\ue251\ue252"
+    "\ue26a\ue26b\ue26c\ue26f\ue270\ue271\ue272\ue273"
    ]
   },
   {
    "type": "bitmap",
    "file": "civilcraft:font/mica_back/sheet_17.png",
    "ascent": 8,
-   "height": 20,
+   "height": 16,
    "chars": [
-    "\ue31b\ue34c\ue34d\ue34e\ue34f\ue350\ue351\ue352"
+    "\ue36a\ue36b\ue36c\ue36f\ue370\ue371\ue372\ue373"
    ]
   },
   {
    "type": "bitmap",
    "file": "civilcraft:font/mica_back/sheet_17.png",
    "ascent": 7,
-   "height": 20,
+   "height": 16,
    "chars": [
-    "\ue41b\ue44c\ue44d\ue44e\ue44f\ue450\ue451\ue452"
+    "\ue46a\ue46b\ue46c\ue46f\ue470\ue471\ue472\ue473"
    ]
   },
   {
    "type": "bitmap",
    "file": "civilcraft:font/mica_back/sheet_17.png",
    "ascent": 6,
-   "height": 20,
+   "height": 16,
    "chars": [
-    "\ue51b\ue54c\ue54d\ue54e\ue54f\ue550\ue551\ue552"
+    "\ue56a\ue56b\ue56c\ue56f\ue570\ue571\ue572\ue573"
    ]
   },
   {
    "type": "bitmap",
    "file": "civilcraft:font/mica_back/sheet_17.png",
    "ascent": 5,
-   "height": 20,
+   "height": 16,
    "chars": [
-    "\ue61b\ue64c\ue64d\ue64e\ue64f\ue650\ue651\ue652"
+    "\ue66a\ue66b\ue66c\ue66f\ue670\ue671\ue672\ue673"
    ]
   },
   {
    "type": "bitmap",
    "file": "civilcraft:font/mica_back/sheet_17.png",
    "ascent": 4,
-   "height": 20,
+   "height": 16,
    "chars": [
-    "\ue71b\ue74c\ue74d\ue74e\ue74f\ue750\ue751\ue752"
+    "\ue76a\ue76b\ue76c\ue76f\ue770\ue771\ue772\ue773"
    ]
   },
   {
    "type": "bitmap",
    "file": "civilcraft:font/mica_back/sheet_18.png",
    "ascent": 10,
-   "height": 20,
+   "height": 16,
    "chars": [
-    "\ue161\ue162\ue163\ue164\ue165\ue166\ue167\ue168"
+    "\ue174\ue175\ue176\ue177"
    ]
   },
   {
    "type": "bitmap",
    "file": "civilcraft:font/mica_back/sheet_18.png",
    "ascent": 9,
-   "height": 20,
+   "height": 16,
    "chars": [
-    "\ue261\ue262\ue263\ue264\ue265\ue266\ue267\ue268"
+    "\ue274\ue275\ue276\ue277"
    ]
   },
   {
    "type": "bitmap",
    "file": "civilcraft:font/mica_back/sheet_18.png",
    "ascent": 8,
-   "height": 20,
+   "height": 16,
    "chars": [
-    "\ue361\ue362\ue363\ue364\ue365\ue366\ue367\ue368"
+    "\ue374\ue375\ue376\ue377"
    ]
   },
   {
    "type": "bitmap",
    "file": "civilcraft:font/mica_back/sheet_18.png",
    "ascent": 7,
-   "height": 20,
+   "height": 16,
    "chars": [
-    "\ue461\ue462\ue463\ue464\ue465\ue466\ue467\ue468"
+    "\ue474\ue475\ue476\ue477"
    ]
   },
   {
    "type": "bitmap",
    "file": "civilcraft:font/mica_back/sheet_18.png",
    "ascent": 6,
-   "height": 20,
+   "height": 16,
    "chars": [
-    "\ue561\ue562\ue563\ue564\ue565\ue566\ue567\ue568"
+    "\ue574\ue575\ue576\ue577"
    ]
   },
   {
    "type": "bitmap",
    "file": "civilcraft:font/mica_back/sheet_18.png",
    "ascent": 5,
-   "height": 20,
+   "height": 16,
    "chars": [
-    "\ue661\ue662\ue663\ue664\ue665\ue666\ue667\ue668"
+    "\ue674\ue675\ue676\ue677"
    ]
   },
   {
    "type": "bitmap",
    "file": "civilcraft:font/mica_back/sheet_18.png",
    "ascent": 4,
-   "height": 20,
+   "height": 16,
    "chars": [
-    "\ue761\ue762\ue763\ue764\ue765\ue766\ue767\ue768"
+    "\ue774\ue775\ue776\ue777"
    ]
   },
   {
@@ -1228,7 +1228,7 @@
    "ascent": 10,
    "height": 20,
    "chars": [
-    "\ue169\ue16a\ue16b\ue16c\ue16d\ue16e"
+    "\ue11d\ue14e\ue14f\ue150\ue151\ue152\ue153\ue154"
    ]
   },
   {
@@ -1237,7 +1237,7 @@
    "ascent": 9,
    "height": 20,
    "chars": [
-    "\ue269\ue26a\ue26b\ue26c\ue26d\ue26e"
+    "\ue21d\ue24e\ue24f\ue250\ue251\ue252\ue253\ue254"
    ]
   },
   {
@@ -1246,7 +1246,7 @@
    "ascent": 8,
    "height": 20,
    "chars": [
-    "\ue369\ue36a\ue36b\ue36c\ue36d\ue36e"
+    "\ue31d\ue34e\ue34f\ue350\ue351\ue352\ue353\ue354"
    ]
   },
   {
@@ -1255,7 +1255,7 @@
    "ascent": 7,
    "height": 20,
    "chars": [
-    "\ue469\ue46a\ue46b\ue46c\ue46d\ue46e"
+    "\ue41d\ue44e\ue44f\ue450\ue451\ue452\ue453\ue454"
    ]
   },
   {
@@ -1264,7 +1264,7 @@
    "ascent": 6,
    "height": 20,
    "chars": [
-    "\ue569\ue56a\ue56b\ue56c\ue56d\ue56e"
+    "\ue51d\ue54e\ue54f\ue550\ue551\ue552\ue553\ue554"
    ]
   },
   {
@@ -1273,7 +1273,7 @@
    "ascent": 5,
    "height": 20,
    "chars": [
-    "\ue669\ue66a\ue66b\ue66c\ue66d\ue66e"
+    "\ue61d\ue64e\ue64f\ue650\ue651\ue652\ue653\ue654"
    ]
   },
   {
@@ -1282,138 +1282,264 @@
    "ascent": 4,
    "height": 20,
    "chars": [
-    "\ue769\ue76a\ue76b\ue76c\ue76d\ue76e"
+    "\ue71d\ue74e\ue74f\ue750\ue751\ue752\ue753\ue754"
    ]
   },
   {
    "type": "bitmap",
    "file": "civilcraft:font/mica_back/sheet_20.png",
    "ascent": 10,
-   "height": 24,
+   "height": 20,
    "chars": [
-    "\ue153\ue154\ue155\ue156\ue157\ue158\ue159\ue15a"
+    "\ue163\ue164\ue165\ue166\ue167\ue168\ue169\ue16d"
    ]
   },
   {
    "type": "bitmap",
    "file": "civilcraft:font/mica_back/sheet_20.png",
    "ascent": 9,
-   "height": 24,
+   "height": 20,
    "chars": [
-    "\ue253\ue254\ue255\ue256\ue257\ue258\ue259\ue25a"
+    "\ue263\ue264\ue265\ue266\ue267\ue268\ue269\ue26d"
    ]
   },
   {
    "type": "bitmap",
    "file": "civilcraft:font/mica_back/sheet_20.png",
    "ascent": 8,
-   "height": 24,
+   "height": 20,
    "chars": [
-    "\ue353\ue354\ue355\ue356\ue357\ue358\ue359\ue35a"
+    "\ue363\ue364\ue365\ue366\ue367\ue368\ue369\ue36d"
    ]
   },
   {
    "type": "bitmap",
    "file": "civilcraft:font/mica_back/sheet_20.png",
    "ascent": 7,
-   "height": 24,
+   "height": 20,
    "chars": [
-    "\ue453\ue454\ue455\ue456\ue457\ue458\ue459\ue45a"
+    "\ue463\ue464\ue465\ue466\ue467\ue468\ue469\ue46d"
    ]
   },
   {
    "type": "bitmap",
    "file": "civilcraft:font/mica_back/sheet_20.png",
    "ascent": 6,
-   "height": 24,
+   "height": 20,
    "chars": [
-    "\ue553\ue554\ue555\ue556\ue557\ue558\ue559\ue55a"
+    "\ue563\ue564\ue565\ue566\ue567\ue568\ue569\ue56d"
    ]
   },
   {
    "type": "bitmap",
    "file": "civilcraft:font/mica_back/sheet_20.png",
    "ascent": 5,
-   "height": 24,
+   "height": 20,
    "chars": [
-    "\ue653\ue654\ue655\ue656\ue657\ue658\ue659\ue65a"
+    "\ue663\ue664\ue665\ue666\ue667\ue668\ue669\ue66d"
    ]
   },
   {
    "type": "bitmap",
    "file": "civilcraft:font/mica_back/sheet_20.png",
    "ascent": 4,
-   "height": 24,
+   "height": 20,
    "chars": [
-    "\ue753\ue754\ue755\ue756\ue757\ue758\ue759\ue75a"
+    "\ue763\ue764\ue765\ue766\ue767\ue768\ue769\ue76d"
    ]
   },
   {
    "type": "bitmap",
    "file": "civilcraft:font/mica_back/sheet_21.png",
    "ascent": 10,
-   "height": 24,
+   "height": 20,
    "chars": [
-    "\ue15b\ue15c\ue15d\ue15e\ue15f\ue160"
+    "\ue16e"
    ]
   },
   {
    "type": "bitmap",
    "file": "civilcraft:font/mica_back/sheet_21.png",
    "ascent": 9,
-   "height": 24,
+   "height": 20,
    "chars": [
-    "\ue25b\ue25c\ue25d\ue25e\ue25f\ue260"
+    "\ue26e"
    ]
   },
   {
    "type": "bitmap",
    "file": "civilcraft:font/mica_back/sheet_21.png",
    "ascent": 8,
-   "height": 24,
+   "height": 20,
    "chars": [
-    "\ue35b\ue35c\ue35d\ue35e\ue35f\ue360"
+    "\ue36e"
    ]
   },
   {
    "type": "bitmap",
    "file": "civilcraft:font/mica_back/sheet_21.png",
    "ascent": 7,
-   "height": 24,
+   "height": 20,
    "chars": [
-    "\ue45b\ue45c\ue45d\ue45e\ue45f\ue460"
+    "\ue46e"
    ]
   },
   {
    "type": "bitmap",
    "file": "civilcraft:font/mica_back/sheet_21.png",
    "ascent": 6,
-   "height": 24,
+   "height": 20,
    "chars": [
-    "\ue55b\ue55c\ue55d\ue55e\ue55f\ue560"
+    "\ue56e"
    ]
   },
   {
    "type": "bitmap",
    "file": "civilcraft:font/mica_back/sheet_21.png",
    "ascent": 5,
-   "height": 24,
+   "height": 20,
    "chars": [
-    "\ue65b\ue65c\ue65d\ue65e\ue65f\ue660"
+    "\ue66e"
    ]
   },
   {
    "type": "bitmap",
    "file": "civilcraft:font/mica_back/sheet_21.png",
    "ascent": 4,
-   "height": 24,
+   "height": 20,
    "chars": [
-    "\ue75b\ue75c\ue75d\ue75e\ue75f\ue760"
+    "\ue76e"
    ]
   },
   {
    "type": "bitmap",
    "file": "civilcraft:font/mica_back/sheet_22.png",
+   "ascent": 10,
+   "height": 24,
+   "chars": [
+    "\ue155\ue156\ue157\ue158\ue159\ue15a\ue15b\ue15c"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "civilcraft:font/mica_back/sheet_22.png",
+   "ascent": 9,
+   "height": 24,
+   "chars": [
+    "\ue255\ue256\ue257\ue258\ue259\ue25a\ue25b\ue25c"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "civilcraft:font/mica_back/sheet_22.png",
+   "ascent": 8,
+   "height": 24,
+   "chars": [
+    "\ue355\ue356\ue357\ue358\ue359\ue35a\ue35b\ue35c"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "civilcraft:font/mica_back/sheet_22.png",
+   "ascent": 7,
+   "height": 24,
+   "chars": [
+    "\ue455\ue456\ue457\ue458\ue459\ue45a\ue45b\ue45c"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "civilcraft:font/mica_back/sheet_22.png",
+   "ascent": 6,
+   "height": 24,
+   "chars": [
+    "\ue555\ue556\ue557\ue558\ue559\ue55a\ue55b\ue55c"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "civilcraft:font/mica_back/sheet_22.png",
+   "ascent": 5,
+   "height": 24,
+   "chars": [
+    "\ue655\ue656\ue657\ue658\ue659\ue65a\ue65b\ue65c"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "civilcraft:font/mica_back/sheet_22.png",
+   "ascent": 4,
+   "height": 24,
+   "chars": [
+    "\ue755\ue756\ue757\ue758\ue759\ue75a\ue75b\ue75c"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "civilcraft:font/mica_back/sheet_23.png",
+   "ascent": 10,
+   "height": 24,
+   "chars": [
+    "\ue15d\ue15e\ue15f\ue160\ue161\ue162"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "civilcraft:font/mica_back/sheet_23.png",
+   "ascent": 9,
+   "height": 24,
+   "chars": [
+    "\ue25d\ue25e\ue25f\ue260\ue261\ue262"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "civilcraft:font/mica_back/sheet_23.png",
+   "ascent": 8,
+   "height": 24,
+   "chars": [
+    "\ue35d\ue35e\ue35f\ue360\ue361\ue362"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "civilcraft:font/mica_back/sheet_23.png",
+   "ascent": 7,
+   "height": 24,
+   "chars": [
+    "\ue45d\ue45e\ue45f\ue460\ue461\ue462"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "civilcraft:font/mica_back/sheet_23.png",
+   "ascent": 6,
+   "height": 24,
+   "chars": [
+    "\ue55d\ue55e\ue55f\ue560\ue561\ue562"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "civilcraft:font/mica_back/sheet_23.png",
+   "ascent": 5,
+   "height": 24,
+   "chars": [
+    "\ue65d\ue65e\ue65f\ue660\ue661\ue662"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "civilcraft:font/mica_back/sheet_23.png",
+   "ascent": 4,
+   "height": 24,
+   "chars": [
+    "\ue75d\ue75e\ue75f\ue760\ue761\ue762"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "civilcraft:font/mica_back/sheet_24.png",
    "ascent": 2,
    "height": 64,
    "chars": [
@@ -1422,7 +1548,7 @@
   },
   {
    "type": "bitmap",
-   "file": "civilcraft:font/mica_back/sheet_22.png",
+   "file": "civilcraft:font/mica_back/sheet_24.png",
    "ascent": 1,
    "height": 64,
    "chars": [
@@ -1431,7 +1557,7 @@
   },
   {
    "type": "bitmap",
-   "file": "civilcraft:font/mica_back/sheet_22.png",
+   "file": "civilcraft:font/mica_back/sheet_24.png",
    "ascent": 0,
    "height": 64,
    "chars": [
@@ -1440,7 +1566,7 @@
   },
   {
    "type": "bitmap",
-   "file": "civilcraft:font/mica_back/sheet_22.png",
+   "file": "civilcraft:font/mica_back/sheet_24.png",
    "ascent": -1,
    "height": 64,
    "chars": [
@@ -1449,7 +1575,7 @@
   },
   {
    "type": "bitmap",
-   "file": "civilcraft:font/mica_back/sheet_22.png",
+   "file": "civilcraft:font/mica_back/sheet_24.png",
    "ascent": -2,
    "height": 64,
    "chars": [
@@ -1458,7 +1584,7 @@
   },
   {
    "type": "bitmap",
-   "file": "civilcraft:font/mica_back/sheet_22.png",
+   "file": "civilcraft:font/mica_back/sheet_24.png",
    "ascent": -3,
    "height": 64,
    "chars": [
@@ -1467,7 +1593,7 @@
   },
   {
    "type": "bitmap",
-   "file": "civilcraft:font/mica_back/sheet_22.png",
+   "file": "civilcraft:font/mica_back/sheet_24.png",
    "ascent": -4,
    "height": 64,
    "chars": [
@@ -1476,7 +1602,7 @@
   },
   {
    "type": "bitmap",
-   "file": "civilcraft:font/mica_back/sheet_23.png",
+   "file": "civilcraft:font/mica_back/sheet_25.png",
    "ascent": 2,
    "height": 64,
    "chars": [
@@ -1485,7 +1611,7 @@
   },
   {
    "type": "bitmap",
-   "file": "civilcraft:font/mica_back/sheet_23.png",
+   "file": "civilcraft:font/mica_back/sheet_25.png",
    "ascent": 1,
    "height": 64,
    "chars": [
@@ -1494,7 +1620,7 @@
   },
   {
    "type": "bitmap",
-   "file": "civilcraft:font/mica_back/sheet_23.png",
+   "file": "civilcraft:font/mica_back/sheet_25.png",
    "ascent": 0,
    "height": 64,
    "chars": [
@@ -1503,7 +1629,7 @@
   },
   {
    "type": "bitmap",
-   "file": "civilcraft:font/mica_back/sheet_23.png",
+   "file": "civilcraft:font/mica_back/sheet_25.png",
    "ascent": -1,
    "height": 64,
    "chars": [
@@ -1512,7 +1638,7 @@
   },
   {
    "type": "bitmap",
-   "file": "civilcraft:font/mica_back/sheet_23.png",
+   "file": "civilcraft:font/mica_back/sheet_25.png",
    "ascent": -2,
    "height": 64,
    "chars": [
@@ -1521,7 +1647,7 @@
   },
   {
    "type": "bitmap",
-   "file": "civilcraft:font/mica_back/sheet_23.png",
+   "file": "civilcraft:font/mica_back/sheet_25.png",
    "ascent": -3,
    "height": 64,
    "chars": [
@@ -1530,7 +1656,7 @@
   },
   {
    "type": "bitmap",
-   "file": "civilcraft:font/mica_back/sheet_23.png",
+   "file": "civilcraft:font/mica_back/sheet_25.png",
    "ascent": -4,
    "height": 64,
    "chars": [
@@ -1539,7 +1665,7 @@
   },
   {
    "type": "bitmap",
-   "file": "civilcraft:font/mica_back/sheet_24.png",
+   "file": "civilcraft:font/mica_back/sheet_26.png",
    "ascent": 2,
    "height": 64,
    "chars": [
@@ -1548,7 +1674,7 @@
   },
   {
    "type": "bitmap",
-   "file": "civilcraft:font/mica_back/sheet_24.png",
+   "file": "civilcraft:font/mica_back/sheet_26.png",
    "ascent": 1,
    "height": 64,
    "chars": [
@@ -1557,7 +1683,7 @@
   },
   {
    "type": "bitmap",
-   "file": "civilcraft:font/mica_back/sheet_24.png",
+   "file": "civilcraft:font/mica_back/sheet_26.png",
    "ascent": 0,
    "height": 64,
    "chars": [
@@ -1566,7 +1692,7 @@
   },
   {
    "type": "bitmap",
-   "file": "civilcraft:font/mica_back/sheet_24.png",
+   "file": "civilcraft:font/mica_back/sheet_26.png",
    "ascent": -1,
    "height": 64,
    "chars": [
@@ -1575,7 +1701,7 @@
   },
   {
    "type": "bitmap",
-   "file": "civilcraft:font/mica_back/sheet_24.png",
+   "file": "civilcraft:font/mica_back/sheet_26.png",
    "ascent": -2,
    "height": 64,
    "chars": [
@@ -1584,7 +1710,7 @@
   },
   {
    "type": "bitmap",
-   "file": "civilcraft:font/mica_back/sheet_24.png",
+   "file": "civilcraft:font/mica_back/sheet_26.png",
    "ascent": -3,
    "height": 64,
    "chars": [
@@ -1593,7 +1719,7 @@
   },
   {
    "type": "bitmap",
-   "file": "civilcraft:font/mica_back/sheet_24.png",
+   "file": "civilcraft:font/mica_back/sheet_26.png",
    "ascent": -4,
    "height": 64,
    "chars": [

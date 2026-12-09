@@ -91,6 +91,9 @@ final class Puppet {
 		List<Glyph> out = new ArrayList<>();
 		Face face = pose.face();
 		Frames frames = pose.frames();
+		// Only a skirt lifts. Shorts stay as they are even when a fall gives a lift frame.
+		boolean lifted = skirt(look.bottom) && Follow.lifted(frames.skirt());
+		boolean tights = "tights".equals(look.legs);
 		for (String part : parts.order) {
 			String form = switch (part) {
 				case "legs" -> framed(parts, part, first(parts, part, look.legs), frames.legs());
@@ -98,11 +101,14 @@ final class Puppet {
 				case "top", "arm" -> first(parts, part, look.top + "/" + pose.arms(), look.top + "/side");
 				case "bust" -> framed(parts, part, first(parts, part, look.top), frames.bust());
 				// Seen from behind, the seat of what she wears below is as soft as her bust and moves with it. With her skirt in the
-				// air it is the seat of the shorts she has on under it, once they show, and until then it is left out.
-				case "rear" -> !Follow.lifted(frames.skirt()) ? framed(parts, part, first(parts, part, look.bottom), frames.bust())
-					: Follow.bared(frames.skirt()) && parts.has(part, "under") ? framed(parts, part, "under", frames.bust()) : "";
+				// air it is the seat of what she has on under it, once that shows, and until then it is left out.
+				case "rear" -> !lifted ? framed(parts, part, first(parts, part, look.bottom), frames.bust())
+					: Follow.bared(frames.skirt()) && parts.has(part, tights ? "under_tights" : "under")
+						? framed(parts, part, tights ? "under_tights" : "under", frames.bust()) : "";
+				// What she wears under a lifted skirt, at her waist and hips.
+				case "under" -> !lifted ? "" : tights ? "tights" : "briefs";
 				// From the front the cloth of a skirt that stands up from her waist is in front of her top and her arms.
-				case "flare" -> Follow.lifted(frames.skirt()) ? look.bottom + "@" + frames.skirt() : "";
+				case "flare" -> lifted ? look.bottom + "@" + frames.skirt() : "";
 				case "collar" -> first(parts, part, look.top);
 				case "hair_back" -> framed(parts, part, "default", frames.back());
 				case "hair_front" -> framed(parts, part, "default", frames.front());
@@ -132,6 +138,11 @@ final class Puppet {
 	static Glyph effect(Parts fx, String frame, int all, int rgb) {
 		int tile = fx.tile(Conditions.FX, frame);
 		return tile < 0 ? null : new Glyph(tile, 0, fx.lift(all), rgb);
+	}
+
+	/** True for the bottoms that are skirts, the ones a draught can lift. */
+	private static boolean skirt(String bottom) {
+		return "skirt".equals(bottom) || "skirt_short".equals(bottom) || "skirt_long".equals(bottom);
 	}
 
 	/** The picture of this part in this frame, or the part at rest when nobody drew that frame of it. */

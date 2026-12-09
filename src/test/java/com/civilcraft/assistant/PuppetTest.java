@@ -22,7 +22,6 @@ class PuppetTest {
 	private static final Pose REST = new Pose(Puppet.face(Puppet.REST), Stage.REST_ARMS, null, 0, 0, 0, 0);
 	private static Parts body;
 	private static Parts face;
-	private static Parts back;
 
 	/** One part as the client would draw it. */
 	private record Drawn(String part, int x, int lift, int rgb) {
@@ -33,47 +32,136 @@ class PuppetTest {
 		StageSheet sheet = StageSheet.load();
 		body = sheet.body;
 		face = sheet.face;
-		back = sheet.back;
+	}
+
+	private static final List<String> LIFTS = List.of("lift1", "lift2", "lift3", "lift4", "lift5");
+	private static final List<String> SKIRTS = List.of("skirt", "skirt_short", "skirt_long");
+
+	/** A small sheet made here, so these rules do not hang on what the art has drawn so far. Shorts have a raised cloth too, to show it is never used. */
+	private static Parts fixture() {
+		Parts parts = new Parts();
+		parts.order = List.of("legs", "top", "under", "bottom", "rear", "flare");
+		parts.group = Map.of("legs", "lower", "top", "upper", "under", "lower", "bottom", "lower", "rear", "lower", "flare", "lower");
+		Map<String, Map<String, Integer>> all = new HashMap<>();
+		all.put("legs", Map.of("thigh_highs", 0, "tights", 1, "bare", 2));
+		all.put("top", Map.of("blouse/side", 3));
+		all.put("under", Map.of("briefs", 4, "tights", 5));
+		all.put("bottom", Map.of("skirt", 6, "skirt_short", 7, "skirt_long", 8, "shorts", 9));
+		Map<String, Integer> rear = new HashMap<>();
+		int tile = 10;
+		for (String seat : List.of("skirt", "skirt_short", "skirt_long", "shorts", "under", "under_tights")) {
+			rear.put(seat, tile++);
+			rear.put(seat + "@d2", tile++);
+		}
+		all.put("rear", rear);
+		Map<String, Integer> flare = new HashMap<>();
+		for (String bottom : List.of("skirt", "skirt_short", "skirt_long", "shorts")) {
+			flare.put(bottom + "@lift4", tile++);
+			flare.put(bottom + "@lift5", tile++);
+		}
+		all.put("flare", flare);
+		parts.parts = all;
+		return parts;
+	}
+
+	private static Look wearing(String bottom, String legs) {
+		Look look = new Look();
+		look.bottom = bottom;
+		look.legs = legs;
+		return look;
 	}
 
 	private static Pose skirt(String frame) {
-		return new Pose(Puppet.face(Puppet.REST), Stage.REST_ARMS, null, 0, 0, 0, 0,
-			new Puppet.Frames(Puppet.Frames.AT_REST, Puppet.Frames.AT_REST, Puppet.Frames.AT_REST, frame, Puppet.Frames.AT_REST), "");
+		return skirt(frame, Puppet.Frames.AT_REST);
 	}
 
-	private static List<Glyph> parts(Parts parts, Look look, Pose pose, String part) {
-		return Puppet.glyphs(parts, look, pose, Puppet.WHITE).stream().filter(glyph -> parts.parts.get(part) != null
-			&& parts.parts.get(part).containsValue(glyph.tile())).toList();
+	private static Pose skirt(String frame, String bust) {
+		return new Pose(Puppet.face(Puppet.REST), Stage.REST_ARMS, null, 0, 0, 0, 0,
+			new Puppet.Frames(bust, Puppet.Frames.AT_REST, Puppet.Frames.AT_REST, frame, Puppet.Frames.AT_REST), "");
+	}
+
+	/** The forms of this part that are drawn, by name. */
+	private static List<String> forms(Parts parts, Look look, Pose pose, String part) {
+		Map<String, Integer> all = parts.parts.getOrDefault(part, Map.of());
+		return Puppet.glyphs(parts, look, pose, Puppet.WHITE).stream().flatMap(glyph -> all.entrySet().stream()
+			.filter(form -> form.getValue() == glyph.tile()).map(Map.Entry::getKey)).toList();
 	}
 
 	@Test
 	void theRaisedClothOfHerSkirtIsThereOnlyWhileItStandsUpAndOnlyWhereItWasDrawn() {
-		Look look = new Look();
-		assertEquals(List.of(), parts(body, look, skirt(Puppet.Frames.AT_REST), "flare"));
-		assertEquals(List.of(), parts(body, look, skirt("up"), "flare"));
-		// A skirt lifted only a little has no cloth standing up in front of her.
-		assertEquals(List.of(), parts(body, look, skirt("lift1"), "flare"));
-		for (String frame : List.of("lift4", "lift5")) {
-			List<Glyph> flare = parts(body, look, skirt(frame), "flare");
-			assertEquals(1, flare.size(), frame);
-			assertEquals(body.tile("flare", look.bottom + "@" + frame), flare.getFirst().tile(), frame);
+		Parts sheet = fixture();
+		for (String bottom : SKIRTS) {
+			Look look = wearing(bottom, "thigh_highs");
+			assertEquals(List.of(), forms(sheet, look, skirt(Puppet.Frames.AT_REST), "flare"));
+			assertEquals(List.of(), forms(sheet, look, skirt("up"), "flare"));
+			// A skirt lifted only a little has no cloth standing up in front of her.
+			assertEquals(List.of(), forms(sheet, look, skirt("lift1"), "flare"));
+			for (String frame : List.of("lift4", "lift5")) {
+				assertEquals(List.of(bottom + "@" + frame), forms(sheet, look, skirt(frame), "flare"), frame);
+			}
 		}
-		// Shorts have nothing to lift.
-		look.bottom = "shorts";
-		assertEquals(List.of(), parts(body, look, skirt("lift5"), "flare"));
+		// Shorts have nothing to lift, even when a fall gives a lift frame and a picture is there.
+		for (String frame : LIFTS) {
+			assertEquals(List.of(), forms(sheet, wearing("shorts", "thigh_highs"), skirt(frame), "flare"), frame);
+		}
 	}
 
 	@Test
 	void fromBehindTheSeatOfHerSkirtGivesWayToWhatSheWearsUnderItOnceItIsLifted() {
-		Look look = new Look();
-		assertEquals(back.tile("rear", look.bottom), parts(back, look, skirt(Puppet.Frames.AT_REST), "rear").getFirst().tile());
-		assertEquals(back.tile("rear", look.bottom), parts(back, look, skirt("up"), "rear").getFirst().tile());
-		// Lifted a little, the skirt drawn on its own shows where the seat was.
-		assertEquals(List.of(), parts(back, look, skirt("lift1"), "rear"));
-		assertEquals(List.of(), parts(back, look, skirt("lift2"), "rear"));
-		for (String frame : List.of("lift3", "lift4", "lift5")) {
-			assertEquals(back.tile("rear", "under"), parts(back, look, skirt(frame), "rear").getFirst().tile(), frame);
+		Parts sheet = fixture();
+		for (String bottom : SKIRTS) {
+			Look look = wearing(bottom, "thigh_highs");
+			assertEquals(List.of(bottom), forms(sheet, look, skirt(Puppet.Frames.AT_REST), "rear"));
+			assertEquals(List.of(bottom + "@d2"), forms(sheet, look, skirt(Puppet.Frames.AT_REST, "d2"), "rear"));
+			assertEquals(List.of(bottom), forms(sheet, look, skirt("up"), "rear"));
+			// Lifted a little, the skirt drawn on its own shows where the seat was.
+			assertEquals(List.of(), forms(sheet, look, skirt("lift1"), "rear"));
+			assertEquals(List.of(), forms(sheet, look, skirt("lift2", "d2"), "rear"));
+			for (String frame : List.of("lift3", "lift4", "lift5")) {
+				assertEquals(List.of("under"), forms(sheet, look, skirt(frame), "rear"), frame);
+				assertEquals(List.of("under@d2"), forms(sheet, look, skirt(frame, "d2"), "rear"), frame);
+				assertEquals(List.of("under@d2"), forms(sheet, wearing(bottom, "bare"), skirt(frame, "d2"), "rear"), frame);
+				// Tights have a seat of their own.
+				assertEquals(List.of("under_tights@d2"), forms(sheet, wearing(bottom, "tights"), skirt(frame, "d2"), "rear"), frame);
+				assertEquals(List.of("under_tights"), forms(sheet, wearing(bottom, "tights"), skirt(frame), "rear"), frame);
+			}
+			assertEquals(List.of(), forms(sheet, wearing(bottom, "tights"), skirt("lift2"), "rear"));
 		}
+		// Shorts keep their own seat whatever frame a fall gives.
+		for (String frame : LIFTS) {
+			assertEquals(List.of("shorts@d2"), forms(sheet, wearing("shorts", "thigh_highs"), skirt(frame, "d2"), "rear"), frame);
+			assertEquals(List.of("shorts"), forms(sheet, wearing("shorts", "tights"), skirt(frame), "rear"), frame);
+		}
+	}
+
+	@Test
+	void whatSheWearsUnderHerSkirtShowsOnlyWhileItIsLifted() {
+		Parts sheet = fixture();
+		for (String bottom : SKIRTS) {
+			for (String legs : List.of("thigh_highs", "tights", "socks", "bare")) {
+				Look look = wearing(bottom, legs);
+				assertEquals(List.of(), forms(sheet, look, skirt(Puppet.Frames.AT_REST), "under"), legs);
+				assertEquals(List.of(), forms(sheet, look, skirt("up"), "under"), legs);
+				for (String frame : LIFTS) {
+					assertEquals(List.of(legs.equals("tights") ? "tights" : "briefs"), forms(sheet, look, skirt(frame), "under"), bottom + " " + legs + " " + frame);
+				}
+			}
+		}
+		for (String legs : List.of("thigh_highs", "tights")) {
+			for (String frame : LIFTS) {
+				assertEquals(List.of(), forms(sheet, wearing("shorts", legs), skirt(frame), "under"), legs + " " + frame);
+			}
+		}
+		// It goes right over her top, under the skirt itself.
+		List<String> order = Puppet.glyphs(sheet, wearing("skirt", "tights"), skirt("lift5"), Puppet.WHITE).stream().map(Glyph::tile).map(tile -> {
+			for (Map.Entry<String, Map<String, Integer>> part : sheet.parts.entrySet()) {
+				if (part.getValue().containsValue(tile)) {
+					return part.getKey();
+				}
+			}
+			return "?";
+		}).toList();
+		assertEquals(List.of("legs", "top", "under", "bottom", "rear", "flare"), order);
 	}
 
 	/** Follows the glyphs the way the client does: where the cursor ends, and where each part was drawn. */
@@ -139,8 +227,8 @@ class PuppetTest {
 		look.eyes = 0x445566;
 		List<Drawn> drawn = draw(body, look, REST, 73, 0);
 		List<String> order = drawn.stream().map(Drawn::part).toList();
-		// No sign is made and her skirt is down, so neither the sign nor the raised cloth of her skirt is drawn.
-		assertEquals(body.order.stream().filter(part -> !part.equals("emote") && !part.equals("flare")).toList(), order);
+		// No sign is made and her skirt is down, so neither the sign nor the raised cloth of her skirt nor what is under it is drawn.
+		assertEquals(body.order.stream().filter(part -> !part.equals("emote") && !part.equals("flare") && !part.equals("under")).toList(), order);
 		for (Drawn part : drawn) {
 			// Every part starts at her place, so the parts lie exactly on top of each other.
 			assertEquals(73, part.x(), part.part());

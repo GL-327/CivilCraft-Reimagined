@@ -17,7 +17,7 @@ from PIL import Image
 import mica as m
 
 SIDE = os.path.join(m.ART, 'side')
-ORDER = ('legs', 'top', 'bust', 'bottom', 'eyes', 'iris', 'hair_back', 'arm', 'shine', 'emote')
+ORDER = ('legs', 'top', 'under', 'bust', 'bottom', 'eyes', 'iris', 'hair_back', 'arm', 'shine', 'emote')
 TINT = {'hair_back': 'hair', 'iris': 'eyes'}
 SWINGS = ('side', 'swing_f', 'swing_b', 'swing_fh', 'swing_bh')
 SHUT = ('closed', 'happy', 'lid')
@@ -90,20 +90,23 @@ def build():
     walk = steps()
 
     legs = {}
-    for form in m.LEGS:
-        legs[form] = load('legs.' + form)
-        out[('legs', form)] = legs[form]
-        for name in walk:
-            out[('legs', form + '@' + name)] = load('legs.%s.%s' % (form, name))
+    for name in [''] + walk:
+        pictures = briefs({form: load('legs.' + form + ('.' + name if name else '')) for form in m.LEGS})
+        for form in m.LEGS:
+            out[('legs', form + ('@' + name if name else ''))] = pictures[form]
+            if not name:
+                legs[form] = pictures[form]
 
-    # The top of her legs is not kept in their tiles (see mica.band), so the shorts there come with her lifted skirt.
+    # The top of her legs is not kept in their tiles (see mica.band), so with her skirt lifted what she wears there is a part of
+    # its own (under): her briefs, or her tights over them.
     cut = band_top('legs', m.shrink(legs['thigh_highs'], m.TILE)) * 2
-    panel = m.within(legs['thigh_highs'], m.smooth((cut + 16 - m.YS) / 12.0))
+    for form, worn in (('briefs', 'bare'), ('tights', 'tights')):
+        out[('under', form)] = m.within(legs[worn], m.smooth((cut + 16 - m.YS) / 12.0))
     skirt = load('bottom.skirt')
-    for form, picture in m.skirts(skirt, USUAL, r['short']):
+    for form, picture in m.skirts(skirt, USUAL, r['short'], legs['bare']):
         out[('bottom', form)] = picture
-        frames = m.skirt_frames(picture, panel, behind=True)[0]
-        frames.update(lifts(picture, panel))
+        frames = m.skirt_frames(picture, behind=True)[0]
+        frames.update(lifts(picture))
         for name, frame in frames.items():
             out[('bottom', form + '@' + name)] = frame
     out[('bottom', 'shorts')] = load('bottom.shorts')
@@ -133,17 +136,140 @@ def build():
     return out
 
 
+INK = np.array([0.30, 0.17, 0.15])
+
+
+def eroded(mask, n):
+    for _ in range(n):
+        mask = mask & np.roll(mask, 1, 0) & np.roll(mask, -1, 0) & np.roll(mask, 1, 1) & np.roll(mask, -1, 1)
+    return mask
+
+
+def briefs(pictures):
+    """
+    One picture of her legs in every legwear, with the briefs she has on under a skirt where the drawing has shorts. They are the
+    shorts' shape at her waist and over her seat; towards her front the leg opening rises to her hip, and below it her thigh
+    carries on up as it is below. Her tights go over them: there they are the tights, up to her waist.
+    """
+    bare = pictures['bare']
+    lum = m.luma_of(bare[..., :3])
+    solid = bare[..., 3] > 0.5
+    deepest = int(m.RIG['shorts'][1]) + 8
+    top = np.full(m.W, -1)
+    end = np.full(m.W, -1)
+    for x in np.nonzero(solid[:deepest].any(axis=0))[0]:
+        y = first = int(np.argmax(solid[:, x]))
+        while y < deepest and (lum[y, x] < 0.5 or bare[y, x, 3] < 0.9) and bare[y, x, 3] > 0.02:
+            y += 1
+        if y > first + 3:
+            top[x], end[x] = first, y
+    # the columns of the shorts: from the middle of her waist out to either side, as long as their top runs on unbroken
+    high = np.nonzero((top >= 0) & (top < m.RIG['shorts'][0] + 30))[0]
+    front = back = int(np.median(high))
+    while front > 0 and top[front - 1] >= 0 and abs(top[front - 1] - top[front]) <= 8:
+        front -= 1
+    while back < m.W - 1 and top[back + 1] >= 0 and abs(top[back + 1] - top[back]) <= 8:
+        back += 1
+    for _ in range(4):                                      # and the line round their edge, where the top of a column jumps
+        front -= 1 if front > 0 and top[front - 1] >= 0 else 0
+        back += 1 if back < m.W - 1 and top[back + 1] >= 0 else 0
+    # just in front of them, the leg of the shorts round her far thigh: there she is all thigh
+    ahead = np.array([front - 30 <= x < front and top[x] >= 0 for x in range(m.W)])
+    main = (np.arange(m.W) >= front) & (np.arange(m.W) <= back)
+    top[~(main | ahead)] = end[~(main | ahead)] = -1
+    cols = np.arange(front, back + 1)
+    end = np.array([np.median(end[max(front, x - 4):min(back, x + 4) + 1]) if main[x] else end[x] for x in range(m.W)], np.float32)
+    end[cols] = np.convolve(np.pad(end[cols], 2, mode='edge'), np.ones(5) / 5, mode='valid')
+    middle = front + 0.62 * (back - front)
+    hip = float(np.median(top[cols])) + 0.42 * (float(np.median(end[cols])) - float(np.median(top[cols])))
+    rise = m.smooth((middle - np.arange(m.W)) / (middle - front))
+    opening = np.where(ahead, top - 7, end - 3 - (end - 3 - hip) * rise)[None, :]      # a little above the hem the skirt hides
+    near = cols[cols < front + 0.7 * (back - front)]
+    waist = np.polyval(np.polyfit(near, top[near], 1), np.arange(m.W))[None, :]       # the top of them, under her top
+    there = (top >= 0)[None, :] & (m.YS >= top[None, :] - 6) & (bare[..., 3] > 0.01)
+    worn = there & (m.YS < opening)                         # the briefs
+    filled = worn & solid
+    seat = np.where(filled.any(axis=1), m.W - 1 - np.argmax(filled[:, ::-1], axis=1), 0)[:, None]      # her back, row by row
+    outline = worn & ~eroded(filled, 2)
+    skin = (top >= 0)[None, :] & (m.YS >= opening) & (m.YS < end[None, :] + 16)           # her thigh where the shorts were
+    keep = np.clip((m.YS - end[None, :] - 10) / 6.0, 0, 1)[..., None]
+
+    def carried(pic):
+        """Her thigh below the shorts, each column the average of a few rows, softened across where it is skin."""
+        rows = [np.clip(end.astype(int) + k, 0, m.H - 1) for k in range(10, 19)]
+        at = np.arange(m.W)
+        pm = np.mean([np.concatenate([pic[r, at, :3] * pic[r, at, 3:], pic[r, at, 3:]], axis=1) for r in rows], axis=0)
+        flat = (m.luma_of(pm[:, :3] / np.maximum(pm[:, 3:], 1e-3)) > 0.4) & (pm[:, 3] > 0.95)
+        soft = pm.copy()
+        for x in np.nonzero(flat)[0]:
+            near = [i for i in range(x - 3, x + 4) if 0 <= i < m.W and flat[i]]
+            soft[x] = pm[near].mean(axis=0)
+        soft[:, :3] /= np.maximum(soft[:, 3:], 1e-3)
+        return soft[None, :, :]
+
+    def drawn(leg_line):
+        out = np.zeros((m.H, m.W, 3), np.float32)
+        out[:] = m.BRIEFS
+        out += (m.BRIEFS_SHADE - m.BRIEFS) * (filled & (m.XS > seat - 0.20 * (back - front)))[..., None]
+        rim = filled & ~eroded(filled, 3) & (m.YS > waist + 2)
+        line = outline.copy()
+        if not leg_line:                                    # under tights only her outline is a line, and the band at her waist
+            rim &= ~eroded(solid, 3)
+            line &= ~eroded(solid, 2)
+        out += (m.BRIEFS_SHADE - out) * rim[..., None]
+        band = filled & ~outline & (np.abs(m.YS - waist - 13 * m.K) < 0.8)
+        return np.where((line | band)[..., None], INK, out)
+
+    # the ragged hem of the shorts made a smooth edge
+    hem = worn & (m.YS > end[None, :] - 10)
+    n = 7
+    pad = np.pad(solid.astype(np.float32), n // 2)
+    sums = np.cumsum(np.cumsum(pad, axis=0), axis=1)
+    sums = np.pad(sums, ((1, 0), (1, 0)))
+    blurred = (sums[n:, n:] - sums[:-n, n:] - sums[n:, :-n] + sums[:-n, :-n]) / (n * n)
+    worn &= ~hem | (blurred > 0.5)
+    filled = worn & solid
+    outline = worn & ~eroded(filled, 2)
+
+    out = {}
+    for form, pic in pictures.items():
+        pic = pic.copy()
+        pic = np.where(skin[..., None], pic * keep + carried(pic) * (1 - keep), pic)
+        pic[..., 3] = np.where(hem & ~worn, 0, pic[..., 3])
+        rim = skin & (keep[..., 0] < 1) & (pic[..., 3] > 0.3) & ~eroded(pic[..., 3] > 0.5, 2)       # her outline down her thigh
+        pic[..., :3] = np.where(rim[..., None], INK, pic[..., :3])
+        if form == 'tights':
+            # the tights' colour for each shade of her bare leg, read off this picture below the shorts
+            legs = (pic[..., 3] > 0.9) & (bare[..., 3] > 0.9) & (m.YS > end.max() + 16) & (m.YS < end.max() + 160)
+            light = lum[legs]
+            order = np.argsort(light)
+            steps = np.linspace(0, len(order) - 1, 24).astype(int)
+            table = [np.median(pic[legs][order[max(0, i - 40):i + 40], :3], axis=0) for i in steps]
+            keys = light[order[steps]]
+            thigh_y = float(np.median(light))
+            shade = m.luma_of(drawn(False)) * thigh_y / float(m.luma_of(m.BRIEFS))
+            dyed = np.stack([np.interp(shade, keys, [t[c] for t in table]) for c in range(3)], axis=-1)
+            # just above where the leg opening would be, eased into the tights carried up her thigh, so no edge shows there
+            ease = (m.smooth((m.YS - opening + 10) / 10.0) * (m.XS < middle) * ~(solid & ~eroded(solid, 2)))[..., None]
+            dyed = dyed * (1 - ease) + carried(pictures[form])[..., :3] * ease
+            pic[..., :3] = np.where(worn[..., None], dyed, pic[..., :3])
+        else:
+            pic[..., :3] = np.where(worn[..., None], drawn(True), pic[..., :3])
+        out[form] = pic
+    return out
+
+
 # How far her skirt is lifted in each picture of it lifting: where its hem is, as a share of its length, and how much wider it is
 # there. From the side a skirt turned level or inside out would be a thin line or a box, so it only flies up shorter and wider.
 LIFTS = (('lift1', 0.78, 1.06), ('lift2', 0.60, 1.13), ('lift3', 0.45, 1.20), ('lift4', 0.33, 1.26), ('lift5', 0.24, 1.30))
 
 
-def lifts(skirt, panel):
-    """Her skirt with the air under it, from the side, over the shorts she has on under it."""
+def lifts(skirt):
+    """Her skirt with the air under it, from the side, over the briefs she has on under it."""
     out = {}
     for name, hem_at, wide in LIFTS:
         waist, cloth = m.lifted(skirt, hem_at, wide)
-        out[name] = m.over(m.over(panel, waist), cloth)
+        out[name] = m.over(waist, cloth)
     return out
 
 
@@ -205,7 +331,7 @@ def export(_m=None):
         check(name, tiles)
         meta = m.write_set('mica_' + name, tiles, ORDER, m.TILE, 120, 55, m.LIFTS, banded=True)
         meta['tint'] = {part: TINT[part] for part in meta['order'] if part in TINT}
-        meta['group'] = {part: ('lower' if part in ('legs', 'bottom') else 'upper') for part in meta['parts']}
+        meta['group'] = {part: ('lower' if part in ('legs', 'under', 'bottom') else 'upper') for part in meta['parts']}
         meta['stride'] = side['stride']
         meta['near_first'] = side['near_first']
         out[name] = meta
@@ -230,7 +356,7 @@ def figure(tiles, forms, hair=LILAC, eyes=PINK, lift=None):
             rgb = np.asarray(tile, np.float32)
             rgb[..., :3] *= np.array(hair if TINT[part] == 'hair' else eyes) / 255.0
             tile = Image.fromarray(rgb.round().astype(np.uint8), 'RGBA')
-        dy = lift if lift and part not in ('legs', 'bottom') else 0
+        dy = lift if lift and part not in ('legs', 'under', 'bottom') else 0
         out.alpha_composite(tile, (0, dy))
     return out
 

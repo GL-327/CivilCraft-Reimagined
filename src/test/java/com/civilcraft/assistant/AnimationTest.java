@@ -21,6 +21,8 @@ class AnimationTest {
 	private static Parts body;
 	private static Parts lying;
 	private static Parts back;
+	private static Parts left;
+	private static Parts right;
 
 	@BeforeAll
 	static void load() throws Exception {
@@ -28,6 +30,8 @@ class AnimationTest {
 		body = sheet.body;
 		lying = sheet.lying;
 		back = sheet.back;
+		left = sheet.left;
+		right = sheet.right;
 	}
 
 	private static Set<Integer> drawn(Parts parts, Look look, Pose pose) {
@@ -221,7 +225,7 @@ class AnimationTest {
 	void fromBehindSheIsHerHairAndHerClothesAndHasNoFace() {
 		assertFalse(back.empty());
 		// Her hair is over everything but the signs, because it is nearest to whoever is behind her.
-		assertEquals(List.of("legs", "top", "bottom", "rear", "hand", "hair_back", "shine", "emote"), back.order);
+		assertEquals(List.of("legs", "top", "under", "bottom", "rear", "hand", "hair_back", "shine", "emote"), back.order);
 		Look look = new Look();
 		Pose turned = new Pose(Puppet.face(Puppet.REST), "wave", "heart", 0, 0, 0, 0, new Frames("d2", "l2", "l1", "up", "step_l"), "l");
 		Set<Integer> tiles = drawn(back, look, turned);
@@ -307,9 +311,16 @@ class AnimationTest {
 		assertTrue(body.order.contains("flare"));
 		// The raised cloth is in front of her top and her arms.
 		assertTrue(body.order.indexOf("flare") > body.order.indexOf("arm") && body.order.indexOf("flare") > body.order.indexOf("top"));
-		assertTrue(back.has("rear", "under"));
-		for (String frame : List.of("uph", "up", "d0h", "d1", "d1h", "d2")) {
-			assertTrue(back.has("rear", "under@" + frame), frame);
+		for (String seat : List.of("under", "under_tights")) {
+			assertTrue(back.has("rear", seat), seat);
+			for (String frame : List.of("uph", "up", "d0h", "d1", "d1h", "d2")) {
+				assertTrue(back.has("rear", seat + "@" + frame), seat + " " + frame);
+			}
+		}
+		// What she wears under her skirt is drawn right over her top, from every side.
+		for (Parts parts : List.of(body, back, left, right)) {
+			assertEquals(parts.order.indexOf("top") + 1, parts.order.indexOf("under"), parts.order.toString());
+			assertTrue(parts.has("under", "briefs") && parts.has("under", "tights"), parts.order.toString());
 		}
 	}
 
