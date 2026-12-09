@@ -92,6 +92,8 @@ final class Puppet {
 				case "bottom" -> framed(parts, part, first(parts, part, look.bottom), frames.skirt());
 				case "top", "arm" -> first(parts, part, look.top + "/" + pose.arms(), look.top + "/side");
 				case "bust" -> framed(parts, part, first(parts, part, look.top), frames.bust());
+				// Seen from behind, the seat of what she wears below is as soft as her bust and moves with it.
+				case "rear" -> framed(parts, part, first(parts, part, look.bottom), frames.bust());
 				case "collar" -> first(parts, part, look.top);
 				case "hair_back" -> framed(parts, part, "default", frames.back());
 				case "hair_front" -> framed(parts, part, "default", frames.front());

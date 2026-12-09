@@ -30,7 +30,8 @@ public final class Look {
 		new Swatch("Pink", 0xFF5FB0), new Swatch("Red", 0xF0406E), new Swatch("Amber", 0xFFB347), new Swatch("Gold", 0xFFD24A),
 		new Swatch("Green", 0x5FD38A), new Swatch("Teal", 0x3FC8C0), new Swatch("Blue", 0x5AA8FF), new Swatch("Violet", 0xB06AFF),
 		new Swatch("Grey", 0xB8C0D0));
-	public static final List<Piece> TOPS = List.of(new Piece("blouse", "Blouse", "a blouse"), new Piece("tube", "Tube top", "a tube top", true));
+	public static final List<Piece> TOPS = List.of(new Piece("blouse", "Blouse", "a blouse"), new Piece("tucked", "Tucked blouse", "a tucked-in blouse"),
+		new Piece("tube", "Tube top", "a tube top", true));
 	public static final List<Piece> BOTTOMS = List.of(
 		new Piece("skirt", "Skirt", "a skirt"), new Piece("skirt_short", "Short skirt", "a short skirt"),
 		new Piece("skirt_long", "Long skirt", "a long skirt"), new Piece("shorts", "Shorts", "shorts"));

@@ -29,7 +29,7 @@ TILE = (240, 480)
 SMALL = (120, 240)
 
 ARMS = ('side', 'clasp', 'hips', 'chest', 'cheek', 'think', 'wave', 'wave2', 'cheer', 'cheer2', 'stretch', 'yawn')
-TOPS = ('blouse', 'tube')
+TOPS = ('blouse', 'tucked', 'tube')
 LEGS = ('thigh_highs', 'tights', 'socks', 'bare')
 BOTTOMS = ('skirt', 'skirt_short', 'skirt_long', 'shorts')
 SEEING = ('half', 'open', 'wide', 'wink', 'lid')
@@ -38,12 +38,12 @@ MOUTHS = ('smug', 'smile', 'open', 'small', 'o', 'pout', 'flat', 'wavy', 'grin',
 BROWS = ('neutral', 'worried', 'raised', 'stern')
 EMOTES = ('heart', 'sweat', 'exclaim', 'question', 'dots', 'battery', 'note')
 
-ORDER = ('hair_back', 'legs', 'bottom', 'top', 'bust', 'arm', 'head', 'eyes', 'iris', 'mouth', 'hair_front', 'brows', 'hand', 'shine', 'glint',
+ORDER = ('hair_back', 'legs', 'top', 'bottom', 'bust', 'arm', 'head', 'eyes', 'iris', 'mouth', 'hair_front', 'brows', 'hand', 'shine', 'glint',
          'emote')
 TINT = {'hair_back': 'hair', 'hair_front': 'hair', 'brows': 'hair', 'iris': 'eyes'}
-GROUP = {'legs': 'lower', 'bottom': 'lower', 'top': 'upper', 'bust': 'upper', 'arm': 'upper', 'hand': 'upper', 'emote': 'upper'}
+GROUP = {'legs': 'lower', 'bottom': 'lower', 'rear': 'lower', 'top': 'upper', 'bust': 'upper', 'arm': 'upper', 'hand': 'upper', 'emote': 'upper'}
 FACE_ORDER = ('hair_back', 'top', 'arm', 'head', 'eyes', 'iris', 'mouth', 'hair_front', 'brows', 'shine', 'glint')
-BEHIND_ORDER = ('legs', 'bottom', 'top', 'hand', 'hair_back', 'shine', 'emote')
+BEHIND_ORDER = ('legs', 'top', 'bottom', 'rear', 'hand', 'hair_back', 'shine', 'emote')
 LYING_ORDER = ('shadow',) + ORDER
 
 RIG = {}
@@ -169,14 +169,33 @@ def swung(layer, top, bottom, sway, lift, drop, steps):
     return out
 
 
+SOFT = (('rest', 0), ('uph', -0.5), ('up', -1), ('d0h', 0.5), ('d1', 1), ('d1h', 1.5), ('d2', 2))
+GIVE = 1.35                 # how far her soft parts move for each step of their frames, in half pixels of the GUI
+
+
+def soft_frames(layer, top, peak, low, spread=0.0):
+    """
+    A soft part of her a little higher and lower than it rests: only the stretch of the layer that moves, fading out at both ends
+    so that it lies on the layer below without a seam. Going down it also widens a touch, the way weight does.
+    """
+    weight = np.where(YS < peak, smooth((YS - top) / (peak - top)), smooth((low - YS) / (low - peak)))
+    fade = np.clip((YS - top) / (4.0 * K), 0, 1) * np.clip((low - YS) / (4.0 * K), 0, 1)
+    out = {}
+    for name, by in SOFT:
+        wide = 1 + spread * max(by, 0) * weight
+        out[name] = within(sample(layer, XC + (XS - XC) / wide, YS - by * GIVE * PX * weight), fade)
+    return out
+
+
 def bust_frames(layer):
-    """Her chest a little higher and lower than it rests: only the part of her top that moves."""
     top, low = RIG['shoulders'], RIG['waist']
-    y0, peak, y1 = top + 0.30 * (low - top), top + 0.62 * (low - top), low - 2.0 * K
-    weight = np.where(YS < peak, smooth((YS - y0) / (peak - y0)), smooth((y1 - YS) / (y1 - peak)))
-    zone = ((YS > y0) & (YS < y1)).astype(np.float32)
-    steps = (('rest', 0), ('uph', -0.5), ('up', -1), ('d0h', 0.5), ('d1', 1), ('d1h', 1.5), ('d2', 2))
-    return {name: within(moved(layer, dy=by * PX * weight), zone) for name, by in steps}
+    return soft_frames(layer, top + 0.30 * (low - top), top + 0.62 * (low - top), low - 2.0 * K, 0.006)
+
+
+def rear_frames(layer):
+    """The seat of what she wears below, as it is seen from behind."""
+    top = RIG['skirt_top']
+    return soft_frames(layer, top + 14 * K, top + 74 * K, top + 126 * K, 0.004)
 
 
 def skirt_frames(layer):
@@ -310,9 +329,8 @@ class Limb:
             before = np.tan((now - angles[max(i - 1, 0)]) / 2.0)
             after = np.tan((angles[min(i + 1, len(angles) - 1)] - now) / 2.0)
             self.slice(paint, float(y), min(y + self.SLICE, self.last + 1.0), here, place, now, before, after)
-        for name, turn_here in (('root', first), ('joint', second - first)):
-            if abs(turn_here) > 0.12:
-                self.rounded(paint, knots[name][0], knots[name][1] * 1.6 + 8 * K)
+        if abs(second - first) > 0.12:                  # her shoulder is left as it is: its line runs on into her body
+            self.rounded(paint, knots['joint'][0], knots['joint'][1] * 1.6 + 8 * K)
         if not lift_lower:
             return paint, None
         lower = (self.rows_of >= self.joint[1] + soft_joint + 2).astype(np.float32)[..., None]
@@ -650,13 +668,7 @@ def layers():
             put('legs', form + '@' + name, frame)
 
     skirt = load('bottom.skirt')
-    top, hem, lace = float(RIG['skirt_top']), float(RIG['hem']), 16.0 * K
-    short = sample(skirt, XS, np.where(YS > top + (hem - lace - top) * 0.80, YS + (hem - top - lace) * 0.20, top + (YS - top) / 0.80))
-    reach = 2.05
-    flare = 1 + 0.10 * np.clip((YS - hem) / (hem - top), 0, 1.2)
-    long = sample(skirt, XC + (XS - XC) / flare,
-                  np.where(YS > top + (hem - lace - top) * reach, YS - (hem - top - lace) * (reach - 1), top + (YS - top) / reach))
-    for form, picture in (('skirt', skirt), ('skirt_short', short), ('skirt_long', long), ('shorts', load('bottom.shorts'))):
+    for form, picture in skirts(skirt) + [('shorts', load('bottom.shorts'))]:
         put('bottom', form, picture)
         if form != 'shorts':
             for name, frame in skirt_frames(picture).items():
@@ -727,6 +739,19 @@ def whole_hair(hair):
     return over(hair, strands)
 
 
+def skirts(skirt, usual=0.88, short=0.72):
+    """Her skirt in its three lengths, as shares of the length it was drawn at."""
+    top, hem, lace = float(RIG['skirt_top']), float(RIG['hem']), float(RIG['lace'])
+
+    def length(share, flare=None):
+        # the cloth is drawn shorter or longer from her waist down, and the lace of its hem is kept as it was
+        rows = np.where(YS > top + (hem - lace - top) * share, YS - (hem - top - lace) * (share - 1), top + (YS - top) / share)
+        return sample(skirt, XS if flare is None else XC + (XS - XC) / flare, np.where(YS < top, YS, rows))
+
+    return [('skirt', skirt if usual == 1 else length(usual)), ('skirt_short', length(short)),
+            ('skirt_long', length(2.05, 1 + 0.10 * np.clip((YS - hem) / (hem - top), 0, 1.2)))]
+
+
 def tiles(parts, size=TILE, box=None):
     """The layers at the size of the game. A layer used for many forms is one tile."""
     made = {}
@@ -767,21 +792,77 @@ def other_way(form):
     return name + '@' + turned
 
 
+def plain_back(top):
+    """Her upper body with what is on the front of it taken off: every row takes, across its middle, the colour it has at its sides."""
+    out = top.copy()
+    near, far = 30.0 * K, 42.0 * K
+    for y in np.nonzero((top[..., 3] > 0.5).any(axis=1))[0]:
+        row = top[y]
+        sides = (row[:, 3] > 0.9) & (np.abs(XS[y] - XC) > near) & (np.abs(XS[y] - XC) < far)
+        if sides.sum() >= 6:
+            out[y, (row[:, 3] > 0.5) & (np.abs(XS[y] - XC) <= near), :3] = np.median(row[sides, :3], axis=0)
+    return out
+
+
+def seated(picture):
+    """What she wears below, seen from behind, rounded over her seat: a little light on either side and less down the middle."""
+    top = RIG['skirt_top']
+    light = np.zeros((H, W), np.float32)
+    for side in (-1, 1):
+        light = np.maximum(light, smooth(1 - ((XS - XC - side * 33 * K) / (26.0 * K)) ** 2 - ((YS - top - 82 * K) / (44.0 * K)) ** 2))
+    valley = smooth(1 - np.abs(XS - XC) / (8.0 * K)) * smooth((YS - top - 50 * K) / (30.0 * K))
+    cloth = (picture[..., :3].max(axis=2) < 0.5)[..., None]
+    out = picture.copy()
+    out[..., :3] = np.clip(out[..., :3] + cloth * (0.06 * light[..., None] * np.array([1.0, 0.96, 1.06]) - 0.03 * valley[..., None]), 0, 1)
+    return out
+
+
 def back_parts(parts):
-    """Her from behind: her figure the other way round, and her hair over all of it."""
+    """
+    Her from behind. Where she has been drawn so, those layers are used: her hair down her back, her arms, her skirt and her legs.
+    Until then it is her figure the other way round with her hair over all of it. Either way her upper body is the front one turned
+    and made plain, since her hair hides it, and her shorts are the front ones.
+    """
     out = {}
-    for (part, form), picture in parts.items():
-        if part in ('legs', 'bottom'):
-            out[(part, other_way(form))] = mirror(picture)
     for top in TOPS:
-        out[('top', top + '/side')] = mirror(parts[('top', top + '/side')])
-    out[('hand', 'side')] = mirror(parts[('arm', 'blouse/side')])
-    behind = mirror(parts[('hair_back', 'default')])
-    bottom = RIG['hair'][3]
-    out[('hair_back', 'default')] = behind
-    for name, picture in swung(behind, RIG['chin'], bottom, 10.0 * K, 7.0 * K, 4.0 * K, 4).items():
-        out[('hair_back', 'default@' + name)] = picture
-    out[('shine', 'default')] = mirror(parts[('shine', 'default')])
+        out[('top', top + '/side')] = plain_back(mirror(parts[('top', top + '/side')]))
+    out[('bottom', 'shorts')] = seated(mirror(parts[('bottom', 'shorts')]))
+    front = dict(RIG)
+    true_back = os.path.exists(os.path.join(ART, 'back', 'hair_back.default.png'))
+    if true_back:
+        RIG.update(RIG['back'])
+    try:
+        if true_back:
+            for form in LEGS:
+                picture = load('legs.' + form, 'back')
+                out[('legs', form)] = picture
+                for name, frame in leg_frames(picture).items():
+                    out[('legs', form + '@' + name)] = frame
+            # From behind her skirt hangs lower in the middle, so it is left as long as it was drawn.
+            for form, picture in skirts(load('bottom.skirt', 'back'), 1, RIG.get('short', 0.84)):
+                picture = seated(picture)
+                out[('bottom', form)] = picture
+                for name, frame in skirt_frames(picture).items():
+                    out[('bottom', form + '@' + name)] = frame
+            out[('hand', 'side')] = load('hand.side', 'back')
+            behind = load('hair_back.default', 'back')
+            out[('shine', 'default')] = load('shine.default', 'back')
+        else:
+            for (part, form), picture in parts.items():
+                if part in ('legs', 'bottom'):
+                    out[(part, other_way(form))] = mirror(picture)
+            out[('hand', 'side')] = mirror(parts[('arm', 'blouse/side')])
+            behind = mirror(parts[('hair_back', 'default')])
+            out[('shine', 'default')] = mirror(parts[('shine', 'default')])
+        for form in BOTTOMS:
+            for name, picture in rear_frames(out[('bottom', form)]).items():
+                out[('rear', form if name == 'rest' else form + '@' + name)] = picture
+        out[('hair_back', 'default')] = behind
+        for name, picture in swung(behind, RIG['chin'], RIG['hair'][3], 10.0 * K, 7.0 * K, 4.0 * K, 4).items():
+            out[('hair_back', 'default@' + name)] = picture
+    finally:
+        RIG.clear()
+        RIG.update(front)
     return out
 
 

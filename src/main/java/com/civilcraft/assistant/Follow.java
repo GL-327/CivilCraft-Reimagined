@@ -13,7 +13,7 @@ import com.civilcraft.assistant.Puppet.Frames;
  */
 final class Follow {
 	/** How much of the distance a part trails by is shown. All of it would be too much: she is soft, not loose. */
-	static final double BUST_GIVE = 0.6;
+	static final double BUST_GIVE = 0.72;
 	static final double HAIR_GIVE = 0.42;
 	static final double HAIR_TOSS = 0.6;
 	static final double SKIRT_GIVE = 0.45;

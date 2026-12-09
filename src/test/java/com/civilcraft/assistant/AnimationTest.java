@@ -87,6 +87,9 @@ class AnimationTest {
 			assertTrue(body.has("bust", top.id()) && body.has("top", top.id() + "/side") && body.has("arm", top.id() + "/wave"), top.id());
 			assertTrue(back.has("top", top.id() + "/side") && lying.has("top", top.id() + "/cheek") && lying.has("bust", top.id() + "@up"), top.id());
 		}
+		for (Look.Piece bottom : Look.BOTTOMS) {
+			assertTrue(back.has("rear", bottom.id()) && back.has("rear", bottom.id() + "@d2") && back.has("rear", bottom.id() + "@uph"), bottom.id());
+		}
 		assertTrue(body.has("eyes", "lid") && body.has("iris", "lid"));
 		for (String mouth : List.of("ah", "ee")) {
 			assertTrue(body.has("mouth", mouth), mouth);
@@ -218,12 +221,14 @@ class AnimationTest {
 	void fromBehindSheIsHerHairAndHerClothesAndHasNoFace() {
 		assertFalse(back.empty());
 		// Her hair is over everything but the signs, because it is nearest to whoever is behind her.
-		assertEquals(List.of("legs", "bottom", "top", "hand", "hair_back", "shine", "emote"), back.order);
+		assertEquals(List.of("legs", "top", "bottom", "rear", "hand", "hair_back", "shine", "emote"), back.order);
 		Look look = new Look();
 		Pose turned = new Pose(Puppet.face(Puppet.REST), "wave", "heart", 0, 0, 0, 0, new Frames("d2", "l2", "l1", "up", "step_l"), "l");
 		Set<Integer> tiles = drawn(back, look, turned);
 		assertTrue(tiles.contains(back.tile("hair_back", "default@l2")));
 		assertTrue(tiles.contains(back.tile("bottom", look.bottom + "@up")));
+		// The seat of her skirt gives with the same spring as her bust.
+		assertTrue(tiles.contains(back.tile("rear", look.bottom + "@d2")));
 		assertTrue(tiles.contains(back.tile("legs", look.legs + "@step_l")));
 		assertTrue(tiles.contains(back.tile("emote", "heart")));
 		// Whatever her arms were doing, from behind they hang at her sides.
