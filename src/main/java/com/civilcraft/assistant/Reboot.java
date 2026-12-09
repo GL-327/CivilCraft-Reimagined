@@ -2,7 +2,9 @@ package com.civilcraft.assistant;
 
 import com.civilcraft.core.Tasks;
 import com.civilcraft.core.hud.Sidebar;
+import com.civilcraft.core.player.Profiles;
 import com.civilcraft.core.text.Txt;
+import com.civilcraft.mobs.Mobs;
 import com.civilcraft.stats.damage.DamageEvents;
 import java.util.HashMap;
 import java.util.Map;
@@ -12,6 +14,8 @@ import net.fabricmc.fabric.api.entity.event.v1.ServerPlayerEvents;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.phys.Vec3;
 
 /** Death is reatomisation: the body turns to smoke and the assistant restarts in the new copy of the player's head. */
@@ -33,12 +37,37 @@ public final class Reboot {
 	}
 
 	static void init() {
-		DamageEvents.PLAYER_KILLED.register((victim, killer, cause) -> smoke(victim.level(), victim.position()));
-		ServerPlayerEvents.AFTER_RESPAWN.register((old, player, alive) -> begin(player, false));
+		DamageEvents.PLAYER_KILLED.register((victim, killer, cause) -> {
+			smoke(victim.level(), victim.position());
+			died(victim, killer, cause);
+		});
+		// Coming back out of the End is a respawn too, but nobody died: she only restarts after a death.
+		ServerPlayerEvents.AFTER_RESPAWN.register((old, player, alive) -> {
+			if (restartsOnRespawn(alive)) {
+				begin(player, false);
+			}
+		});
 		ServerPlayerEvents.LEAVE.register(player -> {
 			STARTED.remove(player.getUUID());
 			DOCKED.remove(player.getUUID());
 		});
+	}
+
+	/** True when a respawn is a death's: {@code alive} is true for a player brought back out of the End, who never died. */
+	static boolean restartsOnRespawn(boolean alive) {
+		return !alive;
+	}
+
+	/** Remembers when the player died and what killed them, so she can speak of it later. */
+	private static void died(ServerPlayer victim, LivingEntity killer, DamageSource cause) {
+		AssistantData data = Profiles.of(victim).get(Assistant.DATA);
+		data.diedAt = System.currentTimeMillis();
+		if (killer instanceof ServerPlayer other) {
+			data.killedBy = other.getPlainTextName();
+		} else {
+			data.killedBy = State.cause(killer == null || killer == victim ? "" : Mobs.plainName(killer), cause.getMsgId());
+		}
+		Profiles.of(victim).markDirty();
 	}
 
 	/** Remembers what the death penalty took, for the line the assistant says after the restart. */

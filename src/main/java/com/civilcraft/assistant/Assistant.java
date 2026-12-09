@@ -14,6 +14,8 @@ import net.minecraft.server.level.ServerPlayer;
 public final class Assistant {
 	static final ProfileKey<AssistantData> DATA = ProfileKey.of("assistant", AssistantData.class, AssistantData::new);
 	private static final int STATUS_ORDER = 90;
+	/** What she said lately by herself, for the next question. */
+	static final Said SAID = new Said();
 
 	private static volatile Predicate<ServerPlayer> driusAvailable = player -> false;
 	private static volatile Predicate<ServerPlayer> silencer = player -> false;
@@ -73,8 +75,17 @@ public final class Assistant {
 		say(player, text, Direction.guess(text));
 	}
 
-	/** Says the line in chat, and she acts it out the way the direction says. Asleep, the words still reach the player but she does not stir. */
+	/**
+	 * Says the line in chat, and she acts it out the way the direction says. Asleep, the words still reach the player but she does not
+	 * stir. It is kept for a few minutes as something she said by herself, so the next question can ask about it.
+	 */
 	public static void say(ServerPlayer player, String text, Direction direction) {
+		SAID.add(player.getUUID(), text, System.currentTimeMillis());
+		answer(player, text, direction);
+	}
+
+	/** An answer to the player's own question: said and acted like any line, but it is in her memory of the talk already. */
+	static void answer(ServerPlayer player, String text, Direction direction) {
 		if (Power.asleep(player)) {
 			// Asleep, whatever she has to say comes out as a murmur, and she does not stir for it.
 			player.sendSystemMessage(Txt.of("&8" + name() + " &8» &7&o" + text));

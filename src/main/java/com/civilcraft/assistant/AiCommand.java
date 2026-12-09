@@ -11,19 +11,28 @@ import com.civilcraft.economy.Coins;
 import com.civilcraft.items.CustomItem;
 import com.civilcraft.items.CustomItems;
 import com.civilcraft.mobs.Danger;
+import com.civilcraft.skills.Skill;
+import com.civilcraft.skills.Skills;
+import com.civilcraft.slayer.Levels;
 import com.civilcraft.slayer.Quest;
 import com.civilcraft.slayer.SlayerData;
+import com.civilcraft.slayer.SlayerFamily;
+import com.civilcraft.slayer.Slayers;
 import com.civilcraft.world.miscopy.Miscopy;
 import com.civilcraft.world.tunnel.Tunnel;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ThreadLocalRandom;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.TimeoutException;
 import java.util.concurrent.atomic.AtomicLong;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.fabricmc.fabric.api.entity.event.v1.ServerPlayerEvents;
@@ -33,10 +42,13 @@ import net.minecraft.commands.Commands;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.item.ItemStack;
 
 /** {@code /ai <message>} talks to M.I.C.A, {@code /drius <message>} to Drius, {@code /ai tips on|off} switches the tips, {@code /ai forget} clears what she remembers of your talks, {@code /ai body on|off|stay} says whether she may stand beside you, {@code /ai voice on|off} switches the sounds she makes as she speaks, {@code /ai ui on|off} switches the player's display, {@code /ai wake} and {@code /ai sleep} wake her and let her rest, {@code /ai turn} has her turn round, {@code /ai power} says how much charge she has, {@code /ai look} opens her wardrobe, {@code /cca ai} is for admins. */
 final class AiCommand {
 	private static final long ASK_GAP_MILLIS = 4_000;
+	/** From question to answer, at most this long. Past it the scripted answer is given. */
+	static final long DEADLINE_MILLIS = 45_000;
 	private static final String NOT_INSTALLED = "&7Drius is not installed.";
 
 	private static final Brains BRAINS = new Brains();
@@ -66,6 +78,7 @@ final class AiCommand {
 			CUTS.forget(who);
 			ASKED.remove(who);
 			BRAINS.local.forget(who);
+			Assistant.SAID.forget(who);
 		});
 		CommandRegistrationCallback.EVENT.register((dispatcher, buildContext, selection) -> {
 			dispatcher.register(Commands.literal("ai")
@@ -245,16 +258,24 @@ final class AiCommand {
 			Power.spend(player, Power.QUESTION);
 		}
 		Brain.Context context = contextOf(player);
-		// A follow-up leans on what was just asked, and "this" or "it" on what is in the hand.
-		String subject = (data.recentQuestions(persona.key()) + " " + context.holding()).trim();
 		// What she is like, what she looks like to this player and where she is: so she can speak of it and decide to step out or in.
 		String self = persona == Persona.MICA ? Traits.line(who) + "; you have " + data.look.describe() + "; " + Stage.whereabouts(player) + "; " + Power.selfLine(player) : "";
-		Brain.Request request = new Brain.Request(persona, context, self, data.exchanges(persona.key()),
-			Knowledge.factsFor(message, subject), message);
+		// A follow-up leans on what was just asked, and "this" or "it" on what is in the hand, which weighs on its own.
+		String facts = Knowledge.factsFor(message, data.recentQuestions(persona.key()), context.holding());
+		boolean mica = persona == Persona.MICA;
+		Brain.Request request = new Brain.Request(persona, context, self, data.exchanges(persona.key()), facts, message,
+			mica ? Assistant.SAID.recent(who, System.currentTimeMillis()) : "", mica ? stateOf(player, data) : "");
 		long ticket = TICKETS.incrementAndGet();
 		ASKED.put(who, ticket);
 		Sidebar.touch(player);
-		Brains.guarded(BRAINS::reply, request).whenComplete((reply, error) -> Tasks.server().execute(() -> {
+		if (mica) {
+			Stage.think(player);
+		}
+		// One deadline for the whole answer, whichever brain is on it. Past it she gives the scripted answer and the model lets go.
+		BRAINS.answer(request).orTimeout(DEADLINE_MILLIS, TimeUnit.MILLISECONDS).whenComplete((answer, error) -> Tasks.server().execute(() -> {
+			if (error instanceof TimeoutException) {
+				BRAINS.local.forget(who);
+			}
 			// The player left, or left and came back with a new question: this answer is for nobody.
 			if (!ASKED.remove(who, ticket)) {
 				return;
@@ -264,27 +285,58 @@ final class AiCommand {
 				return;
 			}
 			Sidebar.touch(back);
-			deliver(back, request, error != null || reply == null ? "" : reply);
+			Brains.Answer given = error != null || answer == null ? new Brains.Answer("", true) : answer;
+			// Woken by the question, she says good morning first.
+			int wait = Power.untilAwake(back);
+			if (wait > 0) {
+				Tasks.later(wait + 1, () -> {
+					ServerPlayer there = Tasks.server().getPlayerList().getPlayer(who);
+					if (there != null) {
+						deliver(there, request, given);
+					}
+				});
+			} else {
+				deliver(back, request, given);
+			}
 		}));
 	}
 
 	/** The scripted answer that never lets anything slip, for when a brain gave nothing usable. */
 	private static String fallback(Brain.Request request) {
-		return ScriptedBrain.answer(request.persona(), request.context().player(), request.message(), request.facts(), 1.0, 0, request.context().around());
+		return ScriptedBrain.answer(request.persona(), request.context().player(), request.message(), request.facts(), 1.0, 0, request.context().around(),
+			ThreadLocalRandom.current().nextInt(1_000));
 	}
 
-	/** Cleans the reply, applies the cut-off for M.I.C.A, says it and remembers it. */
-	private static void deliver(ServerPlayer player, Brain.Request request, String raw) {
+	/** What she knows of the player beyond the moment, from what the mod keeps: levels, savings, their last death, time away and asleep. */
+	private static String stateOf(ServerPlayer player, AssistantData data) {
+		UUID who = player.getUUID();
+		Map<String, Integer> skills = new LinkedHashMap<>();
+		for (Skill skill : Skill.values()) {
+			skills.put(skill.displayName.toLowerCase(Locale.ROOT), Skills.level(player, skill));
+		}
+		Map<String, Integer> slayers = new LinkedHashMap<>();
+		Map<String, Long> xp = Profiles.of(player).get(SlayerData.KEY).xp;
+		for (SlayerFamily family : Slayers.families()) {
+			slayers.put(family.name().toLowerCase(Locale.ROOT), Levels.forXp(xp.getOrDefault(family.id(), 0L)));
+		}
+		long now = System.currentTimeMillis();
+		return State.line(skills, slayers, Coins.bank(who), data.diedAt > 0 ? now - data.diedAt : 0, data.killedBy, data.awayFor, data.sleptFor);
+	}
+
+	/** Cleans the reply, applies the cut-off for M.I.C.A, says it and remembers it, unless no mind wrote it. */
+	private static void deliver(ServerPlayer player, Brain.Request request, Brains.Answer answer) {
 		Persona persona = request.persona();
 		String speaker = persona == Persona.DRIUS ? "Drius" : Assistant.name();
+		boolean scripted = answer.scripted();
 		// Her stage directions come off first: the player never sees them, and they say how she acts the line out.
-		Direction.Parsed staged = Direction.parse(raw);
+		Direction.Parsed staged = Direction.parse(answer.text());
 		Replies.Parsed parsed = Replies.parse(staged.text(), speaker);
 		if (parsed.text().isEmpty()) {
 			// Nothing left after the clean-up: only a marker, only thinking, or no reply at all.
 			// The scripted answer may carry a tag of its own.
 			staged = Direction.parse(fallback(request));
 			parsed = Replies.parse(staged.text(), speaker);
+			scripted = true;
 		}
 		String text = parsed.text();
 		if (text.isEmpty()) {
@@ -294,8 +346,17 @@ final class AiCommand {
 		CutOff.Result result = new CutOff.Result(text, false);
 		if (persona == Persona.MICA && parsed.marked()) {
 			result = CUTS.apply(who, text + " " + CutOff.MARKER, System.currentTimeMillis(), ThreadLocalRandom.current().nextLong());
+			if (!result.cut() && (scripted || result.text().isEmpty())) {
+				// Too soon for another cut, and nothing of hers is left once the true thing comes off: the plain scripted answer instead.
+				staged = Direction.parse(fallback(request));
+				result = new CutOff.Result(Replies.parse(staged.text(), speaker).text(), false);
+				scripted = true;
+			}
 		}
-		Direction direction = staged.direction().or(Direction.guess(text));
+		if (result.text().isEmpty()) {
+			return;
+		}
+		Direction direction = staged.direction().or(Direction.guess(result.text()));
 		speak(player, persona, result.text(), result.cut() ? Direction.of("surprised", null, null, null, direction.place()) : direction);
 		if (result.cut()) {
 			int pick = ThreadLocalRandom.current().nextInt(CutOff.RECOVERY.size());
@@ -313,9 +374,13 @@ final class AiCommand {
 				}
 			});
 		}
+		if (scripted) {
+			// A canned line is not something she said: kept, it would teach the model to talk like the table.
+			return;
+		}
 		AssistantData data = Profiles.of(player).get(Assistant.DATA);
 		// Her own tag stays in what she remembers saying, so the model sees that it used one and goes on using them.
-		data.remember(persona.key(), request.message(), staged.direction().tag() + text);
+		data.remember(persona.key(), request.message(), staged.direction().tag() + Replies.clip(text, Replies.MAX_KEPT));
 		Profiles.of(player).markDirty();
 	}
 
@@ -333,7 +398,7 @@ final class AiCommand {
 	private static void speak(ServerPlayer player, Persona persona, String text, Direction direction) {
 		// Drius has no face and no body. Only M.I.C.A has her own colour and acts her lines out.
 		if (persona == Persona.MICA) {
-			Assistant.say(player, text, direction);
+			Assistant.answer(player, text, direction);
 		} else {
 			player.sendSystemMessage(Txt.of(persona.prefix() + text));
 		}
@@ -347,10 +412,14 @@ final class AiCommand {
 			Coins.purse(player.getUUID()), active, Assistant.silenced(player), holding(player), Surroundings.of(player).line());
 	}
 
-	/** The custom item in the player's hand, under the name its fact goes by, so "what does this do" has a subject. */
+	/** What is in the player's hand: a custom item under the name its fact goes by, any other by its own name. So "what does this do" has a subject. */
 	private static String holding(ServerPlayer player) {
-		CustomItem item = CustomItems.of(player.getMainHandItem());
-		return item == null ? "" : Replies.strip(item.name());
+		ItemStack held = player.getMainHandItem();
+		if (held.isEmpty()) {
+			return "";
+		}
+		CustomItem item = CustomItems.of(held);
+		return Replies.strip(item != null ? item.name() : held.getHoverName().getString());
 	}
 
 	/** The ring the player stands in, or the depth of the copy they are in. */

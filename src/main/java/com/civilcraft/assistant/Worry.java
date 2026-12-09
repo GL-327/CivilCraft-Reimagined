@@ -56,14 +56,42 @@ final class Worry {
 	private static final int SCAN_TICKS = 20;
 
 	private static final Map<UUID, EnumMap<Kind, Long>> LAST = new HashMap<>();
+	/** The line each player last heard from each set of her lines, so the same one never comes twice running. */
+	private static final Map<UUID, Map<Object, Integer>> USED = new HashMap<>();
 
 	private Worry() {
 	}
 
 	static void init() {
 		ServerLifecycleEvents.SERVER_STARTED.register(server -> Tasks.every(SCAN_TICKS, Worry::scan));
-		ServerPlayerEvents.LEAVE.register(player -> LAST.remove(player.getUUID()));
-		ServerLifecycleEvents.SERVER_STOPPED.register(server -> LAST.clear());
+		ServerPlayerEvents.LEAVE.register(player -> {
+			LAST.remove(player.getUUID());
+			USED.remove(player.getUUID());
+		});
+		ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
+			LAST.clear();
+			USED.clear();
+		});
+	}
+
+	/** Which of {@code size} lines to say, from a roll, never {@code last} again unless there is only one. A {@code last} of -1 is none yet. */
+	static int next(int size, int last, int roll) {
+		if (size <= 1) {
+			return 0;
+		}
+		if (last < 0 || last >= size) {
+			return Math.floorMod(roll, size);
+		}
+		int pick = Math.floorMod(roll, size - 1);
+		return pick >= last ? pick + 1 : pick;
+	}
+
+	/** A line from this set for this player that is not the one they heard from it last. Server thread only. */
+	static int fresh(UUID player, Object set, int size) {
+		Map<Object, Integer> used = USED.computeIfAbsent(player, id -> new HashMap<>());
+		int pick = next(size, used.getOrDefault(set, -1), ThreadLocalRandom.current().nextInt(Math.max(1, size)));
+		used.put(set, pick);
+		return pick;
 	}
 
 	/** True when a living player is badly hurt and she has not said so lately. {@code last} is null when she has not spoken this session. */
@@ -123,12 +151,12 @@ final class Worry {
 			}
 			last.put(kind, now);
 			String name = player.getPlainTextName();
-			int pick = ThreadLocalRandom.current().nextInt(100);
+			UUID who = player.getUUID();
 			switch (kind) {
-				case BEHIND -> Assistant.say(player, line(BEHIND_LINES, name, Surroundings.counted(view.behind(), 1), pick), ALARM);
-				case HURT -> Assistant.say(player, line(name, pick), CONCERN);
-				case HUNGER -> Assistant.say(player, line(HUNGER_LINES, name, "", pick), CONCERN);
-				case DUSK -> Assistant.say(player, line(DUSK_LINES, name, "", pick), GENTLE);
+				case BEHIND -> Assistant.say(player, line(BEHIND_LINES, name, Surroundings.counted(view.behind(), 1), fresh(who, BEHIND_LINES, BEHIND_LINES.size())), ALARM);
+				case HURT -> Assistant.say(player, line(name, fresh(who, LINES, LINES.size())), CONCERN);
+				case HUNGER -> Assistant.say(player, line(HUNGER_LINES, name, "", fresh(who, HUNGER_LINES, HUNGER_LINES.size())), CONCERN);
+				case DUSK -> Assistant.say(player, line(DUSK_LINES, name, "", fresh(who, DUSK_LINES, DUSK_LINES.size())), GENTLE);
 			}
 		}
 	}

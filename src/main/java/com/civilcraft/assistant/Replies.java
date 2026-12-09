@@ -7,16 +7,22 @@ import java.util.regex.Pattern;
 /** Clean-up for text that goes in and out of the brain. The assistant only ever produces chat text. */
 final class Replies {
 	static final int MAX_IN = 300;
-	static final int MAX_OUT = 400;
+	static final int MAX_OUT = 280;
+	/** How much of each of her replies she keeps in what she remembers of a talk. */
+	static final int MAX_KEPT = 200;
 	/** A cut reply keeps its last whole sentence only if that leaves at least this much. */
 	private static final int MIN_KEPT = 40;
-	private static final Pattern CODES = Pattern.compile("[§&][0-9a-fk-orA-FK-OR]|&#[0-9a-fA-F]{6}|[§]");
+	/**
+	 * Colour codes. An ampersand between letters that ends a word, as in "Q&A" or "R&D", is part of the text and stays: a code
+	 * sits at the start of a word or runs straight into the word it colours.
+	 */
+	private static final Pattern CODES = Pattern.compile("&#[0-9a-fA-F]{6}|§[0-9a-fk-orA-FK-OR]?|(?<![A-Za-z0-9])&[0-9a-fk-orA-FK-OR]|&[0-9a-fk-orA-FK-OR](?=[A-Za-z0-9])");
 	private static final Pattern MARKUP = Pattern.compile("[*_`#~>|]+");
 	private static final Pattern SPACES = Pattern.compile("\\s+");
 	/** What a reasoning model thinks before it answers. An unclosed block means the answer never came. */
 	private static final Pattern THINKING = Pattern.compile("(?is)<think(?:ing)?>.*?(?:</think(?:ing)?>|\\z)");
 	/** The labels of our own prompt. A model that writes one has started on the next turn by itself. */
-	private static final Pattern NEXT_TURN = Pattern.compile("\\b(?:QUESTION|PLAYER|AROUND|FACTS|YOU):");
+	private static final Pattern NEXT_TURN = Pattern.compile("\\b(?:QUESTION|PLAYER|AROUND|FACTS|YOU|STATE|RECENT):");
 	private static final Pattern LABEL = Pattern.compile("^(?:answer|assistant|reply|response)\\s*:\\s*", Pattern.CASE_INSENSITIVE);
 	private static final Pattern SENTENCE_END = Pattern.compile("[.!?][\"')\\]]*(?=\\s|\\z)");
 
@@ -60,7 +66,21 @@ final class Replies {
 			}
 		}
 		text = unquote(text);
-		return text.length() > MAX_OUT ? wholeSentences(text.substring(0, MAX_OUT).trim()) : text;
+		return clip(text, MAX_OUT);
+	}
+
+	/** The text cut to at most {@code max} characters, at a sentence end if one is near enough, else at a space. */
+	static String clip(String text, int max) {
+		if (text.length() <= max) {
+			return text;
+		}
+		String cut = wholeSentences(text.substring(0, max).trim());
+		if (cut.length() < max || !Character.isLetterOrDigit(text.charAt(max))) {
+			return cut;
+		}
+		// No sentence end to stop at and the cut fell inside a word: give the word back.
+		int space = cut.lastIndexOf(' ');
+		return space > 0 ? cut.substring(0, space).stripTrailing() : cut;
 	}
 
 	/** The ways a model may write her name in front of its line: as it is, with a full stop after it, and without the dots of an acronym. */

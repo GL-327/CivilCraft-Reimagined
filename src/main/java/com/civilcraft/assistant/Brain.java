@@ -22,7 +22,15 @@ interface Brain {
 	record Exchange(String user, String reply) {
 	}
 
-	record Request(Persona persona, Context context, String quirks, List<Exchange> history, String facts, String message) {
+	/**
+	 * One question. {@code recent} is what she said lately by herself, so a question about it has something to stand on, and
+	 * {@code state} what she knows of the player beyond the moment: levels, savings, their last death, how long they were away.
+	 */
+	record Request(Persona persona, Context context, String quirks, List<Exchange> history, String facts, String message, String recent, String state) {
+		/** A question with nothing said lately and nothing known beyond the moment. */
+		Request(Persona persona, Context context, String quirks, List<Exchange> history, String facts, String message) {
+			this(persona, context, quirks, history, facts, message, "", "");
+		}
 	}
 
 	CompletableFuture<String> reply(Request request);

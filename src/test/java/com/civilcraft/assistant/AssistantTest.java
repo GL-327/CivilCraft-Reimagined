@@ -23,7 +23,16 @@ class AssistantTest {
 		// "farming" starts with "far" but is a skills question, not a fidelity one.
 		assertTrue(ScriptedBrain.answer("Sam", "how do I level farming").contains("Combat, mining"));
 		assertFalse(ScriptedBrain.matches(" farming ", "far"));
-		assertTrue(ScriptedBrain.matches(" many coins ", "coin"));
+		assertTrue(ScriptedBrain.matches(" many coins ", "coins"));
+		// Whole words only: plurals that should count are keywords of their own.
+		assertFalse(ScriptedBrain.matches(" my farm ", "far"));
+		assertFalse(ScriptedBrain.matches(" the leaves ", "leave"));
+		assertFalse(ScriptedBrain.matches(" a petal ", "pet"));
+		assertTrue(ScriptedBrain.matches(" how far is it ", "far"));
+		assertFalse(ScriptedBrain.answer("Sam", "the leaves are pretty").startsWith("Leave?"));
+		assertFalse(ScriptedBrain.answer("Sam", "I found a cave").contains("Cornerstone"));
+		assertFalse(ScriptedBrain.answer("Sam", "I picked a petal").contains("/pets"));
+		assertTrue(ScriptedBrain.answer("Sam", "how do I get pets").contains("/pets"));
 	}
 
 	@Test

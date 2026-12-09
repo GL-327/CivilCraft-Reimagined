@@ -6,11 +6,12 @@ import com.civilcraft.core.hud.Sidebar;
 import com.civilcraft.core.player.Profiles;
 import com.civilcraft.core.text.Txt;
 import com.civilcraft.world.tunnel.Tunnel;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
-import java.util.concurrent.ThreadLocalRandom;
 import net.fabricmc.fabric.api.entity.event.v1.ServerPlayerEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.minecraft.network.chat.Component;
@@ -71,14 +72,33 @@ public final class Power {
 
 	/** Players she is saying goodnight to: her charge is gone but she is not down yet. */
 	private static final Set<UUID> DOZING = new HashSet<>();
+	/** The tick at which she says her line on waking, for players she is getting up for. Nothing she answers comes before it. */
+	private static final Map<UUID, Long> WAKING = new HashMap<>();
+	/** When each player's profile was last marked to be saved by the tick, in milliseconds. */
+	private static final Map<UUID, Long> SAVED = new HashMap<>();
+	private static final long SAVE_MILLIS = 60_000;
 
 	private Power() {
 	}
 
 	static void init() {
 		ServerLifecycleEvents.SERVER_STARTED.register(server -> Tasks.every(20, Power::tick));
-		ServerPlayerEvents.LEAVE.register(player -> DOZING.remove(player.getUUID()));
-		ServerLifecycleEvents.SERVER_STOPPED.register(server -> DOZING.clear());
+		ServerPlayerEvents.LEAVE.register(player -> {
+			DOZING.remove(player.getUUID());
+			WAKING.remove(player.getUUID());
+			SAVED.remove(player.getUUID());
+		});
+		ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
+			DOZING.clear();
+			WAKING.clear();
+			SAVED.clear();
+		});
+	}
+
+	/** Ticks until she has said her line on waking, or 0 when she is not getting up. */
+	static int untilAwake(ServerPlayer player) {
+		Long at = WAKING.get(player.getUUID());
+		return at == null ? 0 : (int) Math.max(0, at - Tasks.tick());
 	}
 
 	private static AssistantData data(ServerPlayer player) {
@@ -160,30 +180,46 @@ public final class Power {
 		}
 	}
 
+	/**
+	 * True when the profile should be written: something a player would notice changed, or a minute has passed since it last was,
+	 * so that the time they were last seen is never far behind.
+	 */
+	static boolean worthSaving(boolean changed, long now, Long saved) {
+		return changed || saved == null || now - saved >= SAVE_MILLIS;
+	}
+
 	private static void tick() {
 		Rates rates = rates();
 		long now = System.currentTimeMillis();
 		for (ServerPlayer player : Tasks.server().getPlayerList().getPlayers()) {
 			AssistantData data = data(player);
 			boolean tunnel = inTunnel(player);
-			if (!counted()) {
+			boolean changed = false;
+			if (data.away > 0 && now - data.away > AWAY_MILLIS) {
+				// Back after a while: she filled while they were gone, the way she does asleep.
+				data.awayFor = now - data.away;
+				if (counted()) {
+					data.power = after(data.power, (now - data.away) / 1_000.0, true, false, false, false, rates);
+				}
+				changed = true;
+			}
+			data.away = now;
+			if (!counted() && data.power != FULL) {
 				data.power = FULL;
+				changed = true;
 			}
 			if (data.asleep && (tunnel || !counted())) {
 				wake(player, true);
 			}
-			if (!counted()) {
-				continue;
-			}
-			if (data.away > 0 && now - data.away > AWAY_MILLIS) {
-				// Back after a while: she filled while they were gone, the way she does asleep.
-				data.power = after(data.power, (now - data.away) / 1_000.0, true, false, false, false, rates);
-			}
-			data.away = now;
 			double before = data.power;
-			data.power = after(before, 1, data.asleep, Stage.out(player), display(player), tunnel, rates);
-			Profiles.of(player).markDirty();
-			if (data.asleep || tunnel || DOZING.contains(player.getUUID()) || Reboot.active(player)) {
+			if (counted()) {
+				data.power = after(before, 1, data.asleep, Stage.out(player), display(player), tunnel, rates);
+			}
+			if (worthSaving(changed || (int) before != (int) data.power, now, SAVED.get(player.getUUID()))) {
+				SAVED.put(player.getUUID(), now);
+				Profiles.of(player).markDirty();
+			}
+			if (!counted() || data.asleep || tunnel || DOZING.contains(player.getUUID()) || Reboot.active(player)) {
 				continue;
 			}
 			if (data.power <= 0) {
@@ -194,8 +230,9 @@ public final class Power {
 		}
 	}
 
+	/** One of the lines, never the one she used last time from the same set. */
 	private static String line(List<String> lines, ServerPlayer player) {
-		return lines.get(ThreadLocalRandom.current().nextInt(lines.size())).replace("{name}", player.getPlainTextName());
+		return lines.get(Worry.fresh(player.getUUID(), lines, lines.size())).replace("{name}", player.getPlainTextName());
 	}
 
 	/** She says goodnight with a yawn, and a few seconds later she is down. */
@@ -208,6 +245,7 @@ public final class Power {
 			ServerPlayer there = Tasks.server().getPlayerList().getPlayer(who);
 			if (there != null && !inTunnel(there) && !data(there).asleep) {
 				data(there).asleep = true;
+				data(there).sleptAt = System.currentTimeMillis();
 				Profiles.of(there).markDirty();
 				Stage.sleep(there);
 				Sidebar.touch(there);
@@ -240,13 +278,17 @@ public final class Power {
 			return false;
 		}
 		data.asleep = false;
+		data.sleptFor = data.sleptAt > 0 ? System.currentTimeMillis() - data.sleptAt : 0;
 		Profiles.of(player).markDirty();
 		Stage.wake(player);
 		Sidebar.touch(player);
 		UUID who = player.getUUID();
 		String line = line(inTunnel(player) ? TUNNEL_LINES : WAKE_LINES, player);
-		// She is on her feet and stretching before she says anything.
-		Tasks.later(2 * Stage.FADE_TICKS + 6, () -> {
+		// She is on her feet and stretching before she says anything, and anything she answers waits for that.
+		int delay = 2 * Stage.FADE_TICKS + 6;
+		WAKING.put(who, Tasks.tick() + delay);
+		Tasks.later(delay, () -> {
+			WAKING.remove(who);
 			ServerPlayer there = Tasks.server().getPlayerList().getPlayer(who);
 			if (there != null && !data(there).asleep) {
 				Assistant.say(there, line, Direction.of("soft", null, null, null, Direction.Place.OUT));

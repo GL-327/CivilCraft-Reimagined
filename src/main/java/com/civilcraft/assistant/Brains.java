@@ -16,21 +16,35 @@ final class Brains {
 		return endpoint.available() ? "endpoint" : local.ready() ? "local" : "scripted";
 	}
 
+	/** An answer, and whether it is a scripted one: those are not hers to remember, as no mind wrote them. */
+	record Answer(String text, boolean scripted) {
+	}
+
 	/** Never fails: a brain that errors, throws, answers nothing or never answers hands this one message to the next in line. */
 	CompletableFuture<String> reply(Brain.Request request) {
+		return answer(request).thenApply(Answer::text);
+	}
+
+	/** The same, saying which kind of brain answered. */
+	CompletableFuture<Answer> answer(Brain.Request request) {
 		if (endpoint.available()) {
-			return guarded(endpoint, request).handle((text, error) -> good(text, error) ? CompletableFuture.completedFuture(text) : viaLocal(request)).thenCompose(f -> f);
+			return guarded(endpoint, request).handle((text, error) -> good(text, error) ? CompletableFuture.completedFuture(new Answer(text, false)) : viaLocal(request))
+				.thenCompose(f -> f);
 		}
 		return viaLocal(request);
 	}
 
-	private CompletableFuture<String> viaLocal(Brain.Request request) {
+	private CompletableFuture<Answer> viaLocal(Brain.Request request) {
 		if (!local.ready()) {
-			return scripted.reply(request);
+			return viaScript(request);
 		}
 		// The queue gives up on a question by itself, but only between tokens. This covers a model that hangs inside one.
 		return guarded(local, request).orTimeout(ReplyQueue.TIMEOUT_MILLIS + LOCAL_GRACE_MILLIS, TimeUnit.MILLISECONDS)
-			.handle((text, error) -> good(text, error) ? CompletableFuture.completedFuture(text) : scripted.reply(request)).thenCompose(f -> f);
+			.handle((text, error) -> good(text, error) ? CompletableFuture.completedFuture(new Answer(text, false)) : viaScript(request)).thenCompose(f -> f);
+	}
+
+	private CompletableFuture<Answer> viaScript(Brain.Request request) {
+		return guarded(scripted, request).thenApply(text -> new Answer(text, true));
 	}
 
 	private static boolean good(String text, Throwable error) {

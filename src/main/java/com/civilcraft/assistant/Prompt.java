@@ -9,12 +9,15 @@ final class Prompt {
 	}
 
 	/** Where a model must stop: it has started to write the next turn by itself. */
-	static final List<String> STOPS = List.of("\nQUESTION:", "\nPLAYER:", "\nAROUND:", "\nFACTS:");
+	static final List<String> STOPS = List.of("\nQUESTION:", "\nPLAYER:", "\nAROUND:", "\nFACTS:", "\nSTATE:", "\nRECENT:");
 
 	private Prompt() {
 	}
 
-	/** The user turn: the persona's quirks, the asker, what is around them, the facts and the question, in that order. */
+	/**
+	 * The user turn: the persona's quirks, the asker, what she knows of them, what is around them, what she said lately by herself,
+	 * the facts and the question, in that order. Drius listening never reaches a model: she gives her one scripted line then.
+	 */
 	static String userTurn(Brain.Request request) {
 		Brain.Context c = request.context();
 		StringBuilder out = new StringBuilder();
@@ -23,9 +26,15 @@ final class Prompt {
 		}
 		out.append("PLAYER: ").append(c.player()).append(", ").append(c.where()).append(", fidelity ").append(c.fidelity()).append("%, purse ")
 			.append(c.purse()).append(", ").append(c.quest().equals("none") ? "no active contract" : "contract " + c.quest())
-			.append(c.holding().isBlank() ? "" : ", holding " + c.holding()).append(", Drius active: ").append(c.driusActive() ? "yes" : "no").append('\n');
+			.append(c.holding().isBlank() ? "" : ", holding " + c.holding()).append('\n');
+		if (!request.state().isBlank()) {
+			out.append("STATE: ").append(request.state()).append('\n');
+		}
 		if (!c.around().isBlank()) {
 			out.append("AROUND: ").append(c.around()).append('\n');
+		}
+		if (!request.recent().isBlank()) {
+			out.append("RECENT: you said by yourself ").append(request.recent()).append('\n');
 		}
 		out.append("FACTS:\n").append(request.facts().isBlank() ? "(none)" : request.facts()).append('\n');
 		out.append("QUESTION: ").append(request.message());

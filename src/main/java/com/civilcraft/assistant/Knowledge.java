@@ -34,9 +34,20 @@ final class Knowledge {
 		return index.size();
 	}
 
-	/** The facts that fit this question, plus the live state. {@code previous} is what the player asked just before, or nothing. */
 	static String factsFor(String question, String previous) {
-		String picked = Facts.pick(index, question, previous, Facts.BUDGET);
+		return factsFor(question, previous, "");
+	}
+
+	/**
+	 * The facts that fit this question, plus the live state. {@code previous} is what the player asked just before, or nothing, and
+	 * {@code held} what is in their hand. Her own name is taken out first, and a message that is only about the two of them gets nothing.
+	 */
+	static String factsFor(String question, String previous, String held) {
+		String asked = Facts.without(question, Assistant.name());
+		if (Facts.social(asked)) {
+			return "";
+		}
+		String picked = Facts.pick(index, asked, Facts.without(previous, Assistant.name()), held, Facts.BUDGET);
 		String live = live(question);
 		return live.isEmpty() ? picked : picked.isEmpty() ? live : picked + "\n" + live;
 	}

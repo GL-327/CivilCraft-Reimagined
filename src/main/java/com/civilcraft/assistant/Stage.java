@@ -368,6 +368,17 @@ public final class Stage {
 		show(player, actor, now);
 	}
 
+	/** A question has come in: she leaves off whatever line she was on, so her thinking face and the dots show at once. */
+	static void think(ServerPlayer player) {
+		Actor actor = ACTORS.get(player.getUUID());
+		if (actor == null || Power.asleep(player)) {
+			return;
+		}
+		long now = Tasks.tick();
+		actor.talkUntil = Math.min(actor.talkUntil, now);
+		show(player, actor, now);
+	}
+
 	/** She is back in the sidebar at once: for a death, where she restarts with the player, and for switching her off. */
 	static void hide(ServerPlayer player) {
 		Actor actor = ACTORS.get(player.getUUID());

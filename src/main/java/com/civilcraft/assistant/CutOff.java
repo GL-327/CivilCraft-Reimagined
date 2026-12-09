@@ -34,8 +34,24 @@ final class CutOff {
 
 	private final Map<UUID, Long> last = new HashMap<>();
 
-	/** The reply cleaned of the marker, and whether the cut happens now. A marker that comes too soon is just removed. */
+	/**
+	 * The reply cleaned of the marker, and whether the cut happens now. A marker that comes too soon takes the sentence before it
+	 * along: that sentence is the true thing, and without the cut it would simply be said.
+	 */
 	record Result(String text, boolean cut) {
+	}
+
+	private static final Pattern SENTENCE_END = Pattern.compile("[.!?][\"')\\]]*(?=\\s)");
+
+	/** The text without its last sentence, or nothing when it is a single sentence. */
+	static String beforeLastSentence(String text) {
+		String trimmed = text.stripTrailing();
+		int end = 0;
+		Matcher match = SENTENCE_END.matcher(trimmed);
+		while (match.find()) {
+			end = match.end();
+		}
+		return trimmed.substring(0, end).stripTrailing();
 	}
 
 	/** Where the marker starts in a reply, or -1. */
@@ -52,7 +68,7 @@ final class CutOff {
 		String clean = reply.substring(0, at).stripTrailing();
 		Long before = last.get(player);
 		if (before != null && nowMillis - before < GAP_MILLIS) {
-			return new Result(clean, false);
+			return new Result(beforeLastSentence(clean), false);
 		}
 		last.put(player, nowMillis);
 		return new Result(clean + " " + glitch(random), true);

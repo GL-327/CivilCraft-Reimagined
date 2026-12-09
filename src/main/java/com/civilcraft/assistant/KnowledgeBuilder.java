@@ -4,11 +4,12 @@ import com.civilcraft.CivilCraft;
 import com.civilcraft.assistant.Facts.Fact;
 import com.civilcraft.core.config.Config;
 import com.civilcraft.economy.bank.BankTier;
+import com.civilcraft.items.Ability;
 import com.civilcraft.items.CustomItem;
 import com.civilcraft.items.CustomItems;
 import com.civilcraft.items.Recipe;
 import com.civilcraft.items.Recipes;
-import com.civilcraft.items.Tooltips;
+import com.civilcraft.items.Source;
 import com.civilcraft.mobs.Danger;
 import com.civilcraft.politics.PartyPerk;
 import com.civilcraft.politics.Perk;
@@ -30,7 +31,6 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.stream.Collectors;
-import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
 
 /** Turns the registries into plain sentences. Everything here reads the real definitions, so a changed number changes the answer. */
@@ -39,7 +39,7 @@ final class KnowledgeBuilder {
 
 	private static final Map<String, String> COMMANDS = Map.ofEntries(
 		Map.entry("cc", "opens the main menu"),
-		Map.entry("ai", "asks M.I.C.A anything about the server; /ai tips on or off switches her tips and /ai forget clears what she remembers of your chats; /ai body on, off or stay says whether she may stand beside you; /ai voice on or off switches the small sounds she makes as she talks; /ai ui on or off switches your display; /ai wake wakes her and /ai sleep lets her rest; /ai power says how much charge she has; /ai turn has her turn round; /ai look opens her wardrobe"),
+		Map.entry("ai", "asks {name} anything about the server; /ai tips on or off switches her tips and /ai forget clears what she remembers of your chats; /ai body on, off or stay says whether she may stand beside you; /ai voice on or off switches the small sounds she makes as she talks; /ai ui on or off switches your display; /ai wake wakes her and /ai sleep lets her rest; /ai power says how much charge she has; /ai turn has her turn round; /ai look opens her wardrobe"),
 		Map.entry("bal", "shows your coins"),
 		Map.entry("baltop", "lists the richest players"),
 		Map.entry("pay", "sends coins to another player"),
@@ -114,23 +114,64 @@ final class KnowledgeBuilder {
 	private static void items(List<Fact> out) {
 		for (CustomItem item : CustomItems.all()) {
 			try {
-				List<String> lines = new ArrayList<>();
-				for (Component line : Tooltips.lines(CustomItems.stack(item.id(), 1), null)) {
-					String text = Replies.strip(line.getString());
-					if (!text.isBlank()) {
-						lines.add(text);
-					}
+				List<String> stats = new ArrayList<>();
+				item.stats().forEach((stat, value) -> stats.add(stat.format(value) + " " + stat.displayName().toLowerCase(Locale.ROOT)));
+				List<String> abilities = new ArrayList<>();
+				for (Ability ability : item.abilities()) {
+					abilities.add(ability.name() + ", on " + ability.trigger().label().toLowerCase(Locale.ROOT) + (ability.mana() > 0 ? " for " + ability.mana() + " mana" : "")
+						+ ": " + ability.description());
 				}
-				StringBuilder text = new StringBuilder(String.join(" | ", lines));
-				text.append(" | Source: ").append(item.source().displayName());
+				List<String> recipes = new ArrayList<>();
 				for (Recipe recipe : Recipes.byResult(item.id())) {
-					text.append(" | ").append(recipeText(recipe));
+					recipes.add(recipeText(recipe));
 				}
-				out.add(fact(item.name(), text.toString()));
+				out.add(fact(item.name(), itemText(item.rarity().displayName(), item.kind().footer(), stats, abilities, comesFrom(item.source()), recipes)));
 			} catch (RuntimeException error) {
 				CivilCraft.LOGGER.debug("Skipped {} in the assistant's index: {}", item.id(), error.toString());
 			}
 		}
+	}
+
+	/**
+	 * An item's fact as she would tell it: what it is, what it gives, what it does, where it comes from and how it is made. Plain
+	 * sentences, not tooltip lines, so a model can say it back in its own words.
+	 */
+	static String itemText(String rarity, String kind, List<String> stats, List<String> abilities, String from, List<String> recipes) {
+		StringBuilder text = new StringBuilder(capital(Surroundings.counted((rarity + " " + kind).toLowerCase(Locale.ROOT).strip(), 1))).append('.');
+		if (!stats.isEmpty()) {
+			text.append(" It gives ").append(Surroundings.listed(stats)).append('.');
+		}
+		for (String ability : abilities) {
+			text.append(" Ability ").append(ability.strip());
+			if (!ability.strip().matches(".*[.!?]$")) {
+				text.append('.');
+			}
+		}
+		if (!from.isEmpty()) {
+			text.append(' ').append(from).append('.');
+		}
+		for (String recipe : recipes) {
+			text.append(' ').append(recipe).append('.');
+		}
+		return text.toString();
+	}
+
+	private static String capital(String text) {
+		return text.isEmpty() ? text : Character.toUpperCase(text.charAt(0)) + text.substring(1);
+	}
+
+	/** Where an item comes from, as a sentence without its full stop. */
+	static String comesFrom(Source source) {
+		return switch (source) {
+			case CRAFTED -> "It is crafted";
+			case MOB_DROP -> "It drops from mobs";
+			case SLAYER -> "It comes from slayer bosses";
+			case BOSS -> "It drops from bosses";
+			case FISHING -> "It is fished up";
+			case SHOP -> "It is sold in shops";
+			case AUCTION -> "It turns up at auction";
+			case EVENT -> "It comes from events";
+		};
 	}
 
 	private static String recipeText(Recipe recipe) {
@@ -185,7 +226,7 @@ final class KnowledgeBuilder {
 		Set<String> real = server.getCommands().getDispatcher().getRoot().getChildren().stream().map(CommandNode::getName).collect(Collectors.toSet());
 		COMMANDS.forEach((name, about) -> {
 			if (real.contains(name)) {
-				out.add(fact("/" + name, "The /" + name + " command " + about + "."));
+				out.add(fact("/" + name, "The /" + name + " command " + about.replace("{name}", Config.get().assistantName) + "."));
 			}
 		});
 	}
@@ -223,7 +264,7 @@ final class KnowledgeBuilder {
 		}
 		out.add(fact("The display", "The sidebar and the line over the hotbar are off until you switch them on with /ai ui on, and /ai ui off puts them "
 			+ "away again. In a copy the whole display is always on and " + Config.get().assistantName + " is always beside you."));
-		out.add(fact("Death", "Dying is reatomisation: your body turns to smoke and builds itself again, and M.I.C.A restarts. Up to " + Config.get().deathPercent
+		out.add(fact("Death", "Dying is reatomisation: your body turns to smoke and builds itself again, and " + Config.get().assistantName + " restarts. Up to " + Config.get().deathPercent
 			+ " percent of your purse drops, so keep your savings in the bank."));
 	}
 

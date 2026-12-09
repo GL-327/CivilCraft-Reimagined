@@ -156,7 +156,7 @@ class ReplyRulesTest {
 	void whatIsInTheHandGivesThisASubject() {
 		Brain.Context context = new Brain.Context(new UUID(0, 1), "Sam", "Ring I", 96, 0, "none", false, "Iron Pike");
 		Brain.Request request = new Brain.Request(Persona.MICA, context, "", List.of(), "", "what does this do");
-		assertTrue(Prompt.userTurn(request).contains("no active contract, holding Iron Pike, Drius active: no"), Prompt.userTurn(request));
+		assertTrue(Prompt.userTurn(request).contains("no active contract, holding Iron Pike\n"), Prompt.userTurn(request));
 		assertFalse(Prompt.userTurn(REQUEST).contains("holding"));
 		String picked = Facts.pick(INDEX, "what does this do", "Iron Pike", Facts.BUDGET);
 		assertTrue(picked.startsWith("Iron Pike"), picked);

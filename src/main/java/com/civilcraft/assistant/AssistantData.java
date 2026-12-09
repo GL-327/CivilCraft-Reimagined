@@ -10,7 +10,7 @@ import java.util.Set;
 /** What the assistant has already explained to one player, and the last few things they said to each other. Saved with the profile. */
 public final class AssistantData {
 	/** How many exchanges she keeps per persona. */
-	static final int KEEP = 6;
+	static final int KEEP = 4;
 	/** How many earlier questions a follow-up can lean on. */
 	static final int RECENT = 2;
 
@@ -41,6 +41,14 @@ public final class AssistantData {
 	public boolean ui;
 	/** When the player was last seen, in milliseconds, so that she fills while they are away. */
 	public long away;
+	/** How long the player was gone before this visit, in milliseconds, or 0. */
+	public long awayFor;
+	/** When she last lay down to sleep, and how long that sleep lasted, in milliseconds. */
+	public long sleptAt;
+	public long sleptFor;
+	/** When the player last died, in milliseconds, or 0, and what killed them. */
+	public long diedAt;
+	public String killedBy = "";
 	/** How this player's M.I.C.A looks. */
 	public Look look = new Look();
 	public Set<String> seen = new HashSet<>();
@@ -49,8 +57,10 @@ public final class AssistantData {
 
 	List<Brain.Exchange> exchanges(String persona) {
 		List<Brain.Exchange> out = new ArrayList<>();
-		for (Turn turn : history.getOrDefault(persona, List.of())) {
-			out.add(new Brain.Exchange(turn.user, turn.reply));
+		List<Turn> turns = history.getOrDefault(persona, List.of());
+		// A profile saved when she kept more, or kept them longer, is read the way she keeps them now.
+		for (Turn turn : turns.subList(Math.max(0, turns.size() - KEEP), turns.size())) {
+			out.add(new Brain.Exchange(turn.user, Replies.clip(turn.reply, Replies.MAX_KEPT)));
 		}
 		return out;
 	}
@@ -71,9 +81,10 @@ public final class AssistantData {
 		return turns != null && !turns.isEmpty();
 	}
 
+	/** Keeps one exchange. A long reply is kept only up to a sentence end near {@link Replies#MAX_KEPT}: enough for the thread of the talk. */
 	void remember(String persona, String user, String reply) {
 		List<Turn> turns = history.computeIfAbsent(persona, key -> new ArrayList<>());
-		turns.add(new Turn(user, reply));
+		turns.add(new Turn(user, Replies.clip(reply, Replies.MAX_KEPT)));
 		while (turns.size() > KEEP) {
 			turns.removeFirst();
 		}

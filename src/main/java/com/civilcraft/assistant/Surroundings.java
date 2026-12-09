@@ -1,7 +1,9 @@
 package com.civilcraft.assistant;
 
+import com.civilcraft.mobs.Mobs;
 import com.civilcraft.settlement.Settlement;
 import com.civilcraft.settlement.Settlements;
+import com.civilcraft.stats.Vitals;
 import eu.pb4.sgui.api.SguiUtils;
 import eu.pb4.sgui.api.gui.SimpleGui;
 import java.util.ArrayList;
@@ -32,6 +34,8 @@ final class Surroundings {
 	static final int PEOPLE_RANGE = 32;
 	/** A hostile thing this close that the player is not facing is behind them. */
 	static final int BEHIND_RANGE = 6;
+	/** More than this many blocks above or below the player, it is not behind them. */
+	static final double BEHIND_RISE = 2.5;
 	static final double REACH = 5.0;
 	static final int DARK = 4;
 	static final int DIM = 8;
@@ -134,13 +138,14 @@ final class Surroundings {
 		String behind = "";
 		int behindAt = BEHIND_RANGE + 1;
 		for (LivingEntity near : level.getEntitiesOfClass(LivingEntity.class, player.getBoundingBox().inflate(THREAT_RANGE), mob -> mob instanceof Enemy && mob.isAlive())) {
-			String name = plain(near.getName().getString());
+			// The kind of thing it is, not its name plate: level and health would end up in what she says, and two zombies would not be two.
+			String name = plain(Mobs.plainName(near));
 			int far = (int) Math.round(near.distanceTo(player));
 			int[] seen = kinds.computeIfAbsent(name, key -> new int[] {0, Integer.MAX_VALUE});
 			seen[0]++;
 			seen[1] = Math.min(seen[1], far);
 			Vec3 to = near.getEyePosition().subtract(from);
-			if (far < behindAt && to.lengthSqr() > 0.01 && to.normalize().dot(facing) < 0.2) {
+			if (far < behindAt && behind(to, facing, near.getY() - player.getY()) && player.hasLineOfSight(near)) {
 				behind = name;
 				behindAt = far;
 			}
@@ -184,8 +189,16 @@ final class Surroundings {
 		}
 
 		return new View(settlement == null || settlement.name == null ? "" : settlement.name, biome, open ? hour(level.getOverworldClockTime()) : "", weather,
-			Light.level(player), sky, !sky && feet.getY() < level.getSeaLevel(), Math.round(player.getHealth()), Math.round(player.getMaxHealth()),
+			Light.level(player), sky, !sky && feet.getY() < level.getSeaLevel(), (int) Math.ceil(Vitals.hp(player)), (int) Math.round(Vitals.maxHp(player)),
 			player.getFoodData().getFoodLevel(), state, List.copyOf(threats.subList(0, Math.min(KINDS_SHOWN, threats.size()))), behind, people, lookingAt, screen);
+	}
+
+	/**
+	 * True for something the player has their back to and could be reached by: {@code to} runs from their eyes to its eyes and
+	 * {@code rise} is how far above their feet it stands. A thing on the floor above or in the cave below is not behind them.
+	 */
+	static boolean behind(Vec3 to, Vec3 facing, double rise) {
+		return Math.abs(rise) <= BEHIND_RISE && to.lengthSqr() > 0.01 && to.normalize().dot(facing) < 0.2;
 	}
 
 	/** The hour in a word, from the ticks of the day's clock. */

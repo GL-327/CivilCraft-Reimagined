@@ -253,6 +253,17 @@ public final class Mobs {
 		refreshName(entity);
 	}
 
+	/** What the mob is called without its level, tier or health: its alias, its custom type or its vanilla type. Mobs of one kind share it. */
+	public static String plainName(LivingEntity entity) {
+		String alias = entity.getAttached(ALIAS);
+		if (alias != null) {
+			return alias;
+		}
+		MobProfile profile = entity.getAttached(PROFILE);
+		MobType type = profile == null ? null : MobType.byId(profile.typeId());
+		return type != null ? type.name() : entity.getType().getDescription().getString();
+	}
+
 	/** {@code [Lv 12] Vicious Zombie ❤ 240/240}. Called whenever health changes. */
 	public static void refreshName(LivingEntity entity) {
 		MobProfile profile = entity.getAttached(PROFILE);
