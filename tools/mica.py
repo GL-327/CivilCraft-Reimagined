@@ -1077,6 +1077,8 @@ def export():
             # Lying down she is half as tall on the screen as she is long. The ground she lies on goes where her feet stand.
             'lying': write_set('mica_lying', asleep, LYING_ORDER, (240, 120), 60, int(round(ground / 2.0)) - 62, (0,)),
             'back': write_set('mica_back', behind, BEHIND_ORDER, TILE, 120, 55, LIFTS, banded=True)}
+    import mica_side                    # her from either side: the sets left and right
+    sets.update(mica_side.export())
     with text_file(os.path.join(ROOT, 'civilcraft', 'mica_stage.json')) as out:
         json.dump(sets, out, indent=1)
         out.write('\n')

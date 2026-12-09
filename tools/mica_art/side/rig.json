@@ -1,0 +1,46 @@
+{
+ "wide": 480,
+ "tall": 960,
+ "floor": 951,
+ "short": 0.74,
+ "skirt_top": 370,
+ "waist": 370,
+ "hem": 580,
+ "lace": 32,
+ "shoulders": 203,
+ "chin": 181,
+ "hair": [
+  169,
+  42,
+  366,
+  444
+ ],
+ "legs_top": 404,
+ "shorts": [
+  404,
+  532
+ ],
+ "cuff": 553,
+ "knee": 714,
+ "shoulder": [
+  264.5,
+  232.7
+ ],
+ "walk": 6,
+ "stride": 66.0,
+ "near_first": true,
+ "leans": {
+  "walk2": -27.666666666666686,
+  "walk3": 38.66666666666663,
+  "walk5": -34.666666666666686,
+  "walk6": 39.66666666666663
+ },
+ "half_swings": {
+  "swing_fh": 11.1,
+  "swing_bh": -12.4
+ },
+ "place": [
+  7,
+  1
+ ]
+}
