@@ -977,7 +977,11 @@ def skirts(skirt, usual=0.88, short=0.74, legs=None):
                 reach = np.where(body.any(axis=1), np.where(body & side, (XS - XC) * way, 0).max(axis=1) + 3 * K, 0)
                 own = np.where(plain.any(axis=1), np.where(plain & side, (XS - XC) * way, 0).max(axis=1), 0)
                 want = np.maximum.accumulate(np.where(YS[:, 0] > top, np.maximum(own, reach), 0))
-                by = np.where((YS[:, 0] > top) & (own > 0), np.maximum(want / np.maximum(own, 1.0), 1.0), 1.0)
+                # only down to where the cloth covers her as it is: below that, the last thin rows of its hem would be
+                # stretched into streaks
+                covers = (YS[:, 0] > top) & (own > 0) & (own >= reach)
+                below = np.arange(H) >= (np.argmax(covers) if covers.any() else H)
+                by = np.where((YS[:, 0] > top) & (own > 0) & ~below, np.maximum(want / np.maximum(own, 1.0), 1.0), 1.0)
                 wider = np.where(side, by[:, None], wider)
             spread = spread * wider
         return sample(skirt, XC + (XS - XC) / spread, rows)

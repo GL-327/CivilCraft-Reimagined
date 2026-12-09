@@ -90,8 +90,11 @@ def build():
     walk = steps()
 
     legs = {}
+    skirt = load('bottom.skirt')
+    lengths = m.skirts(skirt, USUAL, r['short'], load('legs.bare'))
+    hidden = m.hidden_hem([picture for _, picture in lengths], behind=True)
     for name in [''] + walk:
-        pictures = briefs({form: load('legs.' + form + ('.' + name if name else '')) for form in m.LEGS})
+        pictures = briefs({form: load('legs.' + form + ('.' + name if name else '')) for form in m.LEGS}, hidden)
         for form in m.LEGS:
             out[('legs', form + ('@' + name if name else ''))] = pictures[form]
             if not name:
@@ -102,8 +105,7 @@ def build():
     cut = band_top('legs', m.shrink(legs['thigh_highs'], m.TILE)) * 2
     for form, worn in (('briefs', 'bare'), ('tights', 'tights')):
         out[('under', form)] = m.within(legs[worn], m.smooth((cut + 16 - m.YS) / 12.0))
-    skirt = load('bottom.skirt')
-    for form, picture in m.skirts(skirt, USUAL, r['short'], legs['bare']):
+    for form, picture in lengths:
         out[('bottom', form)] = picture
         frames = m.skirt_frames(picture, behind=True)[0]
         frames.update(lifts(picture))
@@ -145,7 +147,7 @@ def eroded(mask, n):
     return mask
 
 
-def briefs(pictures):
+def briefs(pictures, hidden):
     """
     One picture of her legs in every legwear, with the briefs she has on under a skirt where the drawing has shorts. They are the
     shorts' shape at her waist and over her seat; towards her front the leg opening rises to her hip, and below it her thigh
@@ -159,10 +161,13 @@ def briefs(pictures):
     end = np.full(m.W, -1)
     for x in np.nonzero(solid[:deepest].any(axis=0))[0]:
         y = first = int(np.argmax(solid[:, x]))
-        while y < deepest and (lum[y, x] < 0.5 or bare[y, x, 3] < 0.9) and bare[y, x, 3] > 0.02:
+        last = y - 1
+        while y < deepest and y - last <= 4 and bare[y, x, 3] > 0.02:       # a glint of light in the cloth does not end it
+            if lum[y, x] < 0.5 or bare[y, x, 3] < 0.9:
+                last = y
             y += 1
-        if y > first + 3:
-            top[x], end[x] = first, y
+        if last + 1 > first + 3:
+            top[x], end[x] = first, last + 1
     # the columns of the shorts: from the middle of her waist out to either side, as long as their top runs on unbroken
     high = np.nonzero((top >= 0) & (top < m.RIG['shorts'][0] + 30))[0]
     front = back = int(np.median(high))
@@ -180,10 +185,15 @@ def briefs(pictures):
     cols = np.arange(front, back + 1)
     end = np.array([np.median(end[max(front, x - 4):min(back, x + 4) + 1]) if main[x] else end[x] for x in range(m.W)], np.float32)
     end[cols] = np.convolve(np.pad(end[cols], 2, mode='edge'), np.ones(5) / 5, mode='valid')
+    # at the very front of them the cloth meets the edge of her and its dark ends early: it reaches as low as next to it
+    end[front:front + 12] = np.maximum(end[front:front + 12], np.median(end[front + 12:front + 24]))
     middle = front + 0.62 * (back - front)
     hip = float(np.median(top[cols])) + 0.42 * (float(np.median(end[cols])) - float(np.median(top[cols])))
     rise = m.smooth((middle - np.arange(m.W)) / (middle - front))
-    opening = np.where(ahead, top - 7, end - 3 - (end - 3 - hip) * rise)[None, :]      # a little above the hem the skirt hides
+    opening = np.where(ahead, top - 7, end - 3 - (end - 3 - hip) * rise)
+    # no lower than every skirt hides as it hangs and swings, by raising the opening a few pixels at most: further up the seat
+    # would have to give way to her thigh, which is not there behind it
+    opening = np.maximum(np.minimum(opening, hidden), opening - 8)[None, :]
     near = cols[cols < front + 0.7 * (back - front)]
     waist = np.polyval(np.polyfit(near, top[near], 1), np.arange(m.W))[None, :]       # the top of them, under her top
     there = (top >= 0)[None, :] & (m.YS >= top[None, :] - 6) & (bare[..., 3] > 0.01)
