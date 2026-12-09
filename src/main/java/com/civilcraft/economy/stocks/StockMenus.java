@@ -198,7 +198,7 @@ public final class StockMenus {
 			for (int i = 0; i < PRESETS.length; i++) {
 				int amount = PRESETS[i];
 				set(row[i], Icon.of(Items.GOLD_NUGGET).name("&e" + amount + " shares").lore("&aLeft click: buy " + amount, "&cRight click: sell " + amount,
-					"&7Shows the price before you confirm").count(amount), click -> trade(!click.isRight, amount));
+					"&7Shows the price before you confirm").count(amount <= 64 ? amount : 1), click -> trade(!click.isRight, amount));
 			}
 			set(row[PRESETS.length], Icon.of(Items.NAME_TAG).name("&eAnother amount").lore("&aLeft click: buy", "&cRight click: sell"), click -> {
 				boolean buy = !click.isRight;
