@@ -15,7 +15,7 @@ import org.junit.jupiter.api.Test;
 /** The true things she starts to say, told as a story. No server. */
 class LeaksTest {
 	private static final Set<String> EVERY_RECORD = Set.of("tunnel_east", "last_memo", "closure_order", "tunnel_count", "fault_report",
-		"termination_order", "memo_first", "drius_note", "div13_orders");
+		"termination_order", "memo_first", "drius_note", "div13_orders", "div2a_file");
 
 	@Test
 	void sheNeverRepeatsOneUntilAllHaveBeenSaid() {
@@ -50,6 +50,20 @@ class LeaksTest {
 		// The closure order makes three fit at once, and she tells them in order.
 		found.add("closure_order");
 		assertEquals("closed", Leaks.next(said, found).id());
+	}
+
+	@Test
+	void theSealedFilesComeLastAndOnlyAfterTheRedactedFile() {
+		assertEquals("sealed", Leaks.ALL.getLast().id());
+		Set<String> said = new LinkedHashSet<>();
+		Set<String> found = new HashSet<>(EVERY_RECORD);
+		found.remove("div2a_file");
+		for (Leaks.Truth truth = Leaks.next(said, found); truth != null; truth = Leaks.next(said, found)) {
+			assertFalse(truth.id().equals("sealed"));
+			Leaks.said(said, truth);
+		}
+		found.add("div2a_file");
+		assertEquals("sealed", Leaks.next(said, found).id());
 	}
 
 	@Test

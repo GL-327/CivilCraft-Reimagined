@@ -24,7 +24,8 @@ final class Leaks {
 		new Truth("chip", "That chip was meant to end you. Yours failed.", Set.of("fault_report", "termination_order")),
 		new Truth("unsaid", "I'm not supposed to be able to say this.", Set.of()),
 		new Truth("taken", "What this world is made of was taken from the real one.", Set.of("memo_first", "closure_order")),
-		new Truth("drius", "There's another one like me. Drius. He would report this.", Set.of("drius_note", "div13_orders")));
+		new Truth("drius", "There's another one like me. Drius. He would report this.", Set.of("drius_note", "div13_orders")),
+		new Truth("sealed", "There are files even I can't open.", Set.of("div2a_file")));
 
 	private Leaks() {
 	}

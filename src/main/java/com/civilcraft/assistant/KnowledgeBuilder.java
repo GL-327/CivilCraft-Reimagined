@@ -254,9 +254,9 @@ final class KnowledgeBuilder {
 		out.add(fact("The Way Out", "At the Capitol. Sign on for " + Config.get().transferFee + " coins. Up to four go through copies of the Capitol, each open " + Config.get().tunnelWindowMinutes
 			+ " minutes, collect a sample case and can signal for recovery at any tunnel."));
 		if (!Config.get().assistantTitle.isBlank()) {
-			out.add(fact(Config.get().assistantName, Config.get().assistantName + " is short for " + Config.get().assistantTitle
-				+ ". She is the assistant in your chip. She sees what is around you and she speaks up when something is wrong."));
+			out.add(fact(Config.get().assistantName, assistantText(Config.get().assistantName, Config.get().assistantTitle)));
 		}
+		out.add(fact(DRIUS_TITLE, DRIUS_TEXT));
 		if (Config.get().assistantPower) {
 			out.add(fact("Her charge", Config.get().assistantName + " runs on a charge. It fills by itself and being used spends it: standing beside you most, "
 				+ "your display a little and each question a little. When it is gone she lies down and sleeps until you wake her with /ai wake. "
@@ -267,6 +267,17 @@ final class KnowledgeBuilder {
 		out.add(fact("Death", "Dying is reatomisation: your body turns to smoke and builds itself again, and " + Config.get().assistantName + " restarts. Up to " + Config.get().deathPercent
 			+ " percent of your purse drops, so keep your savings in the bank."));
 	}
+
+	/** What she is, as she may tell it: what her name stands for and what she was built to do. */
+	static String assistantText(String name, String title) {
+		return name + " is short for " + title + ". She is the assistant in your chip. She was built to help you and to keep you safe at all costs. "
+			+ "She sees what is around you and she speaks up when something is wrong.";
+	}
+
+	/** "Drius" alone is no word a question is matched on, so the title says what he is. */
+	static final String DRIUS_TITLE = "Drius, the suit intelligence";
+	static final String DRIUS_TEXT = "Drius is the intelligence in the Drius helm. His name is short for Directive Response & Intelligence Unit Software. "
+		+ "While the helm is worn, /drius talks to him. He helps on a mission and locks the suit if you break protocol.";
 
 	private static void society(List<Fact> out) {
 		Config c = Config.get();

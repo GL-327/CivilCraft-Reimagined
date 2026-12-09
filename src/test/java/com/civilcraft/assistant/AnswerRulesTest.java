@@ -168,6 +168,22 @@ class AnswerRulesTest {
 	}
 
 	@Test
+	void theLoreFactsSayWhatTheNamesStandForAndWhatSheWasBuiltFor() {
+		String her = KnowledgeBuilder.assistantText("M.I.C.A", "MFLUX Intelligence & Coordination Assistant");
+		assertTrue(her.startsWith("M.I.C.A is short for MFLUX Intelligence & Coordination Assistant."), her);
+		assertTrue(her.contains("keep you safe at all costs"), her);
+		assertTrue(KnowledgeBuilder.DRIUS_TEXT.contains("Directive Response & Intelligence Unit Software"));
+		// A question about him can find the fact by its title even though his name is no word to match on.
+		assertFalse(Facts.words(KnowledgeBuilder.DRIUS_TITLE).isEmpty());
+		assertTrue(Persona.DRIUS.system().contains("Your name is short for Directive Response & Intelligence Unit Software."));
+		String system = Persona.MICA.system();
+		assertTrue(system.contains("protect them at all costs"), system);
+		assertTrue(system.contains("Divisions 2-A alpha and 2-A beta"), system);
+		// The players stay Division 5 until the owner says otherwise.
+		assertFalse(system.contains("Division 6") || Persona.DRIUS.system().contains("Division 6"));
+	}
+
+	@Test
 	void theScriptedAnswersComeInSeveralVoices() {
 		Set<String> bank = new HashSet<>();
 		for (int variant = 0; variant < 4; variant++) {

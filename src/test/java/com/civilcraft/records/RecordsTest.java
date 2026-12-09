@@ -62,6 +62,26 @@ class RecordsTest {
 	}
 
 	@Test
+	void theDesignBriefAndTheRedactedFileAreInTheShippedFile() throws IOException {
+		try (var in = RecordsTest.class.getResourceAsStream("/civilcraft/records.txt")) {
+			Catalog catalog = Catalog.parse(new String(in.readAllBytes(), StandardCharsets.UTF_8));
+			Doc brief = catalog.get("mica_brief");
+			assertNotNull(brief);
+			assertEquals("death:5", brief.source());
+			assertFalse(brief.hidden());
+			Doc sealed = catalog.get("div2a_file");
+			assertNotNull(sealed);
+			assertEquals(Doc.Kind.SYSTEM, sealed.kind());
+			assertEquals("corpse", sealed.source());
+			assertTrue(sealed.hidden());
+			assertTrue(sealed.body().contains("Site assistant access: refused."));
+			// Everything about the two Divisions themselves is blacked out.
+			sealed.body().stream().filter(line -> line.contains(": ") && !line.startsWith("Site assistant"))
+				.forEach(line -> assertTrue(line.endsWith("[REDACTED]"), line));
+		}
+	}
+
+	@Test
 	void pagesStartWithTheTitleAndStayUnderTheLimit() {
 		String words = ("alpha beta gamma delta ").repeat(60).strip();
 		List<String> pages = Pages.split("Title", List.of(words));

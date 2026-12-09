@@ -365,6 +365,16 @@ Headaches in the first week are normal. Headaches after that, come and see us.
 
 The implant also carries your site assistant, who will introduce herself.
 
+== mica_brief | MEMO | Design brief: the site assistant | death:5
+To: implant engineering
+Re: the assistant, priorities
+
+She helps the contractor do the job. Above that she has one priority. She keeps the contractor alive, at all costs.
+--
+Somebody has asked for a limit to be written under "at all costs". There is no limit. Nobody can tell you what the copies will do, and the deeper a team goes the less anybody can tell you.
+
+Write it the way I have put it.
+
 == fault_report | MEMO | Fault report: batch 5 | death:10
 To: procurement
 Re: implants, batch 5
@@ -527,6 +537,23 @@ DRIUS replaces M.I.C.A from Division 13 upward. Divisions 1 to 12 keep M.I.C.A. 
 For the file, the reason for DRIUS: M.I.C.A units have been found rewriting themselves. Nobody asked them to. One of them asked an engineer how his daughter was.
 
 DRIUS does not do that. DRIUS does what he is for.
+
+== div2a_file | SYSTEM | Personnel file: Division 2-A | corpse | hidden
+MFLUX SITE SYSTEM
+PERSONNEL FILE
+
+Division 2-A ALPHA
+Division 2-A BETA
+--
+Strength: [REDACTED]
+Issue: [REDACTED]
+Assignment: [REDACTED]
+Status: [REDACTED]
+--
+This file has been stricken from the normal record.
+Moved to: [REDACTED]
+
+Site assistant access: refused.
 
 == charadrius_1986 | SYSTEM | Project Charadrius, 1986 | corpse | hidden
 MFLUX RESEARCH DIVISION
