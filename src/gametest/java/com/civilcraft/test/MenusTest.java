@@ -29,7 +29,7 @@ public class MenusTest implements FabricClientGameTest {
 		if (!TestClient.selected("menus")) return;
 		TestClient.quiet(context);
 
-		try (TestSingleplayerContext world = context.worldBuilder().create()) {
+		try (TestSingleplayerContext world = context.worldBuilder().adjustSettings(settings -> settings.setAllowCommands(true)).create()) {
 			TestServerContext server = world.getServer();
 			world.getConnection().waitForChunksRender();
 			server.runCommand("time set noon");
@@ -59,6 +59,9 @@ public class MenusTest implements FabricClientGameTest {
 			deeper(context, server, "collections", 9, 9);
 			deeper(context, server, "skills", 10);
 			deeper(context, server, "gov", 19);
+			deeper(context, server, "cca", 9);
+			deeper(context, server, "cca", 9, 9);
+			deeper(context, server, "cca", 9, 9, 9);
 
 			if (!closed.isEmpty()) {
 				throw new AssertionError("These commands opened no menu: " + closed);
