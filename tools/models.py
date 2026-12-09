@@ -409,7 +409,7 @@ def _boots(m, p):
             m.box(x0 + 1.4, 6.4, 6, x1 - 1.4, 8.2, 6.5, p['lit'], glow=True)
 
 
-def icons(name, pieces=('helmet', 'chestplate', 'leggings', 'boots'), **parts):
+def icons(name, pieces=('helmet', 'chestplate', 'leggings', 'boots'), names=None, **parts):
     """
     Registers the inventory models of an armour set as <name>_helmet, <name>_chestplate, <name>_leggings and <name>_boots.
 
@@ -417,12 +417,13 @@ def icons(name, pieces=('helmet', 'chestplate', 'leggings', 'boots'), **parts):
     helm = helm, hood, cap or hat; face = open, tee, slit, carved or none; top = crest, horns, stem, tuft, lamp or ridge;
     arms = pads, sleeves, short or straps; front = ribs, core, sash, plate, buttons or face; back = pack;
     legs = full, kilt or wraps; boots = boots, tall, shoes or sandals.
+    names maps a piece to its own model name when it is not <name>_<piece>, as in names={'boots': 'hermes_shoes'}.
     """
     builders = {'helmet': _helmet, 'chestplate': _chestplate, 'leggings': _leggings, 'boots': _boots}
     for piece in pieces:
         def spec(m, cut=builders[piece]):
             cut(m, parts)
-        model(name + '_' + piece, kind='worn', gui=ICON_VIEW)(spec)
+        model((names or {}).get(piece, name + '_' + piece), kind='worn', gui=ICON_VIEW)(spec)
 
 
 # Archetypes. One line names the blocks and picks a style, and the builder cuts a whole model. The blocks are always

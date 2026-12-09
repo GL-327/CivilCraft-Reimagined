@@ -1,0 +1,161 @@
+{
+	"textures": {
+		"t0": "minecraft:block/cyan_terracotta",
+		"t1": "minecraft:block/light_blue_wool",
+		"t2": "minecraft:block/amethyst_block",
+		"t3": "minecraft:block/sea_lantern",
+		"particle": "minecraft:block/cyan_terracotta"
+	},
+	"elements": [
+		{"from": [1.9, 0.6, 2.2], "to": [7.3, 2, 12.3], "faces": {"north": {"uv": [1.9, 14.0, 7.3, 15.4], "texture": "#t0"}, "south": {"uv": [1.9, 14.0, 7.3, 15.4], "texture": "#t0"}, "east": {"uv": [2.2, 14.0, 12.3, 15.4], "texture": "#t0"}, "west": {"uv": [2.2, 14.0, 12.3, 15.4], "texture": "#t0"}, "up": {"uv": [1.9, 2.2, 7.3, 12.3], "texture": "#t0"}, "down": {"uv": [1.9, 2.2, 7.3, 12.3], "texture": "#t0"}}},
+		{"from": [2.2, 2, 2.6], "to": [7, 5.6, 12], "faces": {"north": {"uv": [2.2, 10.4, 7.0, 14.0], "texture": "#t1"}, "south": {"uv": [2.2, 10.4, 7.0, 14.0], "texture": "#t1"}, "east": {"uv": [2.6, 10.4, 12.0, 14.0], "texture": "#t1"}, "west": {"uv": [2.6, 10.4, 12.0, 14.0], "texture": "#t1"}, "up": {"uv": [2.2, 2.6, 7.0, 12.0], "texture": "#t1"}, "down": {"uv": [2.2, 2.6, 7.0, 12.0], "texture": "#t1"}}},
+		{"from": [2.2, 5.6, 6.4], "to": [7, 14, 12], "faces": {"north": {"uv": [2.2, 2.0, 7.0, 10.4], "texture": "#t1"}, "south": {"uv": [2.2, 2.0, 7.0, 10.4], "texture": "#t1"}, "east": {"uv": [6.4, 2.0, 12.0, 10.4], "texture": "#t1"}, "west": {"uv": [6.4, 2.0, 12.0, 10.4], "texture": "#t1"}, "up": {"uv": [2.2, 6.4, 7.0, 12.0], "texture": "#t1"}, "down": {"uv": [2.2, 6.4, 7.0, 12.0], "texture": "#t1"}}},
+		{"from": [1.9, 12.6, 6.1], "to": [7.3, 14.2, 12.3], "faces": {"north": {"uv": [1.9, 1.8, 7.3, 3.4], "texture": "#t2"}, "south": {"uv": [1.9, 1.8, 7.3, 3.4], "texture": "#t2"}, "east": {"uv": [6.1, 1.8, 12.3, 3.4], "texture": "#t2"}, "west": {"uv": [6.1, 1.8, 12.3, 3.4], "texture": "#t2"}, "up": {"uv": [1.9, 6.1, 7.3, 12.3], "texture": "#t2"}, "down": {"uv": [1.9, 6.1, 7.3, 12.3], "texture": "#t2"}}},
+		{"from": [2.0, 2, 2.3], "to": [7.2, 4, 4.4], "faces": {"north": {"uv": [2.0, 12.0, 7.2, 14.0], "texture": "#t2"}, "south": {"uv": [2.0, 12.0, 7.2, 14.0], "texture": "#t2"}, "east": {"uv": [2.3, 12.0, 4.4, 14.0], "texture": "#t2"}, "west": {"uv": [2.3, 12.0, 4.4, 14.0], "texture": "#t2"}, "up": {"uv": [2.0, 2.3, 7.2, 4.4], "texture": "#t2"}, "down": {"uv": [2.0, 2.3, 7.2, 4.4], "texture": "#t2"}}},
+		{"from": [3.6, 6.4, 6], "to": [5.6, 8.2, 6.5], "light_emission": 15, "faces": {"north": {"uv": [3.6, 7.8, 5.6, 9.6], "texture": "#t3"}, "south": {"uv": [3.6, 7.8, 5.6, 9.6], "texture": "#t3"}, "east": {"uv": [6.0, 7.8, 6.5, 9.6], "texture": "#t3"}, "west": {"uv": [6.0, 7.8, 6.5, 9.6], "texture": "#t3"}, "up": {"uv": [3.6, 6.0, 5.6, 6.5], "texture": "#t3"}, "down": {"uv": [3.6, 6.0, 5.6, 6.5], "texture": "#t3"}}},
+		{"from": [8.7, 0.6, 2.2], "to": [14.1, 2, 12.3], "faces": {"north": {"uv": [8.7, 14.0, 14.1, 15.4], "texture": "#t0"}, "south": {"uv": [8.7, 14.0, 14.1, 15.4], "texture": "#t0"}, "east": {"uv": [2.2, 14.0, 12.3, 15.4], "texture": "#t0"}, "west": {"uv": [2.2, 14.0, 12.3, 15.4], "texture": "#t0"}, "up": {"uv": [8.7, 2.2, 14.1, 12.3], "texture": "#t0"}, "down": {"uv": [8.7, 2.2, 14.1, 12.3], "texture": "#t0"}}},
+		{"from": [9, 2, 2.6], "to": [13.8, 5.6, 12], "faces": {"north": {"uv": [9.0, 10.4, 13.8, 14.0], "texture": "#t1"}, "south": {"uv": [9.0, 10.4, 13.8, 14.0], "texture": "#t1"}, "east": {"uv": [2.6, 10.4, 12.0, 14.0], "texture": "#t1"}, "west": {"uv": [2.6, 10.4, 12.0, 14.0], "texture": "#t1"}, "up": {"uv": [9.0, 2.6, 13.8, 12.0], "texture": "#t1"}, "down": {"uv": [9.0, 2.6, 13.8, 12.0], "texture": "#t1"}}},
+		{"from": [9, 5.6, 6.4], "to": [13.8, 14, 12], "faces": {"north": {"uv": [9.0, 2.0, 13.8, 10.4], "texture": "#t1"}, "south": {"uv": [9.0, 2.0, 13.8, 10.4], "texture": "#t1"}, "east": {"uv": [6.4, 2.0, 12.0, 10.4], "texture": "#t1"}, "west": {"uv": [6.4, 2.0, 12.0, 10.4], "texture": "#t1"}, "up": {"uv": [9.0, 6.4, 13.8, 12.0], "texture": "#t1"}, "down": {"uv": [9.0, 6.4, 13.8, 12.0], "texture": "#t1"}}},
+		{"from": [8.7, 12.6, 6.1], "to": [14.1, 14.2, 12.3], "faces": {"north": {"uv": [8.7, 1.8, 14.1, 3.4], "texture": "#t2"}, "south": {"uv": [8.7, 1.8, 14.1, 3.4], "texture": "#t2"}, "east": {"uv": [6.1, 1.8, 12.3, 3.4], "texture": "#t2"}, "west": {"uv": [6.1, 1.8, 12.3, 3.4], "texture": "#t2"}, "up": {"uv": [8.7, 6.1, 14.1, 12.3], "texture": "#t2"}, "down": {"uv": [8.7, 6.1, 14.1, 12.3], "texture": "#t2"}}},
+		{"from": [8.8, 2, 2.3], "to": [14.0, 4, 4.4], "faces": {"north": {"uv": [8.8, 12.0, 14.0, 14.0], "texture": "#t2"}, "south": {"uv": [8.8, 12.0, 14.0, 14.0], "texture": "#t2"}, "east": {"uv": [2.3, 12.0, 4.4, 14.0], "texture": "#t2"}, "west": {"uv": [2.3, 12.0, 4.4, 14.0], "texture": "#t2"}, "up": {"uv": [8.8, 2.3, 14.0, 4.4], "texture": "#t2"}, "down": {"uv": [8.8, 2.3, 14.0, 4.4], "texture": "#t2"}}},
+		{"from": [10.4, 6.4, 6], "to": [12.4, 8.2, 6.5], "light_emission": 15, "faces": {"north": {"uv": [10.4, 7.8, 12.4, 9.6], "texture": "#t3"}, "south": {"uv": [10.4, 7.8, 12.4, 9.6], "texture": "#t3"}, "east": {"uv": [6.0, 7.8, 6.5, 9.6], "texture": "#t3"}, "west": {"uv": [6.0, 7.8, 6.5, 9.6], "texture": "#t3"}, "up": {"uv": [10.4, 6.0, 12.4, 6.5], "texture": "#t3"}, "down": {"uv": [10.4, 6.0, 12.4, 6.5], "texture": "#t3"}}}
+	],
+	"display": {
+		"thirdperson_righthand": {
+			"rotation": [
+				75.0,
+				45.0,
+				0.0
+			],
+			"translation": [
+				0.0,
+				2.5,
+				0.0
+			],
+			"scale": [
+				0.4,
+				0.4,
+				0.4
+			]
+		},
+		"thirdperson_lefthand": {
+			"rotation": [
+				75.0,
+				315.0,
+				0.0
+			],
+			"translation": [
+				0.0,
+				2.5,
+				0.0
+			],
+			"scale": [
+				0.4,
+				0.4,
+				0.4
+			]
+		},
+		"firstperson_righthand": {
+			"rotation": [
+				0.0,
+				45.0,
+				0.0
+			],
+			"translation": [
+				0.0,
+				1.0,
+				-1.0
+			],
+			"scale": [
+				0.35,
+				0.35,
+				0.35
+			]
+		},
+		"firstperson_lefthand": {
+			"rotation": [
+				0.0,
+				315.0,
+				0.0
+			],
+			"translation": [
+				0.0,
+				1.0,
+				-1.0
+			],
+			"scale": [
+				0.35,
+				0.35,
+				0.35
+			]
+		},
+		"gui": {
+			"rotation": [
+				22.0,
+				203.0,
+				0.0
+			],
+			"translation": [
+				-0.246,
+				0.684,
+				0.0
+			],
+			"scale": [
+				0.839,
+				0.839,
+				0.839
+			]
+		},
+		"ground": {
+			"rotation": [
+				0.0,
+				0.0,
+				0.0
+			],
+			"translation": [
+				0.0,
+				3.0,
+				0.0
+			],
+			"scale": [
+				0.4,
+				0.4,
+				0.4
+			]
+		},
+		"fixed": {
+			"rotation": [
+				0.0,
+				180.0,
+				0.0
+			],
+			"translation": [
+				0.0,
+				0.618,
+				0.0
+			],
+			"scale": [
+				1.0,
+				1.0,
+				1.0
+			]
+		},
+		"head": {
+			"rotation": [
+				0.0,
+				0.0,
+				0.0
+			],
+			"translation": [
+				0.0,
+				0.0,
+				0.0
+			],
+			"scale": [
+				1.0,
+				1.0,
+				1.0
+			]
+		}
+	}
+}
