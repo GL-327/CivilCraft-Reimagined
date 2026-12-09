@@ -21,7 +21,9 @@ import net.minecraft.server.level.ServerPlayer;
 final class Worry {
 	/** What she can worry about. */
 	enum Kind {
-		HURT, BEHIND, HUNGER, DUSK
+		HURT, BEHIND, HUNGER, DUSK,
+		/** What killed them last time is near again. She checks for it only when nothing worse is on. */
+		GRUDGE
 	}
 
 	/** Below this share of their health she speaks up. */
@@ -53,6 +55,8 @@ final class Worry {
 	static final Direction CONCERN = Direction.of("worried", "chest", null, "sweat", Direction.Place.OUT);
 	static final Direction ALARM = Direction.of("surprised", "chest", "hop", "exclaim", Direction.Place.OUT);
 	static final Direction GENTLE = Direction.of("worried", "clasp", null, null, null);
+	/** After any of these she waits this long before a grudge, so two warnings do not come on top of each other. */
+	static final long QUIET_TICKS = 100;
 	private static final int SCAN_TICKS = 20;
 
 	private static final Map<UUID, EnumMap<Kind, Long>> LAST = new HashMap<>();
@@ -134,6 +138,16 @@ final class Worry {
 		return null;
 	}
 
+	/** True when she has said none of these things in the last {@code gap} ticks. */
+	static boolean quiet(long now, Map<Kind, Long> last, long gap) {
+		for (Long at : last.values()) {
+			if (!rested(now, at, gap)) {
+				return false;
+			}
+		}
+		return true;
+	}
+
 	private static void scan() {
 		for (ServerPlayer player : Tasks.server().getPlayerList().getPlayers()) {
 			if (player.isCreative() || player.isSpectator() || !player.isAlive()) {
@@ -147,6 +161,15 @@ final class Worry {
 			long now = Tasks.tick();
 			Kind kind = worst(view, now, last);
 			if (kind == null) {
+				// Nothing worse on: what killed them last time, if it is near again.
+				if (rested(now, last.get(Kind.GRUDGE), Grudges.GAP_TICKS) && quiet(now, last, QUIET_TICKS)) {
+					Grudges.Sighting seen = Grudges.near(player);
+					if (seen != null) {
+						last.put(Kind.GRUDGE, now);
+						List<String> lines = Grudges.nearLines(seen.kind());
+						Assistant.say(player, seen.line(fresh(player.getUUID(), lines, lines.size()), player.getPlainTextName()), ALARM);
+					}
+				}
 				continue;
 			}
 			last.put(kind, now);

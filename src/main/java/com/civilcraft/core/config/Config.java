@@ -178,6 +178,18 @@ public final class Config {
 	public int assistantOutMinutes = 6;
 	/** Minutes a full charge keeps a player's display lit. */
 	public int assistantDisplayMinutes = 30;
+	/** Whether she remembers what killed a player, says so after the restart and warns them when it is near again. */
+	public boolean assistantGrudge = true;
+	/** Whether she cheers a skill level, a slayer boss and a world boss going down. */
+	public boolean assistantCheer = true;
+	/** Whether she greets a player who comes back after a while and tells them what changed. */
+	public boolean assistantWelcome = true;
+	/** Whether she has something to say when the Drius helm comes off. */
+	public boolean assistantDrius = true;
+	/** Whether she says good night and lies down when her player goes to bed. */
+	public boolean assistantBedtime = true;
+	/** Whether rain and storms move her hair and her skirt under open sky, with a word about it now and then. */
+	public boolean assistantWeather = true;
 	/** Sent as a Bearer token when the endpoint wants a key. Leave empty for Ollama or LM Studio. */
 	public String assistantEndpointKey = "";
 	/** The SHA-256 of the model file, in hex. When set, a download that does not match is thrown away. */

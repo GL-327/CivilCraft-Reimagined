@@ -72,6 +72,13 @@ final class Follow {
 		air.shove(strength);
 	}
 
+	/** Wind: a puff that lifts her skirt and her hair a little and swings them to one side, right being positive. */
+	void gust(double strength, double side) {
+		air.shove(strength);
+		hairSide.shove(side);
+		skirtSide.shove(side * 0.5);
+	}
+
 	/** Forgets where she was, so the next tick starts from rest. For when she appears somewhere new. */
 	void still() {
 		bust.still();

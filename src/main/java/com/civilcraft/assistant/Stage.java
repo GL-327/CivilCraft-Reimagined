@@ -505,6 +505,11 @@ public final class Stage {
 					actor.follow.kick(kick(actor.view, actor.step.view()));
 					actor.view = actor.step.view();
 				}
+				Weather.Puff puff = Weather.on(player);
+				if (puff != null) {
+					// Out in the rain the air catches her now and then.
+					actor.follow.gust(puff.lift(), puff.side());
+				}
 				actor.frames = actor.follow.step(x(actor, now), actor.step.all() + actor.step.upper(), actor.step.headX(), now, actor.step.legs(),
 					draught(player.fallDistance));
 			} else {

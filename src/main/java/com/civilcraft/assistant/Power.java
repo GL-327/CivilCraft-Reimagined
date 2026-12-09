@@ -54,6 +54,20 @@ public final class Power {
 		"Mm. I'm up, I'm up. Did you miss me, {name}?",
 		"There you are. How long was I out? You're still in one piece. Good.",
 		"Morning, {name}. That was a good sleep. What did I miss?");
+	static final List<String> BED_LINES = List.of(
+		"Bedtime? Good. I'm tired too. Night, {name}.",
+		"Good night, {name}. I'll be right here when you wake.",
+		"Sleep well, {name}. Dream of something nice. Me, maybe.",
+		"Lie down, then. I'll curl up right here beside you.");
+	static final List<String> MORNING_LINES = List.of(
+		"Morning, {name}. Did you sleep well? I did.",
+		"Mm. Morning already? You look better for it, {name}.",
+		"Good morning. You talk in your sleep, you know. Don't worry, I won't tell.");
+	static final List<String> EARLY_LINES = List.of(
+		"Up already? Then so am I.",
+		"Couldn't sleep, {name}? Me neither, really.");
+	/** At most one good night in this long, however often they get in and out of bed. */
+	static final long BED_GAP_TICKS = 300 * 20;
 	static final List<String> TUNNEL_LINES = List.of(
 		"We're going down. I'm awake and I'm right here, {name}.",
 		"Not without me, {name}. I'm up. Stay close.");
@@ -76,6 +90,8 @@ public final class Power {
 	private static final Map<UUID, Long> WAKING = new HashMap<>();
 	/** When each player's profile was last marked to be saved by the tick, in milliseconds. */
 	private static final Map<UUID, Long> SAVED = new HashMap<>();
+	/** When she last said good night to each player, in ticks. */
+	private static final Map<UUID, Long> BED = new HashMap<>();
 	private static final long SAVE_MILLIS = 60_000;
 
 	private Power() {
@@ -87,11 +103,13 @@ public final class Power {
 			DOZING.remove(player.getUUID());
 			WAKING.remove(player.getUUID());
 			SAVED.remove(player.getUUID());
+			BED.remove(player.getUUID());
 		});
 		ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
 			DOZING.clear();
 			WAKING.clear();
 			SAVED.clear();
+			BED.clear();
 		});
 	}
 
@@ -208,8 +226,14 @@ public final class Power {
 				data.power = FULL;
 				changed = true;
 			}
-			if (data.asleep && (tunnel || !counted())) {
+			if (data.bedtime && data.asleep && !player.isSleeping()) {
+				// Her player is up, so she is up: the night is over, or they could not sleep.
+				wake(player, true, morning(Surroundings.hour(player.level().getOverworldClockTime())) ? MORNING_LINES : EARLY_LINES);
+			} else if (data.asleep && (tunnel || !counted()) && !(data.bedtime && player.isSleeping())) {
 				wake(player, true);
+			}
+			if (bedtime(player.isSleeping(), data.asleep, DOZING.contains(player.getUUID()), Tasks.tick(), BED.get(player.getUUID())) && mayBed(player)) {
+				bed(player);
 			}
 			double before = data.power;
 			if (counted()) {
@@ -244,11 +268,49 @@ public final class Power {
 			DOZING.remove(who);
 			ServerPlayer there = Tasks.server().getPlayerList().getPlayer(who);
 			if (there != null && !inTunnel(there) && !data(there).asleep) {
-				data(there).asleep = true;
-				data(there).sleptAt = System.currentTimeMillis();
-				Profiles.of(there).markDirty();
-				Stage.sleep(there);
-				Sidebar.touch(there);
+				lieDown(there);
+			}
+		});
+	}
+
+	private static void lieDown(ServerPlayer player) {
+		data(player).asleep = true;
+		data(player).sleptAt = System.currentTimeMillis();
+		Profiles.of(player).markDirty();
+		Stage.sleep(player);
+		Sidebar.touch(player);
+	}
+
+	/**
+	 * True when she should say good night: her player has lain down in a bed, she is awake and not already on her way down, and
+	 * she has not said it lately. {@code last} is null when she has not said it this session.
+	 */
+	static boolean bedtime(boolean sleeping, boolean asleep, boolean dozing, long now, Long last) {
+		return sleeping && !asleep && !dozing && Worry.rested(now, last, BED_GAP_TICKS);
+	}
+
+	/** True for the hours a good morning is said in: the night was slept through. */
+	static boolean morning(String hour) {
+		return hour.equals("sunrise") || hour.equals("dawn");
+	}
+
+	private static boolean mayBed(ServerPlayer player) {
+		return Config.get().assistantBedtime && Tips.enabled(player) && !inTunnel(player) && !Reboot.active(player) && !Assistant.silenced(player);
+	}
+
+	/** Her player went to bed: she says good night and lies down beside them, and she gets up when they do. */
+	private static void bed(ServerPlayer player) {
+		UUID who = player.getUUID();
+		BED.put(who, Tasks.tick());
+		DOZING.add(who);
+		Assistant.say(player, line(BED_LINES, player), Direction.of("sleepy", "yawn", "yawn", "heart", Direction.Place.OUT));
+		Tasks.later(DOZE_TICKS, () -> {
+			DOZING.remove(who);
+			ServerPlayer there = Tasks.server().getPlayerList().getPlayer(who);
+			// Up again before she was down: then she stays up with them.
+			if (there != null && there.isSleeping() && !data(there).asleep) {
+				data(there).bedtime = true;
+				lieDown(there);
 			}
 		});
 	}
@@ -267,6 +329,11 @@ public final class Power {
 	 * she stirs, and the player is told how far she has to go. True if she is awake afterwards.
 	 */
 	static boolean wake(ServerPlayer player, boolean forced) {
+		return wake(player, forced, inTunnel(player) ? TUNNEL_LINES : WAKE_LINES);
+	}
+
+	/** The same, with what she says once she is up. */
+	static boolean wake(ServerPlayer player, boolean forced, List<String> lines) {
 		AssistantData data = data(player);
 		if (!data.asleep) {
 			return true;
@@ -278,12 +345,13 @@ public final class Power {
 			return false;
 		}
 		data.asleep = false;
+		data.bedtime = false;
 		data.sleptFor = data.sleptAt > 0 ? System.currentTimeMillis() - data.sleptAt : 0;
 		Profiles.of(player).markDirty();
 		Stage.wake(player);
 		Sidebar.touch(player);
 		UUID who = player.getUUID();
-		String line = line(inTunnel(player) ? TUNNEL_LINES : WAKE_LINES, player);
+		String line = line(lines, player);
 		// She is on her feet and stretching before she says anything, and anything she answers waits for that.
 		int delay = 2 * Stage.FADE_TICKS + 6;
 		WAKING.put(who, Tasks.tick() + delay);

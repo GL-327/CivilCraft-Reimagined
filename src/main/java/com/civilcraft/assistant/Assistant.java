@@ -52,6 +52,10 @@ public final class Assistant {
 		Knowledge.init();
 		Tips.init();
 		Worry.init();
+		Cheer.init();
+		Welcome.init();
+		Helm.init();
+		Weather.init();
 		Stage.init();
 		AiCommand.init();
 		Wardrobe.init();

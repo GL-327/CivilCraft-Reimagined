@@ -1,6 +1,7 @@
 package com.civilcraft.slayer;
 
 import com.civilcraft.assistant.Assistant;
+import com.civilcraft.assistant.Cheer;
 import com.civilcraft.CivilCraft;
 import com.civilcraft.core.Tasks;
 import com.civilcraft.core.config.Config;
@@ -272,7 +273,7 @@ public final class Rituals {
 		Skills.addXp(owner, Skill.COMBAT, XpTable.slayerBoss(ritual.family.mobs(), tier.number()));
 		MarketMakerService.pulse("slayer_kills", 1);
 		Records.slayer(owner, ritual.family.id());
-		Assistant.say(owner, "Got it. Back in its box and logged.");
+		Cheer.slayer(owner, ritual.family.boss(), tier.number());
 		Txt.send(owner, "&7+" + Txt.num(tier.xp()) + " XP, +" + Txt.num(tier.coins()) + " coins");
 		int helperXp = Math.max(1, tier.xp() * Config.get().slayerHelperXpPercent / 100);
 		for (Map.Entry<UUID, Double> share : Damage.shares(fight.boss()).entrySet()) {

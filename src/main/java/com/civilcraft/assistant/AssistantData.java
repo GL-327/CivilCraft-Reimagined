@@ -49,6 +49,17 @@ public final class AssistantData {
 	/** When the player last died, in milliseconds, or 0, and what killed them. */
 	public long diedAt;
 	public String killedBy = "";
+	/** What she holds a grudge against since that death: a kind of creature or a player's name, or nothing. */
+	public String grudge = "";
+	public boolean grudgePlayer;
+	/** True while she is asleep because her player went to bed, so that she gets up with them in the morning. */
+	public boolean bedtime;
+	/** The season, who held the Chair and the crisis on when she last looked, to tell the player what changed while they were gone. */
+	public String seenSeason = "";
+	public String seenChair = "";
+	public String seenCrisis = "";
+	/** Short notes the player asked her to keep, oldest first. */
+	public List<String> notes = new ArrayList<>();
 	/** How this player's M.I.C.A looks. */
 	public Look look = new Look();
 	public Set<String> seen = new HashSet<>();
@@ -79,6 +90,45 @@ public final class AssistantData {
 	boolean forget(String persona) {
 		List<Turn> turns = history.remove(persona);
 		return turns != null && !turns.isEmpty();
+	}
+
+	/** How many notes she keeps for a player, and how long one may be. */
+	static final int NOTES_KEPT = 6;
+	static final int NOTE_LENGTH = 120;
+
+	/** Keeps a note, cut to length on a word. The oldest goes when there are too many. Returns the note as kept, or nothing if it was empty. */
+	String note(String text) {
+		String clean = text.strip().replaceAll("\\s+", " ");
+		if (clean.length() > NOTE_LENGTH) {
+			int space = clean.lastIndexOf(' ', NOTE_LENGTH);
+			clean = clean.substring(0, space > NOTE_LENGTH / 2 ? space : NOTE_LENGTH).strip();
+		}
+		if (clean.isEmpty()) {
+			return "";
+		}
+		notes.add(clean);
+		while (notes.size() > NOTES_KEPT) {
+			notes.removeFirst();
+		}
+		return clean;
+	}
+
+	/** Drops the note of this number, counted from 1. True if there was one. */
+	boolean unnote(int number) {
+		if (number < 1 || number > notes.size()) {
+			return false;
+		}
+		notes.remove(number - 1);
+		return true;
+	}
+
+	/** The notes on one line for the model, numbered as the player sees them, or nothing. */
+	String notesLine() {
+		StringBuilder out = new StringBuilder();
+		for (int i = 0; i < notes.size(); i++) {
+			out.append(out.isEmpty() ? "" : "; ").append(i + 1).append(") ").append(notes.get(i));
+		}
+		return out.toString();
 	}
 
 	/** Keeps one exchange. A long reply is kept only up to a sentence end near {@link Replies#MAX_KEPT}: enough for the thread of the talk. */

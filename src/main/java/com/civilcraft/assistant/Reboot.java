@@ -62,10 +62,16 @@ public final class Reboot {
 	private static void died(ServerPlayer victim, LivingEntity killer, DamageSource cause) {
 		AssistantData data = Profiles.of(victim).get(Assistant.DATA);
 		data.diedAt = System.currentTimeMillis();
-		if (killer instanceof ServerPlayer other) {
+		if (killer instanceof ServerPlayer other && other != victim) {
 			data.killedBy = other.getPlainTextName();
+			data.grudge = other.getPlainTextName();
+			data.grudgePlayer = true;
 		} else {
-			data.killedBy = State.cause(killer == null || killer == victim ? "" : Mobs.plainName(killer), cause.getMsgId());
+			boolean creature = killer != null && killer != victim;
+			data.killedBy = State.cause(creature ? Mobs.plainName(killer) : "", cause.getMsgId());
+			// A creature is held against its kind. A fall or the water is nobody to hold it against.
+			data.grudge = creature ? Surroundings.plain(Mobs.plainName(killer)) : "";
+			data.grudgePlayer = false;
 		}
 		Profiles.of(victim).markDirty();
 	}
@@ -126,6 +132,8 @@ public final class Reboot {
 			refresh.cancel();
 			touch(who);
 		});
+		// Once she is back she says what did it, and from then on she watches for it.
+		Tasks.later(TICKS + Grudges.BACK_DELAY_TICKS, () -> Grudges.back(who));
 	}
 
 	private static void speak(UUID who, String text) {

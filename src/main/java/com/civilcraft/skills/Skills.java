@@ -8,11 +8,25 @@ import com.civilcraft.core.player.Profiles;
 import com.civilcraft.items.Gates;
 import com.civilcraft.stats.PlayerStats;
 import java.util.UUID;
+import net.fabricmc.fabric.api.event.Event;
+import net.fabricmc.fabric.api.event.EventFactory;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.Items;
 
 /** Seven skills that level in the background and give small, steady bonuses. */
 public final class Skills {
+	@FunctionalInterface
+	public interface LevelUp {
+		void levelled(ServerPlayer player, Skill skill, int from, int to);
+	}
+
+	/** A skill went up a level by XP, not by an admin. */
+	public static final Event<LevelUp> LEVEL_UP = EventFactory.createArrayBacked(LevelUp.class, listeners -> (player, skill, from, to) -> {
+		for (LevelUp listener : listeners) {
+			listener.levelled(player, skill, from, to);
+		}
+	});
+
 	static final ProfileKey<SkillData> DATA = ProfileKey.of("skills", SkillData.class, SkillData::new);
 
 	/** XP for reaching collection tiers I to VII, in the collection's skill. */
@@ -91,6 +105,7 @@ public final class Skills {
 		if (after > before) {
 			PlayerStats.invalidate(player);
 			SkillFeedback.levelUp(player, skill, before, after);
+			LEVEL_UP.invoker().levelled(player, skill, before, after);
 		}
 	}
 

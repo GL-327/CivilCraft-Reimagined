@@ -20,6 +20,7 @@ import com.civilcraft.slayer.SlayerFamily;
 import com.civilcraft.slayer.Slayers;
 import com.civilcraft.world.miscopy.Miscopy;
 import com.civilcraft.world.tunnel.Tunnel;
+import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import java.io.IOException;
 import java.nio.file.Files;
@@ -39,21 +40,29 @@ import net.fabricmc.fabric.api.entity.event.v1.ServerPlayerEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
+import net.minecraft.commands.SharedSuggestionProvider;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
 
-/** {@code /ai <message>} talks to M.I.C.A, {@code /drius <message>} to Drius, {@code /ai tips on|off} switches the tips, {@code /ai forget} clears what she remembers of your talks, {@code /ai body on|off|stay} says whether she may stand beside you, {@code /ai voice on|off} switches the sounds she makes as she speaks, {@code /ai ui on|off} switches the player's display, {@code /ai wake} and {@code /ai sleep} wake her and let her rest, {@code /ai turn} has her turn round, {@code /ai power} says how much charge she has, {@code /ai look} opens her wardrobe, {@code /cca ai} is for admins. */
+/** {@code /ai <message>} talks to M.I.C.A, {@code /drius <message>} to Drius, {@code /ai tips on|off} switches the tips, {@code /ai forget} clears what she remembers of your talks, {@code /ai remember <text>}, {@code /ai notes} and {@code /ai forget <number|all>} keep, list and drop short notes, {@code /ai do <move>} asks her for one of her movements,{@code /ai body on|off|stay} says whether she may stand beside you, {@code /ai voice on|off} switches the sounds she makes as she speaks, {@code /ai ui on|off} switches the player's display, {@code /ai wake} and {@code /ai sleep} wake her and let her rest, {@code /ai turn} has her turn round, {@code /ai power} says how much charge she has, {@code /ai look} opens her wardrobe, {@code /cca ai} is for admins. */
 final class AiCommand {
 	private static final long ASK_GAP_MILLIS = 4_000;
 	/** From question to answer, at most this long. Past it the scripted answer is given. */
 	static final long DEADLINE_MILLIS = 45_000;
 	private static final String NOT_INSTALLED = "&7Drius is not installed.";
+	/** What she says as she keeps a note. */
+	static final List<String> NOTED = List.of(
+		"Kept. I won't forget it, {name}.",
+		"Noted. It's safe with me.",
+		"Got it. That's note {number}.");
 
 	private static final Brains BRAINS = new Brains();
 	private static final CutOff CUTS = new CutOff();
 	private static final RateLimit LIMIT = new RateLimit(ASK_GAP_MILLIS);
+	/** One movement asked for at a time. */
+	private static final RateLimit MOVES = new RateLimit(Moves.GAP_MILLIS);
 	/** The question each player is waiting on, by ticket. An answer whose ticket is gone or replaced came too late and is dropped. */
 	private static final Map<UUID, Long> ASKED = new ConcurrentHashMap<>();
 	private static final AtomicLong TICKETS = new AtomicLong();
@@ -75,6 +84,7 @@ final class AiCommand {
 		ServerPlayerEvents.LEAVE.register(player -> {
 			UUID who = player.getUUID();
 			LIMIT.forget(who);
+			MOVES.forget(who);
 			CUTS.forget(who);
 			ASKED.remove(who);
 			BRAINS.local.forget(who);
@@ -89,7 +99,16 @@ final class AiCommand {
 				.then(Commands.literal("tips")
 					.then(Commands.literal("on").executes(context -> tips(context.getSource().getPlayerOrException(), true)))
 					.then(Commands.literal("off").executes(context -> tips(context.getSource().getPlayerOrException(), false))))
-				.then(Commands.literal("forget").executes(context -> forget(context.getSource().getPlayerOrException())))
+				.then(Commands.literal("forget").executes(context -> forget(context.getSource().getPlayerOrException()))
+					.then(Commands.literal("all").executes(context -> unnote(context.getSource().getPlayerOrException(), 0)))
+					.then(Commands.argument("number", IntegerArgumentType.integer(1, AssistantData.NOTES_KEPT))
+						.executes(context -> unnote(context.getSource().getPlayerOrException(), IntegerArgumentType.getInteger(context, "number")))))
+				.then(Commands.literal("remember").then(Commands.argument("note", StringArgumentType.greedyString())
+					.executes(context -> remember(context.getSource().getPlayerOrException(), StringArgumentType.getString(context, "note")))))
+				.then(Commands.literal("notes").executes(context -> notes(context.getSource().getPlayerOrException())))
+				.then(Commands.literal("do").then(Commands.argument("move", StringArgumentType.word())
+					.suggests((context, builder) -> SharedSuggestionProvider.suggest(Moves.ALL.keySet(), builder))
+					.executes(context -> move(context.getSource().getPlayerOrException(), StringArgumentType.getString(context, "move")))))
 				.then(Commands.literal("body")
 					.then(Commands.literal("on").executes(context -> body(context.getSource().getPlayerOrException(), Stage.ON)))
 					.then(Commands.literal("off").executes(context -> body(context.getSource().getPlayerOrException(), Stage.OFF)))
@@ -227,6 +246,78 @@ final class AiCommand {
 		return 1;
 	}
 
+	/** She keeps a short note for the player. The oldest goes when she has too many. */
+	private static int remember(ServerPlayer player, String raw) {
+		AssistantData data = Profiles.of(player).get(Assistant.DATA);
+		boolean full = data.notes.size() >= AssistantData.NOTES_KEPT;
+		String kept = data.note(Replies.strip(raw));
+		if (kept.isEmpty()) {
+			Assistant.answer(player, "Remember what? Tell me after /ai remember.", Direction.of("think", "cheek", null, "question", null));
+			return 0;
+		}
+		Profiles.of(player).markDirty();
+		String line = Lines.pick(player.getUUID(), NOTED, "name", player.getPlainTextName(), "number", Integer.toString(data.notes.size()));
+		Assistant.answer(player, full ? line + " I let the oldest one go to make room." : line, Direction.of("smile", null, "nod", null, null));
+		return 1;
+	}
+
+	/** The notes she keeps for the player, numbered for /ai forget. */
+	private static int notes(ServerPlayer player) {
+		List<String> notes = Profiles.of(player).get(Assistant.DATA).notes;
+		if (notes.isEmpty()) {
+			Assistant.answer(player, "I'm not keeping anything for you yet. Try /ai remember.", Direction.of("smile", "cheek", null, null, null));
+			return 0;
+		}
+		Assistant.answer(player, "Here's what you asked me to keep.", Direction.of("smile", "clasp", null, null, null));
+		for (int i = 0; i < notes.size(); i++) {
+			player.sendSystemMessage(Component.empty().append(Txt.of("&8 " + (i + 1) + ". &7")).append(Component.literal(notes.get(i))));
+		}
+		return 1;
+	}
+
+	/** Drops one note, or all of them for 0. */
+	private static int unnote(ServerPlayer player, int number) {
+		AssistantData data = Profiles.of(player).get(Assistant.DATA);
+		boolean had = !data.notes.isEmpty();
+		boolean gone;
+		if (number == 0) {
+			gone = had;
+			data.notes.clear();
+		} else {
+			gone = data.unnote(number);
+		}
+		if (gone) {
+			Profiles.of(player).markDirty();
+		}
+		String line = !had ? "I'm not keeping any notes for you." : !gone ? "There's no note " + number + ". /ai notes shows them."
+			: number == 0 ? "All gone. A clean slate." : "Note " + number + " is gone.";
+		Assistant.answer(player, line, Direction.of("smile", null, gone ? "nod" : null, null, null));
+		return gone ? 1 : 0;
+	}
+
+	/** She does one of her movements because the player asked for it by name. */
+	private static int move(ServerPlayer player, String name) {
+		Moves.Move move = Moves.of(name);
+		if (move == null) {
+			player.sendSystemMessage(Txt.of("&7(" + Assistant.name() + " can " + Moves.names() + ".)"));
+			return 0;
+		}
+		if (Power.asleep(player)) {
+			player.sendSystemMessage(Txt.of("&7(" + Assistant.name() + " is asleep.)"));
+			return 0;
+		}
+		if (Reboot.active(player) || Assistant.silenced(player)) {
+			player.sendSystemMessage(Txt.of("&7(" + Assistant.name() + " is not moving just now.)"));
+			return 0;
+		}
+		if (!MOVES.tryAcquire(player.getUUID(), System.currentTimeMillis())) {
+			player.sendSystemMessage(Txt.of("&7(" + Assistant.name() + " is still on the last one.)"));
+			return 0;
+		}
+		Assistant.answer(player, Lines.pick(player.getUUID(), move.lines()), move.direction());
+		return 1;
+	}
+
 	private static void ask(ServerPlayer player, Persona persona, String raw) {
 		if (persona == Persona.DRIUS && !Assistant.driusAvailable(player)) {
 			player.sendSystemMessage(Txt.of(NOT_INSTALLED));
@@ -264,7 +355,7 @@ final class AiCommand {
 		String facts = Knowledge.factsFor(message, data.recentQuestions(persona.key()), context.holding());
 		boolean mica = persona == Persona.MICA;
 		Brain.Request request = new Brain.Request(persona, context, self, data.exchanges(persona.key()), facts, message,
-			mica ? Assistant.SAID.recent(who, System.currentTimeMillis()) : "", mica ? stateOf(player, data) : "");
+			mica ? Assistant.SAID.recent(who, System.currentTimeMillis()) : "", mica ? stateOf(player, data) : "", mica ? data.notesLine() : "");
 		long ticket = TICKETS.incrementAndGet();
 		ASKED.put(who, ticket);
 		Sidebar.touch(player);
