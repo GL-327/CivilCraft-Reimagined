@@ -41,7 +41,7 @@ final class EndpointBrain implements Brain {
 		return (base.endsWith("/") ? base.substring(0, base.length() - 1) : base) + "/chat/completions";
 	}
 
-	static final int THINK_TOKENS = 420;
+	static final int THINK_TOKENS = 1024;
 
 	static String body(Request request, String model) {
 		return body(request, model, true, LocalBrain.MAX_TOKENS);
@@ -74,6 +74,7 @@ final class EndpointBrain implements Brain {
 		body.addProperty("stream", false);
 		if (!think) {
 			body.addProperty("think", false);
+			body.addProperty("reasoning_effort", "none");
 		}
 		return body.toString();
 	}
@@ -99,7 +100,7 @@ final class EndpointBrain implements Brain {
 	@Override
 	public CompletableFuture<String> reply(Request request) {
 		Config config = Config.get();
-		return send(body(request, config.assistantEndpointModel, config.assistantEndpointThink));
+		return send(body(request, config.assistantEndpointModel, config.assistantEndpointThink), true);
 	}
 
 	/**
@@ -130,27 +131,30 @@ final class EndpointBrain implements Brain {
 		body.addProperty("stream", false);
 		if (!think) {
 			body.addProperty("think", false);
+			body.addProperty("reasoning_effort", "none");
 		}
 		return body.toString();
 	}
 
-	/** Her own words for a line she is about to say by herself. */
+	/** Her own words for a line she is about to say by herself. Never disables the endpoint on timeout or blank output. */
 	CompletableFuture<String> rephrase(String line, String personality) {
 		Config config = Config.get();
-		return send(rephraseBody(line, Assistant.name(), personality, config.assistantEndpointModel, config.assistantEndpointThink));
+		return send(rephraseBody(line, Assistant.name(), personality, config.assistantEndpointModel, false), false);
 	}
 
-	private static final int REPHRASE_TOKENS = 260;
-	private static final double REPHRASE_TEMPERATURE = 0.9;
+	private static final int REPHRASE_TOKENS = 200;
+	private static final double REPHRASE_TEMPERATURE = 0.85;
 
-	private CompletableFuture<String> send(String body) {
+	private CompletableFuture<String> send(String body, boolean tripOnFailure) {
 		Config config = Config.get();
 		HttpRequest http;
 		try {
 			http = request(config.assistantEndpoint, config.assistantEndpointKey, body);
 		} catch (RuntimeException error) {
 			// A bad address in the config must fail like a server that is down, not escape into the command.
-			failed(error);
+			if (tripOnFailure) {
+				failed(error);
+			}
 			return CompletableFuture.failedFuture(error);
 		}
 		return client.sendAsync(http, HttpResponse.BodyHandlers.ofString()).thenApply(response -> {
@@ -159,16 +163,26 @@ final class EndpointBrain implements Brain {
 			}
 			String text = parse(response.body());
 			if (text.isBlank()) {
-				throw new IllegalStateException("The endpoint sent no text");
+				throw new EmptyReplyException();
 			}
 			return text;
 		}).whenComplete((text, error) -> {
 			if (error != null) {
-				failed(error.getCause() != null ? error.getCause() : error);
+				Throwable cause = error.getCause() != null ? error.getCause() : error;
+				// A single blank reply does not mean the GPU server is down; only trip cooldown on real transport/HTTP errors.
+				if (tripOnFailure && !(cause instanceof EmptyReplyException)) {
+					failed(cause);
+				}
 			} else {
 				lastError = "";
 			}
 		});
+	}
+
+	private static final class EmptyReplyException extends IllegalStateException {
+		EmptyReplyException() {
+			super("The endpoint sent no text");
+		}
 	}
 
 	/** A one-token request that makes the endpoint load its model, so the first real question does not wait for that. Errors are ignored. */

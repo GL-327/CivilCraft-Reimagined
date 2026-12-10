@@ -330,8 +330,8 @@ def briefs(legs, skirts, torso, behind=False, plain=False):
     the shape with its shade and her outline, for her tights to take on.
     """
     ink = np.array(RIG['line'])
-    waist = float(RIG['skirt_top'] + 3 * K)
-    band_low = float(RIG['skirt_top'] + 17 * K)
+    waist = float(RIG['skirt_top'] + 10 * K)
+    band_low = float(RIG['skirt_top'] + 20 * K)
     hem = hidden_hem(skirts, behind)[None, :]
     body = np.where(YS >= hips(legs), legs[..., 3], torso[..., 3]) > 0.5
     rows = body.any(axis=1)
@@ -347,26 +347,31 @@ def briefs(legs, skirts, torso, behind=False, plain=False):
         low = y_0 - rise * (u / reach) ** 2
         slope = 2 * rise * u / reach ** 2
     else:
-        y_c = float(min(hem[0, int(XC)], RIG['shorts'][1] - 22 * K))       # between her legs
-        y_h = float(RIG['skirt_top'] + 62 * K)                             # at her hips
+        y_c = float(min(hem[0, int(XC)], RIG['shorts'][1] - 24 * K))       # between her legs
+        y_h = float(RIG['skirt_top'] + 46 * K)                             # higher-cut fitted curve at her hips
         reach = float(right[int(y_h), 0] - XC)
-        g = 8.0 * K
+        g = 6.5 * K
         t = np.clip((u - g) / (reach - g), 0, 1)
-        low = np.minimum(y_c - (y_c - y_h) * t ** 1.25, hem)
-        slope = np.where(u > g, (y_c - y_h) * 1.25 * t ** 0.25 / (reach - g), 0)
+        low = np.minimum(y_c - (y_c - y_h) * t ** 1.15, hem)
+        slope = np.where(u > g, (y_c - y_h) * 1.15 * t ** 0.15 / (reach - g), 0)
     side = np.minimum(XS - left, right - XS)
     across = (low - YS) / np.sqrt(1 + slope ** 2)                          # how far above the leg opening, across it
-    cover = np.clip(across + 0.5, 0, 1) * np.clip(YS - waist + 0.5, 0, 1) * np.clip(side + 0.5, 0, 1) * rows[:, None]
+    # Delicate scalloped lace trim along waistband and leg openings
+    scallop = 0.0 if plain else 1.1 * K * np.abs(np.sin(XS * np.pi / (4.5 * K)))
+    cover = np.clip(across + scallop + 0.5, 0, 1) * np.clip(YS - (waist - scallop * 0.7) + 0.5, 0, 1) * np.clip(side + 0.5, 0, 1) * rows[:, None]
     out = blank()
     out[..., :3] = BRIEFS
     out[..., 3] = cover
-    if behind:      # one soft shade low on her seat and at its sides, so it is round
+    if behind:      # soft contour shading low on her seat and at its sides
         depth = (YS - band_low) / np.maximum(low - band_low, 1.0)
         width = np.maximum((right - left) / 2.0, 1.0)
-        shade = smooth((np.sqrt((u / width) ** 2 + np.clip(depth, 0, None) ** 2) - 0.72) / 0.30)
-    else:           # the sides of her, and a little under the band
-        width = (right - left) / 2.0
-        shade = np.maximum(np.clip(0.13 * width - side + 0.5, 0, 1), np.clip(band_low + 3.0 * K - YS + 0.5, 0, 1) * (YS > band_low))
+        shade = smooth((np.sqrt((u / width) ** 2 + np.clip(depth, 0, None) ** 2) - 0.68) / 0.30)
+    else:           # fitted hip wrap shading, under-band shadow, and subtle leg-trim fold
+        width = np.maximum((right - left) / 2.0, 1.0)
+        hip_wrap = np.clip((u / width - 0.55) / 0.45, 0, 1) * 0.85
+        under_band = np.clip((band_low + 4.0 * K - YS) / (4.0 * K), 0, 1) * (YS > band_low) * 0.75
+        leg_fold = np.clip((4.5 * K - across) / (4.5 * K), 0, 1) * 0.45
+        shade = np.maximum(np.maximum(hip_wrap, under_band), leg_fold)
     out[..., :3] += (BRIEFS_SHADE - BRIEFS) * shade[..., None]
     if plain:
         line = np.clip(2.4 - side + 0.5, 0, 1)
