@@ -1,7 +1,7 @@
 package com.civilcraft.world.tunnel.run;
 
 import com.civilcraft.core.Perms;
-import com.civilcraft.world.tunnel.Tunnel;
+import com.civilcraft.world.tunnel.Depth;
 import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
@@ -19,7 +19,7 @@ final class RunCommand {
 		CommandRegistrationCallback.EVENT.register((dispatcher, context, selection) -> dispatcher.register(Commands.literal("cca")
 			.then(Commands.literal("tunnel").requires(Perms.admin())
 				.then(Commands.literal("run")
-					.then(Commands.argument("depth", IntegerArgumentType.integer(1, Tunnel.DEPTHS))
+					.then(Commands.argument("depth", IntegerArgumentType.integer(1, Depth.runStops()))
 						.executes(c -> run(c.getSource(), IntegerArgumentType.getInteger(c, "depth")))))
 				.then(Commands.literal("skip").executes(c -> skip(c.getSource())))
 				.then(Commands.literal("end").executes(c -> end(c.getSource()))))));

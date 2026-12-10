@@ -1,6 +1,7 @@
 package com.civilcraft.test;
 
 import com.civilcraft.world.tunnel.Copies;
+import com.civilcraft.world.tunnel.Depth;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext;
@@ -51,7 +52,7 @@ public class TunnelTest implements FabricClientGameTest {
 					throw new AssertionError("The depth " + depth + " copy was never ready");
 				}
 				context.waitTicks(40);
-				shoot(context, world, server, "tunnel-d" + depth, "civilcraft:copy_" + depth, spot[0], spot[1], spot[2]);
+				shoot(context, world, server, "tunnel-d" + depth, "civilcraft:copy_" + Depth.runStop(depth), spot[0], spot[1], spot[2]);
 				server.runCommand("execute as @a at @s run cca tunnel leave");
 				context.waitTicks(60);
 			}

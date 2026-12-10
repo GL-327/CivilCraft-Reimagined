@@ -506,7 +506,7 @@ At the present rate of opening the original fails first. The copies would be lef
 
 Order. The origin tunnel is to be shut today. Staff on the far side will be told when there is something to tell them.
 --
-Count at closure: 1,216 copies.
+Count at closure: 124 copies past the first.
 No further copies can form.
 
 == seal_log | SYSTEM | Maintenance log: origin seal | monument_night | hidden

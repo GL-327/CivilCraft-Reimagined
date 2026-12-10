@@ -3,6 +3,7 @@ package com.civilcraft.test;
 import java.util.List;
 import java.util.function.Predicate;
 
+import com.civilcraft.world.tunnel.Depth;
 import com.civilcraft.economy.Coins;
 import com.civilcraft.items.CustomItems;
 import com.civilcraft.items.ItemData;
@@ -101,7 +102,7 @@ public class TunnelRunTest implements FabricClientGameTest {
 				Vec3 away = me.subtract(foe).multiply(1, 0, 1).normalize().scale(3);
 				return new Vec3[] {foe, top(1, foe.x + away.x, foe.z + away.z)};
 			});
-			server.runCommand("execute in civilcraft:copy_1 run tp @a " + pair[1].x + " " + pair[1].y + " " + pair[1].z + " facing " + pair[0].x + " " + (pair[0].y + 1.6) + " " + pair[0].z);
+			server.runCommand("execute in civilcraft:copy_" + Depth.runStop(1) + " run tp @a " + pair[1].x + " " + pair[1].y + " " + pair[1].z + " facing " + pair[0].x + " " + (pair[0].y + 1.6) + " " + pair[0].z);
 			context.waitTicks(6);
 			world.getConnection().waitForChunksRender();
 			context.takeScreenshot("run-05-double");
@@ -114,7 +115,7 @@ public class TunnelRunTest implements FabricClientGameTest {
 				Vec3 toward = route[0].subtract(route[1]).multiply(1, 0, 1).normalize().scale(9);
 				return new Vec3[] {foe, top(1, foe.x + toward.x, foe.z + toward.z)};
 			});
-			server.runCommand("execute in civilcraft:copy_1 run tp @a " + keeper[1].x + " " + keeper[1].y + " " + keeper[1].z + " facing " + keeper[0].x + " " + (keeper[0].y + 2) + " " + keeper[0].z);
+			server.runCommand("execute in civilcraft:copy_" + Depth.runStop(1) + " run tp @a " + keeper[1].x + " " + keeper[1].y + " " + keeper[1].z + " facing " + keeper[0].x + " " + (keeper[0].y + 2) + " " + keeper[0].z);
 			context.waitTicks(10);
 			world.getConnection().waitForChunksRender();
 			context.takeScreenshot("run-06-keeper");

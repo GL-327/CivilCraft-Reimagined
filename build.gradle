@@ -13,6 +13,7 @@ repositories {
 		url = 'https://maven.nucleoid.xyz/'
 		content {
 			includeGroup 'eu.pb4'
+			includeGroup 'xyz.nucleoid'
 		}
 	}
 }
@@ -60,6 +61,8 @@ dependencies {
 		implementation include("eu.pb4:${module}:${project.polymer_version}")
 	}
 	implementation include("eu.pb4:sgui:${project.sgui_version}")
+	// The copies are opened as worlds only while someone is in them.
+	implementation include("xyz.nucleoid:fantasy:${project.fantasy_version}")
 
 	// The assistant's brain: llama.cpp for Java, with its CPU natives inside the jar. It ships inside ours.
 	implementation include('de.kherud:llama:4.2.0')

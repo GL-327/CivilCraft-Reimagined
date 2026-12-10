@@ -48,12 +48,15 @@ public final class Copies {
 	static final String PROP_TAG = "civilcraft_copy_prop";
 	/** Plots sit on a wide grid so two copies never touch, and so one never loads chunks of another. */
 	private static final int PLOT_SPACING = 1024;
+	/** Far out from the point of entry, where nobody walking the copy is likely to come across one. */
+	private static final int PLOT_OFFSET = 40_000;
 	private static final int PLOTS_PER_ROW = 8;
 	/** Nothing in these copies reacts to its neighbours: no fluid ticks, no falling blocks, no popped plants. */
 	private static final int QUIET = Block.UPDATE_CLIENTS | Block.UPDATE_SKIP_ALL_SIDEEFFECTS;
 	private static final int ABOVE_SURFACE = 28;
 	private static final int BELOW_SURFACE = 12;
 	private static final int EDGE_INSET = 3;
+	private static final BlockState AIR = Blocks.AIR.defaultBlockState();
 
 	private static final Map<ResourceKey<Level>, BitSet> USED = new HashMap<>();
 	private static final List<Handle> ACTIVE = new ArrayList<>();
@@ -81,14 +84,39 @@ public final class Copies {
 		return done;
 	}
 
-	/** Reserves a free plot in the copy dimension for {@code depth} and starts writing the degraded scan into it. */
+	/** The copy a run's step {@code depth} (1 to 4) is built in. */
+	public static int copyOf(int depth) {
+		return Depth.runStop(depth);
+	}
+
+	/** True while a run's copy stands in this world, so the world stays open. */
+	public static boolean usedIn(ServerLevel level) {
+		for (Handle handle : ACTIVE) {
+			if (handle.level == level) {
+				return true;
+			}
+		}
+		return false;
+	}
+
+	/** True inside the box of a standing copy, where nothing can be changed. */
+	public static boolean inPlot(ServerLevel level, BlockPos pos) {
+		for (Handle handle : ACTIVE) {
+			if (handle.level == level && handle.covers(pos)) {
+				return true;
+			}
+		}
+		return false;
+	}
+
+	/** Reserves a free plot in the copy world for run step {@code depth} and starts writing the degraded scan into it. */
 	public static Handle build(int depth, Scan scan, long seed) {
 		return start(depth, scan.minY, () -> scan.degradeTo(depth, seed));
 	}
 
 	/** The copy that comes after {@code from}: made from the scan of that copy, degraded once more. */
 	public static Handle buildNext(Handle from, long seed) {
-		if (from.copy == null || from.depth >= Tunnel.DEPTHS) {
+		if (from.copy == null || from.depth >= Depth.runStops()) {
 			throw new IllegalStateException("There is nothing deeper to copy from depth " + from.depth);
 		}
 		int depth = from.depth + 1;
@@ -97,17 +125,14 @@ public final class Copies {
 	}
 
 	private static Handle start(int depth, int minY, Supplier<Scan> degraded) {
-		ServerLevel level = Tasks.server().getLevel(dimension(depth));
-		if (level == null) {
-			throw new IllegalStateException("There is no copy dimension for depth " + depth);
-		}
+		ServerLevel level = CopyWorlds.open(copyOf(depth));
 		BitSet used = USED.computeIfAbsent(level.dimension(), key -> new BitSet());
 		int plot = used.nextClearBit(0);
 		if (plot >= PLOTS_PER_ROW * PLOTS_PER_ROW) {
 			throw new IllegalStateException("Every plot at depth " + depth + " is taken");
 		}
 		used.set(plot);
-		Handle handle = new Handle(depth, level, plot, new BlockPos(plot % PLOTS_PER_ROW * PLOT_SPACING, minY, plot / PLOTS_PER_ROW * PLOT_SPACING));
+		Handle handle = new Handle(depth, level, plot, new BlockPos(PLOT_OFFSET + plot % PLOTS_PER_ROW * PLOT_SPACING, minY, PLOT_OFFSET + plot / PLOTS_PER_ROW * PLOT_SPACING));
 		ACTIVE.add(handle);
 		long started = System.nanoTime();
 		CompletableFuture.supplyAsync(degraded).whenComplete((copy, error) -> Tasks.server().execute(() -> {
@@ -154,6 +179,13 @@ public final class Copies {
 
 		public int depth() {
 			return depth;
+		}
+
+		boolean covers(BlockPos pos) {
+			int size = copy == null ? 128 : Math.max(copy.sx, copy.sz);
+			int height = copy == null ? 128 : copy.sy;
+			return pos.getX() >= origin.getX() - 8 && pos.getX() < origin.getX() + size + 8 && pos.getZ() >= origin.getZ() - 8
+				&& pos.getZ() < origin.getZ() + size + 8 && pos.getY() >= origin.getY() - 8 && pos.getY() < origin.getY() + height + 8;
 		}
 
 		public ServerLevel level() {
@@ -290,12 +322,17 @@ public final class Copies {
 					int z = column / copy.sx;
 					while (layer < copy.sy && budget > 0) {
 						int cell = copy.cells[copy.at(x, layer, z)];
+						BlockPos at = origin.offset(x, layer, z);
 						if (cell != 0) {
 							if (states[cell] == null) {
 								states[cell] = stateOf(copy.palette.get(cell));
 							}
-							level.setBlock(origin.offset(x, layer, z), states[cell], QUIET);
+							level.setBlock(at, states[cell], QUIET);
 							blocks++;
+							budget--;
+						} else if (!level.getBlockState(at).isAir()) {
+							// The copy stands in a world of its own ground: whatever grew there gives way to it.
+							level.setBlock(at, AIR, QUIET);
 							budget--;
 						}
 						layer++;

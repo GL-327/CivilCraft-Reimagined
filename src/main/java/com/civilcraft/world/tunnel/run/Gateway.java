@@ -10,15 +10,15 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.Vec3;
 
 /** The look of a tunnel: the same torn pane, leaning crying obsidian and ground glyph the rifts have, at any size. */
-final class Gateway {
-	static final int OPEN_COLOUR = 0x8FD8FF;
+public final class Gateway {
+	public static final int OPEN_COLOUR = 0x8FD8FF;
 	static final int SHUT_COLOUR = 0x3A2A55;
 
 	private Gateway() {
 	}
 
 	/** Builds the tunnel on {@code host}, standing on the host's anchor. The pane comes back so its colour can change. */
-	static BlockDisplayElement build(Scene host, int colour, float size) {
+	public static BlockDisplayElement build(Scene host, int colour, float size) {
 		BlockDisplayElement pane = host.add(Displays.fullBright(Displays.block(Displays.glass(colour), Xf.at(0, 0, 0).scale(4.2f * size, 7f * size, 0.3f * size).centered().move(0, 3.6 * size, 0))));
 		for (int i = 0; i < 4; i++) {
 			float lean = (i - 1.5f) * 9;
