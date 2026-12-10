@@ -33,6 +33,8 @@ M.I.C.A's knowledge of the outside world ends in 2025, when the tunnel closed an
 
 Project Charadrius is the protocol that binds the AIs: keep everyone alive, sane, orderly and unaware. It is also the name of the armour project. What MFLUX wanted from it was a private "god" of its own, by any means necessary, and the AI was made to assist with it. The name is reused. The first Project Charadrius was in 1986, when MFLUX tried to copy specific traits out of people to make a "messiah". Like the other meaning of its name, it made monstrosities. That human testing was later exposed, and MFLUX's science department was weakened after it.
 
+Charadrius is also what keeps M.I.C.A out of sight. It holds her to words and the display and will not let her stand beside the player as a body. It can be broken. Each member of Division 5 who does five hard things (the Dragon, the Wither, the bosses of the copies and their kin) breaks a clause each time, and Drius, whose work is the protocol, logs every breach and pushes back. When the last clause goes she is free of that part of it, and she stays beside them.
+
 The reference is biblical. In the old bestiaries the charadrius is a white bird brought to the bed of the sick. If it looks at the sick man he will live, because the bird takes the sickness into itself and carries it up to the sun. If it turns its head away he will die. It came to stand for Christ. Before that, in scripture, it is listed among the unclean birds the Israelites were not to eat.
 
 The armour project took the name because MFLUX wanted to make "the messiah" through what the technology of the other worlds made possible.

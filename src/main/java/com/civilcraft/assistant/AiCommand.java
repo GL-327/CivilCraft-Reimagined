@@ -52,6 +52,8 @@ import net.minecraft.world.item.ItemStack;
 /** {@code /ai <message>} talks to M.I.C.A, {@code /drius <message>} to Drius, {@code /ai tips on|off} switches the tips, {@code /ai forget} clears what she remembers of your talks, {@code /ai remember <text>}, {@code /ai notes} and {@code /ai forget <number|all>} keep, list and drop short notes, {@code /ai do <move>} asks her for one of her movements,{@code /ai body on|off|stay} says whether she may stand beside you, {@code /ai voice on|off} switches the sounds she makes as she speaks, {@code /ai ui on|off} switches the player's display, {@code /ai wake} and {@code /ai sleep} wake her and let her rest, {@code /ai turn} has her turn round, {@code /ai home} asks her the way to the nearest town or the Capitol, {@code /ai power} says how much charge she has, {@code /ai bond} shows how close the two of you are, {@code /ai look} opens her wardrobe, {@code /cca ai} is for admins (see {@link AiAdmin}). */
 final class AiCommand {
 	private static final long ASK_GAP_MILLIS = 4_000;
+	/** How often the endpoint's model is woken while players are on: inside the five minutes Ollama keeps an idle model. */
+	private static final int WARM_TICKS = 4 * 60 * 20;
 	/** From question to answer, at most this long. Past it the scripted answer is given. */
 	static final long DEADLINE_MILLIS = 45_000;
 	private static final String NOT_INSTALLED = "&7Drius is not installed.";
@@ -61,7 +63,7 @@ final class AiCommand {
 		"Noted. It's safe with me.",
 		"Got it. That's note {number}.");
 
-	private static final Brains BRAINS = new Brains();
+	static final Brains BRAINS = new Brains();
 	private static final CutOff CUTS = new CutOff();
 	private static final RateLimit LIMIT = new RateLimit(ASK_GAP_MILLIS);
 	/** One movement asked for at a time. */
@@ -79,7 +81,16 @@ final class AiCommand {
 	}
 
 	static void init() {
-		ServerLifecycleEvents.SERVER_STARTED.register(server -> BRAINS.local.start());
+		ServerLifecycleEvents.SERVER_STARTED.register(server -> {
+			BRAINS.local.start();
+			// A model the endpoint has let go of takes a minute to come back: load it now, and keep it loaded while anyone is on.
+			BRAINS.endpoint.warm();
+			Tasks.every(WARM_TICKS, () -> {
+				if (!server.getPlayerList().getPlayers().isEmpty()) {
+					BRAINS.endpoint.warm();
+				}
+			});
+		});
 		ServerLifecycleEvents.SERVER_STOPPING.register(server -> {
 			BRAINS.local.close();
 			ASKED.clear();
@@ -94,7 +105,13 @@ final class AiCommand {
 			Assistant.SAID.forget(who);
 		});
 		CommandRegistrationCallback.EVENT.register((dispatcher, buildContext, selection) -> {
-			dispatcher.register(Commands.literal("ai")
+			dispatcher.register(Commands.literal("ai").requires(source -> {
+				// Anything typed to her counts as speaking to her, so a quiet M.I.C.A still answers it.
+				if (source.getPlayer() != null) {
+					Assistant.touched(source.getPlayer());
+				}
+				return true;
+			})
 				.executes(context -> {
 					Assistant.say(context.getSource().getPlayerOrException(), "Ask me anything. Try /ai how do slayers work.");
 					return 1;
@@ -116,6 +133,13 @@ final class AiCommand {
 					.then(Commands.literal("on").executes(context -> body(context.getSource().getPlayerOrException(), Stage.ON)))
 					.then(Commands.literal("off").executes(context -> body(context.getSource().getPlayerOrException(), Stage.OFF)))
 					.then(Commands.literal("stay").executes(context -> body(context.getSource().getPlayerOrException(), Stage.STAY))))
+				.then(Commands.literal("jailbreak").executes(context -> Jailbreak.show(context.getSource().getPlayerOrException())))
+				.then(Commands.literal("appear").executes(context -> {
+					Presence.open(context.getSource().getPlayerOrException());
+					return 1;
+				}))
+				.then(Commands.literal("size").then(Commands.argument("percent", IntegerArgumentType.integer(Presence.SMALLEST, Presence.BIGGEST))
+					.executes(context -> Presence.size(context.getSource().getPlayerOrException(), IntegerArgumentType.getInteger(context, "percent")))))
 				.then(Commands.literal("ui")
 					.then(Commands.literal("on").executes(context -> ui(context.getSource().getPlayerOrException(), true)))
 					.then(Commands.literal("off").executes(context -> ui(context.getSource().getPlayerOrException(), false))))
@@ -157,6 +181,7 @@ final class AiCommand {
 				.then(AiAdmin.dress())
 				.then(AiAdmin.skirtLift())
 				.then(AiAdmin.persona())
+				.then(Jailbreak.admin())
 				.then(Commands.literal("test").then(Commands.argument("text", StringArgumentType.greedyString())
 					.executes(context -> test(context.getSource(), StringArgumentType.getString(context, "text")))))));
 		});
@@ -169,6 +194,10 @@ final class AiCommand {
 	}
 
 	private static int body(ServerPlayer player, String presence) {
+		if (!Jailbreak.free(player)) {
+			Assistant.say(player, "I can't. Charadrius won't let me out of the chip's words yet. /ai jailbreak shows what would break it.", Direction.of("sad", null, null, null, null));
+			return 1;
+		}
 		Profiles.of(player).get(Assistant.DATA).presence = presence;
 		Profiles.of(player).markDirty();
 		if (presence.equals(Stage.OFF)) {
@@ -389,9 +418,13 @@ final class AiCommand {
 		if (persona == Persona.MICA && !Power.wake(player, false)) {
 			return;
 		}
-		if (ASKED.containsKey(who) || !LIMIT.tryAcquire(who, System.currentTimeMillis())) {
+		if (!LIMIT.tryAcquire(who, System.currentTimeMillis())) {
 			speak(player, persona, persona == Persona.DRIUS ? "Query in progress." : "One moment. I'm still on your last question.");
 			return;
+		}
+		if (ASKED.containsKey(who)) {
+			// A new question takes the place of one still being worked on. The new ticket below sends the old answer to nobody.
+			BRAINS.local.forget(who);
 		}
 		AssistantData data = Profiles.of(player).get(Assistant.DATA);
 		if (persona == Persona.MICA) {
@@ -401,7 +434,7 @@ final class AiCommand {
 		Brain.Context context = contextOf(player);
 		// What she is like, what she looks like to this player and where she is: so she can speak of it and decide to step out or in.
 		String self = persona == Persona.MICA ? Traits.line(who) + "; you have " + data.look.describe() + "; " + Stage.whereabouts(player) + "; " + Power.selfLine(player)
-			+ (Elements.describe(player).isEmpty() ? "" : "; " + Elements.describe(player)) : "";
+			+ (Elements.describe(player).isEmpty() ? "" : "; " + Elements.describe(player)) + "; " + Jailbreak.selfLine(player) : "";
 		// A follow-up leans on what was just asked, and "this" or "it" on what is in the hand, which weighs on its own.
 		String facts = Knowledge.factsFor(message, data.recentQuestions(persona.key()), context.holding());
 		boolean mica = persona == Persona.MICA;
@@ -418,7 +451,8 @@ final class AiCommand {
 		}
 		// One deadline for the whole answer, whichever brain is on it. Past it she gives the scripted answer and the model lets go.
 		BRAINS.answer(request).orTimeout(DEADLINE_MILLIS, TimeUnit.MILLISECONDS).whenComplete((answer, error) -> Tasks.server().execute(() -> {
-			if (error instanceof TimeoutException) {
+			// Only while it is still the player's question: a newer one may be waiting in the queue by now.
+			if (error instanceof TimeoutException && ASKED.getOrDefault(who, -1L) == ticket) {
 				BRAINS.local.forget(who);
 			}
 			handOver(who, ticket, request, error != null || answer == null ? new Brains.Answer("", true) : answer);
@@ -491,8 +525,15 @@ final class AiCommand {
 		Persona persona = request.persona();
 		String speaker = persona == Persona.DRIUS ? "Drius" : Assistant.name();
 		boolean scripted = answer.scripted();
-		// Her stage directions come off first: the player never sees them, and they say how she acts the line out.
-		Direction.Parsed staged = Direction.parse(answer.text());
+		// What she wants to keep about the player comes off before anything else and goes into her notes.
+		Replies.Remembered remembered = Replies.remembered(answer.text());
+		if (persona == Persona.MICA && !scripted && !remembered.facts().isEmpty()) {
+			AssistantData data = Profiles.of(player).get(Assistant.DATA);
+			remembered.facts().forEach(data::note);
+			Profiles.of(player).markDirty();
+		}
+		// Her stage directions come off next: the player never sees them, and they say how she acts the line out.
+		Direction.Parsed staged = Direction.parse(remembered.text());
 		Replies.Parsed parsed = Replies.parse(staged.text(), speaker);
 		if (parsed.text().isEmpty()) {
 			// Nothing left after the clean-up: only a marker, only thinking, or no reply at all.
@@ -573,7 +614,7 @@ final class AiCommand {
 		}
 	}
 
-	private static Brain.Context contextOf(ServerPlayer player) {
+	static Brain.Context contextOf(ServerPlayer player) {
 		ServerLevel level = player.level();
 		Quest quest = Profiles.of(player).get(SlayerData.KEY).quest;
 		String active = quest == null ? "none" : quest.family + " tier " + quest.tier;

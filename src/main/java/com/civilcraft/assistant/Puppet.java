@@ -88,6 +88,14 @@ final class Puppet {
 
 	/** The same, with the parts of her lower half in a shade of their own: soot settles there. */
 	static List<Glyph> glyphs(Parts parts, Look look, Pose pose, int shade, int lower) {
+		return glyphs(parts, look, pose, shade, lower, WHITE);
+	}
+
+	/** Parts that are cloth: water soaks them darker and fire chars them, while her skin keeps its colour. */
+	private static final java.util.Set<String> CLOTH = java.util.Set.of("top", "bust", "bottom", "flare", "collar", "rear", "under", "legs");
+
+	/** The same, with what she wears in a tint of its own on top: soaked or scorched. */
+	static List<Glyph> glyphs(Parts parts, Look look, Pose pose, int shade, int lower, int cloth) {
 		List<Glyph> out = new ArrayList<>();
 		Face face = pose.face();
 		Frames frames = pose.frames();
@@ -129,7 +137,9 @@ final class Puppet {
 			int dx = group.equals("head") ? pose.headX() : 0;
 			String tint = parts.tint.get(part);
 			int rgb = tint == null ? WHITE : tint.equals("eyes") ? look.eyes : look.hair;
-			out.add(new Glyph(tile, dx, parts.lift(dy), times(rgb, group.equals("lower") ? lower : shade)));
+			int lit = times(rgb, group.equals("lower") ? lower : shade);
+			boolean worn = CLOTH.contains(part) && !(part.equals("legs") && "bare".equals(look.legs));
+			out.add(new Glyph(tile, dx, parts.lift(dy), worn && cloth != WHITE ? times(lit, cloth) : lit));
 		}
 		return out;
 	}
@@ -184,6 +194,60 @@ final class Puppet {
 	 * the part's own nudge, and leaves the cursor at {@code end}. Glyphs of one colour run together.
 	 */
 	static List<Run> runs(Parts parts, List<Glyph> glyphs, int origin, int end) {
+		return runs(parts, glyphs, origin, end, parts.advance);
+	}
+
+	/** Her glyphs in pieces live in a private plane. Kept in step with tools/mica_pieces.py. */
+	static final int PIECE_BASE = 0xF0000;
+
+	/** Her size for the text shader: 0 is half her size, each step 1/24 more, 63 the most. */
+	static int sizeCode(double scale) {
+		return (int) Math.clamp(Math.round((scale - 0.5) * 24), 0, 63);
+	}
+
+	/** A colour with her size in the low bits of red and green and how far the part bobs (0 to 6, 3 for not at all) in those of blue. */
+	static int encoded(int rgb, int size, int bob) {
+		int r = rgb >> 16 & 0xF8 | size & 7;
+		int g = rgb >> 8 & 0xF8 | size >> 3 & 7;
+		int b = rgb & 0xF8 | Math.clamp(bob, 0, 6);
+		return r << 16 | g << 8 | b;
+	}
+
+	/**
+	 * Her glyphs as runs of text for a set in pieces: each picture becomes its pieces, laid out along the line at her own size.
+	 * The text shader lifts each piece to its place and scales her about her feet to {@code size}, as the colour tells it.
+	 */
+	static List<Run> pieces(Parts parts, List<Glyph> glyphs, int origin, int end, int size) {
+		List<Run> out = new ArrayList<>();
+		StringBuilder run = new StringBuilder();
+		int colour = -1;
+		int cursor = 0;
+		for (Glyph glyph : glyphs) {
+			if (glyph.tile() < 0 || glyph.tile() >= parts.pieces.size()) {
+				continue;
+			}
+			int rgb = encoded(glyph.rgb(), size, glyph.dy() + 3);
+			if (rgb != colour && !run.isEmpty()) {
+				out.add(new Run(run.toString(), colour));
+				run.setLength(0);
+			}
+			colour = rgb;
+			for (int[] piece : parts.pieces.get(glyph.tile())) {
+				int x = origin + glyph.dx() + (int) Math.round(piece[1] / parts.density);
+				run.append(steps(x - cursor));
+				run.appendCodePoint(PIECE_BASE + piece[0]);
+				cursor = x + (int) Math.round(piece[2] / parts.density) + 1;
+			}
+		}
+		run.append(steps(end - cursor));
+		if (!run.isEmpty()) {
+			out.add(new Run(run.toString(), colour < 0 ? WHITE : colour));
+		}
+		return out;
+	}
+
+	/** The same in a font of hers that is drawn smaller, where each tile moves the cursor this far. */
+	static List<Run> runs(Parts parts, List<Glyph> glyphs, int origin, int end, int advance) {
 		List<Run> out = new ArrayList<>();
 		StringBuilder run = new StringBuilder();
 		int colour = WHITE;
@@ -197,7 +261,7 @@ final class Puppet {
 			int x = origin + glyph.dx();
 			run.append(steps(x - cursor));
 			run.append((char) (FIRST + parts.lifts.indexOf(glyph.dy()) * PER_LIFT + glyph.tile()));
-			cursor = x + parts.advance;
+			cursor = x + advance;
 		}
 		run.append(steps(end - cursor));
 		if (!run.isEmpty()) {

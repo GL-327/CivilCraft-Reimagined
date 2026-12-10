@@ -131,8 +131,8 @@ class AnswerRulesTest {
 	}
 
 	@Test
-	void sheKeepsFourShortExchangesAndAnswersBriefly() {
-		assertEquals(4, AssistantData.KEEP);
+	void sheKeepsTwelveShortExchangesInThePromptAndAnswersBriefly() {
+		assertEquals(12, AssistantData.KEEP);
 		AssistantData data = new AssistantData();
 		String sentence = "The Banker keeps your coins safe when you die. ";
 		data.remember("assistant", "bank?", sentence.repeat(10));

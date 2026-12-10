@@ -14,6 +14,7 @@
 		],
 		"fabric-client-gametest": [
 			"com.civilcraft.test.SmokeClientTest",
+			"com.civilcraft.test.ShaderProbeTest",
 			"com.civilcraft.test.VfxGalleryTest",
 			"com.civilcraft.test.CapitolTest",
 			"com.civilcraft.test.ItemsTest",

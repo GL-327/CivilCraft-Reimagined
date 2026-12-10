@@ -528,7 +528,7 @@ def check(tiles):
         box = tile.getbbox()
         if box is None:
             raise ValueError('fx %s is empty' % form)
-        high, low = m.band(part, tile, m.TILE[1] // 120, 55, m.LIFTS)
+        high, low = m.band(part, tile, m.TILE[1] / m.GUI_TALL, m.GUI_ASCENT, m.LIFTS)
         if box[1] < high or low - high > m.MOST:
             raise ValueError('fx %s paints rows %d to %d: its glyph keeps %d to %d' % (form, box[1], box[3], high, low))
         face = np.asarray(tile.crop(FACE))[..., 3]
@@ -543,7 +543,7 @@ def export():
     """Writes the font mica_fx; returns its entry for mica_stage.json."""
     tiles = sets()
     check(tiles)
-    meta = m.write_set('mica_fx', tiles, ('fx',), m.TILE, 120, 55, m.LIFTS, banded=True)
+    meta = m.write_pieces('mica_fx', tiles, ('fx',))
     meta['tint'] = {}
     meta['group'] = {'fx': 'lower'}
     return {'fx': meta}

@@ -12,7 +12,6 @@ import com.civilcraft.core.Tasks;
 import com.civilcraft.core.config.Config;
 import com.civilcraft.core.hud.ActionBar;
 import com.civilcraft.core.hud.Glyphs;
-import com.civilcraft.core.hud.Sidebar;
 import com.civilcraft.core.player.Profiles;
 import com.civilcraft.core.text.Txt;
 import java.util.HashMap;
@@ -22,6 +21,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ThreadLocalRandom;
+import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.fabricmc.fabric.api.entity.event.v1.ServerPlayerEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.minecraft.network.chat.Component;
@@ -29,6 +29,10 @@ import net.minecraft.network.chat.FontDescription;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.network.chat.Style;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.util.Mth;
+import net.minecraft.world.entity.EntityTypes;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.phys.Vec3;
 
 /**
  * Where M.I.C.A is and what she is doing, for each player. She has three places. In the sidebar she is a small portrait that
@@ -103,10 +107,37 @@ public final class Stage {
 	static final int LOW_SIGN_TICKS = 40;
 	static final String REST_ARMS = "clasp";
 	/** The settings of {@code /ai body}: never out, out when she chooses, or always out. */
+	/** At or under this much health, and still being hurt, she glitches. A heart and a half. */
+	static final float LOW_HEALTH = 3;
+	/** Hurt within this long counts as still being hurt. */
+	static final int HURT_TICKS = 40;
+	static final double GLITCH_RISE = 0.08;
+	static final double GLITCH_FALL = 0.03;
+	/** How fast fire chars her clothes, and how fast that fades once it is out. */
+	static final double BURN_RISE = 0.01;
+	static final double BURN_FADE = 0.002;
+	private static final int[] GLITCH_TINTS = {0x55FFFF, 0xFF55FF, 0x303040, 0xFFFFFF};
+	/** A full turn of the view in a tick, in degrees, and how far it swings her hair. */
+	private static final double TURN_FULL = 25;
+	private static final double TURN_SWAY = 1.2;
+	private static final double STRAFE_SWAY = 4;
+	private static final double MOVE_LIFT = 0.25;
+	/** Further than this in a tick is a teleport, not a step. */
+	private static final double TELEPORTED = 4;
+	private static final double STEP_BOUNCE = 0.6;
+	private static final double RUN_BOUNCE = 1.2;
+	private static final double RUN_SPEED = 2.2;
+	/** She looks for creepers this often, this far out, within this cone of the player's view, and runs to one at most this often. */
+	private static final int POINT_CHECK_TICKS = 10;
+	private static final double POINT_RANGE = 16;
+	private static final double POINT_COS = 0.5;
+	private static final int POINT_COOLDOWN_TICKS = 30 * 20;
+	/** Asleep she is only this, in the colour of her eyes. */
+	static final String SLEEP_DOT = "●";
 	static final String OFF = "off";
 	static final String ON = "on";
 	static final String STAY = "stay";
-	/** Her portrait in the sidebar goes dim while she is out of it. */
+	/** A dimmed tint for her figure. */
 	static final int DIMMED = 0x6A6A78;
 	/** Asleep she is a little dimmer than awake. */
 	static final int ASLEEP = 0xB4B4C8;
@@ -127,6 +158,19 @@ public final class Stage {
 	private static final Set<String> GLOWING = Set.of("fire", "sparks");
 
 	private static final class Actor {
+		/** How glitched she is, 0 to 1: her player is nearly dead and still being hurt. */
+		double glitch;
+		long hurtAt = -1_000;
+		/** Where the player was looking and standing last tick, so turning and moving can carry her hair and skirt. */
+		float lastYaw = Float.NaN;
+		double lastX;
+		double lastZ;
+		int lastRise;
+		/** When she may next run to point something out. */
+		long pointAt;
+		/** How charred her clothes are, 0 to 1, and the tint water and fire give them now. */
+		double burnt;
+		int cloth = Puppet.WHITE;
 		boolean out;
 		long entered;
 		long leaving = -1;
@@ -186,7 +230,6 @@ public final class Stage {
 		long stirUntil;
 		/** What went out last, so nothing is sent twice. */
 		Object sentBody;
-		Object sentFace;
 	}
 
 	private static final Map<UUID, Actor> ACTORS = new HashMap<>();
@@ -204,6 +247,11 @@ public final class Stage {
 		ActionBar.setDresser(Stage::dress);
 		ServerLifecycleEvents.SERVER_STARTED.register(server -> Tasks.every(1, Stage::tick));
 		ServerPlayerEvents.LEAVE.register(player -> ACTORS.remove(player.getUUID()));
+		ServerLivingEntityEvents.AFTER_DAMAGE.register((entity, source, base, taken, blocked) -> {
+			if (entity instanceof ServerPlayer player && taken > 0) {
+				actor(player).hurtAt = Tasks.tick();
+			}
+		});
 		ServerLifecycleEvents.SERVER_STOPPED.register(server -> ACTORS.clear());
 	}
 
@@ -230,9 +278,10 @@ public final class Stage {
 		});
 	}
 
-	/** True if her figure may be shown to this player: the server allows it, they have not switched it off and Drius is not watching. */
+	/** True if her figure may be shown to this player: the server allows it, they have not switched it off, Drius is not watching and Charadrius no longer holds her. */
 	static boolean allowed(ServerPlayer player) {
-		return Config.get().assistantBody && !sheet.body.empty() && !OFF.equals(data(player).presence) && !Assistant.silenced(player);
+		return Config.get().assistantBody && !sheet.body.empty() && !OFF.equals(data(player).presence) && !Assistant.silenced(player)
+			&& Jailbreak.free(player) && Presence.BODY.equals(data(player).appear);
 	}
 
 	/** True if she stays beside this player without being asked: they chose that, or they are in a copy, where she never leaves. */
@@ -325,13 +374,18 @@ public final class Stage {
 
 	/** She sets off for this place, once she has skipped in if she is still on her way. */
 	private static void walk(Actor actor, int target, long now) {
+		walk(actor, target, now, 1);
+	}
+
+	/** The same at a run when {@code speed} is more than 1. */
+	private static void walk(Actor actor, int target, long now, double speed) {
 		halt(actor);
 		if (target == actor.place) {
 			return;
 		}
 		View view = target < actor.place ? View.LEFT : View.RIGHT;
 		Walk.Gait gait = Walk.Gait.of(parts(sheet, view));
-		actor.walk = new Walk(actor.place, target, gait != null ? gait : Walk.FRONT);
+		actor.walk = new Walk(actor.place, target, gait != null ? gait : Walk.FRONT, speed);
 		actor.walkSince = Math.max(now, actor.leaving < 0 ? actor.entered + ENTER_TICKS : now);
 		if (actor.motion != Motion.SKIP) {
 			actor.motion = Motion.IDLE;
@@ -418,7 +472,6 @@ public final class Stage {
 			}
 		}
 		actor.sentBody = null;
-		actor.sentFace = null;
 		show(player, actor, now);
 	}
 
@@ -527,6 +580,64 @@ public final class Stage {
 		return Math.clamp(letters * 3L / 2, MIN_TALK_TICKS, MAX_TALK_TICKS);
 	}
 
+	/** How glitched she is next: she glitches only while her player is down to {@value #LOW_HEALTH} health and still being hurt, more the lower they are, and settles once the hurting stops. */
+	static double glitch(double was, float health, long sinceHurt) {
+		double target = health <= LOW_HEALTH && sinceHurt < HURT_TICKS ? 0.35 + 0.65 * Math.clamp((LOW_HEALTH - health) / LOW_HEALTH, 0, 1) : 0;
+		return target > was ? Math.min(target, was + GLITCH_RISE) : Math.max(target, was - GLITCH_FALL);
+	}
+
+	/** The player turning their view or moving sideways streams her hair and skirt the other way; moving at all lifts them a little. */
+	private static void carry(ServerPlayer player, Actor actor) {
+		float yaw = player.getYRot();
+		double x = player.getX();
+		double z = player.getZ();
+		if (!Float.isNaN(actor.lastYaw)) {
+			double turned = Mth.wrapDegrees(yaw - actor.lastYaw);
+			double dx = x - actor.lastX;
+			double dz = z - actor.lastZ;
+			double radians = Math.toRadians(yaw);
+			// Right of where the player looks, in blocks this tick; the screen's right is the player's right.
+			double sideways = -dx * Math.cos(radians) - dz * Math.sin(radians);
+			double speed = Math.sqrt(dx * dx + dz * dz);
+			if (speed < TELEPORTED) {
+				double side = -Math.clamp(turned / TURN_FULL, -1, 1) * TURN_SWAY - Math.clamp(sideways * STRAFE_SWAY, -1, 1);
+				actor.follow.carried(side, Math.min(speed, 0.5) * MOVE_LIFT);
+			}
+		}
+		actor.lastYaw = yaw;
+		actor.lastX = x;
+		actor.lastZ = z;
+	}
+
+	/** A creeper in front of the player: she runs to that side of the screen and points it out. */
+	private static void pointOut(ServerPlayer player, Actor actor, long now) {
+		Vec3 eye = player.getEyePosition();
+		Vec3 look = player.getViewVector(1);
+		LivingEntity seen = null;
+		double best = Double.MAX_VALUE;
+		for (LivingEntity mob : player.level().getEntitiesOfClass(LivingEntity.class, player.getBoundingBox().inflate(POINT_RANGE),
+			mob -> mob.getType() == EntityTypes.CREEPER && mob.isAlive())) {
+			Vec3 to = mob.position().subtract(eye);
+			double distance = to.length();
+			if (distance < best && to.normalize().dot(look) > POINT_COS && player.hasLineOfSight(mob)) {
+				best = distance;
+				seen = mob;
+			}
+		}
+		if (seen == null) {
+			return;
+		}
+		double radians = Math.toRadians(player.getYRot());
+		Vec3 to = seen.position().subtract(player.position());
+		boolean right = -to.x * Math.cos(radians) - to.z * Math.sin(radians) > 0;
+		Config config = Config.get();
+		int roam = Math.max(0, config.assistantRoam);
+		int target = right ? roam : config.assistantCrossHotbar ? MIRROR - roam : 0;
+		walk(actor, target, now, RUN_SPEED);
+		actor.pointAt = now + POINT_COOLDOWN_TICKS;
+		Assistant.say(player, "Creeper! On your " + (right ? "right" : "left") + ", there.", Direction.of("surprised", "wave", null, "exclaim", Place.OUT));
+	}
+
 	private static void tick() {
 		long now = Tasks.tick();
 		ThreadLocalRandom random = ThreadLocalRandom.current();
@@ -534,6 +645,7 @@ public final class Stage {
 			Actor actor = actor(player);
 			boolean asleep = Power.asleep(player);
 			turn(player, actor, now, asleep);
+			actor.glitch = glitch(actor.glitch, player.getHealth(), now - actor.hurtAt);
 			if (now >= actor.blinkAt) {
 				actor.blinkUntil = now + BLINK_TICKS;
 				actor.blinkAt = now + 50 + random.nextInt(90);
@@ -635,12 +747,29 @@ public final class Stage {
 					// Out in the rain the air catches her now and then.
 					actor.follow.gust(puff.lift(), puff.side());
 				}
+				carry(player, actor);
+				int rise = pace == null ? 0 : pace.rise();
+				if (pace != null && rise == 0 && actor.lastRise != 0) {
+					// A foot comes down: what hangs on her bounces with it, harder at a run.
+					actor.follow.footfall(actor.walk != null && actor.walk.running() ? RUN_BOUNCE : STEP_BOUNCE);
+				}
+				actor.lastRise = rise;
+				if (!talking && actor.walk == null && actor.leaving < 0 && now >= actor.pointAt && now % POINT_CHECK_TICKS == 0) {
+					pointOut(player, actor, now);
+				}
 				// What the world does to her player does to her: wet weighs her down, water and levitation lift her, wind streams her
 				// towards the hotbar.
 				Conditions.Now feels = Elements.now(player);
+				// Fire chars what she wears a little more each tick it burns, and it fades back slowly once it is out.
+				actor.burnt = player.isOnFire() ? Math.min(1, actor.burnt + BURN_RISE) : Math.max(0, actor.burnt - BURN_FADE);
+				actor.cloth = clothTint(feels.wet(), actor.burnt);
 				actor.follow.feel(feels.wet(), feels.drift(), feels.wind(), onLeft(where(actor)) ? 1 : -1);
 				actor.frames = actor.follow.step(x(actor, now), actor.step.all() + actor.step.upper(), actor.step.headX(), now, actor.step.legs(),
 					Elements.draught(player));
+				if (!data(player).jiggle) {
+					// Bounce switched off: her bust keeps still, while her hair and skirt still move with her.
+					actor.frames = new Frames(Frames.AT_REST, actor.frames.back(), actor.frames.front(), actor.frames.skirt(), actor.frames.legs());
+				}
 			} else {
 				actor.step = Motion.STILL;
 				actor.view = View.FRONT;
@@ -732,24 +861,20 @@ public final class Stage {
 		Look look = worn(player);
 		Pose pose = pose(player, actor, now);
 		Object body = "in";
-		if (actor.lying) {
-			if (allowed(player) && !sheet.lying.empty()) {
-				lit(player, actor, now);
-				body = List.of("lying", asleep(actor, now), look.hair, look.eyes, look.bottom + look.legs + look.top, actor.light);
+		if (Presence.dot(player)) {
+			body = dotAllowed(player) ? List.of("dot", dotColour(player, actor, now), Presence.scale(player)) : "in";
+		} else if (actor.lying) {
+			if (allowed(player) && !sheet.body.empty()) {
+				body = List.of("asleep", x(actor, now), look.eyes, sleepDot(look.eyes, now), Presence.scale(player));
 			}
 		} else if (actor.out) {
 			lit(player, actor, now);
 			body = List.of(pose, x(actor, now), look.hair, look.eyes, look.bottom + look.legs + look.top, actor.light, actor.view, actor.lower,
-				actor.fx == null ? "" : actor.fx, actor.ambient);
+				actor.fx == null ? "" : actor.fx, actor.ambient, actor.glitch > 0 ? now : 0L, actor.cloth, Presence.scale(player));
 		}
 		if (!body.equals(actor.sentBody)) {
 			actor.sentBody = body;
 			ActionBar.send(player);
-		}
-		Object face = List.of(pose.face(), actor.out, look.hair, look.eyes, look.top);
-		if (!face.equals(actor.sentFace)) {
-			actor.sentFace = face;
-			Sidebar.retitle(player);
 		}
 	}
 
@@ -896,6 +1021,43 @@ public final class Stage {
 		return new Pose(new Face(stirring ? "half" : "closed", stirring ? "small" : "smile", "neutral", true), "cheek", sign, 0, 0, 0, 0, frames, "");
 	}
 
+	/** What water and fire do to the colour of her clothes: soaked cloth goes darker and a little blue, charred cloth goes brown-black. */
+	static int clothTint(double wet, double burnt) {
+		double w = Math.clamp(wet, 0, 1);
+		double f = Math.clamp(burnt, 0, 1);
+		int r = (int) Math.round(255 * (1 - 0.40 * w) * (1 - 0.55 * f));
+		int g = (int) Math.round(255 * (1 - 0.37 * w) * (1 - 0.62 * f));
+		int b = (int) Math.round(255 * (1 - 0.28 * w) * (1 - 0.68 * f));
+		return r << 16 | g << 8 | b;
+	}
+
+	/** Her eye colour, breathing between dim and bright while she sleeps. */
+	static int sleepDot(int eyes, long now) {
+		double breath = 0.55 + 0.45 * (0.5 + 0.5 * Math.sin(2 * Math.PI * now / SLEEP_BREATH_TICKS));
+		int r = (int) Math.round((eyes >> 16 & 0xFF) * breath);
+		int g = (int) Math.round((eyes >> 8 & 0xFF) * breath);
+		int b = (int) Math.round((eyes & 0xFF) * breath);
+		return r << 16 | g << 8 | b;
+	}
+
+	/** Her parts torn about for one frame: some slip sideways, some flash a false colour, some drop out and some leave a ghost. */
+	static List<Puppet.Glyph> glitched(List<Puppet.Glyph> glyphs, double amount, long seed) {
+		java.util.Random random = new java.util.Random(seed);
+		List<Puppet.Glyph> out = new java.util.ArrayList<>(glyphs.size() + 4);
+		for (Puppet.Glyph glyph : glyphs) {
+			if (random.nextDouble() < amount * 0.12) {
+				continue;
+			}
+			int slip = random.nextDouble() < amount * 0.6 ? (int) Math.round((random.nextDouble() * 2 - 1) * (2 + 10 * amount)) : 0;
+			int tint = random.nextDouble() < amount * 0.35 ? GLITCH_TINTS[random.nextInt(GLITCH_TINTS.length)] : glyph.rgb();
+			out.add(new Puppet.Glyph(glyph.tile(), glyph.dx() + slip, glyph.dy(), tint));
+			if (random.nextDouble() < amount * 0.15) {
+				out.add(new Puppet.Glyph(glyph.tile(), glyph.dx() + slip + (random.nextBoolean() ? 3 : -3), glyph.dy(), GLITCH_TINTS[random.nextInt(2)]));
+			}
+		}
+		return out;
+	}
+
 	private static MutableComponent text(List<Puppet.Run> runs, Style style) {
 		MutableComponent out = Component.empty();
 		for (Puppet.Run run : runs) {
@@ -916,43 +1078,138 @@ public final class Stage {
 		}
 		long now = Tasks.tick();
 		int half = Glyphs.width(line.getString()) / 2;
-		if (actor.lying) {
-			Parts parts = sheet.lying;
-			if (parts.empty() || !allowed(player)) {
+		double scale = Presence.scale(player);
+		int percent = (int) Math.round(scale * 100);
+		int tile = (int) Math.round(TILE * scale);
+		if (Presence.dot(player) || actor.lying) {
+			if (Presence.dot(player) ? !dotAllowed(player) : sheet.body.empty() || !allowed(player)) {
 				return line;
 			}
-			List<Puppet.Glyph> glyphs = Puppet.glyphs(parts, worn(player), asleep(actor, now), actor.light);
-			return Component.empty().append(line).append(text(Puppet.runs(parts, glyphs, LYING_OFFSET - half, 0), LYING));
+			// As a light, or asleep, she is only a small dot in the colour of her eyes, glowing up and down with her breath.
+			int dot = Glyphs.width(SLEEP_DOT);
+			int at = OFFSET + (Presence.dot(player) ? 0 : screenX(x(actor, now), scale)) + tile / 2 - dot / 2 - half;
+			Style steps = font(sheet.body.pieced() ? "mica" : sized("mica", percent));
+			return Component.empty().append(line).append(Component.literal(Puppet.steps(at)).withStyle(steps))
+				.append(Component.literal(SLEEP_DOT).withStyle(Style.EMPTY.withColor(dotColour(player, actor, now))))
+				.append(Component.literal(Puppet.steps(-at - dot)).withStyle(steps));
 		}
 		Parts parts = parts(sheet, actor.view);
 		if (!actor.out || parts.empty()) {
 			return line;
 		}
 		Pose pose = pose(player, actor, now);
-		int origin = OFFSET + x(actor, now) - half;
-		List<Puppet.Glyph> glyphs = Puppet.glyphs(parts, worn(player), pose, actor.light, actor.lower);
-		MutableComponent out = Component.empty().append(line).append(text(Puppet.runs(parts, glyphs, origin, 0), style(sheet, actor.view)));
+		int origin = OFFSET + screenX(x(actor, now), scale) - half;
+		List<Puppet.Glyph> glyphs = Puppet.glyphs(parts, worn(player), pose, actor.light, actor.lower, actor.cloth);
+		if (actor.glitch > 0) {
+			glyphs = glitched(glyphs, actor.glitch, now ^ player.getUUID().getLeastSignificantBits());
+		}
+		// A set in pieces is laid out at her own size and scaled about her feet by the text shader, so it starts where her own-size
+		// tile would have to start for her scaled self to stand where she belongs.
+		int laid = origin + (int) Math.round(TILE * scale / 2.0) - TILE / 2;
+		MutableComponent out = Component.empty().append(line).append(drawn(parts, glyphs, origin, laid, scale, fontOf(sheet, actor.view)));
 		// What the world does to her drawn over her, in its own font, the same whichever way she faces.
 		Puppet.Glyph effect = actor.fx == null ? null : Puppet.effect(sheet.fx, actor.fx, pose.all(), actor.ambient);
 		if (effect != null) {
-			out.append(text(Puppet.runs(sheet.fx, List.of(effect), origin, 0), FX));
+			out.append(drawn(sheet.fx, List.of(effect), origin, laid, scale, "mica_fx"));
 		}
 		return out;
 	}
 
-	/** The sidebar's title for this player: her portrait in their colours, dim while she is out, and her name in the colour of her eyes. */
-	public static Component title(ServerPlayer player) {
-		Look look = worn(player);
-		MutableComponent out = Component.empty();
-		Parts parts = sheet.face;
-		if (!parts.empty()) {
-			Actor actor = actor(player);
-			Pose pose = pose(player, actor, Tasks.tick());
-			Pose still = new Pose(pose.face(), "side", null, 0, 0, 0, 0);
-			List<Puppet.Glyph> glyphs = Puppet.glyphs(parts, look, still, actor.out ? DIMMED : Puppet.WHITE);
-			out.append(text(Puppet.runs(parts, glyphs, 0, parts.advance), FACE));
+	/**
+	 * Her glyphs as text at this size. A set in pieces starts at {@code laid} and is scaled by the shader, with no shadow, whose
+	 * colour would lose the size it carries. A set of whole tiles starts at {@code origin} in a smaller font of its own.
+	 */
+	private static MutableComponent drawn(Parts parts, List<Puppet.Glyph> glyphs, int origin, int laid, double scale, String font) {
+		if (parts.pieced()) {
+			MutableComponent out = Component.empty();
+			for (Puppet.Run run : Puppet.pieces(parts, glyphs, laid, 0, Puppet.sizeCode(scale))) {
+				out.append(Component.literal(run.glyphs()).withStyle(font(font).withoutShadow().withColor(run.rgb())));
+			}
+			return out;
 		}
-		return out.append(Txt.of(" &#" + Look.hex(look.eyes) + "&l" + Assistant.name().toUpperCase(Locale.ROOT)));
+		int percent = (int) Math.round(scale * 100);
+		return text(Puppet.runs(parts, scaled(parts, glyphs, scale), origin, 0, advance(parts, scale)), font(sized(font, percent)));
+	}
+
+	/** True when she may be shown as a light: the server allows her a figure, the player has not switched her off and Drius is not watching. */
+	static boolean dotAllowed(ServerPlayer player) {
+		return Config.get().assistantBody && !sheet.body.empty() && !OFF.equals(data(player).presence) && !Assistant.silenced(player);
+	}
+
+	/** Her dot: breathing slowly asleep, bright while she talks, and steady in the colour of her eyes otherwise. */
+	static int dotColour(ServerPlayer player, Actor actor, long now) {
+		int eyes = worn(player).eyes;
+		if (Power.asleep(player)) {
+			return sleepDot(eyes, now);
+		}
+		return now < actor.talkUntil ? sleepDot(eyes, now * 6) : eyes;
+	}
+
+	/**
+	 * Where her left edge goes, in GUI pixels right of her usual spot, when she is drawn smaller. Her usual spot stays just clear
+	 * of the hotbar and her spot on its other side moves in by what she lost, so she keeps the same gap on both sides.
+	 */
+	static int screenX(int x, double scale) {
+		int tile = (int) Math.round(TILE * scale);
+		if (x >= 0) {
+			return (int) Math.round(x * scale);
+		}
+		if (x <= MIRROR) {
+			return -(2 * OFFSET + tile) - (int) Math.round((MIRROR - x) * scale);
+		}
+		return (int) Math.round(x * (2.0 * OFFSET + tile) / (2.0 * OFFSET + TILE));
+	}
+
+	/**
+	 * Her glyphs moved sideways by the share of a GUI pixel they come to at her size. How far down a part is drawn stays a step of
+	 * lift: a set in pieces has a font for each size whose steps grow with her, and a set of whole tiles scales it here.
+	 */
+	static List<Puppet.Glyph> scaled(Parts parts, List<Puppet.Glyph> glyphs, double scale) {
+		if (scale == 1) {
+			return glyphs;
+		}
+		List<Puppet.Glyph> out = new java.util.ArrayList<>(glyphs.size());
+		for (Puppet.Glyph glyph : glyphs) {
+			int dy = parts.pieced() ? glyph.dy() : parts.lift((int) Math.round(glyph.dy() * scale));
+			out.add(new Puppet.Glyph(glyph.tile(), (int) Math.round(glyph.dx() * scale), dy, glyph.rgb()));
+		}
+		return out;
+	}
+
+	/** How far one of her tiles moves the cursor at her size: the width it is drawn at and the one column the client adds. */
+	static int advance(Parts parts, double scale) {
+		return scale >= 1 ? parts.advance : (int) Math.round((parts.advance - 1) * scale) + 1;
+	}
+
+	/** The font of a size of her: the smaller ones are fonts of their own on the same pictures. */
+	static String sized(String font, int percent) {
+		return percent >= 100 ? font : font + "_s" + percent;
+	}
+
+	private static final Map<String, Style> FONTS = new java.util.concurrent.ConcurrentHashMap<>();
+
+	private static Style font(String id) {
+		return FONTS.computeIfAbsent(id, key -> Style.EMPTY.withFont(new FontDescription.Resource(Ids.of(key))).withBold(false).withItalic(false));
+	}
+
+	private static String fontOf(StageSheet sheet, View view) {
+		if (parts(sheet, view) == sheet.body) {
+			return "mica";
+		}
+		return switch (view) {
+			case BACK -> "mica_back";
+			case LEFT -> "mica_left";
+			case RIGHT -> "mica_right";
+			default -> "mica";
+		};
+	}
+
+	/** Shown again from scratch at the next tick, for when how she appears has changed. */
+	static void refresh(ServerPlayer player) {
+		Actor actor = ACTORS.get(player.getUUID());
+		if (actor != null) {
+			actor.sentBody = null;
+		}
 	}
 
 	/** True when she has been drawn walking from both sides, so she can really walk and not only stroll. */

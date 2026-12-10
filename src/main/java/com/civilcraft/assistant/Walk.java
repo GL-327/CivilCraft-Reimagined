@@ -71,12 +71,24 @@ final class Walk {
 	private final int to;
 	private final Gait gait;
 	private final int ticks;
+	/** 1 walks; more runs, the same pictures shown faster over the same ground. */
+	private final double speed;
 
 	Walk(int from, int to, Gait gait) {
+		this(from, to, gait, 1);
+	}
+
+	Walk(int from, int to, Gait gait, double speed) {
 		this.from = from;
 		this.to = to;
 		this.gait = gait;
-		this.ticks = (int) Math.ceil(Math.abs(to - from) * (double) gait.cycleTicks() / gait.stride());
+		this.speed = Math.max(0.1, speed);
+		this.ticks = (int) Math.ceil(Math.abs(to - from) * (double) gait.cycleTicks() / gait.stride() / this.speed);
+	}
+
+	/** True when she is running, not walking. */
+	boolean running() {
+		return speed > 1;
 	}
 
 	int from() {
@@ -111,7 +123,7 @@ final class Walk {
 		if (over(ticksIn)) {
 			return new At(to, Puppet.Frames.AT_REST, null, 0, View.FRONT);
 		}
-		long tick = Math.max(0, ticksIn);
+		long tick = Math.round(Math.max(0, ticksIn) * speed);
 		int covered = (int) Math.min(Math.abs(to - from), Math.round(tick * (double) gait.stride() / gait.cycleTicks()));
 		int frame = (int) (tick / gait.frameTicks() % gait.legs().size());
 		return new At(from + Integer.signum(to - from) * covered, gait.legs().get(frame), gait.arms() ? arm(gait, frame) : null, rise(gait, frame), view());

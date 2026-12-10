@@ -32,6 +32,25 @@ final class Replies {
 	}
 
 	/** A reply taken apart: the text to show, and whether the model asked to be cut off after it. */
+	/** What the model asks to keep about the player, anywhere in its reply. */
+	private static final Pattern REMEMBER = Pattern.compile("(?i)\\s*\\[remember:\\s*([^\\]]*)\\]");
+
+	/** A reply without its [remember: ...] tags, and the facts they held. */
+	record Remembered(String text, List<String> facts) {
+	}
+
+	static Remembered remembered(String raw) {
+		List<String> facts = new java.util.ArrayList<>();
+		Matcher found = REMEMBER.matcher(raw);
+		while (found.find()) {
+			String fact = found.group(1).strip();
+			if (!fact.isEmpty()) {
+				facts.add(fact);
+			}
+		}
+		return new Remembered(found.reset().replaceAll("").strip(), facts);
+	}
+
 	record Parsed(String text, boolean marked) {
 	}
 

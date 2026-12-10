@@ -27,6 +27,12 @@ PX = W / 120.0              # layer pixels to half a pixel of the GUI
 XC = W / 2.0
 TILE = (240, 480)
 SMALL = (120, 240)
+# A tile is shown this many GUI pixels tall at her normal size, starting this far above the line of text so that her feet stay on
+# the bottom edge of the screen. Its texture is 240 by 480: the game's font atlas holds no glyph wider or taller than 256.
+GUI_TALL = 120
+GUI_ASCENT = 55
+# The smaller sizes a player may pick for her, in percent: the same pictures in fonts of their own.
+SMALLER = (75, 50)
 
 ARMS = ('side', 'clasp', 'hips', 'chest', 'cheek', 'think', 'wave', 'wave2', 'cheer', 'cheer2', 'stretch', 'yawn')
 TOPS = ('blouse', 'tucked', 'tube')
@@ -508,8 +514,12 @@ class Limb:
         self.rows_of[:] = 0
         soft_root, soft_joint = 0.05 * self.length, 0.028 * self.length
 
+        # The turn at her shoulder starts from the very top of the limb. Held still above the root, the top rows stayed where
+        # the arm hung while the rest swung away, and showed as a thin strip with its own line across the shoulder.
+        reach = max(1.0, self.root[1] + soft_root - self.first)
+
         def turned_at(y):
-            return (first * smooth((y - (self.root[1] - soft_root)) / (2 * soft_root))
+            return (first * smooth((y - self.first) / reach)
                     + (second - first) * smooth((y - (self.joint[1] - soft_joint)) / (2 * soft_joint)))
 
         tops = list(range(self.first, self.last + 1, self.SLICE))
@@ -536,8 +546,10 @@ class Limb:
             before = np.tan((now - angles[max(i - 1, 0)]) / 2.0)
             after = np.tan((angles[min(i + 1, len(angles) - 1)] - now) / 2.0)
             self.slice(paint, float(y), min(y + self.SLICE, self.last + 1.0), here, place, now, before, after)
-        if abs(second - first) > 0.12:                  # her shoulder is left as it is: its line runs on into her body
+        if abs(second - first) > 0.12:
             self.rounded(paint, knots['joint'][0], knots['joint'][1] * 1.6 + 8 * K)
+        if abs(first) > 0.12 and 'root' in knots:       # a raised shoulder is made round again where the turn starts
+            self.rounded(paint, knots['root'][0], knots['root'][1] * 1.2 + 4 * K)
         if not lift_lower:
             return paint, None
         lower = (self.rows_of >= self.joint[1] + soft_joint + 2).astype(np.float32)[..., None]
@@ -1130,7 +1142,7 @@ MOST = 256                  # the tallest a glyph may be
 def band(part, picture, to_gui, ascent, lifts):
     """The rows of a tile its glyph keeps. They reach down to the line of the text at the lowest lift, as a font asks of a glyph."""
     box = picture.getbbox() or (0, 0, 1, 1)
-    least = (ascent - min(lifts)) * to_gui
+    least = int(np.ceil((ascent - min(lifts)) * to_gui))
     low = max(-(-box[3] // BAND) * BAND, -(-least // BAND) * BAND)
     low = min(low, picture.size[1])
     high = min(box[1] // BAND * BAND, low - BAND)
@@ -1143,9 +1155,10 @@ def band(part, picture, to_gui, ascent, lifts):
 
 
 def write_set(name, parts, order, size, shown, ascent, lifts, banded=False):
-    """One font: the sheets of tiles, a glyph for every tile at every lift, and the steps."""
+    """One font: the sheets of tiles, a glyph for every tile at every lift, and the steps. A banded set also gets a font for each of
+    the SMALLER sizes, on the same sheets."""
     wide, tall = size
-    to_gui = tall // shown
+    to_gui = tall / shown
     folder = os.path.join(ROOT, 'assets', 'civilcraft', 'textures', 'font', name)
     os.makedirs(folder, exist_ok=True)
     for old in os.listdir(folder):
@@ -1161,7 +1174,7 @@ def write_set(name, parts, order, size, shown, ascent, lifts, banded=False):
     for i in range(SPACES):
         advances[chr(0xE000 + i)] = 1 << i
         advances[chr(0xE010 + i)] = -(1 << i)
-    providers = [{'type': 'space', 'advances': advances}]
+    sheets = []
     groups = {}
     for number, (part, picture) in enumerate(pictures):
         rows = band(part, picture, to_gui, ascent, lifts) if banded else (0, tall)
@@ -1180,14 +1193,28 @@ def write_set(name, parts, order, size, shown, ascent, lifts, banded=False):
             file = 'sheet_%d.png' % count
             count += 1
             sheet.save(os.path.join(folder, file), optimize=True)
-            for at, lift in enumerate(lifts):
-                providers.append({'type': 'bitmap', 'file': 'civilcraft:font/%s/%s' % (name, file), 'ascent': ascent - high // to_gui - lift,
-                                  'height': (low - high) // to_gui, 'chars': [''.join(chr(FIRST + at * 0x100 + number) for number, _ in chunk)]})
+            sheets.append((file, high, low, chunk))
     if len(pictures) > 0x100:
         raise ValueError('%s has %d tiles: a lift holds 256' % (name, len(pictures)))
-    with text_file(os.path.join(ROOT, 'assets', 'civilcraft', 'font', name + '.json')) as out:
-        json.dump({'providers': providers}, out, indent=1)
-        out.write('\n')
+
+    def providers(percent):
+        # A smaller her is the same sheets shown at fewer GUI pixels. Her top comes down by what she lost, so her feet stay put.
+        small = shown * percent // 100
+        top = ascent - (shown - small)
+        out = [{'type': 'space', 'advances': advances}]
+        for file, high, low, chunk in sheets:
+            for at, lift in enumerate(lifts):
+                out.append({'type': 'bitmap', 'file': 'civilcraft:font/%s/%s' % (name, file), 'ascent': top - high * small // tall - lift,
+                            'height': (low - high) * small // tall, 'chars': [''.join(chr(FIRST + at * 0x100 + number) for number, _ in chunk)]})
+        return out
+
+    for percent in (100,) + (SMALLER if banded else ()):
+        if banded and BAND * (shown * percent // 100) % tall:
+            raise ValueError('%s at %d%%: a band is not a whole number of GUI pixels' % (name, percent))
+        suffix = '' if percent == 100 else '_s%d' % percent
+        with text_file(os.path.join(ROOT, 'assets', 'civilcraft', 'font', name + suffix + '.json')) as out:
+            json.dump({'providers': providers(percent)}, out, indent=1)
+            out.write('\n')
     listed = {}
     for part_name, form_name in keys:
         listed.setdefault(part_name, {})[form_name] = numbers[id(parts[(part_name, form_name)])]
@@ -1195,17 +1222,25 @@ def write_set(name, parts, order, size, shown, ascent, lifts, banded=False):
             'tint': {n: TINT[n] for n in order if n in TINT and n in listed}, 'group': {n: GROUP.get(n, 'head') for n in listed}, 'parts': listed}
 
 
+def write_pieces(name, parts, order):
+    """Her set in pieces for the text shader: see tools/mica_pieces.py."""
+    import mica_pieces
+    return mica_pieces.write_pieces(name, parts, order)
+
+
 def text_file(path):
     os.makedirs(os.path.dirname(path), exist_ok=True)
     return open(path, 'w', encoding='ascii', newline='\n')
 
 
-def build():
+def build(size=TILE):
+    """Her sets as tiles of this size: the game's size to look at, or the size of her layers for export, twice the detail."""
     parts = layers()
-    body = tiles(parts)
-    body.update(signs('emote', EMOTES, 2))
-    behind = tiles(back_parts(parts))
-    behind.update(signs('emote', EMOTES, 2))
+    times = 2 * size[1] // TILE[1]
+    body = tiles(parts, size)
+    body.update(signs('emote', EMOTES, times))
+    behind = tiles(back_parts(parts), size)
+    behind.update(signs('emote', EMOTES, times))
     asleep = {key: turned(tile) for key, tile in tiles(asleep_parts(parts), SMALL).items()}
     figure = np.asarray(turned(shrink(parts[('hair_back', 'default')], SMALL)))[..., 3]
     ground = int(np.nonzero(figure.any(axis=1))[0][-1]) + 1
@@ -1217,12 +1252,12 @@ def build():
 
 
 def export():
-    _, body, face, asleep, ground, behind = build()
-    sets = {'body': write_set('mica', body, ORDER, TILE, 120, 55, LIFTS, banded=True),
+    _, body, face, asleep, ground, behind = build((W, H))
+    sets = {'body': write_pieces('mica', body, ORDER),
             'face': write_set('mica_face', face, FACE_ORDER, (52, 64), 16, 12, (0,)),
             # Lying down she is half as tall on the screen as she is long. The ground she lies on goes where her feet stand.
             'lying': write_set('mica_lying', asleep, LYING_ORDER, (240, 120), 60, int(round(ground / 2.0)) - 62, (0,)),
-            'back': write_set('mica_back', behind, BEHIND_ORDER, TILE, 120, 55, LIFTS, banded=True)}
+            'back': write_pieces('mica_back', behind, BEHIND_ORDER)}
     import mica_side                    # her from either side: the sets left and right
     sets.update(mica_side.export())
     import mica_fx                      # what happens to her player, drawn over her: the set fx

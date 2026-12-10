@@ -159,9 +159,15 @@ public final class Config {
 	public int assistantThreads = 0;
 	/** Layers to run on a GPU; 0 keeps everything on the CPU. */
 	public int assistantGpuLayers = 0;
-	/** An OpenAI compatible base URL such as http://localhost:11434/v1 (a local Ollama). When set and answering it is used first. */
+	/** An OpenAI compatible base URL such as http://127.0.0.1:11434/v1 (a local Ollama; on Windows "localhost" costs seconds a call). When set and answering it is used first. */
 	public String assistantEndpoint = "";
 	public String assistantEndpointModel = "";
+	/** False asks the endpoint's model not to think before it answers (Qwen3 and the like), which makes her much quicker. */
+	public boolean assistantEndpointThink = true;
+	/** The lines she says by herself are put in her own words by the endpoint's model first, and said as written when it is not quick enough. */
+	public boolean assistantVoiceLines = true;
+	/** How long a line she says by herself may wait for the model before she says it as written. */
+	public int assistantLineMillis = 2500;
 	/** Show the assistant in person beside the hotbar while she speaks. A player can still switch her off with /ai body off. */
 	public boolean assistantBody = true;
 	/** The small sounds she makes while she speaks. A player can still switch them off with /ai voice off. */
@@ -255,6 +261,8 @@ public final class Config {
 				if (loaded != null) {
 					// Further than this and she walks off the screen.
 					loaded.assistantRoam = Math.clamp(loaded.assistantRoam, 0, MAX_ROAM);
+					// Shorter and the model never makes it; longer and her lines lag what made her say them.
+					loaded.assistantLineMillis = Math.clamp(loaded.assistantLineMillis, 300, 10_000);
 					// A file that wrote null for these reads as having none.
 					loaded.assistantWardrobe = loaded.assistantWardrobe == null ? new LinkedHashMap<>() : new LinkedHashMap<>(loaded.assistantWardrobe);
 					loaded.assistantPersonality = loaded.assistantPersonality == null ? "default" : loaded.assistantPersonality;

@@ -16,8 +16,13 @@ import net.minecraft.server.level.ServerPlayer;
 public final class Assistant {
 	static final ProfileKey<AssistantData> DATA = ProfileKey.of("assistant", AssistantData.class, AssistantData::new);
 	private static final int STATUS_ORDER = 90;
+	/** The last line of the sidebar. */
+	private static final int ROUTED_ORDER = 99;
 	/** What she said lately by herself, for the next question. */
 	static final Said SAID = new Said();
+	/** When each player last spoke to her, and how long after that what she says still counts as an answer. */
+	private static final java.util.Map<java.util.UUID, Long> TOUCHED = new java.util.concurrent.ConcurrentHashMap<>();
+	private static final long ASKED_MILLIS = 20_000;
 
 	private static volatile Predicate<ServerPlayer> driusAvailable = player -> false;
 	private static volatile Predicate<ServerPlayer> silencer = player -> false;
@@ -46,8 +51,9 @@ public final class Assistant {
 	public static void init() {
 		Sidebar.addLine(STATUS_ORDER, player -> Txt.of(AiCommand.thinking(player.getUUID()) && !Reboot.active(player) ? eyeColour(player) + "◌ &7thinking" : Reboot.statusText(player)));
 		Sidebar.addLine(STATUS_ORDER - 1, player -> Power.sidebar(player));
-		// The display is hers to light: it is off until the player asks for it, and it goes dark while she sleeps.
-		Sidebar.setGate(Power::display);
+		Sidebar.addLine(ROUTED_ORDER, Assistant::routedBy);
+		// The CIVILCRAFT sidebar is the chip's own display: on unless the player turns it off, and lit while she sleeps.
+		Sidebar.setGate(player -> Profiles.of(player).get(DATA).ui || Power.inTunnel(player));
 		ActionBar.setGate(Power::display);
 		Power.init();
 		Reboot.init();
@@ -64,6 +70,7 @@ public final class Assistant {
 		WayHome.init();
 		Bond.init();
 		Notice.init();
+		Jailbreak.init();
 		Stage.init();
 		AiCommand.init();
 		Wardrobe.init();
@@ -88,10 +95,29 @@ public final class Assistant {
 	}
 
 	/**
-	 * Says the line in chat, and she acts it out the way the direction says. Asleep, the words still reach the player but she does not
-	 * stir. It is kept for a few minutes as something she said by herself, so the next question can ask about it.
+	 * Says the line in chat, and she acts it out the way the direction says. The line is what she means: the model puts it in her
+	 * own words first when it can do that quickly ({@link Voiced}). Asleep, the words still reach the player but she does not stir.
 	 */
 	public static void say(ServerPlayer player, String text, Direction direction) {
+		// Told to keep to herself, she says only what answers something the player just did with her.
+		if (!Profiles.of(player).get(DATA).chatty && !asked(player)) {
+			return;
+		}
+		Voiced.say(player, text, direction);
+	}
+
+	/** The player just spoke to her, with a command or in one of her menus: what she says for a while is an answer, not a remark. */
+	static void touched(ServerPlayer player) {
+		TOUCHED.put(player.getUUID(), System.currentTimeMillis());
+	}
+
+	static boolean asked(ServerPlayer player) {
+		Long at = TOUCHED.get(player.getUUID());
+		return at != null && System.currentTimeMillis() - at < ASKED_MILLIS;
+	}
+
+	/** The line as it is finally said. It is kept for a few minutes as something she said by herself, so the next question can ask about it. */
+	static void spoken(ServerPlayer player, String text, Direction direction) {
 		SAID.add(player.getUUID(), text, System.currentTimeMillis());
 		answer(player, text, direction);
 	}
@@ -116,8 +142,13 @@ public final class Assistant {
 		return Component.literal(text.substring(0, glitch)).append(Txt.of(text.substring(glitch)));
 	}
 
-	/** The sidebar title for this player: her portrait, then her name. */
+	/** The sidebar title: the chip's own display, CIVILCRAFT. Only its bottom line says who runs it. */
 	public static Component title(ServerPlayer player) {
-		return Stage.title(player);
+		return Txt.of("&f&lCIVILCRAFT");
+	}
+
+	/** The bottom line of the sidebar: who routes it, in the colour of her eyes. */
+	private static Component routedBy(ServerPlayer player) {
+		return Txt.of("&8⌁ routed via " + eyeColour(player) + name());
 	}
 }

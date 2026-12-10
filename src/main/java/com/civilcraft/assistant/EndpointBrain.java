@@ -11,6 +11,7 @@ import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.time.Duration;
+import java.util.List;
 import java.util.concurrent.CompletableFuture;
 
 /** For owners with a GPU: any OpenAI compatible server, such as a local Ollama at http://localhost:11434/v1. Same prompt as the local model. */
@@ -41,11 +42,18 @@ final class EndpointBrain implements Brain {
 	}
 
 	static String body(Request request, String model) {
+		return body(request, model, true);
+	}
+
+	/** Without thinking, the last turn carries Qwen3's "/no_think" and Ollama is told the same; other servers ignore both. */
+	static String body(Request request, String model, boolean think) {
 		JsonArray messages = new JsonArray();
-		for (Prompt.Message message : Prompt.messages(request)) {
+		List<Prompt.Message> turns = Prompt.messages(request);
+		for (int i = 0; i < turns.size(); i++) {
+			Prompt.Message message = turns.get(i);
 			JsonObject json = new JsonObject();
 			json.addProperty("role", message.role());
-			json.addProperty("content", message.content());
+			json.addProperty("content", !think && i == turns.size() - 1 ? message.content() + "\n/no_think" : message.content());
 			messages.add(json);
 		}
 		JsonObject body = new JsonObject();
@@ -58,6 +66,9 @@ final class EndpointBrain implements Brain {
 		Prompt.STOPS.forEach(stops::add);
 		body.add("stop", stops);
 		body.addProperty("stream", false);
+		if (!think) {
+			body.addProperty("think", false);
+		}
 		return body.toString();
 	}
 
@@ -82,9 +93,54 @@ final class EndpointBrain implements Brain {
 	@Override
 	public CompletableFuture<String> reply(Request request) {
 		Config config = Config.get();
+		return send(body(request, config.assistantEndpointModel, config.assistantEndpointThink));
+	}
+
+	/**
+	 * The system prompt for a line she says by herself. It is short and of its own: under her whole prompt the model hands the line
+	 * back word for word.
+	 */
+	static final String REPHRASE = "You are %s, a warm, playful, slightly smug anime girl AI who lives in the chip in the player's head in a Minecraft world."
+		+ " You get a line you are about to say to the player. Rewrite it in your own voice with different wording, the same meaning and about the same"
+		+ " length. Keep every name, number, quoted title and /command exactly as written. Reply with the rewritten line only, no quotes and no tags.";
+
+	static String rephraseBody(String line, String name, String personality, String model, boolean think) {
+		JsonArray messages = new JsonArray();
+		JsonObject system = new JsonObject();
+		system.addProperty("role", "system");
+		system.addProperty("content", REPHRASE.formatted(name) + (personality.isBlank() ? "" : " Your personality: " + personality));
+		messages.add(system);
+		JsonObject user = new JsonObject();
+		user.addProperty("role", "user");
+		user.addProperty("content", think ? line : line + "\n/no_think");
+		messages.add(user);
+		JsonObject body = new JsonObject();
+		body.addProperty("model", model);
+		body.add("messages", messages);
+		body.addProperty("max_tokens", REPHRASE_TOKENS);
+		body.addProperty("temperature", REPHRASE_TEMPERATURE);
+		body.addProperty("top_p", 0.95);
+		body.addProperty("stream", false);
+		if (!think) {
+			body.addProperty("think", false);
+		}
+		return body.toString();
+	}
+
+	/** Her own words for a line she is about to say by herself. */
+	CompletableFuture<String> rephrase(String line, String personality) {
+		Config config = Config.get();
+		return send(rephraseBody(line, Assistant.name(), personality, config.assistantEndpointModel, config.assistantEndpointThink));
+	}
+
+	private static final int REPHRASE_TOKENS = 120;
+	private static final double REPHRASE_TEMPERATURE = 0.9;
+
+	private CompletableFuture<String> send(String body) {
+		Config config = Config.get();
 		HttpRequest http;
 		try {
-			http = request(config.assistantEndpoint, config.assistantEndpointKey, body(request, config.assistantEndpointModel));
+			http = request(config.assistantEndpoint, config.assistantEndpointKey, body);
 		} catch (RuntimeException error) {
 			// A bad address in the config must fail like a server that is down, not escape into the command.
 			failed(error);
@@ -106,6 +162,34 @@ final class EndpointBrain implements Brain {
 				lastError = "";
 			}
 		});
+	}
+
+	/** A one-token request that makes the endpoint load its model, so the first real question does not wait for that. Errors are ignored. */
+	void warm() {
+		Config config = Config.get();
+		if (!configured()) {
+			return;
+		}
+		JsonArray messages = new JsonArray();
+		JsonObject hello = new JsonObject();
+		hello.addProperty("role", "user");
+		hello.addProperty("content", "hi");
+		messages.add(hello);
+		JsonObject body = new JsonObject();
+		body.addProperty("model", config.assistantEndpointModel);
+		body.add("messages", messages);
+		body.addProperty("max_tokens", 1);
+		body.addProperty("stream", false);
+		try {
+			HttpRequest.Builder http = HttpRequest.newBuilder(URI.create(url(config.assistantEndpoint.strip()))).timeout(Duration.ofMinutes(3))
+				.header("Content-Type", "application/json");
+			if (!config.assistantEndpointKey.isBlank()) {
+				http.header("Authorization", "Bearer " + config.assistantEndpointKey.strip());
+			}
+			client.sendAsync(http.POST(HttpRequest.BodyPublishers.ofString(body.toString())).build(), HttpResponse.BodyHandlers.discarding());
+		} catch (RuntimeException ignored) {
+			// A bad address shows up on the first real question instead.
+		}
 	}
 
 	private void failed(Throwable error) {

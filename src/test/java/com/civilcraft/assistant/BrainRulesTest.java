@@ -251,14 +251,16 @@ class BrainRulesTest {
 	}
 
 	@Test
-	void historyKeepsTheLastFourPerPersona() {
+	void historyKeepsFortyAndPromptsTheLastTwelvePerPersona() {
 		AssistantData data = new AssistantData();
-		for (int i = 0; i < 9; i++) {
+		for (int i = 0; i < 50; i++) {
 			data.remember("assistant", "q" + i, "a" + i);
 		}
 		data.remember("drius", "x", "y");
-		assertEquals(4, data.exchanges("assistant").size());
-		assertEquals("q5", data.exchanges("assistant").getFirst().user());
+		assertEquals(AssistantData.STORED, data.history.get("assistant").size());
+		assertEquals("q10", data.history.get("assistant").getFirst().user);
+		assertEquals(AssistantData.KEEP, data.exchanges("assistant").size());
+		assertEquals("q38", data.exchanges("assistant").getFirst().user());
 		assertEquals(1, data.exchanges("drius").size());
 	}
 

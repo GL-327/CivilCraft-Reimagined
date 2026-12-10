@@ -33,6 +33,7 @@ final class Wardrobe extends Menu {
 	private static final int SURPRISE = 45;
 	private static final int VOICE = 47;
 	private static final int DONE = 49;
+	private static final int APPEAR = 51;
 	private static final int HINT = 53;
 
 	private Wardrobe(ServerPlayer player) {
@@ -123,6 +124,8 @@ final class Wardrobe extends Menu {
 			}
 			refresh();
 		});
+		set(APPEAR, Icon.of(Items.SPYGLASS).name("&fHow I appear").lore("&7As myself, a small light or words only,", "&7my size, bounce and how chatty I am.",
+			"&eClick to open"), () -> Presence.open(player));
 		set(HINT, Icon.of(Items.PAPER).name("&fAny colour at all").lore("&7/ai look hair #b98ce0", "&7/ai look eyes #5aa8ff",
 			"&7Her name and her lines take the colour of her eyes."));
 		closeButton(DONE);

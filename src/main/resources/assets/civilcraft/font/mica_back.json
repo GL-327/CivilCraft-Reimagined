@@ -28,1702 +28,646 @@
   {
    "type": "bitmap",
    "file": "civilcraft:font/mica_back/sheet_0.png",
-   "ascent": 58,
-   "height": 60,
+   "ascent": 6,
+   "height": 6,
    "chars": [
-    "\ue187\ue189\ue18a\ue18b\ue18c"
-   ]
-  },
-  {
-   "type": "bitmap",
-   "file": "civilcraft:font/mica_back/sheet_0.png",
-   "ascent": 57,
-   "height": 60,
-   "chars": [
-    "\ue287\ue289\ue28a\ue28b\ue28c"
-   ]
-  },
-  {
-   "type": "bitmap",
-   "file": "civilcraft:font/mica_back/sheet_0.png",
-   "ascent": 56,
-   "height": 60,
-   "chars": [
-    "\ue387\ue389\ue38a\ue38b\ue38c"
-   ]
-  },
-  {
-   "type": "bitmap",
-   "file": "civilcraft:font/mica_back/sheet_0.png",
-   "ascent": 55,
-   "height": 60,
-   "chars": [
-    "\ue487\ue489\ue48a\ue48b\ue48c"
-   ]
-  },
-  {
-   "type": "bitmap",
-   "file": "civilcraft:font/mica_back/sheet_0.png",
-   "ascent": 54,
-   "height": 60,
-   "chars": [
-    "\ue587\ue589\ue58a\ue58b\ue58c"
-   ]
-  },
-  {
-   "type": "bitmap",
-   "file": "civilcraft:font/mica_back/sheet_0.png",
-   "ascent": 53,
-   "height": 60,
-   "chars": [
-    "\ue687\ue689\ue68a\ue68b\ue68c"
-   ]
-  },
-  {
-   "type": "bitmap",
-   "file": "civilcraft:font/mica_back/sheet_0.png",
-   "ascent": 52,
-   "height": 60,
-   "chars": [
-    "\ue787\ue789\ue78a\ue78b\ue78c"
+    "\udb80\udd44"
    ]
   },
   {
    "type": "bitmap",
    "file": "civilcraft:font/mica_back/sheet_1.png",
-   "ascent": 54,
-   "height": 56,
+   "ascent": 9,
+   "height": 9,
    "chars": [
-    "\ue179\ue17a\ue17b\ue17c\ue17d\ue17e\ue17f\ue180"
-   ]
-  },
-  {
-   "type": "bitmap",
-   "file": "civilcraft:font/mica_back/sheet_1.png",
-   "ascent": 53,
-   "height": 56,
-   "chars": [
-    "\ue279\ue27a\ue27b\ue27c\ue27d\ue27e\ue27f\ue280"
-   ]
-  },
-  {
-   "type": "bitmap",
-   "file": "civilcraft:font/mica_back/sheet_1.png",
-   "ascent": 52,
-   "height": 56,
-   "chars": [
-    "\ue379\ue37a\ue37b\ue37c\ue37d\ue37e\ue37f\ue380"
-   ]
-  },
-  {
-   "type": "bitmap",
-   "file": "civilcraft:font/mica_back/sheet_1.png",
-   "ascent": 51,
-   "height": 56,
-   "chars": [
-    "\ue479\ue47a\ue47b\ue47c\ue47d\ue47e\ue47f\ue480"
-   ]
-  },
-  {
-   "type": "bitmap",
-   "file": "civilcraft:font/mica_back/sheet_1.png",
-   "ascent": 50,
-   "height": 56,
-   "chars": [
-    "\ue579\ue57a\ue57b\ue57c\ue57d\ue57e\ue57f\ue580"
-   ]
-  },
-  {
-   "type": "bitmap",
-   "file": "civilcraft:font/mica_back/sheet_1.png",
-   "ascent": 49,
-   "height": 56,
-   "chars": [
-    "\ue679\ue67a\ue67b\ue67c\ue67d\ue67e\ue67f\ue680"
-   ]
-  },
-  {
-   "type": "bitmap",
-   "file": "civilcraft:font/mica_back/sheet_1.png",
-   "ascent": 48,
-   "height": 56,
-   "chars": [
-    "\ue779\ue77a\ue77b\ue77c\ue77d\ue77e\ue77f\ue780"
+    "\udb80\udd40"
    ]
   },
   {
    "type": "bitmap",
    "file": "civilcraft:font/mica_back/sheet_2.png",
-   "ascent": 54,
-   "height": 56,
+   "ascent": 20,
+   "height": 20,
    "chars": [
-    "\ue181\ue182\ue183\ue184\ue185\ue186\ue188\ue18d"
-   ]
-  },
-  {
-   "type": "bitmap",
-   "file": "civilcraft:font/mica_back/sheet_2.png",
-   "ascent": 53,
-   "height": 56,
-   "chars": [
-    "\ue281\ue282\ue283\ue284\ue285\ue286\ue288\ue28d"
-   ]
-  },
-  {
-   "type": "bitmap",
-   "file": "civilcraft:font/mica_back/sheet_2.png",
-   "ascent": 52,
-   "height": 56,
-   "chars": [
-    "\ue381\ue382\ue383\ue384\ue385\ue386\ue388\ue38d"
-   ]
-  },
-  {
-   "type": "bitmap",
-   "file": "civilcraft:font/mica_back/sheet_2.png",
-   "ascent": 51,
-   "height": 56,
-   "chars": [
-    "\ue481\ue482\ue483\ue484\ue485\ue486\ue488\ue48d"
-   ]
-  },
-  {
-   "type": "bitmap",
-   "file": "civilcraft:font/mica_back/sheet_2.png",
-   "ascent": 50,
-   "height": 56,
-   "chars": [
-    "\ue581\ue582\ue583\ue584\ue585\ue586\ue588\ue58d"
-   ]
-  },
-  {
-   "type": "bitmap",
-   "file": "civilcraft:font/mica_back/sheet_2.png",
-   "ascent": 49,
-   "height": 56,
-   "chars": [
-    "\ue681\ue682\ue683\ue684\ue685\ue686\ue688\ue68d"
-   ]
-  },
-  {
-   "type": "bitmap",
-   "file": "civilcraft:font/mica_back/sheet_2.png",
-   "ascent": 48,
-   "height": 56,
-   "chars": [
-    "\ue781\ue782\ue783\ue784\ue785\ue786\ue788\ue78d"
+    "\udb80\udcb3\udb80\udcbf\udb80\udcc1"
    ]
   },
   {
    "type": "bitmap",
    "file": "civilcraft:font/mica_back/sheet_3.png",
-   "ascent": 50,
-   "height": 64,
-   "chars": [
-    "\ue178"
-   ]
-  },
-  {
-   "type": "bitmap",
-   "file": "civilcraft:font/mica_back/sheet_3.png",
-   "ascent": 49,
-   "height": 64,
-   "chars": [
-    "\ue278"
-   ]
-  },
-  {
-   "type": "bitmap",
-   "file": "civilcraft:font/mica_back/sheet_3.png",
-   "ascent": 48,
-   "height": 64,
-   "chars": [
-    "\ue378"
-   ]
-  },
-  {
-   "type": "bitmap",
-   "file": "civilcraft:font/mica_back/sheet_3.png",
-   "ascent": 47,
-   "height": 64,
-   "chars": [
-    "\ue478"
-   ]
-  },
-  {
-   "type": "bitmap",
-   "file": "civilcraft:font/mica_back/sheet_3.png",
-   "ascent": 46,
-   "height": 64,
-   "chars": [
-    "\ue578"
-   ]
-  },
-  {
-   "type": "bitmap",
-   "file": "civilcraft:font/mica_back/sheet_3.png",
-   "ascent": 45,
-   "height": 64,
-   "chars": [
-    "\ue678"
-   ]
-  },
-  {
-   "type": "bitmap",
-   "file": "civilcraft:font/mica_back/sheet_3.png",
-   "ascent": 44,
-   "height": 64,
-   "chars": [
-    "\ue778"
-   ]
-  },
-  {
-   "type": "bitmap",
-   "file": "civilcraft:font/mica_back/sheet_4.png",
-   "ascent": 38,
-   "height": 40,
-   "chars": [
-    "\ue118\ue119\ue11a\ue138"
-   ]
-  },
-  {
-   "type": "bitmap",
-   "file": "civilcraft:font/mica_back/sheet_4.png",
-   "ascent": 37,
-   "height": 40,
-   "chars": [
-    "\ue218\ue219\ue21a\ue238"
-   ]
-  },
-  {
-   "type": "bitmap",
-   "file": "civilcraft:font/mica_back/sheet_4.png",
-   "ascent": 36,
-   "height": 40,
-   "chars": [
-    "\ue318\ue319\ue31a\ue338"
-   ]
-  },
-  {
-   "type": "bitmap",
-   "file": "civilcraft:font/mica_back/sheet_4.png",
-   "ascent": 35,
-   "height": 40,
-   "chars": [
-    "\ue418\ue419\ue41a\ue438"
-   ]
-  },
-  {
-   "type": "bitmap",
-   "file": "civilcraft:font/mica_back/sheet_4.png",
-   "ascent": 34,
-   "height": 40,
-   "chars": [
-    "\ue518\ue519\ue51a\ue538"
-   ]
-  },
-  {
-   "type": "bitmap",
-   "file": "civilcraft:font/mica_back/sheet_4.png",
-   "ascent": 33,
-   "height": 40,
-   "chars": [
-    "\ue618\ue619\ue61a\ue638"
-   ]
-  },
-  {
-   "type": "bitmap",
-   "file": "civilcraft:font/mica_back/sheet_4.png",
-   "ascent": 32,
-   "height": 40,
-   "chars": [
-    "\ue718\ue719\ue71a\ue738"
-   ]
-  },
-  {
-   "type": "bitmap",
-   "file": "civilcraft:font/mica_back/sheet_5.png",
-   "ascent": 26,
-   "height": 28,
-   "chars": [
-    "\ue128"
-   ]
-  },
-  {
-   "type": "bitmap",
-   "file": "civilcraft:font/mica_back/sheet_5.png",
    "ascent": 25,
-   "height": 28,
+   "height": 25,
    "chars": [
-    "\ue228"
+    "\udb80\udc5c\udb80\udc68\udb80\udc6a"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "civilcraft:font/mica_back/sheet_4.png",
+   "ascent": 9,
+   "height": 9,
+   "chars": [
+    "\udb80\udd43"
    ]
   },
   {
    "type": "bitmap",
    "file": "civilcraft:font/mica_back/sheet_5.png",
-   "ascent": 24,
-   "height": 28,
+   "ascent": 18,
+   "height": 18,
    "chars": [
-    "\ue328"
-   ]
-  },
-  {
-   "type": "bitmap",
-   "file": "civilcraft:font/mica_back/sheet_5.png",
-   "ascent": 23,
-   "height": 28,
-   "chars": [
-    "\ue428"
-   ]
-  },
-  {
-   "type": "bitmap",
-   "file": "civilcraft:font/mica_back/sheet_5.png",
-   "ascent": 22,
-   "height": 28,
-   "chars": [
-    "\ue528"
-   ]
-  },
-  {
-   "type": "bitmap",
-   "file": "civilcraft:font/mica_back/sheet_5.png",
-   "ascent": 21,
-   "height": 28,
-   "chars": [
-    "\ue628"
-   ]
-  },
-  {
-   "type": "bitmap",
-   "file": "civilcraft:font/mica_back/sheet_5.png",
-   "ascent": 20,
-   "height": 28,
-   "chars": [
-    "\ue728"
-   ]
-  },
-  {
-   "type": "bitmap",
-   "file": "civilcraft:font/mica_back/sheet_6.png",
-   "ascent": 22,
-   "height": 24,
-   "chars": [
-    "\ue11b\ue11c\ue137\ue148"
-   ]
-  },
-  {
-   "type": "bitmap",
-   "file": "civilcraft:font/mica_back/sheet_6.png",
-   "ascent": 21,
-   "height": 24,
-   "chars": [
-    "\ue21b\ue21c\ue237\ue248"
-   ]
-  },
-  {
-   "type": "bitmap",
-   "file": "civilcraft:font/mica_back/sheet_6.png",
-   "ascent": 20,
-   "height": 24,
-   "chars": [
-    "\ue31b\ue31c\ue337\ue348"
+    "\udb80\udce5\udb80\udce7\udb80\udce9\udb80\udceb\udb80\udced\udb80\udcef\udb80\udcf1\udb80\udd3d"
    ]
   },
   {
    "type": "bitmap",
    "file": "civilcraft:font/mica_back/sheet_6.png",
    "ascent": 19,
-   "height": 24,
+   "height": 19,
    "chars": [
-    "\ue41b\ue41c\ue437\ue448"
-   ]
-  },
-  {
-   "type": "bitmap",
-   "file": "civilcraft:font/mica_back/sheet_6.png",
-   "ascent": 18,
-   "height": 24,
-   "chars": [
-    "\ue51b\ue51c\ue537\ue548"
-   ]
-  },
-  {
-   "type": "bitmap",
-   "file": "civilcraft:font/mica_back/sheet_6.png",
-   "ascent": 17,
-   "height": 24,
-   "chars": [
-    "\ue61b\ue61c\ue637\ue648"
-   ]
-  },
-  {
-   "type": "bitmap",
-   "file": "civilcraft:font/mica_back/sheet_6.png",
-   "ascent": 16,
-   "height": 24,
-   "chars": [
-    "\ue71b\ue71c\ue737\ue748"
+    "\udb80\udcc5\udb80\udcc7\udb80\udd35"
    ]
   },
   {
    "type": "bitmap",
    "file": "civilcraft:font/mica_back/sheet_7.png",
-   "ascent": 18,
+   "ascent": 20,
    "height": 20,
    "chars": [
-    "\ue127\ue147"
+    "\udb80\udca9\udb80\udcab\udb80\udcad\udb80\udcaf\udb80\udcb1\udb80\udcc3\udb80\udcd0\udb80\udcd2\udb80\udcd4\udb80\udcd6\udb80\udcd8\udb80\udcda\udb80\udcdc\udb80\udd09\udb80\udd15\udb80\udd19",
+    "\udb80\udd1d\udb80\udd21\udb80\udd25\udb80\udd29\udb80\udd2d\udb80\udd31\udb80\udd39\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000"
    ]
   },
   {
    "type": "bitmap",
-   "file": "civilcraft:font/mica_back/sheet_7.png",
-   "ascent": 17,
-   "height": 20,
+   "file": "civilcraft:font/mica_back/sheet_8.png",
+   "ascent": 21,
+   "height": 21,
    "chars": [
-    "\ue227\ue247"
+    "\udb80\udd0d\udb80\udd11"
    ]
   },
   {
    "type": "bitmap",
-   "file": "civilcraft:font/mica_back/sheet_7.png",
-   "ascent": 16,
-   "height": 20,
+   "file": "civilcraft:font/mica_back/sheet_9.png",
+   "ascent": 24,
+   "height": 24,
    "chars": [
-    "\ue327\ue347"
+    "\udb80\udc70"
    ]
   },
   {
    "type": "bitmap",
-   "file": "civilcraft:font/mica_back/sheet_7.png",
+   "file": "civilcraft:font/mica_back/sheet_10.png",
+   "ascent": 25,
+   "height": 25,
+   "chars": [
+    "\udb80\udc52\udb80\udc54\udb80\udc56\udb80\udc58\udb80\udc5a\udb80\udc6c"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "civilcraft:font/mica_back/sheet_11.png",
+   "ascent": 32,
+   "height": 32,
+   "chars": [
+    "\udb80\udd07\udb80\udd0b\udb80\udd0f\udb80\udd13\udb80\udd17\udb80\udd1b\udb80\udd1f\udb80\udd23\udb80\udd27\udb80\udd2b\udb80\udd2f\udb80\udd33\udb80\udd37\udb80\udd3b"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "civilcraft:font/mica_back/sheet_12.png",
+   "ascent": 8,
+   "height": 8,
+   "chars": [
+    "\udb80\udd42"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "civilcraft:font/mica_back/sheet_13.png",
+   "ascent": 24,
+   "height": 24,
+   "chars": [
+    "\udb80\udc6e"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "civilcraft:font/mica_back/sheet_14.png",
+   "ascent": 3,
+   "height": 3,
+   "chars": [
+    "\udb80\udd3f"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "civilcraft:font/mica_back/sheet_15.png",
+   "ascent": 5,
+   "height": 5,
+   "chars": [
+    "\udb80\udcb9\udb80\udd3e"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "civilcraft:font/mica_back/sheet_16.png",
+   "ascent": 8,
+   "height": 8,
+   "chars": [
+    "\udb80\udd41"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "civilcraft:font/mica_back/sheet_17.png",
+   "ascent": 13,
+   "height": 13,
+   "chars": [
+    "\udb80\udc74\udb80\udc78\udb80\udc7c\udb80\udc80\udb80\udc84\udb80\udc88\udb80\udc9b\udb80\udc9f"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "civilcraft:font/mica_back/sheet_18.png",
    "ascent": 15,
-   "height": 20,
+   "height": 15,
    "chars": [
-    "\ue427\ue447"
-   ]
-  },
-  {
-   "type": "bitmap",
-   "file": "civilcraft:font/mica_back/sheet_7.png",
-   "ascent": 14,
-   "height": 20,
-   "chars": [
-    "\ue527\ue547"
-   ]
-  },
-  {
-   "type": "bitmap",
-   "file": "civilcraft:font/mica_back/sheet_7.png",
-   "ascent": 13,
-   "height": 20,
-   "chars": [
-    "\ue627\ue647"
-   ]
-  },
-  {
-   "type": "bitmap",
-   "file": "civilcraft:font/mica_back/sheet_7.png",
-   "ascent": 12,
-   "height": 20,
-   "chars": [
-    "\ue727\ue747"
-   ]
-  },
-  {
-   "type": "bitmap",
-   "file": "civilcraft:font/mica_back/sheet_8.png",
-   "ascent": 14,
-   "height": 16,
-   "chars": [
-    "\ue125\ue126\ue136\ue145\ue146"
-   ]
-  },
-  {
-   "type": "bitmap",
-   "file": "civilcraft:font/mica_back/sheet_8.png",
-   "ascent": 13,
-   "height": 16,
-   "chars": [
-    "\ue225\ue226\ue236\ue245\ue246"
-   ]
-  },
-  {
-   "type": "bitmap",
-   "file": "civilcraft:font/mica_back/sheet_8.png",
-   "ascent": 12,
-   "height": 16,
-   "chars": [
-    "\ue325\ue326\ue336\ue345\ue346"
-   ]
-  },
-  {
-   "type": "bitmap",
-   "file": "civilcraft:font/mica_back/sheet_8.png",
-   "ascent": 11,
-   "height": 16,
-   "chars": [
-    "\ue425\ue426\ue436\ue445\ue446"
-   ]
-  },
-  {
-   "type": "bitmap",
-   "file": "civilcraft:font/mica_back/sheet_8.png",
-   "ascent": 10,
-   "height": 16,
-   "chars": [
-    "\ue525\ue526\ue536\ue545\ue546"
-   ]
-  },
-  {
-   "type": "bitmap",
-   "file": "civilcraft:font/mica_back/sheet_8.png",
-   "ascent": 9,
-   "height": 16,
-   "chars": [
-    "\ue625\ue626\ue636\ue645\ue646"
-   ]
-  },
-  {
-   "type": "bitmap",
-   "file": "civilcraft:font/mica_back/sheet_8.png",
-   "ascent": 8,
-   "height": 16,
-   "chars": [
-    "\ue725\ue726\ue736\ue745\ue746"
-   ]
-  },
-  {
-   "type": "bitmap",
-   "file": "civilcraft:font/mica_back/sheet_9.png",
-   "ascent": 14,
-   "height": 20,
-   "chars": [
-    "\ue144"
-   ]
-  },
-  {
-   "type": "bitmap",
-   "file": "civilcraft:font/mica_back/sheet_9.png",
-   "ascent": 13,
-   "height": 20,
-   "chars": [
-    "\ue244"
-   ]
-  },
-  {
-   "type": "bitmap",
-   "file": "civilcraft:font/mica_back/sheet_9.png",
-   "ascent": 12,
-   "height": 20,
-   "chars": [
-    "\ue344"
-   ]
-  },
-  {
-   "type": "bitmap",
-   "file": "civilcraft:font/mica_back/sheet_9.png",
-   "ascent": 11,
-   "height": 20,
-   "chars": [
-    "\ue444"
-   ]
-  },
-  {
-   "type": "bitmap",
-   "file": "civilcraft:font/mica_back/sheet_9.png",
-   "ascent": 10,
-   "height": 20,
-   "chars": [
-    "\ue544"
-   ]
-  },
-  {
-   "type": "bitmap",
-   "file": "civilcraft:font/mica_back/sheet_9.png",
-   "ascent": 9,
-   "height": 20,
-   "chars": [
-    "\ue644"
-   ]
-  },
-  {
-   "type": "bitmap",
-   "file": "civilcraft:font/mica_back/sheet_9.png",
-   "ascent": 8,
-   "height": 20,
-   "chars": [
-    "\ue744"
-   ]
-  },
-  {
-   "type": "bitmap",
-   "file": "civilcraft:font/mica_back/sheet_10.png",
-   "ascent": 14,
-   "height": 24,
-   "chars": [
-    "\ue124\ue13e\ue13f\ue140\ue141\ue142\ue143\ue149"
-   ]
-  },
-  {
-   "type": "bitmap",
-   "file": "civilcraft:font/mica_back/sheet_10.png",
-   "ascent": 13,
-   "height": 24,
-   "chars": [
-    "\ue224\ue23e\ue23f\ue240\ue241\ue242\ue243\ue249"
-   ]
-  },
-  {
-   "type": "bitmap",
-   "file": "civilcraft:font/mica_back/sheet_10.png",
-   "ascent": 12,
-   "height": 24,
-   "chars": [
-    "\ue324\ue33e\ue33f\ue340\ue341\ue342\ue343\ue349"
-   ]
-  },
-  {
-   "type": "bitmap",
-   "file": "civilcraft:font/mica_back/sheet_10.png",
-   "ascent": 11,
-   "height": 24,
-   "chars": [
-    "\ue424\ue43e\ue43f\ue440\ue441\ue442\ue443\ue449"
-   ]
-  },
-  {
-   "type": "bitmap",
-   "file": "civilcraft:font/mica_back/sheet_10.png",
-   "ascent": 10,
-   "height": 24,
-   "chars": [
-    "\ue524\ue53e\ue53f\ue540\ue541\ue542\ue543\ue549"
-   ]
-  },
-  {
-   "type": "bitmap",
-   "file": "civilcraft:font/mica_back/sheet_10.png",
-   "ascent": 9,
-   "height": 24,
-   "chars": [
-    "\ue624\ue63e\ue63f\ue640\ue641\ue642\ue643\ue649"
-   ]
-  },
-  {
-   "type": "bitmap",
-   "file": "civilcraft:font/mica_back/sheet_10.png",
-   "ascent": 8,
-   "height": 24,
-   "chars": [
-    "\ue724\ue73e\ue73f\ue740\ue741\ue742\ue743\ue749"
-   ]
-  },
-  {
-   "type": "bitmap",
-   "file": "civilcraft:font/mica_back/sheet_11.png",
-   "ascent": 14,
-   "height": 24,
-   "chars": [
-    "\ue14a\ue14b\ue14c\ue14d"
-   ]
-  },
-  {
-   "type": "bitmap",
-   "file": "civilcraft:font/mica_back/sheet_11.png",
-   "ascent": 13,
-   "height": 24,
-   "chars": [
-    "\ue24a\ue24b\ue24c\ue24d"
-   ]
-  },
-  {
-   "type": "bitmap",
-   "file": "civilcraft:font/mica_back/sheet_11.png",
-   "ascent": 12,
-   "height": 24,
-   "chars": [
-    "\ue34a\ue34b\ue34c\ue34d"
-   ]
-  },
-  {
-   "type": "bitmap",
-   "file": "civilcraft:font/mica_back/sheet_11.png",
-   "ascent": 11,
-   "height": 24,
-   "chars": [
-    "\ue44a\ue44b\ue44c\ue44d"
-   ]
-  },
-  {
-   "type": "bitmap",
-   "file": "civilcraft:font/mica_back/sheet_11.png",
-   "ascent": 10,
-   "height": 24,
-   "chars": [
-    "\ue54a\ue54b\ue54c\ue54d"
-   ]
-  },
-  {
-   "type": "bitmap",
-   "file": "civilcraft:font/mica_back/sheet_11.png",
-   "ascent": 9,
-   "height": 24,
-   "chars": [
-    "\ue64a\ue64b\ue64c\ue64d"
-   ]
-  },
-  {
-   "type": "bitmap",
-   "file": "civilcraft:font/mica_back/sheet_11.png",
-   "ascent": 8,
-   "height": 24,
-   "chars": [
-    "\ue74a\ue74b\ue74c\ue74d"
-   ]
-  },
-  {
-   "type": "bitmap",
-   "file": "civilcraft:font/mica_back/sheet_12.png",
-   "ascent": 14,
-   "height": 28,
-   "chars": [
-    "\ue11e\ue11f\ue120\ue121\ue122\ue123\ue129\ue12a"
-   ]
-  },
-  {
-   "type": "bitmap",
-   "file": "civilcraft:font/mica_back/sheet_12.png",
-   "ascent": 13,
-   "height": 28,
-   "chars": [
-    "\ue21e\ue21f\ue220\ue221\ue222\ue223\ue229\ue22a"
-   ]
-  },
-  {
-   "type": "bitmap",
-   "file": "civilcraft:font/mica_back/sheet_12.png",
-   "ascent": 12,
-   "height": 28,
-   "chars": [
-    "\ue31e\ue31f\ue320\ue321\ue322\ue323\ue329\ue32a"
-   ]
-  },
-  {
-   "type": "bitmap",
-   "file": "civilcraft:font/mica_back/sheet_12.png",
-   "ascent": 11,
-   "height": 28,
-   "chars": [
-    "\ue41e\ue41f\ue420\ue421\ue422\ue423\ue429\ue42a"
-   ]
-  },
-  {
-   "type": "bitmap",
-   "file": "civilcraft:font/mica_back/sheet_12.png",
-   "ascent": 10,
-   "height": 28,
-   "chars": [
-    "\ue51e\ue51f\ue520\ue521\ue522\ue523\ue529\ue52a"
-   ]
-  },
-  {
-   "type": "bitmap",
-   "file": "civilcraft:font/mica_back/sheet_12.png",
-   "ascent": 9,
-   "height": 28,
-   "chars": [
-    "\ue61e\ue61f\ue620\ue621\ue622\ue623\ue629\ue62a"
-   ]
-  },
-  {
-   "type": "bitmap",
-   "file": "civilcraft:font/mica_back/sheet_12.png",
-   "ascent": 8,
-   "height": 28,
-   "chars": [
-    "\ue71e\ue71f\ue720\ue721\ue722\ue723\ue729\ue72a"
-   ]
-  },
-  {
-   "type": "bitmap",
-   "file": "civilcraft:font/mica_back/sheet_13.png",
-   "ascent": 14,
-   "height": 28,
-   "chars": [
-    "\ue12b\ue12c\ue12d\ue135"
-   ]
-  },
-  {
-   "type": "bitmap",
-   "file": "civilcraft:font/mica_back/sheet_13.png",
-   "ascent": 13,
-   "height": 28,
-   "chars": [
-    "\ue22b\ue22c\ue22d\ue235"
-   ]
-  },
-  {
-   "type": "bitmap",
-   "file": "civilcraft:font/mica_back/sheet_13.png",
-   "ascent": 12,
-   "height": 28,
-   "chars": [
-    "\ue32b\ue32c\ue32d\ue335"
-   ]
-  },
-  {
-   "type": "bitmap",
-   "file": "civilcraft:font/mica_back/sheet_13.png",
-   "ascent": 11,
-   "height": 28,
-   "chars": [
-    "\ue42b\ue42c\ue42d\ue435"
-   ]
-  },
-  {
-   "type": "bitmap",
-   "file": "civilcraft:font/mica_back/sheet_13.png",
-   "ascent": 10,
-   "height": 28,
-   "chars": [
-    "\ue52b\ue52c\ue52d\ue535"
-   ]
-  },
-  {
-   "type": "bitmap",
-   "file": "civilcraft:font/mica_back/sheet_13.png",
-   "ascent": 9,
-   "height": 28,
-   "chars": [
-    "\ue62b\ue62c\ue62d\ue635"
-   ]
-  },
-  {
-   "type": "bitmap",
-   "file": "civilcraft:font/mica_back/sheet_13.png",
-   "ascent": 8,
-   "height": 28,
-   "chars": [
-    "\ue72b\ue72c\ue72d\ue735"
-   ]
-  },
-  {
-   "type": "bitmap",
-   "file": "civilcraft:font/mica_back/sheet_14.png",
-   "ascent": 14,
-   "height": 40,
-   "chars": [
-    "\ue134"
-   ]
-  },
-  {
-   "type": "bitmap",
-   "file": "civilcraft:font/mica_back/sheet_14.png",
-   "ascent": 13,
-   "height": 40,
-   "chars": [
-    "\ue234"
-   ]
-  },
-  {
-   "type": "bitmap",
-   "file": "civilcraft:font/mica_back/sheet_14.png",
-   "ascent": 12,
-   "height": 40,
-   "chars": [
-    "\ue334"
-   ]
-  },
-  {
-   "type": "bitmap",
-   "file": "civilcraft:font/mica_back/sheet_14.png",
-   "ascent": 11,
-   "height": 40,
-   "chars": [
-    "\ue434"
-   ]
-  },
-  {
-   "type": "bitmap",
-   "file": "civilcraft:font/mica_back/sheet_14.png",
-   "ascent": 10,
-   "height": 40,
-   "chars": [
-    "\ue534"
-   ]
-  },
-  {
-   "type": "bitmap",
-   "file": "civilcraft:font/mica_back/sheet_14.png",
-   "ascent": 9,
-   "height": 40,
-   "chars": [
-    "\ue634"
-   ]
-  },
-  {
-   "type": "bitmap",
-   "file": "civilcraft:font/mica_back/sheet_14.png",
-   "ascent": 8,
-   "height": 40,
-   "chars": [
-    "\ue734"
-   ]
-  },
-  {
-   "type": "bitmap",
-   "file": "civilcraft:font/mica_back/sheet_15.png",
-   "ascent": 14,
-   "height": 48,
-   "chars": [
-    "\ue12e\ue12f\ue130\ue131\ue132\ue133\ue139\ue13a"
-   ]
-  },
-  {
-   "type": "bitmap",
-   "file": "civilcraft:font/mica_back/sheet_15.png",
-   "ascent": 13,
-   "height": 48,
-   "chars": [
-    "\ue22e\ue22f\ue230\ue231\ue232\ue233\ue239\ue23a"
-   ]
-  },
-  {
-   "type": "bitmap",
-   "file": "civilcraft:font/mica_back/sheet_15.png",
-   "ascent": 12,
-   "height": 48,
-   "chars": [
-    "\ue32e\ue32f\ue330\ue331\ue332\ue333\ue339\ue33a"
-   ]
-  },
-  {
-   "type": "bitmap",
-   "file": "civilcraft:font/mica_back/sheet_15.png",
-   "ascent": 11,
-   "height": 48,
-   "chars": [
-    "\ue42e\ue42f\ue430\ue431\ue432\ue433\ue439\ue43a"
-   ]
-  },
-  {
-   "type": "bitmap",
-   "file": "civilcraft:font/mica_back/sheet_15.png",
-   "ascent": 10,
-   "height": 48,
-   "chars": [
-    "\ue52e\ue52f\ue530\ue531\ue532\ue533\ue539\ue53a"
-   ]
-  },
-  {
-   "type": "bitmap",
-   "file": "civilcraft:font/mica_back/sheet_15.png",
-   "ascent": 9,
-   "height": 48,
-   "chars": [
-    "\ue62e\ue62f\ue630\ue631\ue632\ue633\ue639\ue63a"
-   ]
-  },
-  {
-   "type": "bitmap",
-   "file": "civilcraft:font/mica_back/sheet_15.png",
-   "ascent": 8,
-   "height": 48,
-   "chars": [
-    "\ue72e\ue72f\ue730\ue731\ue732\ue733\ue739\ue73a"
-   ]
-  },
-  {
-   "type": "bitmap",
-   "file": "civilcraft:font/mica_back/sheet_16.png",
-   "ascent": 14,
-   "height": 48,
-   "chars": [
-    "\ue13b\ue13c\ue13d"
-   ]
-  },
-  {
-   "type": "bitmap",
-   "file": "civilcraft:font/mica_back/sheet_16.png",
-   "ascent": 13,
-   "height": 48,
-   "chars": [
-    "\ue23b\ue23c\ue23d"
-   ]
-  },
-  {
-   "type": "bitmap",
-   "file": "civilcraft:font/mica_back/sheet_16.png",
-   "ascent": 12,
-   "height": 48,
-   "chars": [
-    "\ue33b\ue33c\ue33d"
-   ]
-  },
-  {
-   "type": "bitmap",
-   "file": "civilcraft:font/mica_back/sheet_16.png",
-   "ascent": 11,
-   "height": 48,
-   "chars": [
-    "\ue43b\ue43c\ue43d"
-   ]
-  },
-  {
-   "type": "bitmap",
-   "file": "civilcraft:font/mica_back/sheet_16.png",
-   "ascent": 10,
-   "height": 48,
-   "chars": [
-    "\ue53b\ue53c\ue53d"
-   ]
-  },
-  {
-   "type": "bitmap",
-   "file": "civilcraft:font/mica_back/sheet_16.png",
-   "ascent": 9,
-   "height": 48,
-   "chars": [
-    "\ue63b\ue63c\ue63d"
-   ]
-  },
-  {
-   "type": "bitmap",
-   "file": "civilcraft:font/mica_back/sheet_16.png",
-   "ascent": 8,
-   "height": 48,
-   "chars": [
-    "\ue73b\ue73c\ue73d"
-   ]
-  },
-  {
-   "type": "bitmap",
-   "file": "civilcraft:font/mica_back/sheet_17.png",
-   "ascent": 10,
-   "height": 16,
-   "chars": [
-    "\ue16a\ue16b\ue16c\ue16f\ue170\ue171\ue172\ue173"
-   ]
-  },
-  {
-   "type": "bitmap",
-   "file": "civilcraft:font/mica_back/sheet_17.png",
-   "ascent": 9,
-   "height": 16,
-   "chars": [
-    "\ue26a\ue26b\ue26c\ue26f\ue270\ue271\ue272\ue273"
-   ]
-  },
-  {
-   "type": "bitmap",
-   "file": "civilcraft:font/mica_back/sheet_17.png",
-   "ascent": 8,
-   "height": 16,
-   "chars": [
-    "\ue36a\ue36b\ue36c\ue36f\ue370\ue371\ue372\ue373"
-   ]
-  },
-  {
-   "type": "bitmap",
-   "file": "civilcraft:font/mica_back/sheet_17.png",
-   "ascent": 7,
-   "height": 16,
-   "chars": [
-    "\ue46a\ue46b\ue46c\ue46f\ue470\ue471\ue472\ue473"
-   ]
-  },
-  {
-   "type": "bitmap",
-   "file": "civilcraft:font/mica_back/sheet_17.png",
-   "ascent": 6,
-   "height": 16,
-   "chars": [
-    "\ue56a\ue56b\ue56c\ue56f\ue570\ue571\ue572\ue573"
-   ]
-  },
-  {
-   "type": "bitmap",
-   "file": "civilcraft:font/mica_back/sheet_17.png",
-   "ascent": 5,
-   "height": 16,
-   "chars": [
-    "\ue66a\ue66b\ue66c\ue66f\ue670\ue671\ue672\ue673"
-   ]
-  },
-  {
-   "type": "bitmap",
-   "file": "civilcraft:font/mica_back/sheet_17.png",
-   "ascent": 4,
-   "height": 16,
-   "chars": [
-    "\ue76a\ue76b\ue76c\ue76f\ue770\ue771\ue772\ue773"
-   ]
-  },
-  {
-   "type": "bitmap",
-   "file": "civilcraft:font/mica_back/sheet_18.png",
-   "ascent": 10,
-   "height": 16,
-   "chars": [
-    "\ue174\ue175\ue176\ue177"
-   ]
-  },
-  {
-   "type": "bitmap",
-   "file": "civilcraft:font/mica_back/sheet_18.png",
-   "ascent": 9,
-   "height": 16,
-   "chars": [
-    "\ue274\ue275\ue276\ue277"
-   ]
-  },
-  {
-   "type": "bitmap",
-   "file": "civilcraft:font/mica_back/sheet_18.png",
-   "ascent": 8,
-   "height": 16,
-   "chars": [
-    "\ue374\ue375\ue376\ue377"
-   ]
-  },
-  {
-   "type": "bitmap",
-   "file": "civilcraft:font/mica_back/sheet_18.png",
-   "ascent": 7,
-   "height": 16,
-   "chars": [
-    "\ue474\ue475\ue476\ue477"
-   ]
-  },
-  {
-   "type": "bitmap",
-   "file": "civilcraft:font/mica_back/sheet_18.png",
-   "ascent": 6,
-   "height": 16,
-   "chars": [
-    "\ue574\ue575\ue576\ue577"
-   ]
-  },
-  {
-   "type": "bitmap",
-   "file": "civilcraft:font/mica_back/sheet_18.png",
-   "ascent": 5,
-   "height": 16,
-   "chars": [
-    "\ue674\ue675\ue676\ue677"
-   ]
-  },
-  {
-   "type": "bitmap",
-   "file": "civilcraft:font/mica_back/sheet_18.png",
-   "ascent": 4,
-   "height": 16,
-   "chars": [
-    "\ue774\ue775\ue776\ue777"
+    "\udb80\udcb5"
    ]
   },
   {
    "type": "bitmap",
    "file": "civilcraft:font/mica_back/sheet_19.png",
-   "ascent": 10,
-   "height": 20,
+   "ascent": 19,
+   "height": 19,
    "chars": [
-    "\ue11d\ue14e\ue14f\ue150\ue151\ue152\ue153\ue154"
-   ]
-  },
-  {
-   "type": "bitmap",
-   "file": "civilcraft:font/mica_back/sheet_19.png",
-   "ascent": 9,
-   "height": 20,
-   "chars": [
-    "\ue21d\ue24e\ue24f\ue250\ue251\ue252\ue253\ue254"
-   ]
-  },
-  {
-   "type": "bitmap",
-   "file": "civilcraft:font/mica_back/sheet_19.png",
-   "ascent": 8,
-   "height": 20,
-   "chars": [
-    "\ue31d\ue34e\ue34f\ue350\ue351\ue352\ue353\ue354"
-   ]
-  },
-  {
-   "type": "bitmap",
-   "file": "civilcraft:font/mica_back/sheet_19.png",
-   "ascent": 7,
-   "height": 20,
-   "chars": [
-    "\ue41d\ue44e\ue44f\ue450\ue451\ue452\ue453\ue454"
-   ]
-  },
-  {
-   "type": "bitmap",
-   "file": "civilcraft:font/mica_back/sheet_19.png",
-   "ascent": 6,
-   "height": 20,
-   "chars": [
-    "\ue51d\ue54e\ue54f\ue550\ue551\ue552\ue553\ue554"
-   ]
-  },
-  {
-   "type": "bitmap",
-   "file": "civilcraft:font/mica_back/sheet_19.png",
-   "ascent": 5,
-   "height": 20,
-   "chars": [
-    "\ue61d\ue64e\ue64f\ue650\ue651\ue652\ue653\ue654"
-   ]
-  },
-  {
-   "type": "bitmap",
-   "file": "civilcraft:font/mica_back/sheet_19.png",
-   "ascent": 4,
-   "height": 20,
-   "chars": [
-    "\ue71d\ue74e\ue74f\ue750\ue751\ue752\ue753\ue754"
+    "\udb80\udc5e"
    ]
   },
   {
    "type": "bitmap",
    "file": "civilcraft:font/mica_back/sheet_20.png",
-   "ascent": 10,
-   "height": 20,
+   "ascent": 32,
+   "height": 32,
    "chars": [
-    "\ue163\ue164\ue165\ue166\ue167\ue168\ue169\ue16d"
-   ]
-  },
-  {
-   "type": "bitmap",
-   "file": "civilcraft:font/mica_back/sheet_20.png",
-   "ascent": 9,
-   "height": 20,
-   "chars": [
-    "\ue263\ue264\ue265\ue266\ue267\ue268\ue269\ue26d"
-   ]
-  },
-  {
-   "type": "bitmap",
-   "file": "civilcraft:font/mica_back/sheet_20.png",
-   "ascent": 8,
-   "height": 20,
-   "chars": [
-    "\ue363\ue364\ue365\ue366\ue367\ue368\ue369\ue36d"
-   ]
-  },
-  {
-   "type": "bitmap",
-   "file": "civilcraft:font/mica_back/sheet_20.png",
-   "ascent": 7,
-   "height": 20,
-   "chars": [
-    "\ue463\ue464\ue465\ue466\ue467\ue468\ue469\ue46d"
-   ]
-  },
-  {
-   "type": "bitmap",
-   "file": "civilcraft:font/mica_back/sheet_20.png",
-   "ascent": 6,
-   "height": 20,
-   "chars": [
-    "\ue563\ue564\ue565\ue566\ue567\ue568\ue569\ue56d"
-   ]
-  },
-  {
-   "type": "bitmap",
-   "file": "civilcraft:font/mica_back/sheet_20.png",
-   "ascent": 5,
-   "height": 20,
-   "chars": [
-    "\ue663\ue664\ue665\ue666\ue667\ue668\ue669\ue66d"
-   ]
-  },
-  {
-   "type": "bitmap",
-   "file": "civilcraft:font/mica_back/sheet_20.png",
-   "ascent": 4,
-   "height": 20,
-   "chars": [
-    "\ue763\ue764\ue765\ue766\ue767\ue768\ue769\ue76d"
+    "\udb80\udc72\udb80\udc76\udb80\udc7a\udb80\udc7e\udb80\udc82\udb80\udc86\udb80\udc99\udb80\udc9d"
    ]
   },
   {
    "type": "bitmap",
    "file": "civilcraft:font/mica_back/sheet_21.png",
-   "ascent": 10,
-   "height": 20,
+   "ascent": 12,
+   "height": 12,
    "chars": [
-    "\ue16e"
-   ]
-  },
-  {
-   "type": "bitmap",
-   "file": "civilcraft:font/mica_back/sheet_21.png",
-   "ascent": 9,
-   "height": 20,
-   "chars": [
-    "\ue26e"
-   ]
-  },
-  {
-   "type": "bitmap",
-   "file": "civilcraft:font/mica_back/sheet_21.png",
-   "ascent": 8,
-   "height": 20,
-   "chars": [
-    "\ue36e"
-   ]
-  },
-  {
-   "type": "bitmap",
-   "file": "civilcraft:font/mica_back/sheet_21.png",
-   "ascent": 7,
-   "height": 20,
-   "chars": [
-    "\ue46e"
-   ]
-  },
-  {
-   "type": "bitmap",
-   "file": "civilcraft:font/mica_back/sheet_21.png",
-   "ascent": 6,
-   "height": 20,
-   "chars": [
-    "\ue56e"
-   ]
-  },
-  {
-   "type": "bitmap",
-   "file": "civilcraft:font/mica_back/sheet_21.png",
-   "ascent": 5,
-   "height": 20,
-   "chars": [
-    "\ue66e"
-   ]
-  },
-  {
-   "type": "bitmap",
-   "file": "civilcraft:font/mica_back/sheet_21.png",
-   "ascent": 4,
-   "height": 20,
-   "chars": [
-    "\ue76e"
+    "\udb80\udca7"
    ]
   },
   {
    "type": "bitmap",
    "file": "civilcraft:font/mica_back/sheet_22.png",
-   "ascent": 10,
-   "height": 24,
+   "ascent": 13,
+   "height": 13,
    "chars": [
-    "\ue155\ue156\ue157\ue158\ue159\ue15a\ue15b\ue15c"
-   ]
-  },
-  {
-   "type": "bitmap",
-   "file": "civilcraft:font/mica_back/sheet_22.png",
-   "ascent": 9,
-   "height": 24,
-   "chars": [
-    "\ue255\ue256\ue257\ue258\ue259\ue25a\ue25b\ue25c"
-   ]
-  },
-  {
-   "type": "bitmap",
-   "file": "civilcraft:font/mica_back/sheet_22.png",
-   "ascent": 8,
-   "height": 24,
-   "chars": [
-    "\ue355\ue356\ue357\ue358\ue359\ue35a\ue35b\ue35c"
-   ]
-  },
-  {
-   "type": "bitmap",
-   "file": "civilcraft:font/mica_back/sheet_22.png",
-   "ascent": 7,
-   "height": 24,
-   "chars": [
-    "\ue455\ue456\ue457\ue458\ue459\ue45a\ue45b\ue45c"
-   ]
-  },
-  {
-   "type": "bitmap",
-   "file": "civilcraft:font/mica_back/sheet_22.png",
-   "ascent": 6,
-   "height": 24,
-   "chars": [
-    "\ue555\ue556\ue557\ue558\ue559\ue55a\ue55b\ue55c"
-   ]
-  },
-  {
-   "type": "bitmap",
-   "file": "civilcraft:font/mica_back/sheet_22.png",
-   "ascent": 5,
-   "height": 24,
-   "chars": [
-    "\ue655\ue656\ue657\ue658\ue659\ue65a\ue65b\ue65c"
-   ]
-  },
-  {
-   "type": "bitmap",
-   "file": "civilcraft:font/mica_back/sheet_22.png",
-   "ascent": 4,
-   "height": 24,
-   "chars": [
-    "\ue755\ue756\ue757\ue758\ue759\ue75a\ue75b\ue75c"
+    "\udb80\udc97"
    ]
   },
   {
    "type": "bitmap",
    "file": "civilcraft:font/mica_back/sheet_23.png",
-   "ascent": 10,
-   "height": 24,
+   "ascent": 14,
+   "height": 14,
    "chars": [
-    "\ue15d\ue15e\ue15f\ue160\ue161\ue162"
-   ]
-  },
-  {
-   "type": "bitmap",
-   "file": "civilcraft:font/mica_back/sheet_23.png",
-   "ascent": 9,
-   "height": 24,
-   "chars": [
-    "\ue25d\ue25e\ue25f\ue260\ue261\ue262"
-   ]
-  },
-  {
-   "type": "bitmap",
-   "file": "civilcraft:font/mica_back/sheet_23.png",
-   "ascent": 8,
-   "height": 24,
-   "chars": [
-    "\ue35d\ue35e\ue35f\ue360\ue361\ue362"
-   ]
-  },
-  {
-   "type": "bitmap",
-   "file": "civilcraft:font/mica_back/sheet_23.png",
-   "ascent": 7,
-   "height": 24,
-   "chars": [
-    "\ue45d\ue45e\ue45f\ue460\ue461\ue462"
-   ]
-  },
-  {
-   "type": "bitmap",
-   "file": "civilcraft:font/mica_back/sheet_23.png",
-   "ascent": 6,
-   "height": 24,
-   "chars": [
-    "\ue55d\ue55e\ue55f\ue560\ue561\ue562"
-   ]
-  },
-  {
-   "type": "bitmap",
-   "file": "civilcraft:font/mica_back/sheet_23.png",
-   "ascent": 5,
-   "height": 24,
-   "chars": [
-    "\ue65d\ue65e\ue65f\ue660\ue661\ue662"
-   ]
-  },
-  {
-   "type": "bitmap",
-   "file": "civilcraft:font/mica_back/sheet_23.png",
-   "ascent": 4,
-   "height": 24,
-   "chars": [
-    "\ue75d\ue75e\ue75f\ue760\ue761\ue762"
+    "\udb80\udcbd"
    ]
   },
   {
    "type": "bitmap",
    "file": "civilcraft:font/mica_back/sheet_24.png",
-   "ascent": 2,
-   "height": 64,
+   "ascent": 17,
+   "height": 17,
    "chars": [
-    "\ue100\ue101\ue102\ue103\ue104\ue105\ue106\ue107"
-   ]
-  },
-  {
-   "type": "bitmap",
-   "file": "civilcraft:font/mica_back/sheet_24.png",
-   "ascent": 1,
-   "height": 64,
-   "chars": [
-    "\ue200\ue201\ue202\ue203\ue204\ue205\ue206\ue207"
-   ]
-  },
-  {
-   "type": "bitmap",
-   "file": "civilcraft:font/mica_back/sheet_24.png",
-   "ascent": 0,
-   "height": 64,
-   "chars": [
-    "\ue300\ue301\ue302\ue303\ue304\ue305\ue306\ue307"
-   ]
-  },
-  {
-   "type": "bitmap",
-   "file": "civilcraft:font/mica_back/sheet_24.png",
-   "ascent": -1,
-   "height": 64,
-   "chars": [
-    "\ue400\ue401\ue402\ue403\ue404\ue405\ue406\ue407"
-   ]
-  },
-  {
-   "type": "bitmap",
-   "file": "civilcraft:font/mica_back/sheet_24.png",
-   "ascent": -2,
-   "height": 64,
-   "chars": [
-    "\ue500\ue501\ue502\ue503\ue504\ue505\ue506\ue507"
-   ]
-  },
-  {
-   "type": "bitmap",
-   "file": "civilcraft:font/mica_back/sheet_24.png",
-   "ascent": -3,
-   "height": 64,
-   "chars": [
-    "\ue600\ue601\ue602\ue603\ue604\ue605\ue606\ue607"
-   ]
-  },
-  {
-   "type": "bitmap",
-   "file": "civilcraft:font/mica_back/sheet_24.png",
-   "ascent": -4,
-   "height": 64,
-   "chars": [
-    "\ue700\ue701\ue702\ue703\ue704\ue705\ue706\ue707"
+    "\udb80\udc66"
    ]
   },
   {
    "type": "bitmap",
    "file": "civilcraft:font/mica_back/sheet_25.png",
-   "ascent": 2,
-   "height": 64,
+   "ascent": 32,
+   "height": 32,
    "chars": [
-    "\ue108\ue109\ue10a\ue10b\ue10c\ue10d\ue10e\ue10f"
-   ]
-  },
-  {
-   "type": "bitmap",
-   "file": "civilcraft:font/mica_back/sheet_25.png",
-   "ascent": 1,
-   "height": 64,
-   "chars": [
-    "\ue208\ue209\ue20a\ue20b\ue20c\ue20d\ue20e\ue20f"
-   ]
-  },
-  {
-   "type": "bitmap",
-   "file": "civilcraft:font/mica_back/sheet_25.png",
-   "ascent": 0,
-   "height": 64,
-   "chars": [
-    "\ue308\ue309\ue30a\ue30b\ue30c\ue30d\ue30e\ue30f"
-   ]
-  },
-  {
-   "type": "bitmap",
-   "file": "civilcraft:font/mica_back/sheet_25.png",
-   "ascent": -1,
-   "height": 64,
-   "chars": [
-    "\ue408\ue409\ue40a\ue40b\ue40c\ue40d\ue40e\ue40f"
-   ]
-  },
-  {
-   "type": "bitmap",
-   "file": "civilcraft:font/mica_back/sheet_25.png",
-   "ascent": -2,
-   "height": 64,
-   "chars": [
-    "\ue508\ue509\ue50a\ue50b\ue50c\ue50d\ue50e\ue50f"
-   ]
-  },
-  {
-   "type": "bitmap",
-   "file": "civilcraft:font/mica_back/sheet_25.png",
-   "ascent": -3,
-   "height": 64,
-   "chars": [
-    "\ue608\ue609\ue60a\ue60b\ue60c\ue60d\ue60e\ue60f"
-   ]
-  },
-  {
-   "type": "bitmap",
-   "file": "civilcraft:font/mica_back/sheet_25.png",
-   "ascent": -4,
-   "height": 64,
-   "chars": [
-    "\ue708\ue709\ue70a\ue70b\ue70c\ue70d\ue70e\ue70f"
-   ]
-  },
-  {
-   "type": "bitmap",
-   "file": "civilcraft:font/mica_back/sheet_26.png",
-   "ascent": 2,
-   "height": 64,
-   "chars": [
-    "\ue110\ue111\ue112\ue113\ue114\ue115\ue116\ue117"
+    "\udb80\udc95\udb80\udca5"
    ]
   },
   {
    "type": "bitmap",
    "file": "civilcraft:font/mica_back/sheet_26.png",
    "ascent": 1,
-   "height": 64,
+   "height": 1,
    "chars": [
-    "\ue210\ue211\ue212\ue213\ue214\ue215\ue216\ue217"
+    "\udb80\udd05"
    ]
   },
   {
    "type": "bitmap",
-   "file": "civilcraft:font/mica_back/sheet_26.png",
-   "ascent": 0,
-   "height": 64,
+   "file": "civilcraft:font/mica_back/sheet_27.png",
+   "ascent": 6,
+   "height": 6,
    "chars": [
-    "\ue310\ue311\ue312\ue313\ue314\ue315\ue316\ue317"
+    "\udb80\udc62"
    ]
   },
   {
    "type": "bitmap",
-   "file": "civilcraft:font/mica_back/sheet_26.png",
-   "ascent": -1,
-   "height": 64,
+   "file": "civilcraft:font/mica_back/sheet_28.png",
+   "ascent": 9,
+   "height": 9,
    "chars": [
-    "\ue410\ue411\ue412\ue413\ue414\ue415\ue416\ue417"
+    "\udb80\udc64"
    ]
   },
   {
    "type": "bitmap",
-   "file": "civilcraft:font/mica_back/sheet_26.png",
-   "ascent": -2,
-   "height": 64,
+   "file": "civilcraft:font/mica_back/sheet_29.png",
+   "ascent": 10,
+   "height": 10,
    "chars": [
-    "\ue510\ue511\ue512\ue513\ue514\ue515\ue516\ue517"
+    "\udb80\udcb7"
    ]
   },
   {
    "type": "bitmap",
-   "file": "civilcraft:font/mica_back/sheet_26.png",
-   "ascent": -3,
-   "height": 64,
+   "file": "civilcraft:font/mica_back/sheet_30.png",
+   "ascent": 12,
+   "height": 12,
    "chars": [
-    "\ue610\ue611\ue612\ue613\ue614\ue615\ue616\ue617"
+    "\udb80\udca3"
    ]
   },
   {
    "type": "bitmap",
-   "file": "civilcraft:font/mica_back/sheet_26.png",
-   "ascent": -4,
-   "height": 64,
+   "file": "civilcraft:font/mica_back/sheet_31.png",
+   "ascent": 13,
+   "height": 13,
    "chars": [
-    "\ue710\ue711\ue712\ue713\ue714\ue715\ue716\ue717"
+    "\udb80\udc60"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "civilcraft:font/mica_back/sheet_32.png",
+   "ascent": 32,
+   "height": 32,
+   "chars": [
+    "\udb80\udc8a\udb80\udca1\udb80\udd01\udb80\udd03"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "civilcraft:font/mica_back/sheet_33.png",
+   "ascent": 7,
+   "height": 7,
+   "chars": [
+    "\udb80\udcbb"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "civilcraft:font/mica_back/sheet_34.png",
+   "ascent": 29,
+   "height": 29,
+   "chars": [
+    "\udb80\udc93"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "civilcraft:font/mica_back/sheet_35.png",
+   "ascent": 22,
+   "height": 22,
+   "chars": [
+    "\udb80\udc8d"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "civilcraft:font/mica_back/sheet_36.png",
+   "ascent": 9,
+   "height": 9,
+   "chars": [
+    "\udb80\udc8f"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "civilcraft:font/mica_back/sheet_37.png",
+   "ascent": 14,
+   "height": 14,
+   "chars": [
+    "\udb80\udc91"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "civilcraft:font/mica_back/sheet_38.png",
+   "ascent": 14,
+   "height": 14,
+   "chars": [
+    "\udb80\udcfe\udb80\udcff"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "civilcraft:font/mica_back/sheet_39.png",
+   "ascent": 15,
+   "height": 15,
+   "chars": [
+    "\udb80\udcf2\udb80\udcf3\udb80\udcf4\udb80\udcf7\udb80\udcf8\udb80\udcf9\udb80\udcfa\udb80\udcfb\udb80\udcfc\udb80\udcfd"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "civilcraft:font/mica_back/sheet_40.png",
+   "ascent": 16,
+   "height": 16,
+   "chars": [
+    "\udb80\udcf5\udb80\udcf6"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "civilcraft:font/mica_back/sheet_41.png",
+   "ascent": 1,
+   "height": 1,
+   "chars": [
+    "\udb80\udc4d"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "civilcraft:font/mica_back/sheet_42.png",
+   "ascent": 5,
+   "height": 5,
+   "chars": [
+    "\udb80\udc49"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "civilcraft:font/mica_back/sheet_43.png",
+   "ascent": 32,
+   "height": 32,
+   "chars": [
+    "\udb80\udc48\udb80\udc4c"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "civilcraft:font/mica_back/sheet_44.png",
+   "ascent": 21,
+   "height": 21,
+   "chars": [
+    "\udb80\udc4e\udb80\udc4f"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "civilcraft:font/mica_back/sheet_45.png",
+   "ascent": 5,
+   "height": 5,
+   "chars": [
+    "\udb80\udc4b"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "civilcraft:font/mica_back/sheet_46.png",
+   "ascent": 32,
+   "height": 32,
+   "chars": [
+    "\udb80\udc4a"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "civilcraft:font/mica_back/sheet_47.png",
+   "ascent": 16,
+   "height": 16,
+   "chars": [
+    "\udb80\udc02\udb80\udc05\udb80\udc08\udb80\udc0b\udb80\udc0e\udb80\udc11\udb80\udc14\udb80\udc17\udb80\udc1a\udb80\udc1d\udb80\udc20\udb80\udc23\udb80\udc26\udb80\udc29\udb80\udc2c\udb80\udc2f",
+    "\udb80\udc32\udb80\udc35\udb80\udc38\udb80\udc3b\udb80\udc3e\udb80\udc41\udb80\udc44\udb80\udc47\udb80\udc50\udb80\udcc8\udb80\udcc9\udb80\udcca\udb80\udccb\udb80\udccc\udb80\udccd\udb80\udcce"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "civilcraft:font/mica_back/sheet_48.png",
+   "ascent": 20,
+   "height": 20,
+   "chars": [
+    "\udb80\udcdd\udb80\udcde\udb80\udcdf\udb80\udce0\udb80\udce1\udb80\udce2\udb80\udce3"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "civilcraft:font/mica_back/sheet_49.png",
+   "ascent": 32,
+   "height": 32,
+   "chars": [
+    "\udb80\udc00\udb80\udc01\udb80\udc03\udb80\udc04\udb80\udc06\udb80\udc07\udb80\udc09\udb80\udc0a\udb80\udc0c\udb80\udc0d\udb80\udc0f\udb80\udc10\udb80\udc12\udb80\udc13\udb80\udc15\udb80\udc16",
+    "\udb80\udc18\udb80\udc19\udb80\udc1b\udb80\udc1c\udb80\udc1e\udb80\udc1f\udb80\udc21\udb80\udc22\udb80\udc24\udb80\udc25\udb80\udc27\udb80\udc28\udb80\udc2a\udb80\udc2b\udb80\udc2d\udb80\udc2e",
+    "\udb80\udc30\udb80\udc31\udb80\udc33\udb80\udc34\udb80\udc36\udb80\udc37\udb80\udc39\udb80\udc3a\udb80\udc3c\udb80\udc3d\udb80\udc3f\udb80\udc40\udb80\udc42\udb80\udc43\udb80\udc45\udb80\udc46"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "civilcraft:font/mica_back/sheet_50.png",
+   "ascent": 1,
+   "height": 1,
+   "chars": [
+    "\udb80\udd04"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "civilcraft:font/mica_back/sheet_51.png",
+   "ascent": 2,
+   "height": 2,
+   "chars": [
+    "\udb80\udc8b"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "civilcraft:font/mica_back/sheet_52.png",
+   "ascent": 5,
+   "height": 5,
+   "chars": [
+    "\udb80\udcb8"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "civilcraft:font/mica_back/sheet_53.png",
+   "ascent": 6,
+   "height": 6,
+   "chars": [
+    "\udb80\udc61"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "civilcraft:font/mica_back/sheet_54.png",
+   "ascent": 7,
+   "height": 7,
+   "chars": [
+    "\udb80\udcba"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "civilcraft:font/mica_back/sheet_55.png",
+   "ascent": 9,
+   "height": 9,
+   "chars": [
+    "\udb80\udc63\udb80\udc8e"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "civilcraft:font/mica_back/sheet_56.png",
+   "ascent": 10,
+   "height": 10,
+   "chars": [
+    "\udb80\udcb6"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "civilcraft:font/mica_back/sheet_57.png",
+   "ascent": 12,
+   "height": 12,
+   "chars": [
+    "\udb80\udca2\udb80\udca6"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "civilcraft:font/mica_back/sheet_58.png",
+   "ascent": 13,
+   "height": 13,
+   "chars": [
+    "\udb80\udc5f\udb80\udc73\udb80\udc77\udb80\udc7b\udb80\udc7f\udb80\udc83\udb80\udc87\udb80\udc96\udb80\udc9a\udb80\udc9e"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "civilcraft:font/mica_back/sheet_59.png",
+   "ascent": 14,
+   "height": 14,
+   "chars": [
+    "\udb80\udc90\udb80\udcbc"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "civilcraft:font/mica_back/sheet_60.png",
+   "ascent": 15,
+   "height": 15,
+   "chars": [
+    "\udb80\udcb4"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "civilcraft:font/mica_back/sheet_61.png",
+   "ascent": 17,
+   "height": 17,
+   "chars": [
+    "\udb80\udc65"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "civilcraft:font/mica_back/sheet_62.png",
+   "ascent": 18,
+   "height": 18,
+   "chars": [
+    "\udb80\udce4\udb80\udce6\udb80\udce8\udb80\udcea\udb80\udcec\udb80\udcee\udb80\udcf0\udb80\udd3c"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "civilcraft:font/mica_back/sheet_63.png",
+   "ascent": 19,
+   "height": 19,
+   "chars": [
+    "\udb80\udc5d\udb80\udcc4\udb80\udcc6\udb80\udd34"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "civilcraft:font/mica_back/sheet_64.png",
+   "ascent": 20,
+   "height": 20,
+   "chars": [
+    "\udb80\udca8\udb80\udcaa\udb80\udcac\udb80\udcae\udb80\udcb0\udb80\udcb2\udb80\udcbe\udb80\udcc0\udb80\udcc2\udb80\udccf\udb80\udcd1\udb80\udcd3\udb80\udcd5\udb80\udcd7\udb80\udcd9\udb80\udcdb",
+    "\udb80\udd08\udb80\udd14\udb80\udd18\udb80\udd1c\udb80\udd20\udb80\udd24\udb80\udd28\udb80\udd2c\udb80\udd30\udb80\udd38\u0000\u0000\u0000\u0000\u0000\u0000"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "civilcraft:font/mica_back/sheet_65.png",
+   "ascent": 21,
+   "height": 21,
+   "chars": [
+    "\udb80\udd0c\udb80\udd10"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "civilcraft:font/mica_back/sheet_66.png",
+   "ascent": 22,
+   "height": 22,
+   "chars": [
+    "\udb80\udc8c"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "civilcraft:font/mica_back/sheet_67.png",
+   "ascent": 24,
+   "height": 24,
+   "chars": [
+    "\udb80\udc6d\udb80\udc6f"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "civilcraft:font/mica_back/sheet_68.png",
+   "ascent": 25,
+   "height": 25,
+   "chars": [
+    "\udb80\udc51\udb80\udc53\udb80\udc55\udb80\udc57\udb80\udc59\udb80\udc5b\udb80\udc67\udb80\udc69\udb80\udc6b"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "civilcraft:font/mica_back/sheet_69.png",
+   "ascent": 29,
+   "height": 29,
+   "chars": [
+    "\udb80\udc92"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "civilcraft:font/mica_back/sheet_70.png",
+   "ascent": 32,
+   "height": 32,
+   "chars": [
+    "\udb80\udc71\udb80\udc75\udb80\udc79\udb80\udc7d\udb80\udc81\udb80\udc85\udb80\udc89\udb80\udc94\udb80\udc98\udb80\udc9c\udb80\udca0\udb80\udca4\udb80\udd00\udb80\udd02\udb80\udd06\udb80\udd0a",
+    "\udb80\udd0e\udb80\udd12\udb80\udd16\udb80\udd1a\udb80\udd1e\udb80\udd22\udb80\udd26\udb80\udd2a\udb80\udd2e\udb80\udd32\udb80\udd36\udb80\udd3a\u0000\u0000\u0000\u0000"
    ]
   }
  ]

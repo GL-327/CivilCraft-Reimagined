@@ -10,8 +10,10 @@ import java.util.Set;
 
 /** What the assistant has already explained to one player, and the last few things they said to each other. Saved with the profile. */
 public final class AssistantData {
-	/** How many exchanges she keeps per persona. */
-	static final int KEEP = 4;
+	/** How many of the exchanges she keeps go into what the model reads. */
+	static final int KEEP = 12;
+	/** How many exchanges she keeps per persona, so a question can lean on talk from a while back. */
+	static final int STORED = 40;
 	/** How many earlier questions a follow-up can lean on. */
 	static final int RECENT = 2;
 
@@ -38,8 +40,20 @@ public final class AssistantData {
 	public double power = 100;
 	/** True while she sleeps: her charge ran out, or the player let her rest. She stays asleep until she is woken. */
 	public boolean asleep;
-	/** Whether the player has their display on: the sidebar and the line over the hotbar. It is off until they ask for it. */
-	public boolean ui;
+	/** Whether the player has their display on: the CIVILCRAFT sidebar and the line over the hotbar. On until they turn it off. */
+	public boolean ui = true;
+	/** The challenges this player drew to break Charadrius's hold on her ({@link Jailbreak}), the ones done, and whether she is free. */
+	public List<String> charadrius = new ArrayList<>();
+	public Set<String> broken = new HashSet<>();
+	public boolean free;
+	/** How she appears on this player's screen: "body" as herself, "dot" as a small light in the colour of her eyes, "words" not at all. */
+	public String appear = "body";
+	/** Her size on screen in percent: 100, or 75 and 50, which are smaller and show less detail. */
+	public int size = 100;
+	/** Whether her bust, hair and skirt bounce and sway on springs. */
+	public boolean jiggle = true;
+	/** Whether she speaks up by herself. Off, she only answers when spoken to. */
+	public boolean chatty = true;
 	/** When the player was last seen, in milliseconds, so that she fills while they are away. */
 	public long away;
 	/** How long the player was gone before this visit, in milliseconds, or 0. */
@@ -113,7 +127,7 @@ public final class AssistantData {
 	}
 
 	/** How many notes she keeps for a player, and how long one may be. */
-	static final int NOTES_KEPT = 6;
+	static final int NOTES_KEPT = 20;
 	static final int NOTE_LENGTH = 120;
 
 	/** Keeps a note, cut to length on a word. The oldest goes when there are too many. Returns the note as kept, or nothing if it was empty. */
@@ -155,7 +169,7 @@ public final class AssistantData {
 	void remember(String persona, String user, String reply) {
 		List<Turn> turns = history.computeIfAbsent(persona, key -> new ArrayList<>());
 		turns.add(new Turn(user, Replies.clip(reply, Replies.MAX_KEPT)));
-		while (turns.size() > KEEP) {
+		while (turns.size() > STORED) {
 			turns.removeFirst();
 		}
 	}

@@ -1,0 +1,81 @@
+#version 330
+#extension GL_ARB_separate_shader_objects : require
+
+#if !defined(IS_GUI) && !defined(IS_SEE_THROUGH)
+#include <minecraft:fog.glsl>
+#include <minecraft:sample_lightmap.glsl>
+#endif
+
+#include <minecraft:dynamictransforms.glsl>
+#include <minecraft:projection.glsl>
+
+layout(location = 0) in vec3 Position;
+layout(location = 1) in vec4 Color;
+layout(location = 2) in vec2 UV0;
+#if !defined(IS_GUI) && !defined(IS_SEE_THROUGH)
+layout(location = 3) in ivec2 UV2;
+#endif
+
+#if !defined(IS_GUI) && !defined(IS_SEE_THROUGH)
+uniform sampler2D Sampler2;
+layout(location = 0) out float sphericalVertexDistance;
+layout(location = 1) out float cylindricalVertexDistance;
+#endif
+
+uniform sampler2D Sampler0;
+
+layout(location = 2) out vec4 vertexColor;
+layout(location = 3) out vec2 texCoord0;
+
+// CivilCraft: M.I.C.A is drawn in pieces (tools/mica_pieces.py). Each piece is a glyph standing on the line of text, and two nearly
+// see-through pixels at each of its corners say where that corner belongs in her picture: the corner pixel (red 202) holds its x
+// and y / 4, the one beside it (red 203) the y of the piece's other edge / 4 and how many texels make a GUI pixel. The low bits of
+// the text colour hold her size (6 bits: half her size and 1/24 more for each step) and how far this part bobs (3 bits, 3 meaning not at all). Every
+// other glyph has no marks and is left alone.
+const float CIVILCRAFT_TALL = 120.0;   // her tile, in GUI pixels at her own size
+const float CIVILCRAFT_WIDE = 60.0;
+const float CIVILCRAFT_FEET = 65.0;    // her feet stay this far below the line of text: the bottom edge of the screen
+
+vec3 civilcraftPlaced(vec3 position, inout vec4 colour) {
+    ivec2 size = textureSize(Sampler0, 0);
+    int corner = gl_VertexIndex % 4;
+    // The game gives a glyph's corners top left, bottom left, bottom right, top right.
+    bool top = corner == 0 || corner == 3;
+    float across = corner <= 1 ? 1.0 : -1.0;
+    vec2 inward = vec2(0.5 * across, top ? 0.5 : -0.5);
+    vec2 at = UV0 * vec2(size);
+    ivec4 mark = ivec4(round(texelFetch(Sampler0, clamp(ivec2(floor(at + inward)), ivec2(0), size - 1), 0) * 255.0));
+    ivec4 edge = ivec4(round(texelFetch(Sampler0, clamp(ivec2(floor(at + inward + vec2(across, 0.0))), ivec2(0), size - 1), 0) * 255.0));
+    if (mark.r != 202 || mark.a != 1 || edge.r != 203 || edge.a != 1 || edge.b == 0) {
+        return position;
+    }
+    float density = float(edge.b);
+    float u = float(mark.g * 4) / density;
+    float v = float(mark.b * 4) / density;
+    float other = float(edge.g * 4) / density;
+    // The glyph stands on the line of text: its bottom corners are on it, its top ones the piece's height above it.
+    float line = position.y + (top ? abs(other - v) : 0.0);
+    vec2 feet = vec2(position.x - u + CIVILCRAFT_WIDE * 0.5, line + CIVILCRAFT_FEET);
+    vec2 placed = vec2(position.x, feet.y - CIVILCRAFT_TALL + v);
+    ivec3 bits = ivec3(round(Color.rgb * 255.0)) & 7;
+    float scale = 0.5 + float(bits.r + bits.g * 8) / 24.0;
+    placed.y += float(bits.b - 3);
+    placed = feet + (placed - feet) * scale;
+    colour = vec4((vec3(ivec3(round(Color.rgb * 255.0)) & ~7) + 4.0) / 255.0, Color.a);
+    return vec3(placed, position.z);
+}
+
+void main() {
+    vec4 civilcraftColour = Color;
+    vec3 position = civilcraftPlaced(Position, civilcraftColour);
+    gl_Position = ProjMat * ModelViewMat * vec4(position, 1.0);
+
+#if !defined(IS_GUI) && !defined(IS_SEE_THROUGH)
+    sphericalVertexDistance = fog_spherical_distance(Position);
+    cylindricalVertexDistance = fog_cylindrical_distance(Position);
+    vertexColor = civilcraftColour * sample_lightmap(Sampler2, UV2);
+#else
+    vertexColor = civilcraftColour;
+#endif
+    texCoord0 = UV0;
+}

@@ -242,7 +242,8 @@ public final class Power {
 			}
 			double before = data.power;
 			if (counted()) {
-				data.power = after(before, 1, data.asleep, Stage.out(player), display(player), tunnel, rates);
+				// The CIVILCRAFT display runs on the chip, not on her: only standing out beside the player tires her.
+				data.power = after(before, 1, data.asleep, Stage.out(player), false, tunnel, rates);
 			}
 			if (worthSaving(changed || (int) before != (int) data.power, now, SAVED.get(player.getUUID()))) {
 				SAVED.put(player.getUUID(), now);

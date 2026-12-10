@@ -30,6 +30,18 @@ final class StageSheet {
 		Map<String, Map<String, Integer>> parts = Map.of();
 		/** Seen from the side: how many GUI pixels one whole walk cycle carries her, so her feet do not slide. */
 		int stride = STRIDE;
+		/** Texels of her pictures to one GUI pixel at her full size. */
+		double density = 4;
+		/**
+		 * For a set in pieces: for each picture, its pieces as {glyph, x, width}, x and width in texels from the left of her tile.
+		 * The text shader lifts each piece into place, so the set can be drawn at every size she has. Empty for a set of whole tiles.
+		 */
+		List<int[][]> pieces = List.of();
+
+		boolean pieced() {
+			return !pieces.isEmpty();
+		}
+
 		/** Seen from the side: true when her near leg is the one forward in the first picture of the walk. */
 		@SerializedName("near_first")
 		boolean nearFirst = true;
@@ -134,6 +146,12 @@ final class StageSheet {
 			}
 			if (parts.group == null) {
 				parts.group = Map.of();
+			}
+			if (parts.pieces == null) {
+				parts.pieces = List.of();
+			}
+			if (parts.density <= 0) {
+				parts.density = 4;
 			}
 			if (parts.stride < 1) {
 				parts.stride = Parts.STRIDE;

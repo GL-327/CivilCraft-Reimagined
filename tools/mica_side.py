@@ -293,7 +293,7 @@ def arms(swing):
 
 
 def band_top(part, tile):
-    return m.band(part, tile, m.TILE[1] // 120, 55, m.LIFTS)[0]
+    return m.band(part, tile, m.TILE[1] / m.GUI_TALL, m.GUI_ASCENT, m.LIFTS)[0]
 
 
 def flipped(tiles):
@@ -327,7 +327,7 @@ def check(name, tiles):
         box = tile.getbbox()
         if box is None:
             continue
-        high, low = m.band(part, tile, m.TILE[1] // 120, 55, m.LIFTS)
+        high, low = m.band(part, tile, m.TILE[1] / m.GUI_TALL, m.GUI_ASCENT, m.LIFTS)
         if box[1] < high and part != 'legs':
             print('%s: %s %s loses its top %d rows' % (name, part, form, high - box[1]))
     return len(unique)
@@ -339,7 +339,7 @@ def export(_m=None):
     out = {}
     for name, tiles in made.items():
         check(name, tiles)
-        meta = m.write_set('mica_' + name, tiles, ORDER, m.TILE, 120, 55, m.LIFTS, banded=True)
+        meta = m.write_pieces('mica_' + name, tiles, ORDER)
         meta['tint'] = {part: TINT[part] for part in meta['order'] if part in TINT}
         meta['group'] = {part: ('lower' if part in ('legs', 'under', 'bottom') else 'upper') for part in meta['parts']}
         meta['stride'] = side['stride']

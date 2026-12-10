@@ -212,6 +212,20 @@ final class Follow {
 		skirtSide.shove(side * 0.5);
 	}
 
+	/** A foot comes down: everything that hangs on her bounces once, harder the faster she goes. */
+	void footfall(double strength) {
+		bust.shove(strength);
+		hairLift.shove(strength * 0.6);
+		skirtLift.shove(strength * 0.5);
+	}
+
+	/** The player turns their view or moves while she stands with them: what hangs on her streams the other way, right being positive. */
+	void carried(double side, double lift) {
+		hairSide.shove(side);
+		skirtSide.shove(side * 0.6);
+		air.shove(lift);
+	}
+
 	/** Forgets where she was, so the next tick starts from rest. For when she appears somewhere new. */
 	void still() {
 		bust.still();

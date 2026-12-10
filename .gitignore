@@ -36,3 +36,7 @@ replay_*.log
 # written by tests and dev runs
 /config/
 /logs/
+
+# gemini round trips
+/tools/mica_gemini/refs/
+/tools/mica_gemini/kept/
