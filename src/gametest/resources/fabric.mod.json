@@ -26,6 +26,7 @@
 			"com.civilcraft.test.AssistantTest",
 			"com.civilcraft.test.MiscopyTest",
 			"com.civilcraft.test.TunnelTest",
+			"com.civilcraft.test.CopiesTest",
 			"com.civilcraft.test.TunnelRunTest"
 		]
 	},
