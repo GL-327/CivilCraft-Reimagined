@@ -7,15 +7,21 @@ import java.util.concurrent.CompletableFuture;
 interface Brain {
 	/** What the assistant knows about the asker. It goes in the user turn, never in the system prompt. */
 	record Context(java.util.UUID playerId, String player, String where, int fidelity, long purse, String quest, boolean driusActive, String holding,
-				   String around) {
+				   String around, boolean admin) {
 		/** Someone with nothing of note in their hand. */
 		Context(java.util.UUID playerId, String player, String where, int fidelity, long purse, String quest, boolean driusActive) {
-			this(playerId, player, where, fidelity, purse, quest, driusActive, "", "");
+			this(playerId, player, where, fidelity, purse, quest, driusActive, "", "", false);
 		}
 
 		/** Someone whose surroundings are not known. */
 		Context(java.util.UUID playerId, String player, String where, int fidelity, long purse, String quest, boolean driusActive, String holding) {
-			this(playerId, player, where, fidelity, purse, quest, driusActive, holding, "");
+			this(playerId, player, where, fidelity, purse, quest, driusActive, holding, "", false);
+		}
+
+		/** Standard non-admin player context. */
+		Context(java.util.UUID playerId, String player, String where, int fidelity, long purse, String quest, boolean driusActive, String holding,
+				String around) {
+			this(playerId, player, where, fidelity, purse, quest, driusActive, holding, around, false);
 		}
 	}
 

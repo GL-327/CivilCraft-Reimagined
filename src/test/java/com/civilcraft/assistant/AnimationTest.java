@@ -45,6 +45,8 @@ class AnimationTest {
 	@Test
 	void herSoftPartsAreDrawnInTheFrameThePoseNames() {
 		Look look = new Look();
+		look.top = "blouse";
+		look.bottom = "skirt";
 		Set<Integer> tiles = drawn(body, look, still(new Frames("d2", "l2", "l1", "up", "land"), "l"));
 		assertTrue(tiles.contains(body.tile("bust", look.top + "@d2")));
 		assertTrue(tiles.contains(body.tile("hair_back", "default@l2")));
@@ -54,7 +56,7 @@ class AnimationTest {
 		assertTrue(tiles.contains(body.tile("eyes", "half_l")));
 		assertTrue(tiles.contains(body.tile("iris", "half_l")));
 		assertFalse(tiles.contains(body.tile("bust", look.top)));
-		assertFalse(tiles.contains(body.tile("eyes", "half")));
+		assertFalse(tiles.contains(body.tile("iris", "half")));
 	}
 
 	@Test
@@ -142,6 +144,9 @@ class AnimationTest {
 	void asleepSheLiesOnHerSideBreathesAndDreams() {
 		assertFalse(lying.empty());
 		Look look = new Look();
+		Set<Integer> modestIn = drawn(lying, look, Stage.asleep(0, false));
+		assertTrue(modestIn.contains(lying.tile("bust", "sweater@up")));
+		look.top = "blouse";
 		Set<Integer> in = drawn(lying, look, Stage.asleep(0, false));
 		assertTrue(in.contains(lying.tile("shadow", "default")));
 		assertTrue(in.contains(lying.tile("eyes", "closed")));
@@ -229,6 +234,8 @@ class AnimationTest {
 		// Her hair is over everything but the signs, because it is nearest to whoever is behind her.
 		assertEquals(List.of("legs", "top", "under", "bottom", "rear", "hand", "hair_back", "shine", "emote"), back.order);
 		Look look = new Look();
+		look.top = "blouse";
+		look.bottom = "skirt";
 		Pose turned = new Pose(Puppet.face(Puppet.REST), "wave", "heart", 0, 0, 0, 0, new Frames("d2", "l2", "l1", "up", "step_l"), "l");
 		Set<Integer> tiles = drawn(back, look, turned);
 		assertTrue(tiles.contains(back.tile("hair_back", "default@l2")));
@@ -240,6 +247,10 @@ class AnimationTest {
 		// Whatever her arms were doing, from behind they hang at her sides.
 		assertTrue(tiles.contains(back.tile("top", "blouse/side")));
 		assertTrue(tiles.contains(back.tile("hand", "side")));
+		// Side-view walking trousers animate in sync with her walk cycle.
+		for (String trouser : List.of("pants", "jeans")) {
+			assertTrue(left.has("bottom", trouser + "@walk1") && right.has("bottom", trouser + "@walk1"), trouser);
+		}
 		for (String part : List.of("head", "eyes", "iris", "mouth", "brows", "bust", "collar", "arm", "hair_front")) {
 			assertFalse(back.parts.containsKey(part), part);
 		}

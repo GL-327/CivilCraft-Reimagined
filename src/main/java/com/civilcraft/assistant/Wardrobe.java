@@ -6,6 +6,7 @@ import com.civilcraft.core.config.Config;
 import com.civilcraft.core.gui.Icon;
 import com.civilcraft.core.gui.Menu;
 import com.civilcraft.core.player.Profiles;
+import com.civilcraft.core.text.Txt;
 import java.util.List;
 import java.util.OptionalInt;
 import java.util.concurrent.ThreadLocalRandom;
@@ -19,34 +20,40 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.item.component.DyedItemColor;
 
 /**
- * Where a player chooses how their M.I.C.A looks and whether they hear her: the colour of her hair and of her eyes, what she wears and her voice. {@code /ai look} opens it,
- * and it opens by itself once, the first time she meets them. Every choice shows on her at once, because she steps out to be looked at.
+ * Where a player chooses how their M.I.C.A looks and whether they hear her: outfits (modest for regular players unless
+ * an admin unlocks classic styles for everyone), hair &amp; eye colours, quick presets, voice and appearance.
  */
 final class Wardrobe extends Menu {
 	private static final int OFFER_TICKS = 160;
 	private static final int PRESENT_TICKS = 30 * 20;
-	private static final int[] HAIR_SLOTS = {1, 2, 3, 4, 5, 6, 7, 10, 11, 12, 13, 14, 15, 16};
-	private static final int EYES_ROW = 18;
-	private static final int BOTTOMS_ROW = 28;
-	private static final int TOPS_ROW = 33;
-	private static final int LEGS_ROW = 37;
+	private static final int TAB_OUTFITS = 2;
+	private static final int TAB_COLOURS = 4;
+	private static final int TAB_APPEAR = 6;
+	private static final int[] HAIR_SLOTS = {10, 11, 12, 13, 14, 15, 16, 19, 20, 21, 22, 23, 24, 25};
+	private static final int EYES_ROW = 27;
+	private static final int TOPS_ROW = 10;
+	private static final int BOTTOMS_ROW = 19;
+	private static final int LEGS_ROW = 28;
 	private static final int SURPRISE = 45;
 	private static final int VOICE = 47;
 	private static final int DONE = 49;
-	private static final int APPEAR = 51;
+	private static final int ADMIN_TOGGLE = 51;
 	private static final int HINT = 53;
 
-	private Wardrobe(ServerPlayer player) {
-		super(player, "&8How should I look?", 6);
+	private boolean coloursTab;
+
+	private Wardrobe(ServerPlayer player, boolean coloursTab) {
+		super(player, coloursTab ? "&8Hair & Eyes" : "&8M.I.C.A's Wardrobe", 6);
+		this.coloursTab = coloursTab;
 	}
 
 	static void init() {
 		ServerPlayerEvents.JOIN.register(player -> Tasks.later(OFFER_TICKS, () -> offer(player)));
 	}
 
-	/** The first time only: she asks, and her wardrobe opens. */
+	/** The first time only (once they have unlocked her HUD body, or immediately for admins): she asks how she should look. */
 	private static void offer(ServerPlayer player) {
-		if (player.hasDisconnected() || Stage.sheet().body.empty()) {
+		if (player.hasDisconnected() || Stage.sheet().body.empty() || !Jailbreak.hasBody(player)) {
 			return;
 		}
 		AssistantData data = Profiles.of(player).get(Assistant.DATA);
@@ -61,7 +68,7 @@ final class Wardrobe extends Menu {
 	}
 
 	static void open(ServerPlayer player) {
-		new Wardrobe(player).open();
+		new Wardrobe(player, false).open();
 		Stage.present(player, PRESENT_TICKS);
 	}
 
@@ -89,26 +96,67 @@ final class Wardrobe extends Menu {
 		look.chosen = true;
 		Profiles.of(player).markDirty();
 		Stage.present(player, PRESENT_TICKS);
+		Stage.refresh(player);
+		Companion.refresh(player);
 	}
 
 	@Override
 	protected void draw() {
 		Look look = Profiles.of(player).get(Assistant.DATA).look;
-		for (int i = 0; i < Look.HAIR.size() && i < HAIR_SLOTS.length; i++) {
-			Look.Swatch swatch = Look.HAIR.get(i);
-			swatch(HAIR_SLOTS[i], Items.LEATHER_HELMET, "Hair", swatch, look.hair == swatch.rgb(), () -> look.hair = swatch.rgb());
+		boolean admin = Perms.isAdmin(player);
+		Look worn = look.shown(admin);
+
+		// Top navigation tabs
+		Icon outfitsIcon = Icon.of(Items.LEATHER_CHESTPLATE).name(coloursTab ? "&7Outfits" : "&d&lOutfits")
+			.lore("&7Tops, bottoms, legwear & presets.", coloursTab ? "&eClick to switch" : "&aViewing now");
+		set(TAB_OUTFITS, coloursTab ? outfitsIcon : outfitsIcon.glint(), () -> {
+			coloursTab = false;
+			refresh();
+		});
+		Icon coloursIcon = Icon.of(Items.AMETHYST_SHARD).name(coloursTab ? "&d&lHair & Eyes" : "&7Hair & Eyes")
+			.lore("&714 hair colours and 9 eye colours.", coloursTab ? "&aViewing now" : "&eClick to switch");
+		set(TAB_COLOURS, coloursTab ? coloursIcon.glint() : coloursIcon, () -> {
+			coloursTab = true;
+			refresh();
+		});
+		set(TAB_APPEAR, Icon.of(Items.SPYGLASS).name("&fHow I appear").lore(
+			"&7Body, light, words only, size,", "&7bounce, chattiness & 3D companion.", "&eClick to open"),
+			() -> Presence.open(player));
+
+		if (coloursTab) {
+			for (int i = 0; i < Look.HAIR.size() && i < HAIR_SLOTS.length; i++) {
+				Look.Swatch swatch = Look.HAIR.get(i);
+				swatch(HAIR_SLOTS[i], Items.LEATHER_HELMET, "Hair", swatch, look.hair == swatch.rgb(), () -> look.hair = swatch.rgb());
+			}
+			for (int i = 0; i < Look.EYES.size() && i < 9; i++) {
+				Look.Swatch swatch = Look.EYES.get(i);
+				swatch(EYES_ROW + i, Items.LEATHER_HORSE_ARMOR, "Eyes", swatch, look.eyes == swatch.rgb(), () -> look.eyes = swatch.rgb());
+			}
+		} else {
+			set(9, Icon.of(Items.LEATHER_CHESTPLATE).name("&fTops").lore("&7Choose what she wears on top."));
+			pieces(TOPS_ROW, 8, Items.LEATHER_CHESTPLATE, "bust", Look.TOPS, worn.top, id -> look.top = id, admin);
+
+			set(18, Icon.of(Items.LEATHER_LEGGINGS).name("&fBottoms").lore("&7Trousers, jeans, skirts & more."));
+			pieces(BOTTOMS_ROW, 8, Items.LEATHER_LEGGINGS, "bottom", Look.BOTTOMS, worn.bottom, id -> look.bottom = id, admin);
+
+			set(27, Icon.of(Items.LEATHER_BOOTS).name("&fLegwear").lore("&7Leggings, tights, boots & more."));
+			pieces(LEGS_ROW, 8, Items.LEATHER_BOOTS, "legs", Look.LEGS, worn.legs, id -> look.legs = id, admin);
+
+			// Quick one-click outfit presets on row 4
+			preset(38, 0xE79AD6, "&fCosy Casual", "sweater", "jeans", "boots",
+				"&7Knit sweater, fitted jeans & ankle boots.", look, worn);
+			preset(40, 0x5AA8FF, "&fSmart Classic", "jacket", "pants", "leggings",
+				"&7Cropped jacket, tailored trousers & leggings.", look, worn);
+			preset(42, 0xB98CE0, "&fAcademic Midi", "cardigan", "pleated", "tights",
+				"&7Knit cardigan, pleated midi skirt & tights.", look, worn);
+			if (admin || Look.allClassicOpen(Config.get().assistantWardrobe)) {
+				preset(44, 0xFF5FB0, "&6Classic M.I.C.A", "blouse", "skirt", "thigh_highs",
+					"&7Original blouse, skirt & thigh-high stockings.", look, worn);
+			}
 		}
-		for (int i = 0; i < Look.EYES.size() && i < 9; i++) {
-			Look.Swatch swatch = Look.EYES.get(i);
-			swatch(EYES_ROW + i, Items.LEATHER_HORSE_ARMOR, "Eyes", swatch, look.eyes == swatch.rgb(), () -> look.eyes = swatch.rgb());
-		}
-		// What she has on: a piece switched off since it was chosen shows as the default she wears instead.
-		Look worn = look.shown();
-		pieces(BOTTOMS_ROW, Items.LEATHER_LEGGINGS, "bottom", Look.BOTTOMS, worn.bottom, id -> look.bottom = id);
-		// A top is drawn as her whole upper body, so what says it has been drawn is the part of it that moves.
-		pieces(TOPS_ROW, Items.LEATHER_CHESTPLATE, "bust", Look.TOPS, worn.top, id -> look.top = id);
-		pieces(LEGS_ROW, Items.LEATHER_BOOTS, "legs", Look.LEGS, worn.legs, id -> look.legs = id);
-		set(SURPRISE, Icon.of(Items.GLOWSTONE_DUST).name("&dSurprise me").lore("&7A hair and an eye colour picked for you."), () -> {
+
+		// Bottom bar
+		set(SURPRISE, Icon.of(Items.GLOWSTONE_DUST).name("&dSurprise me").lore("&7Random hair & eye colours."), () -> {
 			ThreadLocalRandom random = ThreadLocalRandom.current();
 			look.hair = Look.HAIR.get(random.nextInt(Look.HAIR.size())).rgb();
 			look.eyes = Look.EYES.get(random.nextInt(Look.EYES.size())).rgb();
@@ -116,27 +164,70 @@ final class Wardrobe extends Menu {
 			refresh();
 		});
 		AssistantData data = Profiles.of(player).get(Assistant.DATA);
-		set(VOICE, Icon.of(Items.NOTE_BLOCK).name("&fMy voice: " + (data.voice ? "&aon" : "&7off")).lore("&7The small sounds I make as I talk.", "&eClick to switch"), () -> {
-			data.voice = !data.voice;
-			Profiles.of(player).markDirty();
-			if (data.voice) {
-				Assistant.say(player, "There. You can hear me again.");
-			}
-			refresh();
-		});
-		set(APPEAR, Icon.of(Items.SPYGLASS).name("&fHow I appear").lore("&7As myself, a small light or words only,", "&7my size, bounce and how chatty I am.",
-			"&eClick to open"), () -> Presence.open(player));
-		set(HINT, Icon.of(Items.PAPER).name("&fAny colour at all").lore("&7/ai look hair #b98ce0", "&7/ai look eyes #5aa8ff",
-			"&7Her name and her lines take the colour of her eyes."));
+		set(VOICE, Icon.of(Items.NOTE_BLOCK).name("&fMy voice: " + (data.voice ? "&aon" : "&7off"))
+			.lore("&7The small sounds I make as I talk.", "&eClick to switch"), () -> {
+				data.voice = !data.voice;
+				Profiles.of(player).markDirty();
+				if (data.voice) {
+					Assistant.say(player, "There. You can hear me again.");
+				}
+				refresh();
+			});
 		closeButton(DONE);
+		if (admin) {
+			boolean allOpen = Look.allClassicOpen(Config.get().assistantWardrobe);
+			Icon toggle = Icon.of(allOpen ? Items.NETHER_STAR : Items.IRON_CHESTPLATE)
+				.name("&6Players' Outfits: " + (allOpen ? "&aAll Unlocked" : "&eModest Only"))
+				.lore(
+					"&7Admins always have access to all outfits.",
+					allOpen ? "&7Regular players can currently wear classic outfits too."
+						: "&7Regular players only see modest outfits right now.",
+					"&eClick to toggle for all players &8(/cca ai wardrobe all)");
+			set(ADMIN_TOGGLE, allOpen ? toggle.glint() : toggle, () -> {
+				boolean next = !Look.allClassicOpen(Config.get().assistantWardrobe);
+				Look.setAllClassic(Config.get().assistantWardrobe, next);
+				Config.save();
+				var server = Tasks.server();
+				if (server != null) {
+					for (ServerPlayer online : server.getPlayerList().getPlayers()) {
+						Stage.refresh(online);
+						Companion.refresh(online);
+					}
+				}
+				player.sendSystemMessage(Txt.of(next
+					? "&aUnlocked all classic M.I.C.A outfits for every player on the server."
+					: "&eRestricted regular players back to modest M.I.C.A outfits (admins still have full access)."));
+				refresh();
+			});
+		} else {
+			set(ADMIN_TOGGLE, Icon.of(Items.SPYGLASS).name("&fHow I appear").lore("&7Body, light, words only & 3D companion.", "&eClick to open"),
+				() -> Presence.open(player));
+		}
+		set(HINT, Icon.of(Items.PAPER).name("&fAny colour at all").lore(
+			"&7/ai look hair #b98ce0", "&7/ai look eyes #5aa8ff",
+			"&7Her name, 3D skin and lines match your choices."));
 		fill(Icon.filler());
 	}
 
+	private void preset(int slot, int rgb, String name, String top, String bottom, String legs, String desc, Look look, Look worn) {
+		boolean active = top.equals(worn.top) && bottom.equals(worn.bottom) && legs.equals(worn.legs);
+		ItemStack dyed = new ItemStack(Items.LEATHER_CHESTPLATE);
+		dyed.set(DataComponents.DYED_COLOR, new DyedItemColor(ARGB.opaque(rgb)));
+		Icon icon = Icon.of(dyed).name(name).lore(desc, active ? "&aWearing this preset" : "&eClick to equip");
+		set(slot, active ? icon.glint() : icon, () -> {
+			look.top = top;
+			look.bottom = bottom;
+			look.legs = legs;
+			changed(player);
+			refresh();
+		});
+	}
+
 	private void swatch(int slot, Item item, String what, Look.Swatch swatch, boolean chosen, Runnable choose) {
-		// Leather takes a dye, so the icon itself is the colour on offer.
 		ItemStack dyed = new ItemStack(item);
 		dyed.set(DataComponents.DYED_COLOR, new DyedItemColor(ARGB.opaque(swatch.rgb())));
-		Icon icon = Icon.of(dyed).name("&#" + Look.hex(swatch.rgb()) + swatch.name()).lore("&7" + what, chosen ? "&aThis is how I look now" : "&eClick to choose");
+		Icon icon = Icon.of(dyed).name("&#" + Look.hex(swatch.rgb()) + swatch.name())
+			.lore("&7" + what, chosen ? "&aThis is how I look now" : "&eClick to choose");
 		set(slot, chosen ? icon.glint() : icon, () -> {
 			choose.run();
 			changed(player);
@@ -144,19 +235,26 @@ final class Wardrobe extends Menu {
 		});
 	}
 
-	/** A row of things to wear. Only what has been drawn is offered, and what is kept for staff only to them. */
-	private void pieces(int first, Item item, String part, List<Look.Piece> pieces, String worn, java.util.function.Consumer<String> wear) {
+	/** A row of things to wear. Only what has been drawn is offered, and staff/classic pieces only when permitted. */
+	private void pieces(int first, int maxSlots, Item item, String part, List<Look.Piece> pieces, String worn,
+			java.util.function.Consumer<String> wear, boolean admin) {
 		int slot = first;
+		int limit = first + maxSlots;
 		for (Look.Piece piece : pieces) {
-			// What the server switched off is offered to nobody, and what it keeps for staff only to them.
+			if (slot >= limit) {
+				break;
+			}
 			Look.Offer offer = Look.offer(piece, Config.get().assistantWardrobe);
 			boolean staffOnly = offer == Look.Offer.STAFF;
-			if (!Stage.sheet().body.has(part, piece.id()) || offer == Look.Offer.OFF || staffOnly && !(Config.get().assistantStaffWardrobe && Perms.isAdmin(player))) {
+			if (!Stage.sheet().body.has(part, piece.id()) || offer == Look.Offer.OFF
+				|| (staffOnly && !(Config.get().assistantStaffWardrobe && admin))) {
 				continue;
 			}
 			boolean chosen = piece.id().equals(worn);
 			String pick = chosen ? "&aI'm wearing this" : "&eClick to choose";
-			Icon icon = staffOnly ? Icon.of(item).name("&6" + piece.label()).lore("&7Kept for staff", pick) : Icon.of(item).name("&f" + piece.label()).lore(pick);
+			Icon icon = staffOnly
+				? Icon.of(item).name("&6" + piece.label()).lore("&7Admin / classic style", pick)
+				: Icon.of(item).name("&f" + piece.label()).lore(pick);
 			set(slot++, chosen ? icon.glint() : icon, () -> {
 				wear.accept(piece.id());
 				changed(player);

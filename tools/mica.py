@@ -35,9 +35,10 @@ GUI_ASCENT = 55
 SMALLER = (75, 50)
 
 ARMS = ('side', 'clasp', 'hips', 'chest', 'cheek', 'think', 'wave', 'wave2', 'cheer', 'cheer2', 'stretch', 'yawn', 'rain', 'cold', 'heat', 'heat2', 'guard')
-TOPS = ('blouse', 'tucked', 'tube')
-LEGS = ('thigh_highs', 'tights', 'socks', 'bare')
-BOTTOMS = ('skirt', 'skirt_short', 'skirt_long', 'shorts')
+TOPS = ('sweater', 'hoodie', 'jacket', 'turtleneck', 'cardigan', 'blouse', 'tucked', 'tube')
+MODEST_TOPS = ('sweater', 'hoodie', 'jacket', 'turtleneck', 'cardigan')
+LEGS = ('tights', 'leggings', 'boots', 'socks', 'thigh_highs', 'bare')
+BOTTOMS = ('pants', 'jeans', 'pleated', 'skirt_long', 'skirt', 'skirt_short', 'shorts')
 SEEING = ('half', 'open', 'wide', 'wink', 'lid')
 GLANCING = ('half', 'open')
 MOUTHS = ('smug', 'smile', 'open', 'small', 'o', 'pout', 'flat', 'wavy', 'grin', 'ah', 'ee')
@@ -705,16 +706,15 @@ def arm_poses(arm):
     for name, (to_left, to_right) in goals.items():
         down = name not in ELBOWS_OUT
         turns[name] = (left.reach(to_left, -1, down) if to_left else (0.0, 0.0), right.reach(to_right, 1, down) if to_right else (0.0, 0.0))
-    ENV_POSES = ('rain', 'cold', 'heat', 'guard')
     out = {}
     for name, held in turns.items():
         if name == REST or name.endswith('2'):
             steps = [('', 1.0)]
-        elif name in ENV_POSES:
+        elif name in ('rain', 'cold', 'heat', 'guard'):
+            steps = [('', 1.0), ('~1', 0.50)]
+        else:
             # Two smooth transition waypoints shared across ~1/~2 and ~3/~4 to keep total body tiles <= 256.
             steps = [('', 1.0), ('~1', 0.35), ('~3', 0.72)]
-        else:
-            steps = [('', 1.0)] + [('~%d' % n, n / (WAY + 1.0)) for n in range(1, WAY + 1)]
         for mark, share in steps:
             ease = float(smooth(share))
             under = np.zeros((H, W, 4), np.float32)
@@ -728,9 +728,12 @@ def arm_poses(arm):
                     above = stacked(above, lower)
             pair = (plain(under), plain(above) if above[..., 3].any() else None)
             out[name + mark] = pair
-            if name in ENV_POSES and mark == '~1':
+            if mark == '~1':
                 out[name + '~2'] = pair
-            elif name in ENV_POSES and mark == '~3':
+                if name in ('rain', 'cold', 'heat', 'guard'):
+                    out[name + '~3'] = pair
+                    out[name + '~4'] = pair
+            elif mark == '~3':
                 out[name + '~4'] = pair
     return out
 
@@ -921,20 +924,33 @@ def layers():
     put('under', 'tights', waist_piece(load('legs.tights'), seat, torso))
     for form in LEGS:
         picture = load('legs.' + form)
-        if form != 'tights':                                 # her tights go over her briefs
+        if form not in ('tights', 'leggings'):               # opaque tights/leggings go over her briefs
             picture = over(picture, under)
         put('legs', form, picture)
-        for name, frame in leg_frames(picture).items():
+        lf = leg_frames(picture)
+        # Share 1-tick half-step tiles with full steps so body stays <= 256 tiles across all 6 legwear options.
+        lf['step_lh'] = lf['step_l']
+        lf['step_rh'] = lf['step_r']
+        for name, frame in lf.items():
             put('legs', form + '@' + name, frame)
 
-    for form, picture in lengths + [('shorts', load('bottom.shorts'))]:
+    for form, picture in lengths + [('shorts', load('bottom.shorts')), ('pants', load('bottom.pants')), ('jeans', load('bottom.jeans')),
+                                    ('pleated', load('bottom.pleated'))]:
         put('bottom', form, picture)
-        if form != 'shorts':
+        if form in ('skirt', 'skirt_short', 'skirt_long'):
             frames, flares = skirt_frames(picture)
             for name, frame in frames.items():
                 put('bottom', form + '@' + name, frame)
             for name, frame in flares.items():
                 put('flare', form + '@' + name, frame)
+        elif form == 'pleated':
+            # Modest midi skirt sways gracefully without lifting above the knee (saves tiles and keeps it modest).
+            sw = swung(picture, RIG['skirt_top'], RIG['knee'], 10.0 * K, 3.0 * K, 3.0 * K, 2)
+            sw['l1'], sw['r1'], sw['uph'], sw['downh'] = sw['l2'], sw['r2'], sw['up'], sw['down']
+            for name, frame in sw.items():
+                put('bottom', form + '@' + name, frame)
+            put('bottom', form + '@l3', sw['l2'])
+            put('bottom', form + '@r3', sw['r2'])
 
     rows = np.nonzero(skirt[..., 3] > 0.5)
     RIG['hip_half'] = float(np.abs(rows[1][np.abs(rows[0] - (RIG['waist'] + 26 * K)) < 2] - XC).max())
@@ -958,7 +974,10 @@ def layers():
         body = fitted(load('top.' + top), load('legs.bare'))
         for pose in ARMS:
             put('top', top + '/' + pose, body)
-        for name, picture in bust_frames(body).items():
+        bf = bust_frames(body)
+        if top in MODEST_TOPS:                               # thick modest outerwear uses subtle lift frame to stay <= 256 body tiles
+            bf = {'rest': bf['rest'], 'uph': bf['uph'], 'up': bf['uph'], 'd0h': bf['rest'], 'd1': bf['rest'], 'd1h': bf['rest'], 'd2': bf['rest']}
+        for name, picture in bf.items():
             put('bust', top if name == 'rest' else top + '@' + name, picture)
 
     put('head', 'blush', load('head.blush'))
@@ -976,7 +995,7 @@ def layers():
         white, colour, light = sets[form]
         room = np.clip(((white[..., 3] > 0.5) & (white[..., :3].min(axis=2) > 0.8)) + (colour[..., 3] > 0.5), 0, 1).astype(np.float32)
         for name, by in (('l', -3.0 * K), ('r', 3.0 * K)):
-            put('eyes', form + '_' + name, white.copy())
+            put('eyes', form + '_' + name, white)
             put('iris', form + '_' + name, within(moved(colour, dx=by), room))
             put('glint', form + '_' + name, within(moved(light, dx=by), room))
     put('eyes', 'closed', lids('closed', lash))
@@ -1113,6 +1132,8 @@ def back_parts(parts):
     for top in TOPS:
         out[('top', top + '/side')] = plain_back(mirror(parts[('top', top + '/side')]))
     out[('bottom', 'shorts')] = seated(level_hem(mirror(load('bottom.shorts'))))
+    for extra in ('pants', 'jeans', 'pleated'):
+        out[('bottom', extra)] = seated(load('bottom.' + extra, 'back'))
     front = dict(RIG)
     true_back = os.path.exists(os.path.join(ART, 'back', 'hair_back.default.png'))
     if true_back:
@@ -1128,7 +1149,7 @@ def back_parts(parts):
             out[('under', 'tights')] = waist_piece(load('legs.tights', 'back'), seat, torso)
             for form in LEGS:
                 picture = load('legs.' + form, 'back')
-                if form != 'tights':
+                if form not in ('tights', 'leggings'):
                     picture = over(picture, under)
                 out[('legs', form)] = picture
                 for name, frame in leg_frames(picture).items():

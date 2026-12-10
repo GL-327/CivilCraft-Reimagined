@@ -24,9 +24,9 @@ final class Voice {
 	private Voice() {
 	}
 
-	/** True if this player hears her: the server allows it and they have not switched it off. */
+	/** True if this player hears her: the server allows it, they have unlocked Tier 1+ audio/signal and have not switched it off. */
 	static boolean on(ServerPlayer player) {
-		return Config.get().assistantVoice && Profiles.of(player).get(Assistant.DATA).voice;
+		return Config.get().assistantVoice && Profiles.of(player).get(Assistant.DATA).voice && Jailbreak.hasDot(player);
 	}
 
 	/** The letter she is on, {@code ticksIn} ticks into a line that takes {@code ticks} to say. 0 between words and once she is done. */

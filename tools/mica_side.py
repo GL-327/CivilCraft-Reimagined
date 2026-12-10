@@ -112,6 +112,12 @@ def build():
         for name, frame in frames.items():
             out[('bottom', form + '@' + name)] = frame
     out[('bottom', 'shorts')] = load('bottom.shorts')
+    out[('bottom', 'pleated')] = load('bottom.pleated')
+    for extra in ('pants', 'jeans'):
+        out[('bottom', extra)] = load('bottom.' + extra)
+        for w in walk:
+            if drawn('bottom.' + extra + '.' + w):
+                out[('bottom', extra + '@' + w)] = load('bottom.' + extra + '.' + w)
 
     for top in m.TOPS:
         body = load('top.' + top)
@@ -248,8 +254,8 @@ def briefs(pictures, hidden):
         pic[..., 3] = np.where(hem & ~worn, 0, pic[..., 3])
         rim = skin & (keep[..., 0] < 1) & (pic[..., 3] > 0.3) & ~eroded(pic[..., 3] > 0.5, 2)       # her outline down her thigh
         pic[..., :3] = np.where(rim[..., None], INK, pic[..., :3])
-        if form == 'tights':
-            # the tights' colour for each shade of her bare leg, read off this picture below the shorts
+        if form in ('tights', 'leggings'):
+            # the tights/leggings colour for each shade of her bare leg, read off this picture below the shorts
             legs = (pic[..., 3] > 0.9) & (bare[..., 3] > 0.9) & (m.YS > end.max() + 16) & (m.YS < end.max() + 160)
             light = lum[legs]
             order = np.argsort(light)

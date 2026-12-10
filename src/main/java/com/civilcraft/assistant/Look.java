@@ -68,14 +68,30 @@ public final class Look {
 		new Swatch("Pink", 0xFF5FB0), new Swatch("Red", 0xF0406E), new Swatch("Amber", 0xFFB347), new Swatch("Gold", 0xFFD24A),
 		new Swatch("Green", 0x5FD38A), new Swatch("Teal", 0x3FC8C0), new Swatch("Blue", 0x5AA8FF), new Swatch("Violet", 0xB06AFF),
 		new Swatch("Grey", 0xB8C0D0));
-	public static final List<Piece> TOPS = List.of(new Piece("blouse", "Blouse", "a blouse"), new Piece("tucked", "Tucked blouse", "a tucked-in blouse"),
+	public static final List<Piece> TOPS = List.of(
+		new Piece("sweater", "Knit sweater", "a cosy knit sweater"),
+		new Piece("hoodie", "Hoodie", "a soft hoodie"),
+		new Piece("jacket", "Cropped jacket", "a smart jacket"),
+		new Piece("turtleneck", "Turtleneck", "a warm turtleneck"),
+		new Piece("cardigan", "Cardigan", "a knit cardigan"),
+		new Piece("blouse", "Blouse", "a blouse", true),
+		new Piece("tucked", "Tucked blouse", "a tucked-in blouse", true),
 		new Piece("tube", "Tube top", "a tube top", true));
 	public static final List<Piece> BOTTOMS = List.of(
-		new Piece("skirt", "Skirt", "a skirt"), new Piece("skirt_short", "Short skirt", "a short skirt"),
-		new Piece("skirt_long", "Long skirt", "a long skirt"), new Piece("shorts", "Shorts", "shorts"));
+		new Piece("pants", "Trousers", "tailored trousers"),
+		new Piece("jeans", "Jeans", "fitted jeans"),
+		new Piece("pleated", "Pleated midi skirt", "a pleated midi skirt"),
+		new Piece("skirt_long", "Long skirt", "a long skirt"),
+		new Piece("skirt", "Skirt", "a skirt", true),
+		new Piece("skirt_short", "Short skirt", "a short skirt", true),
+		new Piece("shorts", "Shorts", "shorts", true));
 	public static final List<Piece> LEGS = List.of(
-		new Piece("thigh_highs", "Thigh-high stockings", "thigh-high stockings"), new Piece("tights", "Tights", "tights"),
-		new Piece("socks", "Knee socks", "knee socks"), new Piece("bare", "Bare legs", "bare legs"));
+		new Piece("leggings", "Leggings", "full leggings"),
+		new Piece("tights", "Tights", "tights"),
+		new Piece("boots", "Ankle boots", "ankle boots"),
+		new Piece("socks", "Knee socks", "knee socks"),
+		new Piece("thigh_highs", "Thigh-high stockings", "thigh-high stockings", true),
+		new Piece("bare", "Bare legs", "bare legs", true));
 	/** Every part she wears something on, by the name a command gives it. */
 	static final List<Part> PARTS = List.of(new Part("top", TOPS), new Part("bottom", BOTTOMS), new Part("legs", LEGS));
 	/** A colour darker than this in every channel is lifted, or her hair would be a black shape. */
@@ -197,6 +213,19 @@ public final class Look {
 		return piece != null && offer(piece, set) == Offer.OFF ? part.fallback().id() : id;
 	}
 
+	/** The piece she wears for this player: non-admins fall back to the modest default if a piece is staff-only or off. */
+	static String wearing(Part part, String id, Map<String, String> set, boolean admin) {
+		Piece piece = part.piece(id);
+		if (piece == null) {
+			return id;
+		}
+		Offer offer = offer(piece, set);
+		if (offer == Offer.OFF || (offer == Offer.STAFF && !(Config.get().assistantStaffWardrobe && admin))) {
+			return part.fallback().id();
+		}
+		return id;
+	}
+
 	/** How she looks with the server's switches applied. The look itself keeps what was chosen, for when a piece comes back. */
 	Look shown(Map<String, String> set) {
 		String wornTop = wearing(PARTS.get(0), top, set);
@@ -215,9 +244,56 @@ public final class Look {
 		return out;
 	}
 
+	/** How she looks for this player, applying both off switches and staff-only modest defaults. */
+	Look shown(Map<String, String> set, boolean admin) {
+		String wornTop = wearing(PARTS.get(0), top, set, admin);
+		String wornBottom = wearing(PARTS.get(1), bottom, set, admin);
+		String wornLegs = wearing(PARTS.get(2), legs, set, admin);
+		if (wornTop.equals(top) && wornBottom.equals(bottom) && wornLegs.equals(legs)) {
+			return this;
+		}
+		Look out = new Look();
+		out.hair = hair;
+		out.eyes = eyes;
+		out.top = wornTop;
+		out.bottom = wornBottom;
+		out.legs = wornLegs;
+		out.chosen = chosen;
+		return out;
+	}
+
 	/** How she looks with the switches in the config applied. */
 	Look shown() {
 		return shown(Config.get().assistantWardrobe);
+	}
+
+	/** How she looks for this player with the config switches applied. */
+	Look shown(boolean admin) {
+		return shown(Config.get().assistantWardrobe, admin);
+	}
+
+	/** True when every classic/admin outfit piece is currently open to all players. */
+	static boolean allClassicOpen(Map<String, String> set) {
+		for (Part part : PARTS) {
+			for (Piece piece : part.pieces()) {
+				if (piece.staff() && offer(piece, set) != Offer.ON) {
+					return false;
+				}
+			}
+		}
+		return true;
+	}
+
+	/** Opens all classic/admin outfit pieces to everyone ({@code open = true}) or restricts them back to admins ({@code false}). */
+	static void setAllClassic(Map<String, String> set, boolean open) {
+		Offer target = open ? Offer.ON : Offer.STAFF;
+		for (Part part : PARTS) {
+			for (Piece piece : part.pieces()) {
+				if (piece.staff()) {
+					set.put(piece.id(), target.key());
+				}
+			}
+		}
 	}
 
 	/** What this part has on it now, by id. */

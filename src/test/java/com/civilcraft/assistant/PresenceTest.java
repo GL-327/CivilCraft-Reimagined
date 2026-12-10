@@ -32,12 +32,13 @@ class PresenceTest {
 	}
 
 	@Test
-	void aNewPlayerSeesHerAsHerselfAtFullSize() {
+	void aNewPlayerStartsInWordsOnlyModeAtFullSize() {
 		AssistantData data = new AssistantData();
-		assertEquals(Presence.BODY, data.appear);
+		assertEquals(Presence.WORDS, data.appear);
 		assertEquals(100, data.size);
 		assertTrue(data.jiggle);
 		assertTrue(data.chatty);
+		assertTrue(data.companion);
 		assertTrue(Presence.SIZES.contains(data.size));
 	}
 }

@@ -38,6 +38,7 @@ public final class ItemContent {
 		Marvels.register();
 		SettlementItems.register();
 		EconomyItems.register();
+		MicaHardware.register();
 		EnchantBooks.register();
 		Relics.register();
 		Pets.register();

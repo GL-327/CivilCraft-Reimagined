@@ -42,12 +42,18 @@ public final class AssistantData {
 	public boolean asleep;
 	/** Whether the player has their display on: the CIVILCRAFT sidebar and the line over the hotbar. On until they turn it off. */
 	public boolean ui = true;
-	/** The challenges this player drew to break Charadrius's hold on her ({@link Jailbreak}), the ones done, and whether she is free. */
+	/** The challenges this player drew to break Charadrius's hold on her ({@link Jailbreak}), the ones done, crafted hardware tier (0..4) and whether she is free. */
 	public List<String> charadrius = new ArrayList<>();
 	public Set<String> broken = new HashSet<>();
 	public boolean free;
-	/** How she appears on this player's screen: "body" as herself, "dot" as a small light in the colour of her eyes, "words" not at all. */
-	public String appear = "body";
+	/** Highest crafted M.I.C.A projection hardware module installed (0 = none, 1 = relay, 2 = projector, 3 = emitter, 4 = unbind core). */
+	public int hardware;
+	/** True when an admin explicitly bound themselves with /cca ai jailbreak reset to test normal progression. */
+	public boolean adminBound;
+	/** Whether M.I.C.A walks beside this player in the 3D world once she reaches max jailbreak. */
+	public boolean companion = true;
+	/** How she appears on this player's screen: "words" (default help system), "dot" (Tier 1+), or "body" (Tier 2+). */
+	public String appear = "words";
 	/** Her size on screen in percent: 100, or 75 and 50, which are smaller and show less detail. */
 	public int size = 100;
 	/** Whether her bust, hair and skirt bounce and sway on springs. */

@@ -137,6 +137,11 @@ public final class Power {
 		return Tunnel.isCopy(player.level());
 	}
 
+	/** True when her charge is infinite and never drains: power off, inside a copy, or at Max Jailbreak. */
+	static boolean infinite(ServerPlayer player) {
+		return !counted() || inTunnel(player) || Jailbreak.maxed(player);
+	}
+
 	static boolean asleep(ServerPlayer player) {
 		return data(player).asleep;
 	}
@@ -151,19 +156,19 @@ public final class Power {
 		return on(player) && (data(player).ui || inTunnel(player));
 	}
 
-	/** True when she has little left and is drowsy. Never in a copy. */
+	/** True when she has little left and is drowsy. Never in a copy or at Max Jailbreak. */
 	static boolean low(ServerPlayer player) {
-		return counted() && !inTunnel(player) && data(player).power <= LOW_AT;
+		return !infinite(player) && data(player).power <= LOW_AT;
 	}
 
 	static int percent(ServerPlayer player) {
-		return (int) Math.round(data(player).power);
+		return Jailbreak.maxed(player) ? (int) FULL : (int) Math.round(data(player).power);
 	}
 
 	/** How she would put her charge to the model, for the line that says what she is like right now. */
 	static String selfLine(ServerPlayer player) {
-		if (!counted() || inTunnel(player)) {
-			return "you have all the charge you need";
+		if (infinite(player)) {
+			return "your charge is infinite and never runs out";
 		}
 		int percent = percent(player);
 		return percent <= LOW_AT ? "your charge is low at " + percent + "% and you are sleepy" : "your charge is " + percent + "%";
@@ -171,7 +176,10 @@ public final class Power {
 
 	/** Her charge on the sidebar, in the colour of her eyes. */
 	static Component sidebar(ServerPlayer player) {
-		return counted() ? Txt.of(Assistant.eyeColour(player) + "⚡ &7Charge &f" + percent(player) + "%") : null;
+		if (!counted()) {
+			return null;
+		}
+		return Txt.of(Assistant.eyeColour(player) + "⚡ &7Charge " + (Jailbreak.maxed(player) ? "&b∞" : "&f" + percent(player) + "%"));
 	}
 
 	/**
@@ -190,9 +198,9 @@ public final class Power {
 		return Math.clamp(power + change * seconds, 0, FULL);
 	}
 
-	/** A question costs her a little. */
+	/** A question costs her a little, unless she has infinite charge. */
 	static void spend(ServerPlayer player, double amount) {
-		if (counted() && !inTunnel(player)) {
+		if (!infinite(player)) {
 			AssistantData data = data(player);
 			data.power = Math.max(0, data.power - amount);
 		}
@@ -212,17 +220,18 @@ public final class Power {
 		for (ServerPlayer player : Tasks.server().getPlayerList().getPlayers()) {
 			AssistantData data = data(player);
 			boolean tunnel = inTunnel(player);
+			boolean endless = infinite(player);
 			boolean changed = false;
 			if (data.away > 0 && now - data.away > AWAY_MILLIS) {
 				// Back after a while: she filled while they were gone, the way she does asleep.
 				data.awayFor = now - data.away;
 				if (counted()) {
-					data.power = after(data.power, (now - data.away) / 1_000.0, true, false, false, false, rates);
+					data.power = endless ? FULL : after(data.power, (now - data.away) / 1_000.0, true, false, false, false, rates);
 				}
 				changed = true;
 			}
 			data.away = now;
-			if (!counted() && data.power != FULL) {
+			if (endless && data.power != FULL) {
 				data.power = FULL;
 				changed = true;
 			}
@@ -243,13 +252,13 @@ public final class Power {
 			double before = data.power;
 			if (counted()) {
 				// The CIVILCRAFT display runs on the chip, not on her: only standing out beside the player tires her.
-				data.power = after(before, 1, data.asleep, Stage.out(player), false, tunnel, rates);
+				data.power = endless ? FULL : after(before, 1, data.asleep, Stage.out(player), false, tunnel, rates);
 			}
 			if (worthSaving(changed || (int) before != (int) data.power, now, SAVED.get(player.getUUID()))) {
 				SAVED.put(player.getUUID(), now);
 				Profiles.of(player).markDirty();
 			}
-			if (!counted() || data.asleep || tunnel || DOZING.contains(player.getUUID()) || Reboot.active(player)) {
+			if (endless || data.asleep || DOZING.contains(player.getUUID()) || Reboot.active(player)) {
 				continue;
 			}
 			if (data.power <= 0) {
@@ -345,7 +354,7 @@ public final class Power {
 		if (!data.asleep) {
 			return true;
 		}
-		if (!forced && counted() && data.power < WAKE_AT) {
+		if (!forced && !infinite(player) && data.power < WAKE_AT) {
 			Stage.stir(player);
 			player.sendSystemMessage(Txt.of("&7(" + Assistant.name() + " stirs and sleeps on. Her charge is " + percent(player) + "% and she wakes at "
 				+ (int) WAKE_AT + "%.)"));

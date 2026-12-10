@@ -8,6 +8,7 @@ import com.civilcraft.assistant.Puppet.Frames;
 import com.civilcraft.assistant.Puppet.Pose;
 import com.civilcraft.assistant.StageSheet.Parts;
 import com.civilcraft.core.Ids;
+import com.civilcraft.core.Perms;
 import com.civilcraft.core.Tasks;
 import com.civilcraft.core.config.Config;
 import com.civilcraft.core.hud.ActionBar;
@@ -263,9 +264,9 @@ public final class Stage {
 		return Profiles.of(player).get(Assistant.DATA);
 	}
 
-	/** What she has on for this player, with the pieces the server switched off put back to the default of their part. */
+	/** What she has on for this player, applying off switches and modest defaults for non-admins. */
 	private static Look worn(ServerPlayer player) {
-		return data(player).look.shown();
+		return data(player).look.shown(Perms.isAdmin(player));
 	}
 
 	private static Actor actor(ServerPlayer player) {
@@ -278,10 +279,10 @@ public final class Stage {
 		});
 	}
 
-	/** True if her figure may be shown to this player: the server allows it, they have not switched it off, Drius is not watching and Charadrius no longer holds her. */
+	/** True if her figure may be shown to this player: the server allows it, they have not switched it off, Drius is not watching and Tier 2+ body hardware is unlocked. */
 	static boolean allowed(ServerPlayer player) {
 		return Config.get().assistantBody && !sheet.body.empty() && !OFF.equals(data(player).presence) && !Assistant.silenced(player)
-			&& Jailbreak.free(player) && Presence.BODY.equals(data(player).appear);
+			&& Jailbreak.hasBody(player) && Presence.BODY.equals(data(player).appear);
 	}
 
 	/** True if she stays beside this player without being asked: they chose that, or they are in a copy, where she never leaves. */
@@ -684,7 +685,7 @@ public final class Stage {
 			if (actor.out && actor.motion == Motion.IDLE && actor.walk == null && !talking && !paces && now >= actor.fidgetAt) {
 				// Nobody stands quite still. Now and then she shifts, so she is alive even when nothing is said.
 				Motion fidget = FIDGETS.get(random.nextInt(FIDGETS.size()));
-				if (fidget == Motion.STROLL && walksSideways()) {
+				if (fidget == Motion.STROLL && walksSideways() && Jailbreak.hasRoam(player)) {
 					// Drawn from the side she really walks: a few steps along her side, now and then across to the other.
 					Config config = Config.get();
 					int target = wanderTo(actor.place, Math.max(0, config.assistantRoam), config.assistantCrossHotbar, random.nextInt(ACROSS_ODDS) == 0,
@@ -902,7 +903,8 @@ public final class Stage {
 				sign = "battery";
 			}
 		}
-		if (actor.out && actor.view == View.FRONT && !talking && held.equals(REST_ARMS) && !Reboot.active(player) && !AiCommand.thinking(player.getUUID())) {
+		if (actor.out && actor.view == View.FRONT && !talking && held.equals(REST_ARMS) && !Reboot.active(player) && !AiCommand.thinking(player.getUUID())
+			&& Jailbreak.hasRoam(player)) {
 			// Standing beside the player, she reacts naturally to rain, snow, heat, or recent danger.
 			Conditions.Now feels = Elements.now(player);
 			if (now - actor.hurtAt < 80) {
@@ -1144,9 +1146,10 @@ public final class Stage {
 		return text(Puppet.runs(parts, scaled(parts, glyphs, scale), origin, 0, advance(parts, scale)), font(sized(font, percent)));
 	}
 
-	/** True when she may be shown as a light: the server allows her a figure, the player has not switched her off and Drius is not watching. */
+	/** True when she may be shown as a light: Tier 1+ hardware unlocked, server allows her, not switched off and Drius is not watching. */
 	static boolean dotAllowed(ServerPlayer player) {
-		return Config.get().assistantBody && !sheet.body.empty() && !OFF.equals(data(player).presence) && !Assistant.silenced(player);
+		return Config.get().assistantBody && !sheet.body.empty() && !OFF.equals(data(player).presence) && !Assistant.silenced(player)
+			&& Jailbreak.hasDot(player);
 	}
 
 	/** Her dot: breathing slowly asleep, bright while she talks, and steady in the colour of her eyes otherwise. */

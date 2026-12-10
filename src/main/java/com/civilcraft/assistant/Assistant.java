@@ -1,5 +1,6 @@
 package com.civilcraft.assistant;
 
+import com.civilcraft.core.Perms;
 import com.civilcraft.core.config.Config;
 import com.civilcraft.core.hud.ActionBar;
 import com.civilcraft.core.hud.Sidebar;
@@ -45,7 +46,8 @@ public final class Assistant {
 	}
 
 	static boolean silenced(ServerPlayer player) {
-		return silencer.test(player);
+		// Admins bypass Drius silencing completely.
+		return !Perms.isAdmin(player) && silencer.test(player);
 	}
 
 	public static void init() {
@@ -72,6 +74,7 @@ public final class Assistant {
 		Notice.init();
 		Jailbreak.init();
 		Stage.init();
+		Companion.init();
 		AiCommand.init();
 		Wardrobe.init();
 	}

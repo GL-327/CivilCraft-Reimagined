@@ -50,12 +50,28 @@ final class AiAdmin {
 
 	static LiteralArgumentBuilder<CommandSourceStack> wardrobe() {
 		LiteralArgumentBuilder<CommandSourceStack> offers = Commands.literal("wardrobe").executes(context -> list(context.getSource()));
+		offers.then(Commands.literal("all")
+			.then(Commands.literal("on").executes(context -> allClassic(context.getSource(), true)))
+			.then(Commands.literal("off").executes(context -> allClassic(context.getSource(), false))));
 		var piece = Commands.argument("piece", StringArgumentType.word())
 			.suggests((context, builder) -> SharedSuggestionProvider.suggest(pieceIds(), builder));
 		for (Look.Offer offer : Look.Offer.values()) {
 			piece.then(Commands.literal(offer.key()).executes(context -> offer(context.getSource(), StringArgumentType.getString(context, "piece"), offer)));
 		}
 		return offers.then(piece);
+	}
+
+	private static int allClassic(CommandSourceStack source, boolean open) {
+		Look.setAllClassic(Config.get().assistantWardrobe, open);
+		saved(source);
+		for (ServerPlayer online : source.getServer().getPlayerList().getPlayers()) {
+			Stage.refresh(online);
+			Companion.refresh(online);
+		}
+		tell(source, open
+			? "All classic/admin M.I.C.A outfits are now unlocked for every player."
+			: "Regular players are back to modest M.I.C.A outfits; admins still have full access.");
+		return 1;
 	}
 
 	private static int list(CommandSourceStack source) {
@@ -132,6 +148,8 @@ final class AiAdmin {
 		Look look = Profiles.of(target).get(Assistant.DATA).look;
 		look.put(id);
 		Profiles.of(target).markDirty();
+		Stage.refresh(target);
+		Companion.refresh(target);
 		boolean off = Look.offer(part.piece(id), Config.get().assistantWardrobe) == Look.Offer.OFF;
 		tell(source, target.getPlainTextName() + "'s " + Assistant.name() + " now wears " + id + "."
 			+ (off ? " It is switched off, so she shows " + part.fallback().id() + " until it is back." : ""));
@@ -151,6 +169,8 @@ final class AiAdmin {
 			look.eyes = colour.getAsInt();
 		}
 		Profiles.of(target).markDirty();
+		Stage.refresh(target);
+		Companion.refresh(target);
 		tell(source, target.getPlainTextName() + "'s " + Assistant.name() + " now has #" + Look.hex(colour.getAsInt()) + (hair ? " hair." : " eyes."));
 		return 1;
 	}

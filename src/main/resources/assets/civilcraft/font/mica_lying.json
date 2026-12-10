@@ -67,7 +67,34 @@
    "ascent": -14,
    "height": 60,
    "chars": [
-    "\ue120\ue121\ue122\ue123\ue124\ue125"
+    "\ue120\ue121\ue122\ue123\ue124\ue125\ue126\ue127"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "civilcraft:font/mica_lying/sheet_5.png",
+   "ascent": -14,
+   "height": 60,
+   "chars": [
+    "\ue128\ue129\ue12a\ue12b\ue12c\ue12d\ue12e\ue12f"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "civilcraft:font/mica_lying/sheet_6.png",
+   "ascent": -14,
+   "height": 60,
+   "chars": [
+    "\ue130\ue131\ue132\ue133\ue134\ue135\ue136\ue137"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "civilcraft:font/mica_lying/sheet_7.png",
+   "ascent": -14,
+   "height": 60,
+   "chars": [
+    "\ue138\ue139\ue13a\ue13b\ue13c\ue13d\ue13e"
    ]
   }
  ]

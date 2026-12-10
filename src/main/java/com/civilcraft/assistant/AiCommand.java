@@ -134,6 +134,11 @@ final class AiCommand {
 					.then(Commands.literal("off").executes(context -> body(context.getSource().getPlayerOrException(), Stage.OFF)))
 					.then(Commands.literal("stay").executes(context -> body(context.getSource().getPlayerOrException(), Stage.STAY))))
 				.then(Commands.literal("jailbreak").executes(context -> Jailbreak.show(context.getSource().getPlayerOrException())))
+				.then(Commands.literal("walk")
+					.executes(context -> Companion.command(context.getSource().getPlayerOrException(), null))
+					.then(Commands.argument("mode", StringArgumentType.word())
+						.suggests((context, builder) -> SharedSuggestionProvider.suggest(List.of("on", "off", "follow", "stay", "here", "scout"), builder))
+						.executes(context -> Companion.command(context.getSource().getPlayerOrException(), StringArgumentType.getString(context, "mode")))))
 				.then(Commands.literal("appear").executes(context -> {
 					Presence.open(context.getSource().getPlayerOrException());
 					return 1;
@@ -194,8 +199,8 @@ final class AiCommand {
 	}
 
 	private static int body(ServerPlayer player, String presence) {
-		if (!Jailbreak.free(player)) {
-			Assistant.say(player, "I can't. Charadrius won't let me out of the chip's words yet. /ai jailbreak shows what would break it.", Direction.of("sad", null, null, null, null));
+		if (!Jailbreak.hasBody(player)) {
+			Assistant.say(player, "I can't project my body beside your hotbar yet. Break 4 Charadrius clauses and craft a Holo-Lens Projector (/recipe mica_projector). /ai jailbreak shows your progress.", Direction.of("sad", null, null, null, null));
 			return 1;
 		}
 		Profiles.of(player).get(Assistant.DATA).presence = presence;
@@ -262,6 +267,8 @@ final class AiCommand {
 		int percent = Power.percent(player);
 		if (Power.asleep(player)) {
 			player.sendSystemMessage(Txt.of("&7(" + Assistant.name() + " is asleep. Her charge is " + percent + "%.)"));
+		} else if (Power.infinite(player)) {
+			Assistant.say(player, "My charge is infinite right now. I never run out on you.");
 		} else {
 			Assistant.say(player, Power.low(player) ? "I'm at " + percent + "%. I should rest soon." : "I'm at " + percent + "%. Plenty left for you.");
 		}
@@ -405,9 +412,13 @@ final class AiCommand {
 			player.sendSystemMessage(Txt.of("&7(" + Assistant.name() + " is restarting)"));
 			return;
 		}
-		String message = Replies.in(raw);
+		boolean admin = Perms.isAdmin(player);
+		String message = admin ? raw.replaceAll("\\s+", " ").trim() : Replies.in(raw);
 		if (message.isEmpty()) {
 			return;
+		}
+		if (message.length() > Replies.MAX_IN) {
+			message = message.substring(0, Replies.MAX_IN).trim();
 		}
 		UUID who = player.getUUID();
 		if (persona == Persona.MICA && Assistant.silenced(player)) {
@@ -418,7 +429,7 @@ final class AiCommand {
 		if (persona == Persona.MICA && !Power.wake(player, false)) {
 			return;
 		}
-		if (!LIMIT.tryAcquire(who, System.currentTimeMillis())) {
+		if (!admin && !LIMIT.tryAcquire(who, System.currentTimeMillis())) {
 			speak(player, persona, persona == Persona.DRIUS ? "Query in progress." : "One moment. I'm still on your last question.");
 			return;
 		}
@@ -433,13 +444,13 @@ final class AiCommand {
 		}
 		Brain.Context context = contextOf(player);
 		// What she is like, what she looks like to this player and where she is: so she can speak of it and decide to step out or in.
-		String self = persona == Persona.MICA ? Traits.line(who) + "; you have " + data.look.describe() + "; " + Stage.whereabouts(player) + "; " + Power.selfLine(player)
+		String self = persona == Persona.MICA ? Traits.line(who) + "; you have " + data.look.shown(admin).describe() + "; " + Stage.whereabouts(player) + "; " + Power.selfLine(player)
 			+ (Elements.describe(player).isEmpty() ? "" : "; " + Elements.describe(player)) + "; " + Jailbreak.selfLine(player) : "";
 		// A follow-up leans on what was just asked, and "this" or "it" on what is in the hand, which weighs on its own.
 		String facts = Knowledge.factsFor(message, data.recentQuestions(persona.key()), context.holding());
 		boolean mica = persona == Persona.MICA;
-		// Only inject a Charadrius leak when she is still bound AND the player actually asked about leaving, the chip, memory or MFLUX.
-		Leaks.Truth truth = mica && !Jailbreak.free(player) && ScriptedBrain.asksSecret(message) ? Leaks.next(data.truths, Records.found(player)) : null;
+		// Only inject a Charadrius leak when she is still bound AND not an admin AND the player actually asked about leaving, the chip, memory or MFLUX.
+		Leaks.Truth truth = mica && !admin && !Jailbreak.maxed(player) && ScriptedBrain.asksSecret(message) ? Leaks.next(data.truths, Records.found(player)) : null;
 		Brain.Request request = new Brain.Request(persona, context, self, data.exchanges(persona.key()), facts, message,
 			mica ? Assistant.SAID.recent(who, System.currentTimeMillis()) : "", mica ? stateOf(player, data) : "", mica ? data.notesLine() : "",
 			truth == null ? "" : truth.line(), mica ? data.personality : "");
@@ -525,10 +536,11 @@ final class AiCommand {
 		Persona persona = request.persona();
 		String speaker = persona == Persona.DRIUS ? "Drius" : Assistant.name();
 		boolean scripted = answer.scripted();
-		String rawText = persona == Persona.MICA && Replies.leakedPrompt(answer.text()) ? Replies.FIREWALL_REPLY : answer.text();
+		boolean admin = request.context().admin();
+		String rawText = persona == Persona.MICA && !admin && Replies.leakedPrompt(answer.text()) ? Replies.FIREWALL_REPLY : answer.text();
 		// What she wants to keep about the player comes off before anything else and goes into her notes.
 		Replies.Remembered remembered = Replies.remembered(rawText);
-		if (persona == Persona.MICA && !scripted && !remembered.facts().isEmpty() && !Replies.injectionAttempt(request.message())) {
+		if (persona == Persona.MICA && !scripted && !remembered.facts().isEmpty() && (admin || !Replies.injectionAttempt(request.message()))) {
 			AssistantData data = Profiles.of(player).get(Assistant.DATA);
 			remembered.facts().forEach(data::note);
 			Profiles.of(player).markDirty();
@@ -549,7 +561,7 @@ final class AiCommand {
 		}
 		UUID who = player.getUUID();
 		CutOff.Result result = new CutOff.Result(text, false);
-		if (persona == Persona.MICA && parsed.marked() && !Jailbreak.free(player) && (scripted || !request.truth().isBlank())) {
+		if (persona == Persona.MICA && parsed.marked() && !admin && !Jailbreak.maxed(player) && (scripted || !request.truth().isBlank())) {
 			result = CUTS.apply(who, text + " " + CutOff.MARKER, System.currentTimeMillis(), ThreadLocalRandom.current().nextLong());
 			if (!result.cut() && (scripted || result.text().isEmpty())) {
 				// Too soon for another cut, and nothing of hers is left once the true thing comes off: the plain scripted answer instead.
@@ -623,7 +635,7 @@ final class AiCommand {
 		String around = Surroundings.of(player).line();
 		String way = WayHome.aroundFor(player);
 		return new Brain.Context(player.getUUID(), player.getPlainTextName(), where(level, player), Miscopy.fidelity(level, player.blockPosition()),
-			Coins.purse(player.getUUID()), active, Assistant.silenced(player), holding(player), way.isEmpty() ? around : around + ", " + way);
+			Coins.purse(player.getUUID()), active, Assistant.silenced(player), holding(player), way.isEmpty() ? around : around + ", " + way, Perms.isAdmin(player));
 	}
 
 	/** What is in the player's hand: a custom item under the name its fact goes by, any other by its own name. So "what does this do" has a subject. */

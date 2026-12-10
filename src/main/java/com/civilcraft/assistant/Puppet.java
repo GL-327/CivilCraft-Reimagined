@@ -101,11 +101,15 @@ final class Puppet {
 		Frames frames = pose.frames();
 		// Only a skirt lifts. Shorts stay as they are even when a fall gives a lift frame.
 		boolean lifted = skirt(look.bottom) && Follow.lifted(frames.skirt());
-		boolean tights = "tights".equals(look.legs);
+		boolean tights = "tights".equals(look.legs) || "leggings".equals(look.legs);
 		for (String part : parts.order) {
 			String form = switch (part) {
 				case "legs" -> framed(parts, part, first(parts, part, look.legs), frames.legs());
-				case "bottom" -> framed(parts, part, first(parts, part, look.bottom), frames.skirt());
+				case "bottom" -> {
+					String base = first(parts, part, look.bottom);
+					String frame = !frames.legs().isEmpty() && parts.has(part, base + "@" + frames.legs()) ? frames.legs() : frames.skirt();
+					yield framed(parts, part, base, frame);
+				}
 				case "top", "arm" -> first(parts, part, look.top + "/" + pose.arms(), look.top + "/side");
 				case "bust" -> framed(parts, part, first(parts, part, look.top), frames.bust());
 				// Seen from behind, the seat of what she wears below is as soft as her bust and moves with it. With her skirt in the
