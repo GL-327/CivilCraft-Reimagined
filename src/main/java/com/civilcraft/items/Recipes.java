@@ -17,6 +17,21 @@ public final class Recipes {
 		ALL.add(recipe);
 	}
 
+	/**
+	 * Lays every shapeless grid recipe for armour, weapons and tools out in its vanilla shape ({@link GearShapes}). Runs once,
+	 * after every batch has registered.
+	 */
+	public static void shapeGear() {
+		for (int i = 0; i < ALL.size(); i++) {
+			Recipe recipe = ALL.get(i);
+			CustomItem item = CustomItems.find(recipe.result());
+			Recipe shaped = item == null ? null : GearShapes.shape(recipe, item.kind());
+			if (shaped != null) {
+				ALL.set(i, shaped);
+			}
+		}
+	}
+
 	public static List<Recipe> all() {
 		return Collections.unmodifiableList(ALL);
 	}
@@ -39,17 +54,26 @@ public final class Recipes {
 		return ALL.stream().filter(recipe -> recipe.ingredients().stream().anyMatch(ingredient -> ingredient.id().equals(canonical))).toList();
 	}
 
-	/** The first recipe of the station that the 3x3 grid (row-major, 9 stacks, empty ones allowed) satisfies. */
+	/**
+	 * The recipe of the station that the 3x3 grid (row-major, 9 stacks, empty ones allowed) satisfies. When two lay out the same
+	 * items, the one that asks for more wins, so each is reachable by putting in its own amounts; a tie goes to the first registered.
+	 */
 	public static Recipe.@Nullable Match matching(Station station, ItemStack[] grid) {
+		Recipe.Match best = null;
+		int bestNeed = -1;
 		for (Recipe recipe : ALL) {
 			if (recipe.station() == station) {
 				Recipe.Match match = recipe.match(grid);
 				if (match != null) {
-					return match;
+					int need = java.util.Arrays.stream(match.need()).sum();
+					if (need > bestNeed) {
+						best = match;
+						bestNeed = need;
+					}
 				}
 			}
 		}
-		return null;
+		return best;
 	}
 
 	static List<String> problems() {

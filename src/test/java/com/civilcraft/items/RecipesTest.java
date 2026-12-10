@@ -3,6 +3,7 @@ package com.civilcraft.items;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -140,7 +141,9 @@ class RecipesTest {
 	void badDeclarationsFailWhenBuilt() {
 		assertThrows(IllegalStateException.class, () -> Recipe.shaped("test_blade", 1, "XY").with('X', "test_ingot").register());
 		assertThrows(IllegalStateException.class, () -> Recipe.shaped("test_blade", 1, "X").with('X', "test_ingot").with('Z', "test_ingot").register());
-		assertThrows(IllegalStateException.class, () -> Recipe.shaped("test_blade", 1, "X X").with('X', "test_ingot").register());
+		// An empty column at the edge is ambiguous; a gap inside, like between a pair of boots, is not.
+		assertThrows(IllegalStateException.class, () -> Recipe.shaped("test_blade", 1, " X").with('X', "test_ingot").register());
+		assertDoesNotThrow(() -> Recipe.shaped("test_blade", 1, "X X").with('X', "test_ingot").register());
 		assertThrows(IllegalStateException.class, () -> Recipe.shapeless("test_blade", 1).register());
 		assertThrows(IllegalStateException.class, () -> Recipe.shapeless("test_blade", 1).with("test_ingot", 65).register());
 		assertThrows(IllegalStateException.class, () -> Recipe.shapeless("test_blade", 1).with("test_ingot", 1, 10).register());

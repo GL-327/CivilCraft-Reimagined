@@ -96,6 +96,17 @@ public final class Recipe {
 		return recipe;
 	}
 
+	/** The same recipe laid out in a shape: same result, station and gates, and it also matches flipped left to right. */
+	Recipe reshaped(String[] newRows, Map<Character, Ingredient> newKeys) {
+		Recipe shaped = new Recipe(result, resultCount, newRows);
+		shaped.keys.putAll(newKeys);
+		shaped.gates.addAll(gates);
+		shaped.station = station;
+		shaped.mirrorable = true;
+		shaped.build();
+		return shaped;
+	}
+
 	/** Defines a letter of the pattern: {@code with('X', "enchanted_iron", 4)}. */
 	public Recipe with(char key, String id, int count) {
 		keys.put(key, new Ingredient(CustomItems.canonical(id), count));
@@ -194,23 +205,24 @@ public final class Recipe {
 		if (used.isEmpty()) {
 			throw new IllegalStateException(result + ": the pattern is empty");
 		}
-		// Rows or columns without any ingredient would make the shape ambiguous when matching.
-		for (int x = 0; x < width; x++) {
+		// An empty first or last row or column would make the shape ambiguous when matching, since a grid is matched by the box
+		// its items fill. A gap inside, like the one between a pair of boots, is fine.
+		for (int x : new int[] {0, width - 1}) {
 			boolean any = false;
 			for (int y = 0; y < height; y++) {
 				any |= cells[y * width + x] != null;
 			}
 			if (!any) {
-				throw new IllegalStateException(result + ": the pattern has an empty column; trim it");
+				throw new IllegalStateException(result + ": the pattern has an empty column at its edge; trim it");
 			}
 		}
-		for (int y = 0; y < height; y++) {
+		for (int y : new int[] {0, height - 1}) {
 			boolean any = false;
 			for (int x = 0; x < width; x++) {
 				any |= cells[y * width + x] != null;
 			}
 			if (!any) {
-				throw new IllegalStateException(result + ": the pattern has an empty row; trim it");
+				throw new IllegalStateException(result + ": the pattern has an empty row at its edge; trim it");
 			}
 		}
 	}

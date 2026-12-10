@@ -42,6 +42,7 @@ public class HudTest implements FabricClientGameTest {
 				player.getInventory().setItem(10, CustomItems.stack("leafwrap_chestplate", 1));
 				player.getInventory().setItem(11, CustomItems.stack("leafwrap_leggings", 1));
 				player.getInventory().setItem(12, CustomItems.stack("leafwrap_boots", 1));
+				player.getInventory().setItem(0, CustomItems.stack("ashwood_bow", 1));
 			});
 			context.waitTicks(30);
 			context.takeScreenshot("hud-hungry-armoured");
@@ -59,6 +60,10 @@ public class HudTest implements FabricClientGameTest {
 			context.takeScreenshot("hud-inventory-icons");
 			context.runOnClient(client -> client.player.closeContainer());
 
+			server.runCommand("execute as @a run recipe leafwrap_helmet");
+			context.waitTicks(20);
+			context.takeScreenshot("hud-recipe-shape");
+			context.runOnClient(client -> client.player.closeContainer());
 			server.runCommand("execute as @a run stats");
 			context.waitTicks(20);
 			context.takeScreenshot("hud-stats-menu");

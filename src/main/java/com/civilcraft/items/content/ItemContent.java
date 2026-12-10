@@ -1,5 +1,6 @@
 package com.civilcraft.items.content;
 
+import com.civilcraft.items.Recipes;
 import com.civilcraft.items.enchant.EnchantBooks;
 import com.civilcraft.items.pet.Pets;
 import com.civilcraft.items.relic.Relics;
@@ -55,5 +56,6 @@ public final class ItemContent {
 		ReatomGear.register();
 		StrangeGame.register();
 		GroundworkGear.register();
+		Recipes.shapeGear();
 	}
 }

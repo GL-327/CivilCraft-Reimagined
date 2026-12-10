@@ -161,7 +161,7 @@ class SlayerGearTest {
 		assertEquals(new Recipe.Gate("slayer", "warden:2"), Recipes.byResult("echoplate_helmet").stream().filter(r -> !r.isUpgrade()).findFirst().orElseThrow().gates().get(0));
 		assertEquals(new Recipe.Gate("slayer", "warden:5"), Recipes.byBase("echoplate_helmet").get(0).gates().get(0));
 		assertEquals(Station.ALTAR, Recipes.byBase("rift_katana").get(0).station());
-		// x96 is two slots of 48, x72 two of 36.
-		assertEquals(List.of(48, 48), Recipes.byResult("wildstalker_chestplate").get(0).ingredients().stream().filter(i -> i.id().equals("feral_essence")).map(Recipe.Ingredient::count).toList());
+		// x96 is spread over the chestplate's shape; however it is laid out it still costs 96.
+		assertEquals(96, Recipes.byResult("wildstalker_chestplate").get(0).ingredients().stream().filter(i -> i.id().equals("feral_essence")).mapToInt(Recipe.Ingredient::count).sum());
 	}
 }

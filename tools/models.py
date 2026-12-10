@@ -423,16 +423,17 @@ class Model:
             gx, gy = self.options.get('grip', (8.0, 3.0))
             dx, dy = gx - 8.0, gy - 8.0
 
-            def turned(angle):
-                c, s = math.cos(math.radians(angle)), math.sin(math.radians(angle))
-                return dx * c - dy * s, dx * s + dy * c
+            def gripped(rotation, target, size):
+                # The grip is turned with the model, so the shift that brings it back to the hand is taken after the turn, on
+                # all three axes. A grip off the middle of the model (a bow's stave) would otherwise end up beside the hand.
+                g = display_matrix(rotation) @ np.array([dx, dy, 0.0])
+                return (target[0] - size * g[0], target[1] - size * g[1], target[2] - size * g[2])
 
-            x, y = turned(tilt)
-            put('thirdperson_righthand', (0, -90, tilt), (HAND[0] - scale * x, HAND[1] - scale * y, 0.5), scale)
-            put('thirdperson_lefthand', (0, 90, -tilt), (-(HAND[0] - scale * x), HAND[1] - scale * y, 0.5), scale)
-            x, y = turned(eye_tilt)
-            put('firstperson_righthand', (0, -65, eye_tilt), (EYE[0] - eye_scale * x, EYE[1] - eye_scale * y, -5.0), eye_scale)
-            put('firstperson_lefthand', (0, 65, -eye_tilt), (-(EYE[0] - eye_scale * x), EYE[1] - eye_scale * y, -5.0), eye_scale)
+            for side, sign in (('right', 1), ('left', -1)):
+                turn = (0, -90 * sign, tilt * sign)
+                put('thirdperson_' + side + 'hand', turn, gripped(turn, (HAND[0] * sign, HAND[1], 0.5), scale), scale)
+                turn = (0, -65 * sign, eye_tilt * sign)
+                put('firstperson_' + side + 'hand', turn, gripped(turn, (EYE[0] * sign, EYE[1], -5.0), eye_scale), eye_scale)
             gui = self.options.get('gui', (10, -25, -45))
             scale, shift = self._fit(gui, SLOT)
             put('gui', gui, shift, scale)
