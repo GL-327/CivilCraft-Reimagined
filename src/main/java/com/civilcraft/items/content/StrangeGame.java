@@ -34,6 +34,7 @@ import com.civilcraft.items.ability.strange.Stairhorn;
 import com.civilcraft.items.ability.strange.Stowaway;
 import com.civilcraft.items.ability.strange.Switchback;
 import com.civilcraft.items.ability.strange.Trinkets;
+import com.civilcraft.world.tunnel.CopyDrops;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
 
@@ -42,11 +43,11 @@ import net.minecraft.world.item.Items;
  * sets, six weapons, two relics and the parts. Each weapon does what the creature it was cut from used to do.
  */
 final class StrangeGame {
-	private static final String PELT = "wrong_pelt";
-	private static final String ANTLER = "stair_antler";
-	private static final String SHELL = "door_shell";
-	private static final String FEATHER = "same_feather";
-	private static final String JAW = "blockjaw";
+	private static final String PELT = CopyDrops.WRONG_PELT.item();
+	private static final String ANTLER = CopyDrops.STAIR_ANTLER.item();
+	private static final String SHELL = CopyDrops.DOOR_SHELL.item();
+	private static final String FEATHER = CopyDrops.SAME_FEATHER.item();
+	private static final String JAW = CopyDrops.BLOCKJAW.item();
 	private static final String PLATE = "scrimshaw_plate";
 	private static final String LASHING = "gut_lashing";
 	private static final ItemKind[] KIND = {ItemKind.HELMET, ItemKind.CHESTPLATE, ItemKind.LEGGINGS, ItemKind.BOOTS};
@@ -77,24 +78,28 @@ final class StrangeGame {
 	}
 
 	private static void part(String id, String name, Rarity rarity, Item base, String lore, long sell) {
-		CustomItem.of(id, name, ItemKind.MATERIAL, rarity)
-			.look(Look.of(base).model(id))
-			.lore(lore)
-			.source(Source.CRAFTED).sell(sell).register();
+		part(id, name, rarity, base, lore, sell, Source.CRAFTED, null);
 	}
 
-	/** Until the copies drop them, the trophies can be made from what a hunter carries. */
+	/** A trophy that drops from the copies, with the band it drops in written on it. */
+	private static void trophy(CopyDrops.Band band, String name, Rarity rarity, Item base, String lore, long sell) {
+		part(band.item(), name, rarity, base, lore, sell, Source.MOB_DROP, band.where());
+	}
+
+	private static void part(String id, String name, Rarity rarity, Item base, String lore, long sell, Source source, String where) {
+		CustomItem.of(id, name, ItemKind.MATERIAL, rarity)
+			.look(Look.of(base).model(id))
+			.lore(where == null ? new String[] {lore} : new String[] {lore, where})
+			.source(source).sell(sell).register();
+	}
+
+	/** The five trophies drop from the copies. Hunter's craft, the plate and the lashing, is still made from what a hunter carries. */
 	private static void parts() {
-		part(PELT, "Wrong Pelt", Rarity.RARE, Items.LEATHER, "Stripes down one side and patches down the other. It is warm on both.", 4_000);
-		Costs.of(Recipe.shapeless(PELT, 1), "minecraft:leather", 64, "enchanted_rotten_flesh", 2).register();
-		part(ANTLER, "Stair Antler", Rarity.RARE, Items.BONE_MEAL, "It grew one step at a time. The top step is flat and a little worn.", 4_000);
-		Costs.of(Recipe.shapeless(ANTLER, 1), "minecraft:bone", 32, "enchanted_bone", 3).register();
-		part(SHELL, "Door Shell", Rarity.RARE, Items.TURTLE_SCUTE, "A plate of shell with a small brass door in it. It is locked from the inside.", 4_500);
-		Costs.of(Recipe.shapeless(SHELL, 1), "enchanted_cobblestone", 4, "enchanted_slime_ball", 1).register();
-		part(FEATHER, "Same Feather", Rarity.RARE, Items.FEATHER, "Every feather on the bird was this one. Look at the others and they are this one too.", 4_000);
-		Costs.of(Recipe.shapeless(FEATHER, 1), "minecraft:feather", 64, "enchanted_string", 1).register();
-		part(JAW, "Blockjaw", Rarity.EPIC, Items.BONE, "A jaw with a lump of stone still in it. It had that where its head should be.", 30_000);
-		Costs.of(Recipe.shapeless(JAW, 1), "enchanted_bone", 8, "enchanted_obsidian", 1, ANTLER, 1).register();
+		trophy(CopyDrops.WRONG_PELT, "Wrong Pelt", Rarity.RARE, Items.LEATHER, "Stripes down one side and patches down the other. It is warm on both.", 4_000);
+		trophy(CopyDrops.STAIR_ANTLER, "Stair Antler", Rarity.RARE, Items.BONE_MEAL, "It grew one step at a time. The top step is flat and a little worn.", 4_000);
+		trophy(CopyDrops.DOOR_SHELL, "Door Shell", Rarity.RARE, Items.TURTLE_SCUTE, "A plate of shell with a small brass door in it. It is locked from the inside.", 4_500);
+		trophy(CopyDrops.SAME_FEATHER, "Same Feather", Rarity.RARE, Items.FEATHER, "Every feather on the bird was this one. Look at the others and they are this one too.", 4_000);
+		trophy(CopyDrops.BLOCKJAW, "Blockjaw", Rarity.EPIC, Items.BONE, "A jaw with a lump of stone still in it. It had that where its head should be.", 30_000);
 		part(PLATE, "Scrimshaw Plate", Rarity.RARE, Items.FLINT, "A slice of bone with a stag cut into it. Someone has counted the antler steps.", 3_500);
 		Costs.of(Recipe.shapeless(PLATE, 2), "enchanted_bone", 2, "minecraft:ink_sac", 16).register();
 		part(LASHING, "Gut Lashing", Rarity.UNCOMMON, Items.LEAD, "Twisted and dried. It holds a knot better than it should.", 2_500);

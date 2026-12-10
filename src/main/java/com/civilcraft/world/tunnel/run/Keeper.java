@@ -1,6 +1,7 @@
 package com.civilcraft.world.tunnel.run;
 
 import com.civilcraft.mobs.Family;
+import com.civilcraft.mobs.Loot;
 import com.civilcraft.mobs.MobType;
 import com.civilcraft.mobs.boss.BossFight;
 import com.civilcraft.mobs.boss.Move;
@@ -9,9 +10,9 @@ import com.civilcraft.slayer.Gear;
 import com.civilcraft.slayer.Kit;
 import com.civilcraft.slayer.MoveSpec;
 import com.civilcraft.vfx.Telegraph;
+import com.civilcraft.world.tunnel.CopyDrops;
 import com.civilcraft.world.tunnel.Depth;
-import java.util.Map;
-import java.util.UUID;
+import java.util.EnumSet;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.effect.MobEffectInstance;
@@ -68,6 +69,11 @@ final class Keeper extends BossFight {
 				windup, Kit.PURPLE, LINES.raw(gear), 1.2)).range(0, 20).fromPhase(2));
 		}
 		phase(0.5, () -> boss().addEffect(new MobEffectInstance(MobEffects.SPEED, MobEffectInstance.INFINITE_DURATION, 0)));
+		// The last keeper stands where the copy barely holds. It is the only thing there that drops an Echo Lattice.
+		double lattice = CopyDrops.chance(CopyDrops.ECHO_LATTICE, Depth.runStop(depth), EnumSet.of(CopyDrops.Need.RUN_BOSS));
+		if (lattice > 0) {
+			loot(Loot.of(Loot.rare(CopyDrops.ECHO_LATTICE.item(), lattice)), 0.1);
+		}
 	}
 
 	/** A ring of force rolls out from the keeper; a jump clears it. */
@@ -94,10 +100,5 @@ final class Keeper extends BossFight {
 	@Override
 	protected double cadenceScale(int participants) {
 		return Math.max(0.7, 1 - 0.1 * (participants - 1));
-	}
-
-	/** The case pays for the keeper; nothing drops. */
-	@Override
-	protected void distributeLoot(Map<UUID, Double> shares, Vec3 at) {
 	}
 }

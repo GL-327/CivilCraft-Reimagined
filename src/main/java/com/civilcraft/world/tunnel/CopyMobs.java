@@ -3,11 +3,14 @@ package com.civilcraft.world.tunnel;
 import com.civilcraft.core.Ids;
 import com.civilcraft.core.Tasks;
 import com.civilcraft.mobs.Danger;
+import com.civilcraft.mobs.Loot;
 import com.civilcraft.mobs.MobProfile;
 import com.civilcraft.mobs.MobTiers;
 import com.civilcraft.mobs.Mobs;
+import com.civilcraft.stats.damage.DamageEvents;
 import com.civilcraft.world.capitol.Capitol;
 import java.util.ArrayList;
+import java.util.EnumSet;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
@@ -17,6 +20,7 @@ import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
@@ -38,6 +42,7 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.levelgen.Heightmap;
+import org.jspecify.annotations.Nullable;
 
 /**
  * Wild mobs in the copies. Their level and tier come from the copy's depth instead of the danger rings, and they come
@@ -49,6 +54,10 @@ final class CopyMobs {
 	private static final String BLINK_TAG = "cc_odd_blink";
 	private static final String ECHO_TAG = "cc_odd_echo";
 	private static final String ECHOED_TAG = "cc_echoed";
+	// Marks for the traits a trophy needs. Stutter and blink already have theirs.
+	private static final String SIZE_TAG = "cc_odd_size";
+	private static final String HEAD_TAG = "cc_odd_head";
+	private static final String RIDER_TAG = "cc_odd_rider";
 	private static final double CLIMB = 0.45;
 	private static final int RESTLESS_PERIOD = 10;
 	private static final double AWAKE_RANGE = 32;
@@ -69,6 +78,9 @@ final class CopyMobs {
 			}
 		});
 		ServerLivingEntityEvents.AFTER_DEATH.register((entity, source) -> died(entity));
+		DamageEvents.MOB_KILLED.register((killer, mob, profile, shares) -> trophies(killer, mob, profile));
+		// Loot.of lists the ids so the start-up check reports a trophy nothing provides.
+		Loot.of(CopyDrops.ALL.stream().map(band -> Loot.rare(band.item(), band.deep())).toArray(Loot.Drop[]::new));
 		ServerLifecycleEvents.SERVER_STARTED.register(server -> Tasks.every(RESTLESS_PERIOD, CopyMobs::tick));
 		ServerLifecycleEvents.SERVER_STOPPED.register(server -> RESTLESS.clear());
 	}
@@ -134,6 +146,7 @@ final class CopyMobs {
 		if (has(traits, Depth.Trait.SIZE)) {
 			double spread = Depth.sizeSpread(wear);
 			base(mob, Attributes.SCALE, Math.max(0.2, 1 + spread * (unit * 2 - 1)));
+			mob.addTag(SIZE_TAG);
 		}
 		if (has(traits, Depth.Trait.SILENT)) {
 			mob.setSilent(true);
@@ -147,6 +160,7 @@ final class CopyMobs {
 		if (has(traits, Depth.Trait.HEAD) && wearsHeads(mob)) {
 			mob.setItemSlot(EquipmentSlot.HEAD, new ItemStack(HEADS.get(random.nextInt(HEADS.size()))));
 			mob.setDropChance(EquipmentSlot.HEAD, 0);
+			mob.addTag(HEAD_TAG);
 		}
 		if (has(traits, Depth.Trait.SPRING)) {
 			base(mob, Attributes.JUMP_STRENGTH, 0.42 * (1.6 + wear));
@@ -168,6 +182,7 @@ final class CopyMobs {
 				rider.addTag(ODD_TAG);
 				if (level.addFreshEntity(rider)) {
 					rider.startRiding(mob, true, false);
+					mob.addTag(RIDER_TAG);
 				}
 			}
 		}
@@ -204,6 +219,43 @@ final class CopyMobs {
 		AttributeInstance instance = mob.getAttribute(attribute);
 		if (instance != null) {
 			instance.setBaseValue(value);
+		}
+	}
+
+	/** Trophies cut from the odd ones. Only in a copy, only from wild mobs and only when a player gets the kill. */
+	private static void trophies(@Nullable ServerPlayer killer, LivingEntity entity, MobProfile profile) {
+		if (killer == null || profile.typeId() != null || !(entity.level() instanceof ServerLevel level)) {
+			return;
+		}
+		int copy = Tunnel.copyNumber(level);
+		if (copy == 0) {
+			return;
+		}
+		Set<String> tags = entity.entityTags();
+		Set<CopyDrops.Need> has = EnumSet.noneOf(CopyDrops.Need.class);
+		addIf(has, tags, SIZE_TAG, CopyDrops.Need.WRONG_SIZE);
+		addIf(has, tags, STUTTER_TAG, CopyDrops.Need.FROZEN_FRAME);
+		addIf(has, tags, RIDER_TAG, CopyDrops.Need.FOREIGN_RIDER);
+		addIf(has, tags, BLINK_TAG, CopyDrops.Need.SHORT_BLINK);
+		addIf(has, tags, HEAD_TAG, CopyDrops.Need.BLOCK_HEAD);
+		if (profile.tier() >= 1) {
+			has.add(CopyDrops.Need.TIERED);
+		}
+		List<Loot.Drop> drops = new ArrayList<>();
+		for (CopyDrops.Band band : CopyDrops.ALL) {
+			double chance = CopyDrops.chance(band, copy, has);
+			if (chance > 0) {
+				drops.add(band.announced() ? Loot.rare(band.item(), chance) : Loot.scaled(band.item(), 1, 1, chance));
+			}
+		}
+		if (!drops.isEmpty()) {
+			Loot.of(drops.toArray(Loot.Drop[]::new)).dropAt(level, entity.position(), killer, Loot.killMagicFind(killer, entity));
+		}
+	}
+
+	private static void addIf(Set<CopyDrops.Need> has, Set<String> tags, String tag, CopyDrops.Need need) {
+		if (tags.contains(tag)) {
+			has.add(need);
 		}
 	}
 

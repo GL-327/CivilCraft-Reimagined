@@ -34,13 +34,14 @@ import com.civilcraft.items.ability.deepcopy.Scanfault;
 import com.civilcraft.items.ability.deepcopy.StaleFrame;
 import com.civilcraft.items.ability.deepcopy.Wrongtone;
 import com.civilcraft.items.ability.slayer.Gear;
+import com.civilcraft.world.tunnel.CopyDrops;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
 
 /**
  * What comes back from the copies close to the 124th, where the copy barely holds. Things there came through the way a failing scan
  * comes out: a blade in two places, a shot that is shot again, a strip of ground gone, an enemy set back to where it was.
- * The three materials have no drop yet. They are crafted from what the shallower copies give until the copies on that branch are rebuilt.
+ * The three materials drop in the deepest copies and nowhere else, see {@link CopyDrops}.
  */
 final class DeepCopyGear {
 	private static final String[] PIECE_IDS = {"scanfault_helmet", "scanfault_chestplate", "scanfault_leggings", "scanfault_boots"};
@@ -67,21 +68,18 @@ final class DeepCopyGear {
 			GappedCleaver.AXE, RollbackShiv.SHIV, RerunStaff.STAFF, Wrongtone.BLADE, Scanfault.SET, DeepRelics.SPARE_FRAME, DeepRelics.HELD_POSITION);
 	}
 
-	private static void material(String id, String name, Rarity rarity, Item base, String lore, long sell) {
-		CustomItem.of(id, name, ItemKind.MATERIAL, rarity)
-			.look(Look.of(base).model(id))
-			.lore(lore)
-			.source(Source.CRAFTED).sell(sell).register();
+	private static void material(CopyDrops.Band band, String name, Rarity rarity, Item base, String lore, long sell, Source source) {
+		CustomItem.of(band.item(), name, ItemKind.MATERIAL, rarity)
+			.look(Look.of(base).model(band.item()))
+			.lore(lore, band.where())
+			.source(source).sell(sell).register();
 	}
 
-	/** One piece of the scan that came out of the copy on its own. They need no drop table until the deep copies are rebuilt. */
+	/** One piece of the scan that came out of the copy on its own. The pixel and the facet drop from tiered mobs, the lattice from the last keeper. */
 	private static void materials() {
-		material("stuck_pixel", "Stuck Pixel", Rarity.LEGENDARY, Items.AMETHYST_SHARD, "&7One colour that will not change. It is a little warm.", 90_000);
-		material("torn_facet", "Torn Facet", Rarity.LEGENDARY, Items.PRISMARINE_SHARD, "&7A face of something. The rest of it did not come.", 110_000);
-		material("echo_lattice", "Echo Lattice", Rarity.MYTHIC, Items.ECHO_SHARD, "&7The same cell, repeated until it stopped being a cell.", 400_000);
-		Costs.of(Recipe.shapeless("stuck_pixel", 1), "rift_shard", 128, "enchanted_diamond", 8).station(Station.ALTAR).gate("collection", "rift_shard:2").register();
-		Costs.of(Recipe.shapeless("torn_facet", 1), "phase_lens", 32, "refined_redstone", 8).station(Station.ALTAR).gate("collection", "redstone:7").register();
-		Costs.of(Recipe.shapeless("echo_lattice", 1), "null_core", 4, "refined_iron", 16, "stuck_pixel", 2).station(Station.ALTAR).gate("slayer", "enderman:5").register();
+		material(CopyDrops.STUCK_PIXEL, "Stuck Pixel", Rarity.LEGENDARY, Items.AMETHYST_SHARD, "One colour that will not change. It is a little warm.", 90_000, Source.MOB_DROP);
+		material(CopyDrops.TORN_FACET, "Torn Facet", Rarity.LEGENDARY, Items.PRISMARINE_SHARD, "A face of something. The rest of it did not come.", 110_000, Source.MOB_DROP);
+		material(CopyDrops.ECHO_LATTICE, "Echo Lattice", Rarity.MYTHIC, Items.ECHO_SHARD, "The same cell, repeated until it stopped being a cell.", 400_000, Source.BOSS);
 	}
 
 	private static void doubledEdge() {
