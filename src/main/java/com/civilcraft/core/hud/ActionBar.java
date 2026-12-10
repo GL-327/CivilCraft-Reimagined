@@ -92,8 +92,8 @@ public final class ActionBar {
 	}
 
 	private static Component defaultLine(ServerPlayer player) {
-		return Txt.of("&c❤ " + Txt.num(Math.ceil(Vitals.hp(player))) + "/" + Txt.num(Vitals.maxHp(player))
-			+ "   &a❈ " + Txt.num(PlayerStats.get(player, Stat.DEFENSE))
-			+ "   &b✎ " + Txt.num(Math.floor(Mana.current(player))) + "/" + Txt.num(Mana.max(player)));
+		return Txt.of("&#d9576b❤ " + Txt.num(Math.ceil(Vitals.hp(player))) + "/" + Txt.num(Vitals.maxHp(player))
+			+ "   &#7fb7a0⛨ " + Txt.num(PlayerStats.get(player, Stat.DEFENSE))
+			+ "   &#5cc8d0✎ " + Txt.num(Math.floor(Mana.current(player))) + "/" + Txt.num(Mana.max(player)));
 	}
 }

@@ -243,8 +243,14 @@ public final class Mobs {
 			movement.addOrReplacePermanentModifier(new AttributeModifier(SPEED_ID, speed - 1, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
 		}
 		mob.setGlowingTag(glowOf(profile) != null);
-		mob.setCustomNameVisible(profile.tier() > 0 || profile.typeId() != null);
+		mob.setCustomNameVisible(false);
 		refreshName(mob);
+	}
+
+	/** Whether this mob has a name plate to show; {@link Nameplates} decides who sees it. */
+	public static boolean wantsPlate(Entity entity) {
+		MobProfile profile = entity.getAttached(PROFILE);
+		return profile != null && (profile.tier() > 0 || profile.typeId() != null);
 	}
 
 	/** Shows {@code name} on the name plate in place of the mob's type name. */
@@ -279,7 +285,7 @@ public final class Mobs {
 		String alias = entity.getAttached(ALIAS);
 		name.append(alias != null ? Txt.of("&f" + alias) : type != null ? Txt.of("&f" + type.name()) : entity.getType().getDescription().copy().withStyle(ChatFormatting.WHITE));
 		double hp = entity.isAlive() ? Math.ceil(Vitals.hp(entity)) : 0;
-		name.append(Txt.of(" &c❤ &f" + Txt.compact(hp) + "&7/&f" + Txt.compact(profile.maxHp())));
+		name.append(Txt.of(" &#d9576b❤ &f" + Txt.compact(hp) + "&7/&f" + Txt.compact(profile.maxHp())));
 		entity.setCustomName(name);
 	}
 

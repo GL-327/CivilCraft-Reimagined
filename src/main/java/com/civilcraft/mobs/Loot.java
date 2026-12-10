@@ -227,9 +227,9 @@ public final class Loot {
 	}
 
 	private static void announce(ServerPlayer player, ItemStack stack, double magicFind) {
-		Component line = Txt.of("&6&lRARE DROP! ").copy().append(stack.getHoverName());
+		Component line = Txt.of("&#e8b04a&lRARE DROP! ").copy().append(stack.getHoverName());
 		if (magicFind > 0) {
-			line = line.copy().append(Txt.of(" &b(+" + Txt.num(magicFind) + "% ✯ Magic Find)"));
+			line = line.copy().append(Txt.of(" &#c9a0e8(+" + Txt.num(magicFind) + "% ✧ Magic Find)"));
 		}
 		player.sendSystemMessage(line);
 	}

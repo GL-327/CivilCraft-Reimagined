@@ -27,6 +27,7 @@ import com.civilcraft.world.capitol.Capitol;
 import com.civilcraft.world.station.Dressing;
 import com.civilcraft.world.tunnel.Copies;
 import com.civilcraft.world.tunnel.Copies.Handle;
+import com.civilcraft.world.tunnel.Depth;
 import com.civilcraft.world.tunnel.Tunnel;
 import eu.pb4.polymer.virtualentity.api.elements.BlockDisplayElement;
 import java.util.ArrayList;
@@ -392,7 +393,7 @@ final class Run {
 		if (phase != Phase.OPEN) {
 			return;
 		}
-		if (depth >= Tunnel.DEPTHS) {
+		if (depth >= Depth.runStops()) {
 			for (ServerPlayer player : online()) {
 				Records.tunnelEnd(player);
 			}

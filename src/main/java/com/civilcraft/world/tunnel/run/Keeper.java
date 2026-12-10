@@ -9,7 +9,7 @@ import com.civilcraft.slayer.Gear;
 import com.civilcraft.slayer.Kit;
 import com.civilcraft.slayer.MoveSpec;
 import com.civilcraft.vfx.Telegraph;
-import com.civilcraft.world.tunnel.Tunnel;
+import com.civilcraft.world.tunnel.Depth;
 import java.util.Map;
 import java.util.UUID;
 import net.minecraft.core.particles.ParticleTypes;
@@ -27,7 +27,7 @@ final class Keeper extends BossFight {
 	private static final Gear[] GEAR = {Gear.G1_PLUS, Gear.G2, Gear.G2_PLUS, Gear.G3};
 	private static final double[] HP = {10_000, 32_000, 50_000, 90_000};
 	private static final double[] DEFENSE = {10, 20, 30, 40};
-	private static final MobType[] TYPES = new MobType[Tunnel.DEPTHS];
+	private static final MobType[] TYPES = new MobType[Depth.runStops()];
 
 	private static final MoveSpec SLAM = new MoveSpec("Echo Slam", 24, 40, 10);
 	private static final MoveSpec CHARGE = new MoveSpec("Echo Charge", 20, 30, 14);
@@ -38,7 +38,7 @@ final class Keeper extends BossFight {
 	private static final double RIPPLE_RADIUS = 10;
 
 	static {
-		for (int depth = 1; depth <= Tunnel.DEPTHS; depth++) {
+		for (int depth = 1; depth <= Depth.runStops(); depth++) {
 			TYPES[depth - 1] = MobType.define("tunnel_keeper_" + depth, EntityTypes.ZOMBIE)
 				.name("Keeper").family(Family.ZOMBIE).level(Depths.mobLevel(depth) + 10)
 				.hp(HP[depth - 1]).damage(GEAR[depth - 1].raw(8)).defense(DEFENSE[depth - 1]).scale(1.3);

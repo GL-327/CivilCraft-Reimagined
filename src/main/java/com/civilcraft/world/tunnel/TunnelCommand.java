@@ -21,7 +21,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 
-/** {@code /cca tunnel preview <depth>}, {@code leave} and {@code list}. */
+/** {@code /cca tunnel preview <depth>}, {@code copy <n>}, {@code leave} and {@code list}. */
 final class TunnelCommand {
 	private record Visit(Copies.Handle copy, ResourceKey<Level> dimension, Vec3 pos, float yaw, float pitch) {
 	}
@@ -35,8 +35,14 @@ final class TunnelCommand {
 		CommandRegistrationCallback.EVENT.register((dispatcher, context, selection) -> dispatcher.register(Commands.literal("cca")
 			.then(Commands.literal("tunnel").requires(Perms.admin())
 				.then(Commands.literal("preview")
-					.then(Commands.argument("depth", IntegerArgumentType.integer(1, Tunnel.DEPTHS))
+					.then(Commands.argument("depth", IntegerArgumentType.integer(1, Depth.runStops()))
 						.executes(c -> preview(c.getSource(), IntegerArgumentType.getInteger(c, "depth")))))
+				.then(Commands.literal("copy")
+					.then(Commands.argument("copy", IntegerArgumentType.integer(1, Depth.COUNT))
+						.executes(c -> {
+							CopyWorlds.send(c.getSource().getPlayerOrException(), IntegerArgumentType.getInteger(c, "copy"));
+							return 1;
+						})))
 				.then(Commands.literal("leave").executes(c -> leave(c.getSource().getPlayerOrException(), c.getSource())))
 				.then(Commands.literal("list").executes(c -> list(c.getSource()))))));
 		ServerPlayerEvents.LEAVE.register(player -> {

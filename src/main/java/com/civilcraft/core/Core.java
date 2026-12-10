@@ -3,6 +3,7 @@ package com.civilcraft.core;
 import com.civilcraft.core.config.Config;
 import com.civilcraft.core.data.JsonStore;
 import com.civilcraft.core.gui.MainMenu;
+import com.civilcraft.core.gui.SettingsMenu;
 import com.civilcraft.core.hud.ActionBar;
 import com.civilcraft.core.hud.Sidebar;
 import com.civilcraft.core.player.Profiles;
@@ -27,6 +28,7 @@ public final class Core {
 		PlayerStats.init();
 		Mana.init();
 		Sidebar.init();
+		SettingsMenu.init();
 		ActionBar.init();
 		MainMenu.init();
 

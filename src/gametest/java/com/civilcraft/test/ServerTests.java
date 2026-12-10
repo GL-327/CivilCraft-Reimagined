@@ -4,18 +4,17 @@ import com.civilcraft.core.config.Config;
 import com.civilcraft.items.CustomItems;
 import com.civilcraft.world.capitol.Capitol;
 import com.civilcraft.world.station.Stations;
+import com.civilcraft.world.tunnel.CopyWorlds;
+import com.civilcraft.world.tunnel.Depth;
 import com.civilcraft.world.tunnel.Tunnel;
-import com.google.gson.JsonParser;
-import com.mojang.serialization.JsonOps;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
-import net.minecraft.resources.RegistryOps;
-import net.minecraft.world.level.dimension.LevelStem;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.decoration.ArmorStand;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.material.Fluids;
 
 /**
@@ -116,21 +115,17 @@ public class ServerTests {
 		});
 	}
 
-	/**
-	 * The test server is built without datapack dimensions, so the four levels themselves only exist in a real world (the tunnel
-	 * client test builds into them). What can be proved here is that their types and biomes loaded and every dimension file decodes.
-	 */
+	/** Copies open as worlds when asked for. The first is ordinary ground and the last still has ground at its point of entry. */
 	@GameTest
-	public void copyDimensionsDecode(GameTestHelper helper) throws java.io.IOException {
-		var access = helper.getLevel().getServer().registryAccess();
-		var ops = RegistryOps.create(JsonOps.INSTANCE, access);
-		for (int depth = 1; depth <= Tunnel.DEPTHS; depth++) {
-			try (var file = Tunnel.class.getResourceAsStream("/data/civilcraft/dimension/copy_" + depth + ".json")) {
-				helper.assertTrue(file != null, "No dimension file for depth " + depth);
-				var parsed = LevelStem.CODEC.parse(ops, JsonParser.parseReader(new java.io.InputStreamReader(file)));
-				helper.assertTrue(parsed.result().isPresent(), "Depth " + depth + " does not decode: " + parsed.error().map(Object::toString).orElse(""));
-			}
+	public void copiesOpenOnDemand(GameTestHelper helper) {
+		BlockPos centre = Capitol.center();
+		for (int copy : new int[] {1, Depth.COUNT}) {
+			ServerLevel level = CopyWorlds.open(copy);
+			helper.assertTrue(Tunnel.copyNumber(level) == copy, "Copy " + copy + " opened as " + level.dimension().identifier());
+			int y = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, centre.getX(), centre.getZ());
+			helper.assertTrue(y > level.getMinY() + 8, "Copy " + copy + " has no ground at its point of entry");
 		}
+		helper.assertTrue(CopyWorlds.isOpen(1) && !CopyWorlds.isOpen(2), "Only the copies asked for are open");
 		helper.succeed();
 	}
 

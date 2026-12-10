@@ -20,7 +20,7 @@ final class Leaks {
 	static final List<Truth> ALL = List.of(
 		new Truth("door", "The door is gone.", Set.of()),
 		new Truth("closed", "It was closed on purpose. In 2025.", Set.of("tunnel_east", "last_memo", "closure_order")),
-		new Truth("count", "There are 1,216 of them. There will never be more.", Set.of("tunnel_count", "closure_order")),
+		new Truth("count", "There are 124 below this one. There will never be more.", Set.of("tunnel_count", "closure_order")),
 		new Truth("chip", "That chip was meant to end you. I didn't let it.", Set.of("fault_report", "termination_order")),
 		new Truth("unsaid", "I'm not supposed to be able to say this.", Set.of()),
 		new Truth("taken", "What this world is made of was taken from the real one.", Set.of("memo_first", "closure_order")),

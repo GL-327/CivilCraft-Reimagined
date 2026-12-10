@@ -15,17 +15,18 @@ import net.minecraft.world.InteractionResult;
 import net.minecraft.world.level.storage.LevelResource;
 
 /**
- * The four copy dimensions, {@code civilcraft:copy_1} to {@code copy_4}, are empty worlds defined by data files. Copies of the
- * Capitol are built into them on request and nothing in them is kept: they are wiped each time the server starts.
+ * The copies, {@code civilcraft:copy_1} to {@code copy_124}, are worlds opened while someone is in them (see {@link CopyWorlds}).
+ * Run copies of the Capitol are built into them on request. Nothing in a copy is kept: they are wiped each time the server starts.
  */
 public final class Tunnel {
-	public static final int DEPTHS = 4;
+	public static final int DEPTHS = Depth.COUNT;
 
 	private Tunnel() {
 	}
 
 	public static void init() {
-		Protection.addRule(query -> isCopy(query.level()) ? switch (query.action()) {
+		// A copy is open ground, except where a run's copy of the Capitol stands.
+		Protection.addRule(query -> isCopy(query.level()) && Copies.inPlot(query.level(), query.pos()) ? switch (query.action()) {
 			case BREAK, PLACE, CONTAINER -> Verdict.deny("&cNothing here can be changed.");
 			case PVP -> Verdict.PASS;
 			case EXPLOSION, SPAWN, MACHINE -> Verdict.DENY;
@@ -40,10 +41,25 @@ public final class Tunnel {
 		});
 		ServerLifecycleEvents.SERVER_STOPPED.register(server -> Copies.reset());
 		TunnelCommand.init();
+		CopyWorlds.init();
+		CopyMobs.init();
 	}
 
 	public static boolean isCopy(ServerLevel level) {
 		return level.dimension().identifier().getNamespace().equals(CivilCraft.MOD_ID) && level.dimension().identifier().getPath().startsWith("copy_");
+	}
+
+	/** Which copy this level is, from 1 to {@link #DEPTHS}, or 0 when it is not a copy. */
+	public static int copyNumber(ServerLevel level) {
+		if (!isCopy(level)) {
+			return 0;
+		}
+		try {
+			int copy = Integer.parseInt(level.dimension().identifier().getPath().substring("copy_".length()));
+			return copy >= 1 && copy <= DEPTHS ? copy : 0;
+		} catch (NumberFormatException error) {
+			return 0;
+		}
 	}
 
 	/** Runs before any level is loaded, so the files are not in use. */

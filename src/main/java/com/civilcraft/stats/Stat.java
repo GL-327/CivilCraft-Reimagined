@@ -3,25 +3,25 @@ package com.civilcraft.stats;
 import com.civilcraft.core.text.Txt;
 
 public enum Stat {
-	DAMAGE("Damage", "⚔", 0xFF5555, 0, false),
-	HEALTH("Health", "❤", 0xFF5555, 100, false),
-	DEFENSE("Defense", "❈", 0x55FF55, 0, false),
-	STRENGTH("Strength", "❁", 0xFF5555, 0, false),
-	CRIT_CHANCE("Crit Chance", "☣", 0x5555FF, 30, true),
-	CRIT_DAMAGE("Crit Damage", "☠", 0x5555FF, 50, true),
-	SPEED("Speed", "✦", 0xFFFFFF, 100, false),
-	INTELLIGENCE("Intelligence", "✎", 0x55FFFF, 0, false),
-	FEROCITY("Ferocity", "⫽", 0xFF5555, 0, false),
-	MAGIC_FIND("Magic Find", "✯", 0x55FFFF, 0, false),
-	ABILITY_DAMAGE("Ability Damage", "๑", 0xFF5555, 0, true),
-	HEALTH_REGEN("Health Regen", "❣", 0xFF5555, 0, false),
-	ATTACK_SPEED("Attack Speed", "⚡", 0xFFFF55, 0, true),
-	MINING_SPEED("Mining Speed", "⸕", 0xFFAA00, 0, false),
-	MINING_FORTUNE("Mining Fortune", "☘", 0xFFAA00, 0, false),
-	FARMING_FORTUNE("Farming Fortune", "☘", 0xFFAA00, 0, false),
-	FORAGING_FORTUNE("Foraging Fortune", "☘", 0xFFAA00, 0, false),
-	FISHING_SPEED("Fishing Speed", "☂", 0x55FFFF, 0, false),
-	SEA_CREATURE_CHANCE("Sea Creature Chance", "α", 0x00AAAA, 0, true);
+	DAMAGE("Damage", "⚔", 0xE0705A, 0, false),
+	HEALTH("Health", "❤", 0xD9576B, 100, false),
+	DEFENSE("Defense", "⛨", 0x7FB7A0, 0, false),
+	STRENGTH("Strength", "✹", 0xC9684A, 0, false),
+	CRIT_CHANCE("Crit Chance", "◎", 0x7C9CD6, 30, true),
+	CRIT_DAMAGE("Crit Damage", "☠", 0x6A8FD8, 50, true),
+	SPEED("Speed", "✦", 0xE6E0C8, 100, false),
+	INTELLIGENCE("Intelligence", "✎", 0x5CC8D0, 0, false),
+	FEROCITY("Ferocity", "✂", 0xD2754F, 0, false),
+	MAGIC_FIND("Magic Find", "✧", 0xC9A0E8, 0, false),
+	ABILITY_DAMAGE("Ability Damage", "✺", 0xE08FA0, 0, true),
+	HEALTH_REGEN("Health Regen", "❣", 0xE88C9C, 0, false),
+	ATTACK_SPEED("Attack Speed", "↯", 0xE6D36A, 0, true),
+	MINING_SPEED("Mining Speed", "⸕", 0xD9A441, 0, false),
+	MINING_FORTUNE("Mining Fortune", "☘", 0xC8A35A, 0, false),
+	FARMING_FORTUNE("Farming Fortune", "❦", 0xA9C46A, 0, false),
+	FORAGING_FORTUNE("Foraging Fortune", "♣", 0x7DAF6A, 0, false),
+	FISHING_SPEED("Fishing Speed", "☂", 0x5DB6C9, 0, false),
+	SEA_CREATURE_CHANCE("Sea Creature Chance", "α", 0x3FA39A, 0, true);
 
 	private final String displayName;
 	private final String symbol;

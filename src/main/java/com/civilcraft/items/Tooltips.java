@@ -64,7 +64,7 @@ public final class Tooltips {
 		String text = (reforge == null ? "" : title(reforge) + " ") + item.name(upgraded);
 		Component name = item.rarity(upgraded).paint(text, false);
 		if (data.stars() > 0) {
-			name = Txt.of("").copy().append(name).append(Txt.of(" &6" + "✪".repeat(Math.min(5, data.stars()))));
+			name = Txt.of("").copy().append(name).append(Txt.of(" &#e8b04a" + "✪".repeat(Math.min(5, data.stars()))));
 		}
 		return name;
 	}
@@ -121,7 +121,7 @@ public final class Tooltips {
 			String color = hex(stat.color());
 			String line = color + stat.symbol() + " &7" + stat.displayName() + ": " + color + signed(stat, value);
 			if (bonus != 0) {
-				line += " &9(" + signed(stat, bonus) + ")";
+				line += " &#8c9eda(" + signed(stat, bonus) + ")";
 			}
 			out.add(Txt.of(line));
 		}
@@ -138,7 +138,7 @@ public final class Tooltips {
 		}
 		List<String> names = new ArrayList<>();
 		levels.forEach((id, level) -> names.add(com.civilcraft.items.enchant.Enchants.label(id, level)));
-		wrap("&9" + String.join(", ", names), out);
+		wrap("&#8c9eda" + String.join(", ", names), out);
 	}
 
 	private static void abilities(CustomItem item, boolean upgraded, List<Component> out) {
@@ -148,13 +148,13 @@ public final class Tooltips {
 				out.add(Txt.of(""));
 			}
 			first = false;
-			out.add(Txt.of("&6Ability: " + ability.name() + "  &e&l" + ability.trigger().label()));
+			out.add(Txt.of("&#d9a441Ability: " + ability.name() + "  &#e6d36a&l" + ability.trigger().label()));
 			wrap("&7" + ability.description(), out);
 			if (ability.mana() > 0) {
-				out.add(Txt.of("&8Mana Cost: &b" + Txt.num(ability.mana())));
+				out.add(Txt.of("&8Mana Cost: &#5cc8d0" + Txt.num(ability.mana())));
 			}
 			if (ability.cooldownSeconds() > 0) {
-				out.add(Txt.of("&8Cooldown: &a" + Txt.num(ability.cooldownSeconds()) + "s"));
+				out.add(Txt.of("&8Cooldown: &#8fb59a" + Txt.num(ability.cooldownSeconds()) + "s"));
 			}
 		}
 	}
@@ -165,11 +165,11 @@ public final class Tooltips {
 			return;
 		}
 		Sets.Worn state = Sets.state(worn, set);
-		out.add(Txt.of("&6Set Bonus: " + set.name() + " &7(" + state.count() + "/" + set.pieces().size() + ")"));
+		out.add(Txt.of("&#d9a441Set Bonus: " + set.name() + " &7(" + state.count() + "/" + set.pieces().size() + ")"));
 		for (ArmorSet.Bonus bonus : set.bonuses()) {
 			boolean met = state.count() >= bonus.pieces();
 			boolean variant = met && state.allUpgraded();
-			wrap((met ? "&a(" : "&8(") + bonus.pieces() + ") " + (met ? "&7" : "&8") + bonus.description(variant), out);
+			wrap((met ? "&#8fb59a(" : "&8(") + bonus.pieces() + ") " + (met ? "&7" : "&8") + bonus.description(variant), out);
 			StatMap stats = bonus.stats(variant);
 			if (!stats.isEmpty()) {
 				List<String> parts = new ArrayList<>();
