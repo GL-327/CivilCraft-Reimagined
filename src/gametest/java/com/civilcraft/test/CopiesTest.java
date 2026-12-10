@@ -5,7 +5,7 @@ import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
 
-/** Walks into copies 1, 62 and 124 and photographs each from above and from the ground. Run with {@code -Ptests=copies}. */
+/** Walks into copies 1, 50, 100 and 101 and photographs each from above and from the ground. Run with {@code -Ptests=copies}. */
 public class CopiesTest implements FabricClientGameTest {
 	@Override
 	public void runTest(ClientGameTestContext context) {
@@ -21,17 +21,29 @@ public class CopiesTest implements FabricClientGameTest {
 			}
 			server.runCommand("time set noon");
 			server.runCommand("gamemode spectator @a");
-			for (int copy : new int[] {1, 62, 124}) {
-				server.runCommand("execute as @a run cca tunnel copy " + copy);
+			for (int copy : new int[] {1, 50, 100, 101}) {
+				server.runCommand("execute as @a run cca copy " + copy);
 				context.waitTicks(40);
 				server.runCommand("execute as @a at @s run tp @s ~ ~60 ~-50 0 35");
 				context.waitTicks(30);
 				world.getConnection().waitForChunksRender();
 				context.takeScreenshot("copy-" + copy + "-above");
-				server.runCommand("execute as @a at @s run tp @s ~ ~-58 ~40 180 5");
+				server.runCommand("execute as @a at @s run tp @s ~ ~-56 ~50 180 15");
 				context.waitTicks(30);
 				world.getConnection().waitForChunksRender();
 				context.takeScreenshot("copy-" + copy + "-ground");
+			}
+			// What lives there: let the copies fill up around a player who stands still, shallow and deep.
+			server.runCommand("gamerule spawn_mobs true");
+			server.runCommand("gamemode survival @a");
+			server.runCommand("effect give @a minecraft:resistance 3000 4 true");
+			for (int copy : new int[] {5, 100}) {
+				server.runCommand("execute as @a run cca copy " + copy);
+				context.waitTicks(400);
+				server.runCommand("execute as @a at @s run tp @s ~ ~12 ~ 0 40");
+				context.waitTicks(20);
+				world.getConnection().waitForChunksRender();
+				context.takeScreenshot("copy-" + copy + "-crowd");
 			}
 		}
 	}

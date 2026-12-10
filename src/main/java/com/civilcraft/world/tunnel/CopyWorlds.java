@@ -2,10 +2,13 @@ package com.civilcraft.world.tunnel;
 
 import com.civilcraft.CivilCraft;
 import com.civilcraft.core.Ids;
+import com.civilcraft.core.Perms;
 import com.civilcraft.core.Tasks;
+import com.civilcraft.core.config.Config;
 import com.civilcraft.core.player.ProfileKey;
 import com.civilcraft.core.player.Profiles;
 import com.civilcraft.core.text.Txt;
+import com.civilcraft.level.PlayerLevels;
 import com.civilcraft.vfx.Clickable;
 import com.civilcraft.vfx.Scene;
 import com.civilcraft.vfx.SceneVfx;
@@ -47,6 +50,7 @@ import xyz.nucleoid.fantasy.RuntimeLevelHandle;
  */
 public final class CopyWorlds {
 	private static final ResourceKey<DimensionType> TYPE = ResourceKey.create(Registries.DIMENSION_TYPE, Ids.of("copy"));
+	private static final ResourceKey<DimensionType> HEAVEN_TYPE = ResourceKey.create(Registries.DIMENSION_TYPE, Ids.of("heaven"));
 	private static final ProfileKey<Walked> WALKED = ProfileKey.of("copies_walked", Walked.class, Walked::new);
 	private static final int SWEEP_TICKS = 100;
 	private static final int IDLE_TICKS = 20 * 120;
@@ -99,12 +103,37 @@ public final class CopyWorlds {
 		return OPEN.containsKey(copy);
 	}
 
+	/** The copies loaded right now, shallowest first. */
+	public static List<Integer> openCopies() {
+		return OPEN.keySet().stream().sorted().toList();
+	}
+
 	public static int deepest(ServerPlayer player) {
 		return Profiles.of(player).get(WALKED).deepest;
 	}
 
-	/** Takes {@code player} to the tunnel at the point of entry of {@code copy}. */
+	/**
+	 * Whether the system lets {@code player} into {@code copy}: every copy down to 100, copy 101 for a file of at least
+	 * {@link Config#heavenLevel} and nothing past it. Admins go anywhere the system opens.
+	 */
+	public static boolean mayEnter(ServerPlayer player, int copy) {
+		if (copy < 1 || copy > Depth.HEAVEN) {
+			return false;
+		}
+		return copy <= Depth.LAST_OPEN || Perms.isAdmin(player) || PlayerLevels.level(player) >= Config.get().heavenLevel;
+	}
+
+	/** Takes {@code player} to the tunnel at the point of entry of {@code copy}, if the system lets them in. */
 	public static void send(ServerPlayer player, int copy) {
+		send(player, copy, false);
+	}
+
+	/** As {@link #send(ServerPlayer, int)}; an admin command passes {@code anyOpen} to go to any copy the system opens, 101 included. */
+	public static void send(ServerPlayer player, int copy, boolean anyOpen) {
+		if (!(anyOpen && copy >= 1 && copy <= Depth.HEAVEN) && !mayEnter(player, copy)) {
+			Txt.actionBar(player, copy > Depth.HEAVEN ? "&7The system has no copy " + copy + "." : "&cThe system will not open copy " + copy + ".");
+			return;
+		}
 		Open open = opened(Depth.check(copy));
 		ServerLevel level = open.handle.asLevel();
 		Walked walked = Profiles.of(player).get(WALKED);
@@ -113,15 +142,18 @@ public final class CopyWorlds {
 			Profiles.of(player).markDirty();
 		}
 		int x = open.gate.getX(), z = open.gate.getZ() + 4;
+		// An unloaded chunk reports the bottom of the world as its height, which would drop the player into the void.
+		level.getChunk(x >> 4, z >> 4);
 		int y = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z);
 		player.teleportTo(level, x + 0.5, y, z + 0.5, Set.of(), 180, 0, true);
-		Txt.actionBar(player, "&7Fidelity &f" + Depth.fidelity(copy) + "%");
+		Txt.actionBar(player, Depth.heaven(copy) ? "&dCopy 101 &7came from somewhere else" : "&7Copy " + copy + " &8| &7Fidelity &f" + Depth.fidelity(copy) + "%");
 	}
 
 	/** Back to the tunnel site in the server world. */
 	public static void home(ServerPlayer player) {
 		ServerLevel overworld = Tasks.server().overworld();
 		BlockPos centre = Capitol.center();
+		overworld.getChunk(centre.getX() >> 4, centre.getZ() >> 4);
 		int y = overworld.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, centre.getX(), centre.getZ());
 		player.teleportTo(overworld, centre.getX() + 0.5, y, centre.getZ() + 0.5, Set.of(), player.getYRot(), 0, true);
 	}
@@ -135,16 +167,26 @@ public final class CopyWorlds {
 		RegistryAccess access = server.registryAccess();
 		BlockPos centre = Capitol.center();
 		Wear wear = new Wear(copy, server.overworld().getSeed(), centre.getX(), centre.getZ());
-		List<Holder<Biome>> voids = new ArrayList<>();
 		var biomes = access.lookupOrThrow(Registries.BIOME);
-		for (int i = 1; i <= 4; i++) {
-			biomes.get(ResourceKey.create(Registries.BIOME, Ids.of("copy_" + i))).ifPresent(voids::add);
+		MultiNoiseBiomeSource overworld = MultiNoiseBiomeSource.createFromPreset(
+			access.lookupOrThrow(Registries.MULTI_NOISE_BIOME_SOURCE_PARAMETER_LIST).getOrThrow(MultiNoiseBiomeSourceParameterLists.OVERWORLD));
+		var settings = access.lookupOrThrow(Registries.NOISE_SETTINGS).getOrThrow(NoiseGeneratorSettings.OVERWORLD);
+		CopyGenerator generator;
+		if (Depth.heaven(copy)) {
+			// The same ground as the original, grown over by a world that had a big bang of its own.
+			generator = new CopyGenerator(new HeavenBiomes(overworld, biomes), settings, wear, false);
+		} else if (Config.get().copyTerrainFaults) {
+			List<Holder<Biome>> voids = new ArrayList<>();
+			for (int i = 1; i <= 4; i++) {
+				biomes.get(ResourceKey.create(Registries.BIOME, Ids.of("copy_" + i))).ifPresent(voids::add);
+			}
+			generator = new CopyGenerator(new CopyBiomes(overworld, voids, wear), settings, wear, true);
+		} else {
+			// The ground is the original world's exactly. What goes wrong in a copy is what lives in it.
+			generator = new CopyGenerator(overworld, settings, wear, false);
 		}
-		CopyBiomes source = new CopyBiomes(MultiNoiseBiomeSource.createFromPreset(
-			access.lookupOrThrow(Registries.MULTI_NOISE_BIOME_SOURCE_PARAMETER_LIST).getOrThrow(MultiNoiseBiomeSourceParameterLists.OVERWORLD)), voids, wear);
-		CopyGenerator generator = new CopyGenerator(source, access.lookupOrThrow(Registries.NOISE_SETTINGS).getOrThrow(NoiseGeneratorSettings.OVERWORLD), wear);
 		RuntimeLevelConfig config = new RuntimeLevelConfig()
-			.setDimensionType(TYPE)
+			.setDimensionType(Depth.heaven(copy) ? HEAVEN_TYPE : TYPE)
 			.setGenerator(generator)
 			.setSeed(wear.seed())
 			.mirrorOverworldGameState();

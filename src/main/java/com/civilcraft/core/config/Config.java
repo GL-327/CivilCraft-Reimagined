@@ -230,6 +230,10 @@ public final class Config {
 	public boolean assistantPace = true;
 	/** M.I.C.A and Drius rest in the chip: nobody sees or hears them unless an admin wakes them for themselves with /mica. See Rest. */
 	public boolean assistantResting = true;
+	/** Whether the copies' ground is warped and worn with depth. Off, every copy is the original world's ground and only what lives there goes wrong. */
+	public boolean copyTerrainFaults = false;
+	/** The file level a player needs before the system lets them through to copy 101. */
+	public int heavenLevel = 40;
 	/** Whether she grows uneasy about her player deep in the copies or where fidelity is low, and now and then flickers. */
 	public boolean assistantDread = true;
 	/** Whether she has a word when her player's town changes tier, and warns them of a siege owed to it before the night it comes. */

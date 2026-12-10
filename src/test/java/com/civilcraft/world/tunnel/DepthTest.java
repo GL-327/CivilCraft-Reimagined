@@ -19,8 +19,8 @@ class DepthTest {
 	@Test
 	void fidelityFallsSmoothlyFromAlmostWholeToAlmostNothing() {
 		assertEquals(99, Depth.fidelity(1));
-		assertEquals(2, Depth.fidelity(Depth.COUNT));
-		for (int copy = 2; copy <= Depth.COUNT; copy++) {
+		assertEquals(2, Depth.fidelity(Depth.LAST_OPEN));
+		for (int copy = 2; copy <= Depth.LAST_OPEN; copy++) {
 			int step = Depth.fidelity(copy - 1) - Depth.fidelity(copy);
 			assertTrue(step >= 0 && step <= 2, "fidelity jumps by " + step + " at copy " + copy);
 			double wearStep = Depth.wear(copy) - Depth.wear(copy - 1);
@@ -75,8 +75,8 @@ class DepthTest {
 	@Test
 	void mobsClimbGraduallyInLevelAndTier() {
 		assertEquals(6, Depth.mobLevel(1), 1e-9);
-		assertEquals(70, Depth.mobLevel(Depth.COUNT), 1e-9);
-		for (int copy = 2; copy <= Depth.COUNT; copy++) {
+		assertEquals(70, Depth.mobLevel(Depth.LAST_OPEN), 1e-9);
+		for (int copy = 2; copy <= Depth.LAST_OPEN; copy++) {
 			double step = Depth.mobLevel(copy) - Depth.mobLevel(copy - 1);
 			assertTrue(step > 0 && step <= 1.5, "level jumps by " + step + " at copy " + copy);
 			double before = Depth.wear(copy - 1), after = Depth.wear(copy);
@@ -100,8 +100,9 @@ class DepthTest {
 			shallow += Integer.bitCount(first);
 			deep += Integer.bitCount(Depth.traits(hash, 1));
 		}
-		assertTrue(shallow / (double) samples < 0.15);
-		assertTrue(deep / (double) samples > 2.5);
+		// Nearly every mob in copy 1 is a little off; the deepest carry several faults each.
+		assertTrue(shallow / (double) samples > 0.7 && shallow / (double) samples <= 1.0);
+		assertTrue(deep / (double) samples > 3);
 	}
 
 	@Test
@@ -110,7 +111,7 @@ class DepthTest {
 		for (int stage = 2; stage <= 4; stage++) {
 			assertTrue(Depth.runStop(stage) > Depth.runStop(stage - 1));
 		}
-		assertEquals(Depth.COUNT, Depth.runStop(4));
+		assertEquals(Depth.LAST_OPEN, Depth.runStop(4));
 		assertThrows(IllegalArgumentException.class, () -> Depth.runStop(5));
 	}
 

@@ -43,6 +43,7 @@ public final class Tunnel {
 		TunnelCommand.init();
 		CopyWorlds.init();
 		CopyMobs.init();
+		CopySpawns.init();
 	}
 
 	public static boolean isCopy(ServerLevel level) {

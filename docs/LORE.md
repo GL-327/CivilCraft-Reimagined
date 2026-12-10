@@ -60,7 +60,7 @@ The tone is a mix of WALL-E, The Amazing Digital Circus and the Backrooms: a bri
 | Word | Meaning | Who says it |
 |---|---|---|
 | tunnel | an opening between worlds | everyone |
-| copy | a world made by a tunnel. The server world is the first. The 124 past it are numbered by depth, copy 1 to copy 124 | paperwork, the AI when it slips |
+| copy | a world made by a tunnel. The server world is the first. The 124 past it are numbered by depth, copy 1 to copy 124. The system opens 1 to 100 and, for some, 101 | paperwork, the AI when it slips |
 | miscopy | anything that came out wrong: a creature, a place, an object | people |
 | fidelity | how close to the original something is, in percent. It falls with distance from the tunnel site and with every further copy | the AI, paperwork |
 | specimen, CRD-001 to CRD-007 | the seven things that keep coming back wrong at scale. Never expand CRD | the AI, paperwork |
@@ -112,7 +112,10 @@ A station shows its folk name and, under it, the department the AI files it unde
 | Danger rings, tiered mobs | Fidelity falls with distance from the tunnel site. The further out, the less right things are and the worse they behave |
 | World bosses | Miscopies at the scale of landscape |
 | Rifts and incursions | Tunnels between copies that open by themselves. What comes through is from further down |
-| Copies 1 to 124 | The copies past the first, each made from the one above it. Copy 1 is nearly whole. Each one down is a little worse and none is a sudden step from the last: ground stretched and stepped, chunks repeated or set at the wrong height, layers of rock missing, biomes smeared or swapped, patches of the wrong blocks, pieces of ground hanging in the air or sunk, seas tilted or drained, buildings crumbling, trees of the wrong wood. Near the bottom it barely holds together, though there is always ground to walk on. Each copy holds together best at its point of entry and worse the further out you go |
+| Copies 1 to 100 | The copies past the first, each made from the one above it. The ground came through whole: every copy is the original world, hill for hill. What goes wrong is what lives there. Copy 1 is crowded with things that are only a little off, a size too small or holding something they should not. Each one down is a little worse and none is a sudden step from the last: wrong heads, frames skipped, bodies missing, riders that do not belong, all of it at once near the bottom. The deeper the copy the more of them there are |
+| The wall at copy 100 | The system opens nothing past copy 100. Its readings say copy 101 could not be crossed. That is what it says, at least |
+| Copy 101 | Not a worse copy of this world but a copy of another. That universe had a big bang of its own, unlike any other, and what grew there is nothing like here: mint grass, rose and lavender leaves, turquoise water, a lilac sky, warm pink fog and blossom on the wind. The ground is the original's, the ore runs richer, flowers are everywhere and nothing in it means harm. Standing there mends you. The system lets a file thick enough through, and says nothing about why |
+| Copies 102 to 124 | Still there. The system has no readings for them and opens none of them |
 | The tunnel at each copy's point of entry | The tunnel was copied with everything else, so every copy has one where it came through. It leads on down, back up or straight to the site. The one in copy 124 leads nowhere |
 | Mobs in the copies | They come from the same bad data as the ground. The deeper the copy, the higher their level and tier and the stranger they come out: wrong sizes, a block for a head, a rider that does not belong, a body that skips frames or blinks a few steps over, one that comes back once smaller when it dies |
 | Tunnel runs, the Way Out | The AI's answer to anyone looking for an exit: a route that leads through copies of this copy and back to where it started. A run goes a quarter of the way down at each step, to copies 31, 62, 93 and 124 |

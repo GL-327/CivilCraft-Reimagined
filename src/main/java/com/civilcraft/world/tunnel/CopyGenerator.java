@@ -19,6 +19,7 @@ import net.minecraft.world.level.NoiseColumn;
 import net.minecraft.world.level.StructureManager;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.biome.Biome;
+import net.minecraft.world.level.biome.BiomeSource;
 import net.minecraft.world.level.biome.BiomeManager;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
@@ -111,11 +112,14 @@ final class CopyGenerator extends TransientChunkGenerator {
 
 	private final NoiseBasedChunkGenerator original;
 	private final Wear wear;
+	/** False makes the ground exactly the original world's: no warping, no bare chunks, no crumbling. */
+	private final boolean faulted;
 
-	CopyGenerator(CopyBiomes biomes, Holder<NoiseGeneratorSettings> settings, Wear wear) {
+	CopyGenerator(BiomeSource biomes, Holder<NoiseGeneratorSettings> settings, Wear wear, boolean faulted) {
 		super(biomes);
 		this.original = new NoiseBasedChunkGenerator(biomes, settings);
 		this.wear = wear;
+		this.faulted = faulted;
 	}
 
 	@Override
@@ -126,6 +130,9 @@ final class CopyGenerator extends TransientChunkGenerator {
 	@Override
 	public CompletableFuture<ChunkAccess> buildTerrain(ChunkAccess chunk, Blender blender, RandomState random, StructureManager structures,
 		BiomeManager biomes, WorldGenRegion region, Set<Holder<Biome>> touched) {
+		if (!faulted) {
+			return original.buildTerrain(chunk, blender, random, structures, biomes, region, touched);
+		}
 		return original.buildTerrain(chunk, blender, random, structures, biomes, region, touched).thenApply(done -> {
 			warp(done);
 			return done;
@@ -134,6 +141,10 @@ final class CopyGenerator extends TransientChunkGenerator {
 
 	@Override
 	public void applyBiomeDecoration(WorldGenLevel level, ChunkAccess chunk, StructureManager structures) {
+		if (!faulted) {
+			original.applyBiomeDecoration(level, chunk, structures);
+			return;
+		}
 		ChunkPos pos = chunk.getPos();
 		Depth.Faults faults = Depth.Faults.at(wear.at(pos.getMiddleBlockX(), pos.getMiddleBlockZ()));
 		// A chunk that came through bare: no trees, no ores, no buildings.

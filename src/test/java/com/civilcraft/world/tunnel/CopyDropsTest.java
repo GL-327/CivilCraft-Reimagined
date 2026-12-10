@@ -20,11 +20,11 @@ class CopyDropsTest {
 		assertBand(CopyDrops.WRONG_PELT, 20, 60, Need.WRONG_SIZE);
 		assertBand(CopyDrops.STAIR_ANTLER, 40, 90, Need.FROZEN_FRAME);
 		assertBand(CopyDrops.DOOR_SHELL, 60, 100, Need.FOREIGN_RIDER);
-		assertBand(CopyDrops.SAME_FEATHER, 70, 110, Need.SHORT_BLINK);
-		assertBand(CopyDrops.BLOCKJAW, 90, 124, Need.BLOCK_HEAD);
-		assertBand(CopyDrops.STUCK_PIXEL, 110, 124, Need.TIERED);
-		assertBand(CopyDrops.TORN_FACET, 110, 124, Need.TIERED);
-		assertBand(CopyDrops.ECHO_LATTICE, 124, 124, Need.RUN_BOSS);
+		assertBand(CopyDrops.SAME_FEATHER, 70, 95, Need.SHORT_BLINK);
+		assertBand(CopyDrops.BLOCKJAW, 80, 100, Need.BLOCK_HEAD);
+		assertBand(CopyDrops.STUCK_PIXEL, 88, 100, Need.TIERED);
+		assertBand(CopyDrops.TORN_FACET, 88, 100, Need.TIERED);
+		assertBand(CopyDrops.ECHO_LATTICE, 100, 100, Need.RUN_BOSS);
 	}
 
 	@Test
@@ -63,7 +63,7 @@ class CopyDropsTest {
 	@Test
 	void theShallowEndIsAQuarterOfTheDeepEnd() {
 		assertEquals(0.19 * 0.25, CopyDrops.chance(CopyDrops.WRONG_PELT, 20, EVERYTHING), 1e-12);
-		assertEquals(0.12 * 0.25, CopyDrops.chance(CopyDrops.STUCK_PIXEL, 110, EVERYTHING), 1e-12);
+		assertEquals(0.12 * 0.25, CopyDrops.chance(CopyDrops.STUCK_PIXEL, 88, EVERYTHING), 1e-12);
 	}
 
 	@Test
@@ -90,7 +90,7 @@ class CopyDropsTest {
 	void theLatticeIsTheRarestAndOnlyDropsInTheLastCopy() {
 		assertEquals(1, CopyDrops.ECHO_LATTICE.to() - CopyDrops.ECHO_LATTICE.from() + 1);
 		assertEquals(Depth.runStop(Depth.runStops()), CopyDrops.ECHO_LATTICE.from());
-		assertEquals(Depth.COUNT, CopyDrops.ECHO_LATTICE.to());
+		assertEquals(Depth.LAST_OPEN, CopyDrops.ECHO_LATTICE.to());
 		assertEquals(0, CopyDrops.chance(CopyDrops.ECHO_LATTICE, Depth.runStop(3), EVERYTHING));
 	}
 
@@ -99,7 +99,7 @@ class CopyDropsTest {
 		assertSame(CopyDrops.BLOCKJAW, CopyDrops.of("blockjaw"));
 		assertNull(CopyDrops.of("gut_lashing"));
 		assertEquals("Drops in copies 20 to 60 from mobs of the wrong size.", CopyDrops.WRONG_PELT.where());
-		assertEquals("Drops in copy 124 from the keeper at the end of a tunnel run.", CopyDrops.ECHO_LATTICE.where());
+		assertEquals("Drops in copy 100 from the keeper at the end of a tunnel run.", CopyDrops.ECHO_LATTICE.where());
 	}
 
 	@Test
@@ -114,6 +114,6 @@ class CopyDropsTest {
 		assertEquals(from, band.from(), band.item());
 		assertEquals(to, band.to(), band.item());
 		assertEquals(need, band.need(), band.item());
-		assertTrue(to <= Depth.COUNT, band.item());
+		assertTrue(to <= Depth.LAST_OPEN, band.item());
 	}
 }

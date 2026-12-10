@@ -6,8 +6,16 @@ package com.civilcraft.world.tunnel;
  */
 public final class Depth {
 	public static final int COUNT = 124;
+	/** The deepest copy the system will open. Past it, it says, the ground could not be crossed. */
+	public static final int LAST_OPEN = 100;
+	/** Copy 101 is not a worse copy of this world but a copy of another, and the system lets a thick enough file through to it. */
+	public static final int HEAVEN = 101;
+
+	public static boolean heaven(int copy) {
+		return copy == HEAVEN;
+	}
 	/** The copies a tunnel run stops at, one for each of its four steps. */
-	private static final int[] RUN_STOPS = {31, 62, 93, 124};
+	private static final int[] RUN_STOPS = {25, 50, 75, 100};
 	/** How much worse the ground gets at the far edge of a copy compared with its point of entry. */
 	private static final double FAR_WEAR = 0.12;
 	private static final double FAR_DISTANCE = 8_000;
@@ -22,9 +30,9 @@ public final class Depth {
 		return copy;
 	}
 
-	/** 0 at copy 1, 1 at the last copy. */
+	/** 0 at copy 1, 1 at copy 100, the deepest the system opens. The copies past it are as worn as it gets. */
 	public static double wear(int copy) {
-		return Math.pow((check(copy) - 1) / (double) (COUNT - 1), 1.15);
+		return Math.pow(Math.min(1, (check(copy) - 1) / (double) (LAST_OPEN - 1)), 1.15);
 	}
 
 	/** Wear at a distance from the point of entry: a copy holds together best where it came through. */
@@ -48,9 +56,9 @@ public final class Depth {
 		return RUN_STOPS.length;
 	}
 
-	/** Wild mob level before jitter: 6 in copy 1, 70 in the last. */
+	/** Wild mob level before jitter: 6 in copy 1, 70 in copy 100. */
 	public static double mobLevel(int copy) {
-		return 6 + 64 * Math.pow((check(copy) - 1) / (double) (COUNT - 1), 0.95);
+		return 6 + 64 * Math.pow(Math.min(1, (check(copy) - 1) / (double) (LAST_OPEN - 1)), 0.95);
 	}
 
 	public static double tierChance(double wear) {
@@ -61,9 +69,9 @@ public final class Depth {
 		return Math.clamp(1 + (int) Math.round((highest - 1) * Math.pow(wear, 0.9)), 1, highest);
 	}
 
-	/** How many odd traits a mob may carry: a fraction of one in copy 1, about four in the last. */
+	/** How many odd traits a mob may carry: about one small one in copy 1, four or five in the last. */
 	public static double oddness(double wear) {
-		return 0.08 + 3.9 * Math.pow(wear, 1.1);
+		return 0.85 + 3.6 * Math.pow(wear, 1.1);
 	}
 
 	/** The spread of wrong sizes: a mob's scale is 1 plus or minus up to this. */
@@ -73,7 +81,7 @@ public final class Depth {
 
 	/** The odd things a mob can come through with, mildest first. */
 	public enum Trait {
-		SIZE, SILENT, PACE, HEAD, SPRING, FLOAT, STUTTER, RIDER, BLINK, ECHO, HOLLOW, BURNING
+		SIZE, HELD, BABY, SILENT, PACE, HEAD, SPRING, FLOAT, STUTTER, RIDER, BLINK, ECHO, HOLLOW, BURNING
 	}
 
 	/**

@@ -67,6 +67,8 @@ final class CopyMobs {
 	private static final double AWAKE_RANGE = 32;
 	private static final List<Item> HEADS = List.of(Items.CARVED_PUMPKIN, Items.OAK_LEAVES, Items.SPONGE, Items.DIRT, Items.GLASS,
 		Items.SKELETON_SKULL, Items.CREEPER_HEAD, Items.ZOMBIE_HEAD, Items.HAY_BLOCK, Items.CHEST, Items.BELL);
+	private static final List<Item> HELD = List.of(Items.COD, Items.POPPY, Items.BOOK, Items.CLOCK, Items.COMPASS, Items.LANTERN, Items.BUCKET,
+		Items.BREAD, Items.FEATHER, Items.STICK, Items.TORCH, Items.SPYGLASS);
 	private static final List<EntityType<?>> RIDERS = List.of(EntityTypes.CHICKEN, EntityTypes.RABBIT, EntityTypes.SILVERFISH, EntityTypes.FROG, EntityTypes.BAT);
 	private static final Set<Mob> RESTLESS = new HashSet<>();
 
@@ -98,7 +100,7 @@ final class CopyMobs {
 	private static void rolled(Mob mob, ServerLevel level) {
 		int copy = Tunnel.copyNumber(level);
 		MobProfile old = Mobs.storedProfile(mob);
-		if (copy == 0 || old == null) {
+		if (copy == 0 || Depth.heaven(copy) || old == null) {
 			return;
 		}
 		double distance = distance(mob);
@@ -135,7 +137,7 @@ final class CopyMobs {
 		}
 		int copy = Tunnel.copyNumber(level);
 		EntitySpawnReason reason = mob.spawnReason();
-		if (copy > 0 && mob instanceof Animal && !mob.isLoadedFromDisk() && !tags.contains(ODD_TAG)
+		if (copy > 0 && !Depth.heaven(copy) && mob instanceof Animal && !mob.isLoadedFromDisk() && !tags.contains(ODD_TAG)
 			&& (reason == EntitySpawnReason.NATURAL || reason == EntitySpawnReason.CHUNK_GENERATION)) {
 			miscopy(mob, Depth.wear(copy, distance(mob)));
 		}
@@ -153,6 +155,15 @@ final class CopyMobs {
 			double spread = Depth.sizeSpread(wear);
 			base(mob, Attributes.SCALE, Math.max(0.2, 1 + spread * (unit * 2 - 1)));
 			mob.addTag(SIZE_TAG);
+		}
+		if (has(traits, Depth.Trait.HELD) && mob.getItemBySlot(EquipmentSlot.OFFHAND).isEmpty()) {
+			// Something from the original world got copied into its hand along with it.
+			mob.setItemSlot(EquipmentSlot.OFFHAND, new ItemStack(HELD.get(random.nextInt(HELD.size()))));
+			mob.setDropChance(EquipmentSlot.OFFHAND, 0);
+		}
+		if (has(traits, Depth.Trait.BABY)) {
+			// Copied small. It still hits as hard as its level says.
+			mob.setBaby(true);
 		}
 		if (has(traits, Depth.Trait.SILENT)) {
 			mob.setSilent(true);

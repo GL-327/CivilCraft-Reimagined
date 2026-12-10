@@ -180,6 +180,9 @@ Order inside a part: shade, bands or tile, streak or checker, the hand drawn mot
 # The stat line
 `python tools/hud.py` writes the `civilcraft:hud` font (the vanilla letters moved down 25 pixels to just above the experience level, the 9x9 stat icons and blank advances) and blank sprites that hide the vanilla hearts, hunger and armour rows. `ActionBar` draws health on the left, defense in the middle and mana on the right, lined up with the hotbar. There is no hunger: `Fed` keeps the food bar full and adds Health Regen to vanilla's slow healing. `HudFont` holds the code points; keep it in step with the script.
 
+# Copy 101
+`python tools/heaven.py` writes copy 101's dimension type (`data/civilcraft/dimension_type/heaven.json`: fog, clouds, water fog, blossom on the wind and its music), a twin of every overworld biome under `data/civilcraft/worldgen/biome/heaven/` in its own grass, leaf, water and sky colours with no monsters, and the richer ore and flower features they add (`placed_feature/heaven_*`). It reads the vanilla biomes from the client jar Loom keeps and writes the same bytes every run. `HeavenBiomes` swaps each overworld biome for its twin. The other copies use the overworld exactly unless `copyTerrainFaults` is on.
+
 # Fx: sprite and mesh effects
 `tools/fx.py` writes the sprites, models and item definitions (`python tools/fx.py`, same bytes every run, and it removes files it no longer makes). `python tools/fx.py --sheet F` also writes a contact sheet of every frame to `F`, which belongs in a temp folder and not the repo. `com.civilcraft.vfx.Fx` plays them. Colour is 0xRRGGBB, durations are ticks, level or entity comes first, every call returns its `Scene` (already started, inside the cosmetic budget). Try any of them with `/cca vfx fx <name>`, `fx all`, or `fx gallery` for every sprite and mesh on a wall.
 
