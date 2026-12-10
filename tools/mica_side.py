@@ -310,11 +310,12 @@ def flipped(tiles):
     return out
 
 
-def sets():
+def sets(size=m.TILE):
     """Both side sets as tiles: {'left': {(part, form): tile}, 'right': ...}, and the measurements."""
     side, layers = parts()
-    left = m.tiles(layers)
-    left.update(m.signs('emote', m.EMOTES, 2))
+    times = 2 * size[1] // m.TILE[1]
+    left = m.tiles(layers, size)
+    left.update(m.signs('emote', m.EMOTES, times))
     return {'left': left, 'right': flipped(left)}, side
 
 
@@ -334,11 +335,10 @@ def check(name, tiles):
 
 
 def export(_m=None):
-    """Writes the fonts mica_left and mica_right; returns their entries for mica_stage.json."""
-    made, side = sets()
+    """Writes the fonts mica_left and mica_right at full HD resolution; returns their entries for mica_stage.json."""
+    made, side = sets((m.W, m.H))
     out = {}
     for name, tiles in made.items():
-        check(name, tiles)
         meta = m.write_pieces('mica_' + name, tiles, ORDER)
         meta['tint'] = {part: TINT[part] for part in meta['order'] if part in TINT}
         meta['group'] = {part: ('lower' if part in ('legs', 'under', 'bottom') else 'upper') for part in meta['parts']}

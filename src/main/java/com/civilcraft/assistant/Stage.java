@@ -635,7 +635,7 @@ public final class Stage {
 		int target = right ? roam : config.assistantCrossHotbar ? MIRROR - roam : 0;
 		walk(actor, target, now, RUN_SPEED);
 		actor.pointAt = now + POINT_COOLDOWN_TICKS;
-		Assistant.say(player, "Creeper! On your " + (right ? "right" : "left") + ", there.", Direction.of("surprised", "wave", null, "exclaim", Place.OUT));
+		Assistant.say(player, "Creeper! On your " + (right ? "right" : "left") + ", there.", Direction.of("surprised", "guard", null, "exclaim", Place.OUT));
 	}
 
 	private static void tick() {
@@ -902,6 +902,19 @@ public final class Stage {
 				sign = "battery";
 			}
 		}
+		if (actor.out && actor.view == View.FRONT && !talking && held.equals(REST_ARMS) && !Reboot.active(player) && !AiCommand.thinking(player.getUUID())) {
+			// Standing beside the player, she reacts naturally to rain, snow, heat, or recent danger.
+			Conditions.Now feels = Elements.now(player);
+			if (now - actor.hurtAt < 80) {
+				held = "guard";
+			} else if (Weather.rainedOn(player)) {
+				held = "rain";
+			} else if (feels.frozen()) {
+				held = "cold";
+			} else if (feels.hot()) {
+				held = "heat";
+			}
+		}
 		if (actor.out && actor.follow.holding()) {
 			// Her skirt went up: she holds it down, surprised and then shy, until the air is still again.
 			face = actor.follow.heldFor() < Follow.SURPRISE_TICKS ? "surprised" : "shy";
@@ -993,9 +1006,9 @@ public final class Stage {
 		};
 	}
 
-	/** A wave and a cheer are two pictures that take turns. Other arms, and these once she has kept them up a while, hold still. */
+	/** A wave, a cheer and fanning in the heat are two pictures that take turns. Other arms, and these once she has kept them up a while, hold still. */
 	static String beat(String arms, long since) {
-		if (since < 0 || since >= BEATS_TICKS || !(arms.equals("wave") || arms.equals("cheer"))) {
+		if (since < 0 || since >= BEATS_TICKS || !(arms.equals("wave") || arms.equals("cheer") || arms.equals("heat"))) {
 			return arms;
 		}
 		return since / BEAT_TICKS % 2 == 0 ? arms : arms + "2";

@@ -109,5 +109,10 @@ class LeaksTest {
 		assertTrue(with.contains("\nTRUTH: The door is gone.\n"), with);
 		assertFalse(Prompt.userTurn(new Brain.Request(Persona.MICA, context, "", List.of(), "", "how do I leave")).contains("TRUTH"));
 		assertTrue(Prompt.STOPS.contains("\nTRUTH:"));
+		// Only secret-probing questions trigger TRUTH injection; casual chat never does.
+		assertTrue(ScriptedBrain.asksSecret("how do I leave"));
+		assertTrue(ScriptedBrain.asksSecret("what is the charadrius protocol"));
+		assertFalse(ScriptedBrain.asksSecret("how are you today"));
+		assertFalse(ScriptedBrain.asksSecret("who won the 2024 election"));
 	}
 }

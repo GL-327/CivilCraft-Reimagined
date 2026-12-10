@@ -123,6 +123,19 @@ final class ScriptedBrain implements Brain {
 		return answer(persona, player, message, facts, roll, pick, around, 0);
 	}
 
+	/** True when the player's question directly asks about leaving, MFLUX, lost memory, Charadrius, Drius or the chip. */
+	static boolean asksSecret(String message) {
+		if (message == null || message.isBlank()) {
+			return false;
+		}
+		String words = " " + message.toLowerCase(Locale.ROOT).replaceAll("[^a-z0-9]+", " ").trim() + " ";
+		if (matches(words, "charadrius") || matches(words, "drius")) {
+			return true;
+		}
+		Entry deflection = best(DEFLECTIONS, words);
+		return deflection != null && deflection != DEFLECTIONS.getLast();
+	}
+
 	/** The same, with {@code variant} choosing which way of saying it she uses. */
 	static String answer(Persona persona, String player, String message, String facts, double roll, int pick, String around, int variant) {
 		String words = " " + message.toLowerCase(Locale.ROOT).replaceAll("[^a-z0-9]+", " ").trim() + " ";

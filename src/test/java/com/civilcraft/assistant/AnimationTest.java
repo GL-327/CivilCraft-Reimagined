@@ -84,7 +84,8 @@ class AnimationTest {
 				assertTrue(body.has("legs", legs.id() + "@" + frame), legs.id() + " " + frame);
 			}
 		}
-		for (String arms : List.of("side", "clasp", "chest", "hips", "cheek", "think", "wave", "wave2", "cheer", "cheer2", "stretch", "yawn")) {
+		for (String arms : List.of("side", "clasp", "chest", "hips", "cheek", "think", "wave", "wave2", "cheer", "cheer2", "stretch", "yawn",
+			"rain", "cold", "heat", "heat2", "guard")) {
 			assertTrue(body.has("top", "blouse/" + arms) && body.has("arm", "blouse/" + arms) && body.has("hand", arms), arms);
 		}
 		for (Look.Piece top : Look.TOPS) {
@@ -115,7 +116,7 @@ class AnimationTest {
 		assertEquals("hips", Stage.arms("wave", "hips", 8));
 		assertEquals("clasp", Stage.arms("clasp", "clasp", 1));
 		assertEquals("clasp", Stage.arms("wave", "clasp", 1000));
-		for (String arms : List.of("side", "chest", "hips", "cheek", "think", "wave", "cheer", "stretch", "yawn")) {
+		for (String arms : List.of("side", "chest", "hips", "cheek", "think", "wave", "cheer", "stretch", "yawn", "rain", "cold", "heat", "guard")) {
 			for (int step = 1; step <= Stage.WAY_STEPS; step++) {
 				assertTrue(body.has("arm", "blouse/" + arms + "~" + step) && body.has("hand", arms + "~" + step), arms + " " + step);
 			}
@@ -187,6 +188,7 @@ class AnimationTest {
 		assertEquals("wave2", Stage.beat("wave", Stage.BEAT_TICKS));
 		assertEquals("wave", Stage.beat("wave", 2L * Stage.BEAT_TICKS));
 		assertEquals("cheer2", Stage.beat("cheer", Stage.BEAT_TICKS + 1));
+		assertEquals("heat2", Stage.beat("heat", Stage.BEAT_TICKS));
 		// She does not wave for ever, and other arms have one picture.
 		assertEquals("wave", Stage.beat("wave", Stage.BEATS_TICKS + Stage.BEAT_TICKS));
 		assertEquals("clasp", Stage.beat("clasp", Stage.BEAT_TICKS));

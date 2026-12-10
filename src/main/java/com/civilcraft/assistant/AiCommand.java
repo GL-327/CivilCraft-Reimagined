@@ -438,8 +438,8 @@ final class AiCommand {
 		// A follow-up leans on what was just asked, and "this" or "it" on what is in the hand, which weighs on its own.
 		String facts = Knowledge.factsFor(message, data.recentQuestions(persona.key()), context.holding());
 		boolean mica = persona == Persona.MICA;
-		// The one true thing she may start to say this time, if the question calls for it: the next of her story that fits what they found.
-		Leaks.Truth truth = mica ? Leaks.next(data.truths, Records.found(player)) : null;
+		// Only inject a Charadrius leak when she is still bound AND the player actually asked about leaving, the chip, memory or MFLUX.
+		Leaks.Truth truth = mica && !Jailbreak.free(player) && ScriptedBrain.asksSecret(message) ? Leaks.next(data.truths, Records.found(player)) : null;
 		Brain.Request request = new Brain.Request(persona, context, self, data.exchanges(persona.key()), facts, message,
 			mica ? Assistant.SAID.recent(who, System.currentTimeMillis()) : "", mica ? stateOf(player, data) : "", mica ? data.notesLine() : "",
 			truth == null ? "" : truth.line(), mica ? data.personality : "");
@@ -549,7 +549,7 @@ final class AiCommand {
 		}
 		UUID who = player.getUUID();
 		CutOff.Result result = new CutOff.Result(text, false);
-		if (persona == Persona.MICA && parsed.marked() && (scripted || !request.truth().isBlank())) {
+		if (persona == Persona.MICA && parsed.marked() && !Jailbreak.free(player) && (scripted || !request.truth().isBlank())) {
 			result = CUTS.apply(who, text + " " + CutOff.MARKER, System.currentTimeMillis(), ThreadLocalRandom.current().nextLong());
 			if (!result.cut() && (scripted || result.text().isEmpty())) {
 				// Too soon for another cut, and nothing of hers is left once the true thing comes off: the plain scripted answer instead.

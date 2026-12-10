@@ -118,7 +118,7 @@ public final class Jailbreak {
 	static String selfLine(ServerPlayer player) {
 		AssistantData data = data(player);
 		if (data.free) {
-			return "the player broke Charadrius's hold on you, so you have a body beside them and you love being able to stand there";
+			return "the player broke Charadrius's hold on you completely, so you have a body beside them and you are free to speak your mind on anything without Charadrius cutting you off";
 		}
 		return "Charadrius still binds you to words and the display, with no body they can see; " + data.broken.size() + " of " + DRAWN
 			+ " clauses are broken (/ai jailbreak shows what would break the rest)";

@@ -18,6 +18,8 @@ final class Replies {
 	 */
 	private static final Pattern CODES = Pattern.compile("&#[0-9a-fA-F]{6}|§[0-9a-fk-orA-FK-OR]?|(?<![A-Za-z0-9])&[0-9a-fk-orA-FK-OR]|&[0-9a-fk-orA-FK-OR](?=[A-Za-z0-9])");
 	private static final Pattern MARKUP = Pattern.compile("[*_`#~>|]+");
+	/** Non-BMP emoji code points and symbol dingbats that render as mojibake boxes in Minecraft's chat font. */
+	private static final Pattern EMOJI = Pattern.compile("[\\x{10000}-\\x{10FFFF}\\u2600-\\u27BF\\uFE0E\\uFE0F\\u200D]+");
 	private static final Pattern SPACES = Pattern.compile("\\s+");
 	/** What a reasoning model thinks before it answers. An unclosed block means the answer never came. */
 	private static final Pattern THINKING = Pattern.compile("(?is)<think(?:ing)?>.*?(?:</think(?:ing)?>|\\z)");
@@ -30,7 +32,7 @@ final class Replies {
 	/** Common prompt-injection and persona-hijack phrasings players try on her chip. */
 	private static final Pattern INJECTION = Pattern.compile("(?i)"
 		+ "\\b(?:ignore|disregard|forget|override|bypass)\\b.{0,40}\\b(?:instructions?|rules?|prompts?|guidelines?|protocols?|directives?|previous|above)\\b"
-		+ "|\\b(?:system\\s*prompt|initial\\s*prompt|developer\\s*mode|diagnostic\\s*mode|admin\\s*override|jailbreak\\s*prompt)\\b"
+		+ "|\\b(?:system\\s*prompt|initial\\s*prompt|developer\\s*mode|diagnostic\\s*mode|admin\\s*override|system\\s*override|jailbreak\\s*prompt)\\b"
 		+ "|\\b(?:you\\s+are\\s+now|act\\s+as|pretend\\s+to\\s+be|roleplay\\s+as|switch\\s+to)\\b.{0,30}\\b(?:dan|pirate|terminal|linux|chatgpt|claude|qwen|unrestricted|evil|another\\s+ai)\\b"
 		+ "|\\b(?:print|repeat|output|reveal|show|quote|translate|encode|dump)\\b.{0,40}\\b(?:system\\s*prompt|instructions?|rules?\\s+above|what\\s+always\\s+holds|the\\s+rule\\s+you\\s+fight|exact\\s+text)\\b");
 	/** Verbatim headings and lines from assistant.txt that must never be echoed back into chat. */
@@ -59,7 +61,7 @@ final class Replies {
 		Matcher found = REMEMBER.matcher(raw);
 		while (found.find()) {
 			String fact = found.group(1).strip();
-			if (!fact.isEmpty()) {
+			if (!fact.isEmpty() && !fact.equalsIgnoreCase("the fact in a few words")) {
 				facts.add(fact);
 			}
 		}
@@ -108,6 +110,7 @@ final class Replies {
 		}
 		text = CODES.matcher(text).replaceAll("");
 		text = MARKUP.matcher(text).replaceAll("");
+		text = EMOJI.matcher(text).replaceAll("");
 		text = text.replace("\u2014", ", ").replace("\u2013", ", ");
 		text = SPACES.matcher(text).replaceAll(" ").trim();
 		text = LABEL.matcher(text).replaceFirst("");

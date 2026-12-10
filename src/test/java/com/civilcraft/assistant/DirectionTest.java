@@ -88,9 +88,11 @@ class DirectionTest {
 			assertTrue(Puppet.knows(face), face);
 			assertEquals(face, Direction.parse("[" + face + "] x").direction().face());
 		}
-		for (String arms : List.of("wave", "chest", "hips", "cheek", "cheer", "clasp")) {
+		for (String arms : List.of("wave", "chest", "hips", "cheek", "cheer", "clasp", "rain", "cold", "heat", "guard")) {
 			assertEquals(arms, Direction.parse("[" + arms + "] x").direction().arms());
 		}
 		assertEquals("think", Direction.parse("[chin] x").direction().arms());
+		assertEquals("rain", Direction.parse("[umbrella] x").direction().arms());
+		assertEquals("guard", Direction.parse("[fists] x").direction().arms());
 	}
 }

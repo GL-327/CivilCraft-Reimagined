@@ -34,7 +34,7 @@ GUI_ASCENT = 55
 # The smaller sizes a player may pick for her, in percent: the same pictures in fonts of their own.
 SMALLER = (75, 50)
 
-ARMS = ('side', 'clasp', 'hips', 'chest', 'cheek', 'think', 'wave', 'wave2', 'cheer', 'cheer2', 'stretch', 'yawn')
+ARMS = ('side', 'clasp', 'hips', 'chest', 'cheek', 'think', 'wave', 'wave2', 'cheer', 'cheer2', 'stretch', 'yawn', 'rain', 'cold', 'heat', 'heat2', 'guard')
 TOPS = ('blouse', 'tucked', 'tube')
 LEGS = ('thigh_highs', 'tights', 'socks', 'bare')
 BOTTOMS = ('skirt', 'skirt_short', 'skirt_long', 'shorts')
@@ -44,7 +44,7 @@ MOUTHS = ('smug', 'smile', 'open', 'small', 'o', 'pout', 'flat', 'wavy', 'grin',
 BROWS = ('neutral', 'worried', 'raised', 'stern')
 EMOTES = ('heart', 'sweat', 'exclaim', 'question', 'dots', 'battery', 'note')
 
-ORDER = ('hair_back', 'legs', 'top', 'under', 'bottom', 'bust', 'arm', 'flare', 'head', 'eyes', 'iris', 'mouth', 'hair_front', 'brows', 'hand', 'shine', 'glint',
+ORDER = ('hair_back', 'legs', 'top', 'under', 'bottom', 'bust', 'arm', 'flare', 'head', 'eyes', 'iris', 'mouth', 'hair_front', 'brows', 'shine', 'glint', 'hand',
          'emote')
 TINT = {'hair_back': 'hair', 'hair_front': 'hair', 'brows': 'hair', 'iris': 'eyes'}
 GROUP = {'legs': 'lower', 'under': 'lower', 'bottom': 'lower', 'rear': 'lower', 'flare': 'lower', 'top': 'upper', 'bust': 'upper', 'arm': 'upper', 'hand': 'upper', 'emote': 'upper'}
@@ -517,7 +517,7 @@ class Limb:
         """
         paint = np.zeros((H, W, 4), np.float32)
         self.rows_of[:] = 0
-        soft_root, soft_joint = 0.05 * self.length, 0.028 * self.length
+        soft_root, soft_joint = 0.05 * self.length, 0.055 * self.length
 
         # The turn at her shoulder starts from the very top of the limb. Held still above the root, the top rows stayed where
         # the arm hung while the rest swung away, and showed as a thin strip with its own line across the shoulder.
@@ -555,6 +555,15 @@ class Limb:
             self.rounded(paint, knots['joint'][0], knots['joint'][1] * 1.6 + 8 * K)
         if abs(first) > 0.12 and 'root' in knots:       # a raised shoulder is made round again where the turn starts
             self.rounded(paint, knots['root'][0], knots['root'][1] * 1.2 + 4 * K)
+        # Close tiny sub-pixel gaps inside bent skin so transition frames never show diagonal ghost streaks
+        a = paint[..., 3]
+        pad_a = np.pad(a, 1, mode='edge')
+        nbr_min = np.minimum(np.minimum(pad_a[:-2, 1:-1], pad_a[2:, 1:-1]), np.minimum(pad_a[1:-1, :-2], pad_a[1:-1, 2:]))
+        seam = (a > 0.25) & (a < 0.99) & (nbr_min > 0.65)
+        if seam.any():
+            scale = np.where(seam, np.maximum(a, nbr_min) / np.maximum(a, 1e-4), 1.0)
+            paint[..., :3] *= scale[..., None]
+            paint[..., 3] = np.where(seam, np.maximum(a, nbr_min), a)
         if not lift_lower:
             return paint, None
         lower = (self.rows_of >= self.joint[1] + soft_joint + 2).astype(np.float32)[..., None]
@@ -617,7 +626,7 @@ class Limb:
         sx = centre[0] + dx * c + dy * s
         sy = centre[1] - dx * s + dy * c
         side = sx - centre[0]
-        inside = ((sy - bottom <= side * after + 0.75) & (top - sy <= side * before + 0.75) & (sy >= rows.start) & (sy <= rows.stop - 1)
+        inside = ((sy - bottom <= side * after + 1.4) & (top - sy <= side * before + 1.4) & (sy >= rows.start) & (sy <= rows.stop - 1)
                   & (sx >= x0) & (sx <= x1)).astype(np.float32)
         fx0 = np.clip(np.floor(sx).astype(int), 0, W - 2)
         fy0 = np.clip(np.floor(sy).astype(int), 0, H - 2)
@@ -652,8 +661,8 @@ def stacked(below, above):
 
 WAY = 4                     # the pictures of her arms between her resting pose and each other pose
 REST = 'clasp'
-OVER_HAIR = ('chest', 'cheek', 'think', 'yawn')
-ELBOWS_OUT = ('clasp', 'hips', 'stretch')
+OVER_HAIR = ('chest', 'cheek', 'think', 'yawn', 'rain', 'cold', 'heat', 'guard')
+ELBOWS_OUT = ('clasp', 'hips', 'stretch', 'cold')
 
 
 def arm_poses(arm):
@@ -686,16 +695,26 @@ def arm_poses(arm):
         'cheer2': ((left.root[0] - 16 * K, top - 16 * K), (right.root[0] + 16 * K, top - 16 * K)),
         'stretch': ((left.root[0] - 26 * K, crown + 46 * K), (right.root[0] + 26 * K, crown + 46 * K)),
         'yawn': ((mx - 2 * K, my + 4 * K), None),
+        'rain': ((left.root[0] - 20 * K, top + 0.45 * (waist - top)), None),
+        'cold': ((XC + 16 * K, waist - 10 * K), (XC - 16 * K, waist - 10 * K)),
+        'heat': ((fx0 - 16 * K, chin + 8 * K), None),
+        'heat2': ((fx0 - 8 * K, chin + 2 * K), None),
+        'guard': ((XC - 24 * K, top + 0.34 * (waist - top)), (XC + 24 * K, top + 0.34 * (waist - top))),
     }
     turns = {'side': ((0.0, 0.0), (0.0, 0.0))}
     for name, (to_left, to_right) in goals.items():
         down = name not in ELBOWS_OUT
         turns[name] = (left.reach(to_left, -1, down) if to_left else (0.0, 0.0), right.reach(to_right, 1, down) if to_right else (0.0, 0.0))
+    ENV_POSES = ('rain', 'cold', 'heat', 'guard')
     out = {}
     for name, held in turns.items():
-        steps = [('', 1.0)]
-        if name != REST and not name.endswith('2'):
-            steps += [('~%d' % n, n / (WAY + 1.0)) for n in range(1, WAY + 1)]
+        if name == REST or name.endswith('2'):
+            steps = [('', 1.0)]
+        elif name in ENV_POSES:
+            # Two smooth transition waypoints shared across ~1/~2 and ~3/~4 to keep total body tiles <= 256.
+            steps = [('', 1.0), ('~1', 0.35), ('~3', 0.72)]
+        else:
+            steps = [('', 1.0)] + [('~%d' % n, n / (WAY + 1.0)) for n in range(1, WAY + 1)]
         for mark, share in steps:
             ease = float(smooth(share))
             under = np.zeros((H, W, 4), np.float32)
@@ -703,17 +722,23 @@ def arm_poses(arm):
             for limb, start, end, leads in ((left, turns[REST][0], held[0], True), (right, turns[REST][1], held[1], False)):
                 first = start[0] + wrapped(end[0] - start[0]) * ease
                 second = start[1] + wrapped(end[1] - start[1]) * ease
-                body, lower = limb.bent(first, second, name in OVER_HAIR and leads and share > 0.45)
+                body, lower = limb.bent(first, second, name in OVER_HAIR and leads and share > 0.70)
                 under = stacked(under, body)
                 if lower is not None:
                     above = stacked(above, lower)
-            out[name + mark] = (plain(under), plain(above) if above[..., 3].any() else None)
+            pair = (plain(under), plain(above) if above[..., 3].any() else None)
+            out[name + mark] = pair
+            if name in ENV_POSES and mark == '~1':
+                out[name + '~2'] = pair
+            elif name in ENV_POSES and mark == '~3':
+                out[name + '~4'] = pair
     return out
 
 
-def rocked(arm, degrees):
+def rocked(arm, degrees, hand=None):
     """Her raised forearms turned a little about their elbows, which are the lowest point of an arm whose hand is up."""
     out = arm
+    out_hand = hand
     for side, sign in ((XS < XC, 1.0), (XS >= XC, -1.0)):
         mask = (arm[..., 3] > 0.5) & side
         rows = np.nonzero(mask.any(axis=1))[0]
@@ -725,7 +750,9 @@ def rocked(arm, degrees):
         weight = np.clip(((elbow[0] - XS) * sign - 2 * K) / (10 * K), 0, 1) * side
         turned = turn(arm, elbow, np.radians(degrees) * sign)
         out = over(within(out, 1 - (outer & side).astype(np.float32)), within(turned, (weight > 0).astype(np.float32)))
-    return out
+        if out_hand is not None:
+            out_hand = turn(out_hand, elbow, np.radians(degrees) * sign)
+    return (out, out_hand) if hand is not None else out
 
 
 def asleep_parts(parts):
@@ -917,7 +944,11 @@ def layers():
         if pose != 'side' and drawn('arm.' + pose):
             poses[pose] = (load('arm.' + pose), load('hand.' + pose) if drawn('hand.' + pose) else None)
             if pose + '2' in ARMS and not drawn('arm.' + pose + '2'):
-                poses[pose + '2'] = (rocked(poses[pose][0], -7.0 if pose == 'wave' else 5.0), poses[pose][1])
+                deg = -7.0 if pose == 'wave' else 6.0 if pose == 'heat' else 5.0
+                if poses[pose][1] is not None:
+                    poses[pose + '2'] = rocked(poses[pose][0], deg, poses[pose][1])
+                else:
+                    poses[pose + '2'] = (rocked(poses[pose][0], deg), None)
     nothing = blank()
     for pose, (under, above) in poses.items():
         put('hand', pose, above if above is not None else nothing)

@@ -37,6 +37,10 @@ replay_*.log
 /config/
 /logs/
 
+# python
+**/__pycache__/
+*.pyc
+
 # gemini round trips
 /tools/mica_gemini/refs/
 /tools/mica_gemini/kept/

@@ -40,6 +40,8 @@ class ReplyRulesTest {
 		assertEquals("Hello Sam.", Replies.out("\"Hello Sam.\""));
 		assertEquals("\"Stay\" is all he said.", Replies.out("\"Stay\" is all he said."));
 		assertEquals("Red text", Replies.out("&#ff0000Red &ltext"));
+		// Non-BMP emojis and dingbat symbols render as mojibake in Minecraft's chat font and must be stripped.
+		assertEquals("Just you and me, Sam.", Replies.out("Just you and me, Sam. \uD83D\uDE09\u2764\uFE0F"));
 	}
 
 	@Test

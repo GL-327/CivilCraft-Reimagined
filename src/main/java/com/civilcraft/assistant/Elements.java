@@ -280,19 +280,19 @@ public final class Elements {
 	static Act act(Now was, Now now, boolean outOfWater, long tick) {
 		long second = Math.floorDiv(tick, 20L);
 		if (now.blast() > was.blast() || now.shock() > was.shock()) {
-			return new Act(Motion.JUMP, "surprised", "chest", "exclaim", true);
+			return new Act(Motion.JUMP, "surprised", "guard", "exclaim", true);
 		}
 		if (now.burning()) {
-			return second % 2 == 0 ? new Act(Motion.TREMBLE, "surprised", "chest", "sweat", true) : null;
+			return second % 2 == 0 ? new Act(Motion.TREMBLE, "surprised", "guard", "sweat", true) : null;
 		}
 		if (outOfWater && now.soaked()) {
-			return new Act(Motion.SHAKE, "sad", null, null, false);
+			return new Act(Motion.SHAKE, "sad", "cold", null, false);
 		}
 		if ((now.frozen() || now.soaked() && !now.underwater()) && second % 4 == 0) {
-			return new Act(Motion.TREMBLE, "worried", "chest", null, false);
+			return new Act(Motion.TREMBLE, "worried", "cold", null, false);
 		}
 		if (now.hot() && second % 15 == 0) {
-			return new Act(Motion.DROOP, "sad", "cheek", "sweat", false);
+			return new Act(Motion.DROOP, "sad", "heat", "sweat", false);
 		}
 		return null;
 	}
@@ -391,10 +391,12 @@ public final class Elements {
 	/** How she says it: in a fright for the sudden things, worried for the bad ones and teasing for the rest. */
 	static Direction direction(Kind kind) {
 		return switch (kind) {
-			case BURNING, BLAST, SHOCKED, DRAUGHT -> Direction.of("surprised", "chest", null, "exclaim", Direction.Place.OUT);
-			case FROZEN, SICK, DARK, UNDERWATER -> Direction.of("worried", "chest", null, "sweat", null);
-			case HOT -> Direction.of("sad", "cheek", null, "sweat", null);
-			case WET, SOOTY -> Direction.of("sad", "hips", null, null, null);
+			case BURNING, BLAST, SHOCKED, DRAUGHT -> Direction.of("surprised", "guard", null, "exclaim", Direction.Place.OUT);
+			case FROZEN -> Direction.of("worried", "cold", null, "sweat", null);
+			case SICK, DARK, UNDERWATER -> Direction.of("worried", "chest", null, "sweat", null);
+			case HOT -> Direction.of("sad", "heat", null, "sweat", null);
+			case WET -> Direction.of("sad", "rain", null, null, null);
+			case SOOTY -> Direction.of("sad", "hips", null, null, null);
 			case FLOATING, WIND -> Direction.of("laugh", "cheer", null, null, null);
 		};
 	}
