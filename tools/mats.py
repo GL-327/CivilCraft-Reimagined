@@ -815,6 +815,821 @@ for _name, _hex in ENERGY.items():
     energy('energy_' + _name, _hex)
 
 
+# Catalogue two: the second shelf of non-conforming objects. Sea glass, straw, lamp brass, spoil, thread and cut timber, and four
+# animated ones for what is frozen mid-move: a rainbow, a wave, a lens and rain going the wrong way.
+
+def _hsv(h, s, v):
+    h = (h % 1.0) * 6
+    i = np.floor(h).astype(int) % 6
+    f = h - np.floor(h)
+    p, q, t = v * (1 - s), v * (1 - s * f), v * (1 - s * (1 - f))
+    r = np.choose(i, [v, q, p, p, t, v])
+    gr = np.choose(i, [t, v, v, q, p, p])
+    b = np.choose(i, [p, p, t, v, v, q])
+    return np.stack([r, gr, b], axis=-1) * 255
+
+
+@mat('saltglass', band=0.22, edge=0.6)
+def _(g):
+    f = fbm(g, 3, 3)
+    wave = 0.5 + 0.5 * np.sin((g.y / g.n + 0.22 * f) * 2 * np.pi * 3 + g.x / g.n * 2 * np.pi)
+    img = ramp(0.12 + 0.5 * wave * f + 0.35 * f, cols(0x0A3350, 0x1A7592, 0x4FBAD0, 0xB4F0EE, 0xF2FFFF), 8)
+    for _ in range(int(6 * g.s)):
+        x, y = int(g.rng.integers(2, g.n - 3)), int(g.rng.integers(2, g.n - 3))
+        put(img, x, y, rgb(0xF2FFFF), 0.9)
+        put(img, x + 1, y, rgb(0x8FDDE8), 0.8)
+        put(img, x, y + 1, rgb(0x8FDDE8), 0.8)
+    return img
+
+
+@mat('wheat_gold', band=0.14)
+def _(g):
+    n = g.n
+    stalk = ((g.x + g.y) % 6) / 6.0
+    cross = ((g.x - g.y) % 6) / 6.0
+    over = ((g.y // 3) % 2) == ((g.x // 3) % 2)
+    v = np.where(over, 0.35 + 0.5 * np.abs(stalk - 0.5) * 2, 0.25 + 0.5 * np.abs(cross - 0.5) * 2)
+    v = v * 0.75 + 0.3 * fbm(g, 4, 4)
+    img = ramp(v, cols(0x5E3E0E, 0xA8741E, 0xDDA63C, 0xF7DE8C), 6)
+    for _ in range(int(5 * g.s)):
+        put(img, int(g.rng.integers(0, n)), int(g.rng.integers(0, n)), rgb(0xFFF3B8), 0.8)
+    return img
+
+
+@mat('lamp_brass', band=0.3, edge=0.55)
+def _(g):
+    n = g.n
+    v = 0.45 + 0.3 * fbm(g, 3, 3) + 0.2 * np.sin(g.y / n * 2 * np.pi * 4)
+    img = ramp(v, cols(0x4A3210, 0x8A6420, 0xC89A3A, 0xF0CE72, 0xFFF0B0), 6)
+    hline(img, 0, n - 1, n // 2, rgb(0x3A2608))
+    hline(img, 0, n - 1, n // 2 + 1, rgb(0xFFE9A0), 0.7)
+    for x, y in ((3, 3), (n - 4, 3), (3, n - 4), (n - 4, n - 4)):
+        put(img, x, y, rgb(0x2C1C06))
+        put(img, x - 1, y - 1, rgb(0xFFF0B0), 0.8)
+    for _ in range(int(14 * g.s)):
+        put(img, int(g.rng.integers(0, n)), int(g.rng.integers(0, n)), rgb(0x4F9A7C), 0.55)
+    return img
+
+
+@mat('spoil_clay', band=0.1, edge=0.62)
+def _(g):
+    n = g.n
+    d1, d2, ids = worley(g, 4)
+    pebble = np.random.default_rng(zlib.crc32(b'spoil')).random(16)[ids]
+    v = 0.25 + 0.3 * fbm(g, 5, 5) + 0.25 * (d2 - d1) / (n / 4) + 0.18 * pebble
+    img = ramp(v, cols(0x2E1E12, 0x5A3C22, 0x8A6038, 0xB88C58), 6)
+    for _ in range(int(3 * g.s)):
+        x, y = int(g.rng.integers(0, n)), int(g.rng.integers(0, n))
+        for k in range(6):
+            put(img, (x + k) % n, (y + k // 2) % n, rgb(0x1C120A), 0.8)
+    return img
+
+
+@mat('silk_thread', band=0.18)
+def _(g):
+    n = g.n
+    coil = ((g.x + g.y // 2) % 4) / 4.0
+    v = 0.3 + 0.55 * np.sin(coil * np.pi) ** 1.5 + 0.1 * fbm(g, 6, 6)
+    img = ramp(v, cols(0x4A0A14, 0x9C1A2A, 0xDA3E4A, 0xFF9AA2), 6)
+    for y in range(2, n, 11):
+        hline(img, 0, n - 1, y, rgb(0xFFE0A0), 0.55)
+    return img
+
+
+@mat('timber_ring', band=0.2, edge=0.6)
+def _(g):
+    n = g.n
+    r = np.hypot(g.x - n * 0.42, g.y - n * 0.55) / n
+    wobble = 0.05 * np.sin(np.arctan2(g.y - n * 0.55, g.x - n * 0.42) * 3) + 0.04 * fbm(g, 3, 3)
+    ring = np.abs(np.sin((r + wobble) * 2 * np.pi * 5))
+    v = 0.3 + 0.45 * ring ** 0.7 + 0.15 * fbm(g, 6, 3)
+    img = ramp(v, cols(0x6B4420, 0xA87038, 0xD8A468, 0xF2D49C), 6)
+    for ang in (0.3, 2.2, 4.0):
+        for k in range(int(n * 0.45)):
+            put(img, int(n * 0.42 + k * np.cos(ang)) % n, int(n * 0.55 + k * np.sin(ang)) % n, rgb(0x5A3818), 0.25)
+    return img
+
+
+def _catalogue_two_anim(name, build):
+    ANIM[name] = (32, build, {'band': 0.06, 'edge': 0.78, 'hi': 1.1, 'lo': 0.9})
+
+
+def _prism(g, t):
+    n = g.n
+    f = fbm(g, 3, 3)
+    hue = (g.x + g.y) / n * 2 + 0.2 * f - t / FRAMES
+    img = _hsv(hue, 0.62 + 0.2 * f, 0.94)
+    glint = 0.5 + 0.5 * np.sin(2 * np.pi * ((g.x - g.y) / n * 2 + t / FRAMES))
+    img = img * (0.82 + 0.18 * glint[..., None]) + 60 * (glint[..., None] > 0.93)
+    return np.clip(img, 0, 255)
+
+
+def _tide(g, t):
+    n = g.n
+    ph = 2 * np.pi * t / FRAMES
+    f = fbm(g, 3, 3)
+    swell = np.sin(2 * np.pi * (g.x / n * 2 + 0.15 * f) - ph) + 0.6 * np.sin(2 * np.pi * (g.y / n * 3 + g.x / n) + ph)
+    v = np.clip(0.5 + swell / 3.2, 0, 1)
+    img = ramp(v, cols(0x0A2C4C, 0x1C6EA0, 0x58B8DC, 0xDDF6FF, 0xFFFFFF), 8)
+    foam = v > 0.88
+    return np.where(foam[..., None], rgb(0xFFFFFF), img)
+
+
+def _lens(g, t):
+    n = g.n
+    cx = cy = n / 2 - 0.5
+    ang = np.arctan2(g.y - cy, g.x - cx)
+    r = np.hypot(g.x - cx, g.y - cy) / (n / 2)
+    spin = 2 * np.pi * t / FRAMES
+    rays = 0.5 + 0.5 * np.cos(4 * ang - spin)
+    ring = 0.5 + 0.5 * np.cos(r * 2 * np.pi * 3 - spin * 2)
+    v = np.clip(0.25 + 0.55 * rays * (1 - 0.5 * r) + 0.25 * ring * (1 - r) + 0.35 * np.exp(-(r / 0.35) ** 2), 0, 1)
+    return ramp(v, cols(0x4A2A06, 0xC27A12, 0xFFC63A, 0xFFF0A8, 0xFFFFFF), 8)
+
+
+def _rain_up(g, t):
+    n = g.n
+    ph = g.rng.random(n)
+    spd = g.rng.integers(1, 3, n)
+    col = g.x[0].astype(int)
+    drop = np.sin(2 * np.pi * (g.y / n * 2 * spd[col][None, :] + ph[col][None, :] + t / FRAMES * spd[col][None, :])) ** 8
+    v = 0.18 + 0.7 * drop + 0.12 * fbm(g, 4, 4)
+    img = ramp(v, cols(0x0E1E36, 0x2E4E78, 0x78A8D8, 0xDCEEFF), 6)
+    return img
+
+
+_catalogue_two_anim('prism_flow', _prism)
+_catalogue_two_anim('tide_crest', _tide)
+_catalogue_two_anim('lens_glow', _lens)
+_catalogue_two_anim('rain_rising', _rain_up)
+
+
+# Care packages: wrapped things that were made by something that had only read about wrapping. Soft, bright and a little too neat.
+
+def satin(g, c, folds=1, cross=3, seed_shift=0.6):
+    n = g.n
+    w = fbm(g, 2, 2)
+    v = 0.58 + 0.28 * np.sin(2 * np.pi * (folds * g.x / n + cross * g.y / n + seed_shift * w))
+    v = v + 0.05 * (((g.x + g.y) % 2) - 0.5) + 0.05 * (vnoise(g, n // 2, n // 2) - 0.5)
+    return ramp(np.clip(v, 0, 1), c, 7)
+
+
+mat('satin_pink', band=0.2)(lambda g: satin(g, cols(0xA83C6C, 0xD2628E, 0xF28CB2, 0xFFB0CC, 0xFFDCE8)))
+mat('satin_cream', band=0.2)(lambda g: satin(g, cols(0xC9B58E, 0xE6D4AC, 0xFFF1D6, 0xFFF8E8, 0xFFFFFF), 1, 2))
+
+
+@mat('gift_paper')
+def _(g):
+    n = g.n
+    img = ramp(0.55 + 0.1 * (vnoise(g, 4, 4) - 0.5) + 0.06 * (((g.x // 2 + g.y // 2) % 2) - 0.5), cols(0xE890B0, 0xF8B4CC, 0xFFCFE0, 0xFFE4EE), 4)
+    heart = ('.##.##.', '#######', '#######', '.#####.', '..###..', '...#...')
+    for ox, oy in ((4, 5), (20, 21)):
+        for j, row in enumerate(heart):
+            for i, ch in enumerate(row):
+                if ch == '#':
+                    put(img, ox + i, oy + j, rgb(0xFFFFFF) if j < 2 and i < 3 else rgb(0xFFF6FA))
+                    if i == 0 or ch == '#' and (j == 5):
+                        put(img, ox + i, oy + j, rgb(0xFFE0EC))
+    for ox, oy in ((22, 6), (6, 22)):
+        box(img, ox, oy, ox + 1, oy + 1, rgb(0xFFD66A))
+        put(img, ox, oy, rgb(0xFFF4B8))
+    for x in (0, 16):
+        vline(img, x, 0, n - 1, rgb(0xFFFFFF), 0.18)
+    return img
+
+
+@mat('gold_thread', band=0.16)
+def _(g):
+    t = ((g.x + g.y) % 4) / 4.0
+    v = 0.5 + 0.3 * (1 - np.abs(2 * t - 1)) + 0.14 * (vnoise(g, 6, 6) - 0.5)
+    return ramp(np.clip(v, 0, 1), cols(0xB07C1E, 0xD9A640, 0xF2C66A, 0xFFE49A, 0xFFF4C8), 5)
+
+
+@mat('lace_cream', band=0.12)
+def _(g):
+    n = g.n
+    px, py = (g.x % 8) - 3.5, (g.y % 8) - 3.5
+    d = np.hypot(px, py)
+    v = np.full((n, n), 0.62) + 0.07 * (vnoise(g, 8, 8) - 0.5)
+    v = np.where(d < 1.7, 0.2, v)
+    v = np.where((d >= 1.7) & (d < 2.7), 0.95, v)
+    v = np.where(((g.x + g.y) % 8 == 0) | ((g.x - g.y) % 8 == 0), np.maximum(v, 0.8), v)
+    return ramp(np.clip(v, 0, 1), cols(0x8E7C5A, 0xC9B58E, 0xF0E2C0, 0xFFF8E8), 5)
+
+
+@mat('quilt_pink', band=0.14)
+def _(g):
+    n = g.n
+    px, py = (g.x % 16) - 7.5, (g.y % 16) - 7.5
+    d = np.abs(px) + np.abs(py)
+    puff = np.clip(1 - d / 11.0, 0, 1)
+    v = 0.3 + 0.55 * np.sqrt(puff) + 0.05 * (vnoise(g, 8, 8) - 0.5)
+    img = ramp(np.clip(v, 0, 1), cols(0xB05A7C, 0xD87AA0, 0xFFA8C8, 0xFFD0E2, 0xFFEEF4), 6)
+    seam = np.abs(d - 11.0) < 0.75
+    dots = ((g.x + g.y) % 3) != 0
+    img[seam & dots] = rgb(0x8A3A5A)
+    img[seam & ~dots] = rgb(0xFFE6A0)
+    for ox, oy in ((0, 0), (16, 16), (0, 16), (16, 0)):
+        box(img, ox + 7, oy + 7, ox + 8, oy + 8, rgb(0xF2C66A))
+        put(img, ox + 7, oy + 7, rgb(0xFFF4C0))
+    return img
+
+
+@mat('porcelain_rose', band=0.24)
+def _(g):
+    n = g.n
+    v = 0.72 + 0.14 * np.sin(2 * np.pi * (g.x / n + g.y / n)) + 0.05 * (vnoise(g, 5, 5) - 0.5)
+    img = ramp(np.clip(v, 0, 1), cols(0xBFC4D4, 0xDCDFEA, 0xF4F1EE, 0xFFFFFF), 5)
+    for cx, cy in ((9, 10), (24, 22)):
+        for k in range(5):
+            a = k * 2 * np.pi / 5
+            put(img, int(cx + 2.2 * np.cos(a)), int(cy + 2.2 * np.sin(a)), rgb(0xE86A92))
+            put(img, int(cx + 1.2 * np.cos(a)), int(cy + 1.2 * np.sin(a)), rgb(0xFF9EBC))
+        put(img, cx, cy, rgb(0xF2C66A))
+    for x, y in ((13, 12), (14, 13), (15, 14), (20, 19), (21, 20), (13, 8), (12, 7), (26, 26), (27, 27)):
+        put(img, x, y, rgb(0x7DAA8A))
+    hline(img, 0, n - 1, 1, rgb(0xF2C66A), 0.9)
+    hline(img, 0, n - 1, n - 2, rgb(0xF2C66A), 0.9)
+    return img
+
+
+def animated(name, build, size=32, **plate):
+    ANIM[name] = (size, build, {'band': 0.06, 'edge': 0.78, 'hi': 1.1, 'lo': 0.9, **plate})
+
+
+def _glitter(g, t):
+    n = g.n
+    d1, d2, ids = worley(g, 5)
+    base = 0.3 + 0.12 * (ids % 4) / 3.0 + 0.16 * np.clip(1 - d1 / 6.0, 0, 1)
+    phase = (ids * 0.37) % 1.0
+    twinkle = np.clip(np.sin(2 * np.pi * (t / FRAMES + phase)) * 2.2 - 1.0, 0, 1)
+    img = ramp(np.clip(base + 0.55 * twinkle, 0, 1), cols(0xB05A7C, 0xE88CAE, 0xFFB6CF, 0xFFE2A0, 0xFFFFFF), 6)
+    img[(d2 - d1) < 0.9] = rgb(0xF2C66A)
+    return img
+
+
+animated('glitter_foil', _glitter)
+
+
+def _sheen(g, t):
+    n = g.n
+    img = satin(g, cols(0xC8688E, 0xE88CAE, 0xFFB6CF, 0xFFD8E6, 0xFFF2F6), 1, 3)
+    s = ((g.x + g.y) / n - t / FRAMES) % 1.0
+    band = np.exp(-((s - 0.5) / 0.09) ** 2)
+    img = img * (1 - 0.7 * band[..., None]) + rgb(0xFFFFFF) * 0.7 * band[..., None]
+    return img
+
+
+animated('sheen_ribbon', _sheen)
+
+
+def _candy(g, t):
+    n = g.n
+    s = ((g.x - g.y) * 2 / n + t / FRAMES + 0.12 * np.sin(2 * np.pi * g.y / n)) % 1.0
+    stripe = (s < 0.5).astype(np.float32)
+    edge = np.exp(-((s % 0.5) / 0.04) ** 2) * 0.6
+    v = np.where(stripe > 0, 0.85, 0.35) + 0.1 * np.sin(2 * np.pi * (g.x / n + t / FRAMES)) + edge * 0.2
+    img = ramp(np.clip(v, 0, 1), cols(0xC8508A, 0xFF7AAE, 0xFFC4D8, 0xFFF4E4), 6)
+    for k in range(4):
+        sx = (7 * k + t * (1 + k % 2)) % n
+        put(img, int(sx), (9 * k + 3) % n, rgb(0xFFFFFF))
+        put(img, int(sx) - 1, (9 * k + 3) % n, rgb(0xFFE6A0), 0.7)
+    return img
+
+
+animated('candy_stripe', _candy)
+energy('energy_rose', (0x5A1038, 0xD8487E, 0xFFA8C8, 0xFFF6E8))
+
+
+# Tunnel wreckage: what is left of the machine that held a tunnel open. Ring steel with panel seams, hazard paint, crew enamel,
+# frosted coolant line and heat-tempered plate, and three animated ones: the thin light where a part still thinks it holds
+# something open, a turning iris, and coolant on the move.
+
+def _wreck_streaks(g, img, colour, count, alpha):
+    n = g.n
+    for _ in range(count):
+        x, y0, ln = int(g.rng.integers(0, n)), int(g.rng.integers(0, n)), int(g.rng.integers(4, n // 2))
+        for k in range(ln):
+            put(img, x, (y0 + k) % n, colour, alpha * (1 - k / ln))
+
+
+@mat('ring_steel', 64, band=0.12, edge=0.55)
+def _(g):
+    n = g.n
+    img = metal(g, cols(0x161A20, 0x262C35, 0x3A434F, 0x535F6D, 0x748292), 1.2, scratches=6, pits=10)
+    half = n // 2
+    for k in (0, half):
+        hline(img, 0, n - 1, k, rgb(0x080A0D), 0.95)
+        hline(img, 0, n - 1, k + 1, rgb(0x7C8A9A), 0.35)
+        vline(img, k, 0, n - 1, rgb(0x080A0D), 0.95)
+        vline(img, k + 1, 0, n - 1, rgb(0x7C8A9A), 0.35)
+    for k in (0, half):
+        for s in range(4, n, 8):
+            for x, y in ((s, k + 3), (k + 3, s)):
+                box(img, x - 1, y - 1, x, y, rgb(0x4A5562))
+                put(img, x - 1, y - 1, rgb(0xA8B6C6))
+                put(img, x + 1, y + 1, rgb(0x050607), 0.8)
+    _wreck_streaks(g, img, rgb(0x6A4126), 7, 0.45)
+    return img
+
+
+@mat('hazard_stripe', band=0.14)
+def _(g):
+    n = g.n
+    s = ((g.x + g.y) % 16) / 16.0
+    yellow = (s < 0.5)
+    wear = fbm(g, 4, 4)
+    img = np.where(yellow[..., None], rgb(0xE4B01A), rgb(0x16171B))
+    img = img * (0.86 + 0.2 * wear[..., None])
+    chipped = (wear > 0.74) & (g.rng.random((n, n)) > 0.35)
+    img = np.where(chipped[..., None], rgb(0x6C7480), img)
+    edge = np.abs(s - 0.5) < 0.035
+    img = np.where(edge[..., None], img * 0.78, img)
+    for _ in range(6):
+        put(img, int(g.rng.integers(0, n)), int(g.rng.integers(0, n)), rgb(0x3A2418), 0.8)
+    return img
+
+
+@mat('crew_enamel', band=0.2, edge=0.6)
+def _(g):
+    n = g.n
+    wear = fbm(g, 3, 3)
+    img = ramp(0.45 + 0.4 * wear, cols(0x9A3A0C, 0xC9520F, 0xE9701E, 0xFF9340), 5)
+    d1, d2, ids = worley(g, 4)
+    chip = (d1 < 1.6) & (wear > 0.55)
+    img = np.where(chip[..., None], rgb(0x5E6772), img)
+    rim = chip & (d1 > 0.9)
+    img = np.where(rim[..., None], rgb(0xB8C0CA), img)
+    for k in range(3):
+        box(img, 3 + k * 9, 24, 8 + k * 9, 25, rgb(0x1A1410), 0.7)
+    _wreck_streaks(g, img, rgb(0x4A2A14), 4, 0.4)
+    return img
+
+
+@mat('coolant_pipe', band=0.2, edge=0.6)
+def _(g):
+    n = g.n
+    ribs = 0.5 + 0.5 * np.sin(g.y / n * 2 * np.pi * 4)
+    frost = fbm(g, 5, 5)
+    v = 0.25 + 0.35 * ribs + 0.5 * np.clip((frost - 0.45) * 2.4, 0, 1)
+    img = ramp(np.clip(v, 0, 1), cols(0x12303C, 0x1F5B70, 0x3E92AB, 0xA8DCEC, 0xF2FCFF), 6)
+    for y in (0, n // 2):
+        box(img, 0, y, n - 1, y + 2, rgb(0x59646F))
+        hline(img, 0, n - 1, y, rgb(0xB8C4D0), 0.8)
+        hline(img, 0, n - 1, y + 2, rgb(0x14181C), 0.8)
+    for _ in range(14):
+        put(img, int(g.rng.integers(0, n)), int(g.rng.integers(0, n)), rgb(0xFFFFFF), 0.9)
+    return img
+
+
+@mat('scorched_plate', band=0.16, edge=0.58)
+def _(g):
+    n = g.n
+    heat = fbm(g, 3, 3)
+    soot = fbm(g, 5, 5)
+    img = ramp(heat, cols(0x2A2A30, 0x4A4658, 0x6A5A92, 0x3A62A2, 0xB89C4A, 0x7A6A50), 0)
+    img = img * (0.55 + 0.6 * (1 - soot[..., None] * 0.7))
+    for _ in range(5):
+        y, x0, ln = int(g.rng.integers(2, n - 2)), int(g.rng.integers(0, n)), int(g.rng.integers(6, 16))
+        hline(img, x0, x0 + ln, y, rgb(0xC8CCD2), 0.35)
+    for x, y in ((3, 3), (n - 5, 3), (3, n - 5), (n - 5, n - 5)):
+        box(img, x, y, x + 1, y + 1, rgb(0x5A5E66))
+        put(img, x, y, rgb(0xC0C4CC))
+    return img
+
+
+def _wreck_anim(name, build):
+    ANIM[name] = (32, build, {'band': 0.06, 'edge': 0.78, 'hi': 1.1, 'lo': 0.9})
+
+
+def _rim_light(g, t):
+    n = g.n
+    f = fbm(g, 3, 3)
+    base = ramp(0.12 + 0.18 * f, cols(0x05080C, 0x0B1620, 0x142636), 4)
+    s = ((g.x + g.y) / n * 2 - t / FRAMES + 0.12 * f) % 1.0
+    line = np.exp(-((s - 0.5) / 0.05) ** 2)
+    glow = np.exp(-((s - 0.5) / 0.16) ** 2)
+    s2 = ((g.x - g.y) / n * 3 + t / FRAMES * 2) % 1.0
+    thin = np.exp(-((s2 - 0.5) / 0.03) ** 2) * 0.55
+    hue = 0.5 + 0.5 * np.sin(2 * np.pi * (g.x / n + t / FRAMES))
+    tint = rgb(0x7AF0FF)[None, None, :] * (1 - hue[..., None]) + rgb(0xC8A4FF)[None, None, :] * hue[..., None]
+    img = base + tint * (0.35 * glow + 0.8 * line + thin)[..., None]
+    img = img + rgb(0xFFFFFF) * (line ** 3)[..., None] * 0.5
+    return np.clip(img, 0, 255)
+
+
+def _iris_flow(g, t):
+    n = g.n
+    cx = cy = n / 2 - 0.5
+    ang = np.arctan2(g.y - cy, g.x - cx)
+    r = np.hypot(g.x - cx, g.y - cy) / (n / 2)
+    ph = 2 * np.pi * t / FRAMES
+    leaves = 0.5 + 0.5 * np.sin(6 * ang + r * 9 - ph)
+    rings = 0.5 + 0.5 * np.cos(r * 2 * np.pi * 2 + ph)
+    v = np.clip(0.18 + 0.5 * leaves * (0.4 + r) + 0.2 * rings + 0.7 * np.exp(-(r / 0.28) ** 2), 0, 1)
+    img = ramp(v, cols(0x120A2A, 0x3A1C78, 0x7A4CD0, 0xC9A4FF, 0xFFFFFF), 7)
+    seam = np.abs(((ang * 6 / (2 * np.pi) - t / FRAMES) % 1.0) - 0.5) > 0.47
+    return np.where(seam[..., None], img * 0.45, img)
+
+
+def _coolant_flow(g, t):
+    n = g.n
+    col = g.x[0].astype(int)
+    ph = g.rng.random(n)
+    spd = g.rng.integers(1, 3, n)
+    stream = 0.5 + 0.5 * np.sin(2 * np.pi * (g.y / n * 2 * spd[col][None, :] - ph[col][None, :] - t / FRAMES * spd[col][None, :]))
+    f = fbm(g, 4, 4)
+    v = 0.2 + 0.5 * stream ** 2 + 0.25 * f
+    img = ramp(np.clip(v, 0, 1), cols(0x0A2230, 0x1A6A8A, 0x56C0DE, 0xCDF4FF, 0xFFFFFF), 6)
+    for k in range(5):
+        px = int((7 * k + 3) % n)
+        py = int((n - (t * (1 + k % 2) * 2 + k * 9)) % n)
+        put(img, px, py, rgb(0xFFFFFF))
+        put(img, px, (py + 1) % n, rgb(0xCDF4FF), 0.7)
+    return img
+
+
+_wreck_anim('rim_light', _rim_light)
+_wreck_anim('iris_flow', _iris_flow)
+_wreck_anim('coolant_flow', _coolant_flow)
+
+
+# Deep gathering: the survey and extraction kit MFLUX built for itself and what long-serving gatherers made from the deep copies. Core
+# sample rock, ruled survey brass, ridged canopy bark and amber, and three animated ones: a seismograph trace, a grow lamp and a
+# sonar sweep.
+
+def _dg_bands(g, wob, thick):
+    return np.floor((g.y + wob) / thick).astype(int)
+
+
+@mat('strata_core', band=0.14, edge=0.58)
+def _(g):
+    n = g.n
+    wob = (fbm(g, 3, 3) - 0.5) * 8
+    layer = _dg_bands(g, wob, 4.0)
+    pal = cols(0x2E2219, 0x6B4F36, 0x8A6A48, 0xA9895F, 0x4C3B2E, 0x7C7468, 0x3A3029, 0xB8A07A)
+    img = pal[(layer * 5 + 3) % len(pal)] * (0.78 + 0.4 * fbm(g, 7, 7)[..., None])
+    seam = ((g.y + wob) / 4.0) % 1.0 < 0.14
+    img = np.where(seam[..., None], img * 0.55, img)
+    d1, d2, ids = worley(g, 5)
+    pebble = (d1 < 1.9) & ((ids % 3) == 0)
+    img = np.where(pebble[..., None], pal[(ids + 2) % len(pal)][..., :] * 1.15, img)
+    rim = pebble & (d1 > 1.2)
+    img = np.where(rim[..., None], img * 0.6, img)
+    for k in range(n):
+        y = int(n * 0.32 + 3 * np.sin(k / n * 2 * np.pi) + (k % 5 == 0) - (k % 7 == 0))
+        put(img, k, y, rgb(0xFFD870), 0.7 if k % 3 else 0.35)
+        put(img, k, y + 1, rgb(0x8A5E18), 0.55)
+    return img
+
+
+@mat('survey_brass', band=0.2, edge=0.55)
+def _(g):
+    n = g.n
+    img = metal(g, cols(0x4A3610, 0x7C5A1A, 0xB08A2C, 0xD8B650, 0xF4DE8E), 0.9, scratches=2)
+    dark, light = rgb(0x2A1C06), rgb(0xFFF0B0)
+    for k in range(3, n - 3):
+        ln = 4 if k % 4 == 0 else 2
+        vline(img, k, 3, 3 + ln, dark, 0.85)
+        hline(img, 3, 3 + ln, k, dark, 0.85)
+    for k in range(4, n - 3, 4):
+        put(img, k, 3, light, 0.7)
+    cx = cy = n // 2 + 1
+    for a in np.linspace(0, 2 * np.pi, 48, endpoint=False):
+        put(img, int(round(cx + 7 * np.cos(a))), int(round(cy + 7 * np.sin(a))), dark, 0.8)
+    hline(img, cx - 4, cx + 4, cy, dark, 0.8)
+    vline(img, cx, cy - 4, cy + 4, dark, 0.8)
+    box(img, cx - 1, cy - 1, cx, cy, rgb(0xD8F8FF))
+    for x, y in ((n - 6, n - 6), (n - 6, 6)):
+        box(img, x, y, x + 1, y + 1, rgb(0x6A5018))
+        put(img, x, y, light)
+    return img
+
+
+@mat('canopy_bark', band=0.12, edge=0.56)
+def _(g):
+    n = g.n
+    ridge = 0.5 * vnoise(g, 14, 2) + 0.5 * vnoise(g, 7, 3)
+    f = fbm(g, 4, 4)
+    v = np.clip(0.2 + 0.75 * ridge + 0.25 * f - 0.15 + 0.12 * np.sin(g.x / n * 2 * np.pi * 7), 0, 1)
+    img = ramp(v, cols(0x120C08, 0x2A1C12, 0x45301E, 0x6A4C32, 0x8A6A48), 6)
+    crack = (vnoise(g, 10, 3) > 0.7) & (f > 0.45)
+    img = np.where(crack[..., None], img * 0.45, img)
+    moss = fbm(g, 3, 3, 2)
+    patch = (moss > 0.64) & (g.y > n * 0.45)
+    shade = ramp(0.3 + 0.7 * fbm(g, 9, 9, 2), cols(0x1A3012, 0x2F5A1E, 0x4F8A2C, 0x86B84A), 5)
+    img = np.where(patch[..., None], shade * (0.8 + 0.3 * ridge[..., None]), img)
+    kx, ky = n // 3, n // 3
+    for r, c in ((4.0, 0x1A100A), (2.8, 0x3A281A), (1.4, 0x120A06)):
+        m = np.hypot(g.x - kx, (g.y - ky) * 1.4) < r
+        img = np.where(m[..., None], rgb(c), img)
+    return img
+
+
+@mat('resin_amber', band=0.26, edge=0.6)
+def _(g):
+    n = g.n
+    f = fbm(g, 3, 3)
+    swirl = 0.5 + 0.5 * np.sin((g.x * 0.7 + g.y * 0.4) / n * 2 * np.pi * 2 + f * 6)
+    v = 0.15 + 0.5 * swirl * f + 0.35 * f
+    img = ramp(v, cols(0x4A1A04, 0x9A4A0C, 0xD88A1E, 0xF8C348, 0xFFEBA0), 8)
+    for _ in range(int(7 * g.s)):
+        x, y = int(g.rng.integers(3, n - 4)), int(g.rng.integers(3, n - 4))
+        box(img, x, y, x + 1, y, rgb(0x2A1002), 0.85)
+        put(img, x - 1, y, rgb(0x2A1002), 0.5)
+        put(img, x + 2, y, rgb(0x2A1002), 0.5)
+    for _ in range(int(5 * g.s)):
+        x, y = int(g.rng.integers(3, n - 4)), int(g.rng.integers(3, n - 4))
+        put(img, x, y, rgb(0xFFF6D0), 0.9)
+        put(img, x + 1, y + 1, rgb(0x6A3408), 0.7)
+    return img
+
+
+def _dg_anim(name, build):
+    ANIM[name] = (32, build, {'band': 0.06, 'edge': 0.78, 'hi': 1.1, 'lo': 0.9})
+
+
+def _seismic(g, t):
+    n = g.n
+    grid = ((g.x % 8 == 0) | (g.y % 8 == 0)).astype(np.float32)
+    img = ramp(0.1 + 0.07 * grid + 0.05 * fbm(g, 3, 3), cols(0x03080C, 0x0A1A22, 0x16313C), 5)
+    shift = t * n / FRAMES
+    xs = np.arange(n)
+    spikes = np.zeros(n)
+    for centre, amp in ((6, 10), (19, 7), (27, 4)):
+        d = np.minimum(np.abs(xs + shift - centre), n - np.abs(xs + shift - centre))
+        spikes += amp * np.exp(-(d / 1.6) ** 2) * np.where(((xs + shift) % 2) == 0, 1, -1)
+    trace = n / 2 + 2.2 * np.sin(2 * np.pi * (xs + shift) * 3 / n) + 1.1 * np.sin(2 * np.pi * (xs + shift) * 7 / n) + spikes
+    dist = np.abs(g.y - trace[None, :])
+    img = img + rgb(0x7FFFD0) * (np.exp(-(dist / 0.7) ** 2) * 0.95 + np.exp(-(dist / 2.6) ** 2) * 0.28)[..., None]
+    img = img + rgb(0xFFFFFF) * (np.exp(-(dist / 0.45) ** 2) * (np.abs(spikes) > 2)[None, :])[..., None] * 0.6
+    return np.clip(img, 0, 255)
+
+
+def _growlight(g, t):
+    n = g.n
+    pitch = 8
+    lx = (g.x % pitch) - pitch / 2 + 0.5
+    ly = (g.y % pitch) - pitch / 2 + 0.5
+    cell = (g.x // pitch) + (g.y // pitch) * 4
+    wave = 0.5 + 0.5 * np.sin(2 * np.pi * ((g.x + g.y) / n - t / FRAMES) + cell * 0.45)
+    glow = np.exp(-(np.hypot(lx, ly) / (1.7 + 0.9 * wave)) ** 2)
+    halo = np.exp(-(np.hypot(lx, ly) / 4.2) ** 2) * (0.35 + 0.5 * wave)
+    img = ramp(0.08 + 0.1 * fbm(g, 3, 3), cols(0x12041A, 0x2A0A36, 0x4A1258), 4)
+    led = ramp(np.clip(glow * (0.55 + 0.6 * wave), 0, 1), cols(0x3A0A48, 0xB020A0, 0xFF5AD8, 0xFFC8F2, 0xFFFFFF), 8)
+    img = img + led * np.clip(glow * 1.4, 0, 1)[..., None] + rgb(0xFF3EC8) * (halo * 0.32)[..., None]
+    grid = ((g.x % pitch == 0) | (g.y % pitch == 0))
+    img = np.where(grid[..., None], img * 0.55, img)
+    return np.clip(img, 0, 255)
+
+
+def _sonar(g, t):
+    n = g.n
+    cx = cy = n / 2 - 0.5
+    r = np.hypot(g.x - cx, g.y - cy) / (n / 2)
+    ang = np.arctan2(g.y - cy, g.x - cx)
+    sweep = (2 * np.pi * t / FRAMES) % (2 * np.pi)
+    behind = (sweep - ang) % (2 * np.pi)
+    trail = np.exp(-behind / 1.5) * (r < 1.0)
+    img = ramp(0.08 + 0.1 * fbm(g, 3, 3), cols(0x020A06, 0x06180E, 0x0C2A1A), 4)
+    rings = np.exp(-(((r * 4) % 1.0 - 0.0) / 0.06) ** 2) * (r < 1.0) * 0.35
+    cross = (np.abs(g.x - cx) < 0.7) | (np.abs(g.y - cy) < 0.7)
+    img = img + rgb(0x1FA85A) * (rings + 0.18 * cross * (r < 1.0))[..., None]
+    img = img + rgb(0x3CFF8E) * (trail * 0.75)[..., None] + rgb(0xC8FFE0) * (np.exp(-behind / 0.12) * (r < 1.0) * 0.8)[..., None]
+    for k, (a, rad) in enumerate(((0.9, 0.55), (2.6, 0.8), (4.2, 0.35), (5.5, 0.68))):
+        d = (sweep - a) % (2 * np.pi)
+        life = np.exp(-d / 1.4)
+        bx, by = cx + rad * (n / 2) * np.cos(a), cy + rad * (n / 2) * np.sin(a)
+        blip = np.exp(-(np.hypot(g.x - bx, g.y - by) / 1.4) ** 2) * life
+        img = img + rgb(0xE8FFF0) * blip[..., None]
+    img = np.where((r > 1.0)[..., None], img * 0.35, img)
+    return np.clip(img, 0, 255)
+
+
+_dg_anim('seismic_trace', _seismic)
+_dg_anim('growlight', _growlight)
+_dg_anim('sonar_sweep', _sonar)
+
+
+# Strange game: trophies cut from miscopied animals. The wrong animal's hide, antler that grew as stairs, a shell with a door in it,
+# one feather copied over and over, scrimshaw and sinew lashing, and three animated ones for the traits: a blink that holds and
+# jumps, a frame held still, and rings that grow and shrink at once.
+
+def _sg_hide(g):
+    n = g.n
+    h = n // 2
+    w = fbm(g, 3, 3)
+    d1, d2, ids = worley(g, 3)
+    base = 0.5 + 0.22 * (fbm(g, 5, 5) - 0.5)
+    img = ramp(base, cols(0x5C3A1C, 0x8E5E2E, 0xCF9A52, 0xF0CC88), 5)
+    stripes = np.sin(2 * np.pi * (g.x / n * 5 + 1.1 * w)) > 0.45
+    net = (d2 - d1) < 1.7
+    spots = (np.hypot(((g.x % 8) - 3.5), ((g.y % 8) - 3.5)) < 1.9) & (((g.x // 8) + (g.y // 8)) % 2 == 0)
+    left = g.x < h - 1
+    right = g.x > h + 1
+    img = np.where((left & stripes)[..., None], rgb(0x2A170A), img)
+    img = np.where((right & net)[..., None], rgb(0x4A2E14), img)
+    img = np.where((right & ~net & spots)[..., None], rgb(0xB8803E), img)
+    furs = ((g.y + (g.x * 7) % 5) % 3 == 0)
+    img = np.where(furs[..., None] & ~(left & stripes)[..., None], img * 1.08, img)
+    for y in range(0, n, 3):
+        put(img, h, y, rgb(0xE8D8B0))
+        put(img, h - 1, y + 1, rgb(0xE8D8B0), 0.8)
+        put(img, h + 1, y + 1, rgb(0xE8D8B0), 0.8)
+    return img
+
+
+mat('wrong_hide', band=0.14)(_sg_hide)
+
+
+def _sg_antler(g):
+    n = g.n
+    grain = vnoise(g, 3, n // 2)
+    v = 0.58 + 0.2 * (grain - 0.5) + 0.08 * (vnoise(g, 6, 6) - 0.5)
+    step = 8
+    img = ramp(v, cols(0x7A6244, 0xAE9468, 0xD8C69C, 0xF4EBD0), 5)
+    row = g.y % step
+    shift = (g.y // step) * 5
+    ridge = ((g.x + shift) % 16) < 1
+    img = np.where((row == 0)[..., None], rgb(0xFFF8E2), img)
+    img = np.where((row == 1)[..., None], img * 1.07, img)
+    img = np.where((row == step - 1)[..., None], rgb(0x4A3A24), img)
+    img = np.where((row == step - 2)[..., None], img * 0.78, img)
+    img = np.where((ridge & (row > 1) & (row < step - 2))[..., None], img * 0.82, img)
+    for k in range(5):
+        x = int(g.rng.integers(2, n - 2))
+        y = int(g.rng.integers(2, n - 2))
+        put(img, x, y, rgb(0x5A452A), 0.8)
+    return img
+
+
+mat('stair_antler', band=0.16)(_sg_antler)
+
+
+def _sg_shell(g):
+    n = g.n
+    d1, d2, ids = worley(g, 3)
+    rings = 0.5 + 0.5 * np.sin(d1 * 1.6)
+    v = 0.3 + 0.35 * rings + 0.15 * np.clip(1 - d1 / 9.0, 0, 1) + 0.12 * (ids % 3) / 2.0
+    img = ramp(np.clip(v, 0, 1), cols(0x2A2418, 0x4F4A2A, 0x7C7A44, 0xA9A870, 0xD0CFA0), 5)
+    img = np.where(((d2 - d1) < 1.3)[..., None], rgb(0x161208), img)
+    # the door: an arched brass door in one scute, with a keyhole and a knob
+    x0, y0, x1, y1 = 12, 10, 19, 22
+    for y in range(y0, y1 + 1):
+        for x in range(x0, x1 + 1):
+            inside_arch = y > y0 + 2 or (x - 15.5) ** 2 + (y - (y0 + 3)) ** 2 < 3.7 ** 2
+            if inside_arch:
+                edge = x in (x0, x1) or y == y1 or y == y0
+                put(img, x, y, rgb(0xE0B458) if edge else rgb(0x6A4A1E))
+    for y in range(y0 + 4, y1):
+        put(img, 15, y, rgb(0x8C6428))
+    put(img, 17, 16, rgb(0xFFE08A))
+    put(img, 14, 16, rgb(0xFFE08A))
+    put(img, 15, 20, rgb(0x120C04))
+    put(img, 16, 20, rgb(0x120C04))
+    hline(img, x0 - 1, x1 + 1, y1 + 1, rgb(0x161208), 0.9)
+    return img
+
+
+mat('door_shell', band=0.18, edge=0.55)(_sg_shell)
+
+
+def _sg_feather(g):
+    n = g.n
+    t = 8
+    x = g.x % t
+    y = g.y % t
+    spine = x == 3
+    barb = ((y + np.abs(x - 3)) % 4) < 2
+    v = np.where(barb, 0.62, 0.42) + np.where(x > 3, 0.06, 0.0)
+    img = ramp(v, cols(0x1E3A40, 0x3A6A72, 0x62A0A4, 0xA4D8D0), 4)
+    img = np.where(spine[..., None], rgb(0xE6FFF4), img)
+    edge = (x == 0) | (y == 0)
+    img = np.where(edge[..., None], img * 0.55, img)
+    return img
+
+
+mat('same_feather', band=0.12)(_sg_feather)
+
+
+def _sg_scrimshaw(g):
+    n = g.n
+    v = 0.64 + 0.12 * (fbm(g, 4, 4) - 0.5) + 0.05 * (vnoise(g, 8, 8) - 0.5)
+    img = ramp(v, cols(0xA8946A, 0xCDBB90, 0xE8DAB4, 0xF8F0D8), 5)
+
+    def paint(d):
+        c = (42, 26, 12, 255)
+        # a stag with antlers that go up as steps, and a small hunter beside it
+        d.line([(5, 21), (9, 15), (14, 15), (19, 17), (20, 21)], fill=c)
+        d.line([(9, 15), (7, 11), (8, 9)], fill=c)
+        d.line([(8, 9), (8, 6), (10, 6), (10, 4), (12, 4), (12, 2), (14, 2)], fill=c)
+        d.line([(8, 9), (6, 8), (6, 6), (4, 6)], fill=c)
+        for lx in (7, 9, 16, 19):
+            d.line([(lx, 19 if lx < 12 else 20), (lx, 26)], fill=c)
+        d.line([(25, 14), (25, 21)], fill=c)
+        d.line([(25, 21), (23, 26)], fill=c)
+        d.line([(25, 21), (27, 26)], fill=c)
+        d.line([(25, 17), (22, 15)], fill=c)
+        d.line([(25, 17), (28, 12)], fill=c)
+        d.ellipse([24, 11, 26, 13], outline=c)
+        d.line([(2, 28), (30, 28)], fill=(42, 26, 12, 160))
+        d.line([(2, 29), (30, 29)], fill=(42, 26, 12, 90))
+    layer = drawn(g, paint)
+    img = over(img, layer)
+    return img
+
+
+mat('scrimshaw', band=0.2, edge=0.58)(_sg_scrimshaw)
+
+
+def _sg_lashing(g):
+    n = g.n
+    w = vnoise(g, 3, 3)
+    twist = (g.x + g.y * 2 + (w * 3).astype(int)) % 8
+    ply = np.where(twist < 4, twist / 4.0, (8 - twist) / 4.0)
+    v = 0.32 + 0.5 * ply + 0.08 * (vnoise(g, 8, 8) - 0.5)
+    img = ramp(np.clip(v, 0, 1), cols(0x4A3420, 0x7A5A38, 0xB08C5C, 0xDCC08C), 5)
+    gap = (g.y % 8) == 7
+    img = np.where(gap[..., None], img * 0.5, img)
+    for y in (4, 20):
+        box(img, 12, y, 17, y + 3, rgb(0x6A4A2A))
+        hline(img, 12, 17, y, rgb(0xE8D0A0))
+        hline(img, 12, 17, y + 3, rgb(0x2C1E10))
+        vline(img, 14, y, y + 3, rgb(0x2C1E10), 0.8)
+    return img
+
+
+mat('gut_lashing', band=0.14)(_sg_lashing)
+
+
+def _sg_anim(name, build):
+    ANIM[name] = (32, build, {'band': 0.06, 'edge': 0.78, 'hi': 1.1, 'lo': 0.9})
+
+
+def _sg_blink(g, t):
+    n = g.n
+    # a gleam that holds for three frames then jumps a quarter of the tile ahead, leaving a short ghost behind it
+    step = (t // 4) % 4
+    pos = step * n / 4.0
+    along = ((g.x + g.y * 0.6) - pos) % n
+    gleam = np.exp(-((along - 4) / 1.6) ** 2)
+    ghost = np.exp(-((((g.x + g.y * 0.6) - (pos - n / 4.0)) % n - 4) / 1.2) ** 2) * (0.5 if t % 4 < 2 else 0.2)
+    f = fbm(g, 3, 3)
+    base = ramp(0.3 + 0.3 * f, cols(0x0A3C46, 0x14808A, 0x3CC8C0, 0x7FF0DC), 4)
+    img = base + rgb(0x9FFFEA) * (0.8 * gleam + ghost)[..., None]
+    img = img + rgb(0xFFFFFF) * (gleam ** 4)[..., None] * 0.7
+    flick = ((g.y + t) % 8) == 0
+    img = np.where(flick[..., None], img * 1.15, img)
+    return np.clip(img, 0, 255)
+
+
+def _sg_frame(g, t):
+    n = g.n
+    p = 0 if t < 12 else t - 11
+    rng = np.random.default_rng(900 + p)
+    base = ramp(0.18 + 0.22 * fbm(g, 3, 3), cols(0x061A2A, 0x16466A, 0x3C8AB8, 0x9CDCF4), 5)
+    scan = (g.y % 4) == 0
+    img = np.where(scan[..., None], base * 0.78, base)
+    c = rgb(0xE8FAFF)
+    m = 3
+    for (cx, cy, dx, dy) in ((m, m, 1, 1), (n - 1 - m, m, -1, 1), (m, n - 1 - m, 1, -1), (n - 1 - m, n - 1 - m, -1, -1)):
+        for k in range(6):
+            put(img, cx + dx * k, cy, c)
+            put(img, cx, cy + dy * k, c)
+    bar = 9 + (0 if t < 12 else 0)
+    box(img, 8, n - 9, 8 + bar, n - 8, rgb(0xAEE8FF))
+    hline(img, 8, 24, n - 10, c, 0.6)
+    hline(img, 8, 24, n - 7, c, 0.6)
+    if p:
+        for _ in range(3):
+            y = int(rng.integers(4, n - 4))
+            off = int(rng.integers(3, 9))
+            row = img[y].copy()
+            img[y] = np.roll(row, off, axis=0)
+            hline(img, 0, n - 1, y, rgb(0xFFFFFF), 0.25)
+    return np.clip(img, 0, 255)
+
+
+def _sg_size(g, t):
+    n = g.n
+    cx = cy = n / 2 - 0.5
+    r = np.hypot(g.x - cx, g.y - cy) / (n / 2)
+    ph = t / FRAMES
+    grow = 0.5 + 0.5 * np.cos(2 * np.pi * (r * 2 - ph))
+    shrink = 0.5 + 0.5 * np.cos(2 * np.pi * (r * 2 + ph))
+    base = ramp(0.12 + 0.12 * fbm(g, 3, 3), cols(0x120828, 0x2A1450, 0x4A2A80), 3)
+    a = np.clip((grow - 0.55) / 0.45, 0, 1) ** 2
+    b = np.clip((shrink - 0.55) / 0.45, 0, 1) ** 2
+    img = base + rgb(0xB690FF) * a[..., None] * 0.95 + rgb(0xFFB45A) * b[..., None] * 0.95
+    img = img + rgb(0xFFFFFF) * (a * b)[..., None] * 0.8
+    return np.clip(img, 0, 255)
+
+
+_sg_anim('blink_glint', _sg_blink)
+_sg_anim('held_frame', _sg_frame)
+_sg_anim('size_pulse', _sg_size)
+
+
 NAMES = sorted(list(MATS) + list(ANIM))
 
 

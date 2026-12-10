@@ -58,14 +58,17 @@ abstract class LivingEntityMixin {
 	private void civilcraft$apply(LivingEntity self, ServerLevel level, DamageSource source, float damage, Operation<Void> original,
 		@Share("hit") LocalRef<Damage.Resolved> hit) {
 		Damage.Resolved resolved = hit.get();
-		Damage.Applying previous = Damage.beginApply(self, resolved);
-		try {
-			original.call(self, level, source, damage);
-		} finally {
-			Damage.endApply(previous);
+		float through = Damage.throughBlock(resolved, damage);
+		if (through > 0 || damage <= 0) {
+			Damage.Applying previous = Damage.beginApply(self, resolved);
+			try {
+				original.call(self, level, source, through);
+			} finally {
+				Damage.endApply(previous);
+			}
 		}
 		if (resolved != null) {
-			Damage.applied(self, resolved, damage);
+			Damage.applied(self, resolved, through);
 		}
 	}
 

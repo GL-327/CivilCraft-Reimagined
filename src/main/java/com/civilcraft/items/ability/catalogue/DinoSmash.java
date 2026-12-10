@@ -72,10 +72,16 @@ public final class DinoSmash {
 				return;
 			}
 			Bite bite = BITES.get(player);
-			if (bite.streak.advance(null, BITE_EVERY)) {
+			boolean due = bite.streak.due(null, BITE_EVERY);
+			if (due) {
 				strike.addPercent(BITE_EXTRA_PERCENT);
-				bite.biting = strike.victim().getUUID();
 			}
+			strike.onLand(() -> {
+				bite.streak.advance(null, BITE_EVERY);
+				if (due) {
+					bite.biting = strike.victim().getUUID();
+				}
+			});
 		});
 		DamageEvents.AFTER_HIT.register((victim, attacker, amount, crit, kind) -> {
 			if (!(attacker instanceof ServerPlayer player)) {

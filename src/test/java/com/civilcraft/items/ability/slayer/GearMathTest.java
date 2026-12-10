@@ -57,6 +57,19 @@ class GearMathTest {
 	}
 
 	@Test
+	void dueLooksAtTheNextHitWithoutCountingIt() {
+		Gear.Streak streak = new Gear.Streak();
+		assertFalse(streak.due(null, 3));
+		assertFalse(streak.due(null, 3));
+		streak.advance(null, 3);
+		streak.advance(null, 3);
+		assertTrue(streak.due(null, 3));
+		assertTrue(streak.due(null, 3));
+		assertTrue(streak.advance(null, 3));
+		assertFalse(streak.due(null, 3));
+	}
+
+	@Test
 	void arrowFansAreEvenAndCentred() {
 		assertArrayEquals(new double[] {-5, 5}, BowShots.fan(2, 10));
 		assertArrayEquals(new double[] {-10, -5, 0, 5, 10}, BowShots.fan(5, 20));

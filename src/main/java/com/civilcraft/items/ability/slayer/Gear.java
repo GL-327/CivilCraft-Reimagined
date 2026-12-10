@@ -173,6 +173,11 @@ public final class Gear {
 		private @Nullable UUID target;
 		private int count;
 
+		/** Whether the next {@link #advance} will complete the streak, without counting anything. */
+		public boolean due(@Nullable UUID hit, int every) {
+			return (hit != null && !hit.equals(target) ? 1 : count + 1) >= every;
+		}
+
 		public boolean advance(@Nullable UUID hit, int every) {
 			if (hit != null && !hit.equals(target)) {
 				target = hit;

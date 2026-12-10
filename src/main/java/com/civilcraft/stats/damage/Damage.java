@@ -57,7 +57,8 @@ public final class Damage {
 
 	/** A hit after resolution. {@code amount} is the HP it takes; {@code vanilla} the same on the victim's health bar. */
 	public record Resolved(@Nullable Entity attacker, Hit.Kind kind, double amount, float vanilla, boolean crit,
-		DamageNumbers.Style style, Reductions reductions, boolean direct, double ferocityBase) {
+		DamageNumbers.Style style, Reductions reductions, boolean direct, double ferocityBase, @Nullable Runnable absorbed, double absorbLeft,
+		List<Runnable> landed) {
 	}
 
 	private record Pending(LivingEntity victim, Resolved resolved) {
@@ -247,10 +248,33 @@ public final class Damage {
 		applying = previous;
 	}
 
+	/**
+	 * What of {@code damage} gets through once this hit's block is applied. Called where vanilla is about to hurt the
+	 * victim, so a blocked hit that was cancelled, shielded or swallowed by the invulnerability window never gets here.
+	 */
+	public static float throughBlock(@Nullable Resolved resolved, float damage) {
+		if (resolved == null || resolved.absorbed() == null || damage <= 0) {
+			return damage;
+		}
+		try {
+			resolved.absorbed().run();
+		} catch (RuntimeException e) {
+			reportListener(e);
+		}
+		return (float) (damage * resolved.absorbLeft());
+	}
+
 	/** {@code vanillaDealt} is what vanilla passed to {@code actuallyHurt}: less than the hit inside the invulnerability window. */
 	public static void applied(LivingEntity victim, Resolved resolved, float vanillaDealt) {
 		if (vanillaDealt <= 0 || resolved.vanilla() <= 0 || !(victim.level() instanceof ServerLevel level)) {
 			return;
+		}
+		for (Runnable action : resolved.landed()) {
+			try {
+				action.run();
+			} catch (RuntimeException e) {
+				reportListener(e);
+			}
 		}
 		double amount = resolved.amount() * Math.min(1, vanillaDealt / resolved.vanilla());
 		if (amount >= 0.5) {
@@ -344,7 +368,8 @@ public final class Damage {
 			reportListener(e);
 		}
 		LivingEntity victim = strike.victim();
-		double amount = strike.result();
+		// A block is applied when the hit lands, so vanilla still decides on the full hit whether it would have.
+		double amount = strike.unabsorbed();
 		Hit.Kind kind = strike.kind();
 		if (kind != Hit.Kind.TRUE && kind != Hit.Kind.ENVIRONMENT) {
 			amount = CombatMath.afterDefense(amount, defense(victim));
@@ -353,7 +378,9 @@ public final class Damage {
 		}
 		float vanilla = (float) CombatMath.toVanilla(amount, Vitals.maxHp(victim), victim.getMaxHealth());
 		DamageNumbers.Style shown = style != null ? style : styleFor(kind, strike.crit());
-		return new Resolved(strike.attacker(), kind, amount, vanilla, strike.crit(), shown, reductions, direct, ferocityBase);
+		Runnable absorbed = vanilla > 0 ? strike.absorbedBy() : null;
+		return new Resolved(strike.attacker(), kind, amount, vanilla, strike.crit(), shown, reductions, direct, ferocityBase, absorbed,
+			absorbed == null ? 1 : strike.absorbLeft(), List.copyOf(strike.landed()));
 	}
 
 	private static double defense(LivingEntity victim) {

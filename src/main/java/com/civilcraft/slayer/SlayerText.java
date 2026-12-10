@@ -2,6 +2,7 @@ package com.civilcraft.slayer;
 
 import com.civilcraft.core.text.Txt;
 import com.civilcraft.mobs.Loot;
+import com.civilcraft.stats.Stat;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
@@ -34,7 +35,7 @@ final class SlayerText {
 	static List<String> tierLines(SlayerTier tier) {
 		List<String> lines = new ArrayList<>();
 		lines.add("&7Matched gear: &f" + tier.gear().label);
-		lines.add("&7Boss: &c" + Txt.compact(tier.boss().profile().maxHp()) + " HP");
+		lines.add("&7Boss: " + Stat.HEALTH.code() + Txt.compact(tier.boss().profile().maxHp()) + " HP");
 		lines.add("&7Fee: &e" + Txt.num(tier.fee()) + " coins");
 		lines.add("&7Charge: &f" + Txt.num(tier.kills()) + " kills");
 		lines.add("&7Reward: &d" + Txt.num(tier.xp()) + " XP &7and &e" + Txt.num(tier.coins()) + " coins");

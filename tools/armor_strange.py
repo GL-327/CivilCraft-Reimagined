@@ -1,0 +1,193 @@
+"""Strange game: hunter's craft in two sets. Wrongpelt is a hide stitched from the wrong animals, with a pelt cape. Doorback is
+a shell with a door in it, antler stairs and wings made of one feather copied over and over."""
+
+from armor import *  # noqa: F403
+
+
+@armor('wrongpelt')
+def wrongpelt(s):
+    """Stripes down one side and patches down the other, joined by a seam of gut stitches. The cape is a second pelt from a third
+    animal. Bone toggles close every strap and the light in the eyes is two different sizes."""
+    s.mat('hide', 0xC28A4A, grit=0.4).mat('stripe', 0x3A2412, grit=0.35).mat('patch', 0x8C5B2C, grit=0.35).mat('fur', 0xEAD9AE, grit=0.4)
+    s.mat('gut', 0xD6C493, grit=0.3).mat('bone', 0xEFE6CE, shine=0.1, grit=0.2).mat('sole', 0x5C3A22, grit=0.3).mat('moss', 0x6F7F44, grit=0.4)
+    amber = 0xFFB45A
+
+    helm(s, 'hide', 'none')
+    s.head.rect('f', 0, 0, 4, 8, 'hide')
+    s.head.rect('f', 4, 0, 8, 8, 'patch')
+    mottled(s.head, 'patch', 1.0, 'f')
+    s.head.rect('f', 3.8, 0, 4.2, 8, 'gut')
+    stitches(s.head, 'gut', 'f', 4, 0.2, 4, 7.8)
+    s.head.cutpoly('f', [(1.2, 3.4), (6.8, 3.4), (6.4, 5.4), (1.6, 5.4)])
+    gem(s.head, 'f', 2.6, 4.4, amber, 1.8, 'stripe', 'round', 1.0)
+    gem(s.head, 'f', 5.6, 4.4, amber, 0.8, 'stripe', 'round', 1.0)
+    fur(s.head, 'fur', 0, 1.8, 'rflb', 1.0)
+    trim(s.head, 'gut', 6.8, 'rlbf', 0.3)
+    s.hat.rect('b', 2.4, 0, 5.6, 8, 'stripe').top('patch', 0, 2.4, 0, 5.6, 8)
+    ragged(s.hat, 2, 'fur')
+    rivets(s.head, 'bone', 'f', [(0.6, 6.4), (7.4, 6.4)], 0.5)
+
+    torso(s, 'hide')
+    s.body.rect('f', 0, 0, 4, 8, 'hide')
+    s.body.rect('f', 4, 0, 8, 8, 'patch')
+    s.body.rect('f', 0, 0, 1.2, 8, 'stripe')
+    for x in (1.4, 2.8):
+        s.body.rect('f', x, 0.5, x + 0.5, 7.5, 'stripe')
+    mottled(s.body, 'patch', 1.0, 'f')
+    s.body.rect('f', 3.8, 0, 4.2, 8, 'gut')
+    stitches(s.body, 'gut', 'f', 4, 0.2, 4, 7.8)
+    for y in (1.4, 3.4, 5.4):
+        s.body.rect('f', 3.5, y, 4.5, y + 0.9, 'bone')
+        s.body.rect('f', 3.9, y - 0.3, 4.1, y + 1.2, 'gut')
+    folds(s.body, 'hide', 0.8, 'b')
+    s.body.rows(8, 12, 'hide')
+    weave(s.body, 'hide', 1.0, 'rflb')
+    s.body.rows(8, 9, 'gut')
+    trim(s.body, 'stripe', 9.0, 'rflb', 0.3)
+    tatters(s.body, 'patch', 10.4, 2.0, 'rflb')
+    fur(s.body, 'fur', 0, 2.5, 'rflb', 1.0)
+    rivets(s.body, 'bone', 'f', [(1.2, 7.0), (6.8, 7.0)], 0.5)
+    stitches(s.body, 'gut', 'b', 4, 1, 4, 11)
+    leather(s.body, 'hide', 0.6, 'b')
+
+    sleeves(s, 'hide', 0, 12)
+    s.arm.rows(0, 4, 'patch').top('patch')
+    mottled(s.arm, 'patch', 1.0)
+    s.arm.rows(4, 8.5, 'hide')
+    for y in (4.8, 6.0, 7.2):
+        s.arm.rect('f', 0, y, 4, y + 0.5, 'stripe')
+        s.arm.rect('r', 0, y, 4, y + 0.5, 'stripe')
+    fur(s.arm, 'fur', 0, 2.0, 'rflb', 0.9)
+    s.arm.rows(8.5, 12, 'sole')
+    weave(s.arm, 'sole', 1.0)
+    trim(s.arm, 'bone', 8.5, 'rflb', 0.5)
+    torn(s.arm, 11, 1.4, 'rflb')
+
+    s.waist.rows(7, 8, 'gut').rows(8, 12, 'patch')
+    mottled(s.waist, 'patch', 1.0, 'rflb')
+    rivets(s.waist, 'bone', 'f', [(1.5, 7.5), (4, 7.5), (6.5, 7.5)], 0.5)
+    tatters(s.waist, 'hide', 9.2, 2.8, 'rflb')
+    s.leg.rows(0, 10, 'hide').top('hide')
+    for x in (0.4, 1.6, 2.8):
+        s.leg.rect('f', x, 1, x + 0.5, 9, 'stripe')
+    mottled(s.leg, 'patch', 1.0, 'rl')
+    s.leg.rows(3, 4, 'gut')
+    stitches(s.leg, 'gut', 'f', 0, 3.5, 4, 3.5)
+    fur(s.leg, 'fur', 8, 10, 'rflb', 0.9)
+
+    boots(s, 'sole', 6)
+    s.foot.rows(0, 6, 'hide')
+    for y in (1.0, 2.4, 3.8):
+        s.foot.rect('f', 0, y, 4, y + 0.5, 'stripe')
+    s.foot.rows(6, 8, 'fur')
+    fur(s.foot, 'fur', 5.5, 8, 'rflb', 1.0)
+    trim(s.foot, 'gut', 5.2, 'rflb', 0.4)
+    s.foot.rect('f', 1.8, 4.8, 2.2, 6.0, 'bone')
+    points(s.foot, 11.5, 1.0, 2.0)
+
+    wings(s, 'hide', 'cape', 'fur', 'gut')
+    s.wing.rect('b', 0, 0, 2.5, 20, 'stripe')
+    for y in (1.0, 3.2, 5.4, 7.6, 9.8, 12.0, 14.2, 16.4):
+        s.wing.rect('b', 0.3, y, 2.2, y + 0.9, 'hide')
+    mottled(s.wing, 'patch', 1.0, 'b')
+    folds(s.wing, 'hide', 1.0, 'b')
+    s.wing.rect('b', 4.6, 0, 5.0, 20, 'gut')
+    stitches(s.wing, 'gut', 'b', 4.8, 0.5, 4.8, 19.5)
+    for y in (2.0, 7.0, 12.0, 17.0):
+        s.wing.rect('b', 4.2, y, 5.4, y + 1.0, 'bone')
+    fur(s.wing, 'fur', 0, 2.6, 'bf', 1.0)
+    tatters(s.wing, 'patch', 17.4, 2.2, 'b')
+    torn(s.wing, 18.5, 1.6, 'b')
+
+
+@armor('doorback')
+def doorback(s):
+    """A shell worn as a house: olive scutes between brass seams, a small brass door over the heart, antler stairs on the helm and
+    wings that are one feather copied over and over."""
+    s.mat('shell', 0x7E7C46, shine=0.2, grit=0.3).mat('scute', 0x4A4628, grit=0.4).mat('brass', 0xC8963C, shine=0.55, grit=0.12)
+    s.mat('antler', 0xD9C89E, shine=0.1, grit=0.25).mat('feather', 0x62A0A4, shine=0.15, grit=0.2).mat('quill', 0xC9F0E4, shine=0.2, grit=0.15)
+    s.mat('wood', 0x5A3A1E, grit=0.3).mat('gut', 0xCDB98A, grit=0.3).mat('dark', 0x1E1C10, grit=0.3).mat('hide', 0x5C4A30, grit=0.4)
+    amber = 0xFFB45A
+
+    helm(s, 'shell', 'none')
+    plates(s.head, 'shell', [3, 6], 'rflb')
+    hexmesh(s.head, 'shell', 'scute', 1.6, 'rlb', rows=(0, 8))
+    s.head.rows(0, 1.2, 'brass')
+    s.head.rows(7, 8, 'brass')
+    s.head.cutpoly('f', [(1.4, 3.6), (6.6, 3.6), (6.0, 5.2), (2.0, 5.2)])
+    gem(s.head, 'f', 2.4, 4.4, amber, 1.0, 'brass', 'round', 1.0)
+    gem(s.head, 'f', 5.6, 4.4, amber, 1.0, 'brass', 'round', 1.0)
+    s.head.rect('f', 3.0, 1.0, 5.0, 3.2, 'brass')
+    s.head.rect('f', 3.3, 1.3, 4.7, 3.2, 'wood')
+    s.head.rect('f', 3.5, 0.9, 4.5, 1.5, 'wood')
+    s.head.px('f', 4.4, 2.4, 'brass', 0.4)
+    trim(s.head, 'brass', 5.8, 'rlbf', 0.3)
+    rivets(s.head, 'brass', 'f', [(0.8, 6.6), (7.2, 6.6)], 0.5)
+    s.hat.rect('b', 2.4, 0, 5.6, 8, 'quill').top('antler', 0, 2.4, 0, 5.6, 8)
+    feathers(s.hat, 'feather', (0, 4), 2.0, 'rlb', 'feather')
+    points(s.hat, 5.2, 2.0, 1.6, 'b')
+
+    torso(s, 'shell')
+    plates(s.body, 'shell', [3, 6], 'rflb')
+    hexmesh(s.body, 'shell', 'scute', 1.8, 'fb', rows=(0, 8))
+    engraving(s.body, 'shell', None, 0.5, 'border', 'fb', rows=(0, 8))
+    s.body.rect('f', 2.2, 0.8, 5.8, 6.8, 'brass')
+    s.body.rect('f', 2.6, 1.2, 5.4, 6.4, 'wood')
+    s.body.rect('f', 2.8, 0.8, 5.2, 2.2, 'wood')
+    s.body.rect('f', 3.9, 1.4, 4.1, 6.4, 'dark')
+    for y in (2.6, 4.6):
+        s.body.rect('f', 2.7, y, 5.3, y + 0.25, 'brass')
+    s.body.rect('f', 4.5, 3.6, 5.0, 4.1, 'brass')
+    s.body.rect('f', 3.4, 3.9, 3.6, 4.7, 'dark')
+    s.body.glow('f', 4.7, 3.8, amber, 0.8)
+    rivets(s.body, 'brass', 'f', [(0.9, 1.0), (7.1, 1.0), (0.9, 7.0), (7.1, 7.0)], 0.5)
+    s.body.rows(8, 12, 'hide')
+    weave(s.body, 'hide', 1.0, 'rflb')
+    s.body.rows(8, 9, 'brass')
+    trim(s.body, 'brass', 9.2, 'rflb', 0.25)
+    tatters(s.body, 'hide', 10.4, 2.0, 'rflb')
+    plates(s.body, 'shell', [4], 'b')
+    s.body.rect('b', 1.5, 1.0, 6.5, 7.0, 'scute')
+    hexmesh(s.body, 'scute', 'brass', 1.4, 'b', rows=(1, 7))
+    s.body.rect('b', 3.2, 0.4, 4.8, 1.2, 'brass')
+
+    sleeves(s, 'shell', 0, 12)
+    s.arm.rows(0, 5, 'shell').top('shell')
+    plates(s.arm, 'shell', [2.5], 'rflb')
+    hexmesh(s.arm, 'shell', 'scute', 1.6, 'rflb', rows=(0, 5))
+    s.arm.rows(5, 6, 'brass')
+    s.arm.rows(6, 8.5, 'hide')
+    weave(s.arm, 'hide', 1.0)
+    s.arm.rows(8.5, 12, 'shell')
+    chevrons(s.arm, 'shell', 'brass', 1.2, 0.3, 'rflb', rows=(8.5, 12))
+    trim(s.arm, 'brass', 8.5, 'rflb', 0.5)
+    points(s.arm, 10.4, 1.6, 2.0)
+    rivets(s.arm, 'brass', 'f', [(1, 1), (3, 1)], 0.5)
+
+    s.waist.rows(7, 8, 'brass').rows(8, 12, 'hide')
+    weave(s.waist, 'hide', 1.0)
+    tatters(s.waist, 'hide', 9.5, 2.6, 'rflb')
+    rivets(s.waist, 'brass', 'f', [(1.5, 7.5), (4, 7.5), (6.5, 7.5)], 0.5)
+    s.leg.rows(0, 10, 'shell').top('shell')
+    plates(s.leg, 'shell', [3, 7], 'rflb')
+    hexmesh(s.leg, 'shell', 'scute', 1.6, 'rflb', rows=(0, 10))
+    s.leg.rows(3, 4, 'brass')
+    trim(s.leg, 'brass', 3.0, 'rflb', 0.3)
+    s.leg.rect('f', 1.4, 4.6, 2.6, 7.4, 'brass')
+    s.leg.rect('f', 1.7, 4.9, 2.3, 7.4, 'wood')
+    s.leg.px('f', 2.1, 6.2, 'brass', 0.5)
+
+    boots(s, 'shell', 6)
+    plates(s.foot, 'shell', [3], 'rflb')
+    s.foot.rows(6, 8, 'brass')
+    trim(s.foot, 'brass', 9.5, 'rflb', 0.3)
+    points(s.foot, 11.5, 1.0, 2.0)
+    s.foot.rect('f', 0, 10.4, 4, 12, 'brass')
+
+    wings(s, 'feather', 'wing', 'hide', 'brass')
+    feathers(s.wing, 'feather', (0, 20), 2.6, 'b', 'feather')
+    for y in (3.0, 7.0, 11.0, 15.0):
+        s.wing.rect('b', 0.4, y, 9.6, y + 0.3, 'quill')
+    filigree(s.wing, 'feather', 'quill', 0.6, 'f', rows=(2, 16))
+    trim(s.wing, 'brass', 0.5, 'bf', 0.5)
+    gem(s.wing, 'b', 1.5, 2.0, amber, 1.0, 'brass', 'round', 0.8)

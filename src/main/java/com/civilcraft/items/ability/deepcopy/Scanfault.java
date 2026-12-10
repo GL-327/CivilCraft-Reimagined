@@ -38,9 +38,10 @@ public final class Scanfault {
 		ready = true;
 		DamageEvents.BEFORE_HIT.register(strike -> {
 			if (strike.attacker() != null && strike.victim() instanceof ServerPlayer wearer && Gear.setForm(wearer, SET) > 0 && FRAME.get(wearer).ready()) {
-				strike.multiply(0);
-				FRAME.get(wearer).start(RECHARGE);
-				Tasks.later(1, () -> dropped(wearer));
+				strike.absorb(0, () -> {
+					FRAME.get(wearer).start(RECHARGE);
+					Tasks.later(1, () -> dropped(wearer));
+				});
 			}
 		});
 		ServerLifecycleEvents.SERVER_STARTED.register(server -> Tasks.every(20, () -> {

@@ -12,7 +12,7 @@ def polar(cx, cy, r, deg):
     return cx + r * math.cos(math.radians(deg)), cy + r * math.sin(math.radians(deg))
 
 
-@model('n_14_mh', grip=(8, 3), gui=(6, -10, -28))
+@model('n_14_mh', grip=(8, 3), gui=(6, -10, -28), eye_scale=0.33)
 def n_14_mh(m):
     cx, cy = 8, 18.6
     # Long striped handle that flares at the foot.

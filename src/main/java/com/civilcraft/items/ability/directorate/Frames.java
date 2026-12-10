@@ -64,9 +64,10 @@ public final class Frames {
 			if (!(strike.victim() instanceof ServerPlayer player) || !strike.kind().equals(Hit.Kind.MOB) || !waiverReady(player)) {
 				return;
 			}
-			WAIVED.put(player.getUUID(), Tasks.tick() + WAIVE_TICKS);
-			strike.multiply(0);
-			Tasks.later(1, () -> signedOff(player));
+			strike.absorb(0, () -> {
+				WAIVED.put(player.getUUID(), Tasks.tick() + WAIVE_TICKS);
+				Tasks.later(1, () -> signedOff(player));
+			});
 		});
 		ServerLifecycleEvents.SERVER_STOPPED.register(server -> WAIVED.clear());
 	}

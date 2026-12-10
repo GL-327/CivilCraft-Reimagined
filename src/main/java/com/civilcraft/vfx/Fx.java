@@ -28,7 +28,17 @@ public final class Fx {
 		"bolt_a", "bolt_b", "bolt_fork", "bolt_seg_a", "bolt_seg_b", "orb_soft", "orb_core", "star4", "spark", "shard", "ray_burst",
 		"smoke_puff", "flame", "ember", "wisp", "beam_core", "portal_swirl", "crack_decal", "feather",
 		"scanline_grid", "glitch_blocks", "aurora", "chain_link", "claw_marks", "footprint", "bite_arc",
-		"comet_head", "comet_tail", "snowflake", "hex_cell", "eye", "halo", "wing", "figure");
+		"comet_head", "comet_tail", "snowflake", "hex_cell", "eye", "halo", "wing", "figure",
+		// Deep gathering
+		"seismic_wave", "sonar_sweep", "growth_sprig", "lamp_bloom", "resin_drop",
+		// Tunnel wreckage
+		"iris_aperture", "hazard_chevron", "ring_segment", "rime_lattice", "weld_flash",
+		// Catalogue two
+		"crest_curl", "rain_streak", "lens_fan", "sheaf", "prism_rays", "stitch_knot",
+		// Care packages
+		"care_bow", "care_heart", "care_note", "care_lace", "care_curl",
+		// Strange game
+		"frame_corners", "step_stair", "size_arrows", "net_knot", "echo_ring");
 
 	/** Mesh items: a shape (cross, tube8, tube16, cone, dome) wearing one sprite. */
 	public static final List<String> MESHES = List.of(

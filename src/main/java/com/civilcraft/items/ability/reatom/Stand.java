@@ -5,6 +5,7 @@ import com.civilcraft.items.AbilityUse;
 import com.civilcraft.items.ability.slayer.Gear;
 import com.civilcraft.items.ability.slayer.PlayerState;
 import com.civilcraft.stats.damage.Damage;
+import com.civilcraft.stats.damage.DamageEvents;
 import com.civilcraft.stats.damage.Hit;
 import com.civilcraft.vfx.Displays;
 import com.civilcraft.vfx.Fx;
@@ -13,11 +14,9 @@ import com.civilcraft.vfx.SceneVfx;
 import com.civilcraft.vfx.Sfx;
 import com.civilcraft.vfx.Xf;
 import eu.pb4.polymer.virtualentity.api.elements.ItemDisplayElement;
-import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
-import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.world.entity.Display;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
@@ -64,16 +63,18 @@ public final class Stand {
 			return;
 		}
 		ready = true;
-		ServerLivingEntityEvents.ALLOW_DAMAGE.register((entity, source, amount) -> {
-			if (!(entity instanceof ServerPlayer player) || source.is(DamageTypeTags.BYPASSES_INVULNERABILITY)) {
-				return true;
+		DamageEvents.BEFORE_HIT.register(strike -> {
+			if (!(strike.victim() instanceof ServerPlayer player)) {
+				return;
 			}
 			Shape shape = SHAPES.peek(player.getUUID()) == null ? null : SHAPES.get(player)[0];
-			if (shape == null || shape.spent) {
-				return true;
+			if (shape != null && !shape.spent) {
+				strike.absorb(0, () -> {
+					if (!shape.spent) {
+						burst(player, shape);
+					}
+				});
 			}
-			burst(player, shape);
-			return false;
 		});
 	}
 

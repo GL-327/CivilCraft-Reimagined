@@ -38,6 +38,7 @@ public final class ItemContent {
 		Marvels.register();
 		ThirteenSalvage.register();
 		CatalogueN.register();
+		CatalogueTwo.register();
 		DeepCopyGear.register();
 		SettlementItems.register();
 		EconomyItems.register();
@@ -47,7 +48,11 @@ public final class ItemContent {
 		Pets.register();
 		UnderstudyItems.register();
 		CharadriusGear.register();
+		DeepGathering.register();
+		TunnelWreckage.register();
+		CarePackages.register();
 		DirectorateGear.register();
 		ReatomGear.register();
+		StrangeGame.register();
 	}
 }

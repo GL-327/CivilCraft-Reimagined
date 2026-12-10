@@ -52,10 +52,12 @@ public final class Perks {
 		DamageEvents.BEFORE_HIT.register(strike -> {
 			ServerPlayer player = strike.player();
 			if (player != null && NOTARISING.contains(player.getUUID()) && strike.kind() != Hit.Kind.TRUE && Relics.has(player, RING)) {
-				NOTARISING.remove(player.getUUID());
 				strike.addPercent(NOTARISED);
 				LivingEntity victim = strike.victim();
-				Tasks.later(1, () -> stamped(victim));
+				strike.onLand(() -> {
+					NOTARISING.remove(player.getUUID());
+					Tasks.later(1, () -> stamped(victim));
+				});
 			}
 		});
 		DamageEvents.AFTER_HIT.register((victim, attacker, amount, crit, kind) -> {

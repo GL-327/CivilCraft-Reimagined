@@ -61,10 +61,11 @@ public final class Stamp {
 			if (mark == null || mark.until() <= Tasks.tick()) {
 				return;
 			}
-			MARKS.remove(attacker.getUUID());
-			strike.multiply(left(Gear.resistsControl(attacker)));
 			double returned = strike.base() * RETURN;
-			Tasks.later(1, () -> spend(mark, attacker, returned));
+			strike.absorb(left(Gear.resistsControl(attacker)), () -> {
+				MARKS.remove(attacker.getUUID());
+				Tasks.later(1, () -> spend(mark, attacker, returned));
+			});
 		});
 		ServerLifecycleEvents.SERVER_STOPPED.register(server -> MARKS.clear());
 	}

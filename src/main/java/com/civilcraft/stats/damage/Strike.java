@@ -1,5 +1,7 @@
 package com.civilcraft.stats.damage;
 
+import java.util.ArrayList;
+import java.util.List;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
@@ -10,7 +12,8 @@ import org.jspecify.annotations.Nullable;
  * A hit being resolved, handed to {@link DamageEvents#BEFORE_HIT} listeners. The result is
  * {@code (base + flat) * factor * (1 + percent/100) * multiplier}, then the victim's defense. {@code factor} is the
  * attacker's own scaling (strength and crit, or intelligence). Listeners only adjust numbers here: no side effects,
- * because the hit can still be blocked or land inside the invulnerability window.
+ * because the hit can still be blocked or land inside the invulnerability window. Anything that spends a charge on
+ * the hit goes through {@link #absorb} or {@link #onLand}, which only run if damage really reaches the victim.
  */
 public final class Strike {
 	private final LivingEntity victim;
@@ -23,6 +26,9 @@ public final class Strike {
 	private double percent;
 	private double multiplier = 1;
 	private @Nullable DamageSource source;
+	private double absorbLeft = 1;
+	private @Nullable Runnable absorbed;
+	private final List<Runnable> landed = new ArrayList<>();
 
 	Strike(LivingEntity victim, @Nullable Entity attacker, Hit.Kind kind, boolean crit, double base, double factor) {
 		this.victim = victim;
@@ -83,7 +89,48 @@ public final class Strike {
 		multiplier *= factorToApply;
 	}
 
-	double result() {
+	/** True while nothing has cut this hit to nothing yet, so a block would have something to block. */
+	public boolean dealsDamage() {
+		return unabsorbed() > 0;
+	}
+
+	/**
+	 * Blocks the hit, letting only {@code left} of it through (0 for all of it), and runs {@code spent} if the hit
+	 * would really have dealt damage: not if something else blocks or cancels it, or the invulnerability window
+	 * swallows it. Returns false, spending nothing, if the hit is already nothing or another block claimed it.
+	 */
+	public boolean absorb(double left, Runnable spent) {
+		if (absorbed != null || !dealsDamage()) {
+			return false;
+		}
+		absorbLeft = Math.max(0, Math.min(1, left));
+		absorbed = spent;
+		return true;
+	}
+
+	/** Runs {@code action} when this hit deals damage to the victim, for counters that should not tick on a wasted hit. */
+	public void onLand(Runnable action) {
+		landed.add(action);
+	}
+
+	@Nullable Runnable absorbedBy() {
+		return absorbed;
+	}
+
+	double absorbLeft() {
+		return absorbLeft;
+	}
+
+	List<Runnable> landed() {
+		return landed;
+	}
+
+	/** The hit as it would land with no block applied. */
+	double unabsorbed() {
 		return Math.max(0, (base + flat) * factor * Math.max(0, 1 + percent / 100) * multiplier);
+	}
+
+	double result() {
+		return unabsorbed() * absorbLeft;
 	}
 }

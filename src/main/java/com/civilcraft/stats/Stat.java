@@ -50,6 +50,11 @@ public enum Stat {
 		return color;
 	}
 
+	/** The colour as a {@code &#rrggbb} code for {@link com.civilcraft.core.text.Txt}. */
+	public String code() {
+		return String.format("&#%06x", color);
+	}
+
 	public double base() {
 		return base;
 	}
