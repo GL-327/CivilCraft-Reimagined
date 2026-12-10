@@ -6,78 +6,139 @@ from armor import *  # noqa: F403
 
 @armor('lamp_room')
 def lamp_room(s):
-    s.mat('lime', 0xEFEBDD, grit=0.25).mat('band', 0xA52F28, grit=0.25).mat('brass', 0xC89A3A, shine=0.65, grit=0.1)
-    s.mat('patina', 0x4F9A7C, grit=0.35).mat('iron', 0x3A3F46, shine=0.3, grit=0.2).mat('lens', 0xFFD060, shine=0.8, grit=0.05)
-    s.mat('glass', 0xFFF0B0, shine=0.9, grit=0.02).mat('stone', 0xB5B0A2, grit=0.4)
-    amber = 0xFFC93C
+    """The tower as a person: a copper dome with lantern windows for a head, a whitewashed shaft that narrows towards the top with a red
+    spiral round it, a lens as wide as the chest ringed in brass, a gallery rail at the hip and a stone base with a door. The cape is the beam."""
+    # L lime, R band, B brass, P patina, I iron, T stone, D door, Y lens (lightest tone first in every ramp)
+    s.ramp('lime', ['FFFFFF', 'F0ECDE', 'C6BEAA', '8C8674'], 'LlmM')
+    s.ramp('band', ['EE6050', 'B03430', '701C20'], 'RrZ')
+    s.ramp('brass', ['FFE49A', 'DCA84C', '9E6A2A', '5E3A16'], 'BbnN')
+    s.ramp('patina', ['B4F4D8', '55A084', '2E6A54', '173C34'], 'PpqQ')
+    s.ramp('iron', ['6A7480', '404650', '24282E'], 'IiJ')
+    s.ramp('stone', ['D8D3C4', 'B8B3A4', '8A8572', '58543F'], 'TtuU')
+    s.ramp('wood', ['94622F', '5E3C1E', '30200E'], 'DdV')
+    s.dot('Y', 0xFFC83A).dot('y', 0xFFEE96).dot('W', 0xFFFFE0)
 
-    helm(s, 'brass', 'none')
-    s.head.rows(0, 3, 'patina')
-    plates(s.head, 'brass', [5], 'rlb')
-    s.head.cutpoly('f', [(1.6, 3.4), (6.4, 3.4), (6.4, 4.8), (1.6, 4.8)])
-    s.head.rect('f', 1.2, 5.2, 6.8, 6.0, 'iron')
-    gem(s.head, 'f', 4, 4.1, amber, 1.0, 'brass', 'diamond', 1.0)
-    rivets(s.head, 'brass', 'f', [(0.7, 1.0), (7.3, 1.0), (0.7, 2.4), (7.3, 2.4)], 0.45)
-    trim(s.head, 'iron', 3.0, 'rlbf', 0.3)
-    s.hat.top('patina', 0, 0, 8, 8)
-    rivets(s.hat, 'brass', 'b', [(1.5, 1), (4, 1), (6.5, 1)], 0.5)
+    # Helm: a verdigris copper dome with a brass finial, a ring of lantern windows lit amber between iron frames, a brass sill, whitewashed neck.
+    h = s.head
+    h.shade('patina')
+    h.streak('patina', (0,), period=7)
+    h.map('f', [
+        'PPPPPPpq',
+        'PpppppqQ',
+        'BBBBBBBb',
+        'IYyIIyYI',
+        'IYYIIYYI',
+        'IYyIIyYI',
+        'BBBBBBbn',
+        'LlLlLlmM',
+    ])
+    h.map('r', [
+        'PPPPPPpp',
+        'PpppppqQ',
+        'BBBBBBBb',
+        'IIIIIYyI',
+        'IIIIIYYI',
+        'IIIIIYyI',
+        'BBBBBBbn',
+        'LlLlLlmM',
+    ])
+    h.copy('r', 'l', flip=True)
+    h.map('b', [
+        'PPPPPPpq',
+        'PpppppqQ',
+        'BBBBBBBb',
+        'IYyIIyYI',
+        'IYYIIYYI',
+        'IYyIIyYI',
+        'BBBBBBbn',
+        'LlLlLlmM',
+    ])
+    h.map('t', [
+        'PPPpppqq',
+        'PpBBBBpq',
+        'PBBByBBq',
+        'PBByWyBq',
+        'PBByyyBq',
+        'PBBByBBq',
+        'ppBBBBqQ',
+        'ppqqqqQQ',
+    ])
+    h.outline('patina', faces='rflb', borders='', rows=(0, 3))
 
-    torso(s, 'lime')
-    s.body.rows(1.6, 3.4, 'band').rows(5.2, 7.0, 'band')
-    s.body.rows(0, 1.6, 'brass')
-    plates(s.body, 'lime', [4], 'rflb')
-    engraving(s.body, 'lime', None, 0.45, 'border', 'fb', rows=(0, 8))
-    trim(s.body, 'brass', 3.4, 'rflb', 0.3)
-    trim(s.body, 'brass', 7.0, 'rflb', 0.3)
-    s.body.rows(7.0, 12, 'stone')
-    plates(s.body, 'stone', [9.5], 'rflb')
-    tatters(s.body, 'stone', 10.8, 1.4, 'rflb')
-    gem(s.body, 'f', 4, 4.4, amber, 2.6, 'brass', 'round', 1.0)
-    s.body.disc('f', 4, 4.4, 1.0, 'glass')
-    rivets(s.body, 'brass', 'f', [(0.9, 0.8), (7.1, 0.8), (0.9, 5.2), (7.1, 5.2)], 0.45)
-    circuitry(s.body, 'lens', amber, 0.5, 'b', rows=(2, 7))
-    s.body.rect('b', 3.2, 1.0, 4.8, 7.4, 'iron')
-    gem(s.body, 'b', 4, 4.0, amber, 1.6, 'brass', 'round', 0.8)
+    # Cuirass: a whitewashed shaft that tapers towards the shoulders with a red spiral round it, the lens ringed in brass, a gallery rail below.
+    b = s.body
+    b.shade('lime')
+    for face in 'fb':
+        for y in range(0, 8):
+            for x in range(8):
+                if (x + y + (4 if face == 'b' else 0)) % 6 in (0, 1):
+                    b.dots(face, 'R' if (x + y) % 6 == 0 else 'r', (x, y))
+    b.map('f', [
+        '__BBBB__',
+        '_BYyyYB_',
+        'BYWyYYnB',
+        'BYyYYYnB',
+        'BYYYYYnB',
+        '_BYYYnN_',
+        '__BNNN__',
+    ], y=1)
+    b.map('f', ['BBBBBBBB', 'BnBnBnBn', 'BBBBBBBB', 'LlLlLlmM'], y=8)
+    b.map('b', ['BBBBBBBB', 'BnBnBnBn', 'BBBBBBBB', 'LlLlLlmM'], y=8)
+    b.notch('f', 't', [3, 2, 1, 0, 0, 1, 2, 3])
+    b.notch('b', 't', [3, 2, 1, 0, 0, 1, 2, 3])
+    b.map('r', ['LlLl', 'LRlm', 'rRlm', 'Llmm', 'LRlm', 'rrlm', 'Llmm', 'LlRm', 'BBBb', 'BnBn', 'BBBb', 'LlLm'])
+    b.copy('r', 'l', flip=True)
+    b.map('t', ['LLLLLLLL', 'LllllllM', 'LlmmmmmM', 'BBBBBBBB'])
+    b.outline('lime', faces='fb', borders='', rows=(0, 4))
 
-    sleeves(s, 'lime', 0, 12)
-    s.arm.rows(0, 4, 'brass').top('brass')
-    plates(s.arm, 'brass', [2], 'rflb')
-    rivets(s.arm, 'iron', 'f', [(1, 1), (3, 1)], 0.45)
-    s.arm.rows(5, 6.4, 'band')
-    trim(s.arm, 'brass', 6.4, 'rflb', 0.3)
-    s.arm.rows(8, 12, 'iron')
-    plates(s.arm, 'iron', [10], 'rflb')
-    gem(s.arm, 'r', 2, 3.0, amber, 1.0, 'brass', 'diamond', 0.7)
+    # Arm: whitewashed sleeves with a red band, a brass ring at the wrist, an iron cuff.
+    a = s.arm
+    a.shade('lime')
+    for face in 'rflb':
+        a.hline(face, 3, 0, 4, 'r')
+        a.hline(face, 4, 0, 4, 'R')
+        a.hline(face, 5, 0, 4, 'r')
+        a.map(face, ['BBBb', 'BnBn', 'IIIi', 'iIIi'], y=8)
+    a.map('t', ['LLLL', 'Llll', 'lmmm', 'BBBB'])
 
-    s.waist.rows(7, 8, 'brass').rows(8, 12, 'stone')
-    plates(s.waist, 'stone', [9.5], 'rflb')
-    rivets(s.waist, 'brass', 'f', [(1.5, 7.5), (4, 7.5), (6.5, 7.5)], 0.45)
-    s.leg.rows(0, 10, 'lime').top('lime')
-    s.leg.rows(2.2, 4.0, 'band')
-    plates(s.leg, 'lime', [6], 'rflb')
-    trim(s.leg, 'brass', 2.2, 'rflb', 0.3)
-    trim(s.leg, 'brass', 4.0, 'rflb', 0.3)
-    s.leg.rows(7, 10, 'stone')
-    gem(s.leg, 'f', 2, 5.4, amber, 1.0, 'brass', 'diamond', 0.6)
-    ribbed(s.leg, 'stone', 0.6, 'rflb')
+    # Leggings: a stone base laid in courses, an iron door with a brass lintel at the front, bare knees, stone shins with brass feet.
+    w = s.waist
+    w.shade('stone', rows=(7, 12), faces='rflb')
+    w.map('f', ['BBBBBBBB', 'TtTttTtu', 'tTuDDtTu', 'TtDddDtu', 'tuDddDut'], y=7)
+    w.map('b', ['BBBBBBBB', 'TtTttTtu', 'tTuttTtu', 'TtuTtuTu', 'tuTtuTut'], y=7)
+    w.map('r', ['BBBb', 'TtTu', 'tTut', 'TtuT', 'tuTt'], y=7)
+    w.copy('r', 'l', flip=True)
+    g = s.leg
+    g.shade('stone', rows=(0, 4), faces='rflbt')
+    g.map('f', ['TTtt', 'tTut', 'TtuT', 'tuTt', '....', '....', '....', 'TTtt', 'tTut', 'TtuT', 'BBBb', 'nnNN'])
+    g.map('r', ['TTtt', 'tTut', 'TtuT', 'tuTt', '....', '....', '....', 'TTtt', 'tTut', 'TtuT', 'BBBb', 'nnNN'])
+    g.map('l', ['ttuu', 'tuuU', 'tuUu', 'uUuU', '....', '....', '....', 'ttuu', 'tuuU', 'uUuU', 'bbbn', 'nnNN'])
+    g.map('b', ['TTtt', 'tTut', 'TtuT', 'tuTt', '....', '....', '....', 'TTtt', 'tTut', 'TtuT', 'BBBb', 'nnNN'])
 
-    boots(s, 'stone', 6)
-    s.foot.rows(0, 2.4, 'patina')
-    s.foot.rows(6, 8, 'brass')
-    plates(s.foot, 'stone', [3], 'rflb')
-    trim(s.foot, 'brass', 8.0, 'rflb', 0.3)
-    points(s.foot, 11.5, 1.0, 2.0)
+    # Boots: iron with a brass edge.
+    f = s.foot
+    f.map('f', ['BBBb', 'IIIi', 'IiiJ', 'BBBb', 'iiJJ', 'JJJJ'], y=6)
+    f.map('r', ['BBBb', 'IIIi', 'IiiJ', 'BBBb', 'iiJJ', 'JJJJ'], y=6)
+    f.map('l', ['bbbn', 'iiiJ', 'iiJJ', 'bbbn', 'JJJJ', 'JJJJ'], y=6)
+    f.map('b', ['BBBb', 'IIIi', 'IiiJ', 'iiJJ', 'iJJJ', 'JJJJ'], y=6)
+    f.shade('iron', faces='u')
 
-    # the cape is the beam: a fan of rays across a lining of brass, caught at the angle it had
+    # Cape: the beam, a hot wedge of light that widens away from the hinge, frozen at a slant, over a dark iron sky with a brass lining.
     wings(s, 'iron', 'cape', 'brass', 'brass')
-    s.wing.rows(0, 20, 'iron')
-    ribbed(s.wing, 'iron', 0.5, 'b')
-    for x0, x1, x2, mat in ((0.8, 1.4, 3.2, 'lens'), (1.2, 4.2, 6.2, 'glass'), (1.6, 7.0, 9.4, 'lens')):
-        s.wing.poly('b', [(x0, 0.4), (x1, 19.6), (x2, 19.6)], mat)
-    s.wing.poly('b', [(1.4, 0.4), (4.4, 19.6), (5.2, 19.6)], 'glass')
-    for x, y in ((1.2, 1.2), (2.4, 8.0), (4.6, 12.0), (7.4, 17.0), (3.0, 17.0), (8.4, 11.0)):
-        s.wing.glow('b', x, y, amber, 1.3)
-    s.wing.rows(0, 1.6, 'brass')
-    s.wing.rows(18.6, 20, 'band')
-    gem(s.wing, 'b', 1.4, 0.9, amber, 1.1, 'brass', 'round', 1.0)
-    trim(s.wing, 'brass', 0.5, 'bf', 0.5)
+    c = s.wing
+    for y in range(0, 20):
+        half = 1 + y // 3
+        for x in range(10):
+            d = abs(x - (4 + y // 6))
+            if d <= half // 2:
+                c.dots('b', 'W' if d == 0 and y > 4 else 'y', (x, y))
+            elif d <= half:
+                c.dots('b', 'Y', (x, y))
+    c.map('b', ['BBBBBBBBBB', 'bbbbbbbbbb'], y=0)
+    c.map('f', ['BBBBBBBBBB', 'bbbbbbbbbb'], y=0)
+    for y in (6, 12):
+        c.hline('f', y, 0, 10, ('brass', 2))
+    c.notch('b', 'b', [9, 7, 6, 4, 3, 2, 1, 0, 0, 0])
+    c.notch('f', 'b', [0, 0, 0, 1, 2, 3, 4, 6, 7, 9])
+    c.outline('iron', faces='b', borders='b')
+    c.outline('brass', faces='f', borders='b')

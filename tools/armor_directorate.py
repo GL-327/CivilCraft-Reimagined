@@ -6,152 +6,280 @@ from armor import *  # noqa: F403
 
 @armor('signatory')
 def signatory(s):
-    """A long green coat with gold lapels and a sash of office, pinstriped trousers, polished oxfords, a crown of nibs and a floor
-    length cape of black lacquered silk lined in red with a seal on every fold."""
-    s.mat('coat', 0x1F4A33, shine=0.25, grit=0.18).mat('gilt', 0xE6B84A, shine=0.65, grit=0.08).mat('black', 0x15151A, shine=0.45, grit=0.1)
-    s.mat('wine', 0x7A1F26, shine=0.2, grit=0.2).mat('shirt', 0xE9E2CF, grit=0.2).mat('stripe', 0x3B7A57, shine=0.2, grit=0.15).mat('wax', 0xC1272D, shine=0.5, grit=0.1)
-    wax = 0xFF4B4B
-    light = 0xFFE9A0
+    """A long green tailcoat that splits at the back, gold lapels over a white shirt, a red sash of office from shoulder to hip, gold
+    epaulettes with a fringe, pinstriped trousers, polished oxfords and a floor length cape of black silk lined in red with a seal on every fold."""
+    # C coat, G gilt, K black silk, R wine, S shirt, P pinstripe, X wax seal (lightest tone first in every ramp)
+    s.ramp('coat', ['5FAE82', '2F7050', '1A4A34', '0D2B1F'], 'CcdD')
+    s.ramp('gilt', ['FFE27A', 'E8B03C', 'B07A24', '643C14'], 'GgoO')
+    s.ramp('black', ['484862', '2C2C42', '1A1A28', '0A0A12'], 'KkzZ')
+    s.ramp('wine', ['EF5A64', 'B02A36', '70162A'], 'RrU')
+    s.ramp('shirt', ['FFFCF0', 'E8DEC8', 'B4A890'], 'SsT')
+    s.ramp('stripe', ['5C8E78', '31553F', '1B3326'], 'PpQ')
+    s.dot('X', 0xFF5A5A)
 
-    helm(s, 'coat', 'none')
-    s.head.cutpoly('f', [(1.4, 3.6), (6.6, 3.6), (6.0, 5.2), (2.0, 5.2)])
-    s.head.rows(0, 3, 'gilt')
-    trim(s.head, 'coat', 3.0, 'rlbf', 0.5)
-    filigree(s.head, 'gilt', None, 0.9, 'f', rows=(0, 3.0))
-    engraving(s.head, 'coat', None, 0.6, 'border', 'rlb', rows=(3, 8))
-    gem(s.head, 'f', 4, 1.5, wax, 1.6, 'gilt', 'diamond', 0.9)
-    s.hat.rect('b', 2.6, 0, 5.4, 8, 'gilt').top('gilt', 0, 3.2, 0, 4.8, 8)
-    points(s.hat, 5.0, 2.0, 1.6, 'rl')
+    # Helm: a tall black hat with a gold band and a wax seal on the crown, an open face with a gold monocle, a white cravat at the chin.
+    h = s.head
+    h.map('f', [
+        'KKKKKKkk',
+        'KKKKKkkz',
+        'GGgGGgGo',
+        '........',
+        '........',
+        '........',
+        '........',
+        'SSsTTsSS',
+    ])
+    h.map('r', [
+        'KKKKKKkk',
+        'KKKKKkkz',
+        'GGGGGGGo',
+        '....kkkk',
+        '........',
+        '........',
+        '........',
+        'sSSsTSSs',
+    ])
+    h.copy('r', 'l', flip=True)
+    h.map('b', [
+        'KKKKKKkk',
+        'KKKKKkkz',
+        'GGGGGGGo',
+        'kkkkkkkz',
+        '.kkzzkz.',
+        '........',
+        '........',
+        'cCcCcCcC',
+    ])
+    h.map('t', [
+        'KKKKKKKk',
+        'KKkkkkkz',
+        'Kkkgggkz',
+        'KkkgXgkz',
+        'KkkgggkZ',
+        'kkkkkkzZ',
+        'kkkkkzzZ',
+        'kzzzzzZZ',
+    ])
 
-    torso(s, 'coat')
-    folds(s.body, 'coat', 0.8, 'rflb')
-    s.body.rect('f', 2.8, 0, 5.2, 8, 'shirt')
-    engraving(s.body, 'shirt', None, 0.3, 'border', 'f', rows=(0, 8))
-    s.body.rect('f', 0, 0, 2.6, 8, 'coat').rect('f', 5.4, 0, 8, 8, 'coat')
-    chevrons(s.body, 'coat', 'gilt', 2.0, 0.18, 'f', rows=(0, 8))
-    filigree(s.body, 'coat', 'gilt', 0.8, 'f', rows=(5.6, 12))
-    p = s.body
-    p.line('f', 0.2, 0.2, 7.8, 7.6, 'wax', 0.9)
-    p.line('f', 0.1, 0.0, 7.9, 7.4, 'gilt', 0.25)
-    gem(s.body, 'f', 6.4, 6.0, wax, 1.5, 'gilt', 'round', 1.0)
-    s.body.rows(8.5, 12, 'black')
-    trim(s.body, 'gilt', 8.5, 'rflb', 0.35)
-    stitches(s.body, 'gilt', 'f', 0.8, 9.2, 7.2, 9.2)
-    tatters(s.body, 'black', 10.6, 1.6, 'rflb')
-    rivets(s.body, 'gilt', 'f', [(1.0, 9.8), (7.0, 9.8)], 0.5)
-    filigree(s.body, 'gilt', None, 0.7, 'b', rows=(1, 8))
-    s.body.rows(0, 1.2, 'gilt')
-    gem(s.body, 'b', 4, 4.4, wax, 1.8, 'gilt', 'round', 1.0)
+    # Cuirass: a green tailcoat with gold lapels over a white shirt, a red sash from the right shoulder to the left hip, the coat tails split at the back.
+    b = s.body
+    b.shade('coat')
+    b.map('f', [
+        'CGGSSGGC',
+        'CcGSSGcd',
+        'CcgSsgcd',
+        'CcggGgcd',
+        'CGGoOoGd',
+        'cccgGgcd',
+        'cccccccd',
+        'ooGGGGoo',
+        'ccccccdd',
+        'ccccccdd',
+        'cccccddd',
+        'ccddddDD',
+    ])
+    b.map('f', ['rr', '_rr', '__rr', '___rr', '____rr', '_____rr', '______rr'], x=0, y=1)
+    b.map('f', ['RrUU'], x=3, y=7)
+    b.map('b', [
+        'CCccccdD',
+        'CcccccdD',
+        'CcccGcdD',
+        'CcccgcdD',
+        'CcccGcdD',
+        'CcccgcdD',
+        'CcccGcdD',
+        'GGGGGGGG',
+        'cccdDcdd',
+        'cccdDcdd',
+        'ccdDDDdd',
+        'cddDDDDD',
+    ])
+    b.notch('f', 'b', [0, 1, 2, 3, 3, 2, 1, 0])
+    b.notch('b', 'b', [0, 1, 4, 5, 5, 4, 1, 0])
+    b.map('r', ['CCcc', 'CGGg', 'CgGg', 'Cccd', 'CcRd', 'cRRd', 'ccRd', 'GGGG', 'cccd', 'cccd', 'cddD', 'cdDD'])
+    b.copy('r', 'l', flip=True)
+    b.map('t', ['CCCCCCCC', 'CGGGGGGd', 'CcccccdD', 'ddddDDDD'])
+    b.outline('coat', faces='rflb', borders='b', rows=(7, 12))
 
-    sleeves(s, 'coat', 0, 12)
-    s.arm.rows(0, 3.2, 'gilt').top('gilt')
-    trim(s.arm, 'coat', 3.2, 'rflb', 0.4)
-    folds(s.arm, 'coat', 0.7)
-    engraving(s.arm, 'coat', 'gilt', 0.5, 'border', 'rflb', rows=(3.6, 9))
-    s.arm.rows(9, 12, 'shirt')
-    trim(s.arm, 'gilt', 9.0, 'rflb', 0.5)
-    gem(s.arm, 'r', 2, 6.0, wax, 1.0, 'gilt', 'diamond', 0.6)
-    s.arm.rows(11.2, 12, 'gilt')
+    # Arm: a gold epaulette with a fringe, a green sleeve with a gold cuff, a bare forearm and a white glove.
+    a = s.arm
+    a.map('r', ['GGGG', 'GgGg', 'GoGo', 'CCcc', 'Cccd', 'cccd', 'GgGo', '....', '....', '....', 'SSsS', 'sTsT'])
+    a.map('f', ['GGGG', 'GgGg', 'GoGo', 'Cccc', 'Cccd', 'cccd', 'GgGo', '....', '....', '....', 'SSSs', 'sTsT'])
+    a.map('l', ['gGgg', 'gogo', 'oooo', 'cccd', 'ccdd', 'cddd', 'gooo', '....', '....', '....', 'sssT', 'TTTT'])
+    a.map('b', ['GGGG', 'GgGg', 'GoGo', 'CCcc', 'Cccd', 'cccd', 'GgGo', '....', '....', '....', 'SSsS', 'sTsT'])
+    a.map('t', ['GGGG', 'GggG', 'CCcc', 'cccd'])
+    a.outline('coat', faces='rflb', borders='b', rows=(3, 6))
 
-    s.waist.rows(7, 8, 'gilt').rows(8, 12, 'black')
-    stitches(s.waist, 'gilt', 'f', 0.5, 7.5, 7.5, 7.5)
-    ribbed(s.waist, 'stripe', 1.0, 'rflb')
-    s.leg.rows(0, 10, 'black').top('black')
-    ribbed(s.leg, 'stripe', 1.0)
-    trim(s.leg, 'gilt', 3.0, 'rflb', 0.25)
-    s.leg.rows(8.4, 10, 'shirt')
-    trim(s.leg, 'gilt', 8.4, 'rflb', 0.3)
-    gem(s.leg, 'f', 2, 1.6, light, 0.9, 'gilt', 'diamond', 0.5)
+    # Leggings: a gold belt buckle, pinstriped trousers with a turn-up, a gold stripe down the outside.
+    w = s.waist
+    w.shade('stripe', rows=(7, 12), faces='rflb')
+    w.map('f', ['GGGGGGGG', 'gGGoOGGg', 'PpPpPpPp', 'PpPpPpPp', 'pQpQpQpQ'], y=7)
+    w.map('b', ['GGGGGGGG', 'goooooog', 'PpPpPpPp', 'PpPpPpPp', 'pQpQpQpQ'], y=7)
+    w.map('r', ['GGGG', 'gogo', 'GgGg', 'PpPp', 'pQpQ'], y=7)
+    w.copy('r', 'l', flip=True)
+    g = s.leg
+    g.shade('stripe')
+    for face in 'fb':
+        g.map(face, ['PpPp', 'PpPp', 'PpPp', 'PpPp', 'PpPp', 'PpPp', 'PpPp', 'pQpQ', 'GgGo', 'KKkk', 'KkzZ', 'ZZZZ'])
+    g.map('r', ['PGpp', 'PGpp', 'PGpp', 'PGpp', 'PGpp', 'PGpp', 'PGpp', 'pGQQ', 'GgGo', 'KKkk', 'KkzZ', 'ZZZZ'])
+    g.map('l', ['pppP', 'pppP', 'pppp', 'pppp', 'pppp', 'pppp', 'pppp', 'pQQQ', 'goog', 'kkkz', 'kzZZ', 'ZZZZ'])
+    g.map('t', ['PPPP', 'PppP', 'pppp', 'pQQp'])
 
-    boots(s, 'black', 5)
-    s.foot.rows(5, 7, 'shirt')
-    trim(s.foot, 'gilt', 5.0, 'rflb', 0.3)
-    s.foot.rect('f', 0, 10.4, 4, 12, 'gilt')
-    points(s.foot, 11.8, 1.0, 2.0)
-    stitches(s.foot, 'gilt', 'f', 0.4, 8.4, 3.6, 8.4)
+    # Oxfords: polished black with a gold toe cap.
+    f = s.foot
+    f.map('f', ['KKkk', 'Kkzz', 'kzzZ', 'GggG', 'zZZZ', 'ZZZZ'], y=6)
+    f.map('r', ['KKkk', 'Kkzz', 'kzzZ', 'GggG', 'zZZZ', 'ZZZZ'], y=6)
+    f.map('l', ['kkkz', 'kzzz', 'zzZZ', 'goog', 'ZZZZ', 'ZZZZ'], y=6)
+    f.map('b', ['KKkk', 'Kkzz', 'kzzZ', 'kzzZ', 'zZZZ', 'ZZZZ'], y=6)
+    f.shade('black', faces='u')
 
-    # The cape: black silk lined in wine, a gilt edge, filigree down the lining and a seal over each fold.
+    # Cape: black silk folded in long pleats with a gold hem line at the top, a wax seal on every fold, lined in red.
     wings(s, 'black', 'cape', 'wine', 'gilt')
-    folds(s.wing, 'black', 1.0, 'b')
-    engraving(s.wing, 'black', 'gilt', 0.6, 'border', 'b', rows=(0, 20))
-    filigree(s.wing, 'wine', 'gilt', 0.7, 'f', rows=(2, 18))
-    chevrons(s.wing, 'black', 'gilt', 3.0, 0.1, 'b', rows=(4, 20))
-    gem(s.wing, 'b', 2.2, 2.0, wax, 1.2, 'gilt', 'round', 0.8)
-    gem(s.wing, 'b', 6.0, 7.0, wax, 1.0, 'gilt', 'round', 0.7)
-    gem(s.wing, 'b', 3.0, 13.0, wax, 1.0, 'gilt', 'round', 0.7)
-    trim(s.wing, 'gilt', 19.4, 'bf', 0.5)
-    trim(s.wing, 'gilt', 0.6, 'bf', 0.5)
+    cape = s.wing
+    cape.vline('b', 3, 2, 20, ('black', 3))
+    cape.vline('b', 2, 2, 20, ('black', 0))
+    cape.vline('b', 7, 2, 20, ('black', 3))
+    cape.vline('b', 6, 2, 20, ('black', 0))
+    cape.map('b', ['GGGGGGGGGG', 'gggggggggg'], y=0)
+    for (x, y) in ((2, 5), (6, 10), (2, 15)):
+        cape.map('b', ['Xr', 'rU'], x=x, y=y)
+    cape.map('f', ['RRRRRRRRRR', 'rrrrrrrrrr'])
+    for x in (3, 7):
+        cape.vline('f', x, 2, 20, ('wine', 2))
+    cape.notch('b', 'b', [0, 1, 2, 3, 2, 1, 3, 2, 1, 0])
+    cape.notch('f', 'b', [0, 1, 2, 3, 1, 2, 3, 2, 1, 0])
+    cape.outline('black', faces='b', borders='b')
+    cape.outline('wine', faces='f', borders='b')
 
 
 @armor('doorguard')
 def doorguard(s):
-    """Plate lacquered black and edged in gold leaf, gold chevrons laid on the cuirass, a deep green tabard over the hips and red
-    jewels set where a mark of rank would go. It is the harness of someone paid to stand in one place."""
-    s.mat('lacquer', 0x17171C, shine=0.55, grit=0.08).mat('gilt', 0xE2B240, shine=0.65, grit=0.08).mat('baize', 0x1F5A3A, grit=0.25)
-    s.mat('steel', 0x6C7480, shine=0.5, grit=0.12).mat('wax', 0xB5262B, shine=0.45, grit=0.1).mat('leather', 0x2B2118, grit=0.3)
-    red = 0xFF3B3B
+    """Plate lacquered black and edged in gold leaf. Gold chevrons climb the breast, a green tabard hangs front and back to a point, the
+    shoulders are broad plated shells and red jewels sit where a mark of rank would go. It is the harness of someone paid to stand in one place."""
+    # L lacquer, G gilt, B baize tabard, S steel, J red jewel
+    s.ramp('lacquer', ['7678A0', '4C4E70', '34364E', '1E1F32', '0A0A14'], 'LlkzZ')
+    s.dot('K', 0x14152A)
+    s.ramp('gilt', ['FFE27A', 'E8B03C', 'B07A24', '643C14'], 'GgoO')
+    s.ramp('baize', ['5AAE80', '2C7050', '184A36'], 'BbN')
+    s.ramp('steel', ['D4DCE8', '8E9AAE', '505A70'], 'SsT')
+    s.dot('J', 0xFF4040).dot('j', 0x8A1424)
 
-    helm(s, 'lacquer', 'none')
-    s.head.cutpoly('f', [(1.0, 3.2), (7.0, 3.2), (6.4, 4.6), (1.6, 4.6)])
-    s.head.px('f', 2, 3, 'wax', 0.2).px('f', 3, 3, 'wax', 0.2).px('f', 4, 3, 'wax', 0.2).px('f', 5, 3, 'wax', 0.2)
-    chevrons(s.head, 'lacquer', 'gilt', 1.6, 0.3, 'f', rows=(4.8, 8))
-    engraving(s.head, 'lacquer', None, 0.6, 'border', 'rlb', rows=(0, 8))
-    s.head.rect('f', 3.4, 0, 4.6, 3.2, 'gilt')
-    trim(s.head, 'gilt', 4.7, 'rlbf', 0.4)
-    trim(s.head, 'gilt', 0.2, 'rlbf', 0.3)
-    gem(s.head, 'f', 4, 6.4, red, 1.2, 'gilt', 'diamond', 0.8)
-    s.hat.rect('b', 3.0, 0, 5.0, 8, 'baize').rect('r', 2.8, 0, 5.2, 3, 'gilt').rect('l', 2.8, 0, 5.2, 3, 'gilt').top('baize', 0, 3.2, 0, 4.8, 8)
-    points(s.hat, 5.5, 2.0, 1.6, 'b')
+    # Helm: a closed sallet with a gold comb, a brass brow, one long red slit and a vented chin guard.
+    h = s.head
+    h.shade('lacquer')
+    h.streak('lacquer', (0,), period=7)
+    h.map('f', [
+        'LLLGgLkk',
+        'LlLGgLkK',
+        'GGGGGGGo',
+        'lzzzzzzk',
+        'zJJJJJJz',
+        'LlzzzzkK',
+        'LlKzKzkk',
+        'lkkzzkkk',
+    ])
+    h.map('r', [
+        'LLLGgLLl',
+        'LlLGgLll',
+        'GGGGGGGo',
+        'lllzzzzz',
+        'lllzJJJJ',
+        'LllzzzkK',
+        'LllKzKkk',
+        'lkkkzzkk',
+    ])
+    h.copy('r', 'l', flip=True)
+    h.map('b', [
+        'LLLGgLkk',
+        'LlLGgLkK',
+        'GGGGGGGo',
+        'lllzzlkk',
+        'lllzzlkk',
+        'LllzzlkK',
+        'LllzzlkK',
+        'lkkzzkkk',
+    ])
+    h.map('t', [
+        'LLLGgLkk',
+        'LlLGgLkk',
+        'LlLGgLkk',
+        'LllGglkk',
+        'LllGglkk',
+        'LllGglkk',
+        'lllGgkkk',
+        'lkkogkkk',
+    ])
+    h.outline('lacquer', faces='rflb', borders='b')
 
-    torso(s, 'lacquer')
-    plates(s.body, 'lacquer', [4, 8], 'rflb')
-    chevrons(s.body, 'lacquer', 'gilt', 2.4, 0.14, 'f', rows=(2.4, 7.4))
-    engraving(s.body, 'lacquer', None, 0.55, 'border', 'fb', rows=(0, 8))
-    s.body.rows(8, 12, 'baize')
-    weave(s.body, 'baize', 1.0, 'rflb')
-    s.body.rect('f', 2.6, 8, 5.4, 12, 'baize')
-    trim(s.body, 'gilt', 8.0, 'rflb', 0.45)
-    trim(s.body, 'gilt', 11.4, 'rflb', 0.3)
-    engraving(s.body, 'baize', 'gilt', 0.6, 'border', 'f', rows=(8.6, 12))
-    points(s.body, 12.0, 1.2, 1.6, 'f')
-    rivets(s.body, 'gilt', 'f', [(0.9, 1.0), (7.1, 1.0), (0.9, 7.0), (7.1, 7.0)], 0.6)
-    gem(s.body, 'f', 4, 3.4, red, 2.0, 'gilt', 'round', 1.0)
-    gem(s.body, 'f', 4, 5.9, 0xFFD87A, 1.0, 'gilt', 'diamond', 0.6)
-    filigree(s.body, 'lacquer', 'gilt', 0.7, 'b', rows=(0, 8))
-    s.body.rect('b', 2.6, 8, 5.4, 12, 'gilt')
-    s.body.rect('b', 3.0, 8, 5.0, 12, 'baize')
-    stitches(s.body, 'gilt', 'b', 1.0, 11.0, 7.0, 11.0)
+    # Cuirass: two gold chevrons that end in a red jewel, a gold belt, a green tabard cut to a point.
+    b = s.body
+    b.shade('lacquer')
+    b.streak('lacquer', (0,), period=6)
+    b.map('f', [
+        'LGLLLLGl',
+        'LlGLLGlk',
+        'LllGGlkk',
+        'LGlllLGk',
+        'LlGlkGlk',
+        'LllJJlkk',
+        'GGGGGGGg',
+        'BBBBBBBb',
+        'BbBBBBbN',
+        'BbbBBbbN',
+        'bbbbbbNN',
+        'bbbNNbNN',
+    ])
+    b.map('b', [
+        'LLLLLLkk',
+        'LlGGGGlk',
+        'LlLGGLkk',
+        'LlLLLLkk',
+        'LlllllkK',
+        'LllJJlkK',
+        'GGGGGGGg',
+        'BBBBBBBb',
+        'BbBGGBbN',
+        'BbbBBbbN',
+        'bbbbbbNN',
+        'bbbNNbNN',
+    ])
+    b.notch('f', 'b', [4, 3, 2, 0, 0, 2, 3, 4])
+    b.notch('b', 'b', [4, 3, 2, 0, 0, 2, 3, 4])
+    b.map('r', ['LLll', 'LGGl', 'LlGl', 'LlGk', 'Lllk', 'LlJk', 'GGGg', 'BBBb', 'BbBb', 'bbbN', 'bbNN', 'bNNN'])
+    b.copy('r', 'l', flip=True)
+    b.map('t', ['LLLLLLLL', 'LGGGGGGl', 'LlllllkK', 'zzzzzzzz'])
+    b.outline('lacquer', faces='fb', borders='b', rows=(0, 7))
+    b.outline('baize', faces='fb', borders='b', rows=(7, 12))
 
-    sleeves(s, 'lacquer', 0, 12)
-    s.arm.rows(0, 5.2, 'lacquer').top('lacquer')
-    plates(s.arm, 'lacquer', [2.6], 'rflb')
-    chevrons(s.arm, 'lacquer', 'gilt', 2.6, 0.14, 'rflb', rows=(0, 5))
-    trim(s.arm, 'gilt', 5.2, 'rflb', 0.5)
-    points(s.arm, 5.8, 1.4, 1.2, 'rflb')
-    s.arm.rows(6, 12, 'lacquer')
-    plates(s.arm, 'lacquer', [8.5], 'rflb')
-    engraving(s.arm, 'lacquer', 'gilt', 0.5, 'border', 'rflb', rows=(6.4, 10.2))
-    s.arm.rect('f', 3, 6.6, 5, 9.8, 'baize')
-    trim(s.arm, 'gilt', 10.4, 'rflb', 0.35)
-    s.arm.rows(10.8, 12, 'gilt')
-    gem(s.arm, 'r', 2, 3.0, red, 0.9, 'gilt', 'diamond', 0.6)
+    # Arm: a broad shell with gold edges and a jewel, a bare elbow, a plated gauntlet with two gold bands.
+    a = s.arm
+    a.map('r', ['LLLL', 'LGGl', 'LlJl', 'Llll', 'GGGg', '....', '....', 'LLlk', 'GGGg', 'lzzk', 'GggG', 'zZZZ'])
+    a.map('f', ['LLLL', 'LGGl', 'LlJl', 'Llll', 'GGGg', '....', '....', 'LLlk', 'GGGg', 'lzzk', 'GggG', 'zZZZ'])
+    a.map('l', ['llll', 'lGGk', 'llkk', 'lkkk', 'gooo', '....', '....', 'lllk', 'gooo', 'lzzk', 'gooo', 'ZZZZ'])
+    a.map('b', ['LLLL', 'LlGl', 'Llll', 'Llkk', 'GGGg', '....', '....', 'LLlk', 'GGGg', 'lzzk', 'GggG', 'zZZZ'])
+    a.map('t', ['LLLL', 'LGGl', 'Llll', 'lkkk'])
+    a.outline('lacquer', faces='rflb', borders='b', rows=(0, 5))
 
-    s.waist.rows(7, 8, 'gilt').rows(8, 12, 'baize')
-    weave(s.waist, 'baize', 1.0)
-    stitches(s.waist, 'gilt', 'f', 0.5, 7.6, 7.5, 7.6)
-    rivets(s.waist, 'gilt', 'f', [(1.5, 7.5), (4, 7.5), (6.5, 7.5)], 0.5)
-    points(s.waist, 10.5, 1.8, 1.8)
-    s.leg.rows(0, 10, 'lacquer').top('lacquer')
-    plates(s.leg, 'lacquer', [3.5, 7], 'rflb')
-    engraving(s.leg, 'lacquer', 'gilt', 0.5, 'border', 'rflb', rows=(0, 3.4))
-    trim(s.leg, 'gilt', 3.5, 'rflb', 0.3)
-    hexmesh(s.leg, 'lacquer', 'gilt', 1.0, 'rflb', rows=(7.2, 10))
-    gem(s.leg, 'f', 2, 5.2, red, 1.1, 'gilt', 'diamond', 0.6)
+    # Leggings: gold belt, black faulds in two plates, cuisses with a gold edge, a gold knee cop with a jewel, plain greaves.
+    w = s.waist
+    w.shade('lacquer', rows=(7, 12), faces='rflb')
+    w.map('f', ['GGGGGGGG', 'LLLLLLLl', 'LlllllkK', 'GGGGGGGg', 'lzzzzzkk'], y=7)
+    w.map('b', ['GGGGGGGG', 'LLLLLLLl', 'LlllllkK', 'GGGGGGGg', 'lzzzzzkk'], y=7)
+    w.map('r', ['GGGG', 'LLLl', 'Lllk', 'GGGg', 'lzkk'], y=7)
+    w.copy('r', 'l', flip=True)
+    w.notch('f', 'b', [0, 1, 0, 0, 0, 0, 1, 0])
+    g = s.leg
+    g.shade('lacquer')
+    g.map('f', ['LLLl', 'Llll', 'Lllk', 'Lllk', 'GGGg', 'GJJg', 'goog', 'LLlk', 'Lllk', 'lzzk', 'zZZZ', 'ZZZZ'])
+    g.map('r', ['LLll', 'Llll', 'Lllk', 'Lllk', 'GGGg', 'GJJg', 'goog', 'LLlk', 'Lllk', 'lzzk', 'zZZZ', 'ZZZZ'])
+    g.map('l', ['llll', 'lllk', 'llkk', 'llkk', 'gooo', 'gjoo', 'oooo', 'lllk', 'llkk', 'lzzk', 'zZZZ', 'ZZZZ'])
+    g.map('b', ['LLll', 'Llll', 'Lllk', 'Lllk', 'GGGg', 'gooo', 'oooo', 'LLlk', 'Lllk', 'lzzk', 'zZZZ', 'ZZZZ'])
+    g.map('t', ['LLLL', 'Llll', 'lllk', 'zzzz'])
 
-    boots(s, 'lacquer', 5)
-    plates(s.foot, 'lacquer', [7.5], 'rflb')
-    s.foot.rows(5, 6.6, 'gilt')
-    trim(s.foot, 'gilt', 8.0, 'rflb', 0.3)
-    engraving(s.foot, 'lacquer', 'gilt', 0.4, 'border', 'rflb', rows=(8.4, 11))
-    s.foot.rect('f', 0, 10.4, 4, 12, 'gilt')
-    points(s.foot, 11.6, 1.0, 2.0)
+    # Sabatons: a gold cuff, black plates and a toe that comes to a point.
+    f = s.foot
+    f.map('f', ['GGGG', 'LLlk', 'Lllk', 'GgoG', 'lzzk', 'ZZZZ'], y=6)
+    f.map('r', ['GGGg', 'LLlk', 'Lllk', 'GgoG', 'lzzk', 'ZZZZ'], y=6)
+    f.map('l', ['gooo', 'lllk', 'llkk', 'gooo', 'zzzk', 'ZZZZ'], y=6)
+    f.map('b', ['GGGG', 'LLlk', 'Lllk', 'lzzk', 'zzZZ', 'ZZZZ'], y=6)
+    f.shade('lacquer', faces='u')

@@ -1,39 +1,126 @@
-"""The voidstone batch: worn textures for the set made from what was in the void."""
+"""The voidstone batch: worn textures for the set made from what was in the void.
+"""
 
-from armor import armor, boots, cap, cracks, folds, grain, helm, hood, mottled, pants, plates, ragged, ribbed, scales, sleeves, speckle, sprinkle, stencil, torso, weave  # noqa: F401
+from armor import *  # noqa: F403
+
 
 @armor('slagscale')
 def slagscale(s):
-    s.mat('basalt', 0x33343B, shine=0.3, grit=0.25).mat('crust', 0x1A1A20, grit=0.15).mat('glass', 0xC26A1C, shine=0.6, grit=0.1)
-    lava, hot = 0xFF7A1A, 0xFFD15A
-    helm(s, 'basalt', 'none')
-    plates(s.head, 'basalt', (2, 6))
-    s.head.rect('f', 1, 3, 7, 6, 'glass').rect('r', 5, 3, 8, 5, 'glass').rect('l', 0, 3, 3, 5, 'glass').glow('f', 1, 3, hot).glow('f', 2, 4, hot)
-    s.head.rows(7, 8, 'crust')
-    torso(s, 'basalt')
-    scales(s.body, 'basalt', 0.7)
-    for y in (3, 7):
-        s.body.rows(y, y + 1, 'crust')
-        for face in 'rflb':
-            for x in range(s.body.width[face]):
-                if (x + y) % 3 != 0:
-                    s.body.glow(face, x, y, lava if (x + y) % 2 else hot)
-    s.body.rows(11, 12, 'crust').rect('f', 3, 0, 5, 2, 'glass')
-    sleeves(s, 'basalt', 0, 5)
-    scales(s.arm, 'basalt', 0.7)
-    s.arm.rows(5, 8, 'crust').rows(8, 12, 'basalt').top('crust')
-    for face in 'rflb':
-        for x in (0, 2):
-            s.arm.glow(face, x, 4, lava)
-    s.waist.rows(7, 12, 'basalt').rows(7, 8, 'crust')
-    s.leg.rows(0, 12, 'crust').top('basalt').rows(0, 5, 'basalt').rows(7, 9, 'basalt')
-    scales(s.leg, 'basalt', 0.7)
-    for face in 'rflb':
-        for x in (1, 3):
-            s.leg.glow(face, x, 5, lava)
-    boots(s, 'basalt', 4)
-    plates(s.foot, 'basalt', (7,))
-    s.foot.rows(11, 12, 'crust').under('crust')
-    for face in 'rflb':
-        for x in range(4):
-            s.foot.glow(face, x, 10, lava if x % 2 else hot)
+    """Basalt plate cooled in layers. Every overlap is a seam the heat still shows through, so the plates glow at their edges: a visor
+    that burns in two slanted eyes, a molten core ringed in the chest, cracks that run down the spine."""
+    # B basalt, Y lava, a and A the ember glow in the vents
+    s.ramp('basalt', ['A4A6C0', '686A86', '41435B', '1E1F2E'], 'BbdD')
+    s.ramp('lava', ['FFE770', 'FF9A1E', 'E64F0E', '8A1C0B'], 'YyrR')
+
+    # Helm: a ridge down the crown, a brow shelf, two slanted slits that burn, a vented chin guard.
+    h = s.head
+    h.shade('basalt')
+    h.map('f', [
+        'BBbyybbd',
+        'BbbyYbbd',
+        'bDDDDDDd',
+        'bDYyDyYd',
+        'bdDrDrDd',
+        'bbdddbdd',
+        'bdyddyDd',
+        'bbDddDbd',
+    ])
+    h.map('r', [
+        'BBBbbbbb',
+        'Bbbbbbbd',
+        'bbbdDDDb',
+        'bbddDyYb',
+        'bdddDrDb',
+        'bbdddddb',
+        'bddbbbdd',
+        'bbDDDDDd',
+    ])
+    h.copy('r', 'l', flip=True)
+    h.map('b', [
+        'BBbyybbD',
+        'BbbydbbD',
+        'bbdyydbD',
+        'bddrydbd',
+        'bddrrdbd',
+        'bbddrdbd',
+        'bbddddbd',
+        'bDDDDDDD',
+    ])
+    h.map('t', [
+        'BBbbbbdd',
+        'BbbyYbdd',
+        'BbbYybdd',
+        'BbbYybdd',
+        'bbbYybdd',
+        'bbbyrbdd',
+        'bbdyrddd',
+        'bddrrddd',
+    ])
+    h.outline('basalt', faces='rflb', borders='b')
+
+    # Cuirass: a molten core in a ring, basalt lames below it with the heat in the seams, a belt, tassets.
+    b = s.body
+    b.shade('basalt')
+    b.map('f', [
+        'BBbddbbd',
+        'BbbddbbD',
+        'bbddddbb',
+        'bdyYYydb',
+        'bdyYYydb',
+        'bbddddbb',
+        'BBBBBBBB',
+        'bbbbbbbb',
+        'ddddddDD',
+        'rRyyyyRr',
+        'bdbdbdbd',
+        'dDdDdDdD',
+    ])
+    b.map('b', [
+        'BBbddbbD',
+        'BbbdybbD',
+        'bbdyydbb',
+        'bbdryDbb',
+        'bbbdrybb',
+        'bbdyrdbb',
+        'BBBBBBBB',
+        'bbbbbbbb',
+        'ddddddDD',
+        'rRyyyyRr',
+        'bdbdbdbd',
+        'dDdDdDdD',
+    ])
+    b.map('r', ['BBbb', 'Bbbd', 'bbdd', 'bddd', 'bddd', 'bbdd', 'BBBB', 'bbbb', 'dddD', 'yrry', 'bdbd', 'dDdD'])
+    b.copy('r', 'l', flip=True)
+    b.notch('f', 'b', [0, 1, 0, 2, 2, 0, 1, 0])
+    b.notch('b', 'b', [1, 0, 2, 0, 0, 2, 0, 1])
+    b.map('t', ['BBBBBBBB', 'BbbbbbbD', 'bbddddbd', 'ddddDDDD'])
+
+    # Pauldron with a glowing rim, a gap at the elbow, a vambrace with a molten band.
+    a = s.arm
+    a.map('r', ['BBBB', 'BbbB', 'bbbd', 'bddd', 'rrrr', 'dddd', '....', 'bbbb', 'bddd', 'yrry', 'bdbd', 'dDdD'])
+    a.map('f', ['BBBB', 'BbbB', 'bbbd', 'bddd', 'rrrr', 'dddd', '....', 'bbbb', 'bddd', 'yrry', 'bdbd', 'dDdD'])
+    a.map('l', ['bbbb', 'bddb', 'dddd', 'dDDd', 'RrrR', 'DDDD', '....', 'dddd', 'dDDD', 'RrrR', 'dDdD', 'DDDD'])
+    a.map('b', ['BBBB', 'BbbB', 'bbbd', 'bddd', 'rrrr', 'dddd', '....', 'bbbb', 'bddd', 'yrry', 'bdbd', 'dDdD'])
+    a.map('t', ['BBBB', 'BbbB', 'bbbd', 'bddd'])
+
+    # Leggings: tasset plates with a lava seam, thigh plates, a knee cop, shins.
+    w = s.waist
+    w.shade('basalt', rows=(7, 12), faces='rflb')
+    w.map('f', ['rRyyyyRr', 'BBBBBBBB', 'bbbbbbbb', 'ddddddDD', 'dDrdDrDd'], y=7)
+    w.map('b', ['rRyyyyRr', 'BBBBBBBB', 'bbbbbbbb', 'ddddddDD', 'dDrdDrDd'], y=7)
+    w.map('r', ['yrry', 'BBBB', 'bbbb', 'dddd', 'dDdD'], y=7)
+    w.copy('r', 'l', flip=True)
+    w.notch('f', 'b', [0, 1, 0, 0, 0, 0, 1, 0])
+    g = s.leg
+    g.map('f', ['BBBB', 'bbbb', 'bddb', 'dddd', 'yYYy', 'BbbB', 'bddb', 'dDDd', 'BBBB', 'bbbd', 'dddd', 'DDDD'])
+    g.map('r', ['BBBB', 'bbbb', 'bddb', 'dddd', 'yrry', 'BbbB', 'bddb', 'dDDd', 'BBBB', 'bbbd', 'dddd', 'DDDD'])
+    g.map('l', ['bbbb', 'bddb', 'dddd', 'dDDd', 'RrrR', 'bddb', 'dddd', 'DDDD', 'bbbb', 'bddd', 'dDDd', 'DDDD'])
+    g.map('b', ['BBBB', 'bbbb', 'bddb', 'dddd', 'rRRr', 'BbbB', 'bddb', 'dDDd', 'BBBB', 'bbbd', 'dddd', 'DDDD'])
+
+    # Sabatons: plates over the instep, a molten toe seam.
+    f = s.foot
+    f.map('f', ['BBBB', 'bbbd', 'bddd', 'yyyy', 'dddd', 'DDDD'], y=6)
+    f.map('r', ['BBbb', 'bbbd', 'bddd', 'yrry', 'dddd', 'DDDD'], y=6)
+    f.map('l', ['bbbb', 'bddd', 'dddd', 'RrrR', 'dDDd', 'DDDD'], y=6)
+    f.map('b', ['BBBB', 'bbbd', 'bddd', 'rRRr', 'dddd', 'DDDD'], y=6)
+    f.shade('basalt', faces='u')

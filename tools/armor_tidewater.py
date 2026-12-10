@@ -1,36 +1,106 @@
 """The tidewater batch: the Spinecoat."""
 
-from armor import armor, boots, cap, cracks, folds, grain, helm, hood, mottled, pants, plates, ragged, ribbed, scales, sleeves, speckle, sprinkle, stencil, torso, weave  # noqa: F401
+from armor import *  # noqa: F403
 
 
 @armor('spinecoat')
 def spinecoat(s):
-    s.mat('cactus', 0x5C9A3E, grit=0.25).mat('rib', 0x3D7030, grit=0.2).mat('spine', 0xF0E9C4, grit=0.05).mat('bloom', 0xEA5D9B, grit=0.15)
+    """A barrel cactus with a pufferfish's temper: ribs that run the length of every part, paddles stacked into pauldrons and knee guards,
+    stars of cream spines, and a pink bloom on the crown. The face is left open inside a frame of spines."""
+    # C cactus, P spine, H bloom
+    s.ramp('cactus', ['A6E86C', '5FBA3E', '388A34', '1D5530'], 'CcgG')
+    s.ramp('spine', ['FFFCE4', 'EADFAE', 'B4A574'], 'Ppq')
+    s.ramp('bloom', ['FFC6E0', 'F2619F', 'B22A76', '681049'], 'HhjJ')
 
-    def flesh(part, faces='rflb'):
-        ribbed(part, 'cactus', 1.0, faces)
-        for _ in range(part.length * part.h // 9):
-            along, y = part.suit.rng.randrange(0, part.length, 2), part.suit.rng.randrange(part.h)
-            for face in faces:
-                x = along - part.start[face]
-                if 0 <= x < part.width[face] and part.has(face, x, y):
-                    part.px(face, x, y, 'spine', 0.6)
+    # Helm: a ring of petals round the crown, ribs down the sides, an open face framed in spines.
+    h = s.head
+    h.shade('cactus')
+    h.map('f', [
+        'jHhHHhHj',
+        'jhHhhHhj',
+        'cPCPPCPc',
+        'gC....Cg',
+        'cP....Pc',
+        'gC....Cg',
+        'cg....gc',
+        'Gc....cG',
+    ])
+    ribs = ['CcgcCcgc', 'CcgcCcgc', 'CcgcCcgc', 'CcgcCcgc', 'CcgcCcgc', 'CcgcCcgc', 'CcgcCcgc', 'GcgcGcgc']
+    h.map('r', ribs).map('b', ribs).map('l', ribs)
+    for face in 'rlb':
+        h.map(face, ['jHhHHhHj', 'jhHhhHhj'])
+        h.dots(face, 'P', (1, 3), (5, 5), (3, 7) if face != 'b' else (6, 3))
+    h.notch('r', 'b', [0, 1, 0, 1, 0, 1, 0, 1])
+    h.notch('l', 'b', [1, 0, 1, 0, 1, 0, 1, 0])
+    h.notch('b', 'b', [0, 1, 0, 1, 0, 1, 0, 1])
+    h.map('t', [
+        'cjHhhHjc',
+        'jHhHHhHj',
+        'HhPppPhH',
+        'hHpPPpHh',
+        'hHpPPpHh',
+        'HhPppPhH',
+        'jHhHHhHj',
+        'cjHhhHjc',
+    ])
 
-    cap(s, 'cactus', 4)
-    flesh(s.head)
-    s.head.rows(3, 4, 'rib').top('bloom', 0, 3, 3, 5, 5)
-    s.hat.top('bloom', 0.3, 2, 2, 6, 6).top('spine', 0.5, 3, 3, 5, 5)
-    torso(s, 'cactus')
-    flesh(s.body)
-    s.body.cut('f', 3, 0, 5, 2).rows(11, 12, 'rib').px('f', 6, 2, 'bloom', 0.4).px('f', 6, 3, 'bloom')
-    sleeves(s, 'cactus', 0, 5)
-    flesh(s.arm)
-    s.arm.rows(4, 5, 'rib')
-    pants(s, 'cactus', 7, 10)
-    flesh(s.leg)
-    flesh(s.waist)
-    s.waist.rows(7, 8, 'rib')
-    s.leg.rows(9, 10, 'rib')
-    boots(s, 'cactus', 7)
-    flesh(s.foot)
-    s.foot.rows(7, 8, 'rib').rows(11, 12, 'rib')
+    # Cuirass: ribs, a bloom over the breastbone, rows of spines in the valleys, a petal belt, a spiked hem.
+    b = s.body
+    b.shade('cactus')
+    rib = 'CcgcCcgc'
+    b.map('f', [rib] * 12)
+    b.map('f', [
+        '_jhHHhj_',
+        'jhHPPHhj',
+        'jhHppHhj',
+        '_jhHHhj_',
+    ], y=2)
+    b.dots('f', 'P', (2, 1), (6, 1), (1, 6), (7, 6), (2, 8), (6, 8), (0, 4), (7, 3))
+    b.map('f', ['jHhHHhHj'], y=9)
+    b.map('f', ['cgcGGcgc', 'GgGgGgGg'], y=10)
+    b.notch('f', 'b', [1, 0, 1, 0, 1, 0, 1, 0])
+    b.map('b', [rib] * 12)
+    b.dots('b', 'P', (2, 1), (6, 1), (2, 4), (6, 4), (2, 7), (6, 7))
+    b.map('b', ['jHhHHhHj'], y=9)
+    b.map('b', ['cgcGGcgc', 'GgGgGgGg'], y=10)
+    b.notch('b', 'b', [0, 1, 0, 1, 0, 1, 0, 1])
+    b.map('r', ['CcgG'] * 9 + ['jHhj', 'cgGc', 'GgGg'])
+    b.copy('r', 'l', flip=True)
+    b.map('t', ['CcgcCcgc', 'CcgcCcgc', 'CcgcCcgc', 'GgGgGgGg'])
+
+    # A prickly pear paddle on each shoulder, a bare forearm, a bloom bracelet.
+    a = s.arm
+    pad = ['GCCG', 'CCcC', 'CPcC', 'CcCG', 'GcCG', '.GG.']
+    a.map('r', pad)
+    a.map('f', ['GCCG', 'CcCC', 'CcPC', 'CCcG', 'GcCG', '.GG.'])
+    a.map('l', ['gccg', 'cccg', 'cgcg', 'gcgg', 'ggGg', '.GG.'])
+    a.map('b', ['GCCG', 'CCcC', 'CcPC', 'CcCG', 'GcCG', '.GG.'])
+    a.map('t', ['GCCG', 'CcCC', 'CCcC', 'GCcG'])
+    for face in 'rflb':
+        a.map(face, ['....'] * 4, y=6)
+        a.map(face, ['jHhj', 'JjjJ'], y=10)
+
+    # Leggings: a ribbed skirt, thighs with a paddle knee guard, ribbed shins.
+    w = s.waist
+    w.shade('cactus', rows=(7, 12), faces='rflb')
+    w.map('f', ['jHhHHhHj'] + [rib] * 3, y=7)
+    w.map('b', ['jHhHHhHj'] + [rib] * 3, y=7)
+    w.dots('f', 'P', (2, 9), (6, 9), (4, 10)).dots('b', 'P', (2, 9), (6, 9), (4, 10))
+    w.map('r', ['jHhj'] + ['CcgG'] * 3, y=7)
+    w.copy('r', 'l', flip=True)
+    w.notch('f', 'b', [0, 1, 0, 1, 1, 0, 1, 0])
+    w.notch('b', 'b', [1, 0, 1, 0, 0, 1, 0, 1])
+    g = s.leg
+    g.shade('cactus')
+    leg = ['CcgG'] * 4 + ['GCCG', 'CcPC', 'CcCG', 'GcCG'] + ['CcgG'] * 3 + ['GGGG']
+    g.map('f', leg).map('b', ['CcgG'] * 11 + ['GGGG']).map('r', leg)
+    g.map('l', ['gcgG'] * 4 + ['gccg', 'cgcg', 'gcgg', 'ggGg'] + ['gcgG'] * 4)
+    g.dots('b', 'P', (1, 2), (3, 6), (1, 9))
+
+    # Boots: a collar of petals over ribbed cactus, a dark sole.
+    f = s.foot
+    f.shade('cactus', rows=(6, 12), faces='rflbu')
+    f.map('f', ['jHhj', 'CcgG', 'CcgG', 'CPgG', 'cgGc', 'GGGG'], y=6)
+    f.map('r', ['jHhj', 'CcgG', 'CcgG', 'CcgG', 'cgGc', 'GGGG'], y=6)
+    f.map('l', ['jhhj', 'gcgG', 'gcgG', 'gcgG', 'cgGg', 'GGGG'], y=6)
+    f.map('b', ['jHhj', 'CcgG', 'CcgG', 'CcgG', 'cgGc', 'GGGG'], y=6)

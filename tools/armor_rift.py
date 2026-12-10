@@ -1,37 +1,124 @@
 """Rift gear: a sealed suit from further down.
 """
 
-from armor import armor, boots, cap, cracks, folds, grain, helm, hood, mottled, pants, plates, ragged, ribbed, scales, sleeves, speckle, sprinkle, stencil, torso, weave  # noqa: F401
+from armor import *  # noqa: F403
 
 
 @armor('farwalker')
 def farwalker(s):
-    s.mat('suit', 0xDAD3BF, grit=0.25).mat('seal', 0x6D6977, grit=0.2).mat('glass', 0x15101F, shine=0.6, grit=0.05).mat('dark', 0x3A3644, grit=0.2)
-    rift = 0xC86BFF
-    vials = (0xBFEFFF, 0x6BD66B, 0xF2D27A, 0x2FB8A8, 0xFF8A3D, 0xB04ACF)
-    helm(s, 'suit', 'none')
-    folds(s.head, 'suit', 0.5)
-    s.head.rect('f', 0, 2, 8, 6, 'glass').rect('r', 4, 2, 8, 6, 'glass').rect('l', 0, 2, 4, 6, 'glass')
-    for x, y in ((1, 2), (2, 2), (3, 3), (6, 4)):
-        s.head.glow('f', x, y, rift)
-    s.head.rect('f', 3, 6, 5, 8, 'seal').rows(7, 8, 'seal', 0, 'rlb').rows(1, 2, 'seal', 0, 'rfl').glow('b', 3, 3, rift).glow('b', 4, 3, rift)
-    s.hat.top('seal', 0, 3, 0, 5, 8).rect('f', 3, 0, 5, 1, 'seal').glow('f', 3, 0, rift)
-    torso(s, 'suit')
-    folds(s.body, 'suit', 0.5)
-    s.body.rect('f', 1, 0, 2, 5, 'seal').rect('f', 6, 0, 7, 5, 'seal').rect('f', 0, 5, 8, 7, 'seal').rect('b', 1, 1, 7, 8, 'dark').rect('b', 2, 2, 6, 7, 'seal')
-    for n, colour in enumerate(vials):
-        s.body.glow('f', 1 + n, 5, colour)
-    s.body.rect('r', 1, 0, 2, 12, 'dark').rect('l', 2, 0, 3, 12, 'dark').glow('b', 3, 4, rift).glow('b', 4, 4, rift).glow('b', 3, 5, rift).glow('b', 4, 5, rift)
-    s.body.rows(11, 12, 'seal')
-    sleeves(s, 'suit', 0, 12)
-    folds(s.arm, 'suit', 0.5)
-    s.arm.rows(10, 12, 'seal').rows(4, 5, 'seal').rect('r', 1, 7, 3, 9, 'dark').glow('r', 1, 8, rift).glow('r', 2, 7, vials[2]).top('seal')
-    pants(s, 'suit', 7, 11)
-    folds(s.leg, 'suit', 0.5)
-    s.waist.rows(7, 8, 'seal').rect('r', 1, 8, 3, 11, 'dark').rect('l', 1, 8, 3, 11, 'dark').glow('f', 4, 7, rift)
-    s.leg.rows(4, 6, 'seal').rect('r', 1, 0, 2, 4, 'dark').rect('r', 1, 6, 2, 11, 'dark')
-    boots(s, 'seal', 5)
-    s.foot.rows(5, 6, 'dark').rows(11, 12, 'dark').rect('f', 0, 9, 4, 11, 'dark', 0.4)
-    for face in 'rfb':
-        for x in (0, 2):
-            s.foot.glow(face, x, 7, rift)
+    """A pressure suit built in rings, so every limb bulges between its seams. The seams are on the outside, a bubble visor holds a purple
+    reflection, a bandolier of sample vials crosses the chest and the rift core glows on the back."""
+    # C suit, P seal, G glass, U rift glow, 1 to 5 the vials
+    s.ramp('suit', ['F8F2DE', 'DAD1B5', 'AAA085', '6D6655'], 'CcmM')
+    s.ramp('seal', ['9D9AB0', '6A6684', '444159', '262237'], 'PpqQ')
+    s.ramp('glass', ['6B49AD', '34235F', '170F2E'], 'GgH')
+    s.ramp('rift', ['F8DCFF', 'C86BFF', '8B2BD8'], 'Uuv')
+    for ch, colour in zip('12345', (0xBFEFFF, 0x6BE06B, 0xF5D56A, 0xFF8A3D, 0xB04ACF)):
+        s.dot(ch, colour)
+
+    # Helm: a dome, a bubble visor with a curved purple reflection, a collar ring and a core vent on each side.
+    h = s.head
+    h.shade('suit')
+    h.map('f', [
+        'cCCCCCCc',
+        'qPPPPPPq',
+        'PGGUGGgP',
+        'PGUGGgGP',
+        'PGGGGgGP',
+        'PGgGGGuP',
+        'qPPPPPPq',
+        'mMmMMmMm',
+    ])
+    h.map('r', [
+        'cCCCCCCC',
+        'cCCPPPPP',
+        'CCPGGGGG',
+        'CcPpUGgg',
+        'CcPpPGgG',
+        'CcPpPGGg',
+        'cCqPPPPP',
+        'mMmMMmMm',
+    ])
+    h.map('l', [
+        'CCCCCCCc',
+        'PPPPPCCc',
+        'GGGGGPCC',
+        'ggGUpPcC',
+        'GgGPpPcC',
+        'gGGPpPcC',
+        'PPPPPqCc',
+        'mMmMMmMm',
+    ])
+    h.dots('r', 'U', (2, 4)).dots('l', 'U', (5, 4))
+    h.map('b', [
+        'cCCCCCCc',
+        'CCCPPCCC',
+        'cCPqqPCc',
+        'cCPuvPCc',
+        'cCPqqPCc',
+        'cCmPPmCc',
+        'cmmMMmmc',
+        'mMmMMmMm',
+    ])
+    h.map('t', [
+        'cCCCCCCc',
+        'CCCCCCCC',
+        'CCCcPcCC',
+        'CCcPpPcC',
+        'CCcPpPcC',
+        'CCCcPcCC',
+        'CcCCCCcC',
+        'mcccccCm',
+    ])
+
+    # Torso: puffed rings between seams, a control panel, a bandolier of five sample vials, a belt of seals.
+    b = s.body
+    b.shade('suit')
+    b.bands('suit', (2, 9), step=3, offsets=(-1, 0, 0))
+    for face in 'rlb':
+        b.hline(face, 5, 0, b.size(face)[0], ('seal', 1)).hline(face, 8, 0, b.size(face)[0], ('seal', 1))
+    b.map('f', ['qPPPPPPq'], y=0)
+    for n, (x, y) in enumerate([(7, 2), (6, 3), (5, 4), (4, 5), (3, 6)]):
+        b.dots('f', '12345'[n], (x, y)).dots('f', ('seal', 3), (x, y + 1))
+    b.map('f', ['PPPPPPPP', 'pqpqpqpq', 'QQQQQQQQ'], y=9)
+    b.map('b', [
+        'qPPPPPPq',
+        '_PqqqqP_',
+        '_qvuuvq_',
+        '_quUUuq_',
+        '_quUUuq_',
+        '_qvuuvq_',
+        '_PqqqqP_',
+    ], y=0)
+    b.map('b', ['PPPPPPPP', 'pqpqpqpq', 'QQQQQQQQ'], y=9)
+    b.map('r', ['qPPq', 'CCCC', 'cccc', 'mmmm', 'CCCC', 'cccc', 'mmmm', 'CCCC', 'cccc', 'PPPP', 'pqpq', 'QQQQ'])
+    b.copy('r', 'l', flip=True)
+    b.map('t', ['PPPPPPPP', 'PppppppP', 'PppppppP', 'qqqqqqqq'])
+
+    # Arms in rings: a seal at the shoulder, two bulges, a cuff and a glove.
+    a = s.arm
+    a.shade('suit')
+    for face in 'rflb':
+        a.map(face, ['PPPP', 'pppp', 'CCCC', 'cccc', 'cccc', 'pqpq', 'CCCC', 'cccc', 'cccc', 'PPPP', 'pqpq', 'QQQQ'])
+    a.map('l', ['pppp', 'qqqq', 'cccc', 'mmmm', 'MMMM', 'cccc', 'mmmm', 'MMMM', 'pppp', 'qqqq', 'QQQQ', 'QQQQ'])
+    a.dots('r', 'U', (1, 10)).dots('f', 'U', (2, 10))
+    a.map('t', ['PPPP', 'PppP', 'PppP', 'qqqq'])
+
+    # Leggings: belted hips, ringed thighs, a seal at each knee, boots with a glowing sole line.
+    w = s.waist
+    w.shade('suit', rows=(7, 12), faces='rflb')
+    w.map('f', ['PPPPPPPP', 'pqpUUpqp', 'CCCCCCCC', 'cccccccc', 'mmmmmmmm'], y=7)
+    w.map('b', ['PPPPPPPP', 'pqpqqpqp', 'CCCCCCCC', 'cccccccc', 'mmmmmmmm'], y=7)
+    w.map('r', ['PPPP', 'pqpq', 'CCCC', 'cccc', 'mmmm'], y=7)
+    w.copy('r', 'l', flip=True)
+    g = s.leg
+    g.shade('suit')
+    for face in 'rflb':
+        g.map(face, ['CCCC', 'cccc', 'cccc', 'pqpq', 'PPPP', 'pqqp', 'PPPP', 'pqpq', 'CCCC', 'cccc', 'cccc', 'pqpq'])
+    g.map('l', ['cccc', 'mmmm', 'MMMM', 'cccc', 'pppp', 'qqqq', 'pppp', 'mmmm', 'MMMM', 'cccc', 'mmmm', 'MMMM'])
+    f = s.foot
+    f.shade('seal', rows=(6, 12), faces='rflbu')
+    f.map('f', ['PPPP', 'PppP', 'pqqp', 'qqqq', 'uUUu', 'QQQQ'], y=6)
+    f.map('r', ['PPPP', 'PppP', 'pqqp', 'qqqq', 'uUUu', 'QQQQ'], y=6)
+    f.map('l', ['pppp', 'pqqp', 'qqqq', 'QQQQ', 'vuuv', 'QQQQ'], y=6)
+    f.map('b', ['PPPP', 'PppP', 'pqqp', 'qqqq', 'uUUu', 'QQQQ'], y=6)

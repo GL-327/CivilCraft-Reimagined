@@ -1,82 +1,141 @@
-"""The Understudy's skin: graphite lacquer cut with brass filigree and engraving, joint pins at every hinge, paper specimen tags
-at the waist and one vertical slit of light where a face should be."""
+"""The Understudy's skin: graphite lacquer cut with brass seams, a ball joint at every hinge, paper specimen tags at the waist, a wind-up
+key between the shoulder blades and one vertical slit of light where a face should be."""
 
 from armor import *  # noqa: F403
 
 
+def limb(p, f, r, b=None, l=None, y=0):
+    """Paints the four sides of an arm, leg or boot; the back and the inner side repeat the front and the outer side unless given."""
+    p.map('f', f, y=y).map('r', r, y=y).map('b', b or f, y=y).map('l', l or r, y=y)
+
+
 @armor('understudy')
 def understudy(s):
-    s.mat('lacquer', 0x1F2127, shine=0.7, grit=0.06).mat('plate', 0x30333B, shine=0.6, grit=0.08).mat('under', 0x121317, grit=0.1)
-    s.mat('brass', 0xB8923A, shine=0.75, grit=0.08).mat('paper', 0xE6DFC8, grit=0.3).mat('ink', 0x2B2B30, grit=0.05)
-    slit = 0xFFE9A0
+    """A stage puppet of lacquered graphite. Every limb is a jointed segment with a brass ball at the hinge, the tailcoat splits into two
+    long tails at the back, tailored seams in brass curve over the chest, and the head is a blank oval with a single lit slit."""
+    # L graphite lacquer, F the blank faceplate, B brass, P paper tags, E and e the one slit of light
+    s.ramp('lacquer', ['9AA2B8', '5E6578', '383D4C', '15171E'], 'LlkK')
+    s.ramp('face', ['9AA1B4', '6B7286', '444A5A'], 'Ffg')
+    s.ramp('brass', ['F6DC86', 'C99E3E', '85621F', '4A3510'], 'BbcC')
+    s.ramp('paper', ['F6F0DA', 'CFC6A6'], 'Pp')
+    s.dot('E', 0xFFF6D2).dot('e', 0xFF9A2E)
 
-    # The head is a blank oval of paper-white lacquer in a graphite shell, with one vertical slit of light. The mob wears the
-    # faceplate model on its head; this keeps the set whole for anything that wears the helmet piece.
-    helm(s, 'lacquer', 'none')
-    engraving(s.head, 'lacquer', None, 0.5, 'border', 'rlb', rows=(0, 8))
-    s.head.rect('f', 1.6, 1.0, 6.4, 7.6, 'paper')
-    s.head.cutpoly('f', [(1.6, 1.0), (2.4, 1.0), (1.6, 1.8)])
-    s.head.cutpoly('f', [(6.4, 1.0), (5.6, 1.0), (6.4, 1.8)])
-    s.head.rect('f', 3.7, 1.6, 4.3, 6.4, 'under')
-    for y in (1.8, 2.6, 3.4, 4.2, 5.0, 5.8):
-        s.head.glow('f', 3.9, y, slit).glow('f', 4.1, y, slit)
-    trim(s.head, 'brass', 0.5, 'rlb', 0.3)
-    s.head.rect('r', 3.2, 3.0, 4.8, 5.0, 'brass')
-    s.head.rect('l', 3.2, 3.0, 4.8, 5.0, 'brass')
-    rivets(s.head, 'brass', 'r', [(4.0, 3.6), (4.0, 4.4)], 0.5)
-    s.hat.rect('b', 3.6, 0, 4.4, 8, 'brass').top('brass', 0, 3.6, 0, 4.4, 8)
+    # Head: a smooth hood, a blank oval faceplate in a brass rim and one vertical slit of light where a face should be.
+    h = s.head
+    h.shade('lacquer')
+    h.map('f', [
+        'LLLllkkK',
+        'LlBBBbkK',
+        'LBFEeFbK',
+        'lBFEegbk',
+        'lBFEegbk',
+        'lBFEegbk',
+        'lkBBbckK',
+        '.kkllkK.',
+    ])
+    h.map('r', [
+        'LLLllkkK',
+        'LllllkkK',
+        'LllBBbkK',
+        'llllbckK',
+        'llllbckK',
+        'llllbckK',
+        'lkkllkkK',
+        '.kkllkK.',
+    ])
+    h.copy('r', 'l', flip=True)
+    h.map('b', [
+        'LLLllkkK',
+        'LllllkkK',
+        'LllllkkK',
+        'llBBBbkk',
+        'llcCCckk',
+        'lllllkkK',
+        'lkkllkkK',
+        '.kkllkK.',
+    ])
+    h.map('t', [
+        'LLLLllkk',
+        'LllllkkK',
+        'LllBBbkK',
+        'LlBllbkK',
+        'LlBllbkK',
+        'LllbbckK',
+        'lllllkkK',
+        'kkkkkkKK',
+    ])
+    h.outline('lacquer', faces='rflb', borders='b', rows=(0, 7))
 
-    # The torso: banded lacquer over dark under-suit, brass bands at the ribs and a seam down the spine.
-    torso(s, 'lacquer')
-    plates(s.body, 'lacquer', [3, 8])
-    engraving(s.body, 'lacquer', None, 0.55, 'border', 'fb', rows=(0, 12))
-    filigree(s.body, 'brass', None, 0.9, 'f', rows=(0, 3))
-    s.body.rect('b', 3.6, 0, 4.4, 12, 'brass')
-    for y in (3.0, 8.0, 11.4):
-        trim(s.body, 'brass', y, 'rflb', 0.35)
-    rivets(s.body, 'brass', 'f', [(1, 1), (7, 1), (1, 6), (7, 6)], 0.55)
-    rivets(s.body, 'brass', 'b', [(1, 1), (7, 1), (1, 6), (7, 6)], 0.55)
-    s.body.rect('f', 3.6, 4.0, 4.4, 7.4, 'under')
-    for y in (4.6, 5.6, 6.6):
-        s.body.glow('f', 4.0, y, slit)
-    s.body.rows(8.2, 11.4, 'under')
-    weave(s.body, 'under', 0.8, 'rflb')
+    # Torso: an hourglass of lacquer, two tailored brass seams curving from the shoulders to the waist, a brass belt, a wind-up key on
+    # the back with a bow and a split shank, and the tailcoat parted into two long tails.
+    b = s.body
+    b.shade('lacquer')
+    b.map('f', [
+        'LBlllbkK',
+        'LlBllbkK',
+        'LlBllbkK',
+        'LllBlbkK',
+        'LllBbckK',
+        'lllbBckK',
+        'lllcBbkK',
+        'lllkBblk',
+        'kkkkBbkk',
+        'BBBBBBBb',
+        'bcCcbCcb',
+        'LlklkkKK',
+    ])
+    b.line('f', 1, 0, 2, 3, ('brass', 1))
+    b.line('f', 6, 0, 5, 3, ('brass', 1))
+    b.dots('f', 'b', (2, 4), (5, 4), (3, 6), (4, 6))
+    b.map('b', [
+        'LlllllkK',
+        'LlBBllkK',
+        'LlBBllkK',
+        'LllbbllK',
+        'LlllbBlk',
+        'LlllbBlk',
+        'LlllbBkk',
+        'lllllbkk',
+        'kkkkkkkk',
+        'BBBBBBBb',
+        'bcCcbCcb',
+        'LlklkkKK',
+    ])
+    b.map('b', ['.BB..BB.', '.Bb..bB.', '..bBBb..', '...cC...', '...cC...', '..bcCb..'], y=1)
+    b.map('r', ['LlkK', 'LlkK', 'LlkK', 'LlkK', 'LlkK', 'lkkK', 'lkkK', 'lkkK', 'kkkk', 'BBBb', 'bcCb', 'LlkK'])
+    b.copy('r', 'l', flip=True)
+    b.map('t', ['LLLLLLLl', 'LlllllkK', 'llllllkK', 'kkkkkkKK'])
+    b.notch('f', 'b', [0, 1, 0, 0, 0, 0, 1, 0])
+    b.notch('b', 'b', [0, 1, 4, 4, 4, 4, 1, 0])
+    b.outline('lacquer', faces='fb', borders='b', rows=(9, 12))
 
-    # The arms: plate over the shoulder, a brass elbow joint with a pin, dark forearm bands.
-    sleeves(s, 'lacquer', 0, 12)
-    s.arm.rows(0, 4, 'plate')
-    engraving(s.arm, 'plate', None, 0.5, 'hatch', 'rlfb', rows=(0, 4))
-    s.arm.rows(5.2, 6.8, 'brass')
-    s.arm.rows(6.8, 11, 'plate')
-    engraving(s.arm, 'plate', None, 0.5, 'border', 'rlfb', rows=(6.8, 11))
-    trim(s.arm, 'brass', 11.3, 'rlfb', 0.4)
-    gem(s.arm, 'r', 2.0, 6.0, 0xB8923A, 1.0, 'brass', 'round', 0.0)
-    rivets(s.arm, 'brass', 'f', [(1.0, 1.0), (3.0, 1.0)], 0.5)
+    # Arms: a brass ball at the shoulder and another at the elbow, graphite segments with a lit seam between, a dark cuff.
+    a = s.arm
+    limb(a, [
+        'BBBb', 'BBbc', 'LllK', 'LlkK', 'LlkK', 'BBBb', 'BBbc', 'LllK', 'LlkK', 'LlkK', 'kkkk', 'KKKK',
+    ], [
+        'BBBb', 'BBbc', 'LllK', 'LlkK', 'LlkK', 'BBBb', 'BBbc', 'LllK', 'LlkK', 'LlkK', 'kkkk', 'KKKK',
+    ])
+    a.map('t', ['BBBB', 'BbbC', 'LllK', 'kkkK'])
 
-    # The hips: a brass belt, and the specimen tags hanging from it on cord.
-    pants(s, 'lacquer', 6, 12)
-    s.waist.rows(6, 7.2, 'brass')
-    rivets(s.waist, 'brass', 'f', [(1.2, 6.6), (3.0, 6.6), (5.0, 6.6), (6.8, 6.6)], 0.45)
-    s.waist.rect('f', 4.6, 7.2, 6.6, 10.2, 'paper')
-    s.waist.rect('r', 1.0, 7.2, 3.0, 9.6, 'paper').rect('l', 1.0, 7.2, 3.0, 9.4, 'paper')
-    s.waist.rect('b', 1.2, 7.2, 3.0, 9.8, 'paper')
-    s.waist.rect('f', 5.2, 8.0, 6.0, 8.3, 'ink').rect('f', 5.2, 8.7, 6.0, 9.0, 'ink').rect('r', 1.4, 8.0, 2.6, 8.3, 'ink')
-    s.waist.rect('f', 5.4, 7.4, 5.8, 7.8, 'brass')
-    weave(s.waist, 'paper', 0.5, 'fbrl')
-    engraving(s.waist, 'lacquer', None, 0.5, 'border', 'fb', rows=(10.2, 12))
+    # Hips: a brass ring, two paper specimen tags hung on cord, short dark skirts. Legs: a brass ball at the knee, graphite below.
+    w = s.waist
+    w.map('f', ['BBBBBBBb', 'LllPPlkK', 'LlkPpkKK', 'lkkpplkK', 'kkkkkkKK'], y=7)
+    w.map('b', ['BBBBBBBb', 'LlkkllkK', 'LlkkkkkK', 'lkkkklkK', 'kkkkkkKK'], y=7)
+    w.map('r', ['BBBb', 'LlkK', 'LlkK', 'lkkK', 'kkKK'], y=7)
+    w.copy('r', 'l', flip=True)
+    w.notch('f', 'b', [0, 1, 0, 2, 2, 0, 1, 0])
+    w.notch('b', 'b', [0, 1, 0, 1, 1, 0, 1, 0])
+    g = s.leg
+    limb(g, [
+        'LllK', 'LlkK', 'LlkK', 'lkkK', 'BBBb', 'BBbc', 'LllK', 'LlkK', 'LlkK', 'lkkK', 'kkkK', 'KKKK',
+    ], [
+        'LllK', 'LbkK', 'LbkK', 'lbkK', 'BBBb', 'BBbc', 'LllK', 'LbkK', 'LbkK', 'lbkK', 'kkkK', 'KKKK',
+    ])
 
-    # The legs: knee joints in brass with pins, graphite plate above and below.
-    s.leg.rows(0, 5, 'plate')
-    engraving(s.leg, 'plate', None, 0.5, 'border', 'rlfb', rows=(0, 4.6))
-    s.leg.rows(5, 6.6, 'brass')
-    rivets(s.leg, 'brass', 'f', [(1.0, 5.8), (3.0, 5.8)], 0.5)
-    s.leg.rows(6.6, 11, 'lacquer')
-    trim(s.leg, 'brass', 11.2, 'rlfb', 0.4)
-    filigree(s.leg, 'brass', None, 0.7, 'f', rows=(6.8, 10.4))
-
-    # The feet: lacquer boots with a brass collar and a lit seam at the toe.
-    boots(s, 'lacquer', 4)
-    s.foot.rows(4, 5.4, 'brass')
-    engraving(s.foot, 'lacquer', None, 0.5, 'border', 'rlfb', rows=(5.4, 10))
-    trim(s.foot, 'brass', 10.4, 'rlfb', 0.35)
-    s.foot.rows(11, 12, 'under')
+    # Boots: lacquer with a brass collar and a rounded toe like a doll's shoe.
+    f = s.foot
+    limb(f, ['BBBb', 'LllK', 'LlkK', 'lkkK', 'kkkK', 'KKKK'], ['BBBb', 'LllK', 'LlkK', 'lkkK', 'kkkK', 'KKKK'], y=6)
+    f.notch('f', 'b', [1, 0, 0, 1])
+    f.notch('r', 'b', [0, 0, 0, 1])
+    f.shade('lacquer', faces='u')

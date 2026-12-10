@@ -105,7 +105,7 @@ def model_quads(model, textures):
     return quads
 
 
-def render(quads, matrix, size=256, scale=None, center=(8, 8, 8), shift=(0, 0), samples=2, background=(0, 0, 0, 0)):
+def render(quads, matrix, size=256, scale=None, center=(8, 8, 8), shift=(0, 0), samples=2, background=(0, 0, 0, 0), dim=0.46):
     """Draws the quads seen along -Z after turning them with the matrix. Returns an RGBA image."""
     center = np.array(center, dtype=float)
     turned = [((matrix @ (points - center).T).T, uv, texture, matrix @ normal) for points, uv, texture, normal in quads]
@@ -126,7 +126,7 @@ def render(quads, matrix, size=256, scale=None, center=(8, 8, 8), shift=(0, 0), 
         for points, uv, texture, normal in group:
             if normal[2] <= 1e-6:
                 continue
-            light = 0.46 + 0.54 * max(0.0, float(normal @ LIGHT) / (np.linalg.norm(normal) + 1e-9))
+            light = dim + (1 - dim) * max(0.0, float(normal @ LIGHT) / (np.linalg.norm(normal) + 1e-9))
             sx = side / 2 + (points[:, 0] * scale + shift[0]) * samples
             sy = side / 2 - (points[:, 1] * scale + shift[1]) * samples
             for a, b, c in ((0, 1, 2), (0, 2, 3)):

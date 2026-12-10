@@ -1,155 +1,739 @@
 """The handmade batch: six humble sets, each from one thing a person with nothing could work by hand."""
 
-from armor import armor, boots, cap, cracks, folds, grain, helm, hood, mottled, pants, plates, ragged, ribbed, scales, sleeves, speckle, sprinkle, stencil, torso, weave  # noqa: F401
+from armor import *  # noqa: F403
+
+
+def limb(p, f, r, b=None, l=None, y=0):
+    """Paints the four sides of an arm, leg or boot; the back and the inner side repeat the front and the outer side unless given."""
+    p.map('f', f, y=y).map('r', r, y=y).map('b', b or f, y=y).map('l', l or r, y=y)
 
 
 @armor('bonework')
 def bonework(s):
-    s.mat('bone', 0xE4DCC2, grit=0.3, depth=0.8).mat('cord', 0x5B4631, grit=0.4).mat('pit', 0x8F856C, grit=0.2)
-    cap(s, 'bone', 3)
-    s.head.rect('r', 5, 3, 8, 6, 'bone').rect('l', 0, 3, 3, 6, 'bone').rect('f', 0, 3, 1, 6, 'bone').rect('f', 7, 3, 8, 6, 'bone')
-    s.head.rect('f', 3, 3, 5, 5, 'bone', 0.3).px('f', 2, 2, 'pit', -1).px('f', 5, 2, 'pit', -1).rows(7, 8, 'cord', 0, 'rlb')
-    s.head.top('pit', -0.5, 3, 1, 5, 7)
-    cracks(s.head, 'bone', 2)
-    for y in (1, 3, 5, 7):
-        s.body.rows(y, y + 1, 'bone')
-        s.body.cut('f', 3, y, 5, y + 1) if y == 7 else None
-    s.body.rect('f', 3, 0, 5, 7, 'bone', 0.4).rect('b', 3, 0, 5, 12, 'bone', 0.4).top('bone')
-    for y in (2, 4, 6):
-        s.body.px('r', 1, y, 'cord').px('l', 2, y, 'cord').px('b', 1, y, 'cord').px('b', 6, y, 'cord')
-    for y in range(0, 12, 2):
-        s.body.px('b', 3, y, 'pit', -0.8).px('b', 4, y, 'pit', -0.8)
-    s.arm.rows(0, 3, 'bone').top('bone').rect('r', 1, 4, 3, 11, 'bone').rows(5, 6, 'cord').rows(9, 10, 'cord')
-    s.arm.px('r', 1, 1, 'pit', -1).px('r', 2, 1, 'pit', -1)
-    s.waist.rows(7, 8, 'cord')
-    for x in range(8):
-        s.waist.rect('f', x, 8, x + 1, 11 if x % 2 else 12, 'bone', 0.2 if x % 2 else -0.1)
-        s.waist.rect('b', x, 8, x + 1, 11 if x % 2 else 12, 'bone', 0.2 if x % 2 else -0.1)
-    s.leg.rect('f', 1, 0, 3, 9, 'bone').rect('r', 1, 1, 3, 8, 'bone').rows(2, 3, 'cord').rows(7, 8, 'cord')
-    s.foot.rows(8, 12, 'cord').under('cord').rect('f', 0, 10, 4, 12, 'bone').rect('r', 2, 10, 4, 12, 'bone').rows(7, 8, 'bone', 0, 'f')
-    weave(s.foot, 'cord', 0.8)
+    """A rib cage worn over bare skin. Curved ribs wrap the chest and meet at a sternum, the spine runs down the back, a scapula caps each
+    shoulder and long bones are lashed to the shins. Most of it is air, so the skin is the garment."""
+    # B bone, C cord, S socket, E the ember left in the eyes
+    s.ramp('bone', ['F6F0DA', 'DCD2B0', 'A99D7C', '5F5340'], 'BboD')
+    s.ramp('cord', ['B07C45', '7A4D29', '452A19'], 'Ccd')
+    s.dot('S', 0x1E150F).dot('E', 0xFFC24A)
+
+    # Skull: two deep sockets with a hot pinprick in each, a nose pit and a row of teeth over a short jaw.
+    h = s.head
+    h.shade('bone')
+    h.map('f', [
+        'BBBBBBbo',
+        'BbbbbbbD',
+        'bSSbbSSD',
+        'bSEbbESD',
+        'bbbSSbbD',
+        'obbSSbbD',
+        '.BDBDBD.',
+        '..bobo..',
+    ])
+    h.map('r', [
+        'BBBBbbbo',
+        'BbbbbbbD',
+        'bbbbbbSD',
+        'bbbSbbSD',
+        'bbbbbbbD',
+        'obbbbbbD',
+        '.oBBbDbD',
+        '..bbooD.',
+    ])
+    h.copy('r', 'l', flip=True)
+    h.map('b', [
+        'BBBBBBbo',
+        'BbbbSbbD',
+        'bbbSSbbD',
+        'bbbSbbbD',
+        'bbbbSbbD',
+        'obbbSbbD',
+        'obbbbbDD',
+        '.oDDDDD.',
+    ])
+    h.map('t', [
+        'BBBBBBBb',
+        'BbbbSbbD',
+        'BbbSSbbD',
+        'BbSSbbbD',
+        'BbbSSbbD',
+        'BbbbSbbD',
+        'bbbbbbbD',
+        'bbDDDDDD',
+    ])
+    h.outline('bone', faces='rflb', borders='b')
+
+    # Ribs: a collar bone, a sternum down the middle and four ribs that shorten towards the waist, bare skin between them.
+    b = s.body
+    b.map('f', [
+        'oBBBBBBo',
+        '.DbBbdD.',
+        'BBBBbbbd',
+        '.bbBbdd.',
+        'BBBBbbbd',
+        '.bbBbdd.',
+        '.BBBbbd.',
+        '..bBbd..',
+        '..BBbb..',
+        '...Bb...',
+        '...bd...',
+        '........',
+    ])
+    b.map('b', [
+        'oBBBBBBo',
+        '...BbD..',
+        '.BBBbbd.',
+        '...BbD..',
+        '.BBBbbd.',
+        '...BbD..',
+        '..BBbd..',
+        '...BbD..',
+        '...Bbd..',
+        '...bD...',
+        '...bd...',
+        '........',
+    ])
+    b.map('r', ['oBBo', 'bB.b', 'BBBb', 'B.b.', 'BBBb', 'b.b.', 'bBBo', '..b.', 'bBb.', '....', '....', '....'])
+    b.copy('r', 'l', flip=True)
+    b.map('t', ['BBBBBBBB', 'BbbbbbbD', 'bbbbbbbD', 'DDDDDDDD'])
+
+    # Shoulder blade over the shoulder, a cord lashing and a forearm bone with a knob at each end.
+    a = s.arm
+    limb(a, [
+        'BBBB', 'BbbD', 'oDDD', '.dd.', 'CcCc', '....', 'BBBo', '.bb.', '.bD.', '.bb.', 'BBBo', '....',
+    ], [
+        'BBBb', 'BbbD', 'bbDD', 'd.d.', 'CcCc', '....', 'BBBb', '.bo.', '.bD.', '.bo.', 'BBBb', '....',
+    ])
+    a.map('t', ['BBBB', 'BbbD', 'bbbD', 'DDDD'])
+    a.outline('bone', faces='rflb', borders='b', rows=(0, 4))
+
+    # Pelvis: a cord belt and two hip blades with the bare thigh showing in the gap, rib tips hanging from the belt.
+    w = s.waist
+    w.map('f', ['CcCcCcCd', 'BBBbbBBb', 'oBb..bBo', '.oB..Bo.', '..b..b..'], y=7)
+    w.map('b', ['CcCcCcCd', 'BBBBBBBb', 'oBbBBbBo', '.oBbbBo.', '...bb...'], y=7)
+    w.map('r', ['CcCd', 'BBBb', 'oBbD', '.oB.', '..b.'], y=7)
+    w.copy('r', 'l', flip=True)
+
+    # Kneecap above a lashed shin bone, the thigh bare.
+    g = s.leg
+    limb(g, [
+        '....', '....', 'CcCc', '....', '.BB.', 'BBBo', 'obbD', '.bD.', 'CcCc', '.bD.', 'CcCc', '.bD.',
+    ], [
+        '....', '....', 'CcCc', '....', '.BB.', 'BBbo', 'obbD', '.bD.', 'CcCc', '.bD.', 'CcCc', '.bD.',
+    ])
+    g.outline('bone', faces='rflb', borders='b', rows=(4, 7))
+
+    # Boots: cord wrapped round the foot in bands with a bone toe cap.
+    f = s.foot
+    limb(f, ['cCCc', 'dcdc', 'CCCC', 'dcdd', 'BBBo', 'dddd'], ['cCCc', 'dcdc', 'CCCC', 'dcdd', 'BBbo', 'dddd'], y=6)
+    f.shade('cord', faces='u')
 
 
 @armor('barkhide')
 def barkhide(s):
-    s.mat('bark', 0x6C4A2A, grit=0.4).mat('wood', 0xBA8E58, grit=0.3).mat('moss', 0x5E8F3A, grit=0.4).mat('cord', 0x3F2E1C, grit=0.3)
-    cap(s, 'bark', 4)
-    grain(s.head, 'bark', 1.2)
-    s.head.rows(3, 4, 'wood').top('wood', 0, 2, 2, 6, 6).top('bark', -0.6, 3, 3, 5, 5)
-    s.hat.top('moss', 0, 0, 0, 3, 2).px('b', 2, 1, 'moss').px('r', 5, 0, 'moss')
-    torso(s, 'bark')
-    grain(s.body, 'bark', 1.2)
-    s.body.cut('f', 3, 0, 5, 2).rect('f', 3, 2, 5, 12, 'cord', -0.3).rows(11, 12, 'wood').rect('b', 0, 0, 3, 2, 'moss').rect('b', 5, 3, 7, 5, 'moss')
-    for y in (3, 6, 9):
-        s.body.px('f', 3, y, 'wood').px('f', 4, y, 'wood')
-    s.arm.rows(0, 3, 'bark').top('moss')
-    grain(s.arm, 'bark', 1.2)
-    s.arm.rows(2, 3, 'wood')
-    s.waist.rows(7, 8, 'cord')
-    s.leg.rect('f', 0, 0, 4, 10, 'bark').rect('r', 0, 0, 4, 10, 'bark').top('bark')
-    grain(s.leg, 'bark', 1.2)
-    s.leg.rows(9, 10, 'wood', 0, 'fr').rows(4, 5, 'cord', 0, 'lb').rows(1, 2, 'cord', 0, 'lb')
-    boots(s, 'wood', 9)
-    grain(s.foot, 'wood')
-    s.foot.rows(8, 9, 'cord', 0, 'rf')
+    """A coat of split bark, shard over shard. The front is laced open over pale wood, moss grows where the rain runs off, a sap knot
+    glows amber on the chest and the shoulders end in the cut face of a log with its rings showing."""
+    # K bark, W pale wood, M moss, S and T the sap
+    s.ramp('bark', ['B98A4E', '8A5E34', '5A3B21', '311F12'], 'KkxX')
+    s.ramp('wood', ['F4D595', 'D4A864', '9A6C3C'], 'Wwv')
+    s.ramp('moss', ['BCE266', '68A63A', '326A28'], 'Mmq')
+    s.dot('S', 0xFFD24A).dot('T', 0xE5701A)
+
+    # Helm: a bark mask with two eye slits cut clean through, a sap knot on the brow, a moss beard. The crown is a log end.
+    h = s.head
+    h.shade('bark')
+    h.map('f', [
+        'KKkkkkkx',
+        'KkkSTkkX',
+        'kkxTxxkX',
+        'k..xx..x',
+        'KkxkkxkX',
+        'KkMMmmkx',
+        '.kmMMmq.',
+        '..qmmq..',
+    ])
+    h.map('r', [
+        'KKkkkkkx',
+        'Kkxkkxkx',
+        'kkkxkkxx',
+        'kxkkkxkx',
+        'kkkxkkkx',
+        'KkMMkkkx',
+        '.kmMkxx.',
+        '..qmmq..',
+    ])
+    h.copy('r', 'l', flip=True)
+    h.map('b', [
+        'KKkkkkkx',
+        'Kkxkxkkx',
+        'kkxkkxkx',
+        'kxkkxkkx',
+        'kkkxkkxx',
+        'kxkkMMkx',
+        'kkxkmMkx',
+        '.xkkqqx.',
+    ])
+    h.map('t', [
+        'KKKKKKKk',
+        'KWWWWWWk',
+        'kWwwwwWx',
+        'kwvvvwwx',
+        'kwvWvwwx',
+        'kwvvvwwx',
+        'kWwwwWwx',
+        'kkxxxxxX',
+    ])
+    h.outline('bark', faces='rflb', borders='b')
+
+    # Coat: bark shards both sides, a pale wood opening laced with cord, a lit sap knot on the left breast, moss low on the right.
+    b = s.body
+    b.shade('bark')
+    b.map('f', [
+        'KKKkWwxx',
+        'KkkkWwxx',
+        'xxxxWwXX',
+        'KSTkWwxx',
+        'kTTkWwxx',
+        'xxxxWwXX',
+        'KkkkWwxx',
+        'kkkkWwxx',
+        'xxxxWwXX',
+        'kkkkWwmm',
+        'kkkkvvmq',
+        'kkkkkkqx',
+    ])
+    b.map('b', [
+        'KKKkkkxx',
+        'KkkkkkxX',
+        'xxxxxxXX',
+        'KkkkkkxX',
+        'kkkkkkxX',
+        'xxxxxxXX',
+        'KkkkkkxX',
+        'kkkkkkxX',
+        'xxxxxxXX',
+        'kkkkkMmX',
+        'kkkkkmqX',
+        'kkkkkkxx',
+    ])
+    b.notch('f', 'b', [2, 1, 3, 0, 0, 2, 1, 2])
+    b.notch('b', 'b', [1, 3, 1, 2, 3, 1, 2, 1])
+    b.map('r', ['KKkx', 'Kkxx', 'kkkx', 'kxkx', 'kkxX', 'kxkx', 'kkxx', 'xkkx', 'kkxX', 'kxMm', 'xkmq', 'kxxx'])
+    b.copy('r', 'l', flip=True)
+    b.notch('r', 'b', [2, 1, 2, 1])
+    b.notch('l', 'b', [1, 2, 1, 2])
+    b.map('t', ['KKKKKKKK', 'KkkkkkkX', 'kkkkkkkX', 'xxxxxxxX'])
+    b.outline('bark', faces='fbrl', borders='b', rows=(8, 12))
+
+    # Shoulders end in the cut face of a log: pale rings, a dark rim. Bark bracer low on the bare forearm.
+    a = s.arm
+    limb(a, [
+        'KWWK', 'WwwW', 'WvvW', 'kwwk', 'KkxX', '....', '....', '....', '....', 'Kkxk', 'kxXx', 'xXXx',
+    ], [
+        'KWWK', 'WwvW', 'WvwW', 'kwwk', 'KkxX', '....', '....', '....', '....', 'Kkxk', 'kxXx', 'xXXx',
+    ])
+    a.map('t', ['KKKK', 'KWWk', 'kWwx', 'xxxx'])
+
+    # Chaps of loose shards: the thigh stays bare behind them, a pale wooden knee and a moss tuft.
+    w = s.waist
+    w.map('f', ['XXXXXXXX', 'KkkxxkkK', 'kxk..kxk', 'kk....kk', 'xk....kx'], y=7)
+    w.map('b', ['XXXXXXXX', 'KkkxkxkK', 'kxkkxkxk', 'kxkkkkxk', 'xkxkkxkx'], y=7)
+    w.map('r', ['XXXX', 'Kkxx', 'kkxx', 'kxkx', 'xkxx'], y=7)
+    w.copy('r', 'l', flip=True)
+    g = s.leg
+    limb(g, [
+        'KkxK', 'kxkx', 'Kkxk', 'kxkx', 'WWww', 'wvvw', 'kxMm', 'xkmq', 'kkxx', 'xkkx', 'kxkx', 'xxxx',
+    ], [
+        'KkxK', 'kxkx', 'Kkxk', 'kxkx', 'WWww', 'wvvw', 'kxMm', 'xkmq', 'kkxx', 'xkkx', 'kxkx', 'xxxx',
+    ])
+    f = s.foot
+    limb(f, ['KkkK', 'kxkx', 'Kkkx', 'XXXX', 'xXxX', 'XXXX'], ['KkkK', 'kxkx', 'kkkx', 'XXXX', 'xXxX', 'XXXX'], y=6)
+    f.shade('bark', faces='u')
 
 
 @armor('reedweave')
 def reedweave(s):
-    s.mat('reed', 0xCDB862, grit=0.3).mat('green', 0x8CA648, grit=0.3).mat('cord', 0x7B5B2F, grit=0.3)
-    cap(s, 'reed', 2)
-    weave(s.head, 'reed')
-    s.hat.rows(1, 3, 'reed', 0.2).top('reed', 0.3).top('green', 0.2, 3, 3, 5, 5)
-    weave(s.hat, 'reed')
-    s.hat.rows(2, 3, 'green')
-    torso(s, 'reed')
-    weave(s.body, 'reed')
-    s.body.cut('f', 3, 0, 5, 2).rows(0, 1, 'green').rows(11, 12, 'green').rect('f', 2, 1, 3, 3, 'green').rect('f', 5, 1, 6, 3, 'green')
-    sleeves(s, 'reed', 0, 4)
-    weave(s.arm, 'reed')
-    s.arm.rows(3, 4, 'green')
-    s.waist.rows(7, 8, 'cord').rows(8, 12, 'reed')
-    s.leg.rows(0, 4, 'reed').top('reed')
-    ribbed(s.waist, 'reed', 1.1)
-    ribbed(s.leg, 'reed', 1.1)
-    ragged(s.leg, 4, 'green')
-    s.foot.rows(11, 12, 'reed').under('reed').rows(8, 9, 'cord', 0, 'rf').rows(10, 11, 'cord', 0, 'f').rows(6, 7, 'green')
+    """River reed woven in two directions: a conical rain hat, a crossed-strap jerkin that leaves the arms bare and a long skirt of
+    hanging reeds bound with cord. Pale yellow reed, green where it is still fresh."""
+    # R dry reed, G fresh green reed, C cord
+    s.ramp('reed', ['F1E39B', 'D5BF62', 'A28D3E', '62561F'], 'RrdD')
+    s.ramp('green', ['B6D85E', '7FA83F', '49702C'], 'Ggq')
+    s.ramp('cord', ['B8793C', '81502A', '482C17'], 'Ccx')
+
+    # Hat: a cone seen from the side, woven courses stepping out from the apex to a wide brim that shades the open face.
+    h = s.head
+    h.shade('reed')
+    h.map('f', [
+        '...RR...',
+        '..RrrD..',
+        '.RrdrdD.',
+        'RrGgrGgD',
+        'RRRRRRRD',
+        'dddddddd',
+        '.c....c.',
+        '.x....x.',
+    ])
+    h.map('r', [
+        '...RRr..',
+        '..RrrdD.',
+        '.RrdrdrD',
+        'RrGgrGgD',
+        'RRRRRRRD',
+        'dddddddd',
+        '.c.....c',
+        '.x.....x',
+    ])
+    h.copy('r', 'l', flip=True)
+    h.map('b', [
+        '...RR...',
+        '..RrrD..',
+        '.RrGrdD.',
+        'RrrgGrrD',
+        'RRRRRRRD',
+        'dddddddd',
+        '.r....d.',
+        '........',
+    ])
+    h.map('t', [
+        'dddddddd',
+        'dRRRRRRD',
+        'dRrrrrdD',
+        'dRrddrdD',
+        'dRrddrdD',
+        'dRrrrrdD',
+        'dRrrrrdD',
+        'dddddddd',
+    ])
+    h.outline('reed', faces='rflb', borders='b', rows=(0, 5))
+
+    # Jerkin: woven rows, two green cords crossed over the chest, a plunging neck, the reed ends hanging free at the hem.
+    b = s.body
+    b.shade('reed')
+    b.checker('reed', 1, faces='fb')
+    b.map('f', [
+        '.RR..RR.',
+        'RrrGgrrD',
+        'RrGgGgrD',
+        'rrrGGgrd',
+        'rrGgrGgd',
+        'rGgrrrGg',
+        'rgrrrrgG',
+        'drrrrrrd',
+        'CCCCCCCC',
+        'RrRrRrRd',
+        'RrRrRrRd',
+        'rdr.rdr.',
+    ])
+    b.map('b', [
+        'RRRRRRRR',
+        'RrrrrrrD',
+        'rGgrrGgd',
+        'rrGgGgrd',
+        'rrrGgrrd',
+        'rrGgGgrd',
+        'rGgrrGgd',
+        'drrrrrrd',
+        'CCCCCCCC',
+        'RrRrRrRd',
+        'RrRrRrRd',
+        'rdr.rdr.',
+    ])
+    b.map('r', ['RRRr', 'RrrD', 'rGgd', 'rrrd', 'rrgd', 'rrrd', 'rrrd', 'drrd', 'CCCC', 'RrRd', 'RrRd', 'rdr.'])
+    b.copy('r', 'l', flip=True)
+    b.map('t', ['RRRRRRRR', 'RrrrrrrD', 'rrrrrrrd', 'dddddddd'])
+    b.outline('reed', faces='fb', borders='b', rows=(11, 12))
+
+    # Arms bare. A reed strap over each shoulder and a woven cuff on the wrist.
+    a = s.arm
+    limb(a, [
+        'RRrr', 'rGGd', 'dGgd', '....', '....', '....', '....', '....', '....', 'CCCC', 'rGgd', 'dddd',
+    ], [
+        'RRrr', 'rGgd', 'dGgd', '....', '....', '....', '....', '....', '....', 'CCCC', 'rGgd', 'dddd',
+    ])
+    a.map('t', ['RRRR', 'RrrD', 'rrrd', 'dddd'])
+
+    # Skirt: long reeds hung from the cord belt, uneven in length and tipped green, a bound band half way down.
+    w = s.waist
+    w.map('f', ['CCcCCcCC', 'RrRrRrRd', 'RrRrRrRd', 'ccccccc.', 'RrGrRgRd'], y=7)
+    w.map('b', ['CCcCCcCC', 'RrRrRrRd', 'RrRrRrRd', 'ccccccc.', 'RrRrRrRd'], y=7)
+    w.map('r', ['CCcC', 'RrRd', 'RrRd', 'cccc', 'RrRd'], y=7)
+    w.copy('r', 'l', flip=True)
+    w.notch('f', 'b', [1, 0, 2, 0, 1, 0, 2, 1])
+    w.notch('b', 'b', [0, 2, 1, 2, 0, 2, 1, 0])
+    w.notch('r', 'b', [1, 0, 2, 0])
+    w.notch('l', 'b', [0, 2, 0, 1])
+    g = s.leg
+    limb(g, [
+        'RrRd', 'RrRd', 'RrGd', 'RrRd', 'rdrd', 'CCCC', 'rGgd', 'rGgd', 'CCCC', 'rrrd', 'dddd', 'dddd',
+    ], [
+        'RrRd', 'RrRd', 'RrGd', 'RrRd', 'rdrd', 'CCCC', 'rGgd', 'rGgd', 'CCCC', 'rrrd', 'dddd', 'dddd',
+    ])
+    g.notch('f', 'b', [0, 0, 0, 0])
+    f = s.foot
+    limb(f, ['CCCC', 'rGgd', 'RrrD', 'CCCC', 'rrrd', 'dddd'], ['CCCC', 'rGgd', 'RrrD', 'CCCC', 'rrrd', 'dddd'], y=6)
+    f.shade('reed', faces='u')
 
 
 @armor('rawhide')
 def rawhide(s):
-    s.mat('hide', 0x9B6C44, grit=0.4).mat('fur', 0xDBC7A2, grit=0.5).mat('stitch', 0x3B2818, grit=0.1).mat('patch', 0xB98758, grit=0.35)
-    hood(s, 'hide')
-    mottled(s.head, 'hide')
-    s.head.rect('f', 0, 1, 8, 2, 'fur').rect('f', 0, 2, 1, 8, 'fur').rect('f', 7, 2, 8, 8, 'fur')
-    for y in (1, 3, 5):
-        s.head.px('b', 4, y, 'stitch')
-    torso(s, 'hide')
-    mottled(s.body, 'hide')
-    s.body.rows(0, 2, 'fur').rect('f', 1, 5, 3, 8, 'patch').rect('b', 4, 4, 7, 7, 'patch')
-    for y in range(2, 12, 2):
-        s.body.px('f', 4, y, 'stitch')
-    for x, y in ((0, 5), (3, 6), (1, 8), (2, 4)):
-        s.body.px('f', x, y, 'stitch')
-    for x, y in ((4, 3), (7, 5), (5, 7), (3, 6)):
-        s.body.px('b', x, y, 'stitch')
-    sleeves(s, 'hide', 0, 10)
-    mottled(s.arm, 'hide')
-    s.arm.rows(9, 10, 'fur').rect('r', 1, 4, 3, 7, 'patch').px('r', 0, 5, 'stitch').px('r', 3, 5, 'stitch').top('fur')
-    pants(s, 'hide', 7, 10)
-    mottled(s.leg, 'hide')
-    s.waist.rows(7, 8, 'stitch').rows(8, 9, 'fur')
-    s.leg.rect('f', 1, 4, 3, 7, 'patch').px('f', 0, 5, 'stitch').px('f', 3, 5, 'stitch')
-    boots(s, 'hide', 4)
-    s.foot.rows(4, 6, 'fur').rows(11, 12, 'stitch').px('f', 1, 8, 'stitch').px('f', 2, 9, 'stitch')
+    """A hunter's jacket: one hide wrapped across the chest and laced down the side, a thick fur mantle on the shoulders, patched and
+    stitched, with fur cuffs and a fur-lined hood that hangs in a point at the back."""
+    # H hide, F fur, S stitch
+    s.ramp('hide', ['E0A870', 'B07848', '7C4F2E', '482C1B'], 'HhrR')
+    s.ramp('fur', ['FFF6E2', 'E6D2AA', 'B49A74', '7A6448'], 'FfgG')
+    s.dot('S', 0x2A180D).dot('P', 0xCE9A62)
+
+    # Hood: hide over the crown with a ring of shaggy fur round an open face, the stitched seam down the middle.
+    h = s.head
+    h.shade('hide')
+    h.map('f', [
+        'HHHhhHhr',
+        'HhhShShr',
+        'FFFFFFFg',
+        'Ff....fg',
+        'Fg....fg',
+        'Ff....Gg',
+        'FFf..fFg',
+        'gGFFFFGG',
+    ])
+    h.map('r', [
+        'HHHhhhhr',
+        'HhhhhhhR',
+        'FFFfhhhr',
+        'FFFFfhFg',
+        'FfgFFFFg',
+        'FFgfFfGg',
+        'FfgFFGgG',
+        'gGgGGGGG',
+    ])
+    h.copy('r', 'l', flip=True)
+    h.map('b', [
+        'HHHhShhr',
+        'HhhhShhr',
+        'hhhhShhR',
+        'hhhrShrR',
+        'hhrrSrrR',
+        '.hrrSrrR',
+        '..rrSrR.',
+        '...rSR..',
+    ])
+    h.map('t', [
+        'HHHHHHHh',
+        'HhhhShhr',
+        'HhhhShhr',
+        'HhhhShhr',
+        'HhhhShhr',
+        'hhhhShhr',
+        'hhhrSrrR',
+        'rrrrrrrR',
+    ])
+    h.outline('hide', faces='rflb', borders='b', rows=(0, 7))
+
+    # Jacket: a hide that wraps from the left shoulder across to the right hip with a fur edge and lacing down the side.
+    b = s.body
+    b.shade('hide')
+    b.map('f', [
+        'FFFFhhHh',
+        'FfFFFhhr',
+        'hFfFFhrR',
+        'hhFfFFrR',
+        'hhhFfFFr',
+        'hPPhFfFr',
+        'hPShhFFr',
+        'hhhhhFFR',
+        'hhhhhhFF',
+        'SrSrSrSr',
+        'rrrhhrrR',
+        'rRrrRrrR',
+    ])
+    b.map('b', [
+        'HHHHHHHh',
+        'HhhhShhr',
+        'hhhhShhr',
+        'hPPhShhr',
+        'hPShSrhr',
+        'hhhhSrhR',
+        'hhhhSrrR',
+        'hhhhSrrR',
+        'hhrhSrrR',
+        'SrSrSrSr',
+        'rrrhShrR',
+        'rRrrSrrR',
+    ])
+    b.map('r', ['FFfh', 'FfFh', 'hFFr', 'hhFF', 'SShr', 'hhhR', 'Shhr', 'hhhR', 'hhrR', 'SrSr', 'rrhR', 'rRrR'])
+    b.copy('r', 'l', flip=True)
+    b.notch('f', 'b', [1, 2, 0, 0, 1, 2, 3, 2])
+    b.notch('b', 'b', [2, 1, 2, 1, 0, 1, 2, 3])
+    b.map('t', ['FFFFFFFF', 'FffffffG', 'hhhhhhhr', 'rrrrrrrR'])
+    b.outline('hide', faces='fb', borders='b', rows=(9, 12))
+
+    # Fur mantle over each shoulder, a patch and a stitched cuff of fur; the forearm is bare between.
+    a = s.arm
+    limb(a, [
+        'FFFF', 'FfgF', 'fgGg', 'GGgG', '....', '....', '....', '....', '....', 'FFFf', 'FfFg', 'gGgG',
+    ], [
+        'FFFF', 'FfFg', 'fFgG', 'GgGG', '....', '....', '....', '....', '....', 'FFFf', 'FfFg', 'gGgG',
+    ])
+    a.map('t', ['FFFF', 'FffG', 'fffG', 'GGGG'])
+    a.outline('fur', faces='rflb', borders='b', rows=(0, 4), light=0, dark=3)
+
+    # Kilt strip of fur front and back with the sides bare, thighs bare, lashed shins and fur-topped boots.
+    w = s.waist
+    w.map('f', ['SrSrSrSr', '..FFFF..', '..FfFg..', '...gG...', '........'], y=7)
+    w.map('b', ['SrSrSrSr', '..FFFF..', '..FfFg..', '...gG...', '........'], y=7)
+    w.map('r', ['SrSr', '....', '....', '....', '....'], y=7)
+    w.copy('r', 'l', flip=True)
+    g = s.leg
+    limb(g, [
+        'HhhR', 'HhSR', 'hhSr', 'hhSr', 'FFFf', 'FfgG', 'hhhr', 'SSSS', 'HhhR', 'hhhR', 'SSSS', 'rrrR',
+    ], [
+        'HhhR', 'hhSR', 'hhSr', 'hhhr', 'FFFf', 'FfgG', 'hhhr', 'SSSS', 'HhhR', 'hhhR', 'SSSS', 'rrrR',
+    ])
+    f = s.foot
+    limb(f, ['FFFF', 'FfgG', 'HhhR', 'hhrR', 'hrrR', 'RRRR'], ['FFFF', 'FfgG', 'HhhR', 'hhrR', 'hrrR', 'RRRR'], y=6)
+    f.shade('hide', faces='u')
 
 
 @armor('kilnware')
 def kilnware(s):
-    s.mat('clay', 0xB7613A, grit=0.3).mat('glaze', 0xE3A86B, shine=0.4, grit=0.15).mat('cord', 0x3C2B22, grit=0.3)
-    helm(s, 'clay', 'slit')
-    cracks(s.head, 'clay', 4)
-    s.head.rows(0, 1, 'glaze').rows(7, 8, 'glaze').top('glaze', 0, 2, 2, 6, 6)
-    s.hat.rect('r', 3, 3, 5, 6, 'clay').rect('l', 3, 3, 5, 6, 'clay').px('r', 4, 4, 'cord').px('l', 3, 4, 'cord')
-    s.body.rect('f', 1, 1, 7, 10, 'clay').rect('f', 0, 3, 8, 8, 'clay').rect('b', 1, 1, 7, 10, 'clay').rect('b', 0, 3, 8, 8, 'clay')
-    cracks(s.body, 'clay', 4, 'fb')
-    s.body.rect('f', 1, 5, 7, 6, 'glaze').rect('b', 1, 5, 7, 6, 'glaze').rows(4, 5, 'cord', 0, 'rl').rows(7, 8, 'cord', 0, 'rl')
-    s.body.rect('f', 0, 0, 1, 2, 'cord').rect('f', 7, 0, 8, 2, 'cord').rect('b', 0, 0, 1, 2, 'cord').rect('b', 7, 0, 8, 2, 'cord')
-    s.arm.rows(0, 4, 'clay').top('glaze').rows(3, 4, 'glaze')
-    cracks(s.arm, 'clay', 2)
-    s.waist.rows(7, 8, 'cord')
-    for x in range(8):
-        s.waist.rect('f', x, 8, x + 1, 11 if x % 3 == 1 else 12, 'clay', 0.3 if x % 2 else -0.2)
-        s.waist.rect('b', x, 8, x + 1, 11 if x % 3 == 2 else 12, 'clay', 0.3 if x % 2 else -0.2)
-    s.leg.rect('f', 0, 4, 4, 10, 'clay').rect('r', 1, 5, 4, 9, 'clay').rows(3, 4, 'cord').rows(9, 10, 'cord', 0, 'lb').rect('f', 0, 6, 4, 7, 'glaze')
-    boots(s, 'clay', 9)
-    s.foot.rows(9, 10, 'glaze')
+    """Fired clay worn as a set of pots. The cuirass is a round-bellied amphora with a lipped neck, the shoulders are bowls turned over,
+    the glaze has run in drips from every rim and the fire still shows red in the cracks."""
+    # C clay, G glaze, E the fire in the cracks
+    s.ramp('clay', ['F0955C', 'C96B3C', '964A2B', '5C2C1A'], 'CcdD')
+    s.ramp('glaze', ['FFF1C4', 'F0CC86', 'BE8E4A'], 'Ggz')
+    s.dot('E', 0xFF4A1C).dot('K', 0x2B1810)
+
+    # Helm: a bowl with a glazed lip, one wide visor slit that burns at its edge and a crack running down from the crown.
+    h = s.head
+    h.shade('clay')
+    h.map('f', [
+        'GGGGGGGz',
+        'Gggggggz',
+        'CCcEcCcd',
+        'ccKKKKKd',
+        'CcEKKKEd',
+        'ccdcccdd',
+        'ccccdcdd',
+        '.dddddD.',
+    ])
+    h.dots('f', 'g', (1, 1)).dots('f', 'E', (3, 5))
+    h.map('r', [
+        'GGGGGGGz',
+        'Gggggggz',
+        'CCcCEcCd',
+        'ccccKKKd',
+        'CcEcKKKd',
+        'ccdcccdd',
+        'ccccdcdd',
+        '.dddddD.',
+    ])
+    h.copy('r', 'l', flip=True)
+    h.map('b', [
+        'GGGGGGGz',
+        'Gggggggz',
+        'CCcCEcCd',
+        'ccCcEccd',
+        'CcCEEcdd',
+        'ccdcEcdd',
+        'ccccdcdd',
+        '.dddddD.',
+    ])
+    h.map('t', [
+        'GGGGGGGG',
+        'Gggggggz',
+        'GgCCCCgz',
+        'GgCccCgz',
+        'GgCccCgz',
+        'GgCCCCgz',
+        'Gggggggz',
+        'zzzzzzzz',
+    ])
+    h.outline('clay', faces='rflb', borders='b')
+
+    # Amphora: a lipped neck ring, a fat belly with the glaze run down it in drips, cracks that glow, a foot ring at the hem.
+    b = s.body
+    b.shade('clay')
+    b.map('f', [
+        '.GGGGGG.',
+        'cGggggzc',
+        'CCGgGgcd',
+        'CcgGzgcd',
+        'CGgcEczd',
+        'CgzCcEcd',
+        'CcCcdcdd',
+        'CCcEcdcd',
+        'CcdEcddd',
+        'cCcdcdDd',
+        'cdGGGGdD',
+        '.dDDDDD.',
+    ])
+    b.map('b', [
+        '.GGGGGG.',
+        'cGggggzc',
+        'CCcGgccd',
+        'CcGgzgcd',
+        'CCcgcEcd',
+        'CcCcEccd',
+        'CcCEcdcd',
+        'CCcEcdcd',
+        'CcdcddDd',
+        'cCcdcdDd',
+        'cdGGGGdD',
+        '.dDDDDD.',
+    ])
+    b.map('r', ['GGGG', 'Gggz', 'CGgd', 'CgzD', 'CcEd', 'CcEd', 'CcDd', 'CEcd', 'CcdD', 'cdDD', 'GGGD', 'DDDD'])
+    b.copy('r', 'l', flip=True)
+    b.map('t', ['GGGGGGGG', 'GCCCCCCz', 'Gccccccz', 'zzzzzzzz'])
+    b.notch('f', 'b', [2, 1, 0, 0, 0, 0, 1, 2])
+    b.notch('b', 'b', [2, 1, 0, 0, 0, 0, 1, 2])
+    b.notch('f', 't', [2, 0, 0, 0, 0, 0, 0, 2])
+    b.outline('clay', faces='fb', borders='bt')
+
+    # Bowls turned over for shoulders with glaze dripping from the rim, a banded forearm bare above the cuff.
+    a = s.arm
+    limb(a, [
+        'GGGG', 'CcCd', 'CGgc', 'czgd', '....', '....', '....', '....', 'dDDd', 'GGGG', 'CcCd', 'dddd',
+    ], [
+        'GGGG', 'CcCd', 'CcGc', 'cGzd', '....', '....', '....', '....', 'dDDd', 'GGGG', 'CcCd', 'dddd',
+    ])
+    a.map('t', ['GGGG', 'Gggz', 'Gggz', 'zzzz'])
+    a.outline('clay', faces='rflb', borders='b', rows=(1, 4))
+
+    # Tassets cut from a broken jar, jagged, a pot for each knee, shins banded.
+    w = s.waist
+    w.map('f', ['dDDDDDDd', 'CcCcdcdd', 'CcEcdcdd', '.ccdcdD.', '..cd.dd.'], y=7)
+    w.map('b', ['dDDDDDDd', 'CcCcdcdd', 'CcdEdcdd', '.ccdcdD.', '..cd.dd.'], y=7)
+    w.map('r', ['dDDd', 'CcCd', 'CEcd', 'cdcd', '.cd.'], y=7)
+    w.copy('r', 'l', flip=True)
+    g = s.leg
+    limb(g, [
+        'GGGG', 'CcCd', 'CcEd', 'cdcd', 'GGGG', 'CcCd', 'CcEd', 'dDDd', 'cCcd', 'dddd', 'cCcd', 'dDDd',
+    ], [
+        'GGGG', 'CcCd', 'CcEd', 'cdcd', 'GGGG', 'CcCd', 'CcEd', 'dDDd', 'cCcd', 'dddd', 'cCcd', 'dDDd',
+    ])
+    f = s.foot
+    limb(f, ['GGGG', 'CcCd', 'CcEd', 'cddd', 'dDDd', 'DDDD'], ['GGGG', 'CcCd', 'CcEd', 'cddd', 'dDDd', 'DDDD'], y=6)
+    f.shade('clay', faces='u')
 
 
 @armor('fieldstone')
 def fieldstone(s):
-    s.mat('stone', 0x8C8F92, grit=0.45).mat('mortar', 0x4E5155, grit=0.2).mat('moss', 0x6C9147, grit=0.4).mat('twine', 0x7C6341, grit=0.3)
+    """Armour a farmer could build from the stones he pulled out of a field, laid dry with no cut or shaping: a boulder on each
+    shoulder, a wall of cobbles on the chest, moss in the joints and twine holding it on."""
+    # S stone, J joint, M moss, T twine
+    s.ramp('stone', ['D2D4D6', 'A2A6AA', '70757B', '454A50'], 'SsnN')
+    s.ramp('moss', ['A4D058', '5F9A36', '326228'], 'Mmq')
+    s.ramp('twine', ['E0C080', 'B08C4C', '6E532A'], 'Ttu')
+    s.dot('J', 0x23262A)
 
-    def stones(part, faces='rflb'):
-        part.shade(lambda face, x, y, along: -1.6 if (y % 3 == 2 or (along + (y // 3) * 2) % 4 == 3) else 0.25, 'stone', faces)
-        mottled(part, 'stone', 0.7, faces)
+    # Helm: one slab brow over a dark slot with the stones laid above it and moss in the cracks.
+    h = s.head
+    h.shade('stone')
+    h.map('f', [
+        'SSsJSsSn',
+        'SssJssJn',
+        'SSSSSSSN',
+        'nnnnnnnN',
+        'JJJJJJJJ',
+        'sJSSJsSn',
+        'sJSsJssn',
+        '.JnnJnN.',
+    ])
+    h.map('r', [
+        'SSsJSssn',
+        'SssJsJsn',
+        'SSSSSSSN',
+        'nnnnnnnN',
+        'JJJJJJJJ',
+        'sJSsJSsn',
+        'sJssJssn',
+        '.JnnJnN.',
+    ])
+    h.copy('r', 'l', flip=True)
+    h.map('b', [
+        'SSsJSsSn',
+        'SssJssJn',
+        'sJSSJsSn',
+        'sJSsJssn',
+        'MMJSSJsn',
+        'mMJsnJnn',
+        'sJnnJnnn',
+        '.JnnJnN.',
+    ])
+    h.map('t', [
+        'SSsJSssn',
+        'SJsSJssn',
+        'sSSJSsMm',
+        'sJsSJMmq',
+        'SSsJSsMm',
+        'sJSsJsss',
+        'sSsSJsnn',
+        'nnnnnnnN',
+    ])
+    h.dots('f', 'M', (0, 4)).dots('f', 'm', (1, 4))
+    h.outline('stone', faces='rflb', borders='b')
 
-    helm(s, 'stone', 'open')
-    stones(s.head)
-    s.head.top('moss', 0, 0, 0, 4, 3).top('moss', 0, 5, 5, 8, 8)
-    torso(s, 'stone')
-    stones(s.body)
-    for n in range(8):
-        s.body.px('f', n, 2 + n, 'twine').px('f', 7 - n, 2 + n, 'twine').px('b', n, 2 + n, 'twine').px('b', 7 - n, 2 + n, 'twine')
-    s.body.rect('b', 0, 0, 4, 1, 'moss')
-    sleeves(s, 'stone', 0, 4)
-    stones(s.arm)
-    s.arm.rows(4, 5, 'twine').top('moss')
-    s.waist.rows(7, 8, 'twine').rows(8, 12, 'stone')
-    s.leg.rows(0, 9, 'stone').top('stone')
-    stones(s.waist)
-    stones(s.leg)
-    s.leg.rows(4, 5, 'twine')
-    boots(s, 'stone', 6)
-    stones(s.foot)
-    s.foot.rows(6, 7, 'twine')
+    # Cuirass: a dry wall with bigger stones low down, a diagonal of twine, one boulder in the middle of the chest, moss at the joints.
+    b = s.body
+    b.shade('stone')
+    b.map('f', [
+        'SSJSsJSs',
+        'SsJSsJSn',
+        'JJJJJJJJ',
+        'SsSJSSsJ',
+        'SssJSssJ',
+        'JJJTJJJJ',
+        'sSSStsSn',
+        'SSsSSTnN',
+        'JJJJJJtJ',
+        'SSSsJSSn',
+        'SsSsJSsn',
+        'nnnNNnnN',
+    ])
+    b.map('f', ['_SSS_', '_SssN_'], x=1, y=3)
+    b.map('f', ['MmmM', 'mMqm'], x=0, y=8)
+    b.map('b', [
+        'SSJSsJSs',
+        'SsJSsJSn',
+        'JJJJJJJJ',
+        'sSSJSsSn',
+        'sssJSssn',
+        'JJJJJJJJ',
+        'SSsJSSsn',
+        'SssJSsnN',
+        'JJJJJJJJ',
+        'sSSJSsSn',
+        'SssJSssn',
+        'nnnNnnnN',
+    ])
+    b.map('r', ['SSJs', 'SsJn', 'JJJJ', 'SsJn', 'SsJn', 'JJJJ', 'SsJn', 'SsJn', 'JJJJ', 'SsJn', 'SsJn', 'nnnN'])
+    b.copy('r', 'l', flip=True)
+    b.map('t', ['SSSSSSSS', 'SJsSJssn', 'sSJssSJn', 'nnnnnnnN'])
+    b.notch('f', 'b', [0, 1, 0, 1, 0, 1, 0, 1])
+    b.outline('stone', faces='fb', borders='b', rows=(10, 12))
+
+    # A boulder on each shoulder, bare forearm, a cobble cuff with twine lashing it.
+    a = s.arm
+    limb(a, [
+        'SSSs', 'SsSn', 'SSsN', 'nNnN', 'TtTt', '....', '....', '....', '....', 'TtTt', 'SsJn', 'nNNN',
+    ], [
+        'SSSs', 'SssN', 'sSsN', 'nNnN', 'TtTt', '....', '....', '....', '....', 'TtTt', 'SsJn', 'nNNN',
+    ])
+    a.map('t', ['SSSS', 'SssN', 'sssN', 'NNNN'])
+    a.outline('stone', faces='rflb', borders='b', rows=(0, 4))
+
+    # Tassets of flat slabs with the thigh bare between them, greaves, a knee boulder and heavy boots.
+    w = s.waist
+    w.map('f', ['TtTtTtTt', 'SSJSSJSs', 'SsJ..JsN', '.sJ..JN.', '..N..N..'], y=7)
+    w.map('b', ['TtTtTtTt', 'SSJSSJSs', 'SsJSsJsN', '.sJssJN.', '..NssN..'], y=7)
+    w.map('r', ['TtTt', 'SSJs', 'SsJN', '.sN.', '..N.'], y=7)
+    w.copy('r', 'l', flip=True)
+    g = s.leg
+    limb(g, [
+        '....', '....', '....', '....', 'SSSs', 'SsSn', 'SssN', 'nNnN', 'SJSs', 'SsJn', 'JJJJ', 'nNNN',
+    ], [
+        '....', '....', '....', '....', 'SSSs', 'SsSn', 'SssN', 'nNnN', 'SJSs', 'SsJn', 'JJJJ', 'nNNN',
+    ])
+    f = s.foot
+    limb(f, ['SSJs', 'SsJn', 'JJJJ', 'SSsn', 'nNnN', 'NNNN'], ['SSJs', 'SsJn', 'JJJJ', 'SSsn', 'nNnN', 'NNNN'], y=6)
+    f.shade('stone', faces='u')

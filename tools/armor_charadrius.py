@@ -4,144 +4,285 @@ rejects wore."""
 from armor import *  # noqa: F403
 
 
+def limb(p, f, r, b=None, l=None, y=0):
+    """Paints the four sides of an arm, leg or boot; the back and the inner side repeat the front and the outer side unless given."""
+    p.map('f', f, y=y).map('r', r, y=y).map('b', b or f, y=y).map('l', l or r, y=y)
+
+
+def over(p, face, rows, x=0, y=0):
+    """Paints a picture only where the face is already solid, so a wing keeps its cut shape."""
+    for dy, row in enumerate(rows):
+        for dx, ch in enumerate(row):
+            if ch not in '._' and p.solid(face, x + dx, y + dy):
+                p.put(face, x + dx, y + dy, ch)
+
+
+def ranks(p, face, light, mid, dark, y0, y1):
+    """Rows of overlapping feathers: a lit scallop, a body row and a dark lip, every other group shifted by half a feather."""
+    for y in range(y0, y1):
+        k = (y - y0) % 3
+        shift = ((y - y0) // 3) % 2 * 2
+        tone = (light, mid, dark)[k]
+        row = ''.join(tone if (x + shift) % 4 < 3 else (dark if k else mid) for x in range(10))
+        over(p, face, [row], y=y)
+
+
 @armor('whitebird')
 def whitebird(s):
-    """The frame for the one who never came: lacquered white plate, gold leaf filigree, a pale light behind the breastbone and
-    wings of real feathers on a hospital gown lining."""
-    s.mat('plate', 0xF1EEE6, shine=0.5, grit=0.1).mat('gilt', 0xE8BC4E, shine=0.65, grit=0.08).mat('gown', 0xC9D4DE, grit=0.2)
-    s.mat('feather', 0xFBF8F0, shine=0.15, grit=0.15).mat('plume', 0xE2DBC8, shine=0.1, grit=0.2).mat('steel', 0x9AA6B4, shine=0.55, grit=0.1)
-    light = 0xFFF0B0
+    """The frame for the one who never came: lacquered white plate cut long and slender, gold leaf swept out from a pale light behind
+    the breastbone like folded wings, a hospital gown lining that falls to a point, feathered pauldrons and a span of real feathers."""
+    # W lacquer, G gold leaf, N gown, L the pale light, K the visor slit
+    s.ramp('plate', ['FFFFFF', 'EEEBE2', 'C5C4C4', '8E94A8'], 'WwvV')
+    s.ramp('gilt', ['FFF2A6', 'F2C84E', 'BC8431', '744818'], 'GgoO')
+    s.ramp('gown', ['EAF1F8', 'BDCCDE', '8DA1BC'], 'Nnm')
+    s.dot('L', 0xC4F6FF).dot('K', 0x262C3C)
 
-    helm(s, 'plate', 'none')
-    s.head.cutpoly('f', [(1.4, 3.6), (6.6, 3.6), (6.0, 5.2), (2.0, 5.2)])
-    engraving(s.head, 'plate', None, 0.6, 'border', 'rlb', rows=(0, 8))
-    filigree(s.head, 'gilt', None, 1.0, 'f', rows=(0, 3.4))
-    s.head.rect('f', 3.5, 0, 4.5, 3.6, 'gilt')
-    trim(s.head, 'gilt', 3.0, 'rlbf', 0.4)
-    gem(s.head, 'f', 4, 1.6, 0xFFE9A0, 1.6, 'gilt', 'diamond', 0.9)
-    s.hat.rect('b', 2.6, 0, 5.4, 8, 'gilt').top('gilt', 0, 3.2, 0, 4.8, 8)
-    feathers(s.hat, 'feather', (0, 3), 2.0, 'rl', 'plume')
+    # Helm: a smooth lacquered shell, a gold fin down the crown, a ring of leaf at the brow and one thin lit visor slit.
+    h = s.head
+    h.shade('plate')
+    h.map('f', [
+        'WWWGgWWv',
+        'WwwGgwwV',
+        'oGgGGgGo',
+        'WwwwwwwV',
+        'KKLLLLKK',
+        'WwwwwwwV',
+        '.WwwwwV.',
+        '..vwwV..',
+    ])
+    h.map('r', [
+        'GGGGGGGg',
+        'WwwwwwwV',
+        'oGGGGGGO',
+        'WwwwwwwV',
+        'WwwwwKLK',
+        'WwwwwwwV',
+        '.WwwwwV.',
+        '..vwwV..',
+    ])
+    h.copy('r', 'l', flip=True)
+    h.map('b', [
+        'WWWGgWWv',
+        'WwwGgwwV',
+        'oGgGGgGO',
+        'WwwGgwwV',
+        'WwwwwwwV',
+        'vwwwwwvV',
+        '.vwwwvV.',
+        '..vvvV..',
+    ])
+    h.map('t', [
+        'WWWGgWWw',
+        'WwwGgwwV',
+        'WwwGgwwV',
+        'WwwGgwwV',
+        'WwwGgwwV',
+        'WwwGgwwV',
+        'WwwGgwwV',
+        'vvvOOvvV',
+    ])
+    h.outline('plate', faces='rflb', borders='b')
 
-    torso(s, 'plate')
-    plates(s.body, 'plate', [4, 8], 'rflb')
-    engraving(s.body, 'plate', None, 0.55, 'border', 'fb', rows=(0, 8))
-    filigree(s.body, 'gilt', None, 0.9, 'f', rows=(1.5, 8))
-    s.body.rows(8, 12, 'gown')
-    weave(s.body, 'gown', 1.0, 'rflb')
-    trim(s.body, 'gilt', 8.0, 'rflb', 0.3)
-    tatters(s.body, 'gown', 10.5, 1.8, 'rflb')
-    s.body.rows(0, 1.0, 'gilt')
-    s.body.rect('f', 3.4, 1.0, 4.6, 6.5, 'gilt')
-    gem(s.body, 'f', 4, 3.8, light, 2.2, 'gilt', 'round', 1.0)
-    rivets(s.body, 'gilt', 'f', [(0.9, 1.0), (7.1, 1.0), (0.9, 7.0), (7.1, 7.0)], 0.5)
-    chevrons(s.body, 'plate', 'gilt', 1.3, 0.25, 'f', rows=(5.6, 8))
-    feathers(s.body, 'feather', (0, 2.5), 2.2, 'fb', 'plume')
-    filigree(s.body, 'gilt', None, 0.8, 'b', rows=(2, 8))
+    # Cuirass: two breast plates rimmed in gold with a pale light between them, leaf swept out from it like wings, a nipped waist,
+    # then the gown falling in pleats to long points.
+    b = s.body
+    b.shade('plate')
+    b.map('f', [
+        'WwwWWwwV',
+        'WGgwwgGV',
+        'WwGGggwV',
+        'GgGLLGgG',
+        'WwoGGowV',
+        'WwwoOwwV',
+        '.WwwwwV.',
+        '.OGGGGO.',
+        'NnNnNnNm',
+        'nNnNnNnm',
+        'mnmNnmnm',
+        'mnm.nm.m',
+    ])
+    b.map('b', [
+        'WwwWWwwV',
+        'WwwwwwwV',
+        'WwwGgwwV',
+        'WwwGgwwV',
+        'WwwoOwwV',
+        'WwwGgwwV',
+        '.WwoOwV.',
+        '.OGGGGO.',
+        'NnNnNnNm',
+        'nNnNnNnm',
+        'mnmNnmnm',
+        'mnm.nm.m',
+    ])
+    b.map('r', ['WwwV', 'WGgV', 'WwoV', 'GgoV', 'WwwV', 'WwwV', '.wwV', '.OGO', 'NnNm', 'nNnm', 'mnmm', 'nm.m'])
+    b.copy('r', 'l', flip=True)
+    b.map('t', ['WWWWWWWW', 'WwwwwwwV', 'WwwwwwwV', 'vvvvvvvV'])
+    b.notch('f', 'b', [3, 1, 3, 1, 1, 3, 1, 3])
+    b.notch('b', 'b', [1, 3, 1, 3, 3, 1, 3, 1])
+    b.outline('plate', faces='fb', borders='b', rows=(0, 8))
 
-    sleeves(s, 'plate', 0, 12)
-    s.arm.rows(0, 5, 'feather').top('feather')
-    feathers(s.arm, 'feather', (0, 5), 2.2, 'rflb', 'plume')
-    s.arm.rows(5, 6, 'gilt')
-    s.arm.rows(8.5, 12, 'gown')
-    weave(s.arm, 'gown', 1.0)
-    trim(s.arm, 'gilt', 8.5, 'rflb', 0.6)
-    points(s.arm, 10.0, 2.0, 2.0)
-    engraving(s.arm, 'plate', None, 0.5, 'border', 'rflb', rows=(5, 8.5))
-    gem(s.arm, 'r', 2, 6.5, light, 1.0, 'gilt', 'diamond', 0.6)
+    # Pauldrons: tiers of long feathers over each shoulder, a gold cuff and a gown sleeve hanging to a point. The forearm is bare.
+    a = s.arm
+    limb(a, [
+        'WWWW', 'WwwW', 'wvwv', 'wWwW', 'vVvV', '.vV.', '....', '....', '....', 'GgoG', 'NnNm', '.nm.',
+    ], [
+        'WWWw', 'WwwW', 'wvwv', 'wWwW', 'vVvV', '.vV.', '....', '....', '....', 'GgoG', 'NnNm', '.nm.',
+    ])
+    a.map('t', ['WWWW', 'WwwV', 'wwwV', 'vvvV'])
 
-    s.waist.rows(7, 8, 'gilt').rows(8, 12, 'gown')
-    weave(s.waist, 'gown', 1.0)
-    tatters(s.waist, 'gown', 9.5, 2.4, 'rflb')
-    filigree(s.waist, 'gilt', None, 0.8, 'f', rows=(8, 10))
-    s.leg.rows(0, 10, 'plate').top('plate')
-    plates(s.leg, 'plate', [3, 7], 'rflb')
-    engraving(s.leg, 'plate', None, 0.5, 'border', 'rflb', rows=(0, 3))
-    s.leg.rows(3, 4, 'gilt')
-    trim(s.leg, 'gilt', 3.0, 'rflb', 0.3)
-    gem(s.leg, 'f', 2, 5.0, light, 1.2, 'gilt', 'diamond', 0.5)
-    feathers(s.leg, 'feather', (7, 10), 2.0, 'rflb', 'plume')
+    # Skirt: the gown over the hips with a gold line at the hem, thighs half bare, gold knees and slender greaves.
+    w = s.waist
+    w.map('f', ['OGGGGGGO', 'NnNnNnNm', 'nNnNnNnm', 'mnmNnmnm', 'mnm.nm.m'], y=7)
+    w.map('b', ['OGGGGGGO', 'NnNnNnNm', 'nNnNnNnm', 'mnmNnmnm', 'mnm.nm.m'], y=7)
+    w.map('r', ['OGGO', 'NnNm', 'nNnm', 'mnmm', 'nm.m'], y=7)
+    w.copy('r', 'l', flip=True)
+    w.notch('f', 'b', [2, 0, 2, 0, 0, 2, 0, 2])
+    w.notch('b', 'b', [0, 2, 0, 2, 2, 0, 2, 0])
+    g = s.leg
+    limb(g, [
+        'NnNm', 'nNnm', 'mnmm', '....', 'GggG', 'GgoG', 'WwwV', 'WwwV', 'WwvV', 'WwvV', 'wvvV', 'vVVV',
+    ], [
+        'NnNm', 'nNnm', 'mnmm', '....', 'GggG', 'GgoG', 'WwwV', 'WwwV', 'WwvV', 'WwvV', 'wvvV', 'vVVV',
+    ])
+    f = s.foot
+    limb(f, ['GGgG', 'WwwV', 'WwvV', 'WvvV', 'GgoG', 'OOOO'], ['GGgG', 'WwwV', 'WwvV', 'WvvV', 'GgoG', 'OOOO'], y=6)
+    f.shade('plate', faces='u')
 
-    boots(s, 'plate', 6)
-    s.foot.rows(6, 8, 'gilt')
-    feathers(s.foot, 'feather', (5, 8), 1.8, 'rflb', 'plume')
-    points(s.foot, 11.5, 1.0, 2.0)
-    trim(s.foot, 'gilt', 9.5, 'rflb', 0.3)
-    s.foot.rect('f', 0, 10.4, 4, 12, 'gilt')
-
-    wings(s, 'feather', 'wing', 'gown', 'gilt')
-    feathers(s.wing, 'feather', (0, 20), 2.6, 'b', 'plume')
-    filigree(s.wing, 'gown', 'gilt', 0.6, 'f', rows=(2, 16))
-    trim(s.wing, 'gilt', 0.5, 'bf', 0.5)
-    gem(s.wing, 'b', 1.5, 2.0, light, 1.0, 'gilt', 'diamond', 0.6)
+    # Wings: ranks of white feathers lined in gown, gold along the leading edge, one pale light at the root.
+    wings(s, 'plate', 'wing', 'gown', 'gilt')
+    ranks(s.wing, 'b', 'W', 'w', 'v', 2, 20)
+    over(s.wing, 'b', ['GGGGGGGGGG', 'GgLLggoooO'])
+    over(s.wing, 'f', ['NnNnNnNnNn'] * 20)
+    over(s.wing, 'f', ['OGGGGGGGGG'] + ['mnNnNnNnNn'] * 0)
+    s.wing.outline('plate', faces='b', borders='b')
 
 
 @armor('sootbird')
 def sootbird(s):
-    """What the rejects wore: soot feathers over tarnished brass, hoses and filters, and one red indicator light on the chest
-    that was lit when it was handed out."""
-    s.mat('soot', 0x2B2825, grit=0.4).mat('ash', 0x4B443E, grit=0.35).mat('brass', 0xA37E3A, shine=0.4, grit=0.15)
-    s.mat('verdi', 0x5F7A66, grit=0.3).mat('hide', 0x3A322D, grit=0.3).mat('wine', 0x5C1D1D, grit=0.25).mat('plume', 0x6A615A, shine=0.1, grit=0.25)
-    red = 0xFF3B2F
+    """What the rejects wore: ragged soot feathers over tarnished brass, a beak respirator with hoses that run to a canister on the back,
+    a cracked brass plate on one side of the chest and a single red indicator light that was lit when it was handed out."""
+    # S soot feather, B brass, V verdigris, W wine, R the one lit lamp, O a lens
+    s.ramp('soot', ['7A6F66', '544C45', '2F2B28', '151311'], 'SsdD')
+    s.ramp('brass', ['E6BE70', 'B98C40', '7F5C27', '4A3216'], 'BbcC')
+    s.ramp('verdi', ['A5C9A8', '62907A', '37593F'], 'Vvu')
+    s.ramp('wine', ['A83245', '67192A', '3C0E18'], 'WwQ')
+    s.dot('R', 0xFF3B30).dot('O', 0xEAE29A)
 
-    helm(s, 'soot', 'none')
-    scales(s.head, 'soot', 0.9)
-    s.head.rows(3, 5, 'brass')
-    rivets(s.head, 'brass', 'f', [(0.8, 3.5), (7.2, 3.5), (0.8, 4.5), (7.2, 4.5)], 0.5)
-    gem(s.head, 'f', 2, 2.0, red, 1.4, 'brass', 'round', 1.0)
-    gem(s.head, 'f', 6, 2.0, red, 1.4, 'brass', 'round', 1.0)
-    s.head.rect('f', 3.4, 2.4, 4.6, 7, 'brass').px('f', 4, 7, 'brass', -0.5)
-    cracks(s.head, 'brass', 3, 'f')
-    s.hat.top('ash', 0, 2, 0, 6, 8)
-    feathers(s.hat, 'plume', (0, 4), 2.0, 'rlb', 'ash')
+    # Cowl: a ragged feathered hood, two round brass lenses and a long beak between them that runs down to a respirator, a hose on each side.
+    h = s.head
+    h.shade('soot')
+    h.map('f', [
+        'SSsSSsSd',
+        'SsdsdSsd',
+        'BBBbbBBB',
+        'BOBbbBOB',
+        'BBBcCBBB',
+        'ssdcCdss',
+        'VvdsCsvu',
+        '.sd.Cds.',
+    ])
+    h.map('r', [
+        'SSsSSsSd',
+        'SsdsdSsd',
+        'sdsBBBBB',
+        'sdsBOOBb',
+        'sdsBBBBb',
+        'sdsdbcCc',
+        'VvsdbcCu',
+        '.sdsdcC.',
+    ])
+    h.copy('r', 'l', flip=True)
+    h.map('b', [
+        'SSsSSsSd',
+        'SsdsdSsd',
+        'SsdsSdsd',
+        'sdsVvsdd',
+        'sdsVvsdd',
+        'sdssdsdD',
+        'sdsdsdDD',
+        '.dsdsdD.',
+    ])
+    h.map('t', [
+        'SSsSSsSs',
+        'SsdsdSsd',
+        'SsdSSdsd',
+        'SsSdsSsd',
+        'SsdSsdsd',
+        'SsdsSdsd',
+        'ssdsdsdD',
+        'dddddddD',
+    ])
+    h.outline('soot', faces='rflb', borders='b', rows=(0, 6))
 
-    torso(s, 'soot')
-    scales(s.body, 'soot', 1.0)
-    s.body.rect('f', 1, 1, 7, 6, 'brass')
-    plates(s.body, 'brass', [3], 'f')
-    cracks(s.body, 'brass', 4, 'f')
-    rivets(s.body, 'brass', 'f', [(1.4, 1.4), (6.6, 1.4), (1.4, 5.4), (6.6, 5.4)], 0.5)
-    gem(s.body, 'f', 4, 3.4, red, 2.2, 'brass', 'round', 1.0)
-    s.body.rows(6, 12, 'hide')
-    weave(s.body, 'hide', 1.0, 'rflb')
-    trim(s.body, 'brass', 6.0, 'rflb', 0.4)
-    stitches(s.body, 'brass', 'f', 1.0, 7.5, 7.0, 7.5)
-    tatters(s.body, 'hide', 10.0, 2.4, 'rflb')
-    feathers(s.body, 'plume', (0, 2), 2.0, 'rflb', 'ash')
-    s.body.rect('b', 1.5, 1.5, 3.5, 5.5, 'brass').rect('b', 4.5, 1.5, 6.5, 5.5, 'brass')
-    rivets(s.body, 'verdi', 'b', [(2.5, 2), (2.5, 5), (5.5, 2), (5.5, 5)], 0.5)
+    # Chest: soot feathers lapped over the hide on the left, a cracked brass plate on the right with the red lamp in a round housing,
+    # a verdigris strap across. The back carries a filter canister and the tail feathers.
+    b = s.body
+    b.shade('soot')
+    b.map('f', [
+        'SSssBBBb',
+        'SsssBbbc',
+        'ssddBbbc',
+        'SssdBRRb',
+        'ssddBRRc',
+        'ssddBbcc',
+        'sdddbcCc',
+        'sdddbcCC',
+        'sdddbCCc',
+        'sdddCcCc',
+        'sdddddDD',
+        'dddddddD',
+    ])
+    b.map('b', [
+        'SSsssssd',
+        'SsssssdD',
+        'ssBBBBdd',
+        'ssBbbcdD',
+        'ssBBbcdD',
+        'ssBbbcdD',
+        'ssBBbcdD',
+        'ssBcccdD',
+        'sddddddD',
+        'sdddddDD',
+        'sddddddD',
+        'ddddddDD',
+    ])
+    b.map('r', ['SSsd', 'SsdD', 'sSBb', 'SsBc', 'sdBb', 'SsdD', 'sdSd', 'dsSd', 'SsSd', 'sSdD', 'SsdD', 'sdsD'])
+    b.copy('r', 'l', flip=True)
+    b.map('t', ['SSsSSsSd', 'SsdsdSsd', 'ssdsdsdD', 'dddddddD'])
+    b.notch('f', 'b', [1, 3, 0, 2, 1, 3, 0, 2])
+    b.notch('b', 'b', [3, 1, 3, 0, 0, 3, 1, 3])
+    b.outline('soot', faces='fb', borders='b', rows=(9, 12))
 
-    sleeves(s, 'soot', 0, 12)
-    scales(s.arm, 'soot', 1.0)
-    s.arm.rows(0, 4, 'brass').top('brass')
-    plates(s.arm, 'brass', [2], 'rflb')
-    rivets(s.arm, 'brass', 'f', [(1, 1), (3, 1)], 0.5)
-    ragged(s.arm, 4.5, 'plume')
-    s.arm.rows(8, 12, 'hide')
-    weave(s.arm, 'hide', 1.0)
-    trim(s.arm, 'brass', 8.0, 'rflb', 0.4)
-    torn(s.arm, 11, 1.4, 'rflb')
+    # Mantles: broad tiers of feathers on the shoulders, a bare forearm, a brass bracer gone green at the wrist.
+    a = s.arm
+    limb(a, [
+        'SSSs', 'SsdS', 'sdsd', 'SsdD', 'dsdD', '.dD.', '....', '....', 'VvVu', 'BbbB', 'bccb', '....',
+    ], [
+        'SSSs', 'SsdS', 'sdsd', 'SsdD', 'dsdD', '.dD.', '....', '....', 'VvVu', 'BbbB', 'bccb', '....',
+    ])
+    a.map('t', ['SSSS', 'SsdD', 'sddD', 'DDDD'])
 
-    s.waist.rows(7, 8, 'brass').rows(8, 12, 'hide')
-    weave(s.waist, 'hide', 1.0)
-    tatters(s.waist, 'hide', 9.0, 3.0, 'rflb')
-    rivets(s.waist, 'brass', 'f', [(1.5, 7.5), (4, 7.5), (6.5, 7.5)], 0.5)
-    s.leg.rows(0, 10, 'soot').top('soot')
-    scales(s.leg, 'soot', 1.0)
-    s.leg.rows(0, 3, 'brass')
-    trim(s.leg, 'brass', 3.0, 'rflb', 0.3)
-    cracks(s.leg, 'brass', 2, 'f')
-    ragged(s.leg, 6, 'plume')
-    gem(s.leg, 'f', 2, 1.4, red, 0.9, 'brass', 'round', 0.7)
+    # Skirt of torn hide and feathers, shaggy thighs, bare knees and brass talons.
+    w = s.waist
+    w.map('f', ['CcCcCcCc', 'SsdSsdSd', 'sdSdsDsd', 'dsDd.dDs', 'D.sD.D.d'], y=7)
+    w.map('b', ['CcCcCcCc', 'SsdSsdSd', 'WwSdsDwd', 'dsDdWdDs', 'D.sD.D.d'], y=7)
+    w.map('r', ['CcCc', 'SsdS', 'sdSd', 'dsDd', 'D.sD'], y=7)
+    w.copy('r', 'l', flip=True)
+    g = s.leg
+    limb(g, [
+        'SsdS', 'sdSd', 'dsDd', '.D.d', '....', '....', 'dsdD', 'sdsd', 'dsDd', 'sdsd', 'BbcB', 'bccb',
+    ], [
+        'SsdS', 'sdSd', 'dsDd', '.D.d', '....', '....', 'dsdD', 'sdsd', 'dsDd', 'sdsd', 'BbcB', 'bccb',
+    ])
+    f = s.foot
+    limb(f, ['SsdS', 'sdSd', 'dsdD', 'BbbB', 'bccb', 'B.B.'], ['SsdS', 'sdSd', 'dsdD', 'BbbB', 'bccb', 'bBBB'], y=6)
+    f.shade('soot', faces='u')
 
-    boots(s, 'soot', 5)
-    scales(s.foot, 'soot', 1.0)
-    s.foot.rows(5, 7, 'brass')
-    points(s.foot, 11.0, 1.4, 1.6)
-    trim(s.foot, 'brass', 7.0, 'rflb', 0.3)
-
-    wings(s, 'plume', 'wing', 'wine', 'brass')
-    feathers(s.wing, 'plume', (0, 20), 2.6, 'b', 'ash')
-    ragged(s.wing, 17, 'soot')
-    torn(s.wing, 17, 2.4, 'b')
-    s.wing.rows(0, 3, 'brass')
-    gem(s.wing, 'b', 1.5, 2.0, red, 0.9, 'brass', 'round', 0.8)
+    # Wings: black feather tiers frayed at the tips, wine lining, a brass bar at the root with the lamp repeated.
+    wings(s, 'soot', 'bat', 'wine', 'brass')
+    ranks(s.wing, 'b', 'S', 's', 'd', 2, 20)
+    over(s.wing, 'b', ['BBb.......', 'BRRb', 'BBbc', 'bcc.', 'BBb.', 'bcc.'], y=0)
+    over(s.wing, 'f', ['WwWwWwWwWw', 'wQwQwQwQwQ'] * 10)
+    over(s.wing, 'f', ['.......bBB', '.......bBB'], y=0)
+    s.wing.outline('soot', faces='b', borders='b')

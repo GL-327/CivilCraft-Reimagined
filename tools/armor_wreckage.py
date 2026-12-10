@@ -6,179 +6,277 @@ from armor import *  # noqa: F403
 
 @armor('crewseal')
 def crewseal(s):
-    """The suit the crew wore to go and shut the tunnel: orange enamel scuffed to steel, hazard bands at the joints, stencilled
-    numbers, an amber visor and a respirator, with the seams taped."""
-    s.mat('enamel', 0xDC5E16, shine=0.35, grit=0.3).mat('steel', 0x8A949F, shine=0.55, grit=0.15).mat('hazard', 0xE4B01A, shine=0.2, grit=0.2)
-    s.mat('black', 0x1A1B1F, shine=0.15, grit=0.2).mat('rubber', 0x2A2C30, grit=0.4).mat('visor', 0xFFB52E, shine=0.6, grit=0.05)
-    s.mat('scorch', 0x4A3F44, shine=0.2, grit=0.4)
-    amber = 0xFFC24A
+    """The coverall the crew wore to go and shut the tunnel: orange enamel scuffed to steel, a black harness crossed over the chest, a tool
+    belt with pouches, rubber pads at shoulder, elbow and knee, hazard bands at the cuffs, a respirator with a hose to the canisters on the back."""
+    # E enamel, S steel, K rubber, H hazard, V amber lens (lightest tone first in every ramp)
+    s.ramp('enamel', ['FFA64A', 'EC6A1C', 'B8460F', '6E2610'], 'EeRr')
+    s.ramp('steel', ['E0E6EE', '94A0B0', '566072'], 'SsT')
+    s.ramp('rubber', ['5A5C68', '2E2F38', '16161C'], 'KkZ')
+    s.ramp('hazard', ['FFE860', 'E8B41C', '8C6A10'], 'HhY')
+    s.dot('V', 0xFFC23C).dot('v', 0xFFF4B8)
 
-    helm(s, 'enamel', 'none')
-    speckle(s.head, 'steel', 14, 0.5, 'rflb')
-    s.head.rows(3, 5.4, 'black')
-    s.head.rect('f', 1.2, 3.2, 6.8, 5.4, 'visor')
-    s.head.glow('f', 2, 4, amber).glow('f', 3, 4, amber).glow('f', 5, 4, amber).glow('f', 6, 4, amber)
-    s.head.rect('f', 3.6, 3.2, 4.4, 5.4, 'steel')
-    s.head.rows(5.4, 8, 'scorch')
-    s.head.rect('f', 2.2, 5.4, 5.8, 8, 'rubber')
-    ribbed(s.head, 'rubber', 1.0, 'f')
-    rivets(s.head, 'steel', 'f', [(0.8, 3.2), (7.2, 3.2), (0.8, 5.2), (7.2, 5.2)], 0.5)
-    s.head.rows(0, 1.2, 'hazard')
-    chevrons(s.head, 'hazard', 'black', 1.2, 0.3, 'rlbf', rows=(0, 1.2))
-    s.hat.top('steel', 0, 3, 0, 5, 8)
-    s.hat.rect('b', 2.6, 1, 5.4, 6, 'steel')
-    rivets(s.hat, 'black', 'b', [(3, 2), (5, 2), (3, 5), (5, 5)], 0.5)
+    # Helm: an orange hard hat, black goggle strap with two amber lenses, a rubber respirator with two steel filters and a grille.
+    h = s.head
+    h.shade('enamel')
+    h.streak('enamel', (0,), period=6)
+    h.map('f', [
+        'EEEEEEee',
+        'EeeeeeeR',
+        'eKKKKKKr',
+        'KvVKKvVK',
+        'KVVKKVVK',
+        'ZSsKKsSZ',
+        'ZsTkkTsZ',
+        'kKkSSkKk',
+    ])
+    h.map('r', [
+        'EEEEEEee',
+        'EeeeeeeR',
+        'eKKKKKKK',
+        'KKKKKKvV',
+        'KKKKKKVV',
+        'KKZSsKKZ',
+        'ZZZsTKkk',
+        'kkkkkkkk',
+    ])
+    h.copy('r', 'l', flip=True)
+    h.map('b', [
+        'EEEEEEee',
+        'EeeeeeeR',
+        'eKKKKKKr',
+        'KKKKKKKK',
+        'KkkkkkkK',
+        'ZkSSSSkZ',
+        'ZkkSSkkZ',
+        'kKkkkkKk',
+    ])
+    h.map('t', [
+        'EEEEEEEe',
+        'EeeeeeeR',
+        'EeeHHeeR',
+        'EeeHHeeR',
+        'EeeHHeeR',
+        'EeeHHeeR',
+        'EeeeeeeR',
+        'ReeeeeRr',
+    ])
+    h.outline('enamel', faces='rflb', borders='b', rows=(0, 2))
 
-    torso(s, 'enamel')
-    plates(s.body, 'enamel', [4, 8], 'rflb')
-    speckle(s.body, 'steel', 22, 0.5, 'rflb')
-    s.body.rows(0, 1.2, 'hazard')
-    chevrons(s.body, 'hazard', 'black', 1.2, 0.3, 'rflb', rows=(0, 1.2))
-    s.body.rect('f', 1.0, 2.0, 7.0, 6.0, 'steel')
-    plates(s.body, 'steel', [4], 'f')
-    stencil(s.body, 'f', 1.2, 2.6, '13', 'black')
-    s.body.rect('f', 5.4, 2.6, 6.6, 3.8, 'hazard')
-    gem(s.body, 'f', 6, 5.0, amber, 0.9, 'black', 'square', 0.9)
-    rivets(s.body, 'black', 'f', [(1.2, 2.2), (6.8, 2.2), (1.2, 5.6), (6.8, 5.6)], 0.5)
-    s.body.rows(8, 9, 'black')
-    s.body.rect('f', 3.4, 8, 4.6, 9.4, 'hazard')
-    trim(s.body, 'steel', 8.0, 'rflb', 0.3)
-    weave(s.body, 'scorch', 0.9, 'rflb')
-    s.body.rows(9.4, 12, 'scorch')
-    s.body.rect('b', 1.6, 1.6, 6.4, 7.2, 'steel')
-    plates(s.body, 'steel', [3, 5], 'b')
-    s.body.rect('b', 2.4, 2.2, 3.6, 6.2, 'rubber')
-    s.body.rect('b', 4.4, 2.2, 5.6, 6.2, 'rubber')
-    cracks(s.body, 'scorch', 3, 'f')
+    # Cuirass: a black harness crossed over orange, a steel buckle at the crossing, a tool belt with pouches and a hazard hem.
+    b = s.body
+    b.shade('enamel')
+    b.streak('enamel', (0,), period=7)
+    b.map('f', [
+        'KKeeeeKK',
+        'eKKeeKKe',
+        'eeKKKKee',
+        'eeKSsKee',
+        'eKKKKKKe',
+        'KKeeeeKK',
+        'KeeeeeeK',
+        'KkKSSKkK',
+        'KkReerKk',
+        'KkReerKk',
+        'rrrrrrrr',
+        'HYHYHYHY',
+    ])
+    b.map('b', [
+        'KKeeeeKK',
+        'eKSsSsKe',
+        'eKSsSsKe',
+        'eKSsSsKe',
+        'eKSsSsKe',
+        'eKTTTTKe',
+        'KeKKKKeK',
+        'KkKKKKkK',
+        'KkReerKk',
+        'KkReerKk',
+        'rrrrrrrr',
+        'HYHYHYHY',
+    ])
+    b.notch('f', 'b', [0, 0, 1, 0, 0, 1, 0, 0])
+    b.map('r', ['KKee', 'eKee', 'eeKe', 'eeee', 'eeKe', 'eeee', 'eeee', 'kKkk', 'KkRe', 'KkRe', 'rrrr', 'HYHY'])
+    b.copy('r', 'l', flip=True)
+    b.map('t', ['KKKKKKKK', 'KeeeeeeK', 'eeeeeeee', 'rrrrrrrr'])
+    b.outline('enamel', faces='fb', borders='b', rows=(10, 12))
 
-    sleeves(s, 'enamel', 0, 12)
-    plates(s.arm, 'enamel', [3, 7], 'rflb')
-    speckle(s.arm, 'steel', 10, 0.5, 'rflb')
-    s.arm.rows(0, 2, 'hazard')
-    chevrons(s.arm, 'hazard', 'black', 1.1, 0.3, 'rflb', rows=(0, 2))
-    s.arm.rows(2, 3.2, 'black')
-    s.arm.rows(8, 9, 'black')
-    s.arm.rows(9, 12, 'steel')
-    ribbed(s.arm, 'steel', 1.0, 'rflb')
-    rivets(s.arm, 'black', 'f', [(1, 4), (3, 4)], 0.45)
-    s.arm.rect('f', 0.8, 5, 3.2, 6.4, 'hazard')
+    # Arm: a rubber shoulder pad, orange sleeves rolled to the elbow with a hazard cuff, bare forearm, a black glove.
+    a = s.arm
+    a.map('r', ['KKKK', 'KkkK', 'EeeR', 'eeeR', 'eeRr', 'KKKk', 'HYHY', '....', '....', '....', 'KKKk', 'kZZk'])
+    a.map('f', ['KKKK', 'KkkK', 'EeeR', 'eeeR', 'eeRr', 'KKKk', 'YHYH', '....', '....', '....', 'KKKk', 'kZZk'])
+    a.map('l', ['kkkk', 'kZZk', 'eeRr', 'eRRr', 'eRrr', 'kkkZ', 'HYHY', '....', '....', '....', 'kkkZ', 'ZZZZ'])
+    a.map('b', ['KKKK', 'KkkK', 'EeeR', 'eeeR', 'eeRr', 'KKKk', 'HYHY', '....', '....', '....', 'KKKk', 'kZZk'])
+    a.map('t', ['KKKK', 'KkkK', 'kkkk', 'ZZZZ'])
+    a.outline('enamel', faces='rflb', borders='', rows=(2, 5))
 
-    s.waist.rows(7, 8.4, 'hazard').rows(8.4, 12, 'enamel')
-    plates(s.waist, 'enamel', [10], 'rflb')
-    chevrons(s.waist, 'hazard', 'black', 1.0, 0.3, 'rflb', rows=(7, 8.4))
-    rivets(s.waist, 'steel', 'f', [(1.5, 9.2), (6.5, 9.2)], 0.5)
-    s.leg.rows(0, 10, 'enamel').top('enamel')
-    plates(s.leg, 'enamel', [3, 7], 'rflb')
-    speckle(s.leg, 'steel', 12, 0.5, 'rflb')
-    s.leg.rows(0, 1.6, 'black')
-    s.leg.rows(3, 4.4, 'hazard')
-    chevrons(s.leg, 'hazard', 'black', 1.0, 0.3, 'rflb', rows=(3, 4.4))
-    s.leg.rect('f', 0.8, 5.4, 3.2, 8.4, 'steel')
-    plates(s.leg, 'steel', [7], 'f')
-    stencil(s.leg, 'f', 0.4, 5.2, '5', 'black')
-    s.leg.rows(8, 10, 'scorch')
-    torn(s.leg, 10, 1.0, 'rflb')
+    # Leggings: a tool belt with pouches, orange legs, a rubber knee pad and a hazard cuff.
+    w = s.waist
+    w.shade('enamel', rows=(7, 12), faces='rflb')
+    w.map('f', ['KkKSSKkK', 'KkeeeeKk', 'KkReerKk', 'ReeeeerR', 'rrrrrrrr'], y=7)
+    w.map('b', ['KkKKKKkK', 'KkeeeeKk', 'KkReerKk', 'ReeeeerR', 'rrrrrrrr'], y=7)
+    w.map('r', ['kKkk', 'KkRe', 'KkRe', 'eeee', 'rrrr'], y=7)
+    w.copy('r', 'l', flip=True)
+    g = s.leg
+    g.shade('enamel')
+    g.streak('enamel', (0,), period=6)
+    g.map('f', ['EEEe', 'EeeR', 'eeeR', 'eeRr', 'eeRr', 'KKKk', 'KkkZ', 'KKkZ', 'EeeR', 'eeRr', 'HYHY', 'YHYH'])
+    g.map('r', ['EEee', 'EeeR', 'eeeR', 'eeRr', 'eeRr', 'KKKk', 'KkkZ', 'KKkZ', 'EeeR', 'eeRr', 'HYHY', 'YHYH'])
+    g.map('l', ['eeRr', 'eeRr', 'eRRr', 'eRrr', 'eRrr', 'kkkZ', 'kZZZ', 'kkkZ', 'eeRr', 'eRrr', 'HYHY', 'YHYH'])
+    g.map('b', ['EEEe', 'EeeR', 'eeeR', 'eeRr', 'eeRr', 'KKKk', 'KkkZ', 'KKkZ', 'EeeR', 'eeRr', 'HYHY', 'YHYH'])
+    g.map('t', ['EEEE', 'EeeR', 'eeRr', 'rrrr'])
 
-    boots(s, 'black', 5)
-    s.foot.rows(5, 7, 'hazard')
-    chevrons(s.foot, 'hazard', 'black', 1.0, 0.3, 'rflb', rows=(5, 7))
-    s.foot.rows(7, 12, 'rubber')
-    ribbed(s.foot, 'rubber', 1.0, 'rflb')
-    s.foot.rect('f', 0, 10.6, 4, 12, 'steel')
-    trim(s.foot, 'steel', 7.0, 'rflb', 0.3)
-    s.foot.rect('f', 0.6, 7.4, 3.4, 9.0, 'enamel')
+    # Boots: black rubber with a steel toe cap and a hazard stripe at the ankle.
+    f = s.foot
+    f.map('f', ['HYHY', 'KKKk', 'KkkZ', 'SSsT', 'ZZZZ', 'ZZZZ'], y=6)
+    f.map('r', ['HYHY', 'KKKk', 'KkkZ', 'SSsT', 'ZZZZ', 'ZZZZ'], y=6)
+    f.map('l', ['HYHY', 'kkkZ', 'kkZZ', 'sTTT', 'ZZZZ', 'ZZZZ'], y=6)
+    f.map('b', ['HYHY', 'KKKk', 'KkkZ', 'kkZZ', 'ZZZZ', 'ZZZZ'], y=6)
+    f.shade('rubber', faces='u')
 
 
 @armor('ringplate')
 def ringplate(s):
-    """A frame cut from the great ring: dark plating bolted in panels, scorched where it took the heat, and a thin line of light
-    along every seam where a part still thinks it is holding something open. A heat blanket hangs from the shoulders."""
-    s.mat('ring', 0x2C333D, shine=0.45, grit=0.2).mat('seam', 0x12161B, shine=0.2, grit=0.2).mat('heat', 0x5B4E78, shine=0.5, grit=0.3)
-    s.mat('steel', 0x8E98A3, shine=0.6, grit=0.12).mat('hazard', 0xE4B01A, shine=0.2, grit=0.2).mat('blanket', 0x7A4C26, grit=0.45)
-    s.mat('foil', 0xC8CDD2, shine=0.7, grit=0.2)
-    light = 0x8CF2FF
-    violet = 0xC9A4FF
+    """A frame cut from the great ring: curved plates that follow the ring's own arc, bolted to a dark frame with gaps between them that
+    show the body and a thin line of light in every seam, where a part still thinks it is holding something open. A scorched heat blanket hangs from the shoulders."""
+    # P ring plate, Z frame, L light seam, M violet core, B blanket, F foil (lightest tone first in every ramp)
+    s.ramp('ring', ['B4C4D8', '748AA6', '48607E', '24344C'], 'PpqQ')
+    s.ramp('seam', ['3A4658', '1A2230', '0A0E16'], 'ZzY')
+    s.ramp('blanket', ['D49A52', 'A8682E', '70401C', '3A200E'], 'BbnN')
+    s.ramp('foil', ['F6F8FA', 'C4CCD4', '8892A0'], 'FfT')
+    s.dot('L', 0x8CF2FF).dot('l', 0x3AB4D8).dot('M', 0xD2B0FF).dot('m', 0x8A52E0)
 
-    helm(s, 'ring', 'slit')
-    plates(s.head, 'ring', [4], 'rflb')
-    s.head.cut('f', 1, 3, 7, 5)
-    s.head.rect('f', 1, 3.6, 7, 4.4, 'seam')
-    s.head.glow('f', 1, 4, light).glow('f', 2, 4, light).glow('f', 3, 4, light).glow('f', 4, 4, violet).glow('f', 5, 4, light).glow('f', 6, 4, light)
-    s.head.rows(0, 1.2, 'steel')
-    s.head.rows(5, 8, 'ring')
-    engraving(s.head, 'ring', None, 0.5, 'border', 'f', rows=(5, 8))
-    s.head.rect('f', 3.6, 5, 4.4, 8, 'seam')
-    cracks(s.head, 'heat', 3, 'rlb')
-    rivets(s.head, 'steel', 'f', [(0.8, 1.9), (7.2, 1.9), (0.8, 6), (7.2, 6)], 0.5)
-    s.hat.top('steel', 0, 3, 0, 5, 8)
-    s.hat.rect('b', 1.4, 0, 6.6, 3, 'ring').rect('b', 1.4, 3, 6.6, 3.5, 'steel')
-    s.hat.glow('b', 2, 3.2, light).glow('b', 3, 3.2, light).glow('b', 4, 3.2, light).glow('b', 5, 3.2, light)
+    # Helm: two curved halves parted down the middle, a strip of face showing in the gap, light along both seams and a pair of cyan eyes.
+    h = s.head
+    h.shade('ring')
+    h.streak('ring', (0,), period=6)
+    h.map('f', [
+        'PPPPPPPq',
+        'PpppppqQ',
+        'PpLzzLqQ',
+        'PqL..LqQ',
+        'PLm..mLQ',
+        'PqL..LqQ',
+        'qqL..LQQ',
+        'qQZ..ZQQ',
+    ])
+    h.map('r', [
+        'PPPPPPPp',
+        'PpppppqQ',
+        'ppqqqqqQ',
+        'pqqqqqLQ',
+        'pqqqqqmL',
+        'pqqqqqLQ',
+        'qqqqQQLQ',
+        'qQQQQQZZ',
+    ])
+    h.copy('r', 'l', flip=True)
+    h.map('b', [
+        'PPPPPPPq',
+        'PpppppqQ',
+        'PpqLLqqQ',
+        'PqqLZqqQ',
+        'PqqLZqqQ',
+        'PqqLZqqQ',
+        'qqqLZQQQ',
+        'qQQLZQQQ',
+    ])
+    h.map('t', [
+        'PPPPPPPq',
+        'PppLLppq',
+        'PpqLLqqQ',
+        'PpqLLqqQ',
+        'PpqLLqqQ',
+        'PpqLLqqQ',
+        'ppqqqqQQ',
+        'qqQQQQQQ',
+    ])
+    h.outline('ring', faces='rflb', borders='b', rows=(2, 8))
 
-    torso(s, 'ring')
-    plates(s.body, 'ring', [4, 8], 'rflb')
-    hexmesh(s.body, 'ring', 'seam', 1.3, 'f', rows=(1, 7))
-    s.body.rows(0, 1.4, 'steel')
-    rivets(s.body, 'steel', 'f', [(1.0, 0.6), (3.0, 0.6), (5.0, 0.6), (7.0, 0.6)], 0.45)
-    s.body.rect('f', 3.5, 1.4, 4.5, 8, 'seam')
-    for y in (2, 3, 4, 5, 6, 7):
-        s.body.glow('f', 3, y, light).glow('f', 4, y, light if y % 2 else violet)
-    gem(s.body, 'f', 4, 4.2, violet, 1.8, 'steel', 'diamond', 1.0)
-    s.body.rows(8, 9.2, 'hazard')
-    chevrons(s.body, 'hazard', 'seam', 1.2, 0.3, 'rflb', rows=(8, 9.2))
-    s.body.rows(9.2, 12, 'heat')
-    weave(s.body, 'heat', 1.0, 'rflb')
-    folds(s.body, 'heat', 0.8, 'rflb')
-    s.body.rect('b', 1.4, 1.4, 6.6, 7.6, 'seam')
-    plates(s.body, 'ring', [4], 'b')
-    for x in (2, 3, 4, 5, 6):
-        s.body.glow('b', x, 2.5, light)
-    s.body.rect('b', 3.4, 3.5, 4.6, 7.4, 'steel')
-    stencil(s.body, 'b', 0.0, 8.2, '24', 'hazard')
+    # Cuirass: two curved chest plates with a gap down the middle for the frame, a violet core on the crossbar, light in every seam.
+    b = s.body
+    b.shade('ring')
+    b.streak('ring', (0,), period=7)
+    b.map('f', [
+        'PPPPPPPP',
+        'PpppqqqQ',
+        'PpL..LqQ',
+        'PpL..LqQ',
+        'PqLmmLqQ',
+        'PqLMMLQQ',
+        'PqL..LQQ',
+        'qQL..LQQ',
+        'PPPPPPPq',
+        'PpqqqqQQ',
+        'qqQQQQQQ',
+        'ZzZzZzZz',
+    ])
+    b.map('b', [
+        'PPPPPPPP',
+        'PpppqqqQ',
+        'PpLZZLqQ',
+        'PpLZZLqQ',
+        'PqLZZLqQ',
+        'PqLZZLQQ',
+        'PqLZZLQQ',
+        'qQLZZLQQ',
+        'PPPPPPPq',
+        'PpqqqqQQ',
+        'qqQQQQQQ',
+        'ZzZzZzZz',
+    ])
+    b.notch('f', 'b', [0, 1, 0, 2, 2, 0, 1, 0])
+    b.map('r', ['PPPp', 'Pppq', 'PLLq', 'PqqQ', 'PqqQ', 'qqqQ', 'qqQQ', 'qQQQ', 'PPPq', 'Ppqq', 'qqQQ', 'ZzZz'])
+    b.copy('r', 'l', flip=True)
+    b.map('t', ['PPPPPPPP', 'PpppppqQ', 'qqqqqQQQ', 'ZzZzZzZz'])
+    b.outline('ring', faces='fb', borders='b', rows=(8, 12))
 
-    sleeves(s, 'ring', 0, 12)
-    plates(s.arm, 'ring', [3, 7], 'rflb')
-    s.arm.rows(0, 1.6, 'steel')
-    s.arm.rows(5, 6.2, 'hazard')
-    chevrons(s.arm, 'hazard', 'seam', 1.0, 0.3, 'rflb', rows=(5, 6.2))
-    s.arm.rows(8.5, 12, 'heat')
-    weave(s.arm, 'heat', 1.0)
-    s.arm.glow('f', 1, 3.5, light).glow('f', 2, 3.5, light)
-    s.arm.glow('r', 1, 3.5, violet).glow('r', 2, 3.5, violet)
-    rivets(s.arm, 'steel', 'f', [(0.8, 2.4), (3.2, 2.4)], 0.45)
+    # Arm: a curved shoulder plate, a bare elbow with a light line, a forearm plate with a cuff.
+    a = s.arm
+    a.map('r', ['PPPP', 'PppQ', 'PpqQ', 'pqQQ', 'LLLL', '....', '....', 'PPPq', 'PqqQ', 'LLLL', 'qQQQ', 'ZzzZ'])
+    a.map('f', ['PPPP', 'PppQ', 'PpqQ', 'pqQQ', 'LLLL', '....', '....', 'PPPq', 'PqqQ', 'LLLL', 'qQQQ', 'ZzzZ'])
+    a.map('l', ['pppq', 'ppqQ', 'pqQQ', 'qQQQ', 'llll', '....', '....', 'pppq', 'pqQQ', 'llll', 'QQQQ', 'ZzzZ'])
+    a.map('b', ['PPPP', 'PppQ', 'PpqQ', 'pqQQ', 'LLLL', '....', '....', 'PPPq', 'PqqQ', 'LLLL', 'qQQQ', 'ZzzZ'])
+    a.map('t', ['PPPP', 'PppQ', 'pqqQ', 'qQQQ'])
+    a.outline('ring', faces='rflb', borders='', rows=(0, 4))
 
-    s.waist.rows(7, 8.4, 'steel').rows(8.4, 12, 'ring')
-    plates(s.waist, 'ring', [10], 'rflb')
-    rivets(s.waist, 'steel', 'f', [(1.5, 7.7), (4, 7.7), (6.5, 7.7)], 0.45)
-    s.leg.rows(0, 10, 'ring').top('ring')
-    plates(s.leg, 'ring', [3, 7], 'rflb')
-    s.leg.rows(0, 1.4, 'steel')
-    s.leg.rows(3, 4.2, 'hazard')
-    chevrons(s.leg, 'hazard', 'seam', 1.0, 0.3, 'rflb', rows=(3, 4.2))
-    s.leg.rows(8, 10, 'heat')
-    cracks(s.leg, 'seam', 2, 'f')
-    for y in (5, 6, 7):
-        s.leg.glow('f', 3, y, light)
-    s.leg.glow('r', 1, 5, violet).glow('r', 1, 6, violet)
+    # Leggings: a frame belt with plate hip guards, a thigh plate, a lit gap at the knee, a shin plate.
+    w = s.waist
+    w.shade('ring', rows=(7, 12), faces='rflb')
+    w.map('f', ['ZzZLLZzZ', 'PpL..LqQ', 'PpL..LqQ', 'PqL..LQQ', 'qQZ..ZQQ'], y=7)
+    w.map('b', ['ZzZLLZzZ', 'PpLZZLqQ', 'PpLZZLqQ', 'PqLZZLQQ', 'qQZZZZQQ'], y=7)
+    w.map('r', ['ZzZz', 'Ppqq', 'Ppqq', 'PqqQ', 'qQQQ'], y=7)
+    w.copy('r', 'l', flip=True)
+    g = s.leg
+    g.map('f', ['PPPp', 'Pppq', 'PpqQ', 'pqQQ', 'qQQQ', '....', 'LLLL', 'PPPq', 'Pppq', 'PpqQ', 'pqQQ', 'ZzzZ'])
+    g.map('r', ['PPPp', 'Pppq', 'PpqQ', 'pqQQ', 'qQQQ', '....', 'LLLL', 'PPPq', 'Pppq', 'PpqQ', 'pqQQ', 'ZzzZ'])
+    g.map('l', ['pppq', 'ppqq', 'pqQQ', 'qqQQ', 'QQQQ', '....', 'llll', 'pppq', 'ppqq', 'pqQQ', 'qQQQ', 'ZzzZ'])
+    g.map('b', ['PPPp', 'Pppq', 'PpqQ', 'pqQQ', 'qQQQ', '....', 'LLLL', 'PPPq', 'Pppq', 'PpqQ', 'pqQQ', 'ZzzZ'])
+    g.map('t', ['PPPP', 'PppQ', 'pqqQ', 'qQQQ'])
+    g.outline('ring', faces='rflb', borders='', rows=(0, 5))
 
-    boots(s, 'ring', 5)
-    s.foot.rows(5, 6.4, 'steel')
-    s.foot.rows(6.4, 8, 'hazard')
-    chevrons(s.foot, 'hazard', 'seam', 1.0, 0.3, 'rflb', rows=(6.4, 8))
-    plates(s.foot, 'ring', [9], 'rflb')
-    s.foot.rect('f', 0, 10.6, 4, 12, 'steel')
-    s.foot.glow('f', 1, 9, light).glow('f', 2, 9, light)
+    # Boots: a plate over the instep with a light seam, a dark sole.
+    f = s.foot
+    f.map('f', ['LLLL', 'PPPq', 'Pppq', 'pqQQ', 'qQQQ', 'ZzzZ'], y=6)
+    f.map('r', ['LLLL', 'PPPq', 'Pppq', 'pqQQ', 'qQQQ', 'ZzzZ'], y=6)
+    f.map('l', ['llll', 'pppq', 'ppqq', 'qQQQ', 'QQQQ', 'ZzzZ'], y=6)
+    f.map('b', ['LLLL', 'PPPq', 'Pppq', 'pqQQ', 'qQQQ', 'ZzzZ'], y=6)
+    f.shade('seam', faces='u')
 
-    wings(s, 'blanket', 'cape', 'foil', 'steel')
-    weave(s.wing, 'blanket', 1.0, 'b')
-    folds(s.wing, 'blanket', 1.0, 'b')
-    s.wing.rows(0, 2.2, 'steel')
-    rivets(s.wing, 'seam', 'b', [(1, 1), (3, 1), (5, 1), (7, 1), (9, 1)], 0.5)
-    s.wing.rect('b', 0.6, 2.6, 9.4, 4.2, 'ring')
-    plates(s.wing, 'ring', [3], 'b')
-    s.wing.rows(5.5, 7, 'hazard')
-    chevrons(s.wing, 'hazard', 'seam', 1.4, 0.35, 'b', rows=(5.5, 7))
-    stencil(s.wing, 'b', 1.0, 8.5, '24', 'hazard')
-    for x in (1, 3, 5, 7, 9):
-        s.wing.glow('b', x, 3.4, light)
-    torn(s.wing, 19, 2.6, 'b')
-    ragged(s.wing, 17.6, 'seam', 'b')
+    # Heat blanket: a scorched brown cape with one burnt patch and a dark hem, foil on the inside, a light line where a plate holds it.
+    wings(s, 'blanket', 'cape', 'foil', 'seam')
+    c = s.wing
+    c.rect('b', 0, 2, 10, 20, ('blanket', 1))
+    c.map('b', ['ZzZLLZzZZL'], y=0)
+    c.rect('b', 0, 13, 10, 20, ('blanket', 2))
+    c.map('b', [
+        'nnNnnNNnnN',
+        'NNNNNNNNNN',
+        'NNNNNNNNNN',
+        'NNNNNNNNNN',
+    ], y=16)
+    c.map('b', ['_nnN_', 'nNNNN', '_NNN_'], x=4, y=7)
+    c.notch('b', 'b', [1, 2, 0, 3, 1, 0, 2, 3, 1, 2])
+    c.notch('f', 'b', [2, 1, 3, 2, 0, 1, 3, 0, 2, 1])
+    c.map('f', ['ZzZLLZzZZL', 'FFfffTTTTT'], y=0)
+    c.outline('blanket', faces='b', borders='b')
+    c.outline('foil', faces='f', borders='b')

@@ -4,168 +4,311 @@ farmer who carries the sun."""
 from armor import *  # noqa: F403
 
 
+def recut(s, shape):
+    """Clears whatever was painted outside the wing shape, on both faces."""
+    for y, row in enumerate(WING_SHAPES[shape]):
+        for x, ch in enumerate(row):
+            if ch != '#':
+                s.wing.put('b', x, y, None)
+                s.wing.put('f', 9 - x, y, None)
+
+
 @armor('seamwarden')
 def seamwarden(s):
-    """Blued steel plate with a brass band at the brow and a three lamp bar, an amber visor, a strata coloured tabard, seismograph
-    traces running down the chest and a brass lamp low on the breastplate. A survey cape hangs behind."""
-    s.mat('plate', 0x35527F, shine=0.55, grit=0.15).mat('brass', 0xC9A040, shine=0.6, grit=0.1).mat('dark', 0x1B2029, shine=0.3, grit=0.25)
-    s.mat('strata', 0x8C6C4A, grit=0.5).mat('rock', 0x5C4838, grit=0.5).mat('canvas', 0x5E5A44, grit=0.35).mat('glass', 0xD88A28, shine=0.35, grit=0.1)
-    amber, trace = 0xFFB52E, 0x7FFFD0
+    """Blued steel plate in the stack of a rock face. A brass band and three lamps at the brow, a seismograph trace that jumps across the
+    chest in green light, and a tabard cut in layers of earth with every hem a step. The survey cape ends in the same steps."""
+    # P plate, B brass, E strata, C canvas, A lamp, G trace (lightest tone first in every ramp)
+    s.ramp('plate', ['A4C0F0', '5E88C8', '38598E', '1C2C50'], 'PpqQ')
+    s.ramp('brass', ['FFE292', 'D8A844', '9C6C26', '5C3A14'], 'BbrR')
+    s.ramp('strata', ['DDB680', 'B0844E', '7C5630', '4A321C'], 'EenN')
+    s.ramp('canvas', ['B4B084', '82805A', '525038'], 'CcT')
+    s.dot('A', 0xFFB52E).dot('a', 0xFFE8A0).dot('G', 0x7FFFD0).dot('g', 0x2A9A78)
 
-    helm(s, 'plate', 'none')
-    plates(s.head, 'plate', [4], 'rlb')
-    engraving(s.head, 'plate', None, 0.6, 'border', 'rlb', rows=(0, 8))
-    s.head.rect('f', 0, 1.2, 8, 2.9, 'brass')
-    s.head.rect('f', 1, 3.2, 7, 5.6, 'glass')
-    s.head.rect('f', 3.6, 3.2, 4.4, 5.6, 'brass')
-    for x, size in ((1.4, 1.1), (4.0, 1.5), (6.6, 1.1)):
-        gem(s.head, 'f', x, 2.05, amber, size, 'dark', 'round', 1.0)
-    for x in (1.7, 2.7, 5.3, 6.3):
-        s.head.glow('f', int(x), 4, 0xFFC860, 0.6)
-    trim(s.head, 'brass', 6.2, 'rlb', 0.4)
-    rivets(s.head, 'brass', 'f', [(0.5, 3.0), (7.5, 3.0), (0.5, 5.2), (7.5, 5.2)], 0.4)
-    s.head.rect('r', 1.5, 3, 5.5, 5.5, 'dark').rect('l', 2.5, 3, 6.5, 5.5, 'dark')
-    s.head.glow('r', 3, 4, trace).glow('l', 4, 4, trace)
-    s.hat.rows(0, 1.2, 'brass').top('brass', 0, 3, 0, 5, 8)
-    points(s.hat, 1.2, 1.4, 1.5, 'fb')
-    s.hat.rect('b', 3.4, 0, 4.6, 8, 'dark')
+    # Helm: blued steel, a brass band with three lamps, a dark brow with two green eyes, listening cheek plates and an open mouth.
+    h = s.head
+    h.shade('plate')
+    h.streak('plate', (0,), period=7)
+    h.map('f', [
+        'PPPPPPpq',
+        'PpppppqQ',
+        'BAaBBaAB',
+        'pQQQQQQq',
+        'pQGGQGGq',
+        'Ppq..qpQ',
+        'pq....qQ',
+        'qQ....QQ',
+    ])
+    h.map('r', [
+        'PPPPPPpp',
+        'PpppppqQ',
+        'BBBBBBBA',
+        'pQQQQQQQ',
+        'pqqqqqGG',
+        'pqQqQqqQ',
+        'pqqqqqQQ',
+        'qQQQQQ..',
+    ])
+    h.copy('r', 'l', flip=True)
+    h.map('b', [
+        'PPPPPPpq',
+        'PpppppqQ',
+        'BBBBBBBr',
+        'pqqqqqqQ',
+        'pqqqqqqQ',
+        'Ppqqqqpq',
+        'pqqQQqqQ',
+        'qQQQQQQQ',
+    ])
+    h.map('t', [
+        'PPPPPPPq',
+        'PppBBppq',
+        'PpBAaBpq',
+        'PpBaABpq',
+        'PppBBppq',
+        'ppppppqQ',
+        'ppqqqqQQ',
+        'qqQQQQQQ',
+    ])
+    h.outline('plate', faces='rflb', borders='', rows=(5, 8))
 
-    torso(s, 'plate')
-    plates(s.body, 'plate', [4, 8], 'rflb')
-    engraving(s.body, 'plate', None, 0.55, 'border', 'fb', rows=(0, 8))
-    circuitry(s.body, 'plate', trace, 0.5, 'f', rows=(0.6, 5.4))
-    s.body.rect('f', 3, 1.6, 5, 5.2, 'brass')
-    gem(s.body, 'f', 4, 3.4, amber, 2.4, 'brass', 'diamond', 1.0)
-    s.body.rows(8, 12, 'strata')
-    grain(s.body, 'strata', 1.0, 'rflb')
-    for k, y in enumerate((9.2, 10.4, 11.4)):
-        s.body.rect('f', 0, y, 8, y + 0.45, 'rock' if k % 2 else 'canvas')
-    trim(s.body, 'brass', 8.0, 'rflb', 0.45)
-    tatters(s.body, 'strata', 10.8, 1.2, 'rflb')
-    rivets(s.body, 'brass', 'f', [(0.8, 0.8), (7.2, 0.8), (0.8, 7.2), (7.2, 7.2)], 0.45)
-    s.body.rect('b', 1, 1, 7, 7.5, 'dark')
-    s.body.rect('b', 1.5, 1.5, 3.3, 7, 'strata').rect('b', 4.7, 1.5, 6.5, 7, 'strata')
-    circuitry(s.body, 'dark', trace, 0.4, 'b', rows=(1, 7))
+    # Cuirass: a brass collar, a dark panel with a seismograph trace in green light, a brass belt, a tabard of earth layers with stepped hems.
+    b = s.body
+    b.shade('plate')
+    b.streak('plate', (0,), period=7)
+    b.map('f', [
+        'PPPBBPPq',
+        'BBBbbBBB',
+        'QQGQQQQQ',
+        'QQGQQQGQ',
+        'GGGGgGGG',
+        'QQQQQGQQ',
+        'QQQQQGQQ',
+        'BBBbbBBB',
+        'EEEEEEEe',
+        'eeeeeeen',
+        'nnnnnnNN',
+        'NNNNNNNN',
+    ])
+    b.map('b', [
+        'PPPPPPPq',
+        'PpppppqQ',
+        'PpqQQqqQ',
+        'PqQ..QqQ',
+        'PqQ..QqQ',
+        'PpqQQqqQ',
+        'pqqqqqQQ',
+        'BBBbbBBB',
+        'EEEEEEEe',
+        'eeeeeeen',
+        'nnnnnnNN',
+        'NNNNNNNN',
+    ])
+    b.notch('f', 'b', [3, 3, 2, 1, 1, 2, 3, 3])
+    b.notch('b', 'b', [3, 3, 2, 1, 1, 2, 3, 3])
+    b.map('r', ['PPPp', 'BBbb', 'QQGQ', 'QQGQ', 'GGGG', 'QQQQ', 'QQQQ', 'BBbb', 'EEEe', 'eeen', 'nnNN', 'NNNN'])
+    b.copy('r', 'l', flip=True)
+    b.map('t', ['PPPPPPPP', 'PpppppqQ', 'BBBBBBBB', 'qqqqqQQQ'])
+    b.outline('strata', faces='fb', borders='b', rows=(8, 12))
 
-    sleeves(s, 'plate', 0, 12)
-    plates(s.arm, 'plate', [3, 6], 'rflb')
-    s.arm.rows(0, 1.4, 'brass')
-    trim(s.arm, 'brass', 5.4, 'rflb', 0.5)
-    s.arm.rows(5.9, 8.6, 'dark')
-    weave(s.arm, 'dark', 1.0)
-    s.arm.rows(8.6, 12, 'strata')
-    grain(s.arm, 'strata', 1.0, 'rflb')
-    trim(s.arm, 'brass', 8.6, 'rflb', 0.45)
-    circuitry(s.arm, 'plate', trace, 0.4, 'rf', rows=(1.5, 5))
-    cracks(s.arm, 'rock', 2, 'rf')
-    gem(s.arm, 'r', 2, 3.2, amber, 1.0, 'brass', 'square', 0.8)
+    # Arm: a stacked pauldron with brass lips, a bare upper arm, a long canvas bracer with a strata cuff.
+    a = s.arm
+    a.map('r', ['PPPP', 'Bbbb', 'Pppq', 'Bbbr', 'pqqQ', '....', '....', '....', 'CCCc', 'EEEe', 'eeen', 'NNNN'])
+    a.map('f', ['PPPP', 'Bbbb', 'Pppq', 'Bbbr', 'pqqQ', '....', '....', '....', 'CCCc', 'EEEe', 'eeen', 'NNNN'])
+    a.map('l', ['pppq', 'brrr', 'ppqq', 'brrr', 'qqQQ', '....', '....', '....', 'cccT', 'eeen', 'nnNN', 'NNNN'])
+    a.map('b', ['PPPP', 'Bbbb', 'Pppq', 'Bbbr', 'pqqQ', '....', '....', '....', 'CCCc', 'EEEe', 'eeen', 'NNNN'])
+    a.map('t', ['PPPP', 'BbbB', 'Pppq', 'pqqQ'])
+    a.outline('plate', faces='rflb', borders='', rows=(0, 5))
 
-    s.waist.rows(7, 8, 'brass').rows(8, 12, 'strata')
-    grain(s.waist, 'strata', 1.0, 'rflb')
-    trim(s.waist, 'rock', 9.6, 'rflb', 0.45)
-    tatters(s.waist, 'strata', 10.8, 1.4, 'rflb')
-    s.leg.rows(0, 10, 'plate').top('plate')
-    plates(s.leg, 'plate', [3, 7], 'rflb')
-    s.leg.rows(3.0, 4.6, 'brass')
-    gem(s.leg, 'f', 2, 3.8, amber, 0.9, 'dark', 'diamond', 0.7)
-    circuitry(s.leg, 'plate', trace, 0.4, 'rf', rows=(5, 9))
-    trim(s.leg, 'brass', 6.8, 'rflb', 0.35)
-    s.leg.rows(9, 10, 'dark')
+    # Leggings: a brass belt, strata thighs in three steps, brass knee caps, blued shins.
+    w = s.waist
+    w.shade('plate', rows=(7, 12), faces='rflb')
+    w.map('f', ['BBBbbBBB', 'EEEEEEEe', 'eeeeeeen', 'nnnnnnNN', 'NNNNNNNN'], y=7)
+    w.map('b', ['BBBbbBBB', 'EEEEEEEe', 'eeeeeeen', 'nnnnnnNN', 'NNNNNNNN'], y=7)
+    w.map('r', ['BBbb', 'EEEe', 'eeen', 'nnNN', 'NNNN'], y=7)
+    w.copy('r', 'l', flip=True)
+    w.notch('f', 'b', [0, 1, 2, 0, 0, 2, 1, 0])
+    w.notch('b', 'b', [1, 0, 2, 0, 0, 2, 0, 1])
+    g = s.leg
+    g.map('f', ['EEEe', 'eeen', 'nnNN', 'NNNN', 'BBBb', 'BAAb', 'rrrR', 'PPPp', 'Pppq', 'pqqQ', 'qQQQ', 'BBbr'])
+    g.map('r', ['EEee', 'eeen', 'nnNN', 'NNNN', 'BBBb', 'BAAb', 'rrrR', 'PPPp', 'Pppq', 'pqqQ', 'qQQQ', 'BBbr'])
+    g.map('l', ['eeen', 'eenN', 'nNNN', 'NNNN', 'bbbr', 'baar', 'rrRR', 'pppq', 'ppqq', 'qqQQ', 'QQQQ', 'brrR'])
+    g.map('b', ['EEEe', 'eeen', 'nnNN', 'NNNN', 'BBBb', 'BbbB', 'rrrR', 'PPPp', 'Pppq', 'pqqQ', 'qQQQ', 'BBbr'])
+    g.map('t', ['EEEE', 'EeeE', 'nnnn', 'NNNN'])
 
-    boots(s, 'plate', 6)
-    plates(s.foot, 'plate', [8], 'rflb')
-    s.foot.rows(6, 7.2, 'brass')
-    chevrons(s.foot, 'dark', 'brass', 1.2, 0.3, 'f', rows=(8, 11))
-    s.foot.rows(11, 12, 'dark')
-    points(s.foot, 11.4, 0.9, 1.6)
+    # Boots: blued plate with a brass toe.
+    f = s.foot
+    f.map('f', ['BBBb', 'PPPp', 'Pppq', 'BBBb', 'qqQQ', 'QQQQ'], y=6)
+    f.map('r', ['BBBb', 'PPPp', 'Pppq', 'BBBb', 'qqQQ', 'QQQQ'], y=6)
+    f.map('l', ['bbbr', 'pppq', 'ppqq', 'brrr', 'QQQQ', 'QQQQ'], y=6)
+    f.map('b', ['BBBb', 'PPPp', 'Pppq', 'pqqQ', 'qQQQ', 'QQQQ'], y=6)
+    f.shade('plate', faces='u')
 
+    # Survey cape: canvas in horizontal strata, a green trace across it, a brass collar line and a hem in steps.
     wings(s, 'canvas', 'cape', 'strata', 'brass')
-    s.wing.rows(0, 2, 'brass')
-    for k, y in enumerate((12.0, 13.6, 15.0, 16.2, 17.6, 18.8)):
-        s.wing.rect('b', 0, y, 10, y + 0.8, 'strata' if k % 2 else 'rock')
-    circuitry(s.wing, 'canvas', trace, 0.4, 'b', rows=(2.4, 11))
-    trim(s.wing, 'brass', 11.4, 'bf', 0.45)
-    ragged(s.wing, 19, 'rock', 'b')
-    gem(s.wing, 'b', 5, 6, amber, 1.8, 'brass', 'diamond', 1.0)
+    c = s.wing
+    c.map('b', ['BBBBBBBBBB', 'bbbbbbbbbb'], y=0)
+    for y in (6, 11, 15):
+        c.hline('b', y, 0, 10, ('canvas', 2))
+        c.hline('b', y + 1, 0, 10, ('canvas', 0))
+    c.line('b', 0, 9, 2, 9, 'G')
+    c.line('b', 2, 9, 3, 7, 'G')
+    c.line('b', 3, 7, 4, 11, 'G')
+    c.line('b', 4, 11, 6, 9, 'G')
+    c.line('b', 6, 9, 8, 9, 'G')
+    c.hline('f', 4, 0, 10, ('strata', 2))
+    c.hline('f', 9, 0, 10, ('strata', 2))
+    c.hline('f', 14, 0, 10, ('strata', 2))
+    c.notch('b', 'b', [6, 6, 4, 4, 2, 2, 0, 0, 0, 0])
+    c.notch('f', 'b', [0, 0, 0, 0, 2, 2, 4, 4, 6, 6])
+    c.outline('canvas', faces='b', borders='b')
+    c.outline('strata', faces='f', borders='b')
 
 
 @armor('lampwright')
 def lampwright(s):
-    """A straw brimmed hat over a leather coat the colour of a ripe field, with a grow lamp that burns magenta where a buckle would
-    be, green stitching, seed pockets and petal shaped vanes on the back."""
-    s.mat('leather', 0xB98A4E, grit=0.4).mat('hide', 0x6E4A2A, grit=0.4).mat('straw', 0xE3C46C, grit=0.45).mat('lamp', 0xC8A24A, shine=0.55, grit=0.1)
-    s.mat('leaf', 0x4F9A3A, grit=0.35).mat('deep', 0x2C5A28, grit=0.35).mat('soil', 0x4A3322, grit=0.5).mat('petal', 0xE45FB8, shine=0.2, grit=0.15)
-    s.mat('lining', 0xF6C8E8, grit=0.2)
-    pink, green = 0xFF5AD8, 0x70E88C
+    """A straw hat over a long leather duster the colour of a ripe field, sleeves rolled to the elbow, a grow lamp on the breast that burns
+    magenta with petals of light spread out from it, a bandolier of seed pockets, mud on the boots and petal shaped vanes on the back."""
+    # L leather, S straw, P petal, F leaf, D soil, B lamp brass, I lining, X lamp glow (lightest tone first in every ramp)
+    s.ramp('leather', ['EAB874', 'C08E50', '8E6434', '55391C'], 'LlmM')
+    s.ramp('straw', ['FFF0A8', 'E8C862', 'B8943E', '7A5C20'], 'SsTt')
+    s.ramp('petal', ['FFC4EE', 'F462C4', 'B8308E', '6E1C58'], 'PpqQ')
+    s.ramp('leaf', ['A4E878', '519C3A', '2C5A28'], 'FfN')
+    s.ramp('soil', ['80593A', '4E3524', '2A1C12'], 'DdZ')
+    s.ramp('lamp', ['F8DC7C', 'C8A24A', '8A6828'], 'BbR')
+    s.ramp('lining', ['FFEAF8', 'F8CCEA', 'DA9CC4'], 'IiJ')
+    s.dot('X', 0xFF5AD8).dot('x', 0xFFF0FA)
 
-    cap(s, 'straw', 4)
-    weave(s.head, 'straw', 1.2, 'rflb')
-    s.head.rect('f', 0, 3, 8, 4.2, 'hide')
-    trim(s.head, 'lamp', 3.0, 'rflb', 0.4)
-    gem(s.head, 'f', 4, 1.5, pink, 1.8, 'lamp', 'round', 1.0)
-    s.hat.rows(0, 2.4, 'straw')
-    weave(s.hat, 'straw', 1.2, 'rflb')
-    s.hat.top('straw', 0, 0, 0, 8, 8)
-    s.hat.rows(2.4, 3.2, 'hide')
-    s.hat.rect('f', 3.4, 0.2, 4.6, 2.4, 'leaf')
-    points(s.hat, 3.2, 1.2, 2.0)
-    gem(s.hat, 'r', 2, 1.6, green, 0.9, 'lamp', 'diamond', 0.7)
+    # Helm: a straw hat with a woven crown, a soil coloured band with a pink flower in it and a wide brim; the face stays open under it.
+    h = s.head
+    h.map('f', [
+        'SSSsSSst',
+        'SsSsSsSt',
+        'ddddpxdd',
+        'SSSSSSSs',
+        '........',
+        '........',
+        '........',
+        'lLlLlLlM',
+    ])
+    h.map('r', [
+        'SSSsSSst',
+        'SsSsSsSt',
+        'dddddddd',
+        'SSSSSSSs',
+        '........',
+        '........',
+        '........',
+        'lLlLlLlM',
+    ])
+    h.copy('r', 'l', flip=True)
+    h.map('b', [
+        'SSSsSSst',
+        'SsSsSsSt',
+        'dddddddd',
+        'SSSSSSSs',
+        '.TTTTTT.',
+        '........',
+        '........',
+        'lLlLlLlM',
+    ])
+    h.map('t', [
+        'SSSSSSSs',
+        'SssssssT',
+        'SsTTTTsT',
+        'SsTSSTsT',
+        'SsTSSTsT',
+        'SsTTTTsT',
+        'SssssssT',
+        'sTTTTTTt',
+    ])
 
-    torso(s, 'leather')
-    leather(s.body, 'leather', 1.0, 'rflb')
-    plates(s.body, 'leather', [6], 'f')
-    s.body.rect('f', 3.2, 0, 4.8, 8, 'hide')
-    for y in (1.6, 3.4, 5.2):
-        s.body.rect('f', 3.2, y, 4.8, y + 0.5, 'lamp')
-    gem(s.body, 'f', 4, 3.0, pink, 2.2, 'lamp', 'round', 1.0)
-    for x, y in ((1.2, 2.0), (6.8, 2.0)):
-        s.body.rect('f', x - 0.9, y, x + 0.9, y + 2.4, 'hide')
-        s.body.rect('f', x - 0.9, y, x + 0.9, y + 0.6, 'lamp')
-        stitches(s.body, 'deep', 'f', x - 0.7, y + 2.0, x + 0.7, y + 2.0)
-    s.body.rows(8, 12, 'deep')
-    weave(s.body, 'deep', 1.0, 'rflb')
-    trim(s.body, 'lamp', 8.0, 'rflb', 0.45)
-    tatters(s.body, 'deep', 10.4, 1.8, 'rflb')
-    s.body.rect('b', 1, 1, 7, 7, 'hide')
-    stitches(s.body, 'leaf', 'b', 1.5, 1.6, 6.5, 1.6)
-    rivets(s.body, 'lamp', 'b', [(1.4, 1.4), (6.6, 1.4), (1.4, 6.6), (6.6, 6.6)], 0.45)
-    gem(s.body, 'b', 4, 4, green, 1.8, 'lamp', 'diamond', 1.0)
+    # Duster: a leather coat the colour of a ripe field, a grow lamp on the breast with petals of light, a bandolier of seed pockets, a ragged hem.
+    b = s.body
+    b.shade('leather')
+    b.map('f', [
+        'LlLlLlLl',
+        'LlmmmmlM',
+        'LlmmmmlM',
+        'LlmmmmlM',
+        'LlmmmmlM',
+        'LlmmmmlM',
+        'LlmmmmlM',
+        'MMMMMMMM',
+        'LlLlLlLl',
+        'LlmmmmlM',
+        'lmmmmmmM',
+        'mmMMMMMM',
+    ])
+    b.map('f', ['d', '_d', '__d', '___d', '____d', '_____d', '______d'], x=0, y=1)
+    b.map('f', [
+        '___pp___',
+        '_p_PP_p_',
+        'pPPxXPPp',
+        'pPXXqPPp',
+        '_p_PP_p_',
+        '___pp___',
+    ], y=1)
+    b.map('f', ['BbBb'], x=2, y=7)
+    b.map('b', [
+        'LlLlLlLl',
+        'LlmmMmlM',
+        'LlmmMmlM',
+        'LlmmMmlM',
+        'LlmmMmlM',
+        'LlmmMmlM',
+        'LlmmMmlM',
+        'MMMMMMMM',
+        'LlLlLlLl',
+        'LlmmMmlM',
+        'lmmmMmmM',
+        'mmMMMMMM',
+    ])
+    b.map('b', ['_fF_', '_FfN'], x=4, y=3)
+    b.notch('f', 'b', [0, 1, 0, 2, 0, 1, 2, 0])
+    b.notch('b', 'b', [1, 0, 2, 0, 1, 0, 2, 1])
+    b.map('r', ['LlLl', 'Lmmm', 'Lmmm', 'Lmmm', 'Lmmm', 'Lmmm', 'Lmmm', 'MMMM', 'LlLl', 'Lmmm', 'lmmM', 'mMMM'])
+    b.copy('r', 'l', flip=True)
+    b.map('t', ['LLLLLLLL', 'LlllllmM', 'LlmmmmlM', 'mmmmMMMM'])
 
-    sleeves(s, 'leather', 0, 12)
-    leather(s.arm, 'leather', 1.0, 'rflb')
-    s.arm.rows(0, 2, 'leaf')
-    feathers(s.arm, 'leaf', (0, 2.6), 1.8, 'rflb', 'deep')
-    trim(s.arm, 'lamp', 5.0, 'rflb', 0.5)
-    s.arm.rows(8.4, 12, 'hide')
-    weave(s.arm, 'hide', 1.0)
-    trim(s.arm, 'lamp', 8.4, 'rflb', 0.45)
-    stitches(s.arm, 'leaf', 'f', 0.6, 6.6, 3.4, 6.6)
-    gem(s.arm, 'r', 2, 3.6, pink, 1.0, 'lamp', 'diamond', 0.8)
+    # Arm: a leather sleeve rolled to the elbow, a bare forearm and a soil dark glove.
+    a = s.arm
+    a.map('r', ['LLLl', 'Llmm', 'Llmm', 'lmmM', 'LlLl', 'SsSs', '....', '....', '....', '....', 'DDdd', 'dZZd'])
+    a.map('f', ['LLLl', 'Llmm', 'Llmm', 'lmmM', 'LlLl', 'SsSs', '....', '....', '....', '....', 'DDdd', 'dZZd'])
+    a.map('l', ['llml', 'lmmM', 'lmmM', 'mmMM', 'lLlL', 'sTsT', '....', '....', '....', '....', 'dddZ', 'ZZZZ'])
+    a.map('b', ['LLLl', 'Llmm', 'Llmm', 'lmmM', 'LlLl', 'SsSs', '....', '....', '....', '....', 'DDdd', 'dZZd'])
+    a.map('t', ['LLLL', 'Llll', 'lmmm', 'mmMM'])
 
-    s.waist.rows(7, 8, 'lamp').rows(8, 12, 'deep')
-    weave(s.waist, 'deep', 1.0)
-    tatters(s.waist, 'deep', 10.2, 2.0, 'rflb')
-    s.leg.rows(0, 10, 'leather').top('leather')
-    leather(s.leg, 'leather', 1.0, 'rflb')
-    for y in (3.0, 6.0):
-        s.leg.rect('f', 0, y, 4, y + 0.6, 'hide')
-    s.leg.rows(7, 10, 'soil')
-    mottled(s.leg, 'soil', 1.0, 'rflb')
-    ragged(s.leg, 7, 'soil')
-    gem(s.leg, 'f', 2, 4.6, green, 0.9, 'lamp', 'round', 0.7)
+    # Leggings: the duster skirt parted down the middle over soil trousers, a belt with a brass buckle.
+    w = s.waist
+    w.shade('soil', rows=(7, 12), faces='rflb')
+    w.map('f', ['MMBbbBMM', 'LlLl..lL', 'LlmM..Mm', 'lmmM..MM', 'mmMM..MM'], y=7)
+    w.map('b', ['MMMMMMMM', 'LlLlLllL', 'LlmmMmMm', 'lmmmMmMM', 'mmMMMMMM'], y=7)
+    w.map('r', ['MMBb', 'LlLl', 'LlmM', 'lmmM', 'mmMM'], y=7)
+    w.copy('r', 'l', flip=True)
+    g = s.leg
+    g.map('f', ['DDdd', 'Dddd', 'dddZ', 'ddZZ', 'dZZZ', 'ZZZZ', 'LLLl', 'DdDd', 'dDDd', 'ZDdZ', 'DdDd', 'ZZZZ'])
+    g.map('r', ['DDdd', 'Dddd', 'dddZ', 'ddZZ', 'dZZZ', 'ZZZZ', 'LLLl', 'DdDd', 'dDDd', 'ZDdZ', 'DdDd', 'ZZZZ'])
+    g.map('l', ['dddd', 'dddZ', 'ddZZ', 'dZZZ', 'ZZZZ', 'ZZZZ', 'lllm', 'dZdZ', 'ZddZ', 'ZZZd', 'ZdZZ', 'ZZZZ'])
+    g.map('b', ['DDdd', 'Dddd', 'dddZ', 'ddZZ', 'dZZZ', 'ZZZZ', 'LLLl', 'DdDd', 'dDDd', 'ZDdZ', 'DdDd', 'ZZZZ'])
+    g.map('t', ['DDDD', 'Dddd', 'dddZ', 'ZZZZ'])
 
-    boots(s, 'hide', 5)
-    leather(s.foot, 'hide', 1.0, 'rflb')
-    s.foot.rows(5, 6.4, 'lamp')
-    s.foot.rows(8, 12, 'soil')
-    mottled(s.foot, 'soil', 1.0, 'rflb')
-    points(s.foot, 10.8, 1.2, 1.5)
-    trim(s.foot, 'lamp', 7.6, 'rflb', 0.35)
+    # Boots: mud to the shin, a leather cuff, a tuft of green at the toe.
+    f = s.foot
+    f.map('f', ['LLLl', 'DdDd', 'dDDd', 'ZDdZ', 'FfFf', 'ZZZZ'], y=6)
+    f.map('r', ['LLLl', 'DdDd', 'dDDd', 'ZDdZ', 'FfFf', 'ZZZZ'], y=6)
+    f.map('l', ['lllm', 'dDdZ', 'ddZZ', 'ZZZd', 'ZZZZ', 'ZZZZ'], y=6)
+    f.map('b', ['LLLl', 'DdDd', 'dDDd', 'ZDdZ', 'dZZd', 'ZZZZ'], y=6)
+    f.shade('soil', faces='u')
 
+    # Petal vanes: a fan of veins from the hinge, deep rose at the root and bright at the tips, lined in pale pink.
     wings(s, 'petal', 'bat', 'lining', 'lamp')
-    s.wing.rows(0, 2.6, 'deep')
-    feathers(s.wing, 'petal', (3, 20), 2.6, 'b', 'lining')
-    filigree(s.wing, 'petal', 'lamp', 0.8, 'b', rows=(2, 16))
-    trim(s.wing, 'lamp', 2.8, 'bf', 0.45)
-    gem(s.wing, 'b', 1.8, 3, green, 1.1, 'lamp', 'diamond', 0.8)
-    gem(s.wing, 'b', 3, 9, pink, 1.1, 'lamp', 'round', 0.8)
+    v = s.wing
+    for (x1, y1) in ((9, 2), (9, 6), (8, 10), (6, 14), (3, 18)):
+        v.line('b', 0, 1, x1, y1, 'Q')
+        v.line('b', 0, 0, x1, y1 - 1, 'P')
+    v.map('b', ['BBR'], x=0, y=0)
+    for (x1, y1) in ((9, 3), (9, 8), (7, 12), (4, 17)):
+        v.line('f', 9, 1, 9 - x1, y1, 'J')
+    recut(s, 'bat')
+    v.outline('petal', faces='b', borders='b')
+    v.outline('lining', faces='f', borders='b')

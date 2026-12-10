@@ -83,35 +83,96 @@ Richer shapes. Minecraft 26.3 element rotation takes any angle about one axis (t
 Display classes, set with `kind=`: `held` (default: swords, staffs, tools, rods, upright, needs `grip`), `bow` (grip on the stave at x 3.2, string at higher x), `block` (small things inside the 16 cube, seen from above like a block), `worn` (armour icons, front faces north), `helmet` (drawn on the head as a model: the head is the cube 1.6 to 14.4).
 
 ## 3. Armour textures: `tools/armor_<batch>.py`
+Worn armour is pixel art on the same 64x32 sheets a player skin uses (wings: the 64x32 elytra sheet). Every pixel is placed on purpose: no blur, no noise, no random speckle, fully opaque or fully clear. A set is a function that declares colour ramps, lays a shaded base on each part with helpers and then places the motif by hand with character maps.
 ```python
 from armor import *
 
-@armor('leafwrap')                                     # the name given to Look.worn(...)
-def leafwrap(s):
-    s.mat('leaf', 0x4C9A34, grit=0.45).mat('twig', 0x6E4B2A)      # materials: a colour becomes a seven tone ramp. shine= for metal
-    hood(s, 'leaf'); torso(s, 'leaf'); sleeves(s, 'leaf', 0, 4)     # cover parts: helm, hood, cap, torso, sleeves, pants, boots
-    scales(s.body, 'leaf')                                           # surface: plates, scales, weave, grain, ribbed, mottled, cracks, folds
-    s.body.rect('f', 3, 2, 5, 4, 'twig').glow('f', 4, 6, 0xFFD54A)  # then draw: rect, rows, px, cut, art (small pictures), glow, stencil
+@armor('cinderhelm')                                   # the name given to Look.worn(...)
+def cinderhelm(s):
+    s.ramp('iron', ['B8BCC8', '7C8192', '4A4E60', '262836'], 'IiaA')   # lightest first, one map character per tone
+    s.ramp('ember', ['FFE070', 'FF9422', 'D9460F'], 'EeR')
+    h = s.head
+    h.shade('iron')                                    # lit base on every face of the head
+    h.streak('iron', (0, 1), period=6)                 # diagonal shine
+    h.map('f', [                                       # the front face, 8x8: '.' clears, '_' keeps what is there
+        'IIiiiiaA',
+        'IiaaaaaA',
+        'iaEeaEea',                                    # two glowing eyes
+        'iaRRaRRa',
+        'iia..aaA',                                    # the mouth is open
+        '.iA..Aa.',
+        '..iaaa..',
+        '........',
+    ])
+    h.copy('f', 'b')                                   # whatever the front says, the back says too
+    h.map('t', ['IIIIIIII', 'IiiiiiiA'] + ['iaaaaaaA'] * 6)
+    h.outline('iron', faces='rflb')                    # light on cut edges facing the light, dark on the others
+    b = s.body
+    b.shade('iron'); b.bands('iron', (6, 12), step=3)  # plates: light edge, mid, dark lip, repeated
+    b.map('f', ['_EEEEEE_', '_eRRRRe_'], y=3)          # a stamp laid over the base, '_' leaves the base alone
+    b.notch('f', 'b', [0, 1, 0, 2, 2, 0, 1, 0])        # a hem cut to a profile
+    # arm, leg and foot the same way: shade, then map
 ```
-Parts are `s.head`, `s.hat` (stands half a pixel off the head: brims, horns, crests), `s.body`, `s.arm`, `s.foot` (boots), and for the leggings `s.waist` and `s.leg`. Faces are `f` front, `b` back, `r` outer side, `l` inner side. Paint all four pieces even if the set has fewer.
+The ramp characters must be unused elsewhere in the set and not `.`, `_` or a space. A char that is a single colour (glows, gems) is `s.dot('g', 0xFF00FF)`. A tone can also be named without a character as `('iron', 2)` or `'iron:2'` wherever a colour is wanted.
 
-Sheets are HD: 256x128, four times the 64x32 layout, written to the same paths. Coordinates stay in 16px units and may be fractions (`rect('f', 1, 3.5, 7, 4.25)`), the painter works in quarters of a unit. Every patch is bevelled and a material painted over another stands proud of it with a shadowed seam. Each part is lit as a rounded cylinder. `shine=` adds a specular streak and brushed grain. Glows bloom into their surroundings. Anything you cut or leave empty is the silhouette.
+### Parts and faces
+`s.head`, `s.hat` (the second skin layer of the head, drawn half a pixel further out: crests, brims, horns), `s.body`, `s.arm`, `s.foot` (boots) on the helmet sheet and `s.waist`, `s.leg` on the leggings sheet. `s.wing` is the wing sheet (see below). Paint all of the parts a piece needs: helmet = head, chestplate = body and arm, leggings = waist and leg, boots = foot. Pixel (0, 0) of a face is its top left and y grows down.
+| Part | f and b | r and l | t and u |
+|---|---|---|---|
+| head, hat | 8x8 | 8x8 | 8x8 |
+| body, waist | 8x12 | 4x12 | 8x4 |
+| arm, leg, foot | 4x12 | 4x12 | 4x4 |
+`f` front, `b` back, `r` the outer side (the wearer's right), `l` the inner side, `t` top, `u` underside. On `r` the front is the right edge, on `l` the left edge. The arms, legs and boots are one texture drawn on both sides with the left mirrored, so left and right cannot differ and `r` is always the outer side. Head, hat and body are single boxes and can be fully asymmetric. The waist covers the hips from row 7 down (rows 0 to 6 sit under the chestplate) and the boots show from row 6 down.
+**Skin shows through every clear pixel, and a pixel you never paint is clear.** The armour box stands 1 pixel off the body, so a whole clear region is bare skin: a short sleeve is `shade(..., rows=(0, 6))` and nothing below it, an open face is a block of `.` in the front of the head.
 
-Surface ops, all `op(part, mat, ..., faces='rflb')`: `plates(p, m, seams)`, `scales`, `weave`, `grain`, `ribbed`, `mottled`, `cracks(p, m, count)`, `folds`, `speckle(p, m, count, amount)` and `leather` (pebbled). Each takes `strength=`.
-Patterns on a surface, `ink=` is a material to draw them in (else the surface is raised or sunk) and `rows=(y0, y1)` limits them: `filigree(p, m, ink, strength, faces, rows)`, `engraving(p, m, ink, inset, pattern, faces, rows)` (pattern `border`, `hatch` or `waves`), `chevrons(p, m, ink, size, width, faces, rows)`, `hexmesh(p, m, ink, size, faces, rows)`, `circuitry(p, m, glow_colour, density, faces, rows)`.
-Trims and edges: `fur(p, m, y0, y1, faces, tufts)` (tufted edge cut into the silhouette), `feathers(p, m, (y0, y1), size, faces, alt)` (rows laid from the lowest up, `alt` is every other row), `tatters(p, m, row, depth, faces)`, `torn(p, row, depth, faces)`, `points(p, row, depth, period, faces)` (pointed hem), `trim(p, m, y, faces, width)` (a one texel line across), `ragged`.
-Placed things, face and units: `gem(p, face, x, y, colour, size, bezel, shape, glow)` (`round`, `diamond`, `square`), `rivets(p, m, face, [(x, y)], size)`, `stitches(p, m, face, x0, y0, x1, y1)`, and on a part `p.line(face, x0, y0, x1, y1, m, width)`, `p.disc`, `p.poly(face, points, m)`, `p.cutpoly(face, points)` (angled slits, notches, torn edges).
+### Colour
+`s.ramp(name, tones, chars)` takes two to five tones, lightest first, as `'RRGGBB'`, `0xRRGGBB` or a base colour (`s.ramp('moss', 0x4C9A34, 'MmnN')` builds the tones for you). `s.dot(char, colour)` binds one colour. `rgb(...)` and `make_ramp(base, count)` are exported too.
 
-Wings: the client draws the equipment asset's `wings` layer with the elytra model for any chestplate that has an equipment asset, glider or not (`WingsLayer` has no glider check): folded behind the back while walking, spread while gliding. Paint it on `s.wing` (a 10 by 20 box, face `b` is seen from behind, `f` is the lining, the hinge is the left edge of `b`): `wings(s, 'feather', 'wing', lining='cloth', edge='gilt')` shapes it (`wing`, `bat` or `cape`), then use any op on `s.wing`. A set that paints it writes `wings/<name>.png`; the chestplate opts in with `Look...worn("name").wings()`. Hand-made capes are the same thing: shape `cape`.
+### Placing by hand (all on a part: `p.method(face, ...)`)
+| Call | Does |
+|---|---|
+| `p.map(face, rows, x=0, y=0, mirror=False)` | Stamps a picture. `.` clears, `_` keeps, any ramp or dot character paints. `mirror=True` also stamps the reflection across the middle of the face. A row longer than the face raises |
+| `p.rect(face, x0, y0, x1, y1, ref)`, `p.clear(...)` | Fills or clears a box (`x1` and `y1` are exclusive) |
+| `p.dots(face, ref, (x, y), ..., mirror=False)`, `hline`, `vline`, `line(face, x0, y0, x1, y1, ref)` | Single pixels and gap free lines. `ref` is a character, `('ramp', tone)`, `'ramp:tone'` or a number |
+| `p.notch(face, side, depths)` | Cuts an edge to a profile: `side` `b t l r`, `depths` the pixels cleared at each position. `[0, 2, 0, 1]` on `b` is a hem with teeth |
+| `p.mirror(face)`, `p.copy(src, dst, flip=False)` | Left half over right half, or one face onto another of the same size |
+
+### Laying a base (the helpers shade, then you add the motif)
+All take `faces='rflb'` (add `t` and `u` for tops and undersides) and `rows=(y0, y1)` to limit the side faces. Tones are indexes into the ramp, 0 lightest.
+| Call | Does |
+|---|---|
+| `p.shade(ramp, tone=None, faces='rflbtu', rows=None, rim='tlbr')` | The lit base coat: one tone per face (top lightest, `l` and `b` darker), a step lighter on the top and left edges, a step darker on the bottom and right. `tone` is the middle tone. Always the first call on a part |
+| `p.bands(ramp, rows, step=3, offsets=(-1, 0, 1))` | Overlapping plates: every `step` rows lighter at the top edge and darker at the bottom. Lames, rings, tiers |
+| `p.streak(ramp, tones=(0,), period=6, phase=0)` | Diagonal `/` shine streaks over painted pixels, continuous round the part. Metal only |
+| `p.checker(ramp, tone, sparse=True)` | A sparse checker (one pixel in four) over painted pixels. Cloth only |
+| `p.tile(rows, y0=0, y1=None, x0=0)` | Repeats a small character picture round the strip: scales, leaves, weave. Shift `x0` by half a tile on alternate rows to stagger |
+| `p.trim(ref, edges='b', rows=None, width=1)` | A 1 pixel line along the `t l b r` edges of the faces (or of the rows): hems, collars, cuffs |
+| `p.outline(ramp, light=0, dark=None, faces='rflb', borders='b', rows=None)` | Recolours painted pixels beside a cut: light tone where the clear neighbour is above or left, dark where below or right. `borders` names face edges that count as clear. Call it after the cuts |
+| `p.fill(ref, faces, rows)` | Flat colour, no shading |
+Order inside a part: shade, bands or tile, streak or checker, the hand drawn motif, `notch` cuts, `outline`.
+
+### Wings and capes
+`wings(s, ramp, shape='wing', lining=None, edge=None)` shades `s.wing`, cuts the shape (`wing`, `bat` or `cape`, 10x20) and outlines it. `ramp` is the outside, `lining` the ramp of the side facing the body, `edge` the thin sides. Then draw on `s.wing` face `b` (the outside, hinge on its left edge) and `f` (the lining, hinge on its right edge) with `map` as on any part. Faces `r`, `l` are 2x20 edges and `t`, `u` are 10x2.
+
+### Style
+- **Pixel density, not paint.** Hard edges, flat tones, clusters of 3 to 12 pixels, no gradients, no dithering, no stray single pixels (the only lone pixels are eyes, gems and rivets, and they are placed).
+- **Ramps of three to five tones** per colour, hue shifted: shadows darker and cooler, lights brighter and warmer. Neighbouring clusters differ a lot in value, so the set reads at a distance.
+- **One light direction, upper left.** Tops and left edges are the light tone, bottoms and right edges the dark one. `shade` does this for you, so do not fight it by hand: a lit pixel never sits on the dark side of a cluster.
+- **Bold, readable shapes.** The helmet has a clear face or mask (distinct eyes, a visor, a beak, an open face), the chest one emblem or one pattern, trim that frames each piece, an accent on shoulders, knees and boots. Say what the set is in the first look.
+- **Glow is bright and saturated on a darker base**: two to six pixels in a light, hot colour (`E`, `Y`, a gem), never a whole piece.
+- **Show skin.** Short sleeves or pauldrons with bare forearms, open faces, gaps at the thigh. Some sets are mostly cut away. Cut-outs are the silhouette, so vary them from set to set: a hem is never straight, and no two sets share a profile.
+- **Metal** gets diagonal streaks and a dark lip under every plate; **cloth** a sparse checker and soft folds; **leaf, scale, feather** a staggered tile. Never random speckle.
+- **Design the back**, it is half of what is seen: a tail, a core, a spine, a cloak line. Do not copy the front.
+- Keep your own theme and motif. Colours and shapes come from the set's lore, never from another game's armour.
 
 ## 4. Build, look, test
-`python tools/models.py` (materials first, then every model) and `python tools/armor.py` write every model and sheet. `--only NAME` limits both to names containing NAME. `--preview DIR` renders them (inventory view, or a mannequin front and back). `python tools/models.py --gallery DIR` renders every archetype in every style once. Look once at what you made and fix only what is broken. Then `./gradlew test`: `ContentRulesTest` and `ModelFilesTest` walk every registered item, so a missing model, texture, recipe or stray dash fails there. Never launch the client. `models_drafts.py` and `armor_drafts.py` hold finished specs with no item yet (`gatewarden` in `armor_drafts.py` shows the newer armour ops and has wings). Move one into your own file to use it; they are only built with `--drafts`.
+`python tools/models.py` (materials first, then every model) and `python tools/armor.py` write every model and sheet. `--only NAME` limits both to names containing NAME. A spec that raises is skipped with a one line warning naming the set and its existing sheets stay as they are, so a half migrated tree still builds; specs written for the old painted style (`s.mat`, `shingles`, `lames` and so on) are in that state until rewritten. `python tools/armor.py --preview DIR` dresses a plain player skin (bare skin shows) in each set, front, three quarters and back with hard pixels, writes `NAME.png` and the flat sheets `NAME_flat.png` for each set and `armor_NN.png` contact sheets; `--size` sets the height, default 560; add `--dry` to write nothing into the project. `python tools/models.py --gallery DIR` renders every archetype in every style once. Look once at what you made and fix only what is broken. Then `./gradlew test`: `ContentRulesTest` and `ModelFilesTest` walk every registered item, so a missing model, texture, recipe or stray dash fails there. Never launch the client. `models_drafts.py` and `armor_drafts.py` hold finished specs with no item yet; they are only built with `--drafts`.
 
 ## What reads well
 - Silhouette first. At inventory size only the outline and two or three colours survive. A big head on a short haft reads better than a long thin pole, so keep shafts 1.6 or thicker and heads wide.
 - Three values: a dark, a mid and one light or glowing accent. Two blocks of the same brightness side by side merge into a blob. Layer it: a thinner, wider box over a thicker one (an edge on a blade, a band on a haft) gives depth for almost nothing.
 - One glow is a focal point. Five are noise. Glass is nearly invisible unless it is stained.
-- On armour, break the surface with seams and trim and leave some skin: gaps (short sleeves, an open face, a kilt) give the outline.
+- On armour, cut-outs and overlaps do the work: pointed hems, open faces, bare forearms and layered plates beat patterns.
 
 # Fx: sprite and mesh effects
 `tools/fx.py` writes the sprites, models and item definitions (`python tools/fx.py`, same bytes every run). `com.civilcraft.vfx.Fx` plays them. Colour is 0xRRGGBB, durations are ticks, level or entity comes first, every call returns its `Scene` (already started, inside the cosmetic budget). Try any of them with `/cca vfx fx <name>`, `fx all`, or `fx gallery` for every sprite and mesh on a wall.
