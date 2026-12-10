@@ -88,7 +88,7 @@ final class StrangeGame {
 
 	private static void part(String id, String name, Rarity rarity, Item base, String lore, long sell, Source source, String where) {
 		CustomItem.of(id, name, ItemKind.MATERIAL, rarity)
-			.look(Look.of(base).model(id))
+			.look(Look.of(base).model("flat/" + id))
 			.lore(where == null ? new String[] {lore} : new String[] {lore, where})
 			.source(source).sell(sell).register();
 	}

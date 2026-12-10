@@ -5,9 +5,6 @@ Held things stand upright: X runs across the flat of the item, Y from pommel to 
 
 from models import *  # noqa: F401,F403
 
-shard('voidstone', 'deepslate', trim='blackstone', accent='smooth_basalt', glow='amethyst_block', count=3, style='splinter')
-plate('slag_scale', 'basalt_side', trim='blackstone', accent='orange_concrete', glow='magma', style='scrap')
-plate('lode_ingot', 'polished_deepslate', trim='iron_block', accent='light_blue_concrete', style='ingot')
 
 icons('slagscale', main='smooth_basalt', trim='blackstone', dark='black_concrete', accent='orange_concrete', lit='magma',
       helm='helm', face='slit', top='ridge', arms='pads', front='plate', legs='full', boots='boots')

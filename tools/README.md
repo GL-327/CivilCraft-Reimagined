@@ -10,7 +10,7 @@ A batch is one Java class, one `tools/models_<batch>.py` and, if it has armour, 
 - Do not add to `Materials`, `DropMaterials`, `Curios`, `RelicTable` or another batch's class. Their tests pin them. If an item needs a drop table, say so in your report. Every item needs a reason in `docs/LORE.md` and follows its writing rules: no em dashes, no Oxford comma, short plain sentences.
 
 ## 2. Models: `tools/models_<batch>.py`
-Every item needs a model. Start the file with `from models import *`. One line per item from an archetype:
+Every item needs a model. A crafting material (`ItemKind.MATERIAL`) is the exception: it gets a flat icon from `tools/flat_<batch>.py` (see Flat icons). Start the file with `from models import *`. One line per item from an archetype:
 
 | Call | Styles |
 |---|---|
@@ -176,6 +176,27 @@ Order inside a part: shade, bands or tile, streak or checker, the hand drawn mot
 - Three values: a dark, a mid and one light or glowing accent. Two blocks of the same brightness side by side merge into a blob. Layer it: a thinner, wider box over a thicker one (an edge on a blade, a band on a haft) gives depth for almost nothing.
 - One glow is a focal point. Five are noise. Glass is nearly invisible unless it is stained.
 - On armour, cut-outs and overlaps do the work: pointed hems, open faces, bare forearms and layered plates beat patterns.
+
+# Flat icons: `tools/flat.py`
+Crafting materials, drops, curios and parts are flat item art, not models. `python tools/flat.py` draws every icon in the `tools/flat_*.py` files into `assets/civilcraft/textures/item/flat/<id>.png` and writes `models/item/flat/<id>.json` with the parent `minecraft:item/generated`. It is deterministic. The item points at its icon with `Look.of(base).model("flat/" + id)`. A flat icon is drawn in its own colours, so it takes no tint. `base` is only what a client without the pack sees and cannot be a block item.
+```python
+from flat import icon, over, ramp
+
+ramp('lode', 'DCE2F4', '9CA4C4', '6C7494', '464C68', '20222E')   # lightest first. The last tone is the outline
+
+icon('lode_ingot', 'WLMD=lode', [        # W, L, M and D are the first four tones of lode
+    '................',
+    '.....WWLLLM.....',                   # 16 rows of 16 characters. '.' is clear
+    # ...
+], outline='square')
+```
+- A spec binds characters to ramps. `'WLMD=gold Gg=glow_gold:1'` binds G and g from the second tone of `glow_gold` on. `k=1A1A1A` gives a colour in place.
+- `outline=True` rings the drawing with the darkest tone of the ramp it touches, so draw one pixel in from the edge. Corners stay round. `outline='square'` takes the corners too, for cut metal like ingots.
+- Shared ramps are at the top of `tools/flat.py`. A file adds its own with `ramp(...)`. A family shares a template: `STACK`, `BOUND` and `MOUNT` in `flat_materials.py`, `core()` and `heartstone()` in `flat_drops.py`. `over(rows, top, y)` lays a few rows over a template.
+- Draw like vanilla item art. 16x16 unless the detail truly needs 32x32. Light from the upper left. Three to five tones a ramp, with lights warmer and shadows cooler. No blur, no noise and no half clear pixels.
+- An Enchanted item is the raw item packed tight and lit by a bright seam. A Refined item goes one step further: a bar bound in straps or a stone set in a mount. Both keep `.glint()`. A drop or a curio is one plain object that matches its name and lore.
+
+`python tools/flat.py --sheet DIR` also draws contact sheets on the slot grey at 4x (`--scale N` to change it) and `flat_gui2.png` at inventory size. Keep DIR outside the project. `--only a,b` limits the run to names that contain any of them and `--dry` writes nothing. Look at the sheet and fix whatever does not read at 16x16. `ModelFilesTest` checks every flat model: the generated parent, one layer and a 16 or 32 square texture with only fully opaque or fully clear pixels.
 
 # The stat line
 `python tools/hud.py` writes the `civilcraft:hud` font (the vanilla letters moved down 25 pixels to just above the experience level, the 9x9 stat icons and blank advances) and blank sprites that hide the vanilla hearts, hunger and armour rows. `ActionBar` draws health on the left, defense in the middle and mana on the right, lined up with the hotbar. There is no hunger: `Fed` keeps the food bar full and adds Health Regen to vanilla's slow healing. `HudFont` holds the code points; keep it in step with the script.

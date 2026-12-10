@@ -367,7 +367,3 @@ icons('postmark', pieces=('chestplate', 'leggings', 'boots'), main='satin_cream'
 
 charm('kind_note', 'lace_cream', 'gold_thread', accent='satin_pink', glow='energy_rose', style='tag')
 charm('held_button', 'porcelain_rose', 'gold', accent='gold_thread', glow='energy_rose', style='disc')
-plate('satin_ribbon', 'satin_pink', trim='gold_thread', accent='sheen_ribbon', style='sheet')
-orb('gold_thread', 'gold_thread', trim='gold', glow='glitter_foil', size=8, style='plain')
-plate('tissue_wrap', 'lace_cream', trim='satin_cream', accent='satin_pink', style='scrap')
-charm('wax_seal', 'enamel_red', 'gold', accent='enamel_pink', style='disc')

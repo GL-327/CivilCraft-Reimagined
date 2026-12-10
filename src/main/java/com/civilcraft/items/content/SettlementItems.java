@@ -22,7 +22,7 @@ final class SettlementItems {
 			.tier(0).source(Source.SHOP).register();
 
 		CustomItem.of("trade_goods", "Trade Goods", ItemKind.MATERIAL, Rarity.UNCOMMON)
-			.look(Look.of(Items.BUNDLE).tint(0xA0703A))
+			.look(Look.of(Items.BUNDLE).model("flat/trade_goods"))
 			.lore("&7Made by the citizens of a settlement.", "&7A caravan carries them to market, where they become coins.")
 			.tier(1).source(Source.EVENT).register();
 	}

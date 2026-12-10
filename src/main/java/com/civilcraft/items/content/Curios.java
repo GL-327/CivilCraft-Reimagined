@@ -32,11 +32,11 @@ public final class Curios {
 		curio("seedless_apple", "Seedless Apple", Rarity.COMMON, 80, Look.of(Items.APPLE), "&7There is no core. It is apple all the way through.");
 		curio("almost_bread", "Almost Bread", Rarity.COMMON, 120, Look.of(Items.BREAD), "&7It looks right and smells of nothing.");
 		curio("twice_fletched_arrow", "Twice-Fletched Arrow", Rarity.COMMON, 150, Look.of(Items.ARROW), "&7Feathers at both ends. Nobody can say which way it goes.");
-		curio("cold_candle", "Cold Candle", Rarity.UNCOMMON, 400, Look.of(Items.CANDLE), "&7It lights like any other. The flame gives no heat.");
+		curio("cold_candle", "Cold Candle", Rarity.UNCOMMON, 400, Look.of(Items.STICK), "&7It lights like any other. The flame gives no heat.");
 		curio("egg_within_an_egg", "Egg Within an Egg", Rarity.UNCOMMON, 500, Look.of(Items.EGG), "&7Shake it and a second shell knocks inside.");
-		curio("quiet_bell", "Quiet Bell", Rarity.UNCOMMON, 700, Look.of(Items.BELL), "&7It swings like any bell. It has never made a sound.");
+		curio("quiet_bell", "Quiet Bell", Rarity.UNCOMMON, 700, Look.of(Items.GOLD_NUGGET), "&7It swings like any bell. It has never made a sound.");
 		curio("doorless_key", "Doorless Key", Rarity.RARE, 3_000, Look.of(Items.TRIAL_KEY), "&7Cut for a lock that nobody has found.");
-		curio("glass_feather", "Glass Feather", Rarity.UNCOMMON, 600, Look.of(Items.FEATHER).tint(0xBFE9FF), "&7It rings when you tap it.");
+		curio("glass_feather", "Glass Feather", Rarity.UNCOMMON, 600, Look.of(Items.FEATHER), "&7It rings when you tap it.");
 		curio("thirteen_hour_clock", "Thirteen-Hour Clock", Rarity.UNCOMMON, 900, Look.of(Items.CLOCK), "&7It keeps good time. There is one hour too many on the face.");
 		curio("mirrored_map", "Mirrored Map", Rarity.RARE, 2_500, Look.of(Items.MAP), "&7The coast is right. Everything on it is the wrong way round.");
 		curio("one_page_book", "Book of One Page", Rarity.RARE, 4_000, Look.of(Items.BOOK).glint(), "&7Every page in it is the same page.");
@@ -66,7 +66,7 @@ public final class Curios {
 
 	private static void curio(String id, String name, Rarity rarity, long sell, Look look, String line) {
 		CustomItem.of(id, name, ItemKind.MATERIAL, rarity)
-			.look(look)
+			.look(look.model("flat/" + id))
 			.lore(line)
 			.source(Source.MOB_DROP).sell(sell).stack(16).register();
 	}

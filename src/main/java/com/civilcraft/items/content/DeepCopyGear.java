@@ -70,7 +70,7 @@ final class DeepCopyGear {
 
 	private static void material(CopyDrops.Band band, String name, Rarity rarity, Item base, String lore, long sell, Source source) {
 		CustomItem.of(band.item(), name, ItemKind.MATERIAL, rarity)
-			.look(Look.of(base).model(band.item()))
+			.look(Look.of(base).model("flat/" + band.item()))
 			.lore(lore, band.where())
 			.source(source).sell(sell).register();
 	}

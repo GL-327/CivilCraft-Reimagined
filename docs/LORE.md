@@ -100,6 +100,7 @@ A station shows its folk name and, under it, the department the AI files it unde
 | Shops, Bazaar, market makers | Site procurement. The NPC traders are automated supplier accounts that still place orders with nobody behind them. The chip carries an order line to the site stores, so a contractor can buy and sell basic goods from wherever they stand. The AI runs the copy, so it books goods into the pack and books what is sold out of it. It only takes goods as they were issued or found, never anything renamed or worked on, because it cannot price what it did not make |
 | Stock exchange | The same supplier firms. Their tickers move because the AI still books their activity |
 | Auction house, Underground Auction, the Collectors | Trade in miscopied objects. The Collectors are old client accounts that keep bidding |
+| Trades between people (/trade) | People hand goods and pay to each other. The AI books both halves as one entry, so a trade that stops partway books nothing and everything goes back to its owner |
 | Taxes, Treasury | The site budget |
 | Elections, Chair, Vice Chair, Judge | The AI keeps people orderly by giving them an order to keep. Someone has to be in charge and it should be one of them |
 | Impeachment, coups, parties | What people do with a procedure once it is theirs. The AI logs a coup as an "irregular appointment" and carries on |
@@ -115,6 +116,8 @@ A station shows its folk name and, under it, the department the AI files it unde
 | Copies 1 to 100 | The copies past the first, each made from the one above it. The ground came through whole: every copy is the original world, hill for hill. What goes wrong is what lives there. Copy 1 is crowded with things that are only a little off, a size too small or holding something they should not. Each one down is a little worse and none is a sudden step from the last: wrong heads, frames skipped, bodies missing, riders that do not belong, all of it at once near the bottom. The deeper the copy the more of them there are |
 | The wall at copy 100 | The system opens nothing past copy 100. Its readings say copy 101 could not be crossed. That is what it says, at least |
 | Copy 101 | Not a worse copy of this world but a copy of another. That universe had a big bang of its own, unlike any other, and what grew there is nothing like here: mint grass, rose and lavender leaves, turquoise water, a lilac sky, warm pink fog and blossom on the wind. The ground is the original's, the ore runs richer, flowers are everywhere and nothing in it means harm. Standing there mends you. The system lets a file thick enough through, and says nothing about why |
+| Thin spots in copies 1 to 100 | Places where a copy wore through and the void it took shape in shows (section 1, item 5). What the copy made badly climbs up through one, and what the void held is left lying when it settles. A pillar of light marks it and the chip points the way. They close over on their own |
+| Gifts that drift down in copy 101 | Copy 101 means no harm. Now and then it lets something fall to whoever stands in it: a flower that grows nowhere else here or a piece of its richer ore |
 | Copies 102 to 124 | Still there. The system has no readings for them and opens none of them |
 | The tunnel at each copy's point of entry | The tunnel was copied with everything else, so every copy has one where it came through. It leads on down, back up or straight to the site. The one in copy 124 leads nowhere |
 | Mobs in the copies | They come from the same bad data as the ground. The deeper the copy, the higher their level and tier and the stranger they come out: wrong sizes, a block for a head, a rider that does not belong, a body that skips frames or blinks a few steps over, one that comes back once smaller when it dies |
@@ -137,6 +140,8 @@ A station shows its folk name and, under it, the department the AI files it unde
 | Settlements, citizens, caravans | People building lives. The records call a settlement an "outstation" |
 | Death, Credit Notes | Reatomisation. The body goes to smoke and builds itself again, the AI reboots and pay is docked |
 | Skills, collections, bestiary, records | The AI still keeps a file on everyone and still files every sample |
+| Work orders | The AI keeps people busy so they stay orderly. Each morning it posts a few small jobs to every file and pays for each from the site payroll. It pays more for a full day and more again for days in a row, because a habit keeps people busier than a job |
+| Reading someone's file, the list of people on site | The file the AI keeps is open to anyone on site. It shows what a person wears and carries and what their file holds. It is a copy on a screen, so nothing can be taken from it |
 | File level, mob levels near players | The file the AI keeps on everyone comes to one number, from their skills, collections, bestiary and slayer work. The copy keeps what it is fed, so what forms near someone with a thick file comes through stronger |
 
 ## 8. How players find out

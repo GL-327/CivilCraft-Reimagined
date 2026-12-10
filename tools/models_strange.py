@@ -379,19 +379,3 @@ icons('doorback', pieces=('chestplate', 'leggings', 'boots'), main='door_shell',
 
 charm('bone_toggle', 'bone', 'gut_lashing', accent='stair_antler', style='knot')
 plate('scrimshaw_lure', 'scrimshaw', trim='gut_lashing', accent='stair_antler', style='disc')
-plate('wrong_pelt', 'wrong_hide', trim='gut_lashing', accent='leather_dark', style='sheet')
-plate('door_shell', 'door_shell', trim='brass', accent='dark_iron', style='disc')
-charm('same_feather', 'same_feather', 'brass', accent='silver', style='tooth')
-charm('blockjaw', 'bone', 'stone', accent='stair_antler', style='tooth')
-plate('scrimshaw_plate', 'scrimshaw', trim='bone', accent='dark_iron', style='sheet')
-charm('gut_lashing', 'gut_lashing', 'bone', style='knot')
-
-
-@model('stair_antler', kind='block')
-def stair_antler(m):
-    # A single antler that grew as a staircase, lying across the slot.
-    stairs(m, 3.0, 2.4, 1.6, 2.0, 5, 1.7, 2.2, 'stair_antler', zc=8.0, cap='energy_amber')
-    m.box(2.0, 1.4, 6.6, 4.6, 3.0, 9.4, 'bone')
-    m.rod(3.3, 1.0, 3.6, 2.8, 'gut_lashing')
-    m.spike(6.4, 6.6, 4.8, 9.6, 1.4, 'stair_antler', 1.4, 3)
-    m.spike(9.6, 10.2, 8.2, 12.8, 1.4, 'stair_antler', 1.4, 3)

@@ -336,8 +336,3 @@ icons('ringplate', pieces=('chestplate', 'leggings', 'boots'), main='ring_steel'
 
 charm('crew_tag', 'hazard_stripe', 'steel', accent='crew_enamel', glow='energy_amber', style='tag')
 charm('held_rim', 'ring_steel', 'silver', accent='scorched_plate', glow='rim_light', style='disc')
-plate('ring_plating', 'ring_steel', trim='riveted_iron', accent='hazard_stripe', style='sheet')
-shard('aperture_leaf', 'steel', trim='silver', glow='iris_flow', count=3, style='splinter')
-vial('coolant_line', 'coolant_pipe', 'steel', accent='hazard_stripe', glow='coolant_flow', style='tall', glass='glass_blue')
-orb('held_light', 'glass', trim='riveted_iron', glow='rim_light', size=8, style='ringed')
-plate('hazard_tape', 'hazard_stripe', trim='steel', accent='coal', style='disc')

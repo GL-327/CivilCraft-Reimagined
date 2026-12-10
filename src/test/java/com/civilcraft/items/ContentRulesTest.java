@@ -53,7 +53,7 @@ class ContentRulesTest {
 				missing.add(item.id());
 			}
 		}
-		assertTrue(missing.isEmpty(), "no model from tools/models.py for " + missing);
+		assertTrue(missing.isEmpty(), "no model from tools/models.py or icon from tools/flat.py for " + missing);
 	}
 
 	@Test

@@ -256,37 +256,3 @@ def held_position(m):
     m.beam((8, 4.0, 8), (4.0, 4.0, 5.4), 0.8, 0.6, 'glass_purple', plane='xz')
     m.gem(8, 4.6, 1.8, 1.8, 'rune_gold', axis='y')
     chips(m, ((14.2, 6.0, 12.0), (1.8, 7.0, 3.0)), 'energy_blue', 0.8)
-
-
-@model('stuck_pixel', kind='block')
-def stuck_pixel(m):
-    # A single cell that is stuck on one colour, in a cage of scan frame.
-    m.box(6, 6, 6, 10, 10, 10, 'energy_magenta', glow=True)
-    m.box(7, 7, 5.4, 9, 9, 5.8, 'energy_white', glow=True)
-    for x in (4.4, 11.0):
-        for z in (4.4, 11.0):
-            m.box(x, 4.4, z, x + 0.6, 11.6, z + 0.6, 'steel')
-    for y in (4.4, 11.0):
-        m.box(4.4, y, 4.4, 11.6, y + 0.6, 5.0, 'steel').box(4.4, y, 11.0, 11.6, y + 0.6, 11.6, 'steel')
-    chips(m, ((13.4, 13, 8.0), (2.4, 2.6, 8.0)), 'energy_magenta', 0.7)
-
-
-@model('torn_facet', kind='block')
-def torn_facet(m):
-    # One face of a crystal, with the rest of the crystal not there. A second copy of the face hangs behind it, out of line.
-    m.slab(4, 3, 11, 13, 1.4, 'crystal_blue').slab(5, 4, 10, 12, 0.5, 'energy_blue', zc=7.2, glow=True)
-    m.slab(4.8, 5.6, 6.4, 10.4, 0.5, 'crystal_white', zc=7.2)
-    m.slab(5.6, 2.4, 12.6, 12.4, 1.0, 'glass_blue', zc=9.6)
-    m.spike(4, 13, 6.4, 15.4, 3.0, 'crystal_blue', 1.2, 3).spike(11, 3, 9, 0.6, 2.2, 'crystal_blue', 1.0, 3)
-    chips(m, ((13.4, 14, 8.0), (2.2, 2.4, 8.0)), 'energy_white', 0.8)
-
-
-@model('echo_lattice', kind='block')
-def echo_lattice(m):
-    # The same cell repeated until it stopped being one: three grids of it, each shifted off the one before.
-    for k, tex in enumerate(('tech_panel', 'rune_metal', 'energy_blue')):
-        o = k * 1.2
-        for i in range(4):
-            m.slab(2.6 + o + i * 3.0, 2.6 + o, 3.4 + o + i * 3.0, 12.6 + o, 0.7 + k * 0.1, tex, zc=4.0 + k * 1.8, glow=k == 2)
-            m.slab(2.6 + o, 2.6 + o + i * 3.0, 12.6 + o, 3.4 + o + i * 3.0, 0.7 + k * 0.1, tex, zc=4.0 + k * 1.8, glow=k == 2)
-    m.gem(8, 8, 2.0, 1.4, 'energy_white', zc=5.0, glow=True)

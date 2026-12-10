@@ -448,7 +448,3 @@ icons('lampwright', pieces=('chestplate', 'leggings', 'boots'), main='leather_ta
 
 charm('strata_stylus', 'strata_core', 'survey_brass', accent='silver', glow='energy_amber', style='tag')
 orb('weather_glass', 'glass_blue', trim='survey_brass', glow='energy_blue', size=8, style='stand')
-vial('core_sample', 'strata_core', 'survey_brass', accent='silver', style='tall', glass='glass_amber')
-orb('growth_lens', 'crystal_emerald', trim='lamp_brass', glow='growlight', size=8, style='ringed')
-charm('rigging_cable', 'wrap_cord', 'riveted_brass', accent='steel', style='knot')
-plate('tide_dial', 'sonar_sweep', trim='copper_patina', accent='brass', style='disc')

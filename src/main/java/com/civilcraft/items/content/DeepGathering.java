@@ -81,7 +81,7 @@ final class DeepGathering {
 
 	private static void part(String id, String name, Item base, String lore, long sell, String gate, Object... cost) {
 		CustomItem.of(id, name, ItemKind.MATERIAL, Rarity.EPIC)
-			.look(Look.of(base).model(id))
+			.look(Look.of(base).model("flat/" + id))
 			.lore(lore)
 			.source(Source.CRAFTED).sell(sell).register();
 		Costs.of(Recipe.shapeless(id, 1), cost).gate("collection", gate).register();

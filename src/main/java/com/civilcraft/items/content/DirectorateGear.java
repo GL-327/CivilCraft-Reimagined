@@ -80,7 +80,7 @@ final class DirectorateGear {
 
 	private static void part(String id, String name, Rarity rarity, Item base, String lore, long sell) {
 		CustomItem.of(id, name, ItemKind.MATERIAL, rarity)
-			.look(Look.of(base).model(id))
+			.look(Look.of(base).model("flat/" + id))
 			.lore(lore)
 			.source(Source.CRAFTED).sell(sell).register();
 	}

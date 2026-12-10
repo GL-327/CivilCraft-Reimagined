@@ -67,7 +67,7 @@ final class ThirteenSalvage {
 
 	private static void material(String id, String name, Rarity rarity, Item base, String lore, long sell, Object... cost) {
 		CustomItem.of(id, name, ItemKind.MATERIAL, rarity)
-			.look(Look.of(base).model(id))
+			.look(Look.of(base).model("flat/" + id))
 			.lore(lore)
 			.source(Source.CRAFTED).sell(sell).register();
 		Costs.of(Recipe.shapeless(id, 1), cost).station(Station.ALTAR).gate(id.equals("charged_capacitor") ? "slayer" : "collection", id.equals("charged_capacitor") ? "piglin:5" : "redstone:7").register();

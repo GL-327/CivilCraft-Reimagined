@@ -112,6 +112,7 @@ final class CraftMenu extends Menu {
 				grid.setItem(i, ItemStack.EMPTY);
 			}
 		}
+		Crafted.EVENT.invoker().crafted(player, recipe.result(), crafts * recipe.resultCount());
 		player.level().playSound(null, player.blockPosition(), SoundEvents.UI_STONECUTTER_TAKE_RESULT, SoundSource.PLAYERS, 0.6F, 1.0F);
 		updateResult();
 	}

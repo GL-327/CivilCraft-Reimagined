@@ -164,6 +164,9 @@ public record Look(Item base, int tint, boolean glinting, @Nullable String model
 		if (needsModelDefinition() && base instanceof BlockItem) {
 			throw new IllegalStateException(itemId + ": a tint or custom model needs a flat vanilla item as its base, not a block item");
 		}
+		if (tinted() && model != null && model.startsWith("flat/")) {
+			throw new IllegalStateException(itemId + ": a flat icon from tools/flat.py is drawn in its own colours, so it takes no tint");
+		}
 		if ((trimPattern != null) != (trimMaterial != null)) {
 			throw new IllegalStateException(itemId + ": a trim needs both a pattern and a material");
 		}

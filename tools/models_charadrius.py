@@ -295,8 +295,3 @@ icons('sootbird', pieces=('chestplate', 'leggings', 'boots'), main='feather_dark
 
 charm('patient_band', 'enamel_white', 'gold', accent='crystal_white', glow='energy_green', style='tag')
 charm('dropped_primary', 'feather_white', 'gold', accent='silver', style='tooth')
-plate('gold_leaf', 'gold', trim='brass', accent='rune_gold', style='sheet')
-charm('ward_feather', 'feather_white', 'gold', accent='silver', style='tooth')
-plate('soot_plume', 'feather_dark', trim='brass', accent='coal', style='scrap')
-vial('sterile_lens', 'glass', 'silver', accent='crystal_white', glow='energy_white', style='round')
-orb('indicator_lamp', 'glass', trim='riveted_brass', glow='energy_red', size=8, style='stand')

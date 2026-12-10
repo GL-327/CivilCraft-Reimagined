@@ -241,6 +241,9 @@ public final class Selling {
 		}
 		long tax = gross > 0 ? Taxes.onSale(uuid, gross, Taxes.Kind.SHOP_SELL) : 0;
 		RecentSales.add(uuid, lines);
+		for (Line line : lines) {
+			StoreSales.SOLD.invoker().sold(player, line.id(), line.count(), line.gross());
+		}
 		return new Sale(lines, gross, tax, null);
 	}
 

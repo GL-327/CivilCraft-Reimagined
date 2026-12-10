@@ -87,6 +87,10 @@ final class RecentSales {
 		if (!CustomItems.exists(entry.id())) {
 			return "The stores no longer stock that.";
 		}
+		String refusal = StoreSales.RETURN_CHECK.invoker().refusal(player, entry.id(), entry.count());
+		if (refusal != null) {
+			return refusal;
+		}
 		ItemStack template = CustomItems.resolve(entry.id(), 1);
 		if (Shop.room(player.getInventory(), Inventory.INVENTORY_SIZE, template) < entry.count()) {
 			return "Make room for " + entry.count() + " " + Selling.name(entry.id()) + " first.";

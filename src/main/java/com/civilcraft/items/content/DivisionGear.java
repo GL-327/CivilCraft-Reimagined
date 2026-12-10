@@ -42,15 +42,15 @@ public final class DivisionGear {
 
 	public static void register() {
 		CustomItem.of("division_scrap", "Division Scrap", ItemKind.MATERIAL, Rarity.RARE)
-			.look(Look.of(Items.IRON_NUGGET).tint(0x3A3D45))
+			.look(Look.of(Items.IRON_NUGGET).model("flat/division_scrap"))
 			.lore("&7Scorched on one side. The serial number is still readable.")
 			.source(Source.EVENT).sell(1_500).register();
 		CustomItem.of("drius_core_fragment", "Drius Core Fragment", ItemKind.MATERIAL, Rarity.EPIC)
-			.look(Look.of(Items.PRISMARINE_SHARD).tint(0x4A6FD8))
+			.look(Look.of(Items.PRISMARINE_SHARD).model("flat/drius_core_fragment"))
 			.lore("&7A piece of circuit board with a number printed on it.")
 			.source(Source.EVENT).sell(12_000).register();
 		CustomItem.of("drius_core", "Drius Core", ItemKind.MATERIAL, Rarity.EPIC)
-			.look(Look.of(Items.HEART_OF_THE_SEA).tint(0x4A6FD8))
+			.look(Look.of(Items.HEART_OF_THE_SEA).model("flat/drius_core"))
 			.lore("&7Four fragments pressed back into one. It is warm.")
 			.source(Source.CRAFTED).sell(60_000).register();
 		Recipe.shapeless("drius_core", 1).with("drius_core_fragment", 4).station(Station.ALTAR).register();

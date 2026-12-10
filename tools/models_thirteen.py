@@ -443,53 +443,6 @@ def failsafe_lamp(m):
     hazard(m, 4.4, 11.6, 1.2, 2.4, 3.9, 0.3, 1.2)
 
 
-@model('late_issue_plating', kind='block')
-def late_issue_plating(m):
-    m.box(1.8, 3.0, 2.6, 14.2, 6.2, 13.4, 'tech_panel')
-    m.box(1.4, 6.0, 2.2, 14.6, 7.0, 13.8, 'steel')
-    m.box(2.6, 7.0, 3.2, 13.4, 9.6, 12.8, 'blued_steel')
-    m.box(3.0, 9.6, 3.6, 13.0, 10.2, 12.4, 'steel')
-    hazard(m, 2.0, 14.0, 3.0, 3.8, 2.4, 0.3, 1.8)
-    for x, z in ((2.4, 3.2), (13.6, 3.2), (2.4, 12.8), (13.6, 12.8)):
-        m.box(x - 0.4, 7.0, z - 0.4, x + 0.4, 7.5, z + 0.4, 'brass')
-    m.box(6.0, 10.2, 6.0, 10.0, 10.5, 10.0, 'enamel_white')
-    m.box(6.6, 10.5, 7.0, 9.4, 10.7, 9.0, 'enamel_black')
-
-
-@model('spent_heat_sink', kind='block')
-def spent_heat_sink(m):
-    m.box(2.0, 1.0, 3.0, 14.0, 3.0, 13.0, 'copper')
-    for k in range(9):
-        m.box(2.6 + k * 1.3, 3.0, 3.6, 3.4 + k * 1.3, 12.0, 12.4, 'steel' if k % 2 else 'dark_iron')
-    m.box(2.0, 11.6, 3.0, 14.0, 12.6, 13.0, 'blued_steel')
-    m.box(6.0, 5.0, 2.6, 10.0, 8.4, 3.0, 'energy_amber', glow=True)
-    m.box(4.0, 0.6, 5.0, 12.0, 1.0, 11.0, 'dark_iron')
-    m.box(1.4, 6.6, 6.6, 2.0, 7.6, 9.4, 'brass').box(14.0, 6.6, 6.6, 14.6, 7.6, 9.4, 'brass')
-
-
-@model('bus_cabling', kind='block')
-def bus_cabling(m):
-    m.ring(8, 5.0, 5.8, 1.6, 2.4, 'wrap_cord', 12, plane='xz')
-    m.ring(8, 7.0, 5.0, 1.6, 2.4, 'wrap_black', 12, plane='xz')
-    m.ring(8, 9.0, 4.2, 1.6, 2.4, 'wrap_cord', 12, plane='xz')
-    m.box(7.2, 3.6, 11.8, 8.8, 10.2, 13.4, 'wrap_black')
-    m.box(6.6, 2.8, 12.6, 9.4, 3.8, 14.8, 'brass').box(6.6, 9.8, 12.6, 9.4, 10.8, 14.8, 'brass')
-    m.box(7.2, 4.4, 14.8, 8.8, 5.0, 15.4, 'energy_green', glow=True).box(7.2, 8.6, 14.8, 8.8, 9.2, 15.4, 'energy_green', glow=True)
-    m.box(3.2, 4.0, 2.0, 4.4, 10.0, 3.0, 'enamel_white')
-
-
-@model('charged_capacitor', kind='block')
-def charged_capacitor(m):
-    m.cone(8, 1.0, 13.0, 4.2, 4.2, 'enamel_blue', steps=2, facets=8)
-    m.box(3.4, 0.6, 3.4, 12.6, 1.8, 12.6, 'dark_iron')
-    m.cone(8, 12.4, 14.0, 4.4, 4.4, 'steel', steps=1, facets=8)
-    m.box(6.6, 14.0, 6.6, 9.4, 15.4, 9.4, 'brass')
-    m.box(7.2, 15.4, 7.2, 8.8, 16.0, 8.8, 'energy_white', glow=True)
-    m.box(3.6, 5.0, 3.0, 12.4, 5.8, 3.6, 'energy_white', glow=True).box(3.6, 5.0, 12.4, 12.4, 5.8, 13.0, 'energy_white', glow=True)
-    m.box(3.6, 8.0, 3.0, 12.4, 8.8, 3.6, 'energy_blue', glow=True).box(3.6, 8.0, 12.4, 12.4, 8.8, 13.0, 'energy_blue', glow=True)
-    m.box(7.2, 10.2, 2.9, 8.8, 11.6, 3.2, 'enamel_white')
-
-
 # ------------------------------------------------------------------ armour inventory icons (helmets are above)
 
 icons('redoubt', pieces=('chestplate', 'leggings', 'boots'), main='dark_iron', trim='steel', dark='enamel_black', accent='enamel_orange', lit='energy_amber',

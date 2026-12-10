@@ -10,6 +10,7 @@ import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
+import java.awt.image.BufferedImage;
 import java.io.IOException;
 import java.io.Reader;
 import java.net.URISyntaxException;
@@ -24,11 +25,16 @@ import java.nio.charset.StandardCharsets;
 import java.util.HashSet;
 import java.util.Set;
 import org.junit.jupiter.api.BeforeAll;
+import javax.imageio.ImageIO;
 import org.junit.jupiter.api.Test;
 
-/** The hand-made item models: they parse, stay inside the range the client accepts and only use textures vanilla ships or the mod's own material library. */
+/**
+ * The hand-made item models: they parse, stay inside the range the client accepts and only use textures vanilla ships or the mod's own
+ * material library. The flat icons from tools/flat.py are the other kind: a generated item model over one pixel art texture.
+ */
 class ModelFilesTest {
 	private static final Set<String> VANILLA_TEXTURES = new HashSet<>();
+	private static final String FLAT = "flat/";
 
 	@BeforeAll
 	static void register() throws IOException {
@@ -69,6 +75,10 @@ class ModelFilesTest {
 			}
 			checked++;
 			JsonObject json = read(model);
+			if (model.startsWith(FLAT)) {
+				checkFlat(model, json);
+				continue;
+			}
 			JsonArray elements = json.getAsJsonArray("elements");
 			assertFalse(elements.isEmpty(), model + " has no elements");
 			for (JsonElement element : elements) {
@@ -89,6 +99,49 @@ class ModelFilesTest {
 			}
 		}
 		assertTrue(checked >= 19, "expected the 19 hero models, found " + checked);
+	}
+
+	/**
+	 * A flat icon: a generated item model whose one layer is a civilcraft texture, 16 or 32 square, every pixel fully opaque or fully
+	 * clear. No elements: the client builds the thickness from the pixels.
+	 */
+	private static void checkFlat(String model, JsonObject json) throws IOException {
+		assertTrue(json.has("parent") && "minecraft:item/generated".equals(json.get("parent").getAsString()), model + " is not a generated item model");
+		assertFalse(json.has("elements"), model + " is flat and has elements");
+		JsonObject textures = json.getAsJsonObject("textures");
+		assertTrue(textures != null && textures.size() == 1 && textures.has("layer0"), model + " needs exactly one layer, layer0");
+		String path = textures.get("layer0").getAsString();
+		assertTrue(path.startsWith("civilcraft:") && knownTexture(path), model + " uses an unknown texture " + path);
+		BufferedImage image;
+		try (InputStream in = ModelFilesTest.class.getResourceAsStream("/assets/civilcraft/textures/" + path.substring("civilcraft:".length()) + ".png")) {
+			image = ImageIO.read(in);
+		}
+		assertNotNull(image, path + " does not read as an image");
+		assertTrue(image.getWidth() == image.getHeight() && (image.getWidth() == 16 || image.getWidth() == 32), path + " is not 16 or 32 square");
+		boolean painted = false;
+		for (int y = 0; y < image.getHeight(); y++) {
+			for (int x = 0; x < image.getWidth(); x++) {
+				int alpha = image.getRGB(x, y) >>> 24;
+				assertTrue(alpha == 0 || alpha == 255, path + " has a half clear pixel at " + x + "," + y);
+				painted |= alpha == 255;
+			}
+		}
+		assertTrue(painted, path + " is empty");
+	}
+
+	/** Every flat model in its folder, used or not, is a well formed icon. */
+	@Test
+	void everyFlatIconIsCleanPixelArt() throws IOException, URISyntaxException {
+		Path folder = Path.of(ModelFilesTest.class.getResource("/assets/civilcraft/models/item/flat").toURI());
+		List<Path> files;
+		try (Stream<Path> listed = Files.list(folder)) {
+			files = listed.filter(file -> file.toString().endsWith(".json")).sorted().toList();
+		}
+		assertFalse(files.isEmpty());
+		for (Path file : files) {
+			String name = file.getFileName().toString();
+			checkFlat(FLAT + name.substring(0, name.length() - ".json".length()), JsonParser.parseString(Files.readString(file)).getAsJsonObject());
+		}
 	}
 
 	/** Every model in the folder, used or not, goes through the parser the game reads them with. */

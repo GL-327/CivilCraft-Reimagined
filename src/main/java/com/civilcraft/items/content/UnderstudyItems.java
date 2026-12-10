@@ -38,7 +38,7 @@ public final class UnderstudyItems {
 
 	static void register() {
 		CustomItem.of(PIN, "Brass Joint Pin", ItemKind.MATERIAL, Rarity.EPIC)
-			.look(Look.of(Items.GOLD_NUGGET))
+			.look(Look.of(Items.GOLD_NUGGET).model("flat/" + PIN))
 			.lore("&7Cut to fit one joint. It fits every joint you try it in.")
 			.source(Source.BOSS).sell(150_000).stack(16).register();
 		CustomItem.of(FACEPLATE, "Understudy Faceplate", ItemKind.HELMET, Rarity.LEGENDARY)

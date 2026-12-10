@@ -327,11 +327,6 @@ icons('doorguard', pieces=('chestplate', 'leggings', 'boots'), main='enamel_blac
 
 charm('red_tape_spool', 'crystal_ruby', 'gold', accent='cloth_white', style='disc')
 charm('notary_ring', 'gold', 'brass', accent='crystal_ruby', glow='energy_amber', style='knot')
-plate('black_lacquer', 'enamel_black', trim='gold', accent='rune_gold', style='sheet')
-plate('green_baize', 'cloth_green', trim='gold', accent='enamel_green', style='sheet')
-plate('red_wax', 'crystal_ruby', trim='enamel_red', accent='gold', style='disc')
-shard('gilt_nib', 'gold', trim='brass', glow='energy_amber', count=2, style='splinter')
-plate('letterhead', 'quartz', trim='gold', accent='crystal_ruby', style='sheet')
 
 MINE |= {'signatory_chestplate', 'signatory_leggings', 'signatory_boots', 'doorguard_chestplate', 'doorguard_leggings', 'doorguard_boots',
          'red_tape_spool', 'notary_ring', 'black_lacquer', 'green_baize', 'red_wax', 'gilt_nib', 'letterhead'}

@@ -21,12 +21,3 @@ def understudy_faceplate(m):
         m.box(x0, y0, 0.2, x1, y1, 0.9, 'enamel_white')
     m.box(3.1, 5.2, 0.3, 3.4, 10.4, 0.9, 'riveted_brass').box(12.6, 5.2, 0.3, 12.9, 10.4, 0.9, 'riveted_brass')
     m.box(7.55, 4.2, 0.0, 8.45, 11.6, 0.4, 'energy_amber', glow=True)
-
-
-@model('understudy_pin', kind='block')
-def understudy_pin(m):
-    # A joint pin: a brass shaft, a flat head and a collar, lying on a scrap of lacquer.
-    m.box(7, 2.5, 7, 9, 12.5, 9, 'riveted_brass')
-    m.box(5.6, 12.5, 5.6, 10.4, 14.2, 10.4, 'riveted_brass').box(6.4, 14.2, 6.4, 9.6, 14.8, 9.6, 'brass')
-    m.box(6.2, 5.5, 6.2, 9.8, 6.6, 9.8, 'steel').box(6.2, 8.5, 6.2, 9.8, 9.2, 9.8, 'steel')
-    m.box(6.4, 1.2, 6.4, 9.6, 2.5, 9.6, 'enamel_black')

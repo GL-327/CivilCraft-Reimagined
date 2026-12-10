@@ -37,6 +37,8 @@ public enum Reason {
 	STARTING_PURSE(Kind.SOURCE),
 	/** The fee to sign on for a tunnel run and what the sample case pays out. */
 	TUNNEL_RUN(Kind.ANY),
+	/** What a work order pays and the fee to swap one. */
+	WORK_ORDER(Kind.ANY),
 	ADMIN(Kind.ANY),
 	OTHER(Kind.TRANSFER);
 

@@ -54,22 +54,21 @@ final class VoidstoneGear {
 	}
 
 	private static void materials() {
-		material("voidstone", "Voidstone", Rarity.UNCOMMON, Items.FLINT, 0x2A2A3A, 800, "&7Grey rock that is a little too heavy for its size.");
-		material("slag_scale", "Slag Scale", Rarity.RARE, Items.NETHERITE_SCRAP, 0, 4_000, "&7Warm when it is picked up. Warm again an hour later.");
+		material("voidstone", "Voidstone", Rarity.UNCOMMON, Items.FLINT, 800, "&7Grey rock that is a little too heavy for its size.");
+		material("slag_scale", "Slag Scale", Rarity.RARE, Items.NETHERITE_SCRAP, 4_000, "&7Warm when it is picked up. Warm again an hour later.");
 		RareRolls.find("voidstone", 4, null, 0.02);
 		RareRolls.find("slag_scale", 5, null, 0.012);
 
 		CustomItem.of("lode_ingot", "Lode Ingot", ItemKind.MATERIAL, Rarity.RARE)
-			.look(Look.of(Items.IRON_INGOT).tint(0x5C5F73).model("lode_ingot"))
+			.look(Look.of(Items.IRON_INGOT).model("flat/lode_ingot"))
 			.lore("&7It rings on a bench the way iron does not.")
 			.source(Source.CRAFTED).sell(6_000).register();
 		Costs.of(Recipe.shapeless("lode_ingot", 1), "voidstone", 64, "enchanted_coal", 4).gate("collection", "iron:4").register();
 	}
 
-	private static void material(String id, String name, Rarity rarity, Item base, int tint, long sell, String lore) {
-		Look look = tint == 0 ? Look.of(base) : Look.of(base).tint(tint);
+	private static void material(String id, String name, Rarity rarity, Item base, long sell, String lore) {
 		CustomItem.of(id, name, ItemKind.MATERIAL, rarity)
-			.look(look.model(id))
+			.look(Look.of(base).model("flat/" + id))
 			.lore(lore)
 			.source(Source.MOB_DROP).sell(sell).register();
 	}
