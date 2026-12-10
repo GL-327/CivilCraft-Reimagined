@@ -20,15 +20,17 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.item.component.DyedItemColor;
 
 /**
- * Where a player chooses how their M.I.C.A looks and whether they hear her: outfits (modest for regular players unless
- * an admin unlocks classic styles for everyone), hair &amp; eye colours, quick presets, voice and appearance.
+ * Where a player chooses how their M.I.C.A looks and whether they hear her: outfits, hair &amp; eye colours, quick presets,
+ * voice and appearance. Admins also get a dedicated Build &amp; Access tab to select her body build (for themselves or the
+ * whole server), toggle Physical M.I.C.A for all players, and toggle classic outfits for all players.
  */
 final class Wardrobe extends Menu {
 	private static final int OFFER_TICKS = 160;
 	private static final int PRESENT_TICKS = 30 * 20;
-	private static final int TAB_OUTFITS = 2;
-	private static final int TAB_COLOURS = 4;
-	private static final int TAB_APPEAR = 6;
+	private static final int TAB_OUTFITS = 1;
+	private static final int TAB_COLOURS = 3;
+	private static final int TAB_APPEAR = 5;
+	private static final int TAB_ADMIN = 7;
 	private static final int[] HAIR_SLOTS = {10, 11, 12, 13, 14, 15, 16, 19, 20, 21, 22, 23, 24, 25};
 	private static final int EYES_ROW = 27;
 	private static final int TOPS_ROW = 10;
@@ -37,23 +39,25 @@ final class Wardrobe extends Menu {
 	private static final int SURPRISE = 45;
 	private static final int VOICE = 47;
 	private static final int DONE = 49;
-	private static final int ADMIN_TOGGLE = 51;
+	private static final int PHYSICAL_TOGGLE = 50;
+	private static final int OUTFITS_TOGGLE = 51;
 	private static final int HINT = 53;
 
-	private boolean coloursTab;
+	/** 0 = Outfits, 1 = Hair & Eyes, 2 = Admin: Build & Access. */
+	private int tab;
 
-	private Wardrobe(ServerPlayer player, boolean coloursTab) {
-		super(player, coloursTab ? "&8Hair & Eyes" : "&8M.I.C.A's Wardrobe", 6);
-		this.coloursTab = coloursTab;
+	private Wardrobe(ServerPlayer player, int tab) {
+		super(player, tab == 1 ? "&8Hair & Eyes" : tab == 2 ? "&8Admin: Build & Access" : "&8M.I.C.A's Wardrobe", 6);
+		this.tab = tab;
 	}
 
 	static void init() {
 		ServerPlayerEvents.JOIN.register(player -> Tasks.later(OFFER_TICKS, () -> offer(player)));
 	}
 
-	/** The first time only (once they have unlocked her HUD body, or immediately for admins): she asks how she should look. */
+	/** The first time only (when her physical body is enabled for this player): she asks how she should look. */
 	private static void offer(ServerPlayer player) {
-		if (player.hasDisconnected() || Stage.sheet().body.empty() || !Jailbreak.hasBody(player)) {
+		if (player.hasDisconnected() || Stage.sheet().body.empty() || !Jailbreak.physicalAllowed(player)) {
 			return;
 		}
 		AssistantData data = Profiles.of(player).get(Assistant.DATA);
@@ -68,7 +72,7 @@ final class Wardrobe extends Menu {
 	}
 
 	static void open(ServerPlayer player) {
-		new Wardrobe(player, false).open();
+		new Wardrobe(player, 0).open();
 		Stage.present(player, PRESENT_TICKS);
 	}
 
@@ -97,33 +101,45 @@ final class Wardrobe extends Menu {
 		Profiles.of(player).markDirty();
 		Stage.present(player, PRESENT_TICKS);
 		Stage.refresh(player);
-		Companion.refresh(player);
 	}
 
 	@Override
 	protected void draw() {
 		Look look = Profiles.of(player).get(Assistant.DATA).look;
 		boolean admin = Perms.isAdmin(player);
+		if (!admin && tab == 2) {
+			tab = 0;
+		}
 		Look worn = look.shown(admin);
 
 		// Top navigation tabs
-		Icon outfitsIcon = Icon.of(Items.LEATHER_CHESTPLATE).name(coloursTab ? "&7Outfits" : "&d&lOutfits")
-			.lore("&7Tops, bottoms, legwear & presets.", coloursTab ? "&eClick to switch" : "&aViewing now");
-		set(TAB_OUTFITS, coloursTab ? outfitsIcon : outfitsIcon.glint(), () -> {
-			coloursTab = false;
+		Icon outfitsIcon = Icon.of(Items.LEATHER_CHESTPLATE).name(tab == 0 ? "&d&lOutfits" : "&7Outfits")
+			.lore("&7Tops, bottoms, legwear & presets.", tab == 0 ? "&aViewing now" : "&eClick to switch");
+		set(TAB_OUTFITS, tab == 0 ? outfitsIcon.glint() : outfitsIcon, () -> {
+			tab = 0;
 			refresh();
 		});
-		Icon coloursIcon = Icon.of(Items.AMETHYST_SHARD).name(coloursTab ? "&d&lHair & Eyes" : "&7Hair & Eyes")
-			.lore("&714 hair colours and 9 eye colours.", coloursTab ? "&aViewing now" : "&eClick to switch");
-		set(TAB_COLOURS, coloursTab ? coloursIcon.glint() : coloursIcon, () -> {
-			coloursTab = true;
+		Icon coloursIcon = Icon.of(Items.AMETHYST_SHARD).name(tab == 1 ? "&d&lHair & Eyes" : "&7Hair & Eyes")
+			.lore("&714 hair colours and 9 eye colours.", tab == 1 ? "&aViewing now" : "&eClick to switch");
+		set(TAB_COLOURS, tab == 1 ? coloursIcon.glint() : coloursIcon, () -> {
+			tab = 1;
 			refresh();
 		});
 		set(TAB_APPEAR, Icon.of(Items.SPYGLASS).name("&fHow I appear").lore(
-			"&7Body, light, words only, size,", "&7bounce, chattiness & 3D companion.", "&eClick to open"),
+			"&7Body, light, words only, size,", "&7bounce and how chatty I am.", "&eClick to open"),
 			() -> Presence.open(player));
+		if (admin) {
+			Look.Build currentBuild = look.effectiveBuild();
+			Icon adminIcon = Icon.of(Items.ARMOR_STAND).name(tab == 2 ? "&6&lBuild & Admin" : "&6Build & Admin")
+				.lore("&7Select M.I.C.A's body build & toggle", "&7physical body / outfits for all players.",
+					"&7Current build: &f" + currentBuild.label(), tab == 2 ? "&aViewing now" : "&eClick to open");
+			set(TAB_ADMIN, tab == 2 ? adminIcon.glint() : adminIcon, () -> {
+				tab = 2;
+				refresh();
+			});
+		}
 
-		if (coloursTab) {
+		if (tab == 1) {
 			for (int i = 0; i < Look.HAIR.size() && i < HAIR_SLOTS.length; i++) {
 				Look.Swatch swatch = Look.HAIR.get(i);
 				swatch(HAIR_SLOTS[i], Items.LEATHER_HELMET, "Hair", swatch, look.hair == swatch.rgb(), () -> look.hair = swatch.rgb());
@@ -132,6 +148,8 @@ final class Wardrobe extends Menu {
 				Look.Swatch swatch = Look.EYES.get(i);
 				swatch(EYES_ROW + i, Items.LEATHER_HORSE_ARMOR, "Eyes", swatch, look.eyes == swatch.rgb(), () -> look.eyes = swatch.rgb());
 			}
+		} else if (tab == 2) {
+			drawAdminTab(look);
 		} else {
 			set(9, Icon.of(Items.LEATHER_CHESTPLATE).name("&fTops").lore("&7Choose what she wears on top."));
 			pieces(TOPS_ROW, 8, Items.LEATHER_CHESTPLATE, "bust", Look.TOPS, worn.top, id -> look.top = id, admin);
@@ -175,6 +193,22 @@ final class Wardrobe extends Menu {
 			});
 		closeButton(DONE);
 		if (admin) {
+			boolean physicalAll = Config.get().assistantPhysicalForAll;
+			Icon physIcon = Icon.of(physicalAll ? Items.ARMOR_STAND : Items.BOOK)
+				.name("&6Physical M.I.C.A (All): " + (physicalAll ? "&aON" : "&7OFF"))
+				.lore(
+					physicalAll ? "&7All players can see her anime HUD body." : "&7Regular players get talking companion only.",
+					"&7Give to one player: &f/cca ai body <player> on",
+					"&eClick to toggle for all players");
+			set(PHYSICAL_TOGGLE, physicalAll ? physIcon.glint() : physIcon, () -> {
+				boolean next = !Config.get().assistantPhysicalForAll;
+				AiAdmin.applyPhysicalForAll(Tasks.server(), next);
+				player.sendSystemMessage(Txt.of(next
+					? "&aEnabled Physical M.I.C.A (anime body) for all players."
+					: "&eDisabled Physical M.I.C.A for regular players (talking companion only unless granted or OP)."));
+				refresh();
+			});
+
 			boolean allOpen = Look.allClassicOpen(Config.get().assistantWardrobe);
 			Icon toggle = Icon.of(allOpen ? Items.NETHER_STAR : Items.IRON_CHESTPLATE)
 				.name("&6Players' Outfits: " + (allOpen ? "&aAll Unlocked" : "&eModest Only"))
@@ -183,7 +217,7 @@ final class Wardrobe extends Menu {
 					allOpen ? "&7Regular players can currently wear classic outfits too."
 						: "&7Regular players only see modest outfits right now.",
 					"&eClick to toggle for all players &8(/cca ai wardrobe all)");
-			set(ADMIN_TOGGLE, allOpen ? toggle.glint() : toggle, () -> {
+			set(OUTFITS_TOGGLE, allOpen ? toggle.glint() : toggle, () -> {
 				boolean next = !Look.allClassicOpen(Config.get().assistantWardrobe);
 				Look.setAllClassic(Config.get().assistantWardrobe, next);
 				Config.save();
@@ -191,7 +225,6 @@ final class Wardrobe extends Menu {
 				if (server != null) {
 					for (ServerPlayer online : server.getPlayerList().getPlayers()) {
 						Stage.refresh(online);
-						Companion.refresh(online);
 					}
 				}
 				player.sendSystemMessage(Txt.of(next
@@ -200,13 +233,78 @@ final class Wardrobe extends Menu {
 				refresh();
 			});
 		} else {
-			set(ADMIN_TOGGLE, Icon.of(Items.SPYGLASS).name("&fHow I appear").lore("&7Body, light, words only & 3D companion.", "&eClick to open"),
+			set(OUTFITS_TOGGLE, Icon.of(Items.SPYGLASS).name("&fHow I appear").lore("&7Body, light, words only & settings.", "&eClick to open"),
 				() -> Presence.open(player));
 		}
 		set(HINT, Icon.of(Items.PAPER).name("&fAny colour at all").lore(
 			"&7/ai look hair #b98ce0", "&7/ai look eyes #5aa8ff",
-			"&7Her name, 3D skin and lines match your choices."));
+			"&7Her name and her lines take the colour of her eyes."));
 		fill(Icon.filler());
+	}
+
+	/** Admin-only tab for choosing M.I.C.A's build (personal or server-wide) and toggling physical M.I.C.A / outfits. */
+	private void drawAdminTab(Look look) {
+		Look.Build myBuild = look.effectiveBuild();
+		Look.Build srvBuild = Look.buildOf(Config.get().assistantBuild);
+		int[] colours = {0xD8DCEC, 0xF6B3CF, 0x8FC6F2, 0xB98CE0, 0xFF5FB0, 0x5FD38A};
+
+		// Row 1: Your M.I.C.A's build
+		set(9, Icon.of(Items.ARMOR_STAND).name("&dYour M.I.C.A's Build")
+			.lore("&7Changes your M.I.C.A's figure live.", "&7Current: &f" + myBuild.label(), "&8Or /cca ai build <player> <build>"));
+		for (int i = 0; i < Look.BUILDS.size(); i++) {
+			Look.Build b = Look.BUILDS.get(i);
+			boolean active = myBuild.id().equals(b.id());
+			ItemStack dyed = new ItemStack(Items.LEATHER_CHESTPLATE);
+			dyed.set(DataComponents.DYED_COLOR, new DyedItemColor(ARGB.opaque(colours[i % colours.length])));
+			Icon icon = Icon.of(dyed).name("&f" + b.label() + (active ? " &a(active)" : ""))
+				.lore("&7" + b.description(), active ? "&aThis is her current build" : "&eClick to apply to your M.I.C.A");
+			set(10 + i, active ? icon.glint() : icon, () -> {
+				look.build = b.id();
+				changed(player);
+				refresh();
+			});
+		}
+
+		// Row 2: Server default build for all players
+		set(18, Icon.of(Items.GOLDEN_CHESTPLATE).name("&6Server Default Build")
+			.lore("&7Sets M.I.C.A's default build for", "&7every player on the server.", "&7Server default: &f" + srvBuild.label(),
+				"&8Or /cca ai build <build>"));
+		for (int i = 0; i < Look.BUILDS.size(); i++) {
+			Look.Build b = Look.BUILDS.get(i);
+			boolean active = srvBuild.id().equals(b.id());
+			ItemStack dyed = new ItemStack(Items.LEATHER_HELMET);
+			dyed.set(DataComponents.DYED_COLOR, new DyedItemColor(ARGB.opaque(colours[i % colours.length])));
+			Icon icon = Icon.of(dyed).name("&6" + b.label() + (active ? " &a(server)" : ""))
+				.lore("&7" + b.description(), active ? "&aCurrent server default" : "&eClick to set for all players");
+			set(19 + i, active ? icon.glint() : icon, () -> {
+				Config.get().assistantBuild = b.id();
+				Config.save();
+				var server = Tasks.server();
+				if (server != null) {
+					for (ServerPlayer online : server.getPlayerList().getPlayers()) {
+						Stage.refresh(online);
+					}
+				}
+				Stage.present(player, PRESENT_TICKS);
+				player.sendSystemMessage(Txt.of("&aSet server default M.I.C.A build to &f" + b.label() + "&a."));
+				refresh();
+			});
+		}
+
+		// Row 3: Skirt lift + command cheat-sheet
+		boolean lift = Config.get().assistantSkirtLift;
+		set(29, Icon.of(Items.FEATHER).name("&fSkirt lift: " + (lift ? "&aon" : "&7off"))
+			.lore("&7Whether a draught may lift her skirt.", "&eClick to toggle &8(/cca ai skirtlift)"), () -> {
+				Config.get().assistantSkirtLift = !Config.get().assistantSkirtLift;
+				Config.save();
+				refresh();
+			});
+		set(31, Icon.of(Items.WRITABLE_BOOK).name("&6Admin Commands").lore(
+			"&7/cca ai build <build> &8(server default)",
+			"&7/cca ai build <player> <build|server>",
+			"&7/cca ai body <player> on|off &8(grant body)",
+			"&7/cca ai body all on|off &8(all players)",
+			"&7/cca ai wardrobe all on|off &8(classic outfits)"));
 	}
 
 	private void preset(int slot, int rgb, String name, String top, String bottom, String legs, String desc, Look look, Look worn) {

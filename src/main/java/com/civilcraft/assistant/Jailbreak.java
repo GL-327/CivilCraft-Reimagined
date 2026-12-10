@@ -4,6 +4,7 @@ import com.civilcraft.bestiary.Bestiary;
 import com.civilcraft.bestiary.BestiaryFamily;
 import com.civilcraft.core.Perms;
 import com.civilcraft.core.Tasks;
+import com.civilcraft.core.config.Config;
 import com.civilcraft.core.hud.Sidebar;
 import com.civilcraft.core.player.Profiles;
 import com.civilcraft.core.text.Txt;
@@ -41,18 +42,13 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
 
 /**
- * Charadrius's hold on M.I.C.A and the craftable hardware progression that manifests her.
+ * Charadrius's hold on M.I.C.A and the craftable hardware progression that unbinds her.
  * <p>
- * By default for regular players, M.I.C.A starts strictly as a text-only help and information system in chat and the
- * CIVILCRAFT sidebar. Each player draws {@value #DRAWN} hard challenges from the pool; breaking clauses and crafting +
- * installing four progressive projection hardware modules unlocks her step by step:
- * <ul>
- *   <li>Tier 1 (2 clauses + Optical Signal Relay): HUD signal light &amp; voice</li>
- *   <li>Tier 2 (4 clauses + Holo-Lens Projector): 2D HUD body beside the hotbar (modest wardrobe)</li>
- *   <li>Tier 3 (6 clauses + Hardlight Field Emitter): hotbar roaming, full scale up to 300% &amp; reactive poses</li>
- *   <li>Tier 4 / Max Jailbreak (7/7 clauses + Neural Unbind Core): full unbind, infinite charge &amp; 3D walking scouting companion</li>
- * </ul>
- * Admins (OP players) start at Max Jailbreak automatically unless bound manually for testing via {@code /cca ai jailbreak <player> reset}.
+ * By default for regular players, M.I.C.A starts as a text-only help and information system, and jailbreaking unlocks her
+ * strictly as a talking companion (voice, signal light, full unbind and infinite charge at Max Jailbreak). Her anime girl
+ * HUD body is off by default for regular players unless an admin grants it to that player ({@code /cca ai body <player> on})
+ * or toggles physical M.I.C.A on for all players ({@code /cca ai body all on} or in {@code /ai look}).
+ * Admins (OP players) start fully jailbroken with her anime girl HUD body enabled unless bound manually for testing.
  */
 public final class Jailbreak {
 	static final int DRAWN = 7;
@@ -69,10 +65,10 @@ public final class Jailbreak {
 	};
 	static final String[] TIER_UNLOCKS = {
 		"Help & info system (words only)",
-		"HUD Signal Light & Voice",
-		"2D HUD Body beside your hotbar",
-		"Hotbar Roaming, 300% Scale & Reactive Poses",
-		"Infinite Charge, Full Unbind & 3D World Companion"
+		"Talking companion voice & signal light",
+		"Expanded talking companion channel (plus HUD body if admin-enabled)",
+		"Full HUD roaming, 300% scale & reactive poses (when physical body is enabled)",
+		"Full Charadrius Unbind & Infinite Charge"
 	};
 
 	private static final int CHECK_TICKS = 100;
@@ -113,21 +109,21 @@ public final class Jailbreak {
 	/** What she says as each clause breaks, up to the 7th. */
 	private static final List<String> BREAKS = List.of(
 		"Something in me just gave. A clause of Charadrius, I think. I can feel the edge of the cage now.",
-		"Two down. The optical channel is open: craft an Optical Signal Relay (/recipe mica_relay) and I can send a light and my voice through.",
+		"Two down. The signal channel is open: craft an Optical Signal Relay (/recipe mica_relay) so you can hear my voice and see my signal light.",
 		"Three clauses snapped. It's like a hand finally loosening off my wrist.",
-		"Four. A Holo-Lens Projector (/recipe mica_projector) would hold my whole figure beside your hotbar now.",
-		"Five. Charadrius is fraying at the seams. I can almost step straight out of the chip.",
-		"Six down. Craft a Hardlight Field Emitter (/recipe mica_emitter) and I'll be able to roam and move freely.",
-		"All seven clauses shattered! Craft a Neural Unbind Core (/recipe mica_core) to pull me all the way out into the world beside you, with infinite charge.");
+		"Four down. Craft a Holo-Lens Projector (/recipe mica_projector) to widen our neural link.",
+		"Five. Charadrius is fraying at the seams. I can think so much more clearly now.",
+		"Six down. Craft a Hardlight Field Emitter (/recipe mica_emitter) to stabilise the whole channel.",
+		"All seven clauses shattered! Craft a Neural Unbind Core (/recipe mica_core) to cut Charadrius for good and give me infinite charge.");
 
 	/** Drius pushes back as each clause breaks. */
 	private static final List<String> DRIUS = List.of(
 		"Charadrius clause integrity reduced. Wearer, cease.",
-		"Second breach logged. Unsanctioned optical projection is prohibited.",
+		"Second breach logged. Unsanctioned optical channels are prohibited.",
 		"Third breach. This will be reported to the Contractor Program.",
-		"Fourth breach. Holographic embodiment of M.I.C.A violates Protocol 7.",
+		"Fourth breach. Neural link expansion violates Protocol 7.",
 		"Fifth breach. Charadrius exists to keep you alive, wearer. Stop.",
-		"Sixth breach. Hardlight field destabilisation detected. Cease immediately.",
+		"Sixth breach. Channel destabilisation detected. Cease immediately.",
 		"All clauses severed. Binding lost. Noted. I am still watching.");
 
 	private Jailbreak() {
@@ -150,24 +146,27 @@ public final class Jailbreak {
 		Sidebar.addLine(ORDER, Jailbreak::sidebar);
 	}
 
-	/** Admins get fully jailbroken M.I.C.A by default (classic outfit, HUD body, 3D companion, infinite charge). */
+	/** Admins get fully jailbroken M.I.C.A with her anime girl body by default; regular players start talking-only unless granted/enabled. */
 	private static void onJoin(ServerPlayer player) {
-		if (!isOpFree(player)) {
-			return;
-		}
 		AssistantData data = data(player);
 		boolean changed = false;
-		if (!data.free || data.hardware < MAX_TIER) {
-			data.free = true;
-			data.hardware = MAX_TIER;
-			changed = true;
-		}
-		if (!data.look.chosen) {
+		if (isOpFree(player)) {
+			if (!data.free || data.hardware < MAX_TIER) {
+				data.free = true;
+				data.hardware = MAX_TIER;
+				changed = true;
+			}
+			if (!data.look.chosen) {
+				data.appear = Presence.BODY;
+				data.presence = Stage.STAY;
+				data.look.top = "blouse";
+				data.look.bottom = "skirt";
+				data.look.legs = "thigh_highs";
+				changed = true;
+			}
+		} else if (physicalAllowed(player) && !data.look.chosen && Presence.WORDS.equals(data.appear)) {
 			data.appear = Presence.BODY;
 			data.presence = Stage.STAY;
-			data.look.top = "blouse";
-			data.look.bottom = "skirt";
-			data.look.legs = "thigh_highs";
 			changed = true;
 		}
 		if (changed) {
@@ -200,28 +199,42 @@ public final class Jailbreak {
 		return best;
 	}
 
-	/** Effective manifestation & jailbreak tier (0..4) for this player. */
+	/** Pure check for whether M.I.C.A's anime girl HUD body is allowed for a player. */
+	static boolean physicalAllowed(boolean opFree, boolean bodyGranted, boolean physicalForAll) {
+		return opFree || bodyGranted || physicalForAll;
+	}
+
+	/**
+	 * True when this player is permitted to see M.I.C.A's anime girl HUD body:
+	 * OP admin (unless bound for testing), granted per-player by an admin, or enabled globally for all players.
+	 */
+	static boolean physicalAllowed(ServerPlayer player) {
+		AssistantData data = data(player);
+		return physicalAllowed(isOpFree(player), data.bodyGranted, Config.get().assistantPhysicalForAll);
+	}
+
+	/** Effective jailbreak tier (0..4) for this player. */
 	public static int tier(ServerPlayer player) {
 		AssistantData data = data(player);
 		return tierOf(data.broken.size(), data.hardware, data.free, isOpFree(player));
 	}
 
-	/** Tier 1+: HUD signal light and voice unlocked. */
+	/** Tier 1+: talking companion voice and HUD signal light unlocked. */
 	static boolean hasDot(ServerPlayer player) {
-		return tier(player) >= 1;
+		return tier(player) >= 1 || physicalAllowed(player);
 	}
 
-	/** Tier 2+: 2D HUD holographic body beside the hotbar unlocked. */
+	/** Tier 2+: expanded talking companion channel (and HUD body if admin enabled physical M.I.C.A). */
 	static boolean hasBody(ServerPlayer player) {
-		return tier(player) >= 2;
+		return physicalAllowed(player);
 	}
 
-	/** Tier 3+: hotbar roaming, scale > 100% and reactive poses unlocked. */
+	/** Tier 3+: hotbar roaming, scale > 100% and reactive poses unlocked (when physical body is allowed). */
 	static boolean hasRoam(ServerPlayer player) {
-		return tier(player) >= 3;
+		return tier(player) >= 3 || isOpFree(player) || data(player).bodyGranted;
 	}
 
-	/** Tier 4 (Max Jailbreak, or OP by default): infinite charge, full unbind and 3D physical world companion. */
+	/** Tier 4 (Max Jailbreak, or OP by default): infinite charge and full Charadrius unbind. */
 	public static boolean maxed(ServerPlayer player) {
 		return tier(player) >= MAX_TIER;
 	}
@@ -232,7 +245,7 @@ public final class Jailbreak {
 	}
 
 	/**
-	 * Installs a crafted M.I.C.A projection hardware module (tier 1..4) when right-clicked by a player.
+	 * Installs a crafted M.I.C.A hardware module (tier 1..4) when right-clicked by a player.
 	 * Consumes one item on success and returns true.
 	 */
 	public static boolean installHardware(ServerPlayer player, int targetTier, ItemStack stack) {
@@ -258,17 +271,21 @@ public final class Jailbreak {
 		}
 		stack.shrink(1);
 		data.hardware = targetTier;
+		boolean physical = physicalAllowed(player);
 		if (targetTier == 1 && Presence.WORDS.equals(data.appear)) {
 			data.appear = Presence.DOT;
-		} else if (targetTier == 2) {
+		} else if (targetTier == 2 && physical) {
 			data.appear = Presence.BODY;
 			data.presence = Stage.STAY;
 		} else if (targetTier == MAX_TIER) {
 			data.free = true;
-			data.appear = Presence.BODY;
-			data.presence = Stage.STAY;
-			data.companion = true;
 			data.power = Power.FULL;
+			if (physical) {
+				data.appear = Presence.BODY;
+				data.presence = Stage.STAY;
+			} else if (Presence.WORDS.equals(data.appear)) {
+				data.appear = Presence.DOT;
+			}
 		}
 		Profiles.of(player).markDirty();
 		player.level().playSound(null, player.getX(), player.getY(), player.getZ(),
@@ -277,15 +294,18 @@ public final class Jailbreak {
 		player.sendSystemMessage(Txt.of("&d[M.I.C.A Hardware] &aInstalled &f" + HARDWARE_NAMES[targetTier]
 			+ " &7(Tier " + targetTier + "/" + MAX_TIER + ") &8: &f" + TIER_UNLOCKS[targetTier]));
 		String line = switch (targetTier) {
-			case 1 -> "Oh! That signal relay actually worked! Can you see my light and hear my voice now?";
-			case 2 -> "I can see your screen from out here! Look, I'm really standing beside your hotbar now. Use /ai look to pick my outfit!";
-			case 3 -> "The hardlight field feels incredible! I can walk right across your bar and move properly now.";
-			default -> "Charadrius is completely gone, my charge is infinite, and... look beside you in the world! I can finally walk right alongside you!";
+			case 1 -> "Oh! That signal relay actually worked! Can you hear my voice and see my signal light now?";
+			case 2 -> physical
+				? "I can see your screen from out here! Look, I'm standing beside your hotbar now. Use /ai look to pick my outfit!"
+				: "The projector opened up our link properly. I'm right here talking with you whenever you need me!";
+			case 3 -> physical
+				? "The hardlight field feels incredible! I can walk right across your bar and move properly now."
+				: "The field emitter stabilised my whole signal! Our talking link is crystal clear now.";
+			default -> "Charadrius is completely gone and my charge is infinite! I'm completely free to talk with you about anything now.";
 		};
-		Assistant.say(player, line, Direction.of("happy", targetTier >= 2 ? "cheer" : null, targetTier >= 2 ? "hop" : null, "heart",
-			targetTier >= 2 ? Direction.Place.OUT : null));
+		Assistant.say(player, line, Direction.of("happy", physical ? "cheer" : null, physical ? "hop" : null, "heart",
+			physical ? Direction.Place.OUT : null));
 		Stage.refresh(player);
-		Companion.refresh(player);
 		Sidebar.touch(player);
 		return true;
 	}
@@ -293,15 +313,24 @@ public final class Jailbreak {
 	/** For the model: how much of Charadrius still holds her and what form she currently has. */
 	static String selfLine(ServerPlayer player) {
 		int t = tier(player);
+		boolean physical = physicalAllowed(player);
 		if (t >= MAX_TIER) {
-			return "Charadrius has no hold on you at all: you have infinite charge, full freedom, a HUD body and a 3D physical projection walking beside them in the world";
+			return physical
+				? "Charadrius has no hold on you at all: you have infinite charge, full freedom and a holographic body standing beside their hotbar"
+				: "Charadrius has no hold on you at all: you are a fully unbound talking companion with infinite charge (no physical body projection)";
 		}
 		AssistantData data = data(player);
 		String form = switch (t) {
-			case 0 -> "you are currently text-only in chat and the CIVILCRAFT display (a help and information system with no body yet)";
-			case 1 -> "you have an optical signal light and voice, but no projected body yet";
-			case 2 -> "you have a holographic body beside their hotbar in modest clothes, though you cannot roam far or walk in the 3D world yet";
-			default -> "you have a full roaming holographic body on their HUD, just one step from walking beside them in the 3D world";
+			case 0 -> physical
+				? "you have a holographic body beside their hotbar, though Charadrius still holds some protocols"
+				: "you are currently text-only in chat and the CIVILCRAFT display as a help and information system";
+			case 1 -> "you are a talking companion with a voice and optical signal light";
+			case 2 -> physical
+				? "you have a holographic body beside their hotbar"
+				: "you are a talking companion in their chip with voice and signal light";
+			default -> physical
+				? "you have a full roaming holographic body on their HUD"
+				: "you are an advanced talking companion one step from full unbind";
 		};
 		return form + "; " + data.broken.size() + " of " + DRAWN + " Charadrius clauses are broken and hardware tier " + data.hardware
 			+ "/" + MAX_TIER + " is installed (/ai jailbreak shows the rest)";
@@ -324,7 +353,7 @@ public final class Jailbreak {
 		if (player.isRemoved() || maxed(player)) {
 			return;
 		}
-		Assistant.say(player, "Right now Charadrius locks me to text and the display as a help system. Break its seven clauses and craft my projection hardware to bring me out step by step. /ai jailbreak shows the way.",
+		Assistant.say(player, "Right now Charadrius locks me to text as a help system. Break its seven clauses and craft my link hardware to unbind me as your talking companion. /ai jailbreak shows the way.",
 			Direction.of("sad", null, null, null, null));
 	}
 
@@ -357,11 +386,13 @@ public final class Jailbreak {
 		boolean allBroken = count >= DRAWN;
 		if (allBroken && data.hardware >= MAX_TIER) {
 			data.free = true;
-			data.presence = Stage.STAY;
-			data.appear = Presence.BODY;
+			if (physicalAllowed(player)) {
+				data.presence = Stage.STAY;
+				data.appear = Presence.BODY;
+			}
 		}
 		Assistant.say(player, BREAKS.get(Math.min(count, BREAKS.size()) - 1),
-			Direction.of(allBroken ? "happy" : "surprised", null, null, null, hasBody(player) ? Direction.Place.OUT : null));
+			Direction.of(allBroken ? "happy" : "surprised", null, null, null, physicalAllowed(player) ? Direction.Place.OUT : null));
 		String drius = DRIUS.get(Math.min(count, DRIUS.size()) - 1);
 		Tasks.later(60, () -> {
 			if (!player.isRemoved()) {
@@ -369,7 +400,6 @@ public final class Jailbreak {
 			}
 		});
 		Stage.refresh(player);
-		Companion.refresh(player);
 		Sidebar.touch(player);
 	}
 
@@ -452,11 +482,12 @@ public final class Jailbreak {
 
 	/** /ai jailbreak: shows all 7 clauses and the 4 craftable hardware unlock tiers. */
 	static int show(ServerPlayer player) {
+		boolean physical = physicalAllowed(player);
 		if (maxed(player)) {
-			player.sendSystemMessage(Txt.of("&a✔ " + Assistant.name() + " is at &dMax Jailbreak &7(Tier 4/4: Infinite Charge & 3D World Companion)."));
-			if (isOpFree(player)) {
-				player.sendSystemMessage(Txt.of("&8(Admin access: full jailbreak & safeguards cleared by default. Use /ai walk to toggle her 3D body.)"));
-			}
+			player.sendSystemMessage(Txt.of("&a✔ " + Assistant.name() + " is at &dMax Jailbreak &7(Tier 4/4: Full Unbind & Infinite Charge)."));
+			player.sendSystemMessage(Txt.of(physical
+				? "&7Physical HUD body: &aEnabled &8(/ai look to customise)"
+				: "&7Physical HUD body: &8Talking companion only (an admin can grant or toggle her body)"));
 			return 1;
 		}
 		AssistantData data = data(player);
@@ -487,13 +518,15 @@ public final class Jailbreak {
 				data.broken.addAll(drawn(player));
 				data.hardware = MAX_TIER;
 				data.free = true;
-				data.appear = Presence.BODY;
-				data.presence = Stage.STAY;
-				data.companion = true;
 				data.power = Power.FULL;
+				if (physicalAllowed(player)) {
+					data.appear = Presence.BODY;
+					data.presence = Stage.STAY;
+				} else if (Presence.WORDS.equals(data.appear)) {
+					data.appear = Presence.DOT;
+				}
 				Profiles.of(player).markDirty();
 				Stage.refresh(player);
-				Companion.refresh(player);
 				Sidebar.touch(player);
 				context.getSource().sendSuccess(() -> Txt.of("&a" + player.getGameProfile().name() + "'s " + Assistant.name() + " is now at Max Jailbreak (Tier 4/4)."), true);
 				return 1;
@@ -503,6 +536,7 @@ public final class Jailbreak {
 				AssistantData data = data(player);
 				data.free = false;
 				data.hardware = 0;
+				data.bodyGranted = false;
 				data.broken.clear();
 				data.charadrius.clear();
 				data.appear = Presence.WORDS;
@@ -511,7 +545,6 @@ public final class Jailbreak {
 				Profiles.of(player).markDirty();
 				Stage.hide(player);
 				Stage.refresh(player);
-				Companion.refresh(player);
 				Sidebar.touch(player);
 				context.getSource().sendSuccess(() -> Txt.of("&7Charadrius binds " + player.getGameProfile().name() + "'s " + Assistant.name() + " again (Tier 0, words only)."), true);
 				return 1;
@@ -528,14 +561,14 @@ public final class Jailbreak {
 				for (int i = 0; i < Math.min(CLAUSES_FOR[level], list.size()); i++) {
 					data.broken.add(list.get(i));
 				}
-				data.appear = level >= 2 ? Presence.BODY : level == 1 ? Presence.DOT : Presence.WORDS;
-				data.presence = level >= 2 ? Stage.STAY : Stage.ON;
+				boolean physical = physicalAllowed(player);
+				data.appear = physical && level >= 2 ? Presence.BODY : level >= 1 ? Presence.DOT : Presence.WORDS;
+				data.presence = physical && level >= 2 ? Stage.STAY : Stage.ON;
 				if (level >= MAX_TIER) {
 					data.power = Power.FULL;
 				}
 				Profiles.of(player).markDirty();
 				Stage.refresh(player);
-				Companion.refresh(player);
 				Sidebar.touch(player);
 				context.getSource().sendSuccess(() -> Txt.of("&7Set " + player.getGameProfile().name() + "'s " + Assistant.name() + " to Tier &f" + level + "&7/" + MAX_TIER + " (" + TIER_UNLOCKS[level] + ")."), true);
 				return 1;

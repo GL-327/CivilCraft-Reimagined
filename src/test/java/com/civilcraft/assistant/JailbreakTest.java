@@ -29,10 +29,18 @@ class JailbreakTest {
 		AssistantData data = new AssistantData();
 		assertTrue(data.ui);
 		assertFalse(data.free);
+		assertFalse(data.bodyGranted);
 		assertEquals(0, data.hardware);
 		assertEquals(Presence.WORDS, data.appear);
-		assertTrue(data.companion);
 		assertTrue(data.charadrius.isEmpty());
+	}
+
+	@Test
+	void physicalBodyRequiresAdminGrantOrGlobalToggleOrOpStatus() {
+		assertFalse(Jailbreak.physicalAllowed(false, false, false));
+		assertTrue(Jailbreak.physicalAllowed(false, true, false));
+		assertTrue(Jailbreak.physicalAllowed(false, false, true));
+		assertTrue(Jailbreak.physicalAllowed(true, false, false));
 	}
 
 	@Test

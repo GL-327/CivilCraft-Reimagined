@@ -29,9 +29,9 @@ layout(location = 3) out vec2 texCoord0;
 
 // CivilCraft: M.I.C.A is drawn in pieces (tools/mica_pieces.py). Each piece is a glyph standing on the line of text, and two nearly
 // see-through pixels at each of its corners say where that corner belongs in her picture: the corner pixel (red 202) holds its x
-// and y / 4, the one beside it (red 203) the y of the piece's other edge / 4 and how many texels make a GUI pixel. The low bits of
-// the text colour hold her size (6 bits: half her size and 1/24 more for each step) and how far this part bobs (3 bits, 3 meaning not at all). Every
-// other glyph has no marks and is left alone.
+// and y / 4, the one beside it (red 203) the y of the piece's other edge / 4 and how many texels make a GUI pixel. The low 9 bits of
+// the text colour pack bob (0..6 -> -3..+3), size (0..10 -> 50%..300% in 25% steps), and build (0..5 -> Standard, Petite, Slim,
+// Tall, Curvy, Athletic). Every other glyph has no marks and is left alone.
 const float CIVILCRAFT_TALL = 120.0;   // her tile, in GUI pixels at her own size
 const float CIVILCRAFT_WIDE = 60.0;
 const float CIVILCRAFT_FEET = 65.0;    // her feet stay this far below the line of text: the bottom edge of the screen
@@ -60,9 +60,21 @@ vec3 civilcraftPlaced(vec3 position, inout vec4 colour) {
     vec2 placed = vec2(position.x, feet.y - CIVILCRAFT_TALL + v);
     ivec3 raw = ivec3(round(Color.rgb * 255.0));
     ivec3 bits = raw & 7;
-    float scale = 0.5 + float(bits.r + bits.g * 8) / 24.0;
-    placed.y += float(bits.b - 3);
-    placed = feet + (placed - feet) * scale;
+    int code = bits.r + bits.g * 8 + bits.b * 64;
+    int bob = (code % 7) - 3;
+    int rem = code / 7;
+    int sizeIdx = rem % 11;
+    int build = clamp(rem / 11, 0, 5);
+    float scale = 0.5 + float(sizeIdx) * 0.25;
+    float sx0 = 1.0, sx1 = 1.0, sy = 1.0;
+    if (build == 1)      { sx0 = 0.90; sx1 = 0.84; sy = 0.84; } // Petite
+    else if (build == 2) { sx0 = 0.90; sx1 = 0.80; sy = 1.00; } // Slim
+    else if (build == 3) { sx0 = 1.00; sx1 = 0.92; sy = 1.10; } // Tall
+    else if (build == 4) { sx0 = 1.03; sx1 = 1.18; sy = 0.99; } // Curvy
+    else if (build == 5) { sx0 = 1.06; sx1 = 0.96; sy = 1.05; } // Athletic
+    float sx = mix(sx0, sx1, clamp(v / CIVILCRAFT_TALL, 0.0, 1.0));
+    placed.x = feet.x + (placed.x - feet.x) * sx * scale;
+    placed.y = feet.y + (placed.y + float(bob) - feet.y) * sy * scale;
     ivec3 high = raw & ~7;
     vec3 restored = vec3(high) + vec3(greaterThanEqual(high, ivec3(248))) * 3.0 + 4.0;
     colour = vec4(min(restored, vec3(255.0)) / 255.0, Color.a);

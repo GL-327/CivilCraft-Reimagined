@@ -74,7 +74,6 @@ public final class Assistant {
 		Notice.init();
 		Jailbreak.init();
 		Stage.init();
-		Companion.init();
 		AiCommand.init();
 		Wardrobe.init();
 	}

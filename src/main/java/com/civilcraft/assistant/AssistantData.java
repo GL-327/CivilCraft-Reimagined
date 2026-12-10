@@ -50,9 +50,9 @@ public final class AssistantData {
 	public int hardware;
 	/** True when an admin explicitly bound themselves with /cca ai jailbreak reset to test normal progression. */
 	public boolean adminBound;
-	/** Whether M.I.C.A walks beside this player in the 3D world once she reaches max jailbreak. */
-	public boolean companion = true;
-	/** How she appears on this player's screen: "words" (default help system), "dot" (Tier 1+), or "body" (Tier 2+). */
+	/** True when an admin explicitly granted this player M.I.C.A's anime girl HUD body (/cca ai body &lt;player&gt; on). */
+	public boolean bodyGranted;
+	/** How she appears on this player's screen: "words" (default help system), "dot" (talking companion light), or "body" (anime body when granted/enabled). */
 	public String appear = "words";
 	/** Her size on screen in percent: 100, or 75 and 50, which are smaller and show less detail. */
 	public int size = 100;

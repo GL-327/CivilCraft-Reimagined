@@ -41,14 +41,14 @@ final class MicaHardware {
 			.with('I', "enchanted_iron", 1)
 			.register();
 
-		// Tier 2: 2D HUD Body (requires 4 Charadrius clauses broken + Tier 1)
+		// Tier 2: Expanded Talking Companion Channel (requires 4 Charadrius clauses broken + Tier 1)
 		CustomItem.of("mica_projector", "Holo-Lens Projector", ItemKind.CONSUMABLE, Rarity.RARE)
 			.look(Look.of(Items.AMETHYST_SHARD).model("mica_projector").glint())
 			.ability(Ability.of("Install Projector", Trigger.RIGHT_CLICK,
-				"Install into your chip (requires 4 clauses & Tier I). Projects M.I.C.A beside your hotbar.",
+				"Install into your chip (requires 4 clauses & Tier I). Expands M.I.C.A's companion link and HUD projection when enabled.",
 				use -> Jailbreak.installHardware(use.player(), 2, use.stack())))
-			.lore("&7Tier II M.I.C.A Projection Hardware",
-				"&7Projects a full-colour holographic figure on your HUD.",
+			.lore("&7Tier II M.I.C.A Link Hardware",
+				"&7Widens M.I.C.A's companion channel and supports HUD projection if enabled by an admin.",
 				"&8Requires 4/7 Charadrius clauses broken & Optical Signal Relay.")
 			.tier(2).stack(1).source(Source.CRAFTED).sell(18_000).register();
 		Recipe.shaped("mica_projector", 1, "AGA", "DRD", "GCG")
@@ -77,15 +77,15 @@ final class MicaHardware {
 			.with('R', "refined_redstone", 1)
 			.register();
 
-		// Tier 4: Max Jailbreak — Infinite Charge & 3D Physical World Companion (requires 7/7 clauses + Tier 3)
+		// Tier 4: Max Jailbreak — Full Charadrius Unbind & Infinite Charge (requires 7/7 clauses + Tier 3)
 		CustomItem.of("mica_core", "Neural Unbind Core", ItemKind.CONSUMABLE, Rarity.LEGENDARY)
 			.look(Look.of(Items.NETHER_STAR).model("mica_core").glint())
 			.ability(Ability.of("Install Unbind Core", Trigger.RIGHT_CLICK,
-				"Install into your chip (requires 7/7 clauses & Tier III). Grants infinite charge and brings M.I.C.A into the 3D world beside you.",
+				"Install into your chip (requires 7/7 clauses & Tier III). Completely unbinds M.I.C.A and grants infinite charge.",
 				use -> Jailbreak.installHardware(use.player(), 4, use.stack())))
-			.lore("&7Tier IV M.I.C.A Projection Hardware &d(Max Jailbreak)",
-				"&7Cuts Charadrius's final wire. M.I.C.A walks the world with you,",
-				"&7scouts ahead for ores, loot and danger with infinite charge.",
+			.lore("&7Tier IV M.I.C.A Link Hardware &d(Max Jailbreak)",
+				"&7Cuts Charadrius's final wire so M.I.C.A is fully unbound",
+				"&7as your talking companion with infinite charge.",
 				"&8Requires all 7/7 Charadrius clauses broken & Hardlight Field Emitter.")
 			.tier(4).stack(1).source(Source.CRAFTED).sell(500_000).register();
 		Recipe.shaped("mica_core", 1, "PNP", "DED", "RNR")

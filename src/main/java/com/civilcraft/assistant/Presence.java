@@ -9,8 +9,8 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.Items;
 
 /**
- * How M.I.C.A appears to one player: as herself (Tier 2+), as a small light (Tier 1+), words only (default),
- * her size (up to 300% at Tier 3+), bounce, chattiness and her 3D walking world companion (Tier 4 / Max Jailbreak).
+ * How M.I.C.A appears to one player: as herself (when physical M.I.C.A is granted or enabled by an admin),
+ * as a small signal light (Tier 1+), words only (default), her size (up to 300% at Tier 3+), bounce and chattiness.
  */
 final class Presence extends Menu {
 	static final String BODY = "body";
@@ -22,7 +22,6 @@ final class Presence extends Menu {
 	private static final int BODY_SLOT = 10;
 	private static final int DOT_SLOT = 11;
 	private static final int WORDS_SLOT = 12;
-	private static final int COMPANION_SLOT = 13;
 	private static final int SIZE_SLOT = 14;
 	private static final int JIGGLE_SLOT = 15;
 	private static final int CHATTY_SLOT = 16;
@@ -43,7 +42,7 @@ final class Presence extends Menu {
 	static final int SMALLEST = 50;
 	static final int BIGGEST = 300;
 
-	/** Her size as a share of her full size. Above 100% requires Tier 3 (Hardlight Field Emitter). */
+	/** Her size as a share of her full size. Above 100% requires Tier 3 (or admin body grant). */
 	static double scale(ServerPlayer player) {
 		int max = Jailbreak.hasRoam(player) ? BIGGEST : 100;
 		return Math.clamp(data(player).size, SMALLEST, max) / 100.0;
@@ -76,43 +75,26 @@ final class Presence extends Menu {
 	protected void draw() {
 		AssistantData data = data(player);
 		boolean hasDot = Jailbreak.hasDot(player);
-		boolean hasBody = Jailbreak.hasBody(player);
+		boolean physical = Jailbreak.physicalAllowed(player);
 		boolean hasRoam = Jailbreak.hasRoam(player);
-		boolean maxed = Jailbreak.maxed(player);
 
-		mode(BODY_SLOT, Items.ARMOR_STAND, BODY, "&fAs herself", data, hasBody,
-			"&cLocked: break 4 clauses & craft Holo-Lens Projector (/ai jailbreak)",
+		mode(BODY_SLOT, Items.ARMOR_STAND, BODY, "&fAs herself", data, physical,
+			"&cM.I.C.A is a talking companion by default. Ask an admin to grant her body or toggle Physical M.I.C.A.",
 			"&7She stands beside your hotbar and moves.",
-			hasBody ? "&aUnlocked (Tier 2+)" : "&cRequires Tier 2 (Holo-Lens Projector)");
+			physical ? "&aEnabled" : "&cAdmin-granted or toggled for all players");
 		mode(DOT_SLOT, Items.ENDER_EYE, DOT, "&fA small light", data, hasDot,
 			"&cLocked: break 2 clauses & craft Optical Signal Relay (/ai jailbreak)",
-			"&7Only a dot in the colour of her eyes.",
+			"&7Only a signal light in the colour of her eyes.",
 			hasDot ? "&aUnlocked (Tier 1+)" : "&cRequires Tier 1 (Optical Signal Relay)");
 		mode(WORDS_SLOT, Items.WRITABLE_BOOK, WORDS, "&fWords only", data, true, "",
-			"&7Nothing on your screen: help & info system.", "&7She talks in chat and runs the sidebar.");
-
-		Icon companionIcon = Icon.of(maxed ? Items.NETHER_STAR : Items.BARRIER)
-			.name("&d3D World Companion: " + (!maxed ? "&cLocked" : data.companion ? "&aon" : "&7off"))
-			.lore(
-				"&7She walks with you in the 3D world wearing her",
-				"&7current skin, and scouts ahead to point out",
-				"&7ores, chests, spawners and nearby danger.",
-				maxed ? "&eClick to toggle &8(/ai walk)" : "&cRequires Max Jailbreak (7 clauses + Neural Unbind Core)");
-		set(COMPANION_SLOT, maxed && data.companion ? companionIcon.glint() : companionIcon, () -> {
-			if (!maxed) {
-				player.sendSystemMessage(Txt.of("&cUnlock Max Jailbreak (all 7 clauses + Neural Unbind Core) for M.I.C.A's 3D world companion. See /ai jailbreak."));
-				return;
-			}
-			data.companion = !data.companion;
-			changed();
-		});
+			"&7Nothing on your screen: help & talking system.", "&7She talks in chat and runs the sidebar.");
 
 		List<Integer> allowedSizes = hasRoam ? SIZES : List.of(100, 50, 75);
 		int idx = allowedSizes.indexOf(data.size);
 		int next = allowedSizes.get((idx + 1) % allowedSizes.size());
 		set(SIZE_SLOT, Icon.of(Items.SPYGLASS).name("&fSize: &e" + data.size + "%").lore(
 			"&7100% to 200% show every detail of her.",
-			hasRoam ? "&7300% fills most of the screen." : "&c150%–300% unlock at Tier 3 (Hardlight Emitter).",
+			hasRoam ? "&7300% fills most of the screen." : "&c150% to 300% unlock at Tier 3 (Hardlight Emitter).",
 			"&675% and 50% draw her with fewer pixels.", "&eClick for " + next + "%"), () -> {
 				data.size = next;
 				changed();
@@ -149,7 +131,6 @@ final class Presence extends Menu {
 		Profiles.of(player).markDirty();
 		Assistant.touched(player);
 		Stage.refresh(player);
-		Companion.refresh(player);
 		refresh();
 	}
 }

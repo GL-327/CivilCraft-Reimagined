@@ -279,10 +279,10 @@ public final class Stage {
 		});
 	}
 
-	/** True if her figure may be shown to this player: the server allows it, they have not switched it off, Drius is not watching and Tier 2+ body hardware is unlocked. */
+	/** True if her anime girl HUD body may be shown to this player: admin-granted, physical-for-all enabled, or OP admin. */
 	static boolean allowed(ServerPlayer player) {
 		return Config.get().assistantBody && !sheet.body.empty() && !OFF.equals(data(player).presence) && !Assistant.silenced(player)
-			&& Jailbreak.hasBody(player) && Presence.BODY.equals(data(player).appear);
+			&& Jailbreak.physicalAllowed(player) && Presence.BODY.equals(data(player).appear);
 	}
 
 	/** True if she stays beside this player without being asked: they chose that, or they are in a copy, where she never leaves. */
@@ -870,7 +870,7 @@ public final class Stage {
 			}
 		} else if (actor.out) {
 			lit(player, actor, now);
-			body = List.of(pose, x(actor, now), look.hair, look.eyes, look.bottom + look.legs + look.top, actor.light, actor.view, actor.lower,
+			body = List.of(pose, x(actor, now), look.hair, look.eyes, look.bottom + look.legs + look.top + "|" + look.effectiveBuild().id(), actor.light, actor.view, actor.lower,
 				actor.fx == null ? "" : actor.fx, actor.ambient, actor.glitch > 0 ? now : 0L, actor.cloth, Presence.scale(player));
 		}
 		if (!body.equals(actor.sentBody)) {
@@ -1113,31 +1113,33 @@ public final class Stage {
 			return line;
 		}
 		Pose pose = pose(player, actor, now);
+		Look worn = worn(player);
+		int build = worn.effectiveBuild().code();
 		int origin = OFFSET + screenX(x(actor, now), scale) - half;
-		List<Puppet.Glyph> glyphs = Puppet.glyphs(parts, worn(player), pose, actor.light, actor.lower, actor.cloth);
+		List<Puppet.Glyph> glyphs = Puppet.glyphs(parts, worn, pose, actor.light, actor.lower, actor.cloth);
 		if (actor.glitch > 0) {
 			glyphs = glitched(glyphs, actor.glitch, now ^ player.getUUID().getLeastSignificantBits());
 		}
 		// A set in pieces is laid out at her own size and scaled about her feet by the text shader, so it starts where her own-size
 		// tile would have to start for her scaled self to stand where she belongs.
 		int laid = origin + (int) Math.round(TILE * scale / 2.0) - TILE / 2;
-		MutableComponent out = Component.empty().append(line).append(drawn(parts, glyphs, origin, laid, scale, fontOf(sheet, actor.view)));
+		MutableComponent out = Component.empty().append(line).append(drawn(parts, glyphs, origin, laid, scale, build, fontOf(sheet, actor.view)));
 		// What the world does to her drawn over her, in its own font, the same whichever way she faces.
 		Puppet.Glyph effect = actor.fx == null ? null : Puppet.effect(sheet.fx, actor.fx, pose.all(), actor.ambient);
 		if (effect != null) {
-			out.append(drawn(sheet.fx, List.of(effect), origin, laid, scale, "mica_fx"));
+			out.append(drawn(sheet.fx, List.of(effect), origin, laid, scale, build, "mica_fx"));
 		}
 		return out;
 	}
 
 	/**
-	 * Her glyphs as text at this size. A set in pieces starts at {@code laid} and is scaled by the shader, with no shadow, whose
-	 * colour would lose the size it carries. A set of whole tiles starts at {@code origin} in a smaller font of its own.
+	 * Her glyphs as text at this size and body build. A set in pieces starts at {@code laid} and is scaled by the shader, with no shadow, whose
+	 * colour would lose the size and build it carries. A set of whole tiles starts at {@code origin} in a smaller font of its own.
 	 */
-	private static MutableComponent drawn(Parts parts, List<Puppet.Glyph> glyphs, int origin, int laid, double scale, String font) {
+	private static MutableComponent drawn(Parts parts, List<Puppet.Glyph> glyphs, int origin, int laid, double scale, int build, String font) {
 		if (parts.pieced()) {
 			MutableComponent out = Component.empty();
-			for (Puppet.Run run : Puppet.pieces(parts, glyphs, laid, 0, Puppet.sizeCode(scale))) {
+			for (Puppet.Run run : Puppet.pieces(parts, glyphs, laid, 0, Puppet.sizeCode(scale), build)) {
 				out.append(Component.literal(run.glyphs()).withStyle(font(font).withoutShadow().withColor(run.rgb())));
 			}
 			return out;

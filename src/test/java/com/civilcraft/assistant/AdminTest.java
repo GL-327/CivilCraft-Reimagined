@@ -291,21 +291,32 @@ class AdminTest {
 	}
 
 	@Test
-	void companionSkinSelectionAndResolvableProfileWorkForAllStyles() {
+	void selectableBuildsAndShaderEncodingRoundTripCleanly() {
+		assertEquals(6, Look.BUILDS.size());
 		Look look = new Look();
-		assertEquals("skin_lilac_modest_sweater", Companion.skinKey(look));
-		look.top = "jacket";
-		assertEquals("skin_lilac_modest_jacket", Companion.skinKey(look));
-		look.top = "blouse";
-		assertEquals("skin_lilac_classic_blouse", Companion.skinKey(look));
-		look.top = "tube";
-		look.hair = Look.HAIR.getLast().rgb(); // Scarlet
-		assertEquals("skin_scarlet_tube_skirt", Companion.skinKey(look));
+		assertEquals("default", look.effectiveBuild("default").id());
+		assertEquals("curvy", look.effectiveBuild("curvy").id());
+		// Per-player build overrides server default; clearing it falls back to server default.
+		look.build = "petite";
+		assertEquals("petite", look.effectiveBuild("curvy").id());
+		assertEquals(1, look.effectiveBuild("curvy").code());
+		look.build = "";
+		assertEquals("tall", look.effectiveBuild("tall").id());
+		assertEquals(3, look.effectiveBuild("tall").code());
 
-		var profile = Companion.profileFor("skin_lilac_modest_sweater");
-		assertNotNull(profile);
-		assertTrue(profile.skinPatch().body().isPresent());
-		assertEquals("civilcraft:entity/mica/skin_lilac_modest_sweater", profile.skinPatch().body().get().id().toString());
-		assertEquals(net.minecraft.world.entity.player.PlayerModelType.SLIM, profile.skinPatch().model().orElseThrow());
+		// Verify 9-bit colour encoding matches text.vsh decoding across every build, size preset and bob.
+		for (Look.Build build : Look.BUILDS) {
+			for (int pct : Presence.SIZES) {
+				int sizeCode = Puppet.sizeCode(pct / 100.0);
+				for (int bob = 0; bob <= 6; bob++) {
+					int packed = Puppet.encoded(0xB98CE0, sizeCode, bob, build.code());
+					int code = (packed >> 16 & 7) + ((packed >> 8 & 7) * 8) + ((packed & 7) * 64);
+					assertEquals(bob, code % 7);
+					int rem = code / 7;
+					assertEquals(sizeCode, rem % 11);
+					assertEquals(build.code(), rem / 11);
+				}
+			}
+		}
 	}
 }

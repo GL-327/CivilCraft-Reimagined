@@ -134,11 +134,6 @@ final class AiCommand {
 					.then(Commands.literal("off").executes(context -> body(context.getSource().getPlayerOrException(), Stage.OFF)))
 					.then(Commands.literal("stay").executes(context -> body(context.getSource().getPlayerOrException(), Stage.STAY))))
 				.then(Commands.literal("jailbreak").executes(context -> Jailbreak.show(context.getSource().getPlayerOrException())))
-				.then(Commands.literal("walk")
-					.executes(context -> Companion.command(context.getSource().getPlayerOrException(), null))
-					.then(Commands.argument("mode", StringArgumentType.word())
-						.suggests((context, builder) -> SharedSuggestionProvider.suggest(List.of("on", "off", "follow", "stay", "here", "scout"), builder))
-						.executes(context -> Companion.command(context.getSource().getPlayerOrException(), StringArgumentType.getString(context, "mode")))))
 				.then(Commands.literal("appear").executes(context -> {
 					Presence.open(context.getSource().getPlayerOrException());
 					return 1;
@@ -184,6 +179,8 @@ final class AiCommand {
 				.then(Commands.literal("status").executes(context -> status(context.getSource())))
 				.then(AiAdmin.wardrobe())
 				.then(AiAdmin.dress())
+				.then(AiAdmin.build())
+				.then(AiAdmin.body())
 				.then(AiAdmin.skirtLift())
 				.then(AiAdmin.persona())
 				.then(Jailbreak.admin())
@@ -199,8 +196,8 @@ final class AiCommand {
 	}
 
 	private static int body(ServerPlayer player, String presence) {
-		if (!Jailbreak.hasBody(player)) {
-			Assistant.say(player, "I can't project my body beside your hotbar yet. Break 4 Charadrius clauses and craft a Holo-Lens Projector (/recipe mica_projector). /ai jailbreak shows your progress.", Direction.of("sad", null, null, null, null));
+		if (!Jailbreak.physicalAllowed(player)) {
+			Assistant.say(player, "I'm a talking companion only right now. Ask an admin to grant my physical body or toggle Physical M.I.C.A for everyone.", Direction.of("sad", null, null, null, null));
 			return 1;
 		}
 		Profiles.of(player).get(Assistant.DATA).presence = presence;

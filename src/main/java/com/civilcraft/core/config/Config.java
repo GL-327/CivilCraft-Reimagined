@@ -173,6 +173,13 @@ public final class Config {
 	public int assistantLineMillis = 2500;
 	/** Show the assistant in person beside the hotbar while she speaks. A player can still switch her off with /ai body off. */
 	public boolean assistantBody = true;
+	/**
+	 * Whether regular players may see M.I.C.A's anime girl HUD body. Off by default: regular players only unlock her as a
+	 * talking companion via jailbreaking unless an admin grants them her body (/cca ai body &lt;player&gt; on) or toggles this on.
+	 */
+	public boolean assistantPhysicalForAll = false;
+	/** Default body build for M.I.C.A's projected figure ("default", "petite", "slim", "tall", "curvy", "athletic"). */
+	public String assistantBuild = "default";
 	/** The small sounds she makes while she speaks. A player can still switch them off with /ai voice off. */
 	public boolean assistantVoice = true;
 	/** Whether staff see the pieces of her wardrobe that are kept for them. Off, nobody is offered those. */

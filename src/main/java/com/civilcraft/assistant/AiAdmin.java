@@ -66,11 +66,154 @@ final class AiAdmin {
 		saved(source);
 		for (ServerPlayer online : source.getServer().getPlayerList().getPlayers()) {
 			Stage.refresh(online);
-			Companion.refresh(online);
 		}
 		tell(source, open
 			? "All classic/admin M.I.C.A outfits are now unlocked for every player."
 			: "Regular players are back to modest M.I.C.A outfits; admins still have full access.");
+		return 1;
+	}
+
+	// Body build (/cca ai build [build | <player> <build|server>])
+
+	static LiteralArgumentBuilder<CommandSourceStack> build() {
+		LiteralArgumentBuilder<CommandSourceStack> root = Commands.literal("build").executes(context -> showBuild(context.getSource()));
+		for (Look.Build build : Look.BUILDS) {
+			root.then(Commands.literal(build.id()).executes(context -> serverBuild(context.getSource(), build)));
+		}
+		List<String> choices = new ArrayList<>(Look.buildIds());
+		choices.add("server");
+		root.then(Commands.argument("player", EntityArgument.player()).then(Commands.argument("build", StringArgumentType.word())
+			.suggests((context, builder) -> SharedSuggestionProvider.suggest(choices, builder))
+			.executes(context -> playerBuild(context.getSource(), EntityArgument.getPlayer(context, "player"),
+				StringArgumentType.getString(context, "build")))));
+		return root;
+	}
+
+	private static int showBuild(CommandSourceStack source) {
+		Look.Build serverBuild = Look.buildOf(Config.get().assistantBuild);
+		tell(source, "Server build: " + serverBuild.label() + " (" + serverBuild.id() + "). Choices: " + String.join(" ", Look.buildIds()) + ".");
+		List<String> own = new ArrayList<>();
+		for (ServerPlayer player : source.getServer().getPlayerList().getPlayers()) {
+			Look.Build custom = Look.findBuild(Profiles.of(player).get(Assistant.DATA).look.build);
+			if (custom != null) {
+				own.add(player.getPlainTextName() + " " + custom.id());
+			}
+		}
+		if (!own.isEmpty()) {
+			tell(source, "Online with their own build: " + String.join("; ", own) + ".");
+		}
+		return 1;
+	}
+
+	private static int serverBuild(CommandSourceStack source, Look.Build build) {
+		Config.get().assistantBuild = build.id();
+		saved(source);
+		for (ServerPlayer online : source.getServer().getPlayerList().getPlayers()) {
+			Stage.refresh(online);
+		}
+		tell(source, Assistant.name() + "'s server build is now " + build.label() + " (" + build.id() + ").");
+		return 1;
+	}
+
+	private static int playerBuild(CommandSourceStack source, ServerPlayer target, String name) {
+		if ("server".equalsIgnoreCase(name)) {
+			Profiles.of(target).get(Assistant.DATA).look.build = "";
+			Profiles.of(target).markDirty();
+			Stage.refresh(target);
+			tell(source, target.getPlainTextName() + "'s " + Assistant.name() + " now uses the server build ("
+				+ Look.buildOf(Config.get().assistantBuild).label() + ").");
+			return 1;
+		}
+		Look.Build build = Look.findBuild(name);
+		if (build == null) {
+			tell(source, "There is no build called " + name + ". Try " + String.join(" ", Look.buildIds()) + " or server.");
+			return 0;
+		}
+		Profiles.of(target).get(Assistant.DATA).look.build = build.id();
+		Profiles.of(target).markDirty();
+		Stage.refresh(target);
+		tell(source, target.getPlainTextName() + "'s " + Assistant.name() + " now has the " + build.label() + " build.");
+		return 1;
+	}
+
+	// Physical anime girl body access (/cca ai body [all on|off | <player> on|off])
+
+	static LiteralArgumentBuilder<CommandSourceStack> body() {
+		LiteralArgumentBuilder<CommandSourceStack> root = Commands.literal("body").executes(context -> showBody(context.getSource()));
+		root.then(Commands.literal("all")
+			.then(Commands.literal("on").executes(context -> physicalForAll(context.getSource(), true)))
+			.then(Commands.literal("off").executes(context -> physicalForAll(context.getSource(), false))));
+		root.then(Commands.argument("player", EntityArgument.player())
+			.then(Commands.literal("on").executes(context -> grantBody(context.getSource(), EntityArgument.getPlayer(context, "player"), true)))
+			.then(Commands.literal("off").executes(context -> grantBody(context.getSource(), EntityArgument.getPlayer(context, "player"), false))));
+		return root;
+	}
+
+	private static int showBody(CommandSourceStack source) {
+		boolean all = Config.get().assistantPhysicalForAll;
+		tell(source, "Physical M.I.C.A for all players: " + (all ? "ON (anime body enabled for everyone)" : "OFF (talking companion only by default)") + ".");
+		List<String> granted = new ArrayList<>();
+		for (ServerPlayer online : source.getServer().getPlayerList().getPlayers()) {
+			if (Profiles.of(online).get(Assistant.DATA).bodyGranted) {
+				granted.add(online.getPlainTextName());
+			}
+		}
+		if (!granted.isEmpty()) {
+			tell(source, "Granted individually online: " + String.join(", ", granted) + ".");
+		}
+		return 1;
+	}
+
+	static void applyPhysicalForAll(net.minecraft.server.MinecraftServer server, boolean on) {
+		Config.get().assistantPhysicalForAll = on;
+		Config.save();
+		if (server == null) {
+			return;
+		}
+		for (ServerPlayer online : server.getPlayerList().getPlayers()) {
+			AssistantData data = Profiles.of(online).get(Assistant.DATA);
+			if (on) {
+				if (!Stage.OFF.equals(data.presence)) {
+					data.appear = Presence.BODY;
+					data.presence = Stage.STAY;
+					Profiles.of(online).markDirty();
+				}
+			} else if (!Jailbreak.physicalAllowed(online) && Presence.BODY.equals(data.appear)) {
+				data.appear = Jailbreak.hasDot(online) ? Presence.DOT : Presence.WORDS;
+				Profiles.of(online).markDirty();
+				Stage.hide(online);
+			}
+			Stage.refresh(online);
+		}
+	}
+
+	private static int physicalForAll(CommandSourceStack source, boolean on) {
+		applyPhysicalForAll(source.getServer(), on);
+		tell(source, on
+			? "Physical M.I.C.A (anime body) is now ENABLED for all players."
+			: "Physical M.I.C.A is now OFF for regular players (talking companion only unless individually granted or OP).");
+		return 1;
+	}
+
+	private static int grantBody(CommandSourceStack source, ServerPlayer target, boolean grant) {
+		AssistantData data = Profiles.of(target).get(Assistant.DATA);
+		data.bodyGranted = grant;
+		if (grant) {
+			data.appear = Presence.BODY;
+			data.presence = Stage.STAY;
+		} else if (!Jailbreak.physicalAllowed(target) && Presence.BODY.equals(data.appear)) {
+			data.appear = Jailbreak.hasDot(target) ? Presence.DOT : Presence.WORDS;
+			Stage.hide(target);
+		}
+		Profiles.of(target).markDirty();
+		Stage.refresh(target);
+		if (grant) {
+			Assistant.say(target, "Look! I can stand right beside your hotbar now. Use /ai look whenever you want to change my outfit!",
+				Direction.of("happy", "wave", "hop", "heart", Direction.Place.OUT));
+		}
+		tell(source, grant
+			? "Granted " + target.getPlainTextName() + " access to " + Assistant.name() + "'s physical anime body."
+			: "Revoked " + target.getPlainTextName() + "'s individual access to " + Assistant.name() + "'s physical body.");
 		return 1;
 	}
 
@@ -149,7 +292,6 @@ final class AiAdmin {
 		look.put(id);
 		Profiles.of(target).markDirty();
 		Stage.refresh(target);
-		Companion.refresh(target);
 		boolean off = Look.offer(part.piece(id), Config.get().assistantWardrobe) == Look.Offer.OFF;
 		tell(source, target.getPlainTextName() + "'s " + Assistant.name() + " now wears " + id + "."
 			+ (off ? " It is switched off, so she shows " + part.fallback().id() + " until it is back." : ""));
@@ -170,7 +312,6 @@ final class AiAdmin {
 		}
 		Profiles.of(target).markDirty();
 		Stage.refresh(target);
-		Companion.refresh(target);
 		tell(source, target.getPlainTextName() + "'s " + Assistant.name() + " now has #" + Look.hex(colour.getAsInt()) + (hair ? " hair." : " eyes."));
 		return 1;
 	}

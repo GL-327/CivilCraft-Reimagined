@@ -204,24 +204,39 @@ final class Puppet {
 	/** Her glyphs in pieces live in a private plane. Kept in step with tools/mica_pieces.py. */
 	static final int PIECE_BASE = 0xF0000;
 
-	/** Her size for the text shader: 0 is half her size, each step 1/24 more, 63 the most. */
+	/** Her size for the text shader: 0 is 50%, each step +25% up to 10 (300%). */
 	static int sizeCode(double scale) {
-		return (int) Math.clamp(Math.round((scale - 0.5) * 24), 0, 63);
+		return (int) Math.clamp(Math.round((scale - 0.5) * 4.0), 0, 10);
 	}
 
-	/** A colour with her size in the low bits of red and green and how far the part bobs (0 to 6, 3 for not at all) in those of blue. */
+	/**
+	 * Packs bob (0..6 -> -3..+3), size (0..10 -> 50%..300% in 25% steps), and build (0..5)
+	 * into the low 3 bits of R, G and B (9 bits = 512 states; max packed code = 461).
+	 */
 	static int encoded(int rgb, int size, int bob) {
-		int r = rgb >> 16 & 0xF8 | size & 7;
-		int g = rgb >> 8 & 0xF8 | size >> 3 & 7;
-		int b = rgb & 0xF8 | Math.clamp(bob, 0, 6);
+		return encoded(rgb, size, bob, 0);
+	}
+
+	static int encoded(int rgb, int size, int bob, int build) {
+		int clampedBob = Math.clamp(bob, 0, 6);
+		int clampedSize = Math.clamp(size, 0, 10);
+		int clampedBuild = Math.clamp(build, 0, 5);
+		int code = clampedBuild * 77 + clampedSize * 7 + clampedBob;
+		int r = rgb >> 16 & 0xF8 | code & 7;
+		int g = rgb >> 8 & 0xF8 | code >> 3 & 7;
+		int b = rgb & 0xF8 | code >> 6 & 7;
 		return r << 16 | g << 8 | b;
 	}
 
 	/**
 	 * Her glyphs as runs of text for a set in pieces: each picture becomes its pieces, laid out along the line at her own size.
-	 * The text shader lifts each piece to its place and scales her about her feet to {@code size}, as the colour tells it.
+	 * The text shader lifts each piece to its place and scales her about her feet to {@code size} and {@code build}.
 	 */
 	static List<Run> pieces(Parts parts, List<Glyph> glyphs, int origin, int end, int size) {
+		return pieces(parts, glyphs, origin, end, size, 0);
+	}
+
+	static List<Run> pieces(Parts parts, List<Glyph> glyphs, int origin, int end, int size, int build) {
 		List<Run> out = new ArrayList<>();
 		StringBuilder run = new StringBuilder();
 		int colour = -1;
@@ -230,7 +245,7 @@ final class Puppet {
 			if (glyph.tile() < 0 || glyph.tile() >= parts.pieces.size()) {
 				continue;
 			}
-			int rgb = encoded(glyph.rgb(), size, glyph.dy() + 3);
+			int rgb = encoded(glyph.rgb(), size, glyph.dy() + 3, build);
 			if (rgb != colour && !run.isEmpty()) {
 				out.add(new Run(run.toString(), colour));
 				run.setLength(0);

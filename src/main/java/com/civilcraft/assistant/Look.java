@@ -16,12 +16,24 @@ public final class Look {
 	public record Swatch(String name, int rgb) {
 	}
 
+	/** A selectable body build for M.I.C.A's projected figure, applied smoothly by the text shader. */
+	public record Build(String id, String label, String description, int code) {
+	}
+
 	/** Something she can wear: the form of the part it draws, what the menu calls it, how a sentence says it, and whether only staff may choose it. */
 	public record Piece(String id, String label, String worn, boolean staff) {
 		public Piece(String id, String label, String worn) {
 			this(id, label, worn, false);
 		}
 	}
+
+	public static final List<Build> BUILDS = List.of(
+		new Build("default", "Standard", "Balanced classic proportions.", 0),
+		new Build("petite", "Petite", "Shorter, delicate anime proportions.", 1),
+		new Build("slim", "Slim", "Slender silhouette at standard height.", 2),
+		new Build("tall", "Tall", "Tall, long-legged model silhouette.", 3),
+		new Build("curvy", "Curvy", "Fuller hourglass curves.", 4),
+		new Build("athletic", "Athletic", "Slightly taller with broader shoulders and a trim waist.", 5));
 
 	/** Who may pick a piece for the whole server: anybody, only staff, or nobody. */
 	enum Offer {
@@ -102,8 +114,45 @@ public final class Look {
 	public String top = TOPS.getFirst().id();
 	public String bottom = BOTTOMS.getFirst().id();
 	public String legs = LEGS.getFirst().id();
+	/** Admin-selected body build id for this player's M.I.C.A, or empty to inherit the server default. */
+	public String build = "";
 	/** True once the player has been shown the choice. Nobody is asked twice. */
 	public boolean chosen;
+
+	/** Finds a build by id (case-insensitive), or null if unknown. */
+	static Build findBuild(String id) {
+		if (id == null || id.isBlank()) {
+			return null;
+		}
+		String clean = id.strip();
+		for (Build b : BUILDS) {
+			if (b.id().equalsIgnoreCase(clean)) {
+				return b;
+			}
+		}
+		return null;
+	}
+
+	/** The build matching this id, falling back to Standard. */
+	static Build buildOf(String id) {
+		Build found = findBuild(id);
+		return found != null ? found : BUILDS.getFirst();
+	}
+
+	/** The effective build for this look: per-player override if set, otherwise the server default build. */
+	Build effectiveBuild(String serverDefault) {
+		Build own = findBuild(build);
+		return own != null ? own : buildOf(serverDefault);
+	}
+
+	/** The effective build using the server's live config default. */
+	Build effectiveBuild() {
+		return effectiveBuild(Config.get().assistantBuild);
+	}
+
+	static List<String> buildIds() {
+		return BUILDS.stream().map(Build::id).toList();
+	}
 
 	/** A colour from what a player typed: a name from the list, or six hex digits with or without the hash. */
 	static OptionalInt colour(String typed, List<Swatch> named) {
@@ -240,6 +289,7 @@ public final class Look {
 		out.top = wornTop;
 		out.bottom = wornBottom;
 		out.legs = wornLegs;
+		out.build = build;
 		out.chosen = chosen;
 		return out;
 	}
@@ -258,6 +308,7 @@ public final class Look {
 		out.top = wornTop;
 		out.bottom = wornBottom;
 		out.legs = wornLegs;
+		out.build = build;
 		out.chosen = chosen;
 		return out;
 	}
