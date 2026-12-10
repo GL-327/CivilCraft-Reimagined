@@ -26,6 +26,24 @@ public record Look(Item base, int tint, boolean glinting, @Nullable String model
 	static final String[] WORN_LAYERS = {"humanoid", "humanoid_leggings"};
 	private static final String[] PIECES = {"helmet", "chestplate", "leggings", "boots"};
 	private static final java.util.Map<String, Boolean> MODELS = new java.util.concurrent.ConcurrentHashMap<>();
+	/** Each set's inventory colour, written by {@code tools/armor.py}. */
+	private static final java.util.function.Supplier<java.util.Map<String, Integer>> COLOURS = com.google.common.base.Suppliers.memoize(Look::readColours);
+
+	private static java.util.Map<String, Integer> readColours() {
+		java.util.Map<String, Integer> out = new java.util.HashMap<>();
+		try (var in = Look.class.getResourceAsStream("/assets/civilcraft/armor_colours.json")) {
+			if (in == null) {
+				return out;
+			}
+			var json = com.google.gson.JsonParser.parseReader(new java.io.InputStreamReader(in, java.nio.charset.StandardCharsets.UTF_8)).getAsJsonObject();
+			for (var entry : json.entrySet()) {
+				out.put(entry.getKey(), Integer.parseInt(entry.getValue().getAsString().substring(1), 16));
+			}
+		} catch (java.io.IOException e) {
+			throw new java.io.UncheckedIOException(e);
+		}
+		return out;
+	}
 
 	public static Look of(Item base) {
 		return new Look(base, -1, false, null, null, -1, null, null, null, false);
@@ -86,23 +104,30 @@ public record Look(Item base, int tint, boolean glinting, @Nullable String model
 
 	/** Whether the resource pack needs an item model definition for this look; otherwise the base item's own model is used. */
 	public boolean needsModelDefinition() {
-		return tinted() || shownModel() != null;
+		return tinted() || shownModel() != null || iconDye() >= 0;
+	}
+
+	/** The model the pack shows for this look: a set's head for its helmet (written by {@code tools/armor.py}), otherwise {@link #model}. */
+	public @Nullable String shownModel() {
+		String head = headModel();
+		return head != null ? head : model;
 	}
 
 	/**
-	 * The model the pack shows for this look: a set's head for its helmet, the set's flat icon for its other pieces (both written
-	 * by {@code tools/armor.py} from the worn textures), otherwise {@link #model}.
+	 * The colour a chestplate, leggings or boots show in the inventory, where they are the vanilla leather piece dyed that colour:
+	 * the set's own colour from {@code armor_colours.json}, or the piece's dye when it has a model of its own. -1 when the piece
+	 * keeps its look as it is.
 	 */
-	public @Nullable String shownModel() {
-		String head = headModel();
-		if (head != null) {
-			return head;
-		}
+	public int iconDye() {
 		String piece = piece();
-		if (worn != null && piece != null && !piece.equals("helmet") && hasModel("armor/" + worn + "_" + piece)) {
-			return "armor/" + worn + "_" + piece;
+		if (piece == null || piece.equals("helmet")) {
+			return -1;
 		}
-		return model;
+		Integer own = worn == null ? null : COLOURS.get().get(worn);
+		if (own != null) {
+			return own;
+		}
+		return armorColor >= 0 && model != null ? armorColor : -1;
 	}
 
 	/** A helmet with worn textures is worn as its set's head: a model the client draws on the wearer's head. */
@@ -111,7 +136,7 @@ public record Look(Item base, int tint, boolean glinting, @Nullable String model
 	}
 
 	/** helmet, chestplate, leggings or boots, from the base item; null for anything else. */
-	private @Nullable String piece() {
+	@Nullable String piece() {
 		String path = BuiltInRegistries.ITEM.getKey(base).getPath();
 		for (String piece : PIECES) {
 			if (path.endsWith("_" + piece)) {

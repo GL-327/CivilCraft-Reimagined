@@ -663,10 +663,7 @@ def main():
             labels.append(name)
             tiles[-1].save(os.path.join(args.preview, name + '.png'))
             flat_sheets(first, second, wing).save(os.path.join(args.preview, name + '_flat.png'))
-            icons = Image.new('RGBA', (16 * len(armorfinish.ICONS), 16), (0, 0, 0, 0))
-            for n, piece in enumerate(armorfinish.ICONS):
-                icons.paste(armorfinish.icon(suit, piece), (16 * n, 0))
-            icons.resize((icons.width * 8, 128), Image.NEAREST).save(os.path.join(args.preview, name + '_icons.png'))
+
     print('%d of %d sets built' % (built, len(names)))
     if args.preview and tiles:
         import preview

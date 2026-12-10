@@ -4,9 +4,9 @@ cover(suit)       fills the cut-away parts of the chestplate, leggings and boots
                   darkest tones, so the pieces keep the vanilla outline: full torso, sleeves to the wrist, legs to the boot top.
 head(suit)        the helmet as a head, like a skull worn on the head: the head and hat faces of the sheet on two cubes, the
                   openings filled with shadow and the eyes lit in the set's brightest colour.
-icons(suit)       flat 16x16 inventory icons of the chestplate, leggings and boots in the vanilla silhouette, shaded from the
-                  set's colours.
-write(suit, name) saves the head texture and model and the three icons where the pack looks for them.
+colour(suit)      the colour the chestplate, leggings and boots are dyed in the inventory: they show as the vanilla leather
+                  pieces in that colour.
+write(suit, name) saves the head texture and model, and the set's colour in armor_colours.json.
 """
 
 import json
@@ -19,8 +19,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 ASSETS = os.path.join(ROOT, 'src', 'main', 'resources', 'assets', 'civilcraft')
 HEAD_TEXTURES = os.path.join(ASSETS, 'textures', 'item', 'head')
 HEAD_MODELS = os.path.join(ASSETS, 'models', 'item', 'head')
-ICON_TEXTURES = os.path.join(ASSETS, 'textures', 'item', 'armor')
-ICON_MODELS = os.path.join(ASSETS, 'models', 'item', 'armor')
+COLOURS = os.path.join(ASSETS, 'armor_colours.json')
 
 
 def _mul(colour, k):
@@ -174,102 +173,13 @@ def head_model(name):
     }
 
 
-# The flat icons. B is the body colour, S and T trim (shoulders, cuffs, belt, boot tops), G the accent.
-ICONS = {
-    'chestplate': [
-        '................',
-        '..SSSS....SSSS..',
-        '.SSSSSB..BSSSSS.',
-        'SSSSSSBBBBSSSSSS',
-        'SSSSBBBBBBBBSSSS',
-        'SSS.BBBBBBBB.SSS',
-        'SSS.BBBGGBBB.SSS',
-        'SSS.BBBGGBBB.SSS',
-        'SSS.BBBBBBBB.SSS',
-        'SSS.BBBBBBBB.SSS',
-        '....BBBBBBBB....',
-        '....BBBBBBBB....',
-        '....TTTTTTTT....',
-        '....TTTTTTTT....',
-        '................',
-        '................',
-    ],
-    'leggings': [
-        '................',
-        '..BBBBBBBBBBBB..',
-        '..TTTTTGGTTTTT..',
-        '..BBBBBBBBBBBB..',
-        '..BBBBBBBBBBBB..',
-        '..BBBBB..BBBBB..',
-        '..BBBBB..BBBBB..',
-        '..BBBBB..BBBBB..',
-        '..BBBBB..BBBBB..',
-        '..BSSSB..BSSSB..',
-        '..BBBBB..BBBBB..',
-        '..BBBBB..BBBBB..',
-        '..BBBBB..BBBBB..',
-        '..BTTTB..BTTTB..',
-        '..BBBBB..BBBBB..',
-        '................',
-    ],
-    'boots': [
-        '................',
-        '................',
-        '................',
-        '................',
-        '..BBBBB..BBBBB..',
-        '..BSSSB..BSSSB..',
-        '..BBBBB..BBBBB..',
-        '..BBBBB..BBBBB..',
-        '..BBBBB..BBBBB..',
-        '.BBBBBB.BBBBBB..',
-        '.BBBBBB.BBBBBB..',
-        '.BTTTTB.BTTTTB..',
-        '.BBBBBB.BBBBBB..',
-        '................',
-        '................',
-        '................',
-    ],
-}
-
-
-def icon(suit, piece):
-    rows = ICONS[piece]
-    body, trim, accent = palette(suit)
-    ramps = {'B': tones(body), 'S': tones(trim), 'T': tones(trim)}
-    outline = _mul(tones(body)[3], 0.45)
-    inside = lambda x, y: 0 <= x < 16 and 0 <= y < 16 and rows[y][x] != '.'
-    edge = lambda x, y: inside(x, y) and any(not inside(x + dx, y + dy) for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)))
-    px = np.zeros((16, 16, 4), dtype=np.uint8)
-    for y in range(16):
-        for x in range(16):
-            ch = rows[y][x]
-            if ch == '.':
-                continue
-            if edge(x, y):
-                colour = outline
-            elif ch == 'G':
-                first = rows[y][x - 1] != 'G' and rows[y - 1][x] != 'G'
-                last = rows[y][x + 1] != 'G' and rows[y + 1][x] != 'G'
-                colour = _mix(accent, (255, 255, 255), 0.35) if first else _mul(accent, 0.7) if last else accent
-            else:
-                hi, light, mid, dark = ramps[ch]
-                up, left = edge(x, y - 1) or not inside(x, y - 1), edge(x - 1, y) or not inside(x - 1, y)
-                down, right = edge(x, y + 1) or not inside(x, y + 1), edge(x + 1, y) or not inside(x + 1, y)
-                if up and left:
-                    colour = hi
-                elif up or left:
-                    colour = light
-                elif down or right:
-                    colour = dark
-                elif ch == 'B' and rows[y - 1][x] in 'ST':
-                    colour = dark                     # the shadow under a trim
-                elif ch == 'B' and (x + y) % 7 == 0 and y < 10:
-                    colour = light                    # one diagonal shine across the plate
-                else:
-                    colour = mid
-            px[y, x] = tuple(colour) + (255,)
-    return Image.fromarray(px, 'RGBA')
+def colour(suit):
+    """The dye for the inventory icons: between the light and middle tones of the ramp most of the pieces are painted in. The
+    leather texture it multiplies is pale, so this lands close to how the worn pieces read."""
+    body, _, _ = palette(suit)
+    _, light, mid, _ = tones(body)
+    r, g, b = _mix(light, mid, 0.4)
+    return (r << 16) | (g << 8) | b
 
 
 def preview_sheet(suit):
@@ -280,14 +190,16 @@ def preview_sheet(suit):
 
 
 def write(suit, name):
-    for folder in (HEAD_TEXTURES, HEAD_MODELS, ICON_TEXTURES, ICON_MODELS):
+    for folder in (HEAD_TEXTURES, HEAD_MODELS):
         os.makedirs(folder, exist_ok=True)
     head_texture(suit).save(os.path.join(HEAD_TEXTURES, name + '.png'), optimize=True)
     _json(os.path.join(HEAD_MODELS, name + '.json'), head_model(name))
-    for piece in ICONS:
-        icon(suit, piece).save(os.path.join(ICON_TEXTURES, name + '_' + piece + '.png'), optimize=True)
-        _json(os.path.join(ICON_MODELS, name + '_' + piece + '.json'),
-              {'parent': 'minecraft:item/generated', 'textures': {'layer0': 'civilcraft:item/armor/' + name + '_' + piece}})
+    colours = {}
+    if os.path.exists(COLOURS):
+        with open(COLOURS, encoding='utf-8') as f:
+            colours = json.load(f)
+    colours[name] = '#%06X' % colour(suit)
+    _json(COLOURS, dict(sorted(colours.items())))
 
 
 def _json(path, data):

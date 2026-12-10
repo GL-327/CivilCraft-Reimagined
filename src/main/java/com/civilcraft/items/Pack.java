@@ -75,6 +75,20 @@ public final class Pack {
 	}
 
 	private static JsonObject itemModel(Look look) {
+		int dye = look.iconDye();
+		if (dye >= 0) {
+			// The vanilla leather piece in the set's colour. Its first layer takes the dye and the overlay stays as it is.
+			JsonObject json = new JsonObject();
+			json.addProperty("type", "minecraft:model");
+			json.addProperty("model", "minecraft:item/leather_" + look.piece());
+			JsonObject tint = new JsonObject();
+			tint.addProperty("type", "minecraft:constant");
+			tint.addProperty("value", dye);
+			JsonArray tints = new JsonArray();
+			tints.add(tint);
+			json.add("tints", tints);
+			return json;
+		}
 		if (look.shownModel() != null) {
 			return plain(Ids.of("item/" + look.shownModel()), look);
 		}
