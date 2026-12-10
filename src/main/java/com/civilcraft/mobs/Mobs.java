@@ -279,7 +279,7 @@ public final class Mobs {
 		String alias = entity.getAttached(ALIAS);
 		name.append(alias != null ? Txt.of("&f" + alias) : type != null ? Txt.of("&f" + type.name()) : entity.getType().getDescription().copy().withStyle(ChatFormatting.WHITE));
 		double hp = entity.isAlive() ? Math.ceil(Vitals.hp(entity)) : 0;
-		name.append(Txt.of(" &c❤ &f" + Txt.compact(hp) + "&7/&f" + Txt.compact(profile.maxHp())));
+		name.append(Txt.of(" &#d9576b❤ &f" + Txt.compact(hp) + "&7/&f" + Txt.compact(profile.maxHp())));
 		entity.setCustomName(name);
 	}
 

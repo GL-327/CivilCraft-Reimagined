@@ -66,12 +66,12 @@ class TooltipsTest {
 	void plainItemShowsStatsAbilityLoreAndFooter() {
 		ItemStack stack = TestItems.stack("test_blade");
 		assertEquals("Test Blade", Tooltips.name(stack).getString());
-		assertEquals(TextColor.fromRgb(0xAA00AA), Tooltips.name(stack).getSiblings().get(0).getStyle().getColor());
+		assertEquals(TextColor.fromRgb(0x9B8AE0), Tooltips.name(stack).getSiblings().get(0).getStyle().getColor());
 
 		List<String> lines = text(Tooltips.lines(stack, null));
 		assertEquals(List.of(
 			"⚔ Damage: +150",
-			"❁ Strength: +40",
+			"✹ Strength: +40",
 			"",
 			"Ability: Venom Strike  RIGHT CLICK",
 			"Lunge forward and poison everything in",
@@ -97,7 +97,7 @@ class TooltipsTest {
 
 		Component damage = Tooltips.lines(stack, null).get(0);
 		assertEquals("⚔ Damage: +162 (+12)", damage.getString());
-		assertEquals(TextColor.fromRgb(0x5555FF), colorOf(damage, "(+12)"));
+		assertEquals(TextColor.fromRgb(0x8C9EDA), colorOf(damage, "(+12)"));
 		assertEquals("⚔ Damage: +150", Tooltips.lines(TestItems.stack("test_blade"), null).get(0).getString());
 	}
 
@@ -127,7 +127,7 @@ class TooltipsTest {
 		};
 		List<Component> worn = Tooltips.lines(hood, null, both);
 		assertEquals("Set Bonus: Test Set (2/2)", worn.get(2).getString());
-		assertEquals(TextColor.fromRgb(0x55FF55), colorOf(worn.get(3), "(1)"));
+		assertEquals(TextColor.fromRgb(0x8FB59A), colorOf(worn.get(3), "(1)"));
 		assertTrue(mentions(worn, "Both pieces help."));
 		assertEquals("RARE HELMET", text(worn).getLast());
 	}
@@ -137,7 +137,7 @@ class TooltipsTest {
 		ItemStack blade = TestItems.stack("test_blade");
 		ItemData.setUpgraded(blade, true);
 		assertEquals("Ascended Test Blade", Tooltips.name(blade).getString());
-		assertEquals(TextColor.fromRgb(0xFFAA00), Tooltips.name(blade).getSiblings().get(0).getStyle().getColor());
+		assertEquals(TextColor.fromRgb(0xE8B04A), Tooltips.name(blade).getSiblings().get(0).getStyle().getColor());
 		List<String> lines = text(Tooltips.lines(blade, null));
 		assertEquals("⚔ Damage: +260", lines.get(0));
 		assertEquals("LEGENDARY SWORD", lines.getLast());
@@ -156,7 +156,7 @@ class TooltipsTest {
 		Tooltips.addSection(Tooltips.ENCHANTS + 1, (stack, item, viewer, out) -> out.add(Component.literal("Extra for " + item.id())));
 		List<String> lines = text(Tooltips.lines(TestItems.stack("test_blade"), null));
 		int extra = lines.indexOf("Extra for test_blade");
-		assertTrue(extra > lines.indexOf("❁ Strength: +40"));
+		assertTrue(extra > lines.indexOf("✹ Strength: +40"));
 		assertTrue(extra < lines.indexOf("Ability: Venom Strike  RIGHT CLICK"));
 		assertEquals("", lines.get(extra - 1));
 	}

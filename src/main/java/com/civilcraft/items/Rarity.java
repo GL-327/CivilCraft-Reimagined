@@ -6,13 +6,13 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.Style;
 
 public enum Rarity {
-	COMMON(0xFFFFFF),
-	UNCOMMON(0x55FF55),
-	RARE(0x5555FF),
-	EPIC(0xAA00AA),
-	LEGENDARY(0xFFAA00),
-	MYTHIC(0xFF55FF),
-	SOVEREIGN(0xFF5555, 0xFFAA00);
+	COMMON(0xB8B2A0),
+	UNCOMMON(0xA3B86C),
+	RARE(0x4FB0C6),
+	EPIC(0x9B8AE0),
+	LEGENDARY(0xE8B04A),
+	MYTHIC(0xE0607E),
+	SOVEREIGN(0xFF4F5E, 0xFFE08A);
 
 	private final int color;
 	private final int colorEnd;
