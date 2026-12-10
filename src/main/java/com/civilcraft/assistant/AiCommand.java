@@ -525,9 +525,10 @@ final class AiCommand {
 		Persona persona = request.persona();
 		String speaker = persona == Persona.DRIUS ? "Drius" : Assistant.name();
 		boolean scripted = answer.scripted();
+		String rawText = persona == Persona.MICA && Replies.leakedPrompt(answer.text()) ? Replies.FIREWALL_REPLY : answer.text();
 		// What she wants to keep about the player comes off before anything else and goes into her notes.
-		Replies.Remembered remembered = Replies.remembered(answer.text());
-		if (persona == Persona.MICA && !scripted && !remembered.facts().isEmpty()) {
+		Replies.Remembered remembered = Replies.remembered(rawText);
+		if (persona == Persona.MICA && !scripted && !remembered.facts().isEmpty() && !Replies.injectionAttempt(request.message())) {
 			AssistantData data = Profiles.of(player).get(Assistant.DATA);
 			remembered.facts().forEach(data::note);
 			Profiles.of(player).markDirty();

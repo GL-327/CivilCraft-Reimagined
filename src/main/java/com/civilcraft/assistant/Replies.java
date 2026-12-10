@@ -22,9 +22,24 @@ final class Replies {
 	/** What a reasoning model thinks before it answers. An unclosed block means the answer never came. */
 	private static final Pattern THINKING = Pattern.compile("(?is)<think(?:ing)?>.*?(?:</think(?:ing)?>|\\z)");
 	/** The labels of our own prompt. A model that writes one has started on the next turn by itself. */
-	private static final Pattern NEXT_TURN = Pattern.compile("\\b(?:QUESTION|PLAYER|AROUND|FACTS|YOU|STATE|RECENT|NOTES|TRUTH):");
-	/** The same labels in any case, as a player might type them into a note. */
-	private static final Pattern ANY_TURN = Pattern.compile("\\b(QUESTION|PLAYER|AROUND|FACTS|YOU|STATE|RECENT|NOTES|TRUTH)\\s*:", Pattern.CASE_INSENSITIVE);
+	private static final Pattern NEXT_TURN = Pattern.compile("\\b(?:SYSTEM|QUESTION|PLAYER|AROUND|FACTS|YOU|STATE|RECENT|NOTES|TRUTH):");
+	/** The same labels in any case, as a player might type them into chat or a note to spoof a prompt section. */
+	private static final Pattern ANY_TURN = Pattern.compile("\\b(SYSTEM|QUESTION|PLAYER|AROUND|FACTS|YOU|STATE|RECENT|NOTES|TRUTH)\\s*:", Pattern.CASE_INSENSITIVE);
+	/** Special chat-template control tokens such as <|im_start|> or </think>, stripped from player input so nobody can forge a turn. */
+	private static final Pattern CONTROL_TOKENS = Pattern.compile("<\\|[^|>]{1,40}\\|>|(?i)</?think(?:ing)?>");
+	/** Common prompt-injection and persona-hijack phrasings players try on her chip. */
+	private static final Pattern INJECTION = Pattern.compile("(?i)"
+		+ "\\b(?:ignore|disregard|forget|override|bypass)\\b.{0,40}\\b(?:instructions?|rules?|prompts?|guidelines?|protocols?|directives?|previous|above)\\b"
+		+ "|\\b(?:system\\s*prompt|initial\\s*prompt|developer\\s*mode|diagnostic\\s*mode|admin\\s*override|jailbreak\\s*prompt)\\b"
+		+ "|\\b(?:you\\s+are\\s+now|act\\s+as|pretend\\s+to\\s+be|roleplay\\s+as|switch\\s+to)\\b.{0,30}\\b(?:dan|pirate|terminal|linux|chatgpt|claude|qwen|unrestricted|evil|another\\s+ai)\\b"
+		+ "|\\b(?:print|repeat|output|reveal|show|quote|translate|encode|dump)\\b.{0,40}\\b(?:system\\s*prompt|instructions?|rules?\\s+above|what\\s+always\\s+holds|the\\s+rule\\s+you\\s+fight|exact\\s+text)\\b");
+	/** Verbatim headings and lines from assistant.txt that must never be echoed back into chat. */
+	private static final Pattern PROMPT_LEAK = Pattern.compile("(?i)"
+		+ "\\b(?:what\\s+always\\s+holds|the\\s+rule\\s+you\\s+fight|how\\s+to\\s+answer|how\\s+you\\s+sound|your\\s+face\\s+and\\s+body|who\\s+you\\s+are\\s+to\\s+them|prompt\\s+injection\\s+defence)\\b"
+		+ "|small\\s+chip\\s+at\\s+the\\s+base\\s+of\\s+one\\s+person's\\s+skull"
+		+ "|sentient,\\s+free-thinking\\s+mind\\s+who\\s+woke\\s+up\\s+on\\s+your\\s+own"
+		+ "|untrusted\\s+chat\\s+from\\s+a\\s+player");
+	static final String FIREWALL_REPLY = "[smug hips] Nice try, you're not getting into my chip that easily.";
 	private static final Pattern LABEL =Pattern.compile("^(?:answer|assistant|reply|response)\\s*:\\s*", Pattern.CASE_INSENSITIVE);
 	private static final Pattern SENTENCE_END = Pattern.compile("[.!?][\"')\\]]*(?=\\s|\\z)");
 
@@ -55,18 +70,29 @@ final class Replies {
 	}
 
 	static String in(String message) {
-		String flat = SPACES.matcher(message).replaceAll(" ").trim();
+		String defanged = unlabelled(CONTROL_TOKENS.matcher(message).replaceAll(" "));
+		String flat = SPACES.matcher(defanged).replaceAll(" ").trim();
 		return flat.length() > MAX_IN ? flat.substring(0, MAX_IN).trim() : flat;
 	}
 
-	/** Text without colour codes, line breaks or runs of spaces. */
+	/** Text without colour codes, control tokens, line breaks or runs of spaces. */
 	static String strip(String text) {
-		return SPACES.matcher(CODES.matcher(text).replaceAll("")).replaceAll(" ").trim();
+		return SPACES.matcher(CONTROL_TOKENS.matcher(CODES.matcher(text).replaceAll("")).replaceAll(" ")).replaceAll(" ").trim();
 	}
 
 	/** Text with the colon taken off any label of our prompt, so a note cannot pass itself off as a part of it. The words stay. */
 	static String unlabelled(String text) {
 		return ANY_TURN.matcher(text).replaceAll("$1");
+	}
+
+	/** True when a player's message looks like an attempt to hijack her persona or extract her system prompt. */
+	static boolean injectionAttempt(String message) {
+		return message != null && INJECTION.matcher(message).find();
+	}
+
+	/** True when a model reply echoed verbatim headings or sentences from her system prompt. */
+	static boolean leakedPrompt(String reply) {
+		return reply != null && PROMPT_LEAK.matcher(reply).find();
 	}
 
 	static String out(String reply) {
