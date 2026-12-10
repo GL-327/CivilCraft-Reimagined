@@ -20,7 +20,8 @@ import net.minecraft.world.phys.Vec3;
  */
 public final class Companion {
 	public record Options(float scale, double side, double height, double behind) {
-		public static final Options DEFAULT = new Options(0.6f, 0.65, 1.8, 0.1);
+		// Over the shoulder and a little behind, below the eyes: others see it beside the player and it never sits in their own view.
+		public static final Options DEFAULT = new Options(0.6f, 0.85, 1.35, 0.85);
 	}
 
 	private static final Map<UUID, Companion> ACTIVE = new HashMap<>();

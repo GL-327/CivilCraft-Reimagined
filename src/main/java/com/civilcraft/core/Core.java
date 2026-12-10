@@ -9,6 +9,7 @@ import com.civilcraft.core.hud.Sidebar;
 import com.civilcraft.core.player.Profiles;
 import com.civilcraft.stats.Mana;
 import com.civilcraft.stats.PlayerStats;
+import com.civilcraft.stats.Fed;
 import com.civilcraft.stats.StatsMenu;
 import java.nio.file.Path;
 import net.fabricmc.fabric.api.entity.event.v1.ServerPlayerEvents;
@@ -28,6 +29,7 @@ public final class Core {
 		Profiles.init();
 		PlayerStats.init();
 		StatsMenu.init();
+		Fed.init();
 		Mana.init();
 		Sidebar.init();
 		SettingsMenu.init();

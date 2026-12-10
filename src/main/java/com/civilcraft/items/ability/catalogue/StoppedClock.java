@@ -90,7 +90,7 @@ public final class StoppedClock {
 		List<Mark> path = new ArrayList<>(trace.marks);
 		Fx.circle(level, player.position(), 3.4, AMBER, WINDUP + 6);
 		Fx.dome(level, player.position(), 2.2, AMBER, WINDUP + 4);
-		Fx.orb(level, player.getEyePosition(), 0.7, WHITE, WINDUP);
+		Fx.orb(level, player.getEyePosition().add(player.getLookAngle().scale(1.3)), 0.5, WHITE, WINDUP);
 		Sfx.risingChime(level, player.position(), 5, 2, 1.8f);
 		Tasks.later(WINDUP, () -> {
 			trace.busy = false;

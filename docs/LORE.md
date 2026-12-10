@@ -91,6 +91,7 @@ A station shows its folk name and, under it, the department the AI files it unde
 | The Capitol and its stations | The capital MFLUX built at the centre of the first copy, on the site of the tunnel. Stations are site services the AI still staffs with personas it runs |
 | The assistant in the sidebar | M.I.C.A, speaking from the chip |
 | The stat line where the hearts were, and the stats screen | The chip reads the body and shows its numbers on the edge of sight. It runs whether M.I.C.A is awake or not, because it is part of the chip and not of her |
+| No hunger | The chip feeds the body from the same supply it runs on. People still eat, but only because they like to |
 | Helmets worn as heads | Site kit closes over the whole head. What shows through the visor is shadow and the light of the eyes behind it |
 | Division Plate and the Drius helm | Powered armour scrapped from the dead of Division 13 and above. With a Drius core fitted, Drius rides in it |
 | Bodies in armour, far out and in the copies | The later Divisions, where they fell |

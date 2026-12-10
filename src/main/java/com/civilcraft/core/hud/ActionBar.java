@@ -18,22 +18,17 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.server.level.ServerPlayer;
 
-/** The stat line where the hearts used to be: health, defense, hunger and mana. Features show a message over it with {@link #flash}. */
+/** The stat line where the hearts used to be: health, defense and mana. Features show a message over it with {@link #flash}. */
 public final class ActionBar {
 	private static final int PERIOD_TICKS = 10;
 	/** Half the hotbar's width, which the stat line matches. */
 	private static final int HALF_BAR = 91;
 	private static final int GAP = 6;
-	private static final int FULL_FOOD = 20;
-	/** At this much hunger or less the player cannot sprint. */
-	private static final int LOW_FOOD = 6;
 	private static final int WHITE = 0xFFFFFF;
 	private static final int HEALTH_RGB = 0xFF6F7F;
 	private static final int HEALTH_DIM = 0xC24F62;
 	private static final int OVERHEAL_RGB = 0xFFD36A;
 	private static final int DEFENSE_RGB = 0x8FE0B4;
-	private static final int FOOD_RGB = 0xF2B45A;
-	private static final int FOOD_LOW_RGB = 0xFF6A3D;
 	private static final int MANA_RGB = 0x74E4F4;
 	private static final int MANA_DIM = 0x3FA3C4;
 
@@ -102,8 +97,8 @@ public final class ActionBar {
 	}
 
 	/**
-	 * The stats, drawn in the hud font on the row where the hearts and hunger were: health on the left under the hearts' place,
-	 * mana on the right under the hunger's, defense in the middle and hunger beside it once it is below full. The line is exactly
+	 * The stats, drawn in the hud font just above the experience level: health on the left where the hearts were, mana on the
+	 * right where the hunger was and defense in the middle. There is no hunger ({@link com.civilcraft.stats.Fed}). The line is exactly
 	 * as wide as the hotbar, so everything lines up with it. A flash goes on top at the usual height and moves nothing.
 	 */
 	private static Component line(ServerPlayer player, Component flash) {
@@ -129,11 +124,6 @@ public final class ActionBar {
 		MutableComponent middle = Component.empty()
 			.append(HudFont.text(String.valueOf(HudFont.DEFENSE) + HudFont.space(2), WHITE))
 			.append(HudFont.text(Txt.num(Math.round(PlayerStats.get(player, Stat.DEFENSE))), DEFENSE_RGB));
-		int food = player.getFoodData().getFoodLevel();
-		if (food < FULL_FOOD) {
-			middle.append(HudFont.text(HudFont.space(8) + HudFont.FOOD + HudFont.space(2), WHITE))
-				.append(HudFont.text(String.valueOf(food), food <= LOW_FOOD ? FOOD_LOW_RGB : FOOD_RGB));
-		}
 		MutableComponent right = Component.empty()
 			.append(HudFont.text(Txt.num(Math.floor(Mana.current(player))), MANA_RGB))
 			.append(HudFont.text("/" + Txt.num(Mana.max(player)) + HudFont.space(2), MANA_DIM))

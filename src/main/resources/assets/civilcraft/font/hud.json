@@ -28,16 +28,16 @@
     {
       "type": "bitmap",
       "file": "civilcraft:font/hud_icons.png",
-      "ascent": -26,
-      "height": 8,
+      "ascent": -17,
+      "height": 9,
       "chars": [
-        "\uf200\uf201\uf202\uf203\uf204"
+        "\uf200\uf201\uf202\uf203"
       ]
     },
     {
       "type": "bitmap",
       "file": "minecraft:font/ascii.png",
-      "ascent": -26,
+      "ascent": -18,
       "chars": [
         "\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000",
         "\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000",

@@ -280,7 +280,7 @@ public final class Pets {
 			SHOWN.put(player.getUUID(), shown);
 		}
 		shown.key = key;
-		shown.options = active != null ? active.pet().options() : new Companion.Options(0.45f, 0.65, 1.7, 0.1);
+		shown.options = active != null ? active.pet().options() : new Companion.Options(0.45f, Companion.Options.DEFAULT.side(), Companion.Options.DEFAULT.height(), Companion.Options.DEFAULT.behind());
 		ItemStack look = new ItemStack(active != null ? active.pet().shown() : Items.LANTERN);
 		shown.companion = Companion.follow(player, look, shown.options);
 		shown.label = null;

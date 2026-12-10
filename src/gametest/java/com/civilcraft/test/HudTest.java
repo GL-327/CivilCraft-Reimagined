@@ -27,6 +27,7 @@ public class HudTest implements FabricClientGameTest {
 			server.runCommand("gamerule spawn_mobs false");
 			server.runCommand("gamemode survival @a");
 			server.runCommand("effect give @a minecraft:resistance 3000 4 true");
+			server.runCommand("xp add @a 12 levels");
 			context.waitTicks(40);
 			context.takeScreenshot("hud-stat-line");
 

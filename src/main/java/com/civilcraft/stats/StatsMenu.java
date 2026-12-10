@@ -34,7 +34,7 @@ public final class StatsMenu extends Menu {
 	private static final List<Row> UTILITY = List.of(
 		new Row(Stat.INTELLIGENCE, Items.LAPIS_LAZULI, "Raises your mana pool and the power of abilities that scale with it."),
 		new Row(Stat.ABILITY_DAMAGE, Items.ENCHANTED_BOOK, "A flat percentage on top of every ability's damage."),
-		new Row(Stat.HEALTH_REGEN, Items.GLISTERING_MELON_SLICE, "How fast lost health comes back."),
+		new Row(Stat.HEALTH_REGEN, Items.GLISTERING_MELON_SLICE, "Healing on top of the usual. Every 100 doubles it."),
 		new Row(Stat.ATTACK_SPEED, Items.CLOCK, "Shortens the wait between full strength swings."),
 		new Row(Stat.SPEED, Items.SUGAR, "How fast you walk. 100 is the usual pace."),
 		new Row(Stat.MAGIC_FIND, Items.AMETHYST_SHARD, "Better odds on rare drops."));

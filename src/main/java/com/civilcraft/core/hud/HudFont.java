@@ -7,7 +7,7 @@ import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.network.chat.Style;
 
 /**
- * The civilcraft:hud font that {@code tools/hud.py} writes: the vanilla letters moved down onto the row where the hearts were,
+ * The civilcraft:hud font that {@code tools/hud.py} writes: the vanilla letters moved down to just above the experience level,
  * the stat icons and blank advances for placing text. The code points here are kept in step with that script.
  */
 public final class HudFont {
@@ -16,11 +16,10 @@ public final class HudFont {
 	static final char HEALTH = (char) 0xF200;
 	static final char DEFENSE = (char) 0xF201;
 	static final char MANA = (char) 0xF202;
-	static final char FOOD = (char) 0xF203;
-	static final char OVERHEAL = (char) 0xF204;
+	static final char OVERHEAL = (char) 0xF203;
 	private static final char LAST_ICON = OVERHEAL;
-	/** Every icon is 8 wide and a glyph is followed by one blank column. */
-	static final int ICON_WIDTH = 9;
+	/** Every icon is 9 wide and a glyph is followed by one blank column. */
+	static final int ICON_WIDTH = 10;
 
 	private static final char RIGHT = (char) 0xF210;
 	private static final char LEFT = (char) 0xF220;

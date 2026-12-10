@@ -178,7 +178,7 @@ Order inside a part: shade, bands or tile, streak or checker, the hand drawn mot
 - On armour, cut-outs and overlaps do the work: pointed hems, open faces, bare forearms and layered plates beat patterns.
 
 # The stat line
-`python tools/hud.py` writes the `civilcraft:hud` font (the vanilla letters moved down 33 pixels onto the heart row, the stat icons and blank advances) and blank sprites that hide the vanilla hearts, hunger and armour rows. `ActionBar` draws health on the left, defense and (below full) hunger in the middle and mana on the right, lined up with the hotbar. `HudFont` holds the code points; keep it in step with the script.
+`python tools/hud.py` writes the `civilcraft:hud` font (the vanilla letters moved down 25 pixels to just above the experience level, the 9x9 stat icons and blank advances) and blank sprites that hide the vanilla hearts, hunger and armour rows. `ActionBar` draws health on the left, defense in the middle and mana on the right, lined up with the hotbar. There is no hunger: `Fed` keeps the food bar full and adds Health Regen to vanilla's slow healing. `HudFont` holds the code points; keep it in step with the script.
 
 # Fx: sprite and mesh effects
 `tools/fx.py` writes the sprites, models and item definitions (`python tools/fx.py`, same bytes every run, and it removes files it no longer makes). `python tools/fx.py --sheet F` also writes a contact sheet of every frame to `F`, which belongs in a temp folder and not the repo. `com.civilcraft.vfx.Fx` plays them. Colour is 0xRRGGBB, durations are ticks, level or entity comes first, every call returns its `Scene` (already started, inside the cosmetic budget). Try any of them with `/cca vfx fx <name>`, `fx all`, or `fx gallery` for every sprite and mesh on a wall.
