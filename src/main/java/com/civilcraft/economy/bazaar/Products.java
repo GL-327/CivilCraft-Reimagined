@@ -7,7 +7,7 @@ import java.util.List;
 public final class Products {
 	public enum Category {
 		MINING("Mining"), FARMING("Farming"), FORAGING("Foraging"), FISHING("Fishing"), MOB("Mob drops"),
-		REFINED("Refined"), BOSS("Bosses"), SLAYER("Slayer"), RIFT("Tunnels");
+		REFINED("Refined"), BOSS("Bosses"), SLAYER("Bounty"), RIFT("Tunnels");
 
 		public final String label;
 

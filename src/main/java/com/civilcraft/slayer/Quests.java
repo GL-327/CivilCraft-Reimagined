@@ -14,7 +14,9 @@ import com.civilcraft.mobs.MobProfile;
 import com.civilcraft.politics.Perk;
 import com.civilcraft.politics.Perks;
 import com.civilcraft.stats.damage.DamageEvents;
+import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import net.fabricmc.fabric.api.entity.event.v1.ServerPlayerEvents;
@@ -26,7 +28,7 @@ import net.minecraft.world.BossEvent;
 import net.minecraft.world.entity.LivingEntity;
 import org.jspecify.annotations.Nullable;
 
-/** Starting a quest, charging it by kills, and the charge bar. The fight itself is {@link Rituals}. */
+/** Signing a bounty contract, charging it by kills, the charge bar and the pay. The fight itself is {@link Rituals}. */
 public final class Quests {
 	/** Charge multiplier by danger ring: calm lands and ring I, then II, III and the frontier. */
 	private static final double[] RING_CHARGE = {1, 1, 1.25, 1.6, 2};
@@ -54,23 +56,36 @@ public final class Quests {
 		return RING_CHARGE[Math.clamp(ring, 0, RING_CHARGE.length - 1)];
 	}
 
-	/** What a quest costs today: the tier's fee, less the Slayer Subsidy when the government runs it. */
+	/** What a contract costs today: the tier's fee, less the Bounty Subsidy when the government runs it. */
 	public static long fee(SlayerTier tier) {
 		return Math.round(tier.fee() * Perks.multiplier(Perk.SLAYER_SUBSIDY));
 	}
 
-	/** Takes the fee and starts the quest. Returns why it could not, or null when it started. */
+	/** Everything {@code tier} of {@code family} asks of this player, each marked as met or not. */
+	static List<SlayerFamily.Condition> conditions(ServerPlayer player, SlayerFamily family, int tier) {
+		return family.conditions(tier, Slayers.combatLevel(player), id -> Slayers.level(player.getUUID(), mobsOf(id)));
+	}
+
+	/** Why this player may not sign {@code tier} of {@code family} yet, or null when they may. */
+	static @Nullable String denial(ServerPlayer player, SlayerFamily family, int tier) {
+		return family.denial(tier, Slayers.combatLevel(player), id -> Slayers.level(player.getUUID(), mobsOf(id)));
+	}
+
+	/**
+	 * Takes the fee and starts the contract. Returns why it could not, or null when it started. The open contract is
+	 * checked before the fee is taken, so a repeated request can never pay twice.
+	 */
 	public static @Nullable String start(ServerPlayer player, SlayerFamily family, SlayerTier tier) {
 		SlayerData data = Profiles.of(player).get(SlayerData.KEY);
 		if (data.quest != null) {
-			return "You already have a slayer quest. Finish it or abandon it at an altar.";
+			return "You already hold a contract. Close it or drop it at a Bounty Altar first.";
 		}
-		String denial = family.denial(tier.number(), Slayers.combatLevel(player), id -> Slayers.level(player.getUUID(), mobsOf(id)));
+		String denial = denial(player, family, tier.number());
 		if (denial != null) {
 			return denial;
 		}
-		if (!Coins.take(player.getUUID(), fee(tier), Reason.SLAYER_FEE, family.name() + " Slayer " + Txt.roman(tier.number()))) {
-			return "You need " + Txt.num(fee(tier)) + " coins in your purse.";
+		if (!Coins.take(player.getUUID(), fee(tier), Reason.SLAYER_FEE, family.designation() + " contract " + Txt.roman(tier.number()))) {
+			return "The fee is " + Txt.num(fee(tier)) + " coins and your purse is short.";
 		}
 		open(player.getUUID(), family, tier);
 		refreshBar(player);
@@ -95,6 +110,53 @@ public final class Quests {
 		Rituals.cancel(player.getUUID());
 		refreshBar(player);
 		return true;
+	}
+
+	/** Holds the pay for a won contract until the owner collects it from the board. */
+	static void book(UUID owner, SlayerFamily family, SlayerTier tier) {
+		owed(Profiles.of(owner).get(SlayerData.KEY)).add(new SlayerData.Payout(family.id(), tier.number(), tier.xp(), tier.coins()));
+		Profiles.of(owner).markDirty();
+	}
+
+	/** The pay the player has not collected yet, oldest first. */
+	public static List<SlayerData.Payout> unclaimed(ServerPlayer player) {
+		return List.copyOf(owed(Profiles.of(player).get(SlayerData.KEY)));
+	}
+
+	/**
+	 * Pays out every closed contract the player has not collected and returns how many there were. The list is emptied
+	 * before anything is paid, so a second click finds nothing to pay twice.
+	 */
+	public static int claim(ServerPlayer player) {
+		SlayerData data = Profiles.of(player).get(SlayerData.KEY);
+		List<SlayerData.Payout> owed = List.copyOf(owed(data));
+		if (owed.isEmpty()) {
+			return 0;
+		}
+		data.unclaimed.clear();
+		Profiles.of(player).markDirty();
+		long coins = 0;
+		long xp = 0;
+		for (SlayerData.Payout payout : owed) {
+			SlayerFamily family = Slayers.family(payout.family);
+			if (family != null) {
+				Slayers.addXp(player.getUUID(), family, payout.xp);
+				xp += payout.xp;
+			}
+			String label = (family == null ? payout.family : family.designation()) + " contract " + Txt.roman(payout.tier);
+			Coins.give(player.getUUID(), payout.coins, Reason.SLAYER_REWARD, label);
+			coins += payout.coins;
+		}
+		Txt.send(player, "&7Collected &e" + Txt.num(coins) + " coins &7and &f" + Txt.num(xp) + " bounty XP &7for "
+			+ owed.size() + (owed.size() == 1 ? " contract." : " contracts."));
+		return owed.size();
+	}
+
+	private static List<SlayerData.Payout> owed(SlayerData data) {
+		if (data.unclaimed == null) {
+			data.unclaimed = new ArrayList<>();
+		}
+		return data.unclaimed;
 	}
 
 	/** Ends the quest after its fight, won or lost; the fee is not refunded either way. */
@@ -134,8 +196,8 @@ public final class Quests {
 		});
 		bar.setColor(family.barColour());
 		bar.setProgress((float) quest.progress());
-		bar.setName(Txt.of("&d" + family.name() + " Slayer " + Txt.roman(quest.tier) + " &7- "
-			+ (quest.isFull() ? "&fCharged" : "&f" + Txt.num(Math.floor(quest.charge)) + "&7/&f" + Txt.num(quest.needed))));
+		bar.setName(Txt.of(SlayerText.colour(family) + family.designation() + " &7" + family.name() + " bounty " + Txt.roman(quest.tier) + " &8| "
+			+ (quest.isFull() ? "&fCharged, find open ground" : "&f" + Txt.num(Math.floor(quest.charge)) + "&7/&f" + Txt.num(quest.needed))));
 	}
 
 	private static void onJoin(ServerPlayer player) {

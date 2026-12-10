@@ -113,13 +113,13 @@ public final class Borrow {
 		ServerLevel level = player.level();
 		int colour = note.trait().colour;
 
-		// Wind-up: copies of you step out of the ground ring, one after another.
+		// Wind-up: motes lift out of the ground ring where you stand, one wave after another.
 		Fx.circle(level, player.position(), 2.2, colour, WIND + 14);
 		Sfx.play(level, player.position(), SoundEvents.AMETHYST_BLOCK_RESONATE, 1.2f, 0.5f);
 		for (int tick : new int[] {0, 5, 10}) {
 			Tasks.later(tick, () -> Fx.afterimage(player, colour, 16));
 		}
-		Fx.burst(level, note.where().add(0, 1, 0), 0.5, colour, 1, 16, "figure");
+		Fx.burst(level, note.where().add(0, 1, 0), 0.5, colour, 1, 16, "sigil");
 
 		// Strike: the trait lands on you.
 		Tasks.later(WIND, () -> {
@@ -130,8 +130,8 @@ public final class Borrow {
 			Fx.pillar(level, player.position(), 4, 0.9, colour, 16);
 			Fx.impact(level, player.position(), 0.8, colour);
 			Rite.tell(player, "&7Borrowed: &f" + note.trait().label() + " &7from " + note.name());
-			// Aftermath: a figure of it follows you until the trait runs out.
-			Fx.aura(player, colour, TICKS, "figure");
+			// Aftermath: its mark circles you until the trait runs out.
+			Fx.aura(player, colour, TICKS, "sigil");
 		});
 		return true;
 	}

@@ -130,7 +130,7 @@ public final class Understudy {
 		int kills = Profiles.of(player).get(KEY).kills;
 		return Icon.of(Items.ECHO_SHARD).name("&6The Understudy").glint().lore(List.of(
 			"&7Specimen file: Project Charadrius, 1986",
-			"&7No slayer level or charge needed.",
+			"&7No bounty level or charge needed.",
 			"&7It learns from everything you use on it.",
 			"",
 			"&7Price: &e" + Txt.num(price) + " coins",

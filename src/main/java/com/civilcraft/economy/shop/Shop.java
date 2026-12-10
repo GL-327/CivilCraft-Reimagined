@@ -1,10 +1,14 @@
 package com.civilcraft.economy.shop;
 
-import com.civilcraft.core.config.Config;
 import com.civilcraft.core.data.JsonStore;
+import com.civilcraft.core.gui.Icon;
+import com.civilcraft.core.gui.MainMenu;
 import com.civilcraft.core.text.Txt;
 import com.civilcraft.economy.Coins;
+import com.civilcraft.economy.MarketMakerService;
 import com.civilcraft.economy.Reason;
+import com.civilcraft.economy.bazaar.Products;
+import com.civilcraft.economy.market.MarketMaker;
 import com.civilcraft.economy.shop.ShopCatalog.Category;
 import com.civilcraft.economy.shop.ShopCatalog.Entry;
 import com.civilcraft.items.CustomItem;
@@ -13,29 +17,44 @@ import com.civilcraft.items.Recipe;
 import com.civilcraft.items.Recipes;
 import com.civilcraft.politics.Perk;
 import com.civilcraft.politics.Perks;
-import com.civilcraft.politics.Taxes;
 import com.civilcraft.world.station.Dressing;
 import com.civilcraft.world.station.StationType;
 import com.civilcraft.world.station.StationTypes;
-import com.civilcraft.world.station.Stations;
+import com.mojang.brigadier.builder.LiteralArgumentBuilder;
+import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import java.time.LocalDate;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
+import java.util.function.Consumer;
 import java.util.function.LongSupplier;
+import java.util.function.ToLongFunction;
+import java.util.stream.Collectors;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
+import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.Container;
 import net.minecraft.world.entity.npc.villager.VillagerProfession;
+import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import org.jspecify.annotations.Nullable;
 
-/** Shopkeepers: buying at the list price, selling at the floor price with a daily cap per item. */
+/**
+ * The site stores. Shopkeepers stand in the Capitol, and the chip carries an order line to the same stores, so
+ * {@code /shop} and {@code /sell} work from anywhere. Buying is at the list price. Selling is at the floor price, with a
+ * daily limit per item past which the stores pay half.
+ */
 public final class Shop {
-	/** What one item stands for toward the daily cap: {@code units} of the raw catalog item {@code id}. */
+	/** What one item stands for toward the daily limit: {@code units} of the raw catalog item {@code id}. */
 	record Raw(String id, long units) {
+	}
+
+	/** What a purchase came to: items handed over and coins kept, or why nothing happened. */
+	record Bought(int items, long paid, @Nullable String error) {
 	}
 
 	static class Day {
@@ -48,6 +67,9 @@ public final class Shop {
 	}
 
 	private static final JsonStore<State> STORE = JsonStore.open("shop.json", State.class, State::new);
+	private static final Set<String> PRODUCTS = Products.all().stream().map(Products.Product::id).collect(Collectors.toUnmodifiableSet());
+	/** The most packs one click can buy, far below anything that could overflow a price. */
+	static final int MAX_PACKS = 64 * Inventory.INVENTORY_SIZE;
 
 	static LongSupplier today = () -> LocalDate.now().toEpochDay();
 
@@ -63,13 +85,33 @@ public final class Shop {
 				.dress((host, station) -> Dressing.label(host, 2.6, List.of(Txt.of(category.title), Txt.of("&8Site Stores"))))
 				.onUse((player, station) -> new ShopMenu(player, category).open()));
 		}
-		CommandRegistrationCallback.EVENT.register((dispatcher, context, selection) ->
-			dispatcher.register(Commands.literal("sell").executes(c -> sellHeld(c.getSource().getPlayerOrException()))));
+		MainMenu.add(11, Icon.of(Items.BARREL).name("&6Site Stores").lore("&7Basic goods to buy and sell", "&7from anywhere"), StoresMenu::open);
+		CommandRegistrationCallback.EVENT.register((dispatcher, context, selection) -> {
+			LiteralArgumentBuilder<CommandSourceStack> shop = Commands.literal("shop")
+				.executes(c -> open(c.getSource(), StoresMenu::open));
+			for (Category category : Category.values()) {
+				shop.then(Commands.literal(category.key()).executes(c -> open(c.getSource(), player -> new ShopMenu(player, category).open())));
+			}
+			shop.then(Commands.literal("all").executes(c -> open(c.getSource(), player -> new ShopMenu(player, null).open())));
+			dispatcher.register(shop);
+			dispatcher.register(Commands.literal("sell")
+				.executes(c -> open(c.getSource(), SellMenu::open))
+				.then(Commands.literal("hand").executes(c -> Selling.sellHand(c.getSource().getPlayerOrException())))
+				.then(Commands.literal("all")
+					.executes(c -> Selling.askSellAll(c.getSource().getPlayerOrException(), false))
+					.then(Commands.literal("hotbar").executes(c -> Selling.askSellAll(c.getSource().getPlayerOrException(), true))))
+				.then(Commands.literal("recent").executes(c -> open(c.getSource(), RecentSalesMenu::open))));
+		});
+	}
+
+	private static int open(CommandSourceStack source, Consumer<ServerPlayer> opener) throws CommandSyntaxException {
+		opener.accept(source.getPlayerOrException());
+		return 1;
 	}
 
 	/** Price of {@code packs} packs of an entry, rounded up; {@code permille} is 1000 normally and less with the Night Market. */
 	public static long buyCost(long price, int packs, int permille) {
-		return Math.floorDiv(price * packs * permille + 999, 1000);
+		return Math.floorDiv(Math.multiplyExact(Math.multiplyExact(price, (long) packs), (long) permille) + 999, 1000);
 	}
 
 	public static int buyPermille() {
@@ -85,11 +127,15 @@ public final class Shop {
 		if (perItem > 0) {
 			full = soldBefore >= cap ? 0 : Math.min(count, Math.floorDiv(cap - soldBefore + perItem - 1, perItem));
 		}
-		return unit * full + unit * (count - full) * overPercent / 100;
+		return Math.addExact(Math.multiplyExact(unit, full), Math.multiplyExact(unit, count - full) * overPercent / 100);
 	}
 
 	/** The raw catalog item this stands for and how many of it, or null if it does not count toward a cap. */
 	static @Nullable Raw raw(String id) {
+		Raw packed = ShopCatalog.packed(id);
+		if (packed != null) {
+			return packed;
+		}
 		if (ShopCatalog.find(id) != null) {
 			return new Raw(id, 1);
 		}
@@ -112,14 +158,38 @@ public final class Shop {
 		return null;
 	}
 
-	/** What the shop pays per item: the catalog price, or a custom item's NPC sell price. 0 if it will not buy it. */
+	/**
+	 * What the shop pays per item: the catalog price, or a custom item's NPC sell price. 0 if it will not buy it. A custom
+	 * item that store goods can make is paid at most half of what making it costs ({@link StoreCosts}), and a Bazaar
+	 * product at most one coin under its lowest ask, so buying in either place to sell here never pays.
+	 */
 	public static long sellPrice(String id) {
 		Entry entry = ShopCatalog.find(id);
 		if (entry != null) {
 			return entry.sell();
 		}
 		CustomItem custom = CustomItems.find(id);
-		return custom == null ? 0 : custom.sellPrice();
+		if (custom == null || custom.sellPrice() <= 0) {
+			return 0;
+		}
+		long price = Math.min(custom.sellPrice(), StoreCosts.ceiling(id));
+		long ask = lowestAsk.applyAsLong(id);
+		return ask > 0 ? Math.max(0, Math.min(price, ask - 1)) : price;
+	}
+
+	/** The lowest Bazaar ask for a product, or 0 when there is none or it is not a product. */
+	static ToLongFunction<String> lowestAsk = Shop::bazaarAsk;
+
+	private static long bazaarAsk(String id) {
+		if (!PRODUCTS.contains(id)) {
+			return 0;
+		}
+		try {
+			MarketMaker maker = MarketMakerService.maker();
+			return maker == null ? 0 : maker.book(id).bestAsk();
+		} catch (RuntimeException e) {
+			return 0;
+		}
 	}
 
 	public static long soldToday(UUID player, String rawId) {
@@ -127,102 +197,84 @@ public final class Shop {
 		return day == null || day.day != today.getAsLong() ? 0 : day.sold.getOrDefault(rawId, 0L);
 	}
 
+	/** Counts {@code units} toward the day's limit; negative takes them off again when a sale is taken back. */
+	static void countSold(UUID player, String rawId, long units) {
+		Day day = STORE.get().days.computeIfAbsent(player, key -> new Day());
+		if (day.day != today.getAsLong()) {
+			day.day = today.getAsLong();
+			day.sold.clear();
+		}
+		long now = Math.max(0, day.sold.getOrDefault(rawId, 0L) + units);
+		if (now == 0) {
+			day.sold.remove(rawId);
+		} else {
+			day.sold.put(rawId, now);
+		}
+		STORE.markDirty();
+	}
+
 	/** True when the entry's item exists in this build. */
 	static boolean available(Entry entry) {
 		return CustomItems.exists(entry.id());
 	}
 
-	/** Buys {@code packs} packs. Returns the cost, or -1 when the purse is short. */
-	static long buy(ServerPlayer player, Entry entry, int packs) {
-		long cost = buyCost(entry.buy(), packs, buyPermille());
-		if (!Coins.take(player.getUUID(), cost, Reason.SHOP_PURCHASE, entry.id())) {
-			return -1;
-		}
-		int left = entry.per() * packs;
-		while (left > 0) {
-			ItemStack stack = CustomItems.resolve(entry.id(), 1);
-			stack.setCount(Math.min(left, stack.getMaxStackSize()));
-			left -= stack.getCount();
-			player.getInventory().placeItemBackInInventory(stack, net.minecraft.util.Prediction.SERVER_ONLY);
-		}
-		return cost;
-	}
-
-	/** Sells up to {@code limit} matching items from the inventory. Returns the coins received after tax, or -1 if nothing was sold. */
-	static long sell(ServerPlayer player, String id, int limit) {
-		long unit = sellPrice(id);
-		if (unit <= 0) {
-			return -1;
-		}
-		int count = 0;
-		var inventory = player.getInventory();
-		for (int slot = 0; slot < Inventory.INVENTORY_SIZE && count < limit; slot++) {
+	/** How many more of {@code template} the main inventory slots can take. Offhand and armour are not counted. */
+	static int room(Container inventory, int slots, ItemStack template) {
+		int room = 0;
+		for (int slot = 0; slot < slots; slot++) {
 			ItemStack stack = inventory.getItem(slot);
-			if (id.equals(CustomItems.idOf(stack))) {
-				int take = Math.min(limit - count, stack.getCount());
-				stack.shrink(take);
-				count += take;
+			if (stack.isEmpty()) {
+				room += template.getMaxStackSize();
+			} else if (ItemStack.isSameItemSameComponents(stack, template)) {
+				room += Math.max(0, stack.getMaxStackSize() - stack.getCount());
 			}
 		}
-		if (count == 0) {
-			return -1;
+		return room;
+	}
+
+	/** Puts {@code count} copies of {@code template} in the inventory and returns how many went in. Nothing is dropped. */
+	static int deliver(ServerPlayer player, ItemStack template, int count) {
+		int given = 0;
+		while (given < count) {
+			int chunk = Math.min(count - given, template.getMaxStackSize());
+			ItemStack stack = template.copyWithCount(chunk);
+			player.getInventory().add(stack);
+			given += chunk - stack.getCount();
+			if (!stack.isEmpty()) {
+				break;
+			}
 		}
+		return given;
+	}
+
+	/**
+	 * Buys up to {@code packs} packs, only as many as fit in the inventory. The coins are taken first and the goods
+	 * handed over after; anything that does not go in is refunded, so the player pays exactly for what arrived.
+	 */
+	static Bought buy(ServerPlayer player, Entry entry, int packs) {
+		if (!entry.sold() || !available(entry)) {
+			return new Bought(0, 0, "The stores do not sell that.");
+		}
+		ItemStack template = CustomItems.resolve(entry.id(), 1);
+		int fit = room(player.getInventory(), Inventory.INVENTORY_SIZE, template) / entry.per();
+		int wanted = Math.clamp(packs, 1, MAX_PACKS);
+		int bought = Math.min(wanted, fit);
+		if (bought <= 0) {
+			return new Bought(0, 0, "No room in your pack.");
+		}
+		int permille = buyPermille();
+		long cost = buyCost(entry.buy(), bought, permille);
 		UUID uuid = player.getUUID();
-		Raw raw = raw(id);
-		long gross = sellGross(unit, count, raw == null ? 0 : raw.units(), raw == null ? 0 : soldToday(uuid, raw.id()),
-			Config.get().shopDailyCap, Config.get().shopOverCapPercent);
-		if (raw != null) {
-			Day day = STORE.get().days.computeIfAbsent(uuid, key -> new Day());
-			if (day.day != today.getAsLong()) {
-				day.day = today.getAsLong();
-				day.sold.clear();
-			}
-			day.sold.merge(raw.id(), count * raw.units(), Long::sum);
-			STORE.markDirty();
+		int count = bought * entry.per();
+		if (!Coins.take(uuid, cost, Reason.SHOP_PURCHASE, entry.id() + " x" + count)) {
+			return new Bought(0, 0, "You need &6" + Txt.num(cost) + " &ccoins for that.");
 		}
-		if (gross > 0) {
-			Coins.give(uuid, gross, Reason.SHOP_SALE, id + " x" + count);
+		int given = deliver(player, template, count);
+		long kept = buyCost(entry.buy(), Math.ceilDiv(given, entry.per()), permille);
+		if (kept < cost) {
+			Coins.give(uuid, cost - kept, Reason.SHOP_REFUND, entry.id() + " x" + (count - given) + " not delivered");
 		}
-		return gross - Taxes.onSale(uuid, gross, Taxes.Kind.SHOP_SELL);
-	}
-
-	static int count(ServerPlayer player, String id) {
-		int count = 0;
-		var inventory = player.getInventory();
-		for (int slot = 0; slot < Inventory.INVENTORY_SIZE; slot++) {
-			ItemStack stack = inventory.getItem(slot);
-			if (id.equals(CustomItems.idOf(stack))) {
-				count += stack.getCount();
-			}
-		}
-		return count;
-	}
-
-	public static boolean nearShopkeeper(ServerPlayer player) {
-		double radius = Config.get().serviceRadius;
-		for (Category category : Category.values()) {
-			if (Stations.nearest(player.level(), player.blockPosition(), StationTypes.get(category.stationId), radius) != null) {
-				return true;
-			}
-		}
-		return false;
-	}
-
-	static void report(ServerPlayer player, long received, int count) {
-		Txt.send(player, received < 0 ? "&cThe shop does not buy that."
-			: "&aSold for &6" + Txt.num(received) + " &acoins" + (count > 0 ? "." : ""));
-	}
-
-	/** {@code /sell}: the held stack, only next to a Shopkeeper. */
-	static int sellHeld(ServerPlayer player) {
-		if (!nearShopkeeper(player)) {
-			Txt.send(player, "&cStand next to a Shopkeeper to sell.");
-			return 0;
-		}
-		String id = CustomItems.idOf(player.getMainHandItem());
-		long received = id == null ? -1 : sell(player, id, player.getMainHandItem().getCount());
-		report(player, received, 1);
-		return received < 0 ? 0 : 1;
+		return new Bought(given, kept, given == 0 ? "No room in your pack." : null);
 	}
 
 	private static net.minecraft.resources.ResourceKey<VillagerProfession> profession(Category category) {

@@ -67,10 +67,10 @@ public final class Bowknot {
 		Fx.aura(target, Care.ROSE, 30, "care_curl");
 		Sfx.play(level, knot, SoundEvents.WOOL_PLACE, 1.4f, 1.3f);
 
-		// Strike: the bow drops to the ground at the knot with a lace circle round it.
+		// Strike: a knot drops to the ground with a lace circle round it.
 		Tasks.later(WIND, () -> {
 			Scene post = Scene.at(level, knot).budget(SceneVfx.Kind.COSMETIC, 1);
-			var bow = post.add(Displays.fullBright(Displays.item(Fx.stack("care_bow", Care.ROSE), Xf.at(0, 0.1, 0).rotX(90).scale(0.2f))));
+			var bow = post.add(Displays.fullBright(Displays.item(Fx.stack("stitch_knot", Care.ROSE), Xf.at(0, 0.1, 0).rotX(90).scale(0.2f))));
 			post.at(1, () -> post.tween(bow, Xf.at(0, 0.1, 0).rotX(90).scale(1.5f), 8));
 			post.lifetime(TICKS).start();
 			Fx.ring(level, knot, LEASH, Care.CREAM, TICKS, "care_lace");
@@ -95,7 +95,7 @@ public final class Bowknot {
 					if (tugs[0] < MOST_TUGS) {
 						tugs[0]++;
 						Damage.deal(target, player, Hit.ability(base * TUG, 0).ignoringIFrames());
-						Fx.burst(level, Care.chest(target), 0.7, Care.GOLD, 4, 10, "care_heart");
+						Fx.burst(level, Care.chest(target), 0.7, Care.GOLD, 4, 10, "mote");
 						Sfx.play(level, target.position(), SoundEvents.NOTE_BLOCK_BELL.value(), 0.8f, 0.6f + 0.1f * tugs[0]);
 					}
 				}
@@ -117,7 +117,7 @@ public final class Bowknot {
 				Damage.deal(target, player, Hit.ability(base * SNAP, 0).ignoringIFrames());
 			}
 			Fx.impact(level, at, 0.7, Care.PINK);
-			Fx.burst(level, at.add(0, 1, 0), 1.6, Care.ROSE, 12, 22, "care_heart");
+			Fx.burst(level, at.add(0, 1, 0), 1.6, Care.ROSE, 12, 22, "mote");
 			Sfx.play(level, at, SoundEvents.NOTE_BLOCK_CHIME.value(), 1.2f, 1.9f);
 		});
 		return true;

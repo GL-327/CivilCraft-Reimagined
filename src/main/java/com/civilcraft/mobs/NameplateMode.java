@@ -1,9 +1,9 @@
 package com.civilcraft.mobs;
 
-/** How far away a player sees mob name plates. */
+/** How far away a player sees mob name plates. The constant names are saved in profiles, so they stay as they are. */
 public enum NameplateMode {
-	CLOSE("Up close", 16),
-	ALWAYS("Always", 64),
+	CLOSE("Near", 10),
+	ALWAYS("Far", 64),
 	OFF("Off", 0);
 
 	private final String label;
@@ -26,12 +26,8 @@ public enum NameplateMode {
 		return values()[(ordinal() + 1) % values().length];
 	}
 
-	/** Mobs show inside the radius and hide once they are two blocks past it, so one on the edge does not flicker. */
-	public boolean shows(double distanceSq, boolean wasShown) {
-		if (this == OFF) {
-			return false;
-		}
-		double reach = wasShown ? radius + 2 : radius;
-		return distanceSq <= reach * reach;
+	/** A mob shows while it is inside the radius and hides as soon as it is outside. */
+	public boolean shows(double distanceSq) {
+		return this != OFF && distanceSq <= (double) radius * radius;
 	}
 }

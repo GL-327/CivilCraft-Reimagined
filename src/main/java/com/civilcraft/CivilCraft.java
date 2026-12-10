@@ -12,6 +12,7 @@ import com.civilcraft.economy.Economy;
 import com.civilcraft.economy.bank.Bank;
 import com.civilcraft.items.CustomItems;
 import com.civilcraft.items.pet.PetFinds;
+import com.civilcraft.level.PlayerLevels;
 import com.civilcraft.mobs.Mobs;
 import com.civilcraft.mobs.Nameplates;
 import com.civilcraft.mobs.boss.BossFight;
@@ -70,6 +71,7 @@ public class CivilCraft implements ModInitializer {
 		Skills.init();
 		Collecting.init();
 		Bestiary.init();
+		PlayerLevels.init();
 		Angler.init();
 		WorldEvents.init();
 		Hunt.init();

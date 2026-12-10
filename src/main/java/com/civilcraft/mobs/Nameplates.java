@@ -17,14 +17,18 @@ import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Mob;
 
-/** Shows a profiled mob's name plate only to players near it, by sending each player the name visible flag. */
+/**
+ * Shows a mob's name plate (level, name and health) only to players near it, by sending each player the name visible
+ * flag. Each player checks a box around themselves a few times a second, so the cost grows with players and the mobs
+ * right next to them, never with every mob in the world.
+ */
 public final class Nameplates {
 	public static class Prefs {
 		public NameplateMode mode = NameplateMode.CLOSE;
 	}
 
 	private static final ProfileKey<Prefs> PREFS = ProfileKey.of("nameplates", Prefs.class, Prefs::new);
-	private static final int PERIOD = 5;
+	private static final int PERIOD = 4;
 	private static final long RESEND = 40;
 	// Per player: entity id to the game time it was last sent as visible.
 	private static final Map<UUID, Map<Integer, Long>> SHOWN = new HashMap<>();
@@ -77,10 +81,9 @@ public final class Nameplates {
 		long now = player.level().getGameTime();
 		Set<Integer> near = new HashSet<>();
 		if (mode != NameplateMode.OFF) {
-			double reach = mode.radius() + 2;
-			List<Mob> mobs = player.level().getEntitiesOfClass(Mob.class, player.getBoundingBox().inflate(reach), Mobs::wantsPlate);
+			List<Mob> mobs = player.level().getEntitiesOfClass(Mob.class, player.getBoundingBox().inflate(mode.radius()), Mobs::wantsPlate);
 			for (Mob mob : mobs) {
-				if (mode.shows(mob.distanceToSqr(player), shown.containsKey(mob.getId()))) {
+				if (mode.shows(mob.distanceToSqr(player))) {
 					near.add(mob.getId());
 					Long sent = shown.get(mob.getId());
 					if (sent == null || now - sent >= RESEND) {

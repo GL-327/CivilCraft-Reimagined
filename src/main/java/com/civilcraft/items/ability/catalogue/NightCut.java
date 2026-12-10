@@ -14,7 +14,7 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.phys.Vec3;
 
-/** N-22-NS "Night Cut": the blade is a slice of night sky, and the cut leaves a strip of it lying on the ground. */
+/** Night Cut: the blade is a slice of night sky, and the cut leaves a strip of it lying on the ground. */
 public final class NightCut {
 	public static final String ID = "n_22_ns";
 

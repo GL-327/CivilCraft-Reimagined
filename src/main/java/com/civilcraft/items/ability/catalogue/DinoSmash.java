@@ -27,7 +27,7 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.Vec3;
 
-/** N-14-MH "Dino Smash": a fossil that came through smiling. It leaps, bites and stampedes. */
+/** Niamh's Dino Smash, catalogued as N-14-MH: a fossil that came through smiling. It leaps, bites and stampedes. */
 public final class DinoSmash {
 	public static final String ID = "n_14_mh";
 
@@ -189,7 +189,7 @@ public final class DinoSmash {
 		double[] lanes = {-1.5, 0, 1.5};
 		ItemDisplayElement[] figures = new ItemDisplayElement[lanes.length];
 		for (int i = 0; i < lanes.length; i++) {
-			figures[i] = ghosts.add(Displays.fullBright(Displays.item(Fx.stack("cross_figure", i == 1 ? WHITE : PALE),
+			figures[i] = ghosts.add(Displays.fullBright(Displays.item(Fx.stack("cross_shard", i == 1 ? WHITE : PALE),
 				Xf.at(side.scale(lanes[i])).move(0, 1.3, 0).rotY(yaw).scale(1.8f, 2.6f, 1.8f))));
 		}
 		Set<UUID> thrown = new HashSet<>();
@@ -229,13 +229,13 @@ public final class DinoSmash {
 		});
 	}
 
-	/** Two footprints, one either side of the line, that stay a moment after the ghosts have gone. */
+	/** Two stamps of cracked ground, one either side of the line, that stay a moment after the rush has gone. */
 	private static void flat(ServerLevel level, Vec3 at, float yaw, Vec3 side, int step) {
 		Scene prints = Scene.at(level, at).budget(SceneVfx.Kind.COSMETIC, 2);
 		for (int k = -1; k <= 1; k += 2) {
-			ItemDisplayElement print = prints.add(Displays.fullBright(Displays.item(Fx.stack("footprint", PALE),
+			ItemDisplayElement print = prints.add(Displays.fullBright(Displays.item(Fx.stack("crack_decal", PALE),
 				Xf.at(side.scale(k * 0.9)).move(0, 0.07, 0).rotY(yaw + (step % 2 == 0 ? 0 : 12)).rotX(90).scale(1.6f))));
-			prints.at(14, () -> print.setItem(Fx.stack("footprint", 0x4C7088)));
+			prints.at(14, () -> print.setItem(Fx.stack("crack_decal", 0x4C7088)));
 		}
 		prints.lifetime(24).start();
 	}

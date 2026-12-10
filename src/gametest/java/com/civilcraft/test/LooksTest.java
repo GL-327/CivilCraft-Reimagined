@@ -138,7 +138,7 @@ public class LooksTest implements FabricClientGameTest {
 
 	private void understudy(ClientGameTestContext context, TestSingleplayerContext world, TestServerContext server) {
 		stage(context, world, server, 600, 0, 0, 0);
-		server.runCommand("execute as @a run cca slayer understudy");
+		server.runCommand("execute as @a run cca bounty understudy");
 		context.waitTicks(90);
 
 		AtomicReference<double[]> boss = new AtomicReference<>();

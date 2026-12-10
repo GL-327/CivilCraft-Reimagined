@@ -1,5 +1,7 @@
 package com.civilcraft.drius;
 
+import com.civilcraft.assistant.Rest;
+
 import com.civilcraft.core.hud.ActionBar;
 import com.civilcraft.core.text.Txt;
 import com.civilcraft.mobs.Mobs;
@@ -44,7 +46,7 @@ final class Assist {
 			}
 			warned.add(telegraph);
 			String call = SafeSide.call(telegraph.shape(), player.getX(), player.getZ(), player.getYRot());
-			if (call != null) {
+			if (call != null && Rest.awake(player)) {
 				ActionBar.flash(player, Txt.of("&9Drius &8» &f" + call), 25);
 			}
 		}

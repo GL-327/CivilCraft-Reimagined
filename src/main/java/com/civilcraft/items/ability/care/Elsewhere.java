@@ -99,7 +99,7 @@ public final class Elsewhere {
 					for (ServerPlayer friend : level.players()) {
 						if (friend.isAlive() && friend.distanceToSqr(centre) <= RADIUS * RADIUS) {
 							Damage.heal(friend, friend.getMaxHealth() * 0.025);
-							Fx.burst(level, Care.chest(friend), 0.5, Care.GOLD, 2, 12, "care_heart");
+							Fx.burst(level, Care.chest(friend), 0.5, Care.GOLD, 2, 12, "mote");
 						}
 					}
 				}

@@ -5,6 +5,7 @@ import com.civilcraft.core.Ids;
 import com.civilcraft.core.text.Txt;
 import com.civilcraft.economy.Coins;
 import com.civilcraft.economy.Reason;
+import com.civilcraft.level.PlayerLevels;
 import com.civilcraft.mixin.MobAccessor;
 import com.civilcraft.stats.Vitals;
 import com.civilcraft.stats.damage.CombatMath;
@@ -247,10 +248,9 @@ public final class Mobs {
 		refreshName(mob);
 	}
 
-	/** Whether this mob has a name plate to show; {@link Nameplates} decides who sees it. */
+	/** Whether this mob has a name plate to show: every mob with a level does. {@link Nameplates} decides who sees it. */
 	public static boolean wantsPlate(Entity entity) {
-		MobProfile profile = entity.getAttached(PROFILE);
-		return profile != null && (profile.tier() > 0 || profile.typeId() != null);
+		return entity.getAttached(PROFILE) != null && !(entity instanceof Player);
 	}
 
 	/** Shows {@code name} on the name plate in place of the mob's type name. */
@@ -367,13 +367,29 @@ public final class Mobs {
 			return;
 		}
 		double distance = Danger.distance(level, mob.blockPosition());
-		int mobLevel = Danger.level(distance, mob.getRandom());
+		Danger.Ring ring = Danger.ring(distance);
+		int mobLevel = SpawnLevel.pick(Danger.baseLevel(distance), ring.minLevel(), ring.maxLevel(), playerTarget(level, mob.position()), mob.getRandom());
 		int tier = Danger.tier(distance, cap, mob.getRandom());
 		double maxHp = MobTiers.maxHp(mob.getMaxHealth(), mobLevel, tier);
 		apply(mob, new MobProfile(null, Family.of(mob.getType()), mobLevel, tier, maxHp, 0, 0), null);
 		for (BiConsumer<Mob, ServerLevel> hook : WILD_HOOKS) {
 			hook.accept(mob, level);
 		}
+	}
+
+	/** What the file levels of the players near {@code pos} ask a spawning mob to be; NaN when nobody is near. */
+	public static double playerTarget(ServerLevel level, Vec3 pos) {
+		List<SpawnLevel.Near> near = new ArrayList<>();
+		for (ServerPlayer player : level.players()) {
+			if (player.isSpectator()) {
+				continue;
+			}
+			double distance = player.position().distanceTo(pos);
+			if (distance <= SpawnLevel.RADIUS) {
+				near.add(new SpawnLevel.Near(PlayerLevels.level(player), distance));
+			}
+		}
+		return SpawnLevel.target(near);
 	}
 
 	private static void runTickHooks() {

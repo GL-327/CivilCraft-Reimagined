@@ -19,19 +19,19 @@ import net.minecraft.commands.arguments.EntityArgument;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 
-/** {@code /slayer} for everyone, {@code /cca slayer ...} for admins. */
+/** {@code /bounty} and {@code /bounties} for everyone, {@code /cca bounty ...} for admins. */
 final class SlayerCommand {
 	private SlayerCommand() {
 	}
 
 	static void init() {
 		CommandRegistrationCallback.EVENT.register((dispatcher, context, selection) -> {
-			dispatcher.register(Commands.literal("slayer").executes(c -> {
-				SlayerMenu.open(c.getSource().getPlayerOrException());
-				return 1;
-			}));
+			dispatcher.register(Commands.literal("bounty").executes(SlayerCommand::board));
+			dispatcher.register(Commands.literal("bounties").executes(SlayerCommand::board));
+			// The old name still opens the board for anyone who learned it before the rename.
+			dispatcher.register(Commands.literal("slayer").executes(SlayerCommand::board));
 			dispatcher.register(Commands.literal("cca")
-				.then(Commands.literal("slayer").requires(Perms.admin())
+				.then(Commands.literal("bounty").requires(Perms.admin())
 					.then(Commands.literal("spawn")
 						.then(Commands.argument("family", StringArgumentType.word()).suggests((c, b) -> families(b))
 							.then(Commands.argument("tier", IntegerArgumentType.integer(1, 2)).executes(SlayerCommand::spawn))))
@@ -47,6 +47,11 @@ final class SlayerCommand {
 		});
 	}
 
+	private static int board(CommandContext<CommandSourceStack> c) throws CommandSyntaxException {
+		SlayerMenu.open(c.getSource().getPlayerOrException());
+		return 1;
+	}
+
 	private static CompletableFuture<Suggestions> families(SuggestionsBuilder builder) {
 		return SharedSuggestionProvider.suggest(Slayers.families().stream().map(SlayerFamily::id).toList(), builder);
 	}
@@ -54,7 +59,7 @@ final class SlayerCommand {
 	private static SlayerFamily family(CommandContext<CommandSourceStack> c) throws CommandSyntaxException {
 		SlayerFamily family = Slayers.family(StringArgumentType.getString(c, "family"));
 		if (family == null) {
-			throw new SimpleCommandExceptionType(Component.literal("No such slayer family.")).create();
+			throw new SimpleCommandExceptionType(Component.literal("No such bounty family.")).create();
 		}
 		return family;
 	}
@@ -73,9 +78,9 @@ final class SlayerCommand {
 	private static int charge(CommandContext<CommandSourceStack> c) throws CommandSyntaxException {
 		ServerPlayer player = c.getSource().getPlayerOrException();
 		if (!Quests.fill(player)) {
-			throw new SimpleCommandExceptionType(Component.literal("You have no charging quest.")).create();
+			throw new SimpleCommandExceptionType(Component.literal("You have no contract charging.")).create();
 		}
-		c.getSource().sendSuccess(() -> Component.literal("Quest charged."), false);
+		c.getSource().sendSuccess(() -> Component.literal("Contract charged."), false);
 		return 1;
 	}
 
@@ -85,7 +90,7 @@ final class SlayerCommand {
 		int level = IntegerArgumentType.getInteger(c, "level");
 		Slayers.setLevel(target.getUUID(), family, level);
 		Profiles.of(target).markDirty();
-		c.getSource().sendSuccess(() -> Component.literal(target.getPlainTextName() + " is now " + family.name() + " Slayer " + level + "."), true);
+		c.getSource().sendSuccess(() -> Component.literal(target.getPlainTextName() + " is now " + family.name() + " bounty level " + level + "."), true);
 		return 1;
 	}
 }

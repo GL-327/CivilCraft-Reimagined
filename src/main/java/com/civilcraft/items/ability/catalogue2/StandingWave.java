@@ -22,7 +22,7 @@ import net.minecraft.world.entity.Display;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.phys.Vec3;
 
-/** N-41-WV "Standing Wave": a breaker caught at the top of its curl. Let go, it finishes the break and takes everything with it. */
+/** Standing Wave: a breaker caught at the top of its curl. Let go, it finishes the break and takes everything with it. */
 public final class StandingWave {
 	public static final String ID = "n_41_wv";
 

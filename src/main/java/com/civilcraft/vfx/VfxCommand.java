@@ -159,7 +159,7 @@ final class VfxCommand {
 			Fx.impact(l, p, 1.5, gold);
 			Fx.impact(l, p.add(10, 0, 0), 3, red);
 		});
-		FX.put("aura", (l, p, who) -> Fx.aura(who, gold, 400, "feather"));
+		FX.put("aura", (l, p, who) -> Fx.aura(who, gold, 400, "fleck"));
 		FX.put("gallery", (l, p, who) -> Fx.gallery(l, p));
 	}
 

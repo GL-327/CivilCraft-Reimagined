@@ -67,9 +67,9 @@ public final class Reclaim {
 		Sfx.play(level, start, SoundEvents.AMETHYST_BLOCK_RESONATE, 1.0f, 0.6f);
 
 		Scene scene = Scene.at(level, start).budget(SceneVfx.Kind.COSMETIC, 3);
-		ItemDisplayElement body = scene.add(Displays.billboard(Displays.fullBright(Displays.item(Fx.stack("figure", Smoke.ASH), Xf.at(0, 0.1, 0).scale(0.2f))),
+		ItemDisplayElement body = scene.add(Displays.billboard(Displays.fullBright(Displays.item(Fx.stack("plume", Smoke.ASH), Xf.at(0, 0.1, 0).scale(0.2f))),
 			Display.BillboardConstraints.CENTER));
-		ItemDisplayElement glow = scene.add(Displays.billboard(Displays.fullBright(Displays.item(Fx.stack("figure", Smoke.EMBER), Xf.at(0, 0.1, 0).scale(0.2f))),
+		ItemDisplayElement glow = scene.add(Displays.billboard(Displays.fullBright(Displays.item(Fx.stack("plume", Smoke.EMBER), Xf.at(0, 0.1, 0).scale(0.2f))),
 			Display.BillboardConstraints.CENTER));
 		ItemDisplayElement feet = scene.add(Displays.fullBright(Displays.item(Fx.stack("smoke_puff", Smoke.SMOKE), Xf.at(0, 0.1, 0).rotX(90).scale(1.2f))));
 		Vec3[] at = {start};

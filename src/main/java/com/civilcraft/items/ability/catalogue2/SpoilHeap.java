@@ -23,7 +23,7 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.Vec3;
 
-/** N-52-SH "Spoil Heap": what one hole came to when the copy kept all of it. Raised round you it is a wall that sends everything back out. */
+/** Spoil Heap: what one hole came to when the copy kept all of it. Raised round you it is a wall that sends everything back out. */
 public final class SpoilHeap {
 	public static final String ID = "n_52_sh";
 

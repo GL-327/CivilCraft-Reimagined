@@ -216,7 +216,7 @@ public final class Perk {
 	public static final Perk BLOODRUSH = of(COMBAT, 20, "Bloodrush", "+10 Speed for 3 s on kill").stat(SPEED, 10, When.BUFF).buff(3);
 	public static final Perk FIELD_MEDIC = of(COMBAT, 20, "Field Medic", "Your thrown healing potions heal +10%").value(10);
 	public static final Perk SCHOLAR_OF_BEASTS = of(COMBAT, 25, "Scholar of Beasts", "+10% Bestiary kill progress").value(10);
-	public static final Perk ALTAR_PATIENCE = of(COMBAT, 25, "Altar Patience", "+5% Slayer Altar charge per kill").value(5);
+	public static final Perk ALTAR_PATIENCE = of(COMBAT, 25, "Altar Patience", "+5% bounty charge per kill").value(5);
 	public static final Perk IRON_STOMACH = of(COMBAT, 30, "Iron Stomach", "Food restores +20% hunger").value(20);
 	public static final Perk TROPHY_HUNTER = of(COMBAT, 30, "Trophy Hunter", "+2 Magic Find against bosses").stat(MAGIC_FIND, 2, When.BOSS_FIGHT);
 	public static final Perk DUELIST = of(COMBAT, 35, "Duelist", "+3% damage when only one hostile is within 10 blocks").value(3);

@@ -26,7 +26,7 @@ import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
-/** N-17-TD "Copy Dagger": one dagger, copied twice. Throw the copy, then trade places with it. */
+/** Copy Dagger: one dagger, copied twice. Throw the copy, then trade places with it. */
 public final class CopyDagger {
 	public static final String ID = "n_17_td";
 

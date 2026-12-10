@@ -48,8 +48,8 @@ public final class Stowaway {
 		ServerLevel level = player.level();
 		Vec3 tip = player.getEyePosition().add(player.getLookAngle().scale(1.3)).add(0, -0.25, 0);
 
-		// Wind-up: the rider stands up on the shaft and the tip glows where it sits.
-		Fx.burst(level, tip, 0.5, Strange.AMBER, 3, 10, "figure");
+		// Wind-up: the rider wakes on the shaft as a spark and the tip glows where it sits.
+		Fx.burst(level, tip, 0.5, Strange.AMBER, 3, 10, "spark");
 		Fx.orb(level, tip, 0.5, Strange.AMBER, 8);
 		Sfx.play(level, tip, SoundEvents.NOTE_BLOCK_FLUTE.value(), 0.9f, 1.8f);
 		Tasks.later(4, () -> hop(player, level, tip, target, HOPS, Damage.meleeBase(player)));
@@ -63,9 +63,9 @@ public final class Stowaway {
 		}
 		Vec3 to = Strange.chest(target).add(0, target.getBbHeight() * 0.35, 0);
 		Scene arc = Scene.at(level, from).budget(SceneVfx.Kind.COSMETIC, 2);
-		var rider = arc.add(Displays.billboard(Displays.fullBright(Displays.item(Fx.stack("figure", Strange.AMBER), Xf.at(0, 0, 0).scale(0.7f))),
+		var rider = arc.add(Displays.billboard(Displays.fullBright(Displays.item(Fx.stack("orb_core", Strange.AMBER), Xf.at(0, 0, 0).scale(0.7f))),
 			Display.BillboardConstraints.CENTER));
-		var trail = arc.add(Displays.billboard(Displays.fullBright(Displays.item(Fx.stack("step_stair", Strange.BONE), Xf.at(0, 0, 0).scale(0.5f))),
+		var trail = arc.add(Displays.billboard(Displays.fullBright(Displays.item(Fx.stack("ember", Strange.BONE), Xf.at(0, 0, 0).scale(0.5f))),
 			Display.BillboardConstraints.CENTER));
 		for (int step = 1; step <= FLIGHT / 2; step++) {
 			double t = step / (FLIGHT / 2.0);
@@ -97,7 +97,7 @@ public final class Stowaway {
 	private static void ride(ServerPlayer player, ServerLevel level, LivingEntity host, int hopsLeft, double base) {
 		float top = host.getBbHeight();
 		Scene scene = Scene.on(host).budget(SceneVfx.Kind.COSMETIC, 1);
-		var rider = scene.add(Displays.billboard(Displays.fullBright(Displays.item(Fx.stack("figure", Strange.AMBER), Xf.at(0, top + 0.3, 0).scale(0.7f))),
+		var rider = scene.add(Displays.billboard(Displays.fullBright(Displays.item(Fx.stack("orb_core", Strange.AMBER), Xf.at(0, top + 0.3, 0).scale(0.7f))),
 			Display.BillboardConstraints.CENTER));
 		scene.every(4, () -> scene.tween(rider, Xf.at(0, top + 0.3 + 0.1 * Math.sin(scene.age() / 2.0), 0).scale(0.7f), 4));
 		scene.start();
@@ -114,7 +114,7 @@ public final class Stowaway {
 				beat[0].cancel();
 				LivingEntity next = hopsLeft > 0 ? Gear.nearestEnemy(player, host.position(), HOP_REACH) : null;
 				if (next != null) {
-					Fx.burst(level, Strange.chest(host), 0.8, Strange.AMBER, 3, 12, "figure");
+					Fx.burst(level, Strange.chest(host), 0.8, Strange.AMBER, 3, 12, "spark");
 					hop(player, level, host.position().add(0, top, 0), next, hopsLeft - 1, base);
 				}
 				return;
@@ -129,7 +129,7 @@ public final class Stowaway {
 				scene.stop();
 				beat[0].cancel();
 				Fx.beam(level, Strange.chest(host), player.getEyePosition(), Strange.AMBER, 6);
-				Fx.burst(level, player.getEyePosition(), 0.6, Strange.AMBER, 4, 12, "figure");
+				Fx.burst(level, player.getEyePosition(), 0.6, Strange.AMBER, 4, 12, "spark");
 			}
 		});
 	}

@@ -97,4 +97,22 @@ class QuestLifecycleTest {
 		assertNotNull(quest());
 		assertEquals(0, quest().charge, 1e-9);
 	}
+
+	@Test
+	void payForAWonContractWaitsOnTheFileThroughARestart() {
+		family = SlayerFamily.of(Family.ZOMBIE, "Zombie");
+		Profiles.start(dir);
+		Quests.open(player, family, TIER);
+		Quests.finish(player);
+		Quests.book(player, family, TIER);
+		Quests.book(player, family, TIER);
+
+		restart();
+		var owed = Profiles.of(player).get(SlayerData.KEY).unclaimed;
+		assertEquals(2, owed.size());
+		assertEquals("zombie", owed.getFirst().family);
+		assertEquals(25, owed.getFirst().xp);
+		assertEquals(500, owed.getFirst().coins);
+		assertNull(quest());
+	}
 }

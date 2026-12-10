@@ -57,7 +57,7 @@ final class Wardrobe extends Menu {
 
 	/** The first time only (when her physical body is enabled for this player): she asks how she should look. */
 	private static void offer(ServerPlayer player) {
-		if (player.hasDisconnected() || Stage.sheet().body.empty() || !Jailbreak.physicalAllowed(player)) {
+		if (player.hasDisconnected() || !Rest.awake(player) || Stage.sheet().body.empty() || !Jailbreak.physicalAllowed(player)) {
 			return;
 		}
 		AssistantData data = Profiles.of(player).get(Assistant.DATA);

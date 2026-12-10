@@ -187,7 +187,7 @@ public final class PiglinSlayer {
 
 		private void gildedFury() {
 			for (ServerPlayer player : present()) {
-				Txt.actionBar(player, "&6Gilded Fury!");
+				Txt.actionBar(player, "&6Gilded Fury");
 			}
 		}
 
@@ -296,7 +296,7 @@ public final class PiglinSlayer {
 				fight.after(windup + 1, () -> {
 					ransom = true;
 					for (ServerPlayer player : fight.present()) {
-						Txt.actionBar(player, "&6Break both tribute chests!");
+						Txt.actionBar(player, "&6Tribute called. Break both chests.");
 					}
 					fight.after(RANSOM_TICKS, () -> ransom = false);
 					watchChests(new boolean[2]);

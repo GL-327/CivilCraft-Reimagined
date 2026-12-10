@@ -2,6 +2,7 @@ package com.civilcraft.vfx;
 
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -171,12 +172,37 @@ class FxTest {
 
 	@Test
 	void animatedStripsAreWholeFramesWithMetadata() throws IOException {
-		for (String name : List.of("flame", "beam_core", "portal_swirl", "aurora", "glitch_blocks", "smoke_puff", "ember")) {
+		for (String name : List.of("flame", "beam_core", "portal_swirl", "aurora", "glitch_blocks", "smoke_puff", "ember", "plume", "motes")) {
 			Path png = ASSETS.resolve("textures/item/fx/" + name + ".png");
 			assertTrue(Files.exists(Path.of(png + ".mcmeta")), name + " mcmeta");
 			var image = javax.imageio.ImageIO.read(png.toFile());
 			assertEquals(0, image.getHeight() % image.getWidth(), name + " is a whole number of square frames");
 			assertTrue(image.getHeight() > image.getWidth());
+		}
+	}
+
+	@Test
+	void spritesArePixelArtAtNativeSize() throws IOException {
+		Set<Integer> steps = Set.of(0, 48, 104, 176, 255);
+		for (String name : Fx.SPRITES) {
+			var image = javax.imageio.ImageIO.read(ASSETS.resolve("textures/item/fx/" + name + ".png").toFile());
+			int w = image.getWidth();
+			assertTrue(w == 8 || w == 16 || w == 32, name + " is " + w + " pixels wide");
+			for (int y = 0; y < image.getHeight(); y++) {
+				for (int x = 0; x < w; x++) {
+					int alpha = image.getRGB(x, y) >>> 24;
+					assertTrue(steps.contains(alpha), name + " has a soft pixel at " + x + "," + y);
+				}
+			}
+		}
+	}
+
+	@Test
+	void retiredNamesPointAtLiveSprites() {
+		for (var entry : Fx.RETIRED.entrySet()) {
+			String to = entry.getValue();
+			assertTrue(Fx.SPRITES.contains(to) || Fx.MESHES.contains(to), entry.getKey() + " points at " + to);
+			assertFalse(Fx.SPRITES.contains(entry.getKey()) || Fx.MESHES.contains(entry.getKey()), entry.getKey() + " is still live");
 		}
 	}
 }

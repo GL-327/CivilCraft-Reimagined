@@ -231,7 +231,7 @@ public final class EndermanSlayer {
 				spawnMirror(slot);
 			}
 			for (ServerPlayer player : present()) {
-				Txt.actionBar(player, "&5Shattered Step! Find the one that leaves a trail.");
+				Txt.actionBar(player, "&5Shattered Step. Only the real one leaves a trail.");
 			}
 		}
 
@@ -441,7 +441,7 @@ public final class EndermanSlayer {
 			onCleanup(hole::stop);
 			Sfx.play(level, mid, SoundEvents.END_PORTAL_SPAWN, 2f, 0.6f);
 			for (ServerPlayer player : present()) {
-				Txt.actionBar(player, "&5Event Horizon! Break the anchors at the rim.");
+				Txt.actionBar(player, "&5Event Horizon. Break the anchors at the rim.");
 			}
 			after(HORIZON_IMMUNE_TICKS, () -> {
 				immune = false;
@@ -505,7 +505,7 @@ public final class EndermanSlayer {
 			Shockwave.ring(level, centre, 8, Shockwave.Options.DEFAULT);
 			Sfx.play(level, centre, SoundEvents.ENDERMAN_DEATH, 2f, 0.5f);
 			for (ServerPlayer player : present()) {
-				Txt.actionBar(player, broken ? "&aThe anchors shatter and the tunnel closes." : "&7The tunnel collapses on its own.");
+				Txt.actionBar(player, broken ? "&aThe anchors break and the tunnel shuts." : "&7The tunnel shuts on its own.");
 			}
 		}
 	}

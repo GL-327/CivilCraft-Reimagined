@@ -66,7 +66,7 @@ public final class Frames {
 			}
 			other.removeEffect(sick.getFirst().getEffect());
 			Damage.heal(other, other.getMaxHealth() * ABSOLVE_HEAL);
-			Fx.burst(level, Rite.chest(other), 0.9, Rite.PALE, 8, 14, "feather");
+			Fx.burst(level, Rite.chest(other), 0.9, Rite.PALE, 8, 14, "fleck");
 			Fx.ring(level, other.position(), 1.4, Rite.GOLD, 14, "ring_double");
 		}
 	}
@@ -89,10 +89,10 @@ public final class Frames {
 		scenes.forEach(Scene::stop);
 		scenes.clear();
 		if (set.equals(WHITEBIRD)) {
-			scenes.add(Fx.aura(player, Rite.PALE, 0, "feather"));
+			scenes.add(Fx.aura(player, Rite.PALE, 0, "fleck"));
 			scenes.add(halo(player));
 		} else {
-			scenes.add(Fx.aura(player, Rite.SOOT, 0, "feather"));
+			scenes.add(Fx.aura(player, Rite.SOOT, 0, "fleck"));
 			scenes.add(light(player));
 		}
 		for (Scene scene : scenes) {

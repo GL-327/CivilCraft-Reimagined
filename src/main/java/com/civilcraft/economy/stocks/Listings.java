@@ -20,7 +20,7 @@ public final class Listings {
 		stock("GFG", "Greenfield Granary", 800, 0.006, "crops_harvested", 0.5, "Mature crops harvested"),
 		stock("NWT", "Northwood Timber", 700, 0.005, "logs_broken", 0.5, "Logs broken"),
 		stock("SLF", "Saltline Fisheries", 900, 0.004, "fish_caught", 0.6, "Fish and creatures caught"),
-		stock("ALT", "Altarworks Guild", 2_500, 0.003, "slayer_kills", 0.8, "Slayer bosses killed"),
+		stock("ALT", "Altarworks Guild", 2_500, 0.003, "slayer_kills", 0.8, "Bounty bosses killed"),
 		stock("LRC", "Long Road Caravans", 1_500, 0.008, "caravan_value", 0.7, "Caravan deliveries times payout"),
 		stock("HSB", "Hearthstone Builders", 1_200, 0.007, "settlement_appeal", 0.4, "Total settlement appeal"),
 		stock("RWS", "Riftward Security", 1_800, 0, "rift_balance", 0.9, "Tunnels sealed minus tunnels left open"),

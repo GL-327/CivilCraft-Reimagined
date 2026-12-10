@@ -621,6 +621,8 @@ def build(name):
     suit = Suit(name)
     try:
         REGISTRY[name](suit)
+        import armorfinish
+        armorfinish.cover(suit)
         return suit, suit.images(), suit.wings()
     except Exception as error:
         hint = ' (old painter spec, not rewritten yet)' if not suit.ramps else ''
@@ -637,6 +639,7 @@ def main():
     parser.add_argument('--size', type=int, default=560, help='height of each mannequin picture in --preview')
     args = parser.parse_args()
     load('armor', args.drafts)
+    import armorfinish
 
     names = sorted(name for name in REGISTRY if not args.only or args.only in name)
     tiles, labels = [], []
@@ -653,12 +656,17 @@ def main():
                     continue
                 os.makedirs(os.path.join(OUT, folder), exist_ok=True)
                 image.save(os.path.join(OUT, folder, name + '.png'), optimize=True)
+            armorfinish.write(suit, name)
         if args.preview:
             os.makedirs(args.preview, exist_ok=True)
-            tiles.append(portrait(first, second, args.size, wing))
+            tiles.append(portrait(armorfinish.preview_sheet(suit), second, args.size, wing))
             labels.append(name)
             tiles[-1].save(os.path.join(args.preview, name + '.png'))
             flat_sheets(first, second, wing).save(os.path.join(args.preview, name + '_flat.png'))
+            icons = Image.new('RGBA', (16 * len(armorfinish.ICONS), 16), (0, 0, 0, 0))
+            for n, piece in enumerate(armorfinish.ICONS):
+                icons.paste(armorfinish.icon(suit, piece), (16 * n, 0))
+            icons.resize((icons.width * 8, 128), Image.NEAREST).save(os.path.join(args.preview, name + '_icons.png'))
     print('%d of %d sets built' % (built, len(names)))
     if args.preview and tiles:
         import preview

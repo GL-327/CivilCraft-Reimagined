@@ -48,9 +48,9 @@ final class ScriptedBrain implements Brain {
 		entry(List.of("Your coins sit in the purse on the sidebar. /bal shows your balance, /pay sends coins to someone and /sell turns items into coins.",
 				"Selling to a Shopkeeper with /sell is the quickest coin. Then bank it, please, before something eats you."),
 			"coin", "coins", "money", "purse", "pay", "balance", "earn", "rich", "sell", "credit"),
-		entry(List.of("Slayer quests start at a Slayer Altar. Pay the fee, kill that kind of mob to charge the altar and then the boss comes. /slayer lists the seven kinds.",
-				"Find a Slayer Altar and pay the fee. Charge it with kills of that kind and the boss comes for you. I'll be watching your back."),
-			"slayer", "slayers", "boss", "bosses", "altar", "quest", "quests", "contract", "contracts"),
+		entry(List.of("Bounties are signed at a Bounty Altar. Pay the fee, kill that kind of mob near you to charge it and the specimen comes. /bounty shows all seven.",
+				"Find a Bounty Altar and sign a contract. Charge it with kills of that kind and the specimen comes for you. I'll be watching your back."),
+			"bounty", "bounties", "slayer", "slayers", "boss", "bosses", "altar", "quest", "quests", "contract", "contracts", "specimen", "specimens"),
 		entry(List.of("Combat, mining, farming, foraging and fishing level up by doing them. /skills, /collections and /bestiary show how you are getting on.",
 				"Skills grow by doing the thing, nothing clever. /skills shows how far along you are, and I'm proud either way."),
 			"skill", "skills", "level", "levels", "xp", "combat", "mining", "farming", "foraging", "fishing", "collection", "collections", "bestiary"),
@@ -82,14 +82,14 @@ final class ScriptedBrain implements Brain {
 			"relic", "relics", "charm", "amulet"),
 		entry(List.of("/hunt shows when the next world boss or Great Hunt starts. Bring friends.", "/hunt says when the next big one rises. Please don't go alone."),
 			"hunt", "world boss"),
-		entry(List.of("Try /cc for the main menu. I can explain the bank, slayers, skills, items, settlements, elections and tunnels.",
-				"/cc opens the main menu. Or just ask me. Slayers and the bank are my favourites."),
+		entry(List.of("Try /cc for the main menu. I can explain the bank, bounties, skills, items, settlements, elections and tunnels.",
+				"/cc opens the main menu. Or just ask me. Bounties and the bank are my favourites."),
 			"help", "command", "commands", "menu", "how do", "what can"));
 
 	private static final List<String> UNSURE = List.of(
-		"I'm not sure about that one, {name}. Try /cc for the menu or ask me about the bank, slayers or items.",
-		"That one's beyond me. Try /cc, or ask me about the bank or slayers.",
-		"Hm. I don't know that one. /cc might, and I know the bank and slayers by heart.");
+		"I'm not sure about that one, {name}. Try /cc for the menu or ask me about the bank, bounties or items.",
+		"That one's beyond me. Try /cc, or ask me about the bank or bounties.",
+		"Hm. I don't know that one. /cc might, and I know the bank and bounties by heart.");
 
 	private static final List<String> AROUND = List.of(" where am i ", " around me ", " around us ", " look around ", " what do you see ", " can you see ",
 		" is it safe ", " am i safe ", " what time ", " the weather ", " who is near ", " anything near ", " what is near ", " what biome ", " behind me ");

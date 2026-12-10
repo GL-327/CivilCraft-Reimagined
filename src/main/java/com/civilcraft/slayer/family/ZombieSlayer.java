@@ -155,7 +155,7 @@ public final class ZombieSlayer {
 				speed.addOrReplacePermanentModifier(new AttributeModifier(Ids.of("rotting_fury"), 0.2, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
 			}
 			for (ServerPlayer player : present()) {
-				Txt.actionBar(player, "&2Rotting Fury!");
+				Txt.actionBar(player, "&2Rotting Fury. It moves faster now.");
 			}
 		}
 

@@ -30,8 +30,12 @@ public final class MobTiers {
 
 	private static final List<Loot> LOOT = IntStream.rangeClosed(0, MAX).mapToObj(MobTiers::buildLoot).toList();
 
-	/** Each level above 1 multiplies a wild mob's HP and damage by this; level 60 is about x160. */
+	/** Each level above 1 multiplies a wild mob's HP by this; level 60 is about x160. */
 	public static final double LEVEL_GROWTH = 1.09;
+	/** Damage climbs one step every this many levels above 1. A smaller value makes every level hit harder. */
+	public static final double DAMAGE_STEP = 11.5;
+	/** How sharply damage bends upward. Above 1 keeps the first levels gentle and the last ones steep. */
+	public static final double DAMAGE_BEND = 2.5;
 
 	private MobTiers() {
 	}
@@ -49,9 +53,18 @@ public final class MobTiers {
 		return vanillaMaxHealth * 5 * levelScale(level) * tier(tier).hp();
 	}
 
-	/** Multiplier on a wild mob's vanilla attack (already x5). */
+	/**
+	 * How much harder a mob hits at {@code level} than at level 1: {@code 1 + ((level - 1) / DAMAGE_STEP) ^ DAMAGE_BEND}.
+	 * About x1.5 at 10, x7 at 25, x30 at 45, x60 at 60 and x115 at 78, the deepest copies. Health keeps its own steeper
+	 * curve. Typed mobs with an exact damage keep it, as their level is fixed and the number was set for it.
+	 */
+	public static double levelDamage(int level) {
+		return 1 + Math.pow(Math.max(0, level - 1) / DAMAGE_STEP, DAMAGE_BEND);
+	}
+
+	/** Multiplier on a wild mob's vanilla attack (already x5). The tier multiplies on top of the level. */
 	public static double damageScale(int level, int tier) {
-		return levelScale(level) * tier(tier).damage();
+		return levelDamage(level) * tier(tier).damage();
 	}
 
 	/** Feral Essence for every tiered kill, and rare materials that grow with the tier. */

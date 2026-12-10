@@ -2,7 +2,6 @@ package com.civilcraft.assistant;
 
 import com.civilcraft.core.Perms;
 import com.civilcraft.core.config.Config;
-import com.civilcraft.core.hud.ActionBar;
 import com.civilcraft.core.hud.Sidebar;
 import com.civilcraft.core.player.ProfileKey;
 import com.civilcraft.core.player.Profiles;
@@ -51,12 +50,12 @@ public final class Assistant {
 	}
 
 	public static void init() {
-		Sidebar.addLine(STATUS_ORDER, player -> Txt.of(AiCommand.thinking(player.getUUID()) && !Reboot.active(player) ? eyeColour(player) + "◌ &7thinking" : Reboot.statusText(player)));
-		Sidebar.addLine(STATUS_ORDER - 1, player -> Power.sidebar(player));
-		Sidebar.addLine(ROUTED_ORDER, Assistant::routedBy);
+		Sidebar.addLine(STATUS_ORDER, player -> !Rest.awake(player) ? null : Txt.of(AiCommand.thinking(player.getUUID()) && !Reboot.active(player) ? eyeColour(player) + "◌ &7thinking" : Reboot.statusText(player)));
+		Sidebar.addLine(STATUS_ORDER - 1, player -> Rest.awake(player) ? Power.sidebar(player) : null);
+		Sidebar.addLine(ROUTED_ORDER, player -> Rest.awake(player) ? routedBy(player) : null);
 		// The CIVILCRAFT sidebar is the chip's own display: on unless the player turns it off, and lit while she sleeps.
 		Sidebar.setGate(player -> Profiles.of(player).get(DATA).ui || Power.inTunnel(player));
-		ActionBar.setGate(Power::display);
+		Rest.init();
 		Power.init();
 		Reboot.init();
 		Knowledge.init();
@@ -82,6 +81,11 @@ public final class Assistant {
 		return Config.get().assistantName;
 	}
 
+	/** The hub's title: hers while she is there for the player, the site's while she rests. */
+	public static String hubTitle(ServerPlayer player) {
+		return Rest.awake(player) ? name() : "CivilCraft";
+	}
+
 	/** The colour code of her eyes for this player. Everything of hers in their interface wears it. */
 	static String eyeColour(ServerPlayer player) {
 		return "&#" + Look.hex(Profiles.of(player).get(DATA).look.eyes);
@@ -101,6 +105,9 @@ public final class Assistant {
 	 * own words first when it can do that quickly ({@link Voiced}). Asleep, the words still reach the player but she does not stir.
 	 */
 	public static void say(ServerPlayer player, String text, Direction direction) {
+		if (!Rest.awake(player)) {
+			return;
+		}
 		// Told to keep to herself, she says only what answers something the player just did with her.
 		if (!Profiles.of(player).get(DATA).chatty && !asked(player)) {
 			return;
@@ -126,6 +133,9 @@ public final class Assistant {
 
 	/** An answer to the player's own question: said and acted like any line, but it is in her memory of the talk already. */
 	static void answer(ServerPlayer player, String text, Direction direction) {
+		if (!Rest.awake(player)) {
+			return;
+		}
 		if (Power.asleep(player)) {
 			// Asleep, whatever she has to say comes out as a murmur, and she does not stir for it.
 			player.sendSystemMessage(Component.empty().append(Txt.of("&8" + name() + " &8» ")).append(words(text).withStyle(ChatFormatting.GRAY, ChatFormatting.ITALIC)));

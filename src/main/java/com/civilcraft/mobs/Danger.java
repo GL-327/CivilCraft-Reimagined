@@ -86,11 +86,17 @@ public final class Danger {
 
 	public static int level(double distance, RandomSource random) {
 		Ring ring = ring(distance);
-		double end = ring.index() + 1 < RINGS.size() ? RINGS.get(ring.index() + 1).from() : ring.from() + FRONTIER_DEPTH;
-		double t = Math.clamp((distance - ring.from()) / (end - ring.from()), 0, 1);
-		int level = (int) Math.round(ring.minLevel() + t * (ring.maxLevel() - ring.minLevel()));
+		int level = (int) Math.round(baseLevel(distance));
 		level += random.nextInt(LEVEL_JITTER * 2 + 1) - LEVEL_JITTER;
 		return Math.clamp(level, ring.minLevel(), ring.maxLevel());
+	}
+
+	/** The level the ground alone gives, before any spread: it rises linearly across the ring. */
+	public static double baseLevel(double distance) {
+		Ring ring = ring(distance);
+		double end = ring.index() + 1 < RINGS.size() ? RINGS.get(ring.index() + 1).from() : ring.from() + FRONTIER_DEPTH;
+		double t = Math.clamp((distance - ring.from()) / (end - ring.from()), 0, 1);
+		return ring.minLevel() + t * (ring.maxLevel() - ring.minLevel());
 	}
 
 	/** 0 for an ordinary mob. {@code cap} lowers the ring's ceiling, e.g. 1 for spawner and raid mobs. */

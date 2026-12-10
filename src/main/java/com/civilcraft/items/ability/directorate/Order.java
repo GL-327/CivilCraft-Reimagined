@@ -114,7 +114,7 @@ public final class Order {
 				if (shown++ < MOST_SHOWN) {
 					Fx.aura(entity, Dais.GOLD, HOLD, "chain_link");
 					Fx.ring(level, entity.position(), 1.6, Dais.GOLD, 16, "ring_cracked");
-					Dais.flatOn(entity, "circle_ruler", Dais.GREEN, 0.5f, 2.0f, 6, HOLD, 0);
+					Dais.flatOn(entity, "circle_ticks", Dais.GREEN, 0.5f, 2.0f, 6, HOLD, 0);
 				}
 			}
 			Sfx.play(level, origin, SoundEvents.ANVIL_PLACE, 1.0f, 0.5f);

@@ -1,4 +1,4 @@
-"""N-58-LR, the Lamp Room: the top of a lighthouse at the size of a person. Whitewashed tower with a red band, the brass of the
+"""The Lamp Room: the top of a lighthouse at the size of a person. Whitewashed tower with a red band, the brass of the
 gallery and a lens that still turns. Its cape is the beam, stopped at the angle it had when the copy was taken."""
 
 from armor import *  # noqa: F403

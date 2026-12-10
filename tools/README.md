@@ -160,10 +160,13 @@ Order inside a part: shade, bands or tile, streak or checker, the hand drawn mot
 - **One light direction, upper left.** Tops and left edges are the light tone, bottoms and right edges the dark one. `shade` does this for you, so do not fight it by hand: a lit pixel never sits on the dark side of a cluster.
 - **Bold, readable shapes.** The helmet has a clear face or mask (distinct eyes, a visor, a beak, an open face), the chest one emblem or one pattern, trim that frames each piece, an accent on shoulders, knees and boots. Say what the set is in the first look.
 - **Glow is bright and saturated on a darker base**: two to six pixels in a light, hot colour (`E`, `Y`, a gem), never a whole piece.
-- **Show skin.** Short sleeves or pauldrons with bare forearms, open faces, gaps at the thigh. Some sets are mostly cut away. Cut-outs are the silhouette, so vary them from set to set: a hem is never straight, and no two sets share a profile.
+- **Plates over padding.** The finishing pass fills every gap with the quilted under-layer, so a cut-out now shows padding, not skin. Use cuts to shape the plates: a hem is never straight, and no two sets share a profile.
 - **Metal** gets diagonal streaks and a dark lip under every plate; **cloth** a sparse checker and soft folds; **leaf, scale, feather** a staggered tile. Never random speckle.
 - **Design the back**, it is half of what is seen: a tail, a core, a spine, a cloak line. Do not copy the front.
 - Keep your own theme and motif. Colours and shapes come from the set's lore, never from another game's armour.
+
+### The finishing pass
+`tools/armorfinish.py` runs on every set after its spec and needs nothing from it. It fills whatever the spec left clear on the chestplate (torso and sleeves to the wrist), leggings (hips and legs to the boot top) and boots (the foot) with a quilted under-layer in the set's darkest tones, so every piece keeps the vanilla outline and the spec's cut-outs read as plates over padding. It writes the helmet as a head (`models/item/head/<set>.json` and its texture): the sheet's head and hat on two cubes a little bigger than the wearer's head, openings filled with shadow and the eyes lit in the set's brightest colour. And it paints flat 16x16 icons of the chestplate, leggings and boots in the vanilla silhouette (`models/item/armor/<set>_<piece>.json`), shaded from the ramp most of the set is painted in. The pack picks these up by the worn name, so a set's Java needs nothing new: a helmet with worn textures is worn as its head and the other pieces show their flat icon. `--preview` shows the head as worn and writes `<set>_icons.png`.
 
 ## 4. Build, look, test
 `python tools/models.py` (materials first, then every model) and `python tools/armor.py` write every model and sheet. `--only NAME` limits both to names containing NAME. A spec that raises is skipped with a one line warning naming the set and its existing sheets stay as they are, so a half migrated tree still builds; specs written for the old painted style (`s.mat`, `shingles`, `lames` and so on) are in that state until rewritten. `python tools/armor.py --preview DIR` dresses a plain player skin (bare skin shows) in each set, front, three quarters and back with hard pixels, writes `NAME.png` and the flat sheets `NAME_flat.png` for each set and `armor_NN.png` contact sheets; `--size` sets the height, default 560; add `--dry` to write nothing into the project. `python tools/models.py --gallery DIR` renders every archetype in every style once. Look once at what you made and fix only what is broken. Then `./gradlew test`: `ContentRulesTest` and `ModelFilesTest` walk every registered item, so a missing model, texture, recipe or stray dash fails there. Never launch the client. `models_drafts.py` and `armor_drafts.py` hold finished specs with no item yet; they are only built with `--drafts`.
@@ -174,44 +177,49 @@ Order inside a part: shade, bands or tile, streak or checker, the hand drawn mot
 - One glow is a focal point. Five are noise. Glass is nearly invisible unless it is stained.
 - On armour, cut-outs and overlaps do the work: pointed hems, open faces, bare forearms and layered plates beat patterns.
 
+# The stat line
+`python tools/hud.py` writes the `civilcraft:hud` font (the vanilla letters moved down 33 pixels onto the heart row, the stat icons and blank advances) and blank sprites that hide the vanilla hearts, hunger and armour rows. `ActionBar` draws health on the left, defense and (below full) hunger in the middle and mana on the right, lined up with the hotbar. `HudFont` holds the code points; keep it in step with the script.
+
 # Fx: sprite and mesh effects
-`tools/fx.py` writes the sprites, models and item definitions (`python tools/fx.py`, same bytes every run). `com.civilcraft.vfx.Fx` plays them. Colour is 0xRRGGBB, durations are ticks, level or entity comes first, every call returns its `Scene` (already started, inside the cosmetic budget). Try any of them with `/cca vfx fx <name>`, `fx all`, or `fx gallery` for every sprite and mesh on a wall.
+`tools/fx.py` writes the sprites, models and item definitions (`python tools/fx.py`, same bytes every run, and it removes files it no longer makes). `python tools/fx.py --sheet F` also writes a contact sheet of every frame to `F`, which belongs in a temp folder and not the repo. `com.civilcraft.vfx.Fx` plays them. Colour is 0xRRGGBB, durations are ticks, level or entity comes first, every call returns its `Scene` (already started, inside the cosmetic budget). Try any of them with `/cca vfx fx <name>`, `fx all`, or `fx gallery` for every sprite and mesh on a wall.
 
 ## Calls
 | Call | What it does |
 |---|---|
 | `Fx.stack(name, rgb)` | Item showing any sprite or mesh name below, tinted. Use with `Displays.item` for your own pieces |
-| `Fx.ring(level, pos, radius, rgb, ticks[, sprite])` | Flat ground ring that grows to `radius` and fades. Sprites: ring_clean ring_cracked ring_dotted ring_double |
-| `Fx.circle(level, pos, radius, rgb, ticks)` | Four counter-rotating layers of ground marks that open, spin and fold away |
+| `Fx.ring(level, pos, radius, rgb, ticks[, sprite])` | Flat ground ring that grows to `radius` and fades. Sprites: ring_clean ring_cracked ring_dotted ring_double, or any ring below |
+| `Fx.circle(level, pos, radius, rgb, ticks)` | Two ground rings, runes outside and dashes inside, that snap open, turn against each other and fold away |
 | `Fx.crack(level, pos, radius, rgb, ticks)` | Cracked ground decal that snaps in and darkens away |
-| `Fx.slash(level, pos, yaw, roll, size, rgb, ticks[, sprite])` | Crescent in front of `yaw`, rolled about the facing axis, with a hot core and a jagged afterglow. `size` is its width in blocks. Sprites: slash_heavy slash_thin slash_jagged slash_cross |
+| `Fx.slash(level, pos, yaw, roll, size, rgb, ticks[, sprite])` | Crescent in front of `yaw`, rolled about the facing axis, snapping across in two ticks with a thin hot core. `size` is its width in blocks. Sprites: slash_heavy slash_thin slash_jagged slash_cross |
 | `Fx.bolt(level, from, to, rgb, ticks)` | Jagged lightning of crossed quads, at most 12 pieces, flickering |
-| `Fx.beam(level, from, to, rgb, ticks)` | Sustained tube beam with a hot core, a wide sheath and scrolling light |
+| `Fx.beam(level, from, to, rgb, ticks)` | Sustained tube beam with a hot core and a wide sheath |
 | `Fx.pillar(level, pos, height, radius, rgb, ticks)` | Spinning column of light that shoots up and narrows away |
-| `Fx.orb(level, pos, radius, rgb, ticks)` | Pulsing orb with hard core, soft halo and a turning star. Always faces the viewer |
-| `Fx.dome(level, pos, radius, rgb, ticks)` | Hemisphere shield of hex cells with a base ring. Opens, shivers, fades |
-| `Fx.burst(level, pos, radius, rgb, count, ticks[, sprite])` | Up to 32 sprites thrown outward in a sphere, slowing and shrinking. Default `spark`; try shard ember feather snowflake |
+| `Fx.orb(level, pos, radius, rgb, ticks)` | Hard core inside a pulsing halo. Always faces the viewer |
+| `Fx.dome(level, pos, radius, rgb, ticks)` | Hemisphere shield of hex cells on a base ring. Opens, shivers, fades |
+| `Fx.burst(level, pos, radius, rgb, count, ticks[, sprite])` | Up to 32 particle sized sprites thrown outward, slowing and shrinking. They only turn in quarter turns. Default `spark`; try shard ember fleck mote snowflake |
 | `Fx.shards(level, pos, radius, rgb, count, ticks)` | Shards rising from a ring on the ground, turning, shrinking at the top |
 | `Fx.comet(level, target, height, rgb, ticks)` | Comet with tail falling on a slant onto `target`, ending in an `impact` |
-| `Fx.impact(level, pos, power, rgb)` | Ring, pale ring, flash, rays, smoke, cracks and sparks. `power` 0.3 (tap) to 3 (slam) |
+| `Fx.impact(level, pos, power, rgb)` | Three tick flash, dust puff, cracked ring, ground cracks and sparks. `power` 0.3 (tap) to 3 (slam) |
 | `Fx.trail(entity, rgb, ticks[, sprite])` | Puffs left behind a moving entity every 2 ticks. Default `orb_soft` |
-| `Fx.afterimage(entity, rgb, ticks)` | Pale silhouette in the entity's facing and pose (lying when gliding or swimming) that drifts and fades |
-| `Fx.aura(entity, rgb, ticks[, sprite])` | Four sprites orbiting an entity. `ticks` of 0 or less lasts until `scene.stop()` or the entity goes. For armour sets. Default `spark` |
+| `Fx.afterimage(entity, rgb, ticks)` | Column of motes where the entity stood, in its height and facing (lying when gliding or swimming), that rises and thins away |
+| `Fx.aura(entity, rgb, ticks[, sprite])` | Four upright sprites orbiting an entity. `ticks` of 0 or less lasts until `scene.stop()` or the entity goes. For armour sets. Default `spark` |
 | `Fx.gallery(level, pos)` | Every sprite and mesh on a wall, for checking in game |
 
 ## Sprites
-Flat, 64 or 128 px, white or grey with alpha. Names for `stack`, `burst`, `trail`, `aura`, `ring` and `slash`.
+Pixel art at native size: 8 px for particles, 16 px for most things, 32 px for big rings, circles and slashes. White and grey so the tint colours them, five tones lit from the upper left, every pixel solid or clear apart from three fixed glow steps (alpha 176, 104 and 48). Shapes are energy, matter and geometry. No people, faces, eyes, hearts, notes, bows or footprints: `Fx.RETIRED` maps those old names to stand-ins so older calls still draw something, but new code should not use them.
 - Slashes: slash_thin slash_heavy slash_jagged slash_cross
-- Rings: ring_clean ring_cracked ring_dotted ring_double halo
-- Ground circles: circle_registration circle_ruler circle_dashes circle_sectors crack_decal footprint
-- Lightning: bolt_a bolt_b bolt_fork
-- Lights: orb_soft orb_core star4 spark ray_burst comet_head comet_tail wisp ember
-- Matter: shard feather snowflake chain_link claw_marks bite_arc wing eye figure hex_cell
-- Animated strips (2 ticks a frame): flame beam_core portal_swirl aurora glitch_blocks smoke_puff ember
-- Screens: scanline_grid glitch_blocks aurora
+- Rings: ring_clean ring_cracked ring_dotted ring_double halo echo_ring seismic_wave ring_segment care_lace net_knot
+- Ground: circle_runes circle_ticks circle_dashes circle_sectors crack_decal frame_corners size_arrows hazard_chevron hex_cell rime_lattice scanline_grid
+- Lightning: bolt_a bolt_b bolt_fork (bolt_seg_a and bolt_seg_b are the 3D bolt's strokes)
+- Lights: orb_soft orb_core star4 spark ember wisp comet_head comet_tail ray_burst prism_rays lamp_bloom weld_flash sigil
+- Motes: mote fleck spore snowflake motes
+- Matter: shard chain_link claw_marks bite_arc resin_drop chaff stitch_knot crest_curl
+- Animated strips (2 ticks a frame, every loop seamless): flame smoke_puff plume beam_core aurora glitch_blocks rain_streak portal_swirl sonar_sweep iris_aperture lens_fan care_curl lamp_bloom weld_flash ember motes
+
+A sprite is drawn at whatever size its display is scaled to, so keep particles small: a burst sprite is a quarter to two thirds of a block, an aura sprite about a third. Big pixels on a small sprite look like a mistake.
 
 Meshes, written `<shape>_<sprite>`, unit size 1 block at scale 1 and centred on the display. `cross` is two quads crossed (always readable from the side). `tube8` and `tube16` are open prisms 16 high. `cone` and `dome` are stepped rings. Scale in x and z for width, y for length.
-- cross: beam_core flame aurora bolt_a bolt_b orb_soft wisp comet_tail shard figure
+- cross: beam_core flame aurora bolt_a bolt_b orb_soft wisp comet_tail shard glitch_blocks motes
 - tube8: beam_core aurora scanline_grid bolt_a flame glitch_blocks
 - tube16: beam_core aurora flame
 - cone: flame beam_core aurora scanline_grid

@@ -45,7 +45,7 @@ public final class Lullaby {
 		// Wind-up: the lid opens, a lace circle spreads and the first notes climb.
 		Fx.circle(level, origin, 4.5, Care.PINK, WIND + 20);
 		Fx.ring(level, origin, RADIUS, Care.CREAM, WIND + 10, "care_lace");
-		Fx.burst(level, origin.add(0, 1.6, 0), 1.2, Care.PINK, 8, 20, "care_note");
+		Fx.burst(level, origin.add(0, 1.6, 0), 1.2, Care.PINK, 8, 20, "wisp");
 		Sfx.risingChime(level, origin, 5, 3, 0.7f);
 
 		// Strike: the tune starts. Each listener is turned away and walks.
@@ -75,7 +75,7 @@ public final class Lullaby {
 			Tasks.Handle notes = Tasks.every(8, () -> {
 				for (LivingEntity enemy : hearers) {
 					if (enemy.isAlive()) {
-						Fx.burst(level, Care.chest(enemy).add(0, 0.6, 0), 0.5, Care.PINK, 2, 16, "care_note");
+						Fx.burst(level, Care.chest(enemy).add(0, 0.6, 0), 0.5, Care.PINK, 2, 16, "wisp");
 					}
 				}
 			});
@@ -90,14 +90,14 @@ public final class Lullaby {
 				}
 				Sfx.play(level, origin, SoundEvents.NOTE_BLOCK_BELL.value(), 1.2f, 0.8f);
 			});
-			// Aftermath: the last note, then hearts where the music stopped.
+			// Aftermath: the last wisp, then motes where the song stopped.
 			Tasks.later(WALK_TICKS + 10, () -> {
 				for (LivingEntity enemy : hearers) {
 					if (!enemy.isAlive() || player.isRemoved()) {
 						continue;
 					}
 					Damage.deal(enemy, player, Hit.ability(base, 0).ignoringIFrames());
-					Fx.burst(level, Care.chest(enemy), 0.9, Care.ROSE, 4, 18, "care_heart");
+					Fx.burst(level, Care.chest(enemy), 0.9, Care.ROSE, 4, 18, "mote");
 					Fx.ring(level, enemy.position(), 1.4, Care.GOLD, 14, "ring_double");
 				}
 				Fx.ring(level, origin, 5, Care.PINK, 20, "ring_dotted");

@@ -16,7 +16,7 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.phys.Vec3;
 
-/** N-45-FM "Fog in a Matchbox" (relic): a fog bank in a box that will not shut. Hurt, you slide the drawer and it all comes out. */
+/** Fog in a Matchbox (relic): a fog bank in a box that will not shut. Hurt, you slide the drawer and it all comes out. */
 public final class FogMatchbox {
 	public static final String ID = "n_45_fm";
 

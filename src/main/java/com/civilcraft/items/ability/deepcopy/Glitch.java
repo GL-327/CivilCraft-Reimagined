@@ -15,8 +15,8 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * The look of a failing scan, shared by every deep copy item: blocks that flicker on and off, a grid that sweeps the ground and a figure
- * standing a hand away from its own echo. Everything is a packet-only scene with a lifetime, so nothing is left behind.
+ * The look of a failing scan, shared by every deep copy item: blocks that flicker on and off, a grid that sweeps the ground and a slab
+ * of broken blocks standing a hand away from its own echo. Everything is a packet-only scene with a lifetime, so nothing is left behind.
  */
 public final class Glitch {
 	public static final int CYAN = 0x5FF3FF;
@@ -95,31 +95,31 @@ public final class Glitch {
 		return scene.lifetime(t + 1).start();
 	}
 
-	/** A standing figure and a second one a hand away that jumps between two offsets, as a bad scan doubles an edge. */
+	/** A standing slab of broken blocks and a second one a hand away that jumps between two offsets, as a bad scan doubles an edge. */
 	public static Scene echo(ServerLevel level, Vec3 pos, float yaw, double height, int rgb, int ticks) {
 		int t = Math.max(6, ticks);
 		float h = (float) Math.max(1.0, height) * 1.05f;
 		Scene scene = Scene.at(level, pos).budget(SceneVfx.Kind.COSMETIC, 2);
 		int soft = dim(rgb, 0.6);
-		ItemDisplayElement body = piece(scene, "cross_figure", rgb, figure(yaw, h, 0, 0, 0.1f));
-		ItemDisplayElement twin = piece(scene, "cross_figure", soft, figure(yaw, h, 0.28, 0.1, 0.1f));
+		ItemDisplayElement body = piece(scene, "cross_glitch_blocks", rgb, slab(yaw, h, 0, 0, 0.1f));
+		ItemDisplayElement twin = piece(scene, "cross_glitch_blocks", soft, slab(yaw, h, 0.28, 0.1, 0.1f));
 		scene.at(1, () -> {
-			scene.tween(body, figure(yaw, h, 0, 0, 1f), 2);
-			scene.tween(twin, figure(yaw, h, 0.28, 0.1, 1f), 2);
+			scene.tween(body, slab(yaw, h, 0, 0, 1f), 2);
+			scene.tween(twin, slab(yaw, h, 0.28, 0.1, 1f), 2);
 		});
 		scene.every(2, () -> {
 			int frame = scene.age() / 2;
 			boolean far = frame % 3 == 0;
-			scene.tween(twin, figure(yaw, h, far ? -0.3 : 0.28, far ? -0.12 : 0.1, frame % 4 == 3 ? 0.02f : 1f), 1);
-			scene.tween(body, figure(yaw, h, 0, 0, frame % 5 == 4 ? 0.02f : 1f), 1);
+			scene.tween(twin, slab(yaw, h, far ? -0.3 : 0.28, far ? -0.12 : 0.1, frame % 4 == 3 ? 0.02f : 1f), 1);
+			scene.tween(body, slab(yaw, h, 0, 0, frame % 5 == 4 ? 0.02f : 1f), 1);
 		});
 		scene.at(Math.max(2, t - 6), () -> {
-			body.setItem(Fx.stack("cross_figure", dim(rgb, 0.5)));
-			twin.setItem(Fx.stack("cross_figure", dim(rgb, 0.3)));
+			body.setItem(Fx.stack("cross_glitch_blocks", dim(rgb, 0.5)));
+			twin.setItem(Fx.stack("cross_glitch_blocks", dim(rgb, 0.3)));
 		});
 		scene.at(Math.max(3, t - 3), () -> {
-			scene.tween(body, figure(yaw, h, 0, 0, 0.05f), 3);
-			scene.tween(twin, figure(yaw, h, 0.5, 0.2, 0.05f), 3);
+			scene.tween(body, slab(yaw, h, 0, 0, 0.05f), 3);
+			scene.tween(twin, slab(yaw, h, 0.5, 0.2, 0.05f), 3);
 		});
 		return scene.lifetime(t + 1).start();
 	}
@@ -175,7 +175,7 @@ public final class Glitch {
 		return Xf.at(dx, lift, dz).rotY(-yaw).rotX(90).scale(width, length, 1);
 	}
 
-	private static Xf figure(float yaw, float height, double sideways, double back, float size) {
+	private static Xf slab(float yaw, float height, double sideways, double back, float size) {
 		double cos = Math.cos(Math.toRadians(yaw));
 		double sin = Math.sin(Math.toRadians(yaw));
 		return Xf.at(cos * sideways - sin * back, height * 0.5, sin * sideways + cos * back).rotY(-yaw).scale(FIGURE_WIDTH * size, height * size, FIGURE_WIDTH * size);

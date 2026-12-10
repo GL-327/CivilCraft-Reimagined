@@ -32,7 +32,7 @@ final class UnderstudyFx {
 
 	/** Lamp colours: the four damage kinds, then lunge, slam, wound and true damage. */
 	private static final int[] LAMP = {0xFF4433, 0xFFD23A, 0xB04CFF, 0xF2F2F2, 0xFF8A2A, 0x35D6C4, 0x6BE04A, 0x4A86FF};
-	private static final String[] BURST = {"ember", "spark", "star4", "feather"};
+	private static final String[] BURST = {"ember", "spark", "star4", "fleck"};
 	private static final float LAMP_BASE = 0.14f;
 	private static final float LAMP_STEP = 0.05f;
 	private static final double HALF = 1.9;
@@ -227,7 +227,7 @@ final class UnderstudyFx {
 	void despawn() {
 		Vec3 feet = boss.position();
 		Fx.pillar(level, feet, 12, 1.4, PAPER, 30);
-		Fx.burst(level, feet.add(0, BODY * 0.5, 0), 3, PAPER, 20, 28, "feather");
+		Fx.burst(level, feet.add(0, BODY * 0.5, 0), 3, PAPER, 20, 28, "fleck");
 		Fx.ring(level, feet, 4, PAPER, 20, "ring_clean");
 		play(SoundEvents.BEACON_DEACTIVATE, 1.4f, 0.7f);
 	}

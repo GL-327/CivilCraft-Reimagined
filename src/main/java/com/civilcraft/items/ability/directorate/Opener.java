@@ -136,7 +136,7 @@ public final class Opener {
 			}
 			List<Scene> scenes = List.of(
 				Fx.aura(enemy, weak.colour, TICKS, weak.mark),
-				Dais.flatOn(enemy, "circle_registration", weak.colour, 0.5f, 2.4f, 8, TICKS, 3));
+				Dais.flatOn(enemy, "circle_runes", weak.colour, 0.5f, 2.4f, 8, TICKS, 3));
 			Found found = new Found(player.getUUID(), weak, Tasks.tick() + TICKS, scenes);
 			FOUND.put(enemy.getUUID(), found);
 			Fx.pillar(level, enemy.position(), 5, 0.5, weak.colour, 14);

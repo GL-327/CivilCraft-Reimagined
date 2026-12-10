@@ -1,0 +1,6 @@
+{
+	"parent": "minecraft:item/generated",
+	"textures": {
+		"layer0": "civilcraft:item/armor/hermes_shoes_boots"
+	}
+}

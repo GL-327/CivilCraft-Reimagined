@@ -51,7 +51,7 @@ public final class Config {
 	public int deathNoteMinutes = 15;
 	/** Fee when a Credit Note is redeemed by someone other than the player it was issued to. */
 	public int noteFeePercent = 5;
-	/** How close a player must stand to a Banker or Shopkeeper for /withdraw and /sell. */
+	/** How close a player must stand to a Banker for /withdraw. */
 	public int serviceRadius = 8;
 	public int shopDailyCap = 3_200;
 	public int shopOverCapPercent = 50;
@@ -228,6 +228,8 @@ public final class Config {
 	public boolean assistantElementLines = true;
 	/** Whether she paces to and fro beside the hotbar while the model takes its time over an answer. */
 	public boolean assistantPace = true;
+	/** M.I.C.A and Drius rest in the chip: nobody sees or hears them unless an admin wakes them for themselves with /mica. See Rest. */
+	public boolean assistantResting = true;
 	/** Whether she grows uneasy about her player deep in the copies or where fidelity is low, and now and then flickers. */
 	public boolean assistantDread = true;
 	/** Whether she has a word when her player's town changes tier, and warns them of a siege owed to it before the night it comes. */

@@ -19,7 +19,7 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.phys.Vec3;
 
-/** N-43-TH "Long Thread": a needle that came through trailing a thread far longer than it should be. The thread ties enemies into one body. */
+/** Long Thread: a needle that came through trailing a thread far longer than it should be. The thread ties enemies into one body. */
 public final class LongThread {
 	public static final String ID = "n_43_th";
 

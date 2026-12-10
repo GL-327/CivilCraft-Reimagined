@@ -87,7 +87,7 @@ public final class Carry {
 
 		// Wind-up: what the blade kept rises off you as a column of light.
 		Fx.pillar(level, player.position(), 9, 0.7, Rite.PALE, PILLAR + 8);
-		Fx.burst(level, Rite.chest(player), 1.0, Rite.WHITE, 12, 22, "feather");
+		Fx.burst(level, Rite.chest(player), 1.0, Rite.WHITE, 12, 22, "fleck");
 		Sfx.risingChime(level, player.position(), 4, 3, 0.8f);
 
 		// Strike: a comet of it comes down on the one you chose.
@@ -101,7 +101,7 @@ public final class Carry {
 			Sfx.play(level, at, SoundEvents.LIGHTNING_BOLT_THUNDER, 0.8f, 1.6f);
 			// Aftermath: a ring spreads and the feathers it shook loose come down.
 			Fx.ring(level, at, 3.5, Rite.GOLD, 18, "ring_double");
-			Fx.burst(level, at.add(0, 1, 0), 2.2, Rite.WHITE, 14, 26, "feather");
+			Fx.burst(level, at.add(0, 1, 0), 2.2, Rite.WHITE, 14, 26, "fleck");
 		});
 		return true;
 	}

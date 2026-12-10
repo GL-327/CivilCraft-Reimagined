@@ -28,7 +28,7 @@ final class RelicCurator {
 			int slayer = Relics.bestSlayerLevel(player);
 			Slots.Step next = Slots.next(slots);
 			set(11, Icon.of(Items.ECHO_SHARD).name("&dYour bag: " + slots + " slots")
-				.lore("&7Collection tiers: &f" + (tiers == Integer.MAX_VALUE ? "all" : Txt.num(tiers)), "&7Best slayer level: &f" + slayer));
+				.lore("&7Collection tiers: &f" + (tiers == Integer.MAX_VALUE ? "all" : Txt.num(tiers)), "&7Best bounty level: &f" + slayer));
 			if (next == null) {
 				set(15, Icon.of(Items.STAINED_GLASS_PANE.lime()).name("&aYour bag is full size"));
 			} else if (!Slots.unlocked(next, tiers, slayer)) {
@@ -42,7 +42,7 @@ final class RelicCurator {
 		}
 
 		private String needs(Slots.Step step) {
-			return "&7Needs " + step.collectionTiers() + " collection tiers" + (step.slayerLevel() > 0 ? " and slayer level " + step.slayerLevel() : "")
+			return "&7Needs " + step.collectionTiers() + " collection tiers" + (step.slayerLevel() > 0 ? " and bounty level " + step.slayerLevel() : "")
 				+ ", &6" + Txt.num(step.cost()) + " coins";
 		}
 

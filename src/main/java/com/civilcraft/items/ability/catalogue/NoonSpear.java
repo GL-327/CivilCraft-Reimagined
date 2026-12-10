@@ -15,7 +15,7 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.phys.Vec3;
 
-/** N-40-SB "Noon Spear": a ray of sunlight stood up straight. It goes through everything in a line, then comes back along it. */
+/** Noon Spear: a ray of sunlight stood up straight. It goes through everything in a line, then comes back along it. */
 public final class NoonSpear {
 	public static final String ID = "n_40_sb";
 

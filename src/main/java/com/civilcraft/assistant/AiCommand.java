@@ -106,6 +106,10 @@ final class AiCommand {
 		});
 		CommandRegistrationCallback.EVENT.register((dispatcher, buildContext, selection) -> {
 			dispatcher.register(Commands.literal("ai").requires(source -> {
+				// At rest she is not offered at all, except to an admin who woke her.
+				if (source.getPlayer() != null && !Rest.awake(source.getPlayer())) {
+					return false;
+				}
 				// Anything typed to her counts as speaking to her, so a quiet M.I.C.A still answers it.
 				if (source.getPlayer() != null) {
 					Assistant.touched(source.getPlayer());
@@ -113,7 +117,7 @@ final class AiCommand {
 				return true;
 			})
 				.executes(context -> {
-					Assistant.say(context.getSource().getPlayerOrException(), "Ask me anything. Try /ai how do slayers work.");
+					Assistant.say(context.getSource().getPlayerOrException(), "Ask me anything. Try /ai how do bounties work.");
 					return 1;
 				})
 				.then(Commands.literal("tips")
@@ -166,6 +170,7 @@ final class AiCommand {
 					return 1;
 				})));
 			dispatcher.register(Commands.literal("drius")
+				.requires(source -> source.getPlayer() == null || Rest.awake(source.getPlayer()))
 				.executes(context -> {
 					ServerPlayer player = context.getSource().getPlayerOrException();
 					player.sendSystemMessage(Txt.of(Assistant.driusAvailable(player) ? Persona.DRIUS.prefix() + "State your query, wearer." : NOT_INSTALLED));

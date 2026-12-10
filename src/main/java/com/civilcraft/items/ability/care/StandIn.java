@@ -90,7 +90,7 @@ public final class StandIn {
 		if (attacker != null && attacker.isAlive() && Gear.enemies(player).test(attacker)) {
 			Damage.knockback(attacker, plush.pos, 1.2);
 			Damage.deal(attacker, player, Hit.ability(Damage.meleeBase(player) * THUMP, 0).ignoringIFrames());
-			Fx.burst(level, Care.chest(attacker), 0.6, Care.PINK, 3, 12, "care_heart");
+			Fx.burst(level, Care.chest(attacker), 0.6, Care.PINK, 3, 12, "mote");
 		}
 		if (plush.left <= 0) {
 			finish(player, plush);
@@ -106,7 +106,7 @@ public final class StandIn {
 			plush.scene.stop();
 		}
 		ServerLevel level = player.level();
-		Fx.burst(level, plush.pos.add(0, 1, 0), 1.6, Care.PINK, 14, 26, "care_heart");
+		Fx.burst(level, plush.pos.add(0, 1, 0), 1.6, Care.PINK, 14, 26, "mote");
 		Fx.ring(level, plush.pos, 3, Care.GOLD, 18, "care_lace");
 		Sfx.play(level, plush.pos, SoundEvents.AMETHYST_BLOCK_CHIME, 1.2f, 1.4f);
 		if (!player.isRemoved() && player.isAlive()) {
@@ -134,11 +134,11 @@ public final class StandIn {
 		Fx.burst(level, pos.add(0, 0.4, 0), 1.0, Care.CREAM, 10, 18, "smoke_puff");
 		Sfx.play(level, pos, SoundEvents.WOOL_PLACE, 1.4f, 0.6f);
 
-		// Strike: the bear pops up beside you, wearing a bow, and plants itself.
+		// Strike: a column of stuffing rises beside you, tied with a knot, and plants itself.
 		Scene scene = Scene.at(level, pos).budget(SceneVfx.Kind.COSMETIC, 3);
-		plush.body = scene.add(Displays.billboard(Displays.fullBright(Displays.item(Fx.stack("figure", Care.PINK), Xf.at(0, 0.2, 0).scale(0.2f))), Display.BillboardConstraints.VERTICAL));
-		ItemDisplayElement bow = scene.add(Displays.billboard(Displays.fullBright(Displays.item(Fx.stack("care_bow", Care.ROSE), Xf.at(0, 1.3, 0).scale(0.1f))), Display.BillboardConstraints.CENTER));
-		ItemDisplayElement heart = scene.add(Displays.billboard(Displays.fullBright(Displays.item(Fx.stack("care_heart", Care.ROSE), Xf.at(0, 2.2, 0).scale(0.1f))), Display.BillboardConstraints.CENTER));
+		plush.body = scene.add(Displays.billboard(Displays.fullBright(Displays.item(Fx.stack("plume", Care.PINK), Xf.at(0, 0.2, 0).scale(0.2f))), Display.BillboardConstraints.VERTICAL));
+		ItemDisplayElement bow = scene.add(Displays.billboard(Displays.fullBright(Displays.item(Fx.stack("stitch_knot", Care.ROSE), Xf.at(0, 1.3, 0).scale(0.1f))), Display.BillboardConstraints.CENTER));
+		ItemDisplayElement heart = scene.add(Displays.billboard(Displays.fullBright(Displays.item(Fx.stack("mote", Care.ROSE), Xf.at(0, 2.2, 0).scale(0.1f))), Display.BillboardConstraints.CENTER));
 		scene.at(2, () -> {
 			scene.tween(plush.body, Xf.at(0, 0.95, 0).scale(1.6f), 6);
 			scene.tween(bow, Xf.at(0, 1.35, 0.1).scale(0.6f), 6);

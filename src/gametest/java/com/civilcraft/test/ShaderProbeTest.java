@@ -18,6 +18,8 @@ public class ShaderProbeTest implements FabricClientGameTest {
 		try (TestSingleplayerContext world = context.worldBuilder().create()) {
 			TestServerContext server = world.getServer();
 			world.getConnection().waitForChunksRender();
+			// She rests unless an admin wakes her.
+			server.runCommand("execute as @a run mica");
 			server.runCommand("time set noon");
 			context.waitTicks(200);
 			server.runOnServer(s -> s.getPlayerList().getPlayers().forEach(ServerPlayer::closeContainer));

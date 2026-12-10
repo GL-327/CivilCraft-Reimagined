@@ -104,7 +104,7 @@ public final class Lancet {
 				donor.removeEffect(effect.getEffect());
 			}
 			Fx.beam(level, Rite.chest(donor), Rite.chest(player), Rite.SICK, FLIGHT);
-			Fx.burst(level, Rite.chest(donor), 1.4, Rite.WHITE, 8, 14, "feather");
+			Fx.burst(level, Rite.chest(donor), 1.4, Rite.WHITE, 8, 14, "fleck");
 			if (donor != player) {
 				Damage.heal(donor, donor.getMaxHealth() * RELIEF);
 			}
@@ -117,7 +117,7 @@ public final class Lancet {
 			}
 			Fx.bolt(level, Rite.chest(player), Rite.chest(enemy), Rite.SICK, 8);
 			Fx.impact(level, enemy.position(), 1.2, Rite.SICK);
-			Fx.burst(level, Rite.chest(enemy), 1.2, Rite.SOOT, 10, 16, "feather");
+			Fx.burst(level, Rite.chest(enemy), 1.2, Rite.SOOT, 10, 16, "fleck");
 			Sfx.play(level, enemy.position(), SoundEvents.SCULK_CATALYST_BLOOM, 1.0f, 1.3f);
 			for (MobEffectInstance effect : taken) {
 				enemy.addEffect(new MobEffectInstance(effect.getEffect(), carried(effect.getDuration()), effect.getAmplifier(), effect.isAmbient(), true));

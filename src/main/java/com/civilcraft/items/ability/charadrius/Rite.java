@@ -42,13 +42,13 @@ final class Rite {
 		return r << 16 | g << 8 | b;
 	}
 
-	/** An eye that opens at {@code pos}, looks for a while and closes. It always faces the viewer. */
-	static Scene eye(ServerLevel level, Vec3 pos, int rgb, int ticks) {
+	/** A sigil that opens at {@code pos}, holds for a while and closes. It always faces the viewer. */
+	static Scene sigil(ServerLevel level, Vec3 pos, int rgb, int ticks) {
 		Scene scene = Scene.at(level, pos).budget(SceneVfx.Kind.COSMETIC, 1);
-		ItemDisplayElement eye = scene.add(Displays.billboard(Displays.fullBright(Displays.item(Fx.stack("eye", rgb), Xf.identity().scale(0.1f))),
+		ItemDisplayElement mark = scene.add(Displays.billboard(Displays.fullBright(Displays.item(Fx.stack("sigil", rgb), Xf.identity().scale(0.1f))),
 			Display.BillboardConstraints.CENTER));
-		scene.at(1, () -> scene.tween(eye, Xf.identity().scale(1.6f), 8));
-		scene.at(Math.max(3, ticks - 6), () -> scene.tween(eye, Xf.identity().scale(0.05f), 6));
+		scene.at(1, () -> scene.tween(mark, Xf.identity().scale(1.6f), 8));
+		scene.at(Math.max(3, ticks - 6), () -> scene.tween(mark, Xf.identity().scale(0.05f), 6));
 		return scene.lifetime(ticks).start();
 	}
 }

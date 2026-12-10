@@ -75,8 +75,8 @@ public final class Pack {
 	}
 
 	private static JsonObject itemModel(Look look) {
-		if (look.model() != null) {
-			return plain(Ids.of("item/" + look.model()), look);
+		if (look.shownModel() != null) {
+			return plain(Ids.of("item/" + look.shownModel()), look);
 		}
 		Identifier base = BuiltInRegistries.ITEM.getKey(look.base());
 		if (look.base() == Items.BOW) {

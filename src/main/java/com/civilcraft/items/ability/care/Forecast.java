@@ -65,7 +65,7 @@ public final class Forecast {
 			hand.left--;
 			hand.softened++;
 			Fx.ring(player.level(), player.position(), 1.8, Care.GOLD, 12, "ring_double");
-			Fx.burst(player.level(), Care.chest(player), 0.8, Care.CREAM, 4, 14, "care_heart");
+			Fx.burst(player.level(), Care.chest(player), 0.8, Care.CREAM, 4, 14, "mote");
 			Care.tell(player, foretold ? "Foretold, and softened" : "Softened");
 			Tasks.later(1, () -> {
 				if (hand.left <= 0) {
@@ -86,7 +86,7 @@ public final class Forecast {
 		LivingEntity next = Gear.nearestEnemy(player, player.position(), 16);
 		hand.next = next;
 		if (next != null) {
-			hand.mark = Fx.aura(next, Care.GOLD, 0, "eye");
+			hand.mark = Fx.aura(next, Care.GOLD, 0, "sigil");
 			Care.tell(player, "Next: " + next.getType().getDescription().getString());
 		}
 	}
@@ -102,7 +102,7 @@ public final class Forecast {
 			hand.mark = null;
 		}
 		ServerLevel level = player.level();
-		Fx.burst(level, Care.chest(player), 1.4, Care.PINK, 10, 24, "care_heart");
+		Fx.burst(level, Care.chest(player), 1.4, Care.PINK, 10, 24, "mote");
 		Sfx.play(level, player.position(), SoundEvents.AMETHYST_BLOCK_CHIME, 1.0f, 1.8f);
 		if (player.isAlive() && !player.isRemoved()) {
 			Damage.heal(player, player.getMaxHealth() * MEND * hand.softened);
@@ -138,7 +138,7 @@ public final class Forecast {
 			}
 		});
 
-		// Aftermath: out of time, the card turns into hearts.
+		// Aftermath: out of time, the card turns into warm motes.
 		Tasks.later(TICKS, () -> {
 			again.cancel();
 			if (hand.until != 0 && hand.until <= Tasks.tick() + 1) {

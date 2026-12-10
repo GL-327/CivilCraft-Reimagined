@@ -32,16 +32,16 @@ public final class Wardrobe {
 
 	/** Once a second while all four pieces of Ribbonwrap are worn. */
 	public static void ribbonwrap(ServerPlayer player) {
-		aura(player, RIBBONWRAP, Care.PINK, "care_bow");
+		aura(player, RIBBONWRAP, Care.PINK, "care_curl");
 		if (player.getHealth() < player.getMaxHealth() * WARM_BELOW) {
 			Damage.heal(player, player.getMaxHealth() * WARM_HEAL);
-			Fx.burst(player.level(), Care.chest(player), 0.8, Care.ROSE, 3, 16, "care_heart");
+			Fx.burst(player.level(), Care.chest(player), 0.8, Care.ROSE, 3, 16, "mote");
 		}
 	}
 
 	/** Once a second while all four pieces of Postmark are worn. */
 	public static void postmark(ServerPlayer player) {
-		aura(player, POSTMARK, Care.GOLD, "care_note");
+		aura(player, POSTMARK, Care.GOLD, "sigil");
 		int[] beat = BEAT.get(player);
 		if (++beat[0] % DELIVER_EVERY == 0) {
 			Buffs.give(player, "postmark_run", StatMap.of(SPEED, DELIVER_SPEED), DELIVER_TICKS);

@@ -58,7 +58,7 @@ public final class Skipstep {
 		// Wind-up: copies of you stand in the ring and the first step is marked on the air.
 		Fx.circle(level, start, 1.8, Strange.TEAL, WIND + 12);
 		Fx.afterimage(player, Strange.TEAL, 14);
-		Fx.burst(level, start.add(0, 1.2, 0), 0.9, Strange.TEAL, 5, 14, "step_stair");
+		Fx.burst(level, start.add(0, 1.2, 0), 0.9, Strange.TEAL, 5, 14, "shard");
 		Sfx.play(level, start, SoundEvents.ENDERMAN_TELEPORT, 0.9f, 1.8f);
 
 		// Strike: one short skip at a time, a cut at the end of each.
@@ -82,7 +82,7 @@ public final class Skipstep {
 					struck.add(target);
 				}
 				Fx.slash(level, Strange.chest(target), Strange.yawTo(from, target.position()), 70 + 40 * hop, 2.8, Strange.TEAL, 8, "slash_thin");
-				Fx.burst(level, spot.add(0, 1, 0), 0.8, Strange.ICE, 4, 12, "step_stair");
+				Fx.burst(level, spot.add(0, 1, 0), 0.8, Strange.ICE, 4, 12, "shard");
 				Sfx.play(level, spot, SoundEvents.PLAYER_ATTACK_SWEEP, 1.0f, 1.5f + 0.15f * hop);
 			});
 		}
@@ -115,7 +115,7 @@ public final class Skipstep {
 		// Aftermath: where you ended, the air keeps the steps for a moment.
 		Tasks.later(late + 3, () -> {
 			Vec3 end = player.position();
-			Fx.burst(level, end.add(0, 1, 0), 1.6, Strange.TEAL, 10, 20, "step_stair");
+			Fx.burst(level, end.add(0, 1, 0), 1.6, Strange.TEAL, 10, 20, "shard");
 			Fx.shards(level, end, 1.8, Strange.ICE, 8, 14);
 		});
 		return true;

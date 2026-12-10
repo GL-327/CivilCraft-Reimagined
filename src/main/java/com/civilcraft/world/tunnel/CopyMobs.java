@@ -7,6 +7,7 @@ import com.civilcraft.mobs.Loot;
 import com.civilcraft.mobs.MobProfile;
 import com.civilcraft.mobs.MobTiers;
 import com.civilcraft.mobs.Mobs;
+import com.civilcraft.mobs.SpawnLevel;
 import com.civilcraft.stats.damage.DamageEvents;
 import com.civilcraft.world.capitol.Capitol;
 import java.util.ArrayList;
@@ -59,6 +60,9 @@ final class CopyMobs {
 	private static final String HEAD_TAG = "cc_odd_head";
 	private static final String RIDER_TAG = "cc_odd_rider";
 	private static final double CLIMB = 0.45;
+	/** How far below and above the depth's own level the players near a spawn can move it. */
+	private static final int BELOW = 4;
+	private static final int ABOVE = 12;
 	private static final int RESTLESS_PERIOD = 10;
 	private static final double AWAKE_RANGE = 32;
 	private static final List<Item> HEADS = List.of(Items.CARVED_PUMPKIN, Items.OAK_LEAVES, Items.SPONGE, Items.DIRT, Items.GLASS,
@@ -100,7 +104,9 @@ final class CopyMobs {
 		double distance = distance(mob);
 		double wear = Depth.wear(copy, distance);
 		RandomSource random = mob.getRandom();
-		int mobLevel = Math.clamp(Math.round(Depth.mobLevel(copy) + 6 * Math.min(1, distance / 8_000)) + random.nextInt(5) - 2, 1, 250);
+		double place = Depth.mobLevel(copy) + 6 * Math.min(1, distance / 8_000);
+		int lowest = Math.max(1, (int) Math.round(place) - BELOW), highest = Math.min(250, (int) Math.round(place) + ABOVE);
+		int mobLevel = SpawnLevel.pick(place, lowest, highest, Mobs.playerTarget(level, mob.position()), random);
 		EntitySpawnReason reason = mob.spawnReason();
 		int cap = reason == EntitySpawnReason.SPAWNER || reason == EntitySpawnReason.TRIAL_SPAWNER || reason == EntitySpawnReason.EVENT ? 1 : MobTiers.MAX;
 		int tier = 0;

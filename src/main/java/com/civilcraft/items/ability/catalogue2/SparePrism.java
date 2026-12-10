@@ -16,7 +16,7 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 
-/** N-47-RB "Spare Rainbow": one rainbow that was kept whole and went solid. Drawn, it splits the light into seven rays and each does its own thing. */
+/** Spare Rainbow: one rainbow that was kept whole and went solid. Drawn, it splits the light into seven rays and each does its own thing. */
 public final class SparePrism {
 	public static final String ID = "n_47_rb";
 

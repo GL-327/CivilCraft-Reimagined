@@ -17,7 +17,7 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.phys.Vec3;
 
-/** N-08-RP "Replay": the sword keeps the hits it lands and can play them all back at once. */
+/** Replay: the sword keeps the hits it lands and can play them all back at once. */
 public final class Replay {
 	public static final String ID = "n_08_rp";
 

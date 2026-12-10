@@ -52,7 +52,7 @@ final class KnowledgeBuilder {
 		Map.entry("skills", "shows your skills and their perks"),
 		Map.entry("collections", "shows your collections"),
 		Map.entry("bestiary", "shows the mobs you have hunted"),
-		Map.entry("slayer", "lists the slayer families and your levels"),
+		Map.entry("bounty", "shows the bounty board: the seven specimens, your levels and any pay you are owed"),
 		Map.entry("pets", "lists your pets"),
 		Map.entry("relics", "opens your relic bag"),
 		Map.entry("records", "opens the paperwork you have found"),
@@ -165,7 +165,7 @@ final class KnowledgeBuilder {
 		return switch (source) {
 			case CRAFTED -> "It is crafted";
 			case MOB_DROP -> "It drops from mobs";
-			case SLAYER -> "It comes from slayer bosses";
+			case SLAYER -> "It comes from bounty specimens";
 			case BOSS -> "It drops from bosses";
 			case FISHING -> "It is fished up";
 			case SHOP -> "It is sold in shops";
@@ -188,9 +188,9 @@ final class KnowledgeBuilder {
 	}
 
 	private static void slayers(List<Fact> out) {
-		out.add(fact("Slayer quests", "Start one at a Slayer Altar: pay the fee, kill that family of mob to charge the altar, then the boss comes. /slayer lists the families. Tier 2 and up need slayer level " + SlayerFamily.TIER_TWO_LEVEL + " in that family."));
+		out.add(fact("Bounties", "Bounties are containment contracts on the seven specimens. Sign one at a Bounty Altar and pay the fee, then kill that kind of mob near you to charge it. Once charged, stand on open ground and the specimen comes. Pay waits on the board until you collect it. /bounty shows the board. Tier 2 needs bounty level " + SlayerFamily.TIER_TWO_LEVEL + " in that family."));
 		for (SlayerFamily family : Slayers.families()) {
-			StringBuilder text = new StringBuilder(family.designation() + ", folk name " + family.name() + " Slayer, boss " + family.boss() + ".");
+			StringBuilder text = new StringBuilder(family.designation() + ", the " + family.name() + " bounty, filed as " + family.boss() + ".");
 			for (SlayerTier tier : family.tiers()) {
 				text.append(" Tier ").append(tier.number()).append(": fee ").append(tier.fee()).append(" coins, ").append(tier.kills()).append(" kills to charge.");
 			}
@@ -202,7 +202,7 @@ final class KnowledgeBuilder {
 			if (slayer != null) {
 				text.append(' ').append(slayer).append('.');
 			}
-			out.add(fact(family.name() + " Slayer", text.toString()));
+			out.add(fact(family.name() + " bounty", text.toString()));
 		}
 	}
 
@@ -233,7 +233,7 @@ final class KnowledgeBuilder {
 
 	private static void world(List<Fact> out) {
 		out.add(fact("Odd finds", "Tiered creatures out past the Capitol Lands sometimes carry an ordinary thing that is slightly off: a Seedless Apple, a Cold Candle, "
-			+ "a Thirteen-Hour Clock, a Faceless Portrait. The further out, the stranger the find. They are safe to keep and a Shopkeeper buys them with /sell."));
+			+ "a Thirteen-Hour Clock, a Faceless Portrait. The further out, the stranger the find. They are safe to keep and the site stores buy them with /sell."));
 		StringBuilder rings = new StringBuilder();
 		for (Danger.Ring ring : Danger.RINGS) {
 			rings.append(ring.name()).append(" starts ").append((int) ring.from()).append(" blocks from spawn, fidelity ").append(Danger.fidelity(ring.from()))
@@ -307,7 +307,7 @@ final class KnowledgeBuilder {
 
 	private static void economy(List<Fact> out) {
 		Config c = Config.get();
-		out.add(fact("Coins and purse", "Your coins sit in the purse on the sidebar. /bal shows them, /pay sends them, /sell turns items into coins near a Shopkeeper. Starting purse " + c.startingPurse + "."));
+		out.add(fact("Coins and purse", "Your coins sit in the purse on the sidebar. /bal shows them, /pay sends them, /sell turns plain items into coins from anywhere and /shop opens the site stores. Starting purse " + c.startingPurse + "."));
 		StringBuilder tiers = new StringBuilder();
 		for (BankTier tier : BankTier.values()) {
 			tiers.append(tier.label).append(" holds ").append(tier.depositCap).append(" (").append(tier.requirement).append("). ");

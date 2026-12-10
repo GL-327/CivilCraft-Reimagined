@@ -101,7 +101,7 @@ public final class Stand {
 		Fx.circle(level, from, 1.5, Smoke.ASH, 16);
 		Fx.afterimage(player, Smoke.SMOKE, 30);
 		Sfx.play(level, from, SoundEvents.PHANTOM_FLAP, 1.0f, 0.5f);
-		Scene scene = figure(level, from);
+		Scene scene = column(level, from);
 		Shape shape = new Shape(from, scene);
 		SHAPES.get(player)[0] = shape;
 
@@ -136,12 +136,12 @@ public final class Stand {
 		return true;
 	}
 
-	/** A figure of grey smoke that breathes in place. It always faces the viewer. */
-	private static Scene figure(ServerLevel level, Vec3 at) {
+	/** A column of grey smoke that sways in place. It always faces the viewer. */
+	private static Scene column(ServerLevel level, Vec3 at) {
 		Scene scene = Scene.at(level, at).budget(SceneVfx.Kind.COSMETIC, 3);
-		ItemDisplayElement body = scene.add(Displays.billboard(Displays.fullBright(Displays.item(Fx.stack("figure", Smoke.SMOKE), Xf.at(0, 1.0, 0).scale(1.9f))),
+		ItemDisplayElement body = scene.add(Displays.billboard(Displays.fullBright(Displays.item(Fx.stack("plume", Smoke.SMOKE), Xf.at(0, 1.0, 0).scale(1.9f))),
 			Display.BillboardConstraints.CENTER));
-		ItemDisplayElement edge = scene.add(Displays.billboard(Displays.fullBright(Displays.item(Fx.stack("figure", Smoke.EMBER), Xf.at(0, 1.0, 0).scale(2.1f))),
+		ItemDisplayElement edge = scene.add(Displays.billboard(Displays.fullBright(Displays.item(Fx.stack("plume", Smoke.EMBER), Xf.at(0, 1.0, 0).scale(2.1f))),
 			Display.BillboardConstraints.CENTER));
 		ItemDisplayElement feet = scene.add(Displays.fullBright(Displays.item(Fx.stack("smoke_puff", Smoke.ASH), Xf.at(0, 0.1, 0).rotX(90).scale(1.6f))));
 		scene.every(4, () -> {

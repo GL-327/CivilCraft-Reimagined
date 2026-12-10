@@ -96,7 +96,7 @@ public final class Rigs {
 
 	/** Once a second while all four pieces of Lampwright are worn. */
 	public static void lampwright(ServerPlayer player) {
-		aura(player, LAMPWRIGHT, Deep.GREEN, "growth_sprig");
+		aura(player, LAMPWRIGHT, Deep.GREEN, "spore");
 		ServerLevel level = player.level();
 		BlockPos centre = player.blockPosition();
 		List<BlockPos> young = new ArrayList<>();
@@ -116,7 +116,7 @@ public final class Rigs {
 				BlockState state = level.getBlockState(pos);
 				if (state.getBlock() instanceof CropBlock crop && !crop.isMaxAge(state)) {
 					level.setBlock(pos, crop.getStateForAge(crop.getAge(state) + 1), Block.UPDATE_CLIENTS);
-					Fx.burst(level, Vec3.atCenterOf(pos), 0.5, Deep.MAGENTA, 2, 12, "growth_sprig");
+					Fx.burst(level, Vec3.atCenterOf(pos), 0.5, Deep.MAGENTA, 2, 12, "spore");
 				}
 			}
 		}

@@ -46,13 +46,13 @@ public final class ChipBuffs {
 
 	private static final List<Chip> ALL = List.of(
 		new Chip("reflex_trim", "Reflex Trim", Items.FEATHER, 40_000, StatMap.of(Stat.SPEED, 10),
-			"I shaved a few milliseconds off your reflexes.", "+10 Speed", false),
+			"A few milliseconds come off your reflexes.", "+10 Speed", false),
 		new Chip("pain_filter", "Pain Filter", Items.SHIELD, 60_000, StatMap.of(Stat.DEFENSE, 10),
 			"A little less of it gets through to you now.", "+10 Defense", false),
 		new Chip("pulse_pacing", "Pulse Pacing", Items.GLISTERING_MELON_SLICE, 50_000, StatMap.of(Stat.HEALTH, 20),
-			"I slowed your heart down a notch. It lasts longer.", "+20 Health", false),
+			"Your heart runs a notch slower and lasts longer.", "+20 Health", false),
 		new Chip("aim_assist", "Aim Assist", Items.SPYGLASS, 80_000, StatMap.of(Stat.CRIT_CHANCE, 3),
-			"I nudged your aim. Please do not tell the others.", "+3 Crit Chance", false),
+			"Your aim gets a small nudge from the chip.", "+3 Crit Chance", false),
 		new Chip(ADAPTATION, "Adaptation", Items.ECHO_SHARD, 10_000_000, null,
 			"Lifted from a specimen file. It was already yours.",
 			"Every 5 hits from one kind of attacker: +15% resistance to it, up to 75% (50% against bosses). Hitting the same enemy again and again adds 6% damage a hit, up to 60%. It fades after 8 seconds or when you change target.", true));

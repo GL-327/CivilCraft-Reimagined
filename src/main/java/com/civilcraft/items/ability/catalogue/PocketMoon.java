@@ -26,7 +26,7 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 
-/** N-31-MN "Pocket Moon": a small copy of the moon that can be thrown, left to pull at things, and called home. */
+/** Pocket Moon: a small copy of the moon that can be thrown, left to pull at things, and called home. */
 public final class PocketMoon {
 	public static final String ID = "n_31_mn";
 

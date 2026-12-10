@@ -22,7 +22,7 @@ import net.minecraft.server.level.ServerPlayer;
  * her player costs the most, keeping their display lit costs a little and every question costs a little. When it is gone she
  * lies down where she stands and sleeps, and she stays asleep until she is woken. Asleep she fills twice as fast.
  * <p>
- * The display (the sidebar and the line over the hotbar) is off until the player switches it on, so she is never in the way.
+ * The sidebar is the chip's display and stays lit until the player switches it off. The stat line over the hotbar always shows.
  * In a copy none of this holds: there she is always awake and always beside them, the whole display is lit and nothing drains.
  */
 public final class Power {

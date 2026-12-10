@@ -4,6 +4,7 @@ import com.civilcraft.core.Ids;
 import eu.pb4.polymer.virtualentity.api.elements.ItemDisplayElement;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Display;
@@ -23,31 +24,36 @@ public final class Fx {
 	/** Flat sprites. Each is also an item model, so {@code stack(name, rgb)} works for any of these. */
 	public static final List<String> SPRITES = List.of(
 		"slash_thin", "slash_heavy", "slash_jagged", "slash_cross",
-		"ring_clean", "ring_cracked", "ring_dotted", "ring_double",
-		"circle_registration", "circle_ruler", "circle_dashes", "circle_sectors",
-		"bolt_a", "bolt_b", "bolt_fork", "bolt_seg_a", "bolt_seg_b", "orb_soft", "orb_core", "star4", "spark", "shard", "ray_burst",
-		"smoke_puff", "flame", "ember", "wisp", "beam_core", "portal_swirl", "crack_decal", "feather",
-		"scanline_grid", "glitch_blocks", "aurora", "chain_link", "claw_marks", "footprint", "bite_arc",
-		"comet_head", "comet_tail", "snowflake", "hex_cell", "eye", "halo", "wing", "figure",
-		// Deep gathering
-		"seismic_wave", "sonar_sweep", "growth_sprig", "lamp_bloom", "resin_drop",
-		// Tunnel wreckage
-		"iris_aperture", "hazard_chevron", "ring_segment", "rime_lattice", "weld_flash",
-		// Catalogue two
-		"crest_curl", "rain_streak", "lens_fan", "sheaf", "prism_rays", "stitch_knot",
-		// Care packages
-		"care_bow", "care_heart", "care_note", "care_lace", "care_curl",
-		// Strange game
-		"frame_corners", "step_stair", "size_arrows", "net_knot", "echo_ring");
+		"ring_clean", "ring_cracked", "ring_dotted", "ring_double", "halo", "echo_ring", "seismic_wave", "ring_segment",
+		"care_lace", "net_knot",
+		"circle_runes", "circle_ticks", "circle_dashes", "circle_sectors", "crack_decal", "frame_corners", "size_arrows",
+		"hazard_chevron", "hex_cell", "rime_lattice", "scanline_grid",
+		"bolt_a", "bolt_b", "bolt_fork", "bolt_seg_a", "bolt_seg_b",
+		"orb_soft", "orb_core", "star4", "spark", "ember", "snowflake", "mote", "fleck", "spore", "wisp", "comet_head",
+		"comet_tail", "sigil", "ray_burst", "prism_rays", "lamp_bloom", "weld_flash", "motes",
+		"shard", "chain_link", "claw_marks", "bite_arc", "resin_drop", "chaff", "stitch_knot", "crest_curl",
+		"flame", "smoke_puff", "plume", "beam_core", "aurora", "glitch_blocks", "rain_streak", "portal_swirl", "sonar_sweep",
+		"iris_aperture", "lens_fan", "care_curl");
 
 	/** Mesh items: a shape (cross, tube8, tube16, cone, dome) wearing one sprite. */
 	public static final List<String> MESHES = List.of(
 		"cross_beam_core", "cross_flame", "cross_aurora", "cross_bolt_a", "cross_bolt_b", "cross_orb_soft", "cross_wisp",
-		"cross_comet_tail", "cross_shard", "cross_figure",
+		"cross_comet_tail", "cross_shard", "cross_glitch_blocks", "cross_motes",
 		"tube8_beam_core", "tube8_aurora", "tube8_scanline_grid", "tube8_bolt_a", "tube8_flame", "tube8_glitch_blocks",
 		"tube16_beam_core", "tube16_aurora", "tube16_flame",
 		"cone_flame", "cone_beam_core", "cone_aurora", "cone_scanline_grid",
 		"dome_hex_cell", "dome_scanline_grid", "dome_aurora", "dome_glitch_blocks");
+
+	/**
+	 * Names retired when the sprites were redrawn as pixel art, and what stands in for them now. Effects written against an old
+	 * name still draw something that fits. The people, eyes, hearts, notes, bows and footprints are gone for good.
+	 */
+	public static final Map<String, String> RETIRED = Map.ofEntries(
+		Map.entry("figure", "plume"), Map.entry("cross_figure", "cross_motes"), Map.entry("eye", "sigil"),
+		Map.entry("care_heart", "mote"), Map.entry("care_note", "wisp"), Map.entry("care_bow", "stitch_knot"),
+		Map.entry("footprint", "crack_decal"), Map.entry("wing", "fleck"), Map.entry("feather", "fleck"),
+		Map.entry("growth_sprig", "spore"), Map.entry("sheaf", "chaff"), Map.entry("step_stair", "shard"),
+		Map.entry("circle_registration", "circle_runes"), Map.entry("circle_ruler", "circle_ticks"));
 
 	private static final double GROUND = 0.06;
 	private static final int MAX_BURST = 32;
@@ -58,7 +64,7 @@ public final class Fx {
 	/** An item that shows the named sprite or mesh model tinted by {@code rgb}; the pack maps colour 0 of custom model data to the tint. */
 	public static ItemStack stack(String name, int rgb) {
 		ItemStack stack = new ItemStack(Items.PAPER);
-		stack.set(DataComponents.ITEM_MODEL, Ids.of("fx/" + name));
+		stack.set(DataComponents.ITEM_MODEL, Ids.of("fx/" + RETIRED.getOrDefault(name, name)));
 		stack.set(DataComponents.CUSTOM_MODEL_DATA, new CustomModelData(List.of(), List.of(), List.of(), List.of(rgb & 0xFFFFFF)));
 		return stack;
 	}
@@ -83,37 +89,34 @@ public final class Fx {
 		return sc.lifetime(t + 1).start();
 	}
 
-	/** Spinning ground circle of four counter-rotating layers of marks that opens, holds and folds away. */
+	/** A ground circle: an outer ring of runes and an inner ring of dashes that snap open, turn against each other and fold away. */
 	public static Scene circle(ServerLevel level, Vec3 pos, double radius, int rgb, int ticks) {
-		String[] layers = {"circle_registration", "circle_ruler", "circle_dashes", "circle_sectors"};
-		float[] scale = {1f, 0.86f, 0.62f, 0.4f};
-		float[] rate = {2f, -3f, 5f, -7f};
+		String[] layers = {"circle_runes", "circle_dashes"};
+		float[] scale = {1f, 0.62f};
+		float[] rate = {4f, -6f};
+		int[] shade = {rgb, FxMath.lighten(rgb, 0.35)};
 		int t = Math.max(12, ticks);
 		float d = (float) (radius * 2);
 		Scene sc = Scene.at(level, pos).budget(SceneVfx.Kind.COSMETIC, layers.length);
 		ItemDisplayElement[] els = new ItemDisplayElement[layers.length];
 		for (int i = 0; i < layers.length; i++) {
-			int shade = FxMath.lighten(rgb, i == 3 ? 0.4 : 0);
-			els[i] = put(sc, layers[i], shade, spun(0, 0, 0.001f, GROUND + i * 0.015));
+			els[i] = put(sc, layers[i], shade[i], spun(0, 0, d * scale[i] * 0.3f, GROUND + i * 0.015));
 		}
-		int open = 4;
+		int open = 3;
 		for (int i = 0; i < layers.length; i++) {
 			int k = i;
-			sc.at(1, () -> sc.tween(els[k], spun(rate[k] * 3, 0, d * scale[k], GROUND + k * 0.015), open));
+			sc.at(1, () -> sc.tween(els[k], spun(rate[k] * open, 0, d * scale[k], GROUND + k * 0.015), open));
 		}
-		int steps = (t - open) / 2;
-		for (int s = 1; s <= steps; s++) {
-			int step = s;
-			sc.at(open + 1 + s * 2, () -> {
+		sc.every(4, () -> {
+			if (sc.age() > open && sc.age() < t - 6) {
 				for (int i = 0; i < layers.length; i++) {
-					sc.tween(els[i], spun(rate[i] * (3 + step * 2), 0, d * scale[i], GROUND + i * 0.015), 2);
+					sc.tween(els[i], spun(rate[i] * (sc.age() + 4), 0, d * scale[i], GROUND + i * 0.015), 4);
 				}
-			});
-		}
-		int from = t - 8;
+			}
+		});
 		for (int i = 0; i < layers.length; i++) {
 			int k = i;
-			fade(sc, els[i], layers[i], i == 3 ? FxMath.lighten(rgb, 0.4) : rgb, from, t, spun(rate[k] * (t + 4), 0, 0.001f, GROUND + k * 0.015));
+			fade(sc, els[i], layers[i], shade[i], t - 6, t, spun(rate[k] * t, 0, d * scale[k] * 0.2f, GROUND + k * 0.015));
 		}
 		return sc.lifetime(t + 1).start();
 	}
@@ -133,7 +136,7 @@ public final class Fx {
 
 	/**
 	 * A crescent slash in front of {@code yaw} (degrees, as {@code entity.getYRot()}), rolled by {@code roll} degrees about the
-	 * facing axis. {@code size} is the sprite width in blocks. A thin bright core and a dimmer jagged afterglow ride with it.
+	 * facing axis. {@code size} is the sprite width in blocks. It snaps across in two ticks with a thin hot core, holds, then thins out.
 	 */
 	public static Scene slash(ServerLevel level, Vec3 pos, float yaw, float roll, double size, int rgb, int ticks) {
 		return slash(level, pos, yaw, roll, size, rgb, ticks, "slash_heavy");
@@ -141,25 +144,27 @@ public final class Fx {
 
 	/** As above with another crescent: slash_thin, slash_heavy, slash_jagged or slash_cross. */
 	public static Scene slash(ServerLevel level, Vec3 pos, float yaw, float roll, double size, int rgb, int ticks, String sprite) {
-		int t = Math.max(6, ticks);
+		int t = Math.max(5, ticks);
 		float s = (float) size;
 		double fx = -Math.sin(Math.toRadians(yaw)) * size * 0.55;
 		double fz = Math.cos(Math.toRadians(yaw)) * size * 0.55;
-		Scene sc = Scene.at(level, pos).budget(SceneVfx.Kind.COSMETIC, 3);
-		int soft = FxMath.dim(rgb, 0.55);
+		boolean thin = "slash_thin".equals(sprite);
+		Scene sc = Scene.at(level, pos).budget(SceneVfx.Kind.COSMETIC, thin ? 1 : 2);
 		int hot = FxMath.lighten(rgb, 0.75);
-		ItemDisplayElement body = put(sc, sprite, rgb, facing(fx, fz, yaw, roll - 40, s * 0.5f, s * 0.12f));
-		ItemDisplayElement core = put(sc, "slash_thin", hot, facing(fx, fz, yaw, roll - 40, s * 0.5f, s * 0.12f));
-		ItemDisplayElement glow = put(sc, "slash_jagged", soft, facing(fx, fz, yaw, roll - 25, s * 0.6f, s * 0.15f));
+		int tint = thin ? hot : rgb;
+		ItemDisplayElement body = put(sc, sprite, tint, facing(fx, fz, yaw, roll - 50, s * 0.6f, s * 0.6f));
+		ItemDisplayElement core = thin ? null : put(sc, "slash_thin", hot, facing(fx, fz, yaw, roll - 50, s * 0.6f, s * 0.6f));
 		sc.at(1, () -> {
 			sc.tween(body, facing(fx, fz, yaw, roll, s, s), 2);
-			sc.tween(core, facing(fx, fz, yaw, roll, s * 1.02f, s * 1.02f), 2);
+			if (core != null) {
+				sc.tween(core, facing(fx, fz, yaw, roll, s * 0.96f, s * 0.96f), 2);
+			}
 		});
-		sc.at(2, () -> sc.tween(glow, facing(fx, fz, yaw, roll + 6, s * 1.18f, s * 1.18f), 3));
 		int start = Math.max(3, t / 2);
-		fade(sc, body, sprite, rgb, start, t, facing(fx, fz, yaw, roll, s * 1.1f, s * 0.03f));
-		fade(sc, core, "slash_thin", hot, start, t, facing(fx, fz, yaw, roll, s * 1.1f, s * 0.02f));
-		fade(sc, glow, "slash_jagged", soft, start - 1, t, facing(fx, fz, yaw, roll + 6, s * 1.3f, s * 0.03f));
+		fade(sc, body, sprite, tint, start, t, facing(fx, fz, yaw, roll + 10, s * 1.08f, s * 0.04f));
+		if (core != null) {
+			fade(sc, core, "slash_thin", hot, start - 1, t - 1, facing(fx, fz, yaw, roll + 10, s * 1.04f, s * 0.02f));
+		}
 		return sc.lifetime(t + 1).start();
 	}
 
@@ -249,73 +254,67 @@ public final class Fx {
 		return sc.lifetime(t + 1).start();
 	}
 
-	/** A glowing orb with a hard core and a turning star that pulses for {@code ticks}, then collapses. */
+	/** A glowing orb, a hard core inside a halo, that pulses for {@code ticks} and then collapses. */
 	public static Scene orb(ServerLevel level, Vec3 pos, double radius, int rgb, int ticks) {
 		int t = Math.max(8, ticks);
 		float r = (float) radius;
-		Scene sc = Scene.at(level, pos).budget(SceneVfx.Kind.COSMETIC, 3);
+		Scene sc = Scene.at(level, pos).budget(SceneVfx.Kind.COSMETIC, 2);
 		int hot = FxMath.lighten(rgb, 0.7);
 		ItemDisplayElement halo = billboard(sc, "orb_soft", rgb, Xf.at(0, 0, 0).scale(0.01f));
 		ItemDisplayElement core = billboard(sc, "orb_core", hot, Xf.at(0, 0, 0).scale(0.01f));
-		ItemDisplayElement star = billboard(sc, "star4", hot, Xf.at(0, 0, 0).scale(0.01f));
 		sc.at(1, () -> {
-			sc.tween(halo, Xf.at(0, 0, 0).scale(r * 3), 3);
-			sc.tween(core, Xf.at(0, 0, 0).scale(r), 3);
-			sc.tween(star, Xf.at(0, 0, 0).scale(r * 3.2f), 3);
+			sc.tween(halo, Xf.at(0, 0, 0).scale(r * 2.6f), 2);
+			sc.tween(core, Xf.at(0, 0, 0).scale(r), 2);
 		});
-		sc.every(3, () -> {
-			float k = (float) FxMath.pulse(sc.age(), 12, 0.85, 1.2);
-			sc.tween(halo, Xf.at(0, 0, 0).scale(r * 3 * k), 3);
-			sc.tween(core, Xf.at(0, 0, 0).scale(r * (0.95f + 0.1f * k)), 3);
-			sc.tween(star, Xf.at(0, 0, 0).rotZ(sc.age() * 8).scale(r * 3.2f * (2 - k)), 3);
+		sc.every(4, () -> {
+			float k = (float) FxMath.pulse(sc.age(), 16, 0.9, 1.1);
+			sc.tween(halo, Xf.at(0, 0, 0).scale(r * 2.6f * k), 4);
 		});
-		sc.at(t - 4, () -> {
-			sc.tween(halo, Xf.at(0, 0, 0).scale(r * 0.5f), 4);
-			sc.tween(core, Xf.at(0, 0, 0).scale(r * 0.2f), 4);
-			sc.tween(star, Xf.at(0, 0, 0).rotZ(180).scale(0.01f), 4);
+		sc.at(t - 3, () -> {
+			sc.tween(halo, Xf.at(0, 0, 0).scale(r * 0.4f), 3);
+			sc.tween(core, Xf.at(0, 0, 0).scale(r * 0.2f), 3);
 		});
 		return sc.lifetime(t).start();
 	}
 
-	/** A hemispherical shield of hex cells over {@code pos} that snaps open, shivers and fades. */
+	/** A hemispherical shield of hex cells on a base ring over {@code pos} that snaps open, shivers and fades. */
 	public static Scene dome(ServerLevel level, Vec3 pos, double radius, int rgb, int ticks) {
 		int t = Math.max(10, ticks);
 		float d = (float) (radius * 2);
-		Scene sc = Scene.at(level, pos).budget(SceneVfx.Kind.COSMETIC, 3);
+		Scene sc = Scene.at(level, pos).budget(SceneVfx.Kind.COSMETIC, 2);
 		ItemDisplayElement hex = put(sc, "dome_hex_cell", rgb, hemi(0.01f, 0));
-		ItemDisplayElement skin = put(sc, "dome_aurora", FxMath.dim(rgb, 0.7), hemi(0.01f, 0));
 		ItemDisplayElement base = put(sc, "ring_double", FxMath.lighten(rgb, 0.4), flat(0.01f));
 		sc.at(1, () -> {
-			sc.tween(hex, hemi(d, 0), 4);
-			sc.tween(skin, hemi(d * 1.03f, 20), 4);
-			sc.tween(base, flat(d), 4);
+			sc.tween(hex, hemi(d, 0), 3);
+			sc.tween(base, flat(d), 3);
 		});
 		sc.every(4, () -> {
-			float k = (float) FxMath.pulse(sc.age(), 16, 1.0, 1.035);
-			sc.tween(hex, hemi(d * k, sc.age() * 3), 4);
-			sc.tween(skin, hemi(d * 1.03f * (2 - k), -sc.age() * 5), 4);
+			float k = (float) FxMath.pulse(sc.age(), 16, 1.0, 1.03);
+			sc.tween(hex, hemi(d * k, 0), 4);
 		});
-		fade(sc, hex, "dome_hex_cell", rgb, t - 8, t, hemi(d * 1.1f, 0));
-		fade(sc, skin, "dome_aurora", FxMath.dim(rgb, 0.7), t - 8, t, hemi(d * 1.1f, 0));
-		fade(sc, base, "ring_double", FxMath.lighten(rgb, 0.4), t - 8, t, flat(d * 1.1f));
+		fade(sc, hex, "dome_hex_cell", rgb, t - 6, t, hemi(d * 1.08f, 0));
+		fade(sc, base, "ring_double", FxMath.lighten(rgb, 0.4), t - 6, t, flat(d * 1.08f));
 		return sc.lifetime(t + 1).start();
 	}
 
 	// ------------------------------------------------------------------ bursts and falling things
 
-	/** Sprites ({@code spark}) thrown outward from a point, slowing as they go and shrinking away. */
+	/**
+	 * Sprites ({@code spark}) thrown outward from a point, slowing as they go and shrinking away. They are particle sized and only
+	 * ever turn in quarter turns, so their pixels stay square like vanilla particles.
+	 */
 	public static Scene burst(ServerLevel level, Vec3 pos, double radius, int rgb, int count, int ticks) {
 		return burst(level, pos, radius, rgb, count, ticks, "spark");
 	}
 
-	/** As above with any flat sprite, e.g. shard, ember, feather or snowflake. */
+	/** As above with any flat sprite, e.g. shard, ember, fleck, mote or snowflake. */
 	public static Scene burst(ServerLevel level, Vec3 pos, double radius, int rgb, int count, int ticks, String sprite) {
 		int n = Math.max(1, Math.min(MAX_BURST, count));
 		int t = Math.max(4, ticks);
 		Scene sc = Scene.at(level, pos).budget(SceneVfx.Kind.COSMETIC, n);
 		List<ItemDisplayElement> els = new ArrayList<>(n);
 		List<Vec3> dirs = new ArrayList<>(n);
-		float size = (float) Math.max(0.3, radius * 0.35);
+		float size = (float) Math.max(0.25, Math.min(0.6, radius * 0.2));
 		for (int i = 0; i < n; i++) {
 			dirs.add(FxMath.fan(i, n, false));
 			els.add(billboard(sc, sprite, rgb, Xf.at(0, 0, 0).scale(size * 0.3f)));
@@ -324,13 +323,13 @@ public final class Fx {
 		sc.at(1, () -> {
 			for (int i = 0; i < n; i++) {
 				Vec3 d = dirs.get(i).scale(radius * 0.75);
-				sc.tween(els.get(i), Xf.at(d).rotZ(i * 40).scale(size), first);
+				sc.tween(els.get(i), Xf.at(d).rotZ((i % 4) * 90).scale(size), first);
 			}
 		});
 		sc.at(1 + first, () -> {
 			for (int i = 0; i < n; i++) {
 				Vec3 d = dirs.get(i).scale(radius).add(0, -radius * 0.15, 0);
-				sc.tween(els.get(i), Xf.at(d).rotZ(i * 40 + 90).scale(size * 0.05f), t - first);
+				sc.tween(els.get(i), Xf.at(d).rotZ((i % 4) * 90).scale(size * 0.05f), t - first);
 			}
 		});
 		return sc.lifetime(t + 1).start();
@@ -362,20 +361,17 @@ public final class Fx {
 		Vec3 slant = new Vec3(height * 0.35, height, height * 0.2);
 		Vec3 up = slant.normalize();
 		var q = FxMath.alongY(up.x, up.y, up.z);
-		Scene sc = Scene.at(level, target).budget(SceneVfx.Kind.COSMETIC, 3);
+		Scene sc = Scene.at(level, target).budget(SceneVfx.Kind.COSMETIC, 2);
 		int hot = FxMath.lighten(rgb, 0.7);
-		ItemDisplayElement head = billboard(sc, "comet_head", hot, Xf.at(slant).scale(1.8f));
-		ItemDisplayElement glow = billboard(sc, "orb_soft", rgb, Xf.at(slant).scale(3.4f));
+		ItemDisplayElement head = billboard(sc, "comet_head", hot, Xf.at(slant).scale(2.4f));
 		ItemDisplayElement tail = put(sc, "cross_comet_tail", rgb, Xf.at(slant.add(up.scale(3.4))).rotate(q).scale(1.6f, 7f, 1.6f));
 		sc.at(1, () -> {
-			sc.tween(head, Xf.at(0, 0.4, 0).scale(1.2f), t);
-			sc.tween(glow, Xf.at(0, 0.4, 0).scale(2.4f), t);
+			sc.tween(head, Xf.at(0, 0.4, 0).scale(1.8f), t);
 			sc.tween(tail, Xf.at(up.scale(3.4)).rotate(q).scale(1.2f, 7f, 1.2f), t);
 		});
 		sc.at(t, () -> {
 			head.setItem(stack("comet_head", FxMath.dim(hot, 0.3)));
 			sc.tween(head, Xf.at(0, 0.4, 0).scale(0.01f), 1);
-			sc.tween(glow, Xf.at(0, 0.4, 0).scale(0.01f), 1);
 			sc.tween(tail, Xf.at(up.scale(3.4)).rotate(q).scale(0.01f, 7f, 0.01f), 1);
 			impact(level, target, 1.5, rgb);
 		});
@@ -383,31 +379,26 @@ public final class Fx {
 	}
 
 	/**
-	 * Everything an ability hit needs in one call: a shock ring, a second pale ring, a flash, ground cracks and a spray of
-	 * sparks. {@code power} runs from 0.3 (a tap) to 3 (a slam) and scales size and count.
+	 * Everything an ability hit needs in one call: a three tick flash, a puff of dust, a cracked shock ring, ground cracks and a
+	 * spray of sparks. {@code power} runs from 0.3 (a tap) to 3 (a slam) and scales size and count.
 	 */
 	public static Scene impact(ServerLevel level, Vec3 pos, double power, int rgb) {
 		double p = Math.max(0.3, Math.min(3, power));
 		double r = 1.2 + 2.2 * p;
-		Scene sc = Scene.at(level, pos).budget(SceneVfx.Kind.COSMETIC, 3);
-		ItemDisplayElement star = billboard(sc, "star4", FxMath.lighten(rgb, 0.8), Xf.at(0, 0.5, 0).scale(0.01f));
-		ItemDisplayElement rays = billboard(sc, "ray_burst", rgb, Xf.at(0, 0.5, 0).scale(0.01f));
+		Scene sc = Scene.at(level, pos).budget(SceneVfx.Kind.COSMETIC, 2);
+		ItemDisplayElement flash = billboard(sc, "ray_burst", FxMath.lighten(rgb, 0.7), Xf.at(0, 0.6, 0).scale(0.01f));
 		ItemDisplayElement puff = billboard(sc, "smoke_puff", FxMath.dim(rgb, 0.5), Xf.at(0, 0.4, 0).scale(0.01f));
-		float big = (float) (r * 1.1);
+		float big = (float) (r * 0.9);
 		sc.at(1, () -> {
-			sc.tween(star, Xf.at(0, 0.6, 0).scale(big), 2);
-			sc.tween(rays, Xf.at(0, 0.6, 0).scale(big * 1.4f), 2);
-			sc.tween(puff, Xf.at(0, 0.9, 0).scale(big * 0.9f), 8);
+			sc.tween(flash, Xf.at(0, 0.6, 0).scale(big), 1);
+			sc.tween(puff, Xf.at(0, 0.9, 0).scale(big * 0.7f), 8);
 		});
-		sc.at(4, () -> {
-			sc.tween(star, Xf.at(0, 0.6, 0).rotZ(45).scale(0.01f), 3);
-			sc.tween(rays, Xf.at(0, 0.6, 0).rotZ(30).scale(0.01f), 3);
-		});
-		sc.lifetime(11).start();
-		ring(level, pos, r, rgb, 12 + (int) (4 * p), "ring_cracked");
-		ring(level, pos, r * 0.6, FxMath.lighten(rgb, 0.7), 8, "ring_clean");
-		crack(level, pos, r * 0.9, FxMath.dim(rgb, 0.6), 22 + (int) (8 * p));
-		burst(level, pos.add(0, 0.3, 0), r, rgb, (int) (6 + 6 * p), 10 + (int) (2 * p));
+		sc.at(3, () -> sc.tween(flash, Xf.at(0, 0.6, 0).scale(0.01f), 2));
+		sc.at(8, () -> sc.tween(puff, Xf.at(0, 1.3, 0).scale(0.01f), 4));
+		sc.lifetime(13).start();
+		ring(level, pos, r, rgb, 10 + (int) (4 * p), "ring_cracked");
+		crack(level, pos, r * 0.8, FxMath.dim(rgb, 0.6), 20 + (int) (8 * p));
+		burst(level, pos.add(0, 0.3, 0), r, rgb, (int) (4 + 4 * p), 8 + (int) (2 * p));
 		return sc;
 	}
 
@@ -418,10 +409,10 @@ public final class Fx {
 		return trail(entity, rgb, ticks, "orb_soft");
 	}
 
-	/** As above with another flat sprite: ember, spark, wisp, smoke_puff and so on. */
+	/** As above with another flat sprite: ember, spark, wisp, mote, smoke_puff and so on. */
 	public static Scene trail(Entity entity, int rgb, int ticks, String sprite) {
 		ServerLevel level = (ServerLevel) entity.level();
-		float size = Math.max(0.6f, entity.getBbWidth() * 1.4f);
+		float size = Math.max(0.35f, entity.getBbWidth() * 0.8f);
 		Scene driver = Scene.at(level, entity.position()).budget(SceneVfx.Kind.COSMETIC, 0);
 		driver.every(2, () -> {
 			Vec3 at = entity.position().add(0, entity.getBbHeight() * 0.45, 0);
@@ -434,19 +425,22 @@ public final class Fx {
 		return driver.lifetime(Math.max(2, ticks)).start();
 	}
 
-	/** A pale silhouette in the entity's pose (facing, height, lying down when gliding or swimming) that drifts and fades. */
+	/**
+	 * A column of motes where the entity stood, at its height and facing (lying down when gliding or swimming), that rises a little
+	 * and thins away. It marks where something was without drawing it.
+	 */
 	public static Scene afterimage(Entity entity, int rgb, int ticks) {
 		int t = Math.max(4, ticks);
 		ServerLevel level = (ServerLevel) entity.level();
 		boolean lying = entity.isSwimming() || (entity instanceof net.minecraft.world.entity.LivingEntity living && living.isFallFlying());
 		float h = entity.getBbHeight() * 1.05f;
-		float w = entity.getBbWidth() * 2.3f;
+		float w = entity.getBbWidth() * 1.8f;
 		float yaw = entity.getYRot();
 		Scene sc = Scene.at(level, entity.position()).budget(SceneVfx.Kind.COSMETIC, 1);
 		Xf start = ghost(yaw, w, h, lying, 0);
-		ItemDisplayElement e = put(sc, "cross_figure", rgb, start);
-		sc.at(1, () -> sc.tween(e, ghost(yaw, w * 1.05f, h, lying, 0.15), t));
-		fade(sc, e, "cross_figure", rgb, t / 3, t, ghost(yaw, w * 0.6f, h * 0.9f, lying, 0.3));
+		ItemDisplayElement e = put(sc, "cross_motes", rgb, start);
+		sc.at(1, () -> sc.tween(e, ghost(yaw, w * 1.1f, h, lying, 0.2), t));
+		fade(sc, e, "cross_motes", rgb, t / 3, t, ghost(yaw, w * 0.4f, h * 0.8f, lying, 0.4));
 		return sc.lifetime(t + 1).start();
 	}
 
@@ -458,7 +452,7 @@ public final class Fx {
 		int n = 4;
 		float radius = entity.getBbWidth() * 0.9f + 0.35f;
 		float mid = entity.getBbHeight() * 0.55f;
-		float size = 0.45f;
+		float size = 0.35f;
 		Scene sc = Scene.on(entity).budget(SceneVfx.Kind.COSMETIC, n);
 		ItemDisplayElement[] els = new ItemDisplayElement[n];
 		for (int i = 0; i < n; i++) {
@@ -535,7 +529,7 @@ public final class Fx {
 	private static Xf orbit(int i, int n, double turn, float radius, float mid, float size) {
 		double a = Math.toRadians(FxMath.spread(i, n, turn));
 		double bob = Math.sin(a * 2 + i) * 0.25;
-		return Xf.at(Math.cos(a) * radius, mid + bob, Math.sin(a) * radius).rotZ((float) (turn * 2)).scale(size);
+		return Xf.at(Math.cos(a) * radius, mid + bob, Math.sin(a) * radius).scale(size);
 	}
 
 	private static Xf ghost(float yaw, float width, float height, boolean lying, double drift) {

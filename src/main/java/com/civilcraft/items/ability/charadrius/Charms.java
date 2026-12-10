@@ -60,7 +60,7 @@ public final class Charms {
 			if (player.isShiftKeyDown() && !player.onGround() && !player.isSpectator() && Relics.has(player, PRIMARY)) {
 				player.addEffect(new MobEffectInstance(MobEffects.SLOW_FALLING, 12, 0, true, false));
 				if (beat % 3 == 0) {
-					Fx.burst(player.level(), player.position().add(0, 0.8, 0), 0.5, Rite.WHITE, 2, 14, "feather");
+					Fx.burst(player.level(), player.position().add(0, 0.8, 0), 0.5, Rite.WHITE, 2, 14, "fleck");
 				}
 			}
 		}

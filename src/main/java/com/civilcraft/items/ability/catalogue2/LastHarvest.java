@@ -24,7 +24,7 @@ import net.minecraft.world.entity.Display;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.phys.Vec3;
 
-/** N-51-LH "Last Harvest": the last day before the first frost, cut and left standing. What dies in the field sets off the stalks round it. */
+/** Last Harvest: the last day before the first frost, cut and left standing. What dies in the field sets off the stalks round it. */
 public final class LastHarvest {
 	public static final String ID = "n_51_lh";
 
@@ -105,7 +105,7 @@ public final class LastHarvest {
 		for (LivingEntity enemy : Cat.foes(player, at, RADIUS)) {
 			Damage.deal(enemy, player, Shelf.hit(player, SWEEP_HITS).knockback(0));
 			Cat.mark(enemy, RIPE, LASTS);
-			Fx.burst(level, Shelf.chest(enemy), 1.2, STRAW, 6, 12, "sheaf");
+			Fx.burst(level, Shelf.chest(enemy), 1.2, STRAW, 6, 12, "chaff");
 		}
 		Fx.circle(level, at, RADIUS, WHEAT, LASTS);
 		Fx.impact(level, at, 1.3, WHEAT);
@@ -115,7 +115,7 @@ public final class LastHarvest {
 		for (int t = 20; t < LASTS; t += 20) {
 			Cat.later(player, t, () -> {
 				Fx.ring(level, at, RADIUS * 0.6, STRAW, 14, "ring_clean");
-				Fx.burst(level, at.add(0, 0.6, 0), RADIUS * 0.8, WHEAT, 6, 18, "sheaf");
+				Fx.burst(level, at.add(0, 0.6, 0), RADIUS * 0.8, WHEAT, 6, 18, "chaff");
 			});
 		}
 		// Aftermath: the first frost. What is still standing in the field goes slow.
@@ -135,7 +135,7 @@ public final class LastHarvest {
 			return;
 		}
 		Fx.impact(field.level, at, 0.9, WHEAT);
-		Fx.burst(field.level, at.add(0, 0.6, 0), BURST_RADIUS, STRAW, 12, 16, "sheaf");
+		Fx.burst(field.level, at.add(0, 0.6, 0), BURST_RADIUS, STRAW, 12, 16, "chaff");
 		Fx.ring(field.level, at, BURST_RADIUS + 0.5, WHEAT, 12, "ring_dotted");
 		Sfx.play(field.level, at, SoundEvents.CROP_BREAK, 1.3f, 1.1f);
 		Damage.area(field.level, at, BURST_RADIUS, field.owner, com.civilcraft.stats.damage.Hit.melee(field.base * BURST_HITS).knockback(0.2), Gear.enemies(field.owner));
@@ -147,7 +147,7 @@ public final class LastHarvest {
 		ItemDisplayElement[] ears = new ItemDisplayElement[SHEAVES];
 		for (int i = 0; i < SHEAVES; i++) {
 			double angle = i * Math.PI * 2 / SHEAVES;
-			ears[i] = scene.add(Displays.billboard(Displays.fullBright(Displays.item(Fx.stack("sheaf", i % 2 == 0 ? WHEAT : STRAW),
+			ears[i] = scene.add(Displays.billboard(Displays.fullBright(Displays.item(Fx.stack("chaff", i % 2 == 0 ? WHEAT : STRAW),
 				Xf.at(Math.cos(angle) * RADIUS * 0.85, 0.9, Math.sin(angle) * RADIUS * 0.85).scale(1.8f))), Display.BillboardConstraints.VERTICAL));
 		}
 		scene.every(4, () -> {

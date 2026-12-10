@@ -11,7 +11,7 @@ public final class Tiers {
 		new Tier(1, "Camp", 0, 24, 2, 1_000, List.of("town_board"), "Town Board, citizens"),
 		new Tier(2, "Hamlet", 250, 32, 4, 3_000, List.of(), "caravans, wars as a target, PvE sieges"),
 		new Tier(3, "Village", 600, 48, 8, 8_000, List.of("reforge_anvil", "settlement_banker"), "Reforge Anvil and Banker in town, wars as an attacker"),
-		new Tier(4, "Town", 1_100, 64, 12, 15_000, List.of("settlement_slayer_altar"), "Slayer Altar, a caravan tortoise reward"),
+		new Tier(4, "Town", 1_100, 64, 12, 15_000, List.of("settlement_slayer_altar"), "Bounty Altar, a caravan tortoise reward"),
 		new Tier(5, "Borough", 1_800, 80, 16, 25_000, List.of(), "a fifth caravan llama"),
 		new Tier(6, "City", 2_700, 96, 20, 40_000, List.of("market_stall"), "a market stall selling the settlement's Trade Goods"));
 

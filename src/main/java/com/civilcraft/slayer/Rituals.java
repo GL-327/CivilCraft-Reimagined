@@ -7,9 +7,7 @@ import com.civilcraft.core.Tasks;
 import com.civilcraft.core.config.Config;
 import com.civilcraft.core.player.Profiles;
 import com.civilcraft.core.text.Txt;
-import com.civilcraft.economy.Coins;
 import com.civilcraft.economy.MarketMakerService;
-import com.civilcraft.economy.Reason;
 import com.civilcraft.mobs.boss.BossFight;
 import com.civilcraft.records.Records;
 import com.civilcraft.skills.Skill;
@@ -75,11 +73,11 @@ public final class Rituals {
 		});
 		ServerLifecycleEvents.SERVER_STARTED.register(server -> Tasks.every(SWEEP_TICKS, Rituals::sweep));
 		BossFight.ENDED.register(Rituals::ended);
-		// Dying to the boss loses the quest; the fee stays spent.
+		// Dying to the boss voids the contract; the fee stays spent.
 		DamageEvents.PLAYER_KILLED.register((victim, killer, cause) -> {
 			Ritual ritual = RITUALS.get(victim.getUUID());
 			if (ritual != null && ritual.fight != null) {
-				ritual.fight.stop("&7" + victim.getPlainTextName() + " fell. " + ritual.tier.boss().name() + " sank back into the earth.");
+				ritual.fight.stop("&7" + victim.getPlainTextName() + " is down. " + ritual.tier.boss().name() + " went to ground and the contract is void.");
 			}
 		});
 		ServerPlayerEvents.AFTER_RESPAWN.register((old, player, alive) -> {
@@ -138,7 +136,7 @@ public final class Rituals {
 		}
 		Ritual ritual = new Ritual(player.getUUID(), family, tier);
 		RITUALS.put(player.getUUID(), ritual);
-		Txt.send(player, "&5Your quest is charged. &7The ritual begins once you stand on open ground.");
+		Txt.send(player, "&fContract charged. &7Stand on open ground and it will come to you.");
 		search(ritual);
 	}
 
@@ -157,7 +155,7 @@ public final class Rituals {
 		}
 		BlockPos spot = findSpot(player);
 		if (spot == null) {
-			Txt.actionBar(player, "&cNot enough open ground here. Find a clearing for the ritual.");
+			Txt.actionBar(player, "&cToo cramped here. It needs a clearing.");
 			ritual.task = Tasks.later(SEARCH_RETRY_TICKS, () -> search(ritual));
 			return;
 		}
@@ -171,7 +169,7 @@ public final class Rituals {
 			return;
 		}
 		if (player.level() != level || player.position().distanceTo(spot) > WANDER_LIMIT) {
-			Txt.actionBar(player, "&cYou left the ritual circle. Find open ground again.");
+			Txt.actionBar(player, "&cYou left the circle. Find open ground again.");
 			search(ritual);
 			return;
 		}
@@ -185,7 +183,7 @@ public final class Rituals {
 		Sfx.circle(level, spot.add(0, 0.3, 0), SlayerFight.ARENA_RADIUS * (seconds / 5.0), ParticleTypes.SOUL_FIRE_FLAME, 36);
 		Sfx.helix(level, spot, 2, 5, 3, dust, 48);
 		Sfx.play(level, spot, SoundEvents.BEACON_AMBIENT, 2f, 0.5f + 0.1f * (5 - seconds));
-		Txt.title(player, "&d" + seconds, "&7The ritual begins", 0, 24, 0);
+		Txt.title(player, SlayerText.colour(ritual.family) + seconds, "&7The copy is building it", 0, 24, 0);
 		ritual.task = Tasks.later(20, () -> countdown(ritual, spot, level, seconds - 1));
 	}
 
@@ -265,16 +263,18 @@ public final class Rituals {
 		complete(ritual, fight, owner);
 	}
 
-	/** XP and coins for the owner, a quarter of the XP for everyone else who really fought. */
+	/**
+	 * The owner's pay is booked to the board for them to collect; everyone else who really fought gets their share of
+	 * the XP straight away.
+	 */
 	private static void complete(Ritual ritual, BossFight fight, ServerPlayer owner) {
 		SlayerTier tier = ritual.tier;
-		Coins.give(ritual.owner, tier.coins(), Reason.SLAYER_REWARD, ritual.family.boss());
-		Slayers.addXp(ritual.owner, ritual.family, tier.xp());
+		Quests.book(ritual.owner, ritual.family, tier);
 		Skills.addXp(owner, Skill.COMBAT, XpTable.slayerBoss(ritual.family.mobs(), tier.number()));
 		MarketMakerService.pulse("slayer_kills", 1);
 		Records.slayer(owner, ritual.family.id());
 		Cheer.slayer(owner, ritual.family.boss(), tier.number());
-		Txt.send(owner, "&7+" + Txt.num(tier.xp()) + " XP, +" + Txt.num(tier.coins()) + " coins");
+		Txt.send(owner, SlayerText.colour(ritual.family) + ritual.family.designation() + " &7is back in containment. Your pay is waiting on the board: &f/bounty");
 		int helperXp = Math.max(1, tier.xp() * Config.get().slayerHelperXpPercent / 100);
 		for (Map.Entry<UUID, Double> share : Damage.shares(fight.boss()).entrySet()) {
 			if (!share.getKey().equals(ritual.owner) && share.getValue() >= HELPER_MIN_SHARE) {

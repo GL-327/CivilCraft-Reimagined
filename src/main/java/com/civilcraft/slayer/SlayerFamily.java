@@ -14,8 +14,8 @@ import net.minecraft.world.item.Items;
 import org.jspecify.annotations.Nullable;
 
 /**
- * A slayer family: its access rules, its charge rule, its colour and its tiers. Declared once in the family's own
- * file and handed to {@link Slayers#register}.
+ * A bounty family: one specimen's access rules, its charge rule, its colour and its tiers. Declared once in the
+ * family's own file and handed to {@link Slayers#register}.
  */
 public final class SlayerFamily {
 	/** What a kill is worth: charge before the ring multiplier, and the chance of a family common drop. */
@@ -24,15 +24,19 @@ public final class SlayerFamily {
 
 	@FunctionalInterface
 	public interface KillRule {
-		/** Null when this kill does not count toward the family's quest. */
+		/** Null when this kill does not count toward the family's contract. */
 		@Nullable Kill of(LivingEntity mob, MobProfile profile);
 	}
 
-	/** At least {@code level} Slayer in any one of the families {@code anyOf} (ids such as "zombie"). */
+	/** At least {@code level} bounty level in any one of the families {@code anyOf} (ids such as "zombie"). */
 	public record Requirement(List<String> anyOf, int level) {
 	}
 
-	/** T2 of every family needs this much Slayer in the family itself. */
+	/** One thing a tier asks of a player, in words, and whether they have it. */
+	public record Condition(String text, boolean met) {
+	}
+
+	/** T2 of every family needs this bounty level in the family itself. */
 	public static final int TIER_TWO_LEVEL = 3;
 	private static final double UNTIERED_COMMON_CHANCE = 0.01;
 	private static final int TIERED_CHARGE = 3;
@@ -47,6 +51,7 @@ public final class SlayerFamily {
 	private int combat;
 	private final List<Requirement> requirements = new ArrayList<>();
 	private String common = "";
+	private String hint = "";
 	private List<SlayerTier> tiers = List.of();
 	private KillRule rule;
 
@@ -86,7 +91,7 @@ public final class SlayerFamily {
 		return this;
 	}
 
-	/** Also needs {@code level} Slayer in any one of these families. */
+	/** Also needs bounty level {@code level} in any one of these families. */
 	public SlayerFamily requires(int level, String... anyOf) {
 		requirements.add(new Requirement(List.of(anyOf), level));
 		return this;
@@ -109,20 +114,54 @@ public final class SlayerFamily {
 		return this;
 	}
 
-	/** Why this player may not start {@code tier} of this family yet, or null if they may. */
-	public @Nullable String denial(int tier, int combatLevel, ToIntFunction<String> slayerLevel) {
-		if (combatLevel < combat) {
-			return "Requires Combat " + combat;
+	/** How the menus tell a player to charge this family's contract, when its kills are not simply its own mobs. */
+	public SlayerFamily hint(String text) {
+		this.hint = text;
+		return this;
+	}
+
+	/** Everything {@code tier} of this family asks of a player, in order, each marked as met or not. */
+	public List<Condition> conditions(int tier, int combatLevel, ToIntFunction<String> bountyLevel) {
+		List<Condition> out = new ArrayList<>();
+		if (combat > 0) {
+			out.add(new Condition("Combat " + combat, combatLevel >= combat));
 		}
 		for (Requirement requirement : requirements) {
-			if (requirement.anyOf().stream().mapToInt(slayerLevel).max().orElse(0) < requirement.level()) {
-				return "Requires Slayer " + roman(requirement.level()) + " in " + String.join(" or ", requirement.anyOf().stream().map(SlayerFamily::capitalise).toList());
+			int best = requirement.anyOf().stream().mapToInt(bountyLevel).max().orElse(0);
+			out.add(new Condition("bounty level " + roman(requirement.level()) + " in " + anyOf(requirement.anyOf()), best >= requirement.level()));
+		}
+		if (tier >= 2) {
+			out.add(new Condition(name + " bounty level " + roman(TIER_TWO_LEVEL), bountyLevel.applyAsInt(id) >= TIER_TWO_LEVEL));
+		}
+		return out;
+	}
+
+	/** Why this player may not start {@code tier} of this family yet, or null if they may. */
+	public @Nullable String denial(int tier, int combatLevel, ToIntFunction<String> bountyLevel) {
+		for (Condition condition : conditions(tier, combatLevel, bountyLevel)) {
+			if (!condition.met()) {
+				return "Requires " + condition.text();
 			}
 		}
-		if (tier >= 2 && slayerLevel.applyAsInt(id) < TIER_TWO_LEVEL) {
-			return "Requires " + name + " Slayer " + roman(TIER_TWO_LEVEL);
-		}
 		return null;
+	}
+
+	/** "Zombie, Spider or Slime": the families by name, the last one after "or". */
+	private static String anyOf(List<String> ids) {
+		List<String> names = ids.stream().map(SlayerFamily::capitalise).toList();
+		if (names.size() == 1) {
+			return names.getFirst();
+		}
+		return String.join(", ", names.subList(0, names.size() - 1)) + " or " + names.getLast();
+	}
+
+	/** The menu line on how to charge a contract: the family's own hint, or its mobs by name. */
+	public String hint() {
+		if (!hint.isEmpty()) {
+			return hint;
+		}
+		String plural = name.endsWith("man") ? name.substring(0, name.length() - 3) + "men" : name + "s";
+		return "Kill " + plural.toLowerCase(Locale.ROOT) + " near you to charge it.";
 	}
 
 	public Family mobs() {

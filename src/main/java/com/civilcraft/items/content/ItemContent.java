@@ -54,5 +54,6 @@ public final class ItemContent {
 		DirectorateGear.register();
 		ReatomGear.register();
 		StrangeGame.register();
+		GroundworkGear.register();
 	}
 }

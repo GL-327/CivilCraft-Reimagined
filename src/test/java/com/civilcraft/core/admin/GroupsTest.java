@@ -15,7 +15,7 @@ import org.junit.jupiter.api.Test;
 class GroupsTest {
 	/** The first words under /cca when the hub was written. */
 	private static final List<String> WORDS = List.of("ai", "reload", "drius", "underground", "coins", "ledger", "economy", "market", "give",
-		"boss", "crisis", "politics", "records", "caravan", "siege", "settlement", "war", "skills", "slayer", "event", "capitol", "miscopy",
+		"boss", "crisis", "politics", "records", "caravan", "siege", "settlement", "war", "skills", "bounty", "event", "capitol", "miscopy",
 		"nemesis", "rift", "season", "station", "tunnel", "vfx");
 
 	@Test

@@ -69,7 +69,7 @@ Player data and world state are JSON files in the world folder under `civilcraft
 
 - **Items**: about 250 custom items with rarities, stats, abilities, set bonuses, reforges, enchants, relics and pets. `/recipe` and `/customitems` browse them; crafting happens at physical stations.
 - **Skills**: Combat, Mining, Farming, Foraging and Fishing with perks, plus collections and a bestiary (`/skills`, `/collections`, `/bestiary`).
-- **Slayers**: seven boss families started at a slayer altar (`/slayer`).
+- **Bounties**: containment contracts on seven specimens, signed at a Bounty Altar (`/bounty`).
 - **Economy**: coins, a bank, NPC shops, a Bazaar with order books, a stock exchange, an auction house and the twice-weekly Underground Auction. NPC market makers keep the markets liquid. Dying drops part of your purse as a Credit Note.
 - **Government**: one elected Chair with a Vice Chair and a Judge, taxes into a Treasury, national perks, parties, impeachment, coups and crises (`/gov`, `/vote`, `/party`).
 - **Settlements**: claims for small groups that grow by being built up, with citizens, caravans, wars and night sieges (`/town`, `/caravan`).

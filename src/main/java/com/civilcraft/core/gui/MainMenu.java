@@ -22,7 +22,7 @@ public final class MainMenu extends Menu {
 	private int page;
 
 	private MainMenu(ServerPlayer player, List<Entry> entries) {
-		super(player, "&8" + Assistant.name(), Layout.rows(Math.min(entries.size(), PAGE)) + 2);
+		super(player, "&8" + Assistant.hubTitle(player), Layout.rows(Math.min(entries.size(), PAGE)) + 2);
 		this.entries = entries;
 	}
 

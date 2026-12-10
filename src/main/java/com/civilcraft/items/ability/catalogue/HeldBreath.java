@@ -13,7 +13,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.phys.Vec3;
 
-/** N-26-JB "Jar of Held Breath" (relic): the breath in the jar lets go when you are close to falling. */
+/** Jar of Held Breath (relic): the breath in the jar lets go when you are close to falling. */
 public final class HeldBreath {
 	public static final String ID = "n_26_jb";
 
@@ -58,7 +58,7 @@ public final class HeldBreath {
 		Sfx.play(level, at, SoundEvents.AMETHYST_BLOCK_RESONATE, 1.0f, 0.5f);
 		Cat.later(player, 6, () -> {
 			Fx.pillar(level, player.position(), 3.5, 0.9, PALE, 14);
-			Fx.burst(level, player.position().add(0, 1, 0), 1.8, PALE, 14, 12, "feather");
+			Fx.burst(level, player.position().add(0, 1, 0), 1.8, PALE, 14, 12, "fleck");
 			Sfx.play(level, player.position(), SoundEvents.PLAYER_BREATH, 1.4f, 0.8f);
 		});
 		Cat.later(player, 12, () -> {

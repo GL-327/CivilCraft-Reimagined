@@ -121,9 +121,9 @@ public final class TagRound {
 			Fx.bolt(level, hand, target.position().add(0, target.getBbHeight() * 0.6, 0), MAGENTA, 6);
 			Fx.burst(level, target.position().add(0, target.getBbHeight() * 0.6, 0), 1.0, MAGENTA, 8, 10, "star4");
 			Sfx.play(level, target.position(), SoundEvents.ARROW_HIT_PLAYER, 0.8f, 1.6f);
-			// Aftermath: an eye stays over it until the tag runs out.
+			// Aftermath: a sigil circles it until the tag runs out.
 			if (TAGS.peek(player.getUUID()) == tag && target.isAlive()) {
-				tag.eye = Fx.aura(target, MAGENTA, LIFE, "eye");
+				tag.eye = Fx.aura(target, MAGENTA, LIFE, "sigil");
 			}
 		});
 		Tasks.later(LIFE, () -> {

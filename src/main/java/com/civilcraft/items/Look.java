@@ -24,6 +24,8 @@ public record Look(Item base, int tint, boolean glinting, @Nullable String model
 		@Nullable String trimPattern, @Nullable String trimMaterial, @Nullable String worn, boolean winged) {
 	/** The folders a worn texture set has a sheet in: the helmet, chestplate and boots, and the leggings. */
 	static final String[] WORN_LAYERS = {"humanoid", "humanoid_leggings"};
+	private static final String[] PIECES = {"helmet", "chestplate", "leggings", "boots"};
+	private static final java.util.Map<String, Boolean> MODELS = new java.util.concurrent.ConcurrentHashMap<>();
 
 	public static Look of(Item base) {
 		return new Look(base, -1, false, null, null, -1, null, null, null, false);
@@ -84,7 +86,39 @@ public record Look(Item base, int tint, boolean glinting, @Nullable String model
 
 	/** Whether the resource pack needs an item model definition for this look; otherwise the base item's own model is used. */
 	public boolean needsModelDefinition() {
-		return tinted() || model != null;
+		return tinted() || shownModel() != null;
+	}
+
+	/**
+	 * The model the pack shows for this look: a set's head for its helmet, the set's flat icon for its other pieces (both written
+	 * by {@code tools/armor.py} from the worn textures), otherwise {@link #model}.
+	 */
+	public @Nullable String shownModel() {
+		String head = headModel();
+		if (head != null) {
+			return head;
+		}
+		String piece = piece();
+		if (worn != null && piece != null && !piece.equals("helmet") && hasModel("armor/" + worn + "_" + piece)) {
+			return "armor/" + worn + "_" + piece;
+		}
+		return model;
+	}
+
+	/** A helmet with worn textures is worn as its set's head: a model the client draws on the wearer's head. */
+	public @Nullable String headModel() {
+		return worn != null && "helmet".equals(piece()) && hasModel("head/" + worn) ? "head/" + worn : null;
+	}
+
+	/** helmet, chestplate, leggings or boots, from the base item; null for anything else. */
+	private @Nullable String piece() {
+		String path = BuiltInRegistries.ITEM.getKey(base).getPath();
+		for (String piece : PIECES) {
+			if (path.endsWith("_" + piece)) {
+				return piece;
+			}
+		}
+		return null;
 	}
 
 	/** The equipment asset a piece is worn with: the set's own, or the vanilla material that takes the dyed colour. */
@@ -95,9 +129,9 @@ public record Look(Item base, int tint, boolean glinting, @Nullable String model
 		return worn != null ? ResourceKey.create(EquipmentAssets.ROOT_ID, Ids.of(worn)) : armor.asset();
 	}
 
-	/** Whether {@code tools/models.py} has written a model of this name. */
+	/** Whether {@code tools/models.py} or {@code tools/armor.py} has written a model of this name. Asked often, so remembered. */
 	static boolean hasModel(String name) {
-		return Look.class.getResource("/assets/civilcraft/models/item/" + name + ".json") != null;
+		return MODELS.computeIfAbsent(name, key -> Look.class.getResource("/assets/civilcraft/models/item/" + key + ".json") != null);
 	}
 
 	/** Problems that would only show up as a broken texture in game. */

@@ -461,7 +461,7 @@ public final class SpiderSlayer {
 					motherUp = true;
 					rootBoss(true);
 					for (ServerPlayer player : fight.present()) {
-						Txt.actionBar(player, "&dBreak the three glowing egg sacs!");
+						Txt.actionBar(player, "&dBreak the three glowing egg sacs.");
 					}
 					fight.after(MOTHER_SPAWN_TICKS, this::motherBrood);
 				});
@@ -488,7 +488,7 @@ public final class SpiderSlayer {
 			rootBoss(false);
 			Sfx.play(level, boss().position(), SoundEvents.RAVAGER_STUNNED, 2f, 0.8f);
 			for (ServerPlayer player : present()) {
-				Txt.actionBar(player, "&aThe Broodweaver is exposed!");
+				Txt.actionBar(player, "&aThe Broodweaver is open to hits.");
 			}
 		}
 

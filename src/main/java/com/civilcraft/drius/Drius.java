@@ -1,5 +1,7 @@
 package com.civilcraft.drius;
 
+import com.civilcraft.assistant.Rest;
+
 import com.civilcraft.core.Tasks;
 import com.civilcraft.core.config.Config;
 import com.civilcraft.core.text.Txt;
@@ -82,6 +84,9 @@ public final class Drius {
 
 	/** He speaks in one voice and calls the player wearer. */
 	public static void say(ServerPlayer player, String text) {
+		if (!Rest.awake(player)) {
+			return;
+		}
 		player.sendSystemMessage(Txt.of("&9Drius &8» &7" + text));
 	}
 

@@ -336,7 +336,7 @@ public final class SkeletonSlayer {
 				spawnAdd(this, sergeant, Kit.ground(level, at.x + Math.cos(angle) * 4, at.z + Math.sin(angle) * 4, at.y));
 			}
 			for (ServerPlayer player : present()) {
-				Txt.actionBar(player, "&7Marshal's Drum!");
+				Txt.actionBar(player, "&7Marshal's Drum. Two sergeants join.");
 			}
 		}
 
@@ -362,7 +362,7 @@ public final class SkeletonSlayer {
 			onCleanup(flag::stop);
 			Sfx.play(level, at, SoundEvents.ANVIL_PLACE, 1.5f, 0.7f);
 			for (ServerPlayer player : present()) {
-				Txt.actionBar(player, "&6Break the war banner!");
+				Txt.actionBar(player, "&6Break the war banner.");
 			}
 			after(COMMAND_TICKS - RIM_WARNING_TICKS, this::shellRim);
 			watchBanner();
@@ -393,7 +393,7 @@ public final class SkeletonSlayer {
 			}
 			Sfx.play(level, banner.position(), SoundEvents.ANVIL_BREAK, 1.5f, 0.8f);
 			for (ServerPlayer player : present()) {
-				Txt.actionBar(player, "&aThe banner falls!");
+				Txt.actionBar(player, "&aThe banner is down.");
 			}
 		}
 	}

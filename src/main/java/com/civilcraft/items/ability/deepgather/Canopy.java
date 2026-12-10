@@ -152,7 +152,7 @@ public final class Canopy {
 		});
 		// Aftermath: leaves shake loose at the foot.
 		Tasks.later(10 + logs.size(), () -> {
-			Fx.burst(level, foot.add(0, 1.5, 0), 2.0, Deep.GREEN, 14, 24, "growth_sprig");
+			Fx.burst(level, foot.add(0, 1.5, 0), 2.0, Deep.GREEN, 14, 24, "spore");
 			Fx.impact(level, foot, 0.8, Deep.GREEN);
 		});
 		return true;

@@ -14,7 +14,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.phys.Vec3;
 
-/** N-29-SH "Early Shadow" (relic): the shadow of a kill falls an hour ahead of it, so it is already waiting where the enemy died. */
+/** Early Shadow (relic): the shadow of a kill falls an hour ahead of it, so it is already waiting where the enemy died. */
 public final class EarlyShadow {
 	public static final String ID = "n_29_sh";
 

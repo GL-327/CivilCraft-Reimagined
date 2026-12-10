@@ -26,6 +26,10 @@ public final class Glyphs {
 	}
 
 	static int width(char letter) {
+		int own = HudFont.width(letter);
+		if (own != -1) {
+			return own;
+		}
 		if (letter > '~') {
 			return OTHER;
 		}

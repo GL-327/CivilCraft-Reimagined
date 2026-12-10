@@ -59,7 +59,7 @@ public final class Moult {
 		double base = Damage.meleeBase(player) * CUT;
 
 		// Wind-up: the arrow bursts the target's plumage.
-		Fx.burst(level, Rite.chest(target), 1.2, Rite.WHITE, 10, 12, "feather");
+		Fx.burst(level, Rite.chest(target), 1.2, Rite.WHITE, 10, 12, "fleck");
 		Sfx.play(level, pos, SoundEvents.PHANTOM_FLAP, 1.2f, 1.4f);
 
 		// Strike: the feathers come down over the whole circle.
@@ -80,7 +80,7 @@ public final class Moult {
 				}
 			}
 		});
-		Tasks.Handle drift = Tasks.every(40, () -> Fx.burst(level, pos.add(0, 1.8, 0), RADIUS * 0.6, Rite.WHITE, 6, 20, "feather"));
+		Tasks.Handle drift = Tasks.every(40, () -> Fx.burst(level, pos.add(0, 1.8, 0), RADIUS * 0.6, Rite.WHITE, 6, 20, "fleck"));
 		Tasks.later(6 + FIELD_TICKS, () -> {
 			pulse.cancel();
 			drift.cancel();
@@ -106,14 +106,14 @@ public final class Moult {
 			float turn = random.nextFloat() * 360;
 			tints[i] = i % 3 == 0 ? Rite.GOLD : Rite.WHITE;
 			lying[i] = Xf.at(x, 0.08 + 0.004 * i, z).rotY(turn).rotX(90).scale(0.85f);
-			feathers[i] = scene.add(Displays.fullBright(Displays.item(Fx.stack("feather", tints[i]), Xf.at(x, 6 + random.nextFloat() * 2, z).rotY(turn).rotX(65).scale(0.9f))));
+			feathers[i] = scene.add(Displays.fullBright(Displays.item(Fx.stack("fleck", tints[i]), Xf.at(x, 6 + random.nextFloat() * 2, z).rotY(turn).rotX(65).scale(0.9f))));
 			int k = i;
 			scene.at(1 + i, () -> scene.tween(feathers[k], lying[k], FALL + random.nextInt(8)));
 		}
 		scene.at(FIELD_TICKS - 20, () -> {
 			scene.tween(ring, Xf.at(0, 0.05, 0).rotX(90).scale(diameter * 1.1f), 18);
 			for (int i = 0; i < FEATHERS; i++) {
-				feathers[i].setItem(Fx.stack("feather", Rite.dim(tints[i], 0.5)));
+				feathers[i].setItem(Fx.stack("fleck", Rite.dim(tints[i], 0.5)));
 			}
 		});
 		scene.lifetime(FIELD_TICKS).start();

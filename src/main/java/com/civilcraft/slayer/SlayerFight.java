@@ -91,7 +91,7 @@ public abstract class SlayerFight extends BossFight {
 	@Override
 	protected final void onStart() {
 		int limit = Config.get().slayerTimeLimitSeconds * 20;
-		after(limit, () -> stop("&7" + tier.boss().name() + " sank back into the earth. The quest failed."));
+		after(limit, () -> stop("&7Time is up. " + tier.boss().name() + " went to ground and the contract is void."));
 		dress();
 	}
 
@@ -104,7 +104,7 @@ public abstract class SlayerFight extends BossFight {
 		boolean away = owner == null || owner.level() != level || Math.hypot(owner.getX() - centre.x, owner.getZ() - centre.z) > Config.get().slayerAwayBlocks;
 		awayTicks = away ? awayTicks + 20 : 0;
 		if (awayTicks >= Config.get().slayerAwaySeconds * 20) {
-			stop("&7The summoner left. " + tier.boss().name() + " sank back into the earth.");
+			stop("&7The contract holder left. " + tier.boss().name() + " went to ground.");
 		}
 	}
 
@@ -113,7 +113,7 @@ public abstract class SlayerFight extends BossFight {
 		return tier.number() >= 2 ? T2_CADENCE : 1;
 	}
 
-	/** Only the quest owner is rolled for; helpers get their share of slayer XP instead. */
+	/** Only the quest owner is rolled for; helpers get their share of bounty XP instead. */
 	@Override
 	protected final void distributeLoot(Map<UUID, Double> shares, Vec3 at) {
 		ServerPlayer owner = hunter == null ? null : level.getServer().getPlayerList().getPlayer(hunter);

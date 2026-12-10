@@ -9,6 +9,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import com.civilcraft.core.data.Json;
 import com.civilcraft.mobs.Family;
 import com.civilcraft.mobs.MobProfile;
+import java.util.List;
 import java.util.Map;
 import java.util.function.ToIntFunction;
 import net.minecraft.SharedConstants;
@@ -117,11 +118,13 @@ class SlayerRulesTest {
 
 		assertEquals("Requires Combat 5", zombie.denial(1, 4, levels(Map.of())));
 		assertNull(zombie.denial(1, 5, levels(Map.of())));
-		assertEquals("Requires Zombie Slayer III", zombie.denial(2, 50, levels(Map.of("zombie", 2))));
+		assertEquals("Requires Zombie bounty level III", zombie.denial(2, 50, levels(Map.of("zombie", 2))));
 		assertNull(zombie.denial(2, 50, levels(Map.of("zombie", 3))));
 
 		assertEquals("Requires Combat 15", enderman.denial(1, 14, levels(Map.of("slime", 3))));
-		assertNotNull(enderman.denial(1, 15, levels(Map.of("slime", 2, "zombie", 2))));
+		assertEquals("Requires bounty level III in Zombie, Spider, Skeleton or Slime", enderman.denial(1, 15, levels(Map.of("slime", 2, "zombie", 2))));
+		assertEquals(List.of(new SlayerFamily.Condition("Combat 15", true), new SlayerFamily.Condition("bounty level III in Zombie, Spider, Skeleton or Slime", true),
+			new SlayerFamily.Condition("Enderman bounty level III", false)), enderman.conditions(2, 15, levels(Map.of("zombie", 3))));
 		assertNull(enderman.denial(1, 15, levels(Map.of("slime", 2, "zombie", 3))));
 		assertNotNull(enderman.denial(2, 15, levels(Map.of("zombie", 3))));
 		assertNull(enderman.denial(2, 15, levels(Map.of("zombie", 3, "enderman", 3))));

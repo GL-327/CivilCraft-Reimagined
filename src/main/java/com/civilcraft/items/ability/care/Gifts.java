@@ -54,7 +54,7 @@ public final class Gifts {
 				if (held[0] >= STILL_SECONDS * 20 / PERIOD) {
 					Buffs.give(player, KEY, StatMap.of(DEFENSE, HELD_DEFENSE), PERIOD + 10);
 					if (beat % 4 == 0) {
-						Fx.burst(player.level(), player.position().add(0, 1, 0), 0.7, Care.PINK, 2, 14, "care_heart");
+						Fx.burst(player.level(), player.position().add(0, 1, 0), 0.7, Care.PINK, 2, 14, "mote");
 					}
 				}
 			}
@@ -63,7 +63,7 @@ public final class Gifts {
 					if (other != player && other.isAlive() && other.distanceTo(player) <= NOTE_RANGE
 						&& other.getHealth() < other.getMaxHealth() * NOTE_BELOW) {
 						Damage.heal(other, other.getMaxHealth() * NOTE_HEAL);
-						Fx.burst(player.level(), Care.chest(other), 0.8, Care.PINK, 4, 16, "care_heart");
+						Fx.burst(player.level(), Care.chest(other), 0.8, Care.PINK, 4, 16, "mote");
 						Fx.beam(player.level(), Care.chest(player), Care.chest(other), Care.GOLD, 6);
 					}
 				}

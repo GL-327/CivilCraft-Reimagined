@@ -120,6 +120,7 @@ public final class WardenSlayer {
 			.requires(3, "piglin")
 			.common("deep_residue")
 			.kills(WardenSlayer::charge)
+			.hint("Kill hostiles in the Deep Dark, or far down from ring III out.")
 			.tiers(T1, T2));
 	}
 
@@ -380,7 +381,7 @@ public final class WardenSlayer {
 		private void deepSilence() {
 			for (ServerPlayer player : present()) {
 				Kit.effect(player, MobEffects.DARKNESS, 60, 0);
-				Txt.actionBar(player, "&3Deep Silence...");
+				Txt.actionBar(player, "&3Deep Silence");
 			}
 			AttributeInstance speed = boss().getAttribute(Attributes.MOVEMENT_SPEED);
 			if (speed != null) {

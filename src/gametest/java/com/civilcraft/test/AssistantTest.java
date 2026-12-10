@@ -20,6 +20,8 @@ public class AssistantTest implements FabricClientGameTest {
 		try (TestSingleplayerContext world = context.worldBuilder().create()) {
 			TestServerContext server = world.getServer();
 			world.getConnection().waitForChunksRender();
+			// She rests unless an admin wakes her.
+			server.runCommand("execute as @a run mica");
 			server.runCommand("time set noon");
 			server.runCommand("gamemode survival @a");
 			// The death screen would stop the test; this skips it. Only one of the two names exists in a given version.

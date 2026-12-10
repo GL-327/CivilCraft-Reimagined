@@ -72,7 +72,7 @@ public final class Gaze {
 				Damage.heal(owner, owner.getMaxHealth() * CARRIED_UP);
 			}
 			Fx.pillar(level, mob.position(), 6, 0.6, Rite.PALE, 24);
-			Fx.burst(level, Rite.chest(mob), 1.0, Rite.WHITE, 10, 24, "feather");
+			Fx.burst(level, Rite.chest(mob), 1.0, Rite.WHITE, 10, 24, "fleck");
 		});
 		ServerLifecycleEvents.SERVER_STOPPED.register(server -> MARKS.clear());
 	}
@@ -106,9 +106,9 @@ public final class Gaze {
 		List<LivingEntity> marked = seen.subList(0, Math.min(MOST_MARKED, seen.size()));
 		Vec3 eyePos = player.getEyePosition().add(look.scale(2.2));
 
-		// Wind-up: a ring on the ground and an eye that opens in front of you.
+		// Wind-up: a ring on the ground and a sigil that opens in front of you.
 		Fx.circle(level, origin, 3.0, Rite.GOLD, WIND + 10);
-		Rite.eye(level, eyePos, Rite.GOLD, WIND + 18);
+		Rite.sigil(level, eyePos, Rite.GOLD, WIND + 18);
 		Sfx.play(level, origin, SoundEvents.AMETHYST_BLOCK_CHIME, 1.2f, 0.5f);
 
 		// Strike: the eye settles on what is ahead and turns from what is behind.
@@ -123,7 +123,7 @@ public final class Gaze {
 				entity.addEffect(new MobEffectInstance(MobEffects.GLOWING, MARK_TICKS, 0, false, false));
 				Fx.beam(level, eyePos, Rite.chest(entity), Rite.GOLD, 10);
 				Fx.ring(level, entity.position(), 1.6, Rite.GOLD, 18, "ring_double");
-				Fx.aura(entity, Rite.PALE, MARK_TICKS, "eye");
+				Fx.aura(entity, Rite.PALE, MARK_TICKS, "sigil");
 				Tasks.later(MARK_TICKS + 1, () -> MARKS.remove(entity.getUUID(), new Mark(player.getUUID(), until)));
 			}
 			for (LivingEntity entity : turned) {
@@ -141,7 +141,7 @@ public final class Gaze {
 
 		// Aftermath: the lamp closes and feathers come down round you.
 		Tasks.later(WIND + 24, () -> {
-			Fx.burst(level, player.position().add(0, 1.2, 0), 3, Rite.WHITE, 14, 24, "feather");
+			Fx.burst(level, player.position().add(0, 1.2, 0), 3, Rite.WHITE, 14, 24, "fleck");
 			Fx.ring(level, player.position(), 4, Rite.PALE, 16, "ring_dotted");
 		});
 		return true;

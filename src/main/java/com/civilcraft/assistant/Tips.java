@@ -31,7 +31,7 @@ final class Tips {
 	enum Tip {
 		BANK("bank", "That's the Banker. Coins in the bank are safe when you die. Coins in your purse are not."),
 		BAZAAR("bazaar", "The Bazaar Clerk buys and sells raw goods. Prices move with what everyone else is doing."),
-		SLAYER("slayer", "A Slayer Altar. Pay the fee, kill that kind of mob to charge it and a boss comes. /slayer lists the kinds."),
+		SLAYER("slayer", "A Bounty Altar. Sign a contract, kill that kind of mob to charge it and the specimen comes. /bounty shows all seven."),
 		REFORGE("reforge", "The Reforge Anvil gives your gear a reforge for a few coins."),
 		RUNIC("runic", "The Runic Altar is where the better gear is made, from materials you gather. /recipe shows what you need."),
 		WAY_OUT("way_out", "The Way Out takes a team of up to four on a transfer through copies of the Capitol. Bring friends."),

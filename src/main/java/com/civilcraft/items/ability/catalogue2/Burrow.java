@@ -18,7 +18,7 @@ import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.phys.Vec3;
 
-/** N-54-BW "Burrow": a pick that went into the ground and has not come out yet. Swing it and you go in with it. */
+/** Burrow: a pick that went into the ground and has not come out yet. Swing it and you go in with it. */
 public final class Burrow {
 	public static final String ID = "n_54_bw";
 

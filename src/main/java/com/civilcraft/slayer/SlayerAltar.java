@@ -21,7 +21,7 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * The Slayer Altar: a cauldron brazier whose flame turns the family colour while someone nearby has a quest. Two
+ * The Bounty Altar: a cauldron brazier whose flame turns the family colour while someone nearby holds a contract. Two
  * station types share one look: the admin one that fills the Capitol kit and the fixed ring altars, and the one
  * settlements may place.
  */
@@ -41,13 +41,13 @@ final class SlayerAltar {
 	}
 
 	private static StationType altar(String id) {
-		return StationType.of(id, "&5Slayer Altar")
+		return StationType.of(id, SlayerText.HOUSE + "Bounty Altar")
 			.block(Blocks.CAULDRON)
 			.dress((host, station) -> {
 				Vec3 at = host.pos();
 				BlockDisplayElement outer = host.add(Displays.fullBright(Displays.block(Displays.glass(IDLE_COLOUR), flame(0.55f))), 0, -FLAME_DEPTH, 0);
 				BlockDisplayElement inner = host.add(Displays.fullBright(Displays.block(Displays.concrete(IDLE_COLOUR), flame(0.3f))), 0, -FLAME_DEPTH, 0);
-				Dressing.label(host, 1.7, List.of(Txt.of("&5&lSlayer Altar"), Txt.of("&8Containment Desk")));
+				Dressing.label(host, 1.7, List.of(Txt.of(SlayerText.HOUSE + "&lBounty Altar"), Txt.of("&8Containment Desk")));
 				int[] shown = {IDLE_COLOUR};
 				int[] beat = {0};
 				host.every(PULSE_TICKS, () -> {
@@ -64,10 +64,10 @@ final class SlayerAltar {
 					host.level().sendParticles(ParticleTypes.SMALL_FLAME, at.x, at.y - 0.2, at.z, 1, 0.1, 0.1, 0.1, 0.01);
 				});
 			})
-			.onUse((player, station) -> new AltarMenu(player, station).open());
+			.onUse((player, station) -> SlayerMenu.open(player, station));
 	}
 
-	/** The flame's colour: that of the nearest quest holder in reach, else a plain ember. */
+	/** The flame's colour: that of the nearest contract holder in reach, else a plain ember. */
 	private static int colourNear(ServerLevel level, Vec3 at) {
 		int colour = IDLE_COLOUR;
 		double best = COLOUR_RANGE * COLOUR_RANGE;
@@ -88,7 +88,7 @@ final class SlayerAltar {
 		return Xf.at(0, 0, 0).rotY(45).rotX(45).scale(size).centered();
 	}
 
-	/** Seen by everyone around when a quest begins: the flame flares and a thread of light runs to the player. */
+	/** Seen by everyone around when a contract is signed: the flame flares and a thread of light runs to the player. */
 	static void flare(Station station, ServerPlayer player, SlayerFamily family) {
 		ServerLevel level = player.level();
 		Vec3 top = station.anchor().add(0, 0.3, 0);

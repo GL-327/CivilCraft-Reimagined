@@ -18,7 +18,7 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.projectile.arrow.AbstractArrow;
 import net.minecraft.world.phys.Vec3;
 
-/** N-03-LB "Held Bolt": full draws hang where they are until the window closes, then every arrow flies at once. */
+/** Held Bolt: full draws hang where they are until the window closes, then every arrow flies at once. */
 public final class HeldBolt {
 	public static final String ID = "n_03_lb";
 

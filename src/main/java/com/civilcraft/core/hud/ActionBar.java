@@ -12,22 +12,36 @@ import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 import java.util.function.BiFunction;
-import java.util.function.Predicate;
 import net.fabricmc.fabric.api.entity.event.v1.ServerPlayerEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.server.level.ServerPlayer;
 
-/** The line above the hotbar: health, defense and mana. Features can take it over briefly with {@link #flash}. */
+/** The stat line where the hearts used to be: health, defense, hunger and mana. Features show a message over it with {@link #flash}. */
 public final class ActionBar {
 	private static final int PERIOD_TICKS = 10;
+	/** Half the hotbar's width, which the stat line matches. */
+	private static final int HALF_BAR = 91;
+	private static final int GAP = 6;
+	private static final int FULL_FOOD = 20;
+	/** At this much hunger or less the player cannot sprint. */
+	private static final int LOW_FOOD = 6;
+	private static final int WHITE = 0xFFFFFF;
+	private static final int HEALTH_RGB = 0xFF6F7F;
+	private static final int HEALTH_DIM = 0xC24F62;
+	private static final int OVERHEAL_RGB = 0xFFD36A;
+	private static final int DEFENSE_RGB = 0x8FE0B4;
+	private static final int FOOD_RGB = 0xF2B45A;
+	private static final int FOOD_LOW_RGB = 0xFF6A3D;
+	private static final int MANA_RGB = 0x74E4F4;
+	private static final int MANA_DIM = 0x3FA3C4;
 
 	private record Flash(Component text, long untilTick) {
 	}
 
 	private static final Map<UUID, Flash> FLASHES = new HashMap<>();
 	private static volatile BiFunction<ServerPlayer, Component, Component> dresser = (player, line) -> line;
-	private static volatile Predicate<ServerPlayer> gate = player -> true;
 	/** Players who have something over their hotbar right now, so it can be cleared once when there is nothing left to show. */
 	private static final Set<UUID> SHOWING = new HashSet<>();
 
@@ -39,10 +53,6 @@ public final class ActionBar {
 		dresser = with;
 	}
 
-	/** Lets one feature say when a player's line shows at all. While it says no, only a flash and what is drawn beside the line go out. */
-	public static void setGate(Predicate<ServerPlayer> shown) {
-		gate = shown;
-	}
 
 	/** Sends the line as it stands now. For when what is drawn beside it has changed between two refreshes. */
 	public static void send(ServerPlayer player) {
@@ -61,10 +71,10 @@ public final class ActionBar {
 	private static Component current(ServerPlayer player) {
 		Flash flash = FLASHES.get(player.getUUID());
 		if (flash != null && flash.untilTick > Tasks.tick()) {
-			return flash.text;
+			return line(player, flash.text);
 		}
 		FLASHES.remove(player.getUUID());
-		return gate.test(player) ? defaultLine(player) : Component.empty();
+		return line(player, null);
 	}
 
 	public static void init() {
@@ -91,9 +101,50 @@ public final class ActionBar {
 		}
 	}
 
-	private static Component defaultLine(ServerPlayer player) {
-		return Txt.of("&#d9576b❤ " + Txt.num(Math.ceil(Vitals.hp(player))) + "/" + Txt.num(Vitals.maxHp(player))
-			+ "   &#7fb7a0⛨ " + Txt.num(PlayerStats.get(player, Stat.DEFENSE))
-			+ "   &#5cc8d0✎ " + Txt.num(Math.floor(Mana.current(player))) + "/" + Txt.num(Mana.max(player)));
+	/**
+	 * The stats, drawn in the hud font on the row where the hearts and hunger were: health on the left under the hearts' place,
+	 * mana on the right under the hunger's, defense in the middle and hunger beside it once it is below full. The line is exactly
+	 * as wide as the hotbar, so everything lines up with it. A flash goes on top at the usual height and moves nothing.
+	 */
+	private static Component line(ServerPlayer player, Component flash) {
+		MutableComponent out = stats(player);
+		if (flash == null || flash.getString().isEmpty()) {
+			return out;
+		}
+		int width = Glyphs.width(out.getString());
+		int flashWidth = Glyphs.width(flash.getString());
+		return out.append(HudFont.text(HudFont.space(-width / 2 - flashWidth / 2), WHITE)).append(flash)
+			.append(HudFont.text(HudFont.space(width - width / 2 - (flashWidth - flashWidth / 2)), WHITE));
+	}
+
+	static MutableComponent stats(ServerPlayer player) {
+		double max = Vitals.maxHp(player);
+		double hp = Math.ceil(Vitals.hp(player));
+		double extra = Math.ceil(player.getAbsorptionAmount() / player.getMaxHealth() * max);
+		boolean over = extra > 0;
+		MutableComponent left = Component.empty()
+			.append(HudFont.text(String.valueOf(over ? HudFont.OVERHEAL : HudFont.HEALTH) + HudFont.space(2), WHITE))
+			.append(HudFont.text(Txt.num(hp + extra), over ? OVERHEAL_RGB : HEALTH_RGB))
+			.append(HudFont.text("/" + Txt.num(max), HEALTH_DIM));
+		MutableComponent middle = Component.empty()
+			.append(HudFont.text(String.valueOf(HudFont.DEFENSE) + HudFont.space(2), WHITE))
+			.append(HudFont.text(Txt.num(Math.round(PlayerStats.get(player, Stat.DEFENSE))), DEFENSE_RGB));
+		int food = player.getFoodData().getFoodLevel();
+		if (food < FULL_FOOD) {
+			middle.append(HudFont.text(HudFont.space(8) + HudFont.FOOD + HudFont.space(2), WHITE))
+				.append(HudFont.text(String.valueOf(food), food <= LOW_FOOD ? FOOD_LOW_RGB : FOOD_RGB));
+		}
+		MutableComponent right = Component.empty()
+			.append(HudFont.text(Txt.num(Math.floor(Mana.current(player))), MANA_RGB))
+			.append(HudFont.text("/" + Txt.num(Mana.max(player)) + HudFont.space(2), MANA_DIM))
+			.append(HudFont.text(String.valueOf(HudFont.MANA), WHITE));
+		int l = Glyphs.width(left.getString());
+		int m = Glyphs.width(middle.getString());
+		int r = Glyphs.width(right.getString());
+		// From the hotbar's left edge: the middle is centred, the right ends on the hotbar's right edge, and nothing overlaps.
+		int toMiddle = Math.max(GAP, HALF_BAR - m / 2 - l);
+		int toRight = Math.max(GAP, 2 * HALF_BAR - r - (l + toMiddle + m));
+		return Component.empty().append(left).append(HudFont.text(HudFont.space(toMiddle), WHITE)).append(middle)
+			.append(HudFont.text(HudFont.space(toRight), WHITE)).append(right);
 	}
 }

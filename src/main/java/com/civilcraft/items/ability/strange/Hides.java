@@ -59,7 +59,7 @@ public final class Hides {
 
 	/** Once a second while all four pieces of Wrongpelt are worn. */
 	public static void wrongpelt(ServerPlayer player) {
-		aura(player, WRONGPELT, Strange.RUST, "footprint", "claw_marks");
+		aura(player, WRONGPELT, Strange.RUST, "bite_arc", "claw_marks");
 		int[] beat = BEAT.get(player);
 		int phase = (beat[0]++ / PATTERN_SECONDS) % 3;
 		Buffs.give(player, PATTERN, pattern(phase), 40);
@@ -74,7 +74,7 @@ public final class Hides {
 
 	/** Once a second while all four pieces of Doorback are worn. */
 	public static void doorback(ServerPlayer player) {
-		aura(player, DOORBACK, Strange.MOSS, "hex_cell", "feather");
+		aura(player, DOORBACK, Strange.MOSS, "hex_cell", "fleck");
 		long[] last = LAST_SHUT.get(player);
 		long now = Tasks.tick();
 		if (player.getHealth() >= player.getMaxHealth() * SHUT_BELOW || now - last[0] < SHUT_COOLDOWN) {
@@ -86,7 +86,7 @@ public final class Hides {
 		Strange.tell(player, "The door shuts");
 		Fx.dome(level, player.position(), 2.4, Strange.MOSS, SHUT_TICKS / 2);
 		Fx.ring(level, player.position(), 2.4, Strange.AMBER, 16, "ring_double");
-		Fx.burst(level, Strange.chest(player), 1.4, Strange.AMBER, 8, 18, "feather");
+		Fx.burst(level, Strange.chest(player), 1.4, Strange.AMBER, 8, 18, "fleck");
 		Sfx.play(level, player.position(), SoundEvents.IRON_DOOR_CLOSE, 1.2f, 0.6f);
 	}
 

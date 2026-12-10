@@ -23,8 +23,8 @@ final class ChipMenu extends Menu {
 
 	@Override
 	protected void draw() {
-		set(4, Icon.of(Items.REDSTONE_LAMP).name("&dM.I.C.A's chip tweaks")
-			.lore("&7Small changes I can make to your chip.", "&7They last until you fall.", "", "&7Purse: &6" + Txt.num(Coins.purse(player.getUUID()))));
+		set(4, Icon.of(Items.REDSTONE_LAMP).name("&dChip tweaks")
+			.lore("&7Small changes to your chip.", "&7They last until you fall.", "", "&7Purse: &6" + Txt.num(Coins.purse(player.getUUID()))));
 		List<Chip> chips = ChipBuffs.visibleTo(player.getUUID());
 		int[] slots = Layout.grid(2, chips.size());
 		for (int i = 0; i < chips.size(); i++) {

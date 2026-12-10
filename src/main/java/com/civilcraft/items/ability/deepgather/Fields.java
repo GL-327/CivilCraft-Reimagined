@@ -173,7 +173,7 @@ public final class Fields {
 				}
 				level.setBlock(pos, grown(state), Block.UPDATE_CLIENTS);
 				if (show) {
-					Fx.burst(level, Vec3.atCenterOf(pos).add(0, 0.3, 0), 0.7, Deep.GREEN, 3, 12, "growth_sprig");
+					Fx.burst(level, Vec3.atCenterOf(pos).add(0, 0.3, 0), 0.7, Deep.GREEN, 3, 12, "spore");
 				}
 			});
 		}
@@ -226,7 +226,7 @@ public final class Fields {
 				if (level.getBlockState(bed).isAir() && crop.defaultBlockState().canSurvive(level, bed)) {
 					level.setBlock(bed, crop.defaultBlockState(), Block.UPDATE_ALL);
 					if (show) {
-						Fx.burst(level, Vec3.atCenterOf(bed), 0.5, Deep.GREEN, 2, 10, "growth_sprig");
+						Fx.burst(level, Vec3.atCenterOf(bed), 0.5, Deep.GREEN, 2, 10, "spore");
 					}
 				}
 			});

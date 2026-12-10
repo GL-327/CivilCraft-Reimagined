@@ -22,7 +22,7 @@ import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.phys.Vec3;
 
-/** N-49-UR "Upward Rain": a storm falling the wrong way. It lifts what it passes through and, when it stops, everything comes down together. */
+/** Upward Rain: a storm falling the wrong way. It lifts what it passes through and, when it stops, everything comes down together. */
 public final class UpwardRain {
 	public static final String ID = "n_49_ur";
 

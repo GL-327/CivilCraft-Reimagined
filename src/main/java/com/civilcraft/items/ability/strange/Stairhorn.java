@@ -111,7 +111,7 @@ public final class Stairhorn {
 					if (near != target) {
 						Damage.deal(near, player, Hit.ranged(base * NEIGHBOUR).knockback(0).ignoringIFrames());
 						Gear.slow(near, 105, SKIP);
-						Fx.burst(level, Strange.chest(near), 0.8, Strange.ICE, 4, 12, "step_stair");
+						Fx.burst(level, Strange.chest(near), 0.8, Strange.ICE, 4, 12, "shard");
 					}
 				}
 			}

@@ -92,13 +92,13 @@ public final class Jailbreak {
 		new Challenge("warden", "Slay a Warden"),
 		new Challenge("elder", "Slay an Elder Guardian"),
 		new Challenge("world_boss", "Bring down a world boss"),
-		new Challenge("slayer_two", "Put down a tier II slayer boss"),
+		new Challenge("slayer_two", "Put down a tier II bounty specimen"),
 		new Challenge("rift", "Defeat a Rift Guardian"),
 		new Challenge("keeper", "Defeat a Keeper in the tunnels"),
 		new Challenge("nemesis", "Kill your nemesis"),
 		new Challenge("quarry", "Bring down the quarry of a hunt"),
 		new Challenge("creature", "Beat a sea creature you reeled in"),
-		new Challenge("slayer_level", "Reach slayer level " + Levels.MAX + " in any family", Jailbreak::topSlayer),
+		new Challenge("slayer_level", "Reach bounty level " + Levels.MAX + " on any specimen", Jailbreak::topSlayer),
 		new Challenge("bestiary", "Reach bestiary tier " + Bestiary.MAX_TIER + " in any family", Jailbreak::topBestiary),
 		new Challenge("beacon", "Build a full beacon", player -> advancement(player, "nether/create_full_beacon")),
 		new Challenge("monsters", "Hunt down every kind of monster", player -> advancement(player, "adventure/kill_all_mobs")),
@@ -143,7 +143,7 @@ public final class Jailbreak {
 				check(player);
 			}
 		}));
-		Sidebar.addLine(ORDER, Jailbreak::sidebar);
+		Sidebar.addLine(ORDER, player -> Rest.awake(player) ? sidebar(player) : null);
 	}
 
 	/** Admins get fully jailbroken M.I.C.A with her anime girl body by default; regular players start talking-only unless granted/enabled. */

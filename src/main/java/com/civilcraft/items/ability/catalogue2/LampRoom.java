@@ -21,7 +21,7 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * N-58-LR, the Lamp Room suit: the top of a lighthouse at the size of a person. The lens keeps turning. A star orbits the wearer and a
+ * The Lamp Room suit: the top of a lighthouse at the size of a person. The lens keeps turning. A star orbits the wearer and a
  * lamp burns over the head for as long as all four pieces are on, and every third second the beam comes round once.
  */
 public final class LampRoom {

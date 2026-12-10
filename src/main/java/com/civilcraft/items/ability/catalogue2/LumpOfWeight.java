@@ -13,7 +13,7 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.phys.Vec3;
 
-/** N-53-LW "Lump of Weight" (relic): one kilogram on any other scale. Whatever hits you feels the rest of it. */
+/** Lump of Weight (relic): one kilogram on any other scale. Whatever hits you feels the rest of it. */
 public final class LumpOfWeight {
 	public static final String ID = "n_53_lw";
 

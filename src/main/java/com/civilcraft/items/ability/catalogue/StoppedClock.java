@@ -20,7 +20,7 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.phys.Vec3;
 
-/** N-19-CK "Stopped Clock": it remembers four seconds of where you have been, and winds you back along them. */
+/** Stopped Clock: it remembers four seconds of where you have been, and winds you back along them. */
 public final class StoppedClock {
 	public static final String ID = "n_19_ck";
 

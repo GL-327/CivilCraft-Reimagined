@@ -95,6 +95,46 @@ public final class PlayerStats {
 		return stats;
 	}
 
+	/**
+	 * What each source changed, worked out the same way as the total: base values, then each source in turn, keeping the
+	 * difference it made. Sources are named after the class that registered them; the caps on crit chance and speed come last.
+	 */
+	public static Map<String, StatMap> breakdown(ServerPlayer player) {
+		Map<String, StatMap> out = new java.util.LinkedHashMap<>();
+		StatMap running = new StatMap();
+		for (Stat stat : Stat.values()) {
+			running.set(stat, stat.base());
+		}
+		for (StatSource source : SOURCES) {
+			StatMap before = running.copy();
+			try {
+				source.contribute(player, running);
+			} catch (RuntimeException e) {
+				running = before;
+				continue;
+			}
+			StatMap change = out.computeIfAbsent(sourceName(source), name -> new StatMap());
+			for (Stat stat : Stat.values()) {
+				double delta = running.get(stat) - before.get(stat);
+				if (Math.abs(delta) > 1e-9) {
+					change.add(stat, delta);
+				}
+			}
+		}
+		out.values().removeIf(StatMap::isEmpty);
+		return out;
+	}
+
+	/** "com.civilcraft.items.Equipment$$Lambda/0x..." is "Equipment". */
+	static String sourceName(StatSource source) {
+		String name = source.getClass().getName();
+		int lambda = name.indexOf("$$");
+		name = lambda >= 0 ? name.substring(0, lambda) : name;
+		int inner = name.indexOf('$');
+		name = inner >= 0 ? name.substring(0, inner) : name;
+		return name.substring(name.lastIndexOf('.') + 1);
+	}
+
 	private static void refreshOnline() {
 		for (ServerPlayer player : Tasks.server().getPlayerList().getPlayers()) {
 			of(player);

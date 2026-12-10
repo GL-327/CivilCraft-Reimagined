@@ -21,7 +21,7 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.item.Items;
 import org.jspecify.annotations.Nullable;
 
-/** Slayer families, slayer levels and the quest system: the public face of the package. */
+/** Bounty families, bounty levels and the contract system: the public face of the package. */
 public final class Slayers {
 	private static final Map<String, SlayerFamily> FAMILIES = new LinkedHashMap<>();
 	private static ToIntFunction<ServerPlayer> combatLevel = player -> Integer.MAX_VALUE;
@@ -34,23 +34,23 @@ public final class Slayers {
 		Gates.provider("slayer", Slayers::meetsGate, arg -> {
 			String[] parts = arg.split(":");
 			SlayerFamily family = FAMILIES.get(parts[0]);
-			return "Requires " + (family == null ? parts[0] : family.name()) + " Slayer " + Txt.roman(Integer.parseInt(parts[1]));
+			return "Requires " + (family == null ? parts[0] : family.name()) + " bounty level " + Txt.roman(Integer.parseInt(parts[1]));
 		});
 		SlayerAltar.register();
 		Quests.init();
 		Rituals.init();
 		Understudy.init();
 		SlayerCommand.init();
-		MainMenu.add(40, Icon.of(Items.ZOMBIE_HEAD).name("&5Slayers").lore("&7Your levels, your quest", "&7and the bosses you can hunt"), SlayerMenu::open);
+		MainMenu.add(40, Icon.of(Items.WRITABLE_BOOK).name(SlayerText.HOUSE + "Bounties").lore("&7Contracts on the seven specimens,", "&7your levels and any pay you are owed"), SlayerMenu::open);
 	}
 
 	/** Adds a family; call from {@link SlayerFamilies#registerAll}. */
 	public static void register(SlayerFamily family) {
 		if (family.tiers().isEmpty() || family.boss().isEmpty()) {
-			throw new IllegalStateException("Slayer family " + family.id() + " needs a boss and at least one tier");
+			throw new IllegalStateException("Bounty family " + family.id() + " needs a boss and at least one tier");
 		}
 		if (FAMILIES.putIfAbsent(family.id(), family) != null) {
-			throw new IllegalStateException("Slayer family " + family.id() + " is registered twice");
+			throw new IllegalStateException("Bounty family " + family.id() + " is registered twice");
 		}
 	}
 
@@ -66,7 +66,7 @@ public final class Slayers {
 		return FAMILIES.get(mobs.name().toLowerCase(Locale.ROOT));
 	}
 
-	/** Slayer level 0 to 7 in a mob family; 0 for a family that has no slayer. */
+	/** Bounty level 0 to 7 in a mob family; 0 for a family that has no bounty. */
 	public static int level(ServerPlayer player, Family family) {
 		return level(player.getUUID(), family);
 	}
@@ -79,12 +79,12 @@ public final class Slayers {
 		return Profiles.of(player).get(SlayerData.KEY).xp(id(family));
 	}
 
-	/** The player's active quest, or null. */
+	/** The player's open contract, or null. */
 	public static @Nullable Quest quest(ServerPlayer player) {
 		return Profiles.of(player).get(SlayerData.KEY).quest;
 	}
 
-	/** Adds slayer XP, tells the player if they are online and a level was gained. Returns the new level. */
+	/** Adds bounty XP, tells the player if they are online and a level was gained. Returns the new level. */
 	public static int addXp(UUID player, SlayerFamily family, long amount) {
 		SlayerData data = Profiles.of(player).get(SlayerData.KEY);
 		long before = data.xp(family.id());
@@ -94,10 +94,10 @@ public final class Slayers {
 		ServerPlayer online = Tasks.server().getPlayerList().getPlayer(player);
 		if (online != null) {
 			if (level > Levels.forXp(before)) {
-				Txt.actionBar(online, "&5" + family.name() + " Slayer &dlevel " + Txt.roman(level) + "&5!");
+				Txt.actionBar(online, SlayerText.colour(family) + family.name() + " bounty level " + Txt.roman(level));
 				Sfx.play(online.level(), online.position(), SoundEvents.PLAYER_LEVELUP, 1f, 1f);
 			} else {
-				Txt.actionBar(online, "&5+" + Txt.num(amount) + " " + family.name() + " Slayer XP");
+				Txt.actionBar(online, SlayerText.colour(family) + "+" + Txt.num(amount) + " " + family.name() + " bounty XP");
 			}
 		}
 		return level;

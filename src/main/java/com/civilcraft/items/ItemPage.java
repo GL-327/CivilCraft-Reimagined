@@ -5,6 +5,7 @@ import com.civilcraft.core.gui.Icon;
 import com.civilcraft.core.gui.Menu;
 import com.civilcraft.core.gui.PagedMenu;
 import com.civilcraft.core.text.Txt;
+import com.civilcraft.economy.shop.Shop;
 import eu.pb4.sgui.api.ClickType;
 import java.util.ArrayList;
 import java.util.List;
@@ -63,7 +64,7 @@ final class ItemPage extends Menu {
 			"&7Rarity: " + String.format("&#%06x", item.rarity().color()) + item.rarity().displayName(),
 			"&7Tier: &f" + item.tier(),
 			"&7Source: &f" + item.source().displayName(),
-			item.sellPrice() > 0 ? "&7Sells for &6" + Txt.num(item.sellPrice()) + " coins" : "&7Cannot be sold to NPCs"));
+			Shop.sellPrice(item.id()) > 0 ? "&7Sells to the stores for &6" + Txt.num(Shop.sellPrice(item.id())) + " coins" : "&7Cannot be sold to the stores"));
 		set(bottom(4), Icon.of(Items.BOOKSHELF).name("&eUsed in").lore("&7Recipes that need this item"), () -> new UsedIn(player, item.id(), item.name()).open());
 	}
 

@@ -26,7 +26,7 @@ final class State {
 		parts.add(levels.isEmpty() ? "no skill levels yet" : "skills " + levels);
 		String slayer = levels(slayers);
 		if (!slayer.isEmpty()) {
-			parts.add("slayer " + slayer);
+			parts.add("bounty " + slayer);
 		}
 		parts.add("bank " + bank + " coins");
 		if (diedAgo > 0) {

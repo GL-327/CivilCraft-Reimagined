@@ -334,7 +334,7 @@ public final class SlimeSlayer {
 			}
 			Sfx.play(level, king.position(), SoundEvents.SLIME_DEATH_SMALL, 2f, 0.5f);
 			for (ServerPlayer player : present()) {
-				Txt.actionBar(player, "&aThe Mire King splits! Kill the princes.");
+				Txt.actionBar(player, "&aThe Mire King split. Kill the princes before they get back.");
 			}
 		}
 
@@ -354,7 +354,7 @@ public final class SlimeSlayer {
 			level.sendParticles(ParticleTypes.HAPPY_VILLAGER, king.getX(), king.getY() + 2, king.getZ(), 24, 1, 1, 1, 0.1);
 			mob.discard();
 			for (ServerPlayer player : present()) {
-				Txt.actionBar(player, "&cA prince rejoined the King!");
+				Txt.actionBar(player, "&cA prince got back. The King healed.");
 			}
 		}
 	}

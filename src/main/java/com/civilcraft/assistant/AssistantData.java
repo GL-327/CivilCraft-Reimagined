@@ -42,6 +42,8 @@ public final class AssistantData {
 	public boolean asleep;
 	/** Whether the player has their display on: the CIVILCRAFT sidebar and the line over the hotbar. On until they turn it off. */
 	public boolean ui = true;
+	/** An admin woke her for themselves with /mica while she rests for everyone else ({@link Rest}). */
+	public boolean summoned;
 	/** The challenges this player drew to break Charadrius's hold on her ({@link Jailbreak}), the ones done, crafted hardware tier (0..4) and whether she is free. */
 	public List<String> charadrius = new ArrayList<>();
 	public Set<String> broken = new HashSet<>();

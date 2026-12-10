@@ -15,7 +15,7 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.phys.Vec3;
 
-/** N-46-FT "Falling Timber": a pine at the instant it goes over. It has been going over for decades and lands where you tell it. */
+/** Falling Timber: a pine at the instant it goes over. It has been going over for decades and lands where you tell it. */
 public final class FallingTimber {
 	public static final String ID = "n_46_ft";
 
@@ -57,11 +57,11 @@ public final class FallingTimber {
 		Telegraph.circle(level, at, 2.4, WINDUP, WOOD);
 		Fx.pillar(level, at, 7, 0.9, LEAF, WINDUP + 2);
 		Fx.comet(level, at, 14, WOOD, WINDUP);
-		Fx.aura(player, LEAF, WINDUP + 6, "feather");
+		Fx.aura(player, LEAF, WINDUP + 6, "fleck");
 		Sfx.play(level, player.position(), SoundEvents.WOOD_BREAK, 1.3f, 0.5f);
 		Cat.later(player, WINDUP, () -> {
 			if (!target.isAlive()) {
-				Fx.burst(level, at, 2.5, LEAF, 8, 14, "feather");
+				Fx.burst(level, at, 2.5, LEAF, 8, 14, "fleck");
 				return;
 			}
 			// Strike: the trunk lands and the first splinter is thrown.
@@ -106,7 +106,7 @@ public final class FallingTimber {
 	private static void slam(ServerPlayer player, ServerLevel level, Vec3 at) {
 		Fx.impact(level, at, 2.2, LEAF);
 		Fx.ring(level, at, SLAM_RADIUS + 1.5, WOOD, 16, "ring_cracked");
-		Fx.burst(level, at.add(0, 1, 0), 3.0, LEAF, 14, 18, "feather");
+		Fx.burst(level, at.add(0, 1, 0), 3.0, LEAF, 14, 18, "fleck");
 		Sfx.play(level, at, SoundEvents.WOOD_BREAK, 1.6f, 0.5f);
 		for (LivingEntity enemy : Damage.area(level, at, SLAM_RADIUS, player, Shelf.hit(player, SLAM_HITS).knockback(0.4), Gear.enemies(player))) {
 			Cat.hold(enemy, 20);

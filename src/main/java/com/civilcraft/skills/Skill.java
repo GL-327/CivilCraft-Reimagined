@@ -10,7 +10,7 @@ public enum Skill {
 		"Killing mobs: 8 to 80 by kind",
 		"Higher mob tiers pay x1.5 up to x6",
 		"Dangerous rings pay up to x2",
-		"Slayer bosses, world bosses, Nemesis kills",
+		"Bounty specimens, world bosses and Nemesis kills",
 		"Reaching a collection tier")),
 	MINING("Mining", 0xFFAA00, StatMap.of(Stat.DEFENSE, 0.6, Stat.MINING_FORTUNE, 1), 0, List.of(
 		"Mining stone, ores and obsidian",

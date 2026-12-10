@@ -9,6 +9,10 @@ public enum Reason {
 	MOB_KILL(Kind.SOURCE),
 	SHOP_SALE(Kind.SOURCE),
 	SHOP_PURCHASE(Kind.SINK),
+	/** Taking back a recent sale: the exact coins the stores paid for it go back. */
+	SHOP_BUYBACK(Kind.SINK),
+	/** Coins returned for shop goods that did not fit in the pack. */
+	SHOP_REFUND(Kind.SOURCE),
 	BAZAAR(Kind.TRANSFER),
 	BAZAAR_FEE(Kind.SINK),
 	AUCTION(Kind.TRANSFER),

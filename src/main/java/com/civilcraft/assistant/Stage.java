@@ -1087,6 +1087,9 @@ public final class Stage {
 	 * they are done, so the line is exactly as wide as it was and stays where it was.
 	 */
 	private static Component dress(ServerPlayer player, Component line) {
+		if (!Rest.awake(player)) {
+			return line;
+		}
 		Actor actor = ACTORS.get(player.getUUID());
 		if (actor == null) {
 			return line;

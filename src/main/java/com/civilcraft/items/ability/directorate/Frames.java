@@ -141,7 +141,7 @@ public final class Frames {
 		scenes.clear();
 		if (set.equals(SIGNATORY)) {
 			scenes.add(Fx.aura(player, Dais.GOLD, 0, "star4"));
-			scenes.add(Dais.flatOn(player, "circle_registration", Dais.GOLD, 0.5f, 2.2f, 10, 0, 2));
+			scenes.add(Dais.flatOn(player, "circle_runes", Dais.GOLD, 0.5f, 2.2f, 10, 0, 2));
 			scenes.add(seal(player));
 		} else {
 			scenes.add(Fx.aura(player, Dais.RED, 0, "hex_cell"));

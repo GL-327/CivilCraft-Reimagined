@@ -12,7 +12,8 @@ class AssistantTest {
 	@Test
 	void scriptedBrainMatchesTopics() {
 		assertTrue(ScriptedBrain.answer("Sam", "where is the bank?").contains("Banker"));
-		assertTrue(ScriptedBrain.answer("Sam", "How do slayers work").contains("Slayer Altar"));
+		assertTrue(ScriptedBrain.answer("Sam", "How do slayers work").contains("Bounty Altar"));
+		assertTrue(ScriptedBrain.answer("Sam", "How do bounties work").contains("Bounty Altar"));
 		assertTrue(ScriptedBrain.answer("Sam", "tell me about elections").contains("/gov"));
 		assertTrue(ScriptedBrain.answer("Sam", "what is the way out").contains("Up to four"));
 		assertTrue(ScriptedBrain.answer("Sam", "my coins are gone").contains("purse"));

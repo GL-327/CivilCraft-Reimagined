@@ -72,7 +72,7 @@ public final class Blockjaw {
 						return;
 					}
 					mark[0] = target;
-					Fx.burst(level, Strange.chest(target), 0.9, Strange.AMBER, 3, 14, "figure");
+					Fx.burst(level, Strange.chest(target), 0.9, Strange.AMBER, 3, 14, "bite_arc");
 				}
 				last[0] = target.position();
 				swing(level, target.position(), n);

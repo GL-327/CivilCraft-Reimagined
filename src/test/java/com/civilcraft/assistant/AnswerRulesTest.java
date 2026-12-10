@@ -117,7 +117,7 @@ class AnswerRulesTest {
 		Map<String, Integer> slayers = new LinkedHashMap<>();
 		slayers.put("zombie", 2);
 		slayers.put("spider", 0);
-		assertEquals("skills combat 12, fishing 3; slayer zombie 2; bank 1500 coins; last died 2 hours ago to a zombie; away 3 days before this visit; "
+		assertEquals("skills combat 12, fishing 3; bounty zombie 2; bank 1500 coins; last died 2 hours ago to a zombie; away 3 days before this visit; "
 				+ "you last slept 20 minutes",
 			State.line(skills, slayers, 1_500, 2 * 3_600_000L + 5, "a zombie", 3 * 86_400_000L, 20 * 60_000L));
 		assertEquals("no skill levels yet; bank 0 coins", State.line(Map.of(), Map.of(), 0, 0, "", State.AWAY_WORTH - 1, 0));

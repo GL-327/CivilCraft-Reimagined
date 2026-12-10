@@ -11,7 +11,7 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.phys.Vec3;
 
-/** N-59-SF "Snowfall Under Glass" (relic): one snowfall that has not reached the floor. A kill lets some of it out. */
+/** Snowfall Under Glass (relic): one snowfall that has not reached the floor. A kill lets some of it out. */
 public final class SnowUnderGlass {
 	public static final String ID = "n_59_sf";
 

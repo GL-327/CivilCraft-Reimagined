@@ -16,7 +16,7 @@ def rib(m, points, w0, w1, depth, tex, samples=1, **more):
     return m.ribbon(points, w0, w1, depth, tex, samples=samples, **more)
 
 
-# ------------------------------------------------------------------ N-41-WV Standing Wave: a breaker held at the top of its curl
+# ------------------------------------------------------------------ Standing Wave: a breaker held at the top of its curl
 
 @model('n_41_wv', grip=(8, 2))
 def standing_wave(m):
@@ -44,7 +44,7 @@ def standing_wave(m):
     m.spike(8, 24, 8, 27.6, 2.4, 'saltglass', 1.2, 4)
 
 
-# ------------------------------------------------------------------ N-43-TH Long Thread: a needle that came through still trailing its thread
+# ------------------------------------------------------------------ Long Thread: a needle that came through still trailing its thread
 
 @model('n_43_th', grip=(8, 1))
 def long_thread(m):
@@ -81,7 +81,7 @@ def long_thread(m):
     m.chain([(8, -8), (10.4, -11), (8.4, -14)], 'silk_thread', link=1.6, thick=0.45)
 
 
-# ------------------------------------------------------------------ N-46-FT Falling Timber: a pine at the moment it goes over
+# ------------------------------------------------------------------ Falling Timber: a pine at the moment it goes over
 
 @model('n_46_ft', grip=(8, 0))
 def falling_timber(m):
@@ -112,7 +112,7 @@ def falling_timber(m):
     m.gem(8, 17.2, 1.4, 2.7, 'energy_amber', glow=True)
 
 
-# ------------------------------------------------------------------ N-47-RB Spare Rainbow: one that was kept whole and went solid
+# ------------------------------------------------------------------ Spare Rainbow: one that was kept whole and went solid
 
 @model('n_47_rb', kind='bow', grip=(3.2, 8), scale=0.66)
 def spare_rainbow(m):
@@ -145,7 +145,7 @@ def spare_rainbow(m):
         m.gem(cx + (R + 5) * math.cos(math.radians(a)), 8 + (R + 5) * math.sin(math.radians(a)), 1.0, 0.8, 'crystal_white', glow=True)
 
 
-# ------------------------------------------------------------------ N-49-UR Upward Rain: a storm falling the wrong way, caught in an upturned umbrella
+# ------------------------------------------------------------------ Upward Rain: a storm falling the wrong way, caught in an upturned umbrella
 
 @model('n_49_ur', grip=(8, 0))
 def upward_rain(m):
@@ -173,7 +173,7 @@ def upward_rain(m):
         m.rbox(8 + dx, dy, 8, w, w * 0.7, w * 0.8, 'cloth_grey')
 
 
-# ------------------------------------------------------------------ N-51-LH Last Harvest: the field on the last day before the first frost
+# ------------------------------------------------------------------ Last Harvest: the field on the last day before the first frost
 
 @model('n_51_lh', grip=(8, 2))
 def last_harvest(m):
@@ -204,7 +204,7 @@ def last_harvest(m):
     m.chain([(10.8, 7.8), (13.8, 4.6), (14.4, 0.6)], 'silk_thread', link=1.6, thick=0.4)
 
 
-# ------------------------------------------------------------------ N-52-SH Spoil Heap: what one hole came to when the copy kept all of it
+# ------------------------------------------------------------------ Spoil Heap: what one hole came to when the copy kept all of it
 
 @model('n_52_sh', grip=(8, 2))
 def spoil_heap(m):
@@ -236,7 +236,7 @@ def spoil_heap(m):
     m.teeth(2.4, 20.2, 2.4, 30.4, 5, 1.5, 'spoil_clay', side=1, depth=1.6)
 
 
-# ------------------------------------------------------------------ N-54-BW Burrow: a pick that went in and has not yet come out
+# ------------------------------------------------------------------ Burrow: a pick that went in and has not yet come out
 
 @model('n_54_bw', grip=(8, 0))
 def burrow(m):
@@ -269,7 +269,7 @@ def burrow(m):
     m.arc(20, 19.4, 5.8, 110, 250, 0.6, 0.6, 'energy_amber', 6, plane='yz', glow=True, zc=8.0)
 
 
-# ------------------------------------------------------------------ N-58-LR the Lamp Room suit: the top of a lighthouse, worn
+# ------------------------------------------------------------------ the Lamp Room suit: the top of a lighthouse, worn
 
 @model('lamp_room_helmet', kind='helmet')
 def lamp_room_helmet(m):
