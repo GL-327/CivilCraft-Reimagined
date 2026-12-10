@@ -13,6 +13,7 @@ import com.civilcraft.economy.bank.Bank;
 import com.civilcraft.items.CustomItems;
 import com.civilcraft.items.pet.PetFinds;
 import com.civilcraft.mobs.Mobs;
+import com.civilcraft.mobs.Nameplates;
 import com.civilcraft.mobs.boss.BossFight;
 import com.civilcraft.mobs.example.BarrowBrute;
 import com.civilcraft.politics.Politics;
@@ -54,6 +55,7 @@ public class CivilCraft implements ModInitializer {
 		Economy.init();
 		Damage.init();
 		Mobs.init();
+		Nameplates.init();
 		BossFight.init();
 		BarrowBrute.init();
 		CustomItems.init();

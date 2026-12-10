@@ -152,15 +152,24 @@ public final class Sidebar {
 		return "line" + line.id;
 	}
 
+	public static boolean enabled(ServerPlayer player) {
+		return Profiles.of(player).get(PREFS).enabled;
+	}
+
+	/** Flips the sidebar on or off for this player and returns the new state. */
+	public static boolean toggle(ServerPlayer player) {
+		Prefs prefs = Profiles.of(player).get(PREFS);
+		prefs.enabled = !prefs.enabled;
+		Profiles.of(player).markDirty();
+		update(player);
+		return prefs.enabled;
+	}
+
 	private static void registerCommand(CommandDispatcher<CommandSourceStack> dispatcher) {
 		dispatcher.register(Commands.literal("cc")
 			.then(Commands.literal("sidebar").executes(context -> {
 				ServerPlayer player = context.getSource().getPlayerOrException();
-				Prefs prefs = Profiles.of(player).get(PREFS);
-				prefs.enabled = !prefs.enabled;
-				Profiles.of(player).markDirty();
-				update(player);
-				Txt.actionBar(player, prefs.enabled ? "&aSidebar on" : "&7Sidebar off");
+				Txt.actionBar(player, toggle(player) ? "&aSidebar on" : "&7Sidebar off");
 				return 1;
 			})));
 	}

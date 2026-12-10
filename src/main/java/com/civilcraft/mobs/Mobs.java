@@ -243,8 +243,14 @@ public final class Mobs {
 			movement.addOrReplacePermanentModifier(new AttributeModifier(SPEED_ID, speed - 1, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
 		}
 		mob.setGlowingTag(glowOf(profile) != null);
-		mob.setCustomNameVisible(profile.tier() > 0 || profile.typeId() != null);
+		mob.setCustomNameVisible(false);
 		refreshName(mob);
+	}
+
+	/** Whether this mob has a name plate to show; {@link Nameplates} decides who sees it. */
+	public static boolean wantsPlate(Entity entity) {
+		MobProfile profile = entity.getAttached(PROFILE);
+		return profile != null && (profile.tier() > 0 || profile.typeId() != null);
 	}
 
 	/** Shows {@code name} on the name plate in place of the mob's type name. */
