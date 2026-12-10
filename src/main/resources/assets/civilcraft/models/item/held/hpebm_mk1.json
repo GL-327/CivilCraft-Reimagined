@@ -1,0 +1,73 @@
+{
+	"parent": "civilcraft:item/hpebm_mk1",
+	"display": {
+		"thirdperson_righthand": {
+			"rotation": [
+				0.0,
+				-90.0,
+				-4.0
+			],
+			"translation": [
+				0.9,
+				4.505,
+				0.906
+			],
+			"scale": [
+				1.0,
+				1.0,
+				1.0
+			]
+		},
+		"firstperson_righthand": {
+			"rotation": [
+				-82.306,
+				2.198,
+				15.852
+			],
+			"translation": [
+				-1.911,
+				1.964,
+				-7.176
+			],
+			"scale": [
+				0.573,
+				0.573,
+				0.573
+			]
+		},
+		"thirdperson_lefthand": {
+			"rotation": [
+				0.0,
+				90.0,
+				4.0
+			],
+			"translation": [
+				-0.9,
+				4.505,
+				0.906
+			],
+			"scale": [
+				1.0,
+				1.0,
+				1.0
+			]
+		},
+		"firstperson_lefthand": {
+			"rotation": [
+				-82.306,
+				-2.198,
+				-15.852
+			],
+			"translation": [
+				1.911,
+				1.964,
+				-7.176
+			],
+			"scale": [
+				0.573,
+				0.573,
+				0.573
+			]
+		}
+	}
+}

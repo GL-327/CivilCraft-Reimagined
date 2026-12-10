@@ -131,8 +131,9 @@ public final class Tooltips {
 		}
 	}
 
+	/** Every enchant on the stack, custom and vanilla component ones alike, with its level in roman numerals. */
 	private static void enchants(ItemStack stack, List<Component> out) {
-		Map<String, Integer> levels = ItemData.of(stack).enchants();
+		Map<String, Integer> levels = com.civilcraft.items.enchant.StackEnchants.of(stack);
 		if (levels.isEmpty()) {
 			return;
 		}

@@ -39,6 +39,10 @@ final class Librarian {
 						offers.add(new Offer(enchant, level));
 					}
 				}
+				// Not on the shelf, but the Librarian knows of it and says where it turns up.
+				if (enchant.shopMax() == 0 && enchant.registry()) {
+					offers.add(new Offer(enchant, enchant.max()));
+				}
 			}
 			return offers;
 		}
@@ -47,8 +51,9 @@ final class Librarian {
 		protected List<Tab<Offer>> tabs() {
 			return List.of(
 				new Tab<>(Icon.of(Items.BOOKSHELF).name("&fAll"), offer -> true),
-				new Tab<>(Icon.of(Items.ENCHANTED_BOOK).name("&dCivilCraft enchants"), offer -> offer.enchant().custom()),
-				new Tab<>(Icon.of(Items.BOOK).name("&7Vanilla enchants"), offer -> !offer.enchant().custom()));
+				new Tab<>(Icon.of(Items.ENCHANTED_BOOK).name("&dCivilCraft enchants"), offer -> offer.enchant().origin() != Enchant.Origin.VANILLA),
+				new Tab<>(Icon.of(Items.BOOK).name("&7Vanilla enchants"), offer -> offer.enchant().origin() == Enchant.Origin.VANILLA),
+				new Tab<>(Icon.of(Items.LECTERN).name("&7Found elsewhere"), offer -> !sold(offer)));
 		}
 
 		@Override
@@ -59,12 +64,19 @@ final class Librarian {
 		@Override
 		protected Icon icon(Offer offer) {
 			List<String> lore = new ArrayList<>();
-			if (offer.enchant().custom()) {
+			if (!offer.enchant().text().isEmpty()) {
 				lore.add("&7" + offer.enchant().describe(offer.level()));
 			}
-			lore.add("&7Price: &6" + Txt.num(price(player, offer)));
+			if (sold(offer)) {
+				lore.add("&7Price: &6" + Txt.num(price(player, offer)));
+			} else {
+				lore.add("&7Up to level " + Txt.roman(offer.enchant().max()) + ". Not sold here.");
+				lore.add("&7" + offer.enchant().origin().where + ".");
+			}
 			lore.add("&8Fits: " + fits(offer.enchant()));
-			lore.add("&eClick to buy");
+			if (sold(offer)) {
+				lore.add("&eClick to buy");
+			}
 			return Icon.of(EnchantBooks.of(offer.enchant().id(), offer.level()))
 				.name(color(offer.level()) + Enchants.label(offer.enchant().id(), offer.level()))
 				.lore(lore);
@@ -72,6 +84,10 @@ final class Librarian {
 
 		@Override
 		protected void clicked(Offer offer, ClickType click) {
+			if (!sold(offer)) {
+				Txt.actionBar(player, "&7" + offer.enchant().origin().where);
+				return;
+			}
 			long price = price(player, offer);
 			String label = Enchants.label(offer.enchant().id(), offer.level());
 			if (!Coins.take(player.getUUID(), price, Reason.SHOP_PURCHASE, "Book " + label)) {
@@ -99,6 +115,11 @@ final class Librarian {
 	static long price(ServerPlayer player, Offer offer) {
 		long base = Enchants.shopPrice(offer.enchant().id(), offer.level(), Perks.value(player, Perk.LORE_KEEPER));
 		return Shop.buyCost(base, 1, Shop.buyPermille());
+	}
+
+	/** Only priced levels are for sale; the rest are listed to say where they are found. */
+	static boolean sold(Offer offer) {
+		return offer.enchant().price(offer.level()) > 0;
 	}
 
 	private static String color(int level) {

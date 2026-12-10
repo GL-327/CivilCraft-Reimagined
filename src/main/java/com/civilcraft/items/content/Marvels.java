@@ -106,7 +106,8 @@ final class Marvels {
 			+ Math.round(spec.manaPerSecond()) + " mana and " + Math.round(spec.heatPerSecond()) + " Heat per second. Releasing cools 25 Heat per second; at 100 it overheats, vents and locks for 3s. "
 			+ "Pierces 2 extra targets. Focus: +10% damage per second channelled on the same target, up to +50%.";
 		CustomItem.of(CORE_LANCE, "Core Lance", ItemKind.STAFF, Rarity.MYTHIC)
-			.look(Look.of(Items.SPYGLASS).model(CORE_LANCE))
+			// Never a spyglass: a client draws one in use at the eye behind a scope, which would hide the beam pose.
+			.look(Look.of(Items.BLAZE_ROD).model(CORE_LANCE))
 			.channelled()
 			.stats(DAMAGE, 60, INTELLIGENCE, 500, ABILITY_DAMAGE, 20)
 			.ability(Ability.of("Cutting Beam", Trigger.RIGHT_CLICK, beam, Beams::start))

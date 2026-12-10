@@ -44,7 +44,7 @@ public class AdminMenuTest {
 	private static final int TICKS = 40 * GAP;
 	/** The first words under /cca that the hub has an icon and a section for. */
 	private static final List<String> FILED = List.of("ai", "reload", "drius", "underground", "coins", "ledger", "economy", "market", "give",
-		"boss", "crisis", "politics", "records", "caravan", "siege", "settlement", "war", "skills", "slayer", "event", "capitol", "miscopy",
+		"boss", "crisis", "politics", "records", "caravan", "siege", "settlement", "war", "skills", "bounty", "event", "capitol", "miscopy",
 		"nemesis", "rift", "season", "station", "tunnel", "vfx");
 
 	@GameTest

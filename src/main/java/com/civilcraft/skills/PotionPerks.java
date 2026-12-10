@@ -6,6 +6,7 @@ import com.civilcraft.core.text.Txt;
 import com.civilcraft.gather.Alchemy;
 import com.civilcraft.gather.Enchanting;
 import com.civilcraft.gather.Gathering;
+import com.civilcraft.items.enchant.LevelCaps;
 import com.civilcraft.mixin.gather.BrewingStandAccessor;
 import com.civilcraft.stats.damage.Damage;
 import com.civilcraft.stats.damage.Hit;
@@ -245,7 +246,10 @@ public final class PotionPerks {
 			if (data.has(Perk.BREWMASTERS_EYE) && player.containerMenu instanceof BrewingStandMenu stand && stand.getBrewingTicks() > 0) {
 				ActionBar.flash(player, Txt.of("&dBrewing &7" + Txt.time((stand.getBrewingTicks() + 19) / 20)), HINT_TICKS);
 			} else if (data.has(Perk.SHELF_SENSE) && player.containerMenu instanceof EnchantmentMenu && TABLES.containsKey(player.getUUID())) {
-				ActionBar.flash(player, Txt.of("&dBookshelves &7" + shelves(player.level(), TABLES.get(player.getUUID())) + "/" + EnchantingTableBlock.BOOKSHELF_OFFSETS.size()), HINT_TICKS);
+				BlockPos table = TABLES.get(player.getUUID());
+				int power = LevelCaps.power(shelves(player.level(), table), LevelCaps.outerShelves(player.level(), table));
+				ActionBar.flash(player, Txt.of("&dShelves &7" + power + "/" + (LevelCaps.VANILLA_SHELVES + LevelCaps.OUTER_SHELVES)
+					+ " &8(top cost " + 2 * power + ")"), HINT_TICKS);
 			} else if (data.has(Perk.INGREDIENT_SENSE)) {
 				String hint = hintFor(player.level(), player.getMainHandItem());
 				if (hint != null) {

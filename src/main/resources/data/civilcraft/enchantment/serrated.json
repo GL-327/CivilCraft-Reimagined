@@ -1,0 +1,23 @@
+{
+  "anvil_cost": 4,
+  "description": "Serrated",
+  "max_cost": {
+    "base": 45,
+    "per_level_above_first": 8
+  },
+  "max_level": 5,
+  "min_cost": {
+    "base": 5,
+    "per_level_above_first": 8
+  },
+  "slots": [
+    "mainhand"
+  ],
+  "supported_items": "#civilcraft:enchantable/melee",
+  "weight": 2,
+  "exclusive_set": [
+    "minecraft:sharpness",
+    "minecraft:smite",
+    "minecraft:bane_of_arthropods"
+  ]
+}

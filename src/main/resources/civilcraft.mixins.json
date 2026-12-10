@@ -27,6 +27,7 @@
 		"gather.BrewingStandAccessor",
 		"gather.BrewingStandMixin",
 		"gather.EffectsMixin",
+		"gather.EnchantmentMenuMixin",
 		"gather.FarmlandMixin",
 		"gather.FishingHookAccessor",
 		"gather.GrindstoneSlotMixin",

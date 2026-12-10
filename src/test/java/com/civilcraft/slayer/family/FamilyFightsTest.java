@@ -166,25 +166,28 @@ class FamilyFightsTest {
 			new Drop("brood_core", 1, 1, 0.04)));
 		checkDrops(SpiderSlayer.T2_LOOT, List.of(
 			new Drop("brood_silk", 24, 40, 1), new Drop("venom_gland", 2, 3, 1), new Drop("brood_core", 1, 1, 0.30),
-			new Drop("weaver_heartstone", 1, 1, 0.03), new Drop("pet_bramble_mantis", 1, 1, 0.01)));
+			new Drop("weaver_heartstone", 1, 1, 0.03), new Drop("enchant_book:hunters_tally:5", 1, 1, 0.02),
+			new Drop("pet_bramble_mantis", 1, 1, 0.01)));
 		checkDrops(SkeletonSlayer.T1_LOOT, List.of(
 			new Drop("marrow_shard", 8, 16, 1), new Drop("enchanted_bone", 1, 2, 1), new Drop("marshal_insignia", 1, 1, 0.35),
 			new Drop("ossein_core", 1, 1, 0.04)));
 		checkDrops(SkeletonSlayer.T2_LOOT, List.of(
 			new Drop("marrow_shard", 24, 40, 1), new Drop("marshal_insignia", 2, 3, 1), new Drop("ossein_core", 1, 1, 0.30),
-			new Drop("marshal_heartstone", 1, 1, 0.03), new Drop("enchant_book:seeker:3", 1, 1, 0.02)));
+			new Drop("marshal_heartstone", 1, 1, 0.03), new Drop("enchant_book:seeker:3", 1, 1, 0.02),
+			new Drop("enchant_book:thick_file:3", 1, 1, 0.02)));
 		checkDrops(SlimeSlayer.T1_LOOT, List.of(
 			new Drop("mire_gel", 8, 16, 1), new Drop("enchanted_slime_ball", 1, 1, 1), new Drop("bog_pearl", 1, 1, 0.35),
 			new Drop("mire_core", 1, 1, 0.04)));
 		checkDrops(SlimeSlayer.T2_LOOT, List.of(
 			new Drop("mire_gel", 24, 40, 1), new Drop("bog_pearl", 2, 3, 1), new Drop("mire_core", 1, 1, 0.30),
-			new Drop("mire_heartstone", 1, 1, 0.03)));
+			new Drop("mire_heartstone", 1, 1, 0.03), new Drop("enchant_book:conduit:5", 1, 1, 0.02)));
 		checkDrops(EndermanSlayer.T1_LOOT, List.of(
 			new Drop("null_dust", 8, 16, 1), new Drop("enchanted_ender_pearl", 1, 1, 1), new Drop("phase_lens", 1, 1, 0.35),
 			new Drop("null_core", 1, 1, 0.04)));
 		checkDrops(EndermanSlayer.T2_LOOT, List.of(
 			new Drop("null_dust", 24, 40, 1), new Drop("phase_lens", 2, 3, 1), new Drop("null_core", 1, 1, 0.30),
-			new Drop("riftwalker_heartstone", 1, 1, 0.03), new Drop("enchant_book:aegis_pulse:3", 1, 1, 0.02)));
+			new Drop("riftwalker_heartstone", 1, 1, 0.03), new Drop("enchant_book:aegis_pulse:3", 1, 1, 0.02),
+			new Drop("enchant_book:overcharge:5", 1, 1, 0.02)));
 	}
 
 	@Test
@@ -204,12 +207,12 @@ class FamilyFightsTest {
 			new Drop("gilded_core", 1, 1, 0.04)));
 		checkDrops(PiglinSlayer.T2_LOOT, List.of(
 			new Drop("gilt_scrap", 24, 40, 1), new Drop("warlord_seal", 2, 3, 1), new Drop("gilded_core", 1, 1, 0.30),
-			new Drop("warlord_heartstone", 1, 1, 0.03)));
+			new Drop("warlord_heartstone", 1, 1, 0.03), new Drop("enchant_book:echo_edge:3", 1, 1, 0.02)));
 		checkDrops(WardenSlayer.T1_LOOT, List.of(
 			new Drop("deep_residue", 8, 16, 1), new Drop("sculk_tendon", 1, 1, 0.35), new Drop("deepsworn_core", 1, 1, 0.04)));
 		checkDrops(WardenSlayer.T2_LOOT, List.of(
 			new Drop("deep_residue", 24, 40, 1), new Drop("sculk_tendon", 2, 3, 1), new Drop("deepsworn_core", 1, 1, 0.20),
-			new Drop("deepsworn_heartstone", 1, 1, 0.02)));
+			new Drop("deepsworn_heartstone", 1, 1, 0.02), new Drop("enchant_book:fidelity:5", 1, 1, 0.02)));
 		assertEquals(200_000 * 0.04, PiglinSlayer.CHEST.profile().maxHp(), EPS);
 	}
 

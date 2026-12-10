@@ -103,7 +103,8 @@ public final class WardenSlayer {
 		Loot.drop("deep_residue", 24, 40, 1),
 		Loot.drop("sculk_tendon", 2, 3, 1),
 		Loot.scaled("deepsworn_core", 1, 1, 0.20),
-		Loot.rare("deepsworn_heartstone", 0.02));
+		Loot.rare("deepsworn_heartstone", 0.02),
+		Loot.rare(Slayers.book("fidelity", 5), 0.02));
 
 	static final SlayerTier T1 = new SlayerTier(1, Gear.G3, 50_000, 40, 80, 12_000, T1_BOSS, T1_LOOT, Deepsworn::new);
 	static final SlayerTier T2 = new SlayerTier(2, Gear.G4, 400_000, 60, 400, 60_000, T2_BOSS, T2_LOOT, Deepsworn::new);

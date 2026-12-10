@@ -82,7 +82,8 @@ final class ThirteenSalvage {
 
 	private static void weapons() {
 		CustomItem.of(RailShot.RAIL, "Spindle Rail", ItemKind.STAFF, Rarity.MYTHIC)
-			.look(Look.of(Items.SPYGLASS).model(RailShot.RAIL))
+			// Never a spyglass: a client draws one in use at the eye behind a scope, which would hide the beam pose.
+			.look(Look.of(Items.BLAZE_ROD).model(RailShot.RAIL))
 			.channelled()
 			.stats(DAMAGE, 60, INTELLIGENCE, 520, ABILITY_DAMAGE, 30)
 			.ability(Ability.of("Rail Shot", Trigger.RIGHT_CLICK, "Hold use to charge for up to 1.5s and release to fire a slug 40 blocks. It passes through every enemy in line for up to 3,200 base ability damage, scaled by the charge. Walls stop it. Under 0.4s of charge fizzles.", RailShot::start).mana(120).cooldown(8))

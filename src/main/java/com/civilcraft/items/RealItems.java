@@ -110,9 +110,16 @@ final class RealItems {
 		if (look.glinting()) {
 			properties.component(DataComponents.ENCHANTMENT_GLINT_OVERRIDE, true);
 		}
+		Motion motion = Motion.of(look.shownModel());
+		if (motion != null) {
+			// The server sends a player's swing to everyone else with the animation of the item on the server, so it sits here too.
+			properties.component(DataComponents.ATTACK_ANIMATION, motion.swing());
+		}
 		if (def.isChannelled()) {
 			// An hour of use time never runs out mid-channel. The sound id does not exist, so holding the button is silent.
-			properties.component(DataComponents.CONSUMABLE, Consumable.builder().consumeSeconds(3600).animation(ItemUseAnimation.BOW)
+			// The item's motion picks the pose. A bow's draw raises both arms to aim.
+			ItemUseAnimation animation = motion != null && motion.use() != null ? motion.use() : ItemUseAnimation.BOW;
+			properties.component(DataComponents.CONSUMABLE, Consumable.builder().consumeSeconds(3600).animation(animation)
 				.hasConsumeParticles(false).sound(Holder.direct(SoundEvent.createVariableRangeEvent(Ids.of("silence")))).build());
 		}
 		if (kind.statsWhileHeld() && def.attackSpeed() != ItemKind.BASE_ATTACK_SPEED) {

@@ -1,6 +1,7 @@
 package com.civilcraft.items.enchant;
 
 import com.civilcraft.CivilCraft;
+import com.civilcraft.core.Ids;
 import com.civilcraft.core.Tasks;
 import com.civilcraft.core.text.Txt;
 import com.civilcraft.economy.Coins;
@@ -179,7 +180,7 @@ public final class EnchantingLectern {
 
 	/** First click with a book previews it, a second click with the same book confirms. */
 	private static void book(ServerPlayer player, Station station, AnvilState state) {
-		EnchantBooks.Contents book = EnchantBooks.read(player.getMainHandItem());
+		EnchantBooks.Contents book = EnchantBooks.readHeld(player.getMainHandItem());
 		if (book == null) {
 			Txt.actionBar(player, "&7Hold an Enchanted Book, or sneak to take the item back");
 			return;
@@ -201,7 +202,7 @@ public final class EnchantingLectern {
 			}
 			result = plan.level();
 		}
-		long fee = inside == null && Enchants.get(book.id()).custom() ? fee(station, player, book.level()) : 0;
+		long fee = inside == null && Enchants.get(book.id()).origin() != Enchant.Origin.VANILLA ? fee(station, player, book.level()) : 0;
 		Preview shown = preview(station);
 		if (shown == null || !shown.player().equals(player.getUUID()) || !shown.enchant().equals(book.id()) || shown.level() != book.level()) {
 			PREVIEWS.put(station.id, new Preview(player.getUUID(), book.id(), book.level(), fee, Tasks.tick() + PREVIEW_TICKS));
@@ -231,14 +232,16 @@ public final class EnchantingLectern {
 		Enchanting.BOOK_APPLIED.invoker().applied(player, book.level());
 	}
 
-	/** Puts {@code id} at {@code level} on the stack: custom enchants in the item data, vanilla ones in the enchantments component. */
+	/** Puts {@code id} at {@code level} on the stack: custom enchants in the item data, the rest in the enchantments component. */
 	static void applyTo(ServerLevel level, ItemStack stack, String id, int value) {
-		if (Enchants.get(id).custom()) {
+		Enchant enchant = Enchants.get(id);
+		if (enchant.custom()) {
 			ItemData.setEnchant(stack, id, value);
 			return;
 		}
+		Identifier key = enchant.registry() ? Ids.of(id) : Identifier.withDefaultNamespace(id);
 		Holder<Enchantment> holder = level.registryAccess().lookupOrThrow(Registries.ENCHANTMENT)
-			.getOrThrow(ResourceKey.create(Registries.ENCHANTMENT, Identifier.withDefaultNamespace(id)));
+			.getOrThrow(ResourceKey.create(Registries.ENCHANTMENT, key));
 		ItemEnchantments.Mutable enchantments = new ItemEnchantments.Mutable(stack.getOrDefault(DataComponents.ENCHANTMENTS, ItemEnchantments.EMPTY));
 		enchantments.set(holder, value);
 		stack.set(DataComponents.ENCHANTMENTS, enchantments.toImmutable());

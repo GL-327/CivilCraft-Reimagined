@@ -116,7 +116,8 @@ public final class SkeletonSlayer {
 		Loot.drop("marshal_insignia", 2, 3, 1),
 		Loot.scaled("ossein_core", 1, 1, 0.30),
 		Loot.rare("marshal_heartstone", 0.03),
-		Loot.rare(Slayers.book("seeker", 3), 0.02));
+		Loot.rare(Slayers.book("seeker", 3), 0.02),
+		Loot.rare(Slayers.book("thick_file", 3), 0.02));
 
 	static final SlayerTier T1 = new SlayerTier(1, Gear.G1, 2_500, 90, 25, 600, T1_BOSS, T1_LOOT, BoneMarshal::new);
 	static final SlayerTier T2 = new SlayerTier(2, Gear.G2, 18_000, 135, 150, 5_000, T2_BOSS, T2_LOOT, BoneMarshal::new);

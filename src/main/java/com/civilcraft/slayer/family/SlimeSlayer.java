@@ -92,7 +92,8 @@ public final class SlimeSlayer {
 		Loot.drop("mire_gel", 24, 40, 1),
 		Loot.drop("bog_pearl", 2, 3, 1),
 		Loot.scaled("mire_core", 1, 1, 0.30),
-		Loot.rare("mire_heartstone", 0.03));
+		Loot.rare("mire_heartstone", 0.03),
+		Loot.rare(Slayers.book("conduit", 5), 0.02));
 
 	static final SlayerTier T1 = new SlayerTier(1, Gear.G1_PLUS, 3_000, 100, 25, 800, T1_BOSS, T1_LOOT, MireKing::new);
 	static final SlayerTier T2 = new SlayerTier(2, Gear.G2_PLUS, 22_000, 150, 150, 6_000, T2_BOSS, T2_LOOT, MireKing::new);

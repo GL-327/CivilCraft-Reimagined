@@ -3,6 +3,7 @@ package com.civilcraft.mixin.gather;
 import net.minecraft.world.Container;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.ItemCombinerMenu;
+import net.minecraft.world.inventory.ResultContainer;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.gen.Accessor;
 
@@ -14,4 +15,7 @@ public interface ItemCombinerAccessor {
 
 	@Accessor("player")
 	Player civilcraft$player();
+
+	@Accessor("resultSlots")
+	ResultContainer civilcraft$resultSlots();
 }

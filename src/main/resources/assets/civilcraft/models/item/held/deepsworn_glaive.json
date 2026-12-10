@@ -1,0 +1,73 @@
+{
+	"parent": "civilcraft:item/deepsworn_glaive",
+	"display": {
+		"thirdperson_righthand": {
+			"rotation": [
+				0.0,
+				-90.0,
+				6.0
+			],
+			"translation": [
+				0.9,
+				-6.708,
+				1.068
+			],
+			"scale": [
+				0.7,
+				0.7,
+				0.7
+			]
+		},
+		"firstperson_righthand": {
+			"rotation": [
+				-61.713,
+				-56.001,
+				21.48
+			],
+			"translation": [
+				-1.169,
+				3.143,
+				-2.793
+			],
+			"scale": [
+				0.425,
+				0.425,
+				0.425
+			]
+		},
+		"thirdperson_lefthand": {
+			"rotation": [
+				0.0,
+				90.0,
+				-6.0
+			],
+			"translation": [
+				-0.9,
+				-6.708,
+				1.068
+			],
+			"scale": [
+				0.7,
+				0.7,
+				0.7
+			]
+		},
+		"firstperson_lefthand": {
+			"rotation": [
+				-61.713,
+				56.001,
+				-21.48
+			],
+			"translation": [
+				1.169,
+				3.143,
+				-2.793
+			],
+			"scale": [
+				0.425,
+				0.425,
+				0.425
+			]
+		}
+	}
+}

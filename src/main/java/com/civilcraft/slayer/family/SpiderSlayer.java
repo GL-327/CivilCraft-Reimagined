@@ -118,6 +118,7 @@ public final class SpiderSlayer {
 		Loot.drop("venom_gland", 2, 3, 1),
 		Loot.scaled("brood_core", 1, 1, 0.30),
 		Loot.rare("weaver_heartstone", 0.03),
+		Loot.rare(Slayers.book("hunters_tally", 5), 0.02),
 		Loot.rare("pet_bramble_mantis", 0.01));
 
 	static final SlayerTier T1 = new SlayerTier(1, Gear.G1, 2_000, 80, 25, 500, T1_BOSS, T1_LOOT, Broodweaver::new);

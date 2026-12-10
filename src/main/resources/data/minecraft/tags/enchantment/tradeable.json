@@ -1,0 +1,15 @@
+{
+  "replace": false,
+  "values": [
+    "civilcraft:scholars_mark",
+    "civilcraft:warrant",
+    "civilcraft:wellspring",
+    "civilcraft:prospector",
+    "civilcraft:fieldhand",
+    "civilcraft:wayfarer",
+    "civilcraft:deep_cast",
+    "civilcraft:steadfast",
+    "civilcraft:heft",
+    "civilcraft:long_shot"
+  ]
+}

@@ -9,9 +9,16 @@ import com.civilcraft.items.Look;
 import com.civilcraft.items.Rarity;
 import com.civilcraft.items.Source;
 import com.civilcraft.items.Tooltips;
+import it.unimi.dsi.fastutil.objects.Object2IntMap;
 import java.util.Map;
+import net.minecraft.core.Holder;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.enchantment.Enchantment;
+import net.minecraft.world.item.enchantment.ItemEnchantments;
 import org.jspecify.annotations.Nullable;
 
 /** The {@code enchant_book} item: one enchant at one level, kept in the stack's enchant data like gear keeps its own. */
@@ -32,12 +39,25 @@ public final class EnchantBooks {
 			.stack(1)
 			.source(Source.SHOP)
 			.register();
+		// A book says what its enchant does; gear says it for each of the mod's enchants it carries, vanilla ones explain themselves.
 		Tooltips.addSection(Tooltips.ENCHANTS + 1, (stack, item, viewer, out) -> {
-			Contents book = item.id().equals(ID) ? read(stack) : null;
-			Enchant enchant = book == null ? null : Enchants.get(book.id());
-			if (enchant != null && enchant.custom()) {
-				out.add(Txt.of("&7" + enchant.describe(book.level())));
+			if (item.id().equals(ID)) {
+				Contents book = read(stack);
+				Enchant enchant = book == null ? null : Enchants.get(book.id());
+				if (enchant != null && !enchant.text().isEmpty()) {
+					out.add(Txt.of("&7" + enchant.describe(book.level())));
+					if (enchant.registry()) {
+						out.add(Txt.of("&8" + enchant.origin().where));
+					}
+				}
+				return;
 			}
+			StackEnchants.of(stack).forEach((id, level) -> {
+				Enchant enchant = Enchants.get(id);
+				if (enchant != null && !enchant.text().isEmpty()) {
+					out.add(Txt.of("&8" + enchant.name() + ": &7" + enchant.describe(level)));
+				}
+			});
 		});
 	}
 
@@ -55,6 +75,30 @@ public final class EnchantBooks {
 		}
 		for (Map.Entry<String, Integer> entry : ItemData.of(stack).enchants().entrySet()) {
 			return new Contents(entry.getKey(), entry.getValue());
+		}
+		return null;
+	}
+
+	/**
+	 * A book held at the Lectern: one of ours, or a vanilla enchanted book from a table, a villager or the sea that carries a
+	 * single catalog enchant at a level it really has. Anything else is null.
+	 */
+	public static @Nullable Contents readHeld(ItemStack stack) {
+		Contents own = read(stack);
+		if (own != null || !stack.is(Items.ENCHANTED_BOOK)) {
+			return own;
+		}
+		ItemEnchantments stored = stack.getOrDefault(DataComponents.STORED_ENCHANTMENTS, ItemEnchantments.EMPTY);
+		if (stored.size() != 1) {
+			return null;
+		}
+		for (Object2IntMap.Entry<Holder<Enchantment>> entry : stored.entrySet()) {
+			Identifier key = entry.getKey().unwrapKey().map(ResourceKey::identifier).orElse(null);
+			Enchant enchant = key == null ? null : Enchants.get(key.getPath());
+			int level = entry.getIntValue();
+			if (enchant != null && !enchant.custom() && enchant.namespace().equals(key.getNamespace()) && level >= 1 && level <= enchant.max()) {
+				return new Contents(enchant.id(), level);
+			}
 		}
 		return null;
 	}

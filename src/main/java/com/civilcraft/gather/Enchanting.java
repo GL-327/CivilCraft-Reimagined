@@ -10,7 +10,7 @@ public final class Enchanting {
 	@FunctionalInterface
 	public interface TableListener {
 		/**
-		 * {@code cost} is the enchantment level the chosen option showed (up to 30) and {@code lapis} the lapis about to be
+		 * {@code cost} is the enchantment level the chosen option showed (up to 90) and {@code lapis} the lapis about to be
 		 * taken for it. Fired just before the payment, so a listener can still change what is taken.
 		 */
 		void enchanted(ServerPlayer player, int cost, int lapis);

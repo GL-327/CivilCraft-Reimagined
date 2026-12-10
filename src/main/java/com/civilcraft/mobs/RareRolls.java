@@ -8,6 +8,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ThreadLocalRandom;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.biome.Biomes;
 import org.jspecify.annotations.Nullable;
 
@@ -50,13 +52,17 @@ public final class RareRolls {
 	}
 
 	public static void init() {
-		com.civilcraft.stats.damage.DamageEvents.MOB_KILLED.register((killer, mob, profile, shares) -> {
-			if (killer == null || profile.tier() < 4 || profile.typeId() != null || !(mob.level() instanceof ServerLevel level)) {
-				return;
-			}
-			boolean deepDark = level.getBiome(mob.blockPosition()).is(Biomes.DEEP_DARK);
-			table(profile.tier(), profile.family(), deepDark).dropAt(level, mob.position(), killer);
-		});
+		com.civilcraft.stats.damage.DamageEvents.MOB_KILLED.register((killer, mob, profile, shares) -> roll(killer, mob, profile));
+	}
+
+	/** Rolls a tiered mob's rare drops for its killer; false for a mob that has none. Rummage calls it a second time. */
+	public static boolean roll(@Nullable ServerPlayer killer, LivingEntity mob, MobProfile profile) {
+		if (killer == null || profile.tier() < 4 || profile.typeId() != null || !(mob.level() instanceof ServerLevel level)) {
+			return false;
+		}
+		boolean deepDark = level.getBiome(mob.blockPosition()).is(Biomes.DEEP_DARK);
+		table(profile.tier(), profile.family(), deepDark).dropAt(level, mob.position(), killer);
+		return true;
 	}
 
 	public static Row row(int tier) {

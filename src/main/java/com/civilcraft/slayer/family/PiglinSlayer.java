@@ -108,7 +108,8 @@ public final class PiglinSlayer {
 		Loot.drop("gilt_scrap", 24, 40, 1),
 		Loot.drop("warlord_seal", 2, 3, 1),
 		Loot.scaled("gilded_core", 1, 1, 0.30),
-		Loot.rare("warlord_heartstone", 0.03));
+		Loot.rare("warlord_heartstone", 0.03),
+		Loot.rare(Slayers.book("echo_edge", 3), 0.02));
 
 	static final SlayerTier T1 = new SlayerTier(1, Gear.G2_PLUS, 20_000, 80, 50, 5_000, T1_BOSS, T1_LOOT, GildedWarlord::new);
 	static final SlayerTier T2 = new SlayerTier(2, Gear.G3_PLUS, 150_000, 120, 280, 40_000, T2_BOSS, T2_LOOT, GildedWarlord::new);

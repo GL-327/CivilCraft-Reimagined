@@ -126,6 +126,124 @@ def display_matrix(rotation):
     return rot('x', rotation[0]) @ rot('y', rotation[1]) @ rot('z', rotation[2])
 
 
+def euler(matrix):
+    """The x, y and z angles of a display rotation. The client turns a model about z, then y, then x."""
+    b = math.degrees(math.asin(max(-1.0, min(1.0, matrix[0, 2]))))
+    if abs(matrix[0, 2]) > 0.99999:
+        # Straight along x: the x and z turns are one turn, so all of it goes to z.
+        return 0.0, b, math.degrees(math.atan2(matrix[1, 0], matrix[1, 1]))
+    return math.degrees(math.atan2(-matrix[1, 2], matrix[2, 2])), b, math.degrees(math.atan2(-matrix[0, 1], matrix[0, 0]))
+
+
+def turned(steps):
+    """Turns about the display axes, done in order to the upright model."""
+    matrix = np.eye(3)
+    for axis, degrees in steps:
+        matrix = rot(axis, degrees) @ matrix
+    return matrix
+
+
+# ------------------------------------------------------------------ motions
+# How each class of held item sits in the hands and moves for a client with the pack. Every number for a class is in
+# its row. The display axes are x right, y up and z toward the eye in first person, and x across the body, y forward
+# and z up in third person, for the right hand; the left hand is the mirror.
+#   swing   the attack animation: ('whack', 'stab' or 'none', ticks). A plain swing is ('whack', 6)
+#   first, third   the hold. turn: turns done in order to the upright model. at: where the grip lands, in pixels.
+#           slide: how far up the long axis the hand sits, as a part of the height. size: times the usual scale
+#   active  a second model while a button is held. on: 'attack' (only for the player whose eyes these are) or 'use'.
+#           first, third: holds that replace the ones above. move1, move3: pixels the item moves in first and third person.
+#           spin: the part of the height above which every texture scrolls round the long axis. hum: lit textures pulse
+#           twice as fast
+#   use     the use animation of an item channelled by holding use
+FIRST = [('z', -20), ('y', -65)]
+THIRD = [('z', 10), ('y', -90)]
+MOTIONS = {
+    'drill': dict(swing=('none', 0),
+                  first=dict(turn=[('x', -82), ('y', 16)], at=(-1.0, 1.5, -4.0), size=0.85),
+                  third=dict(turn=[('y', -90), ('x', 4)]),
+                  active=dict(on='attack', move1=(0, 0, -2.5), move3=(0, 1.5, 0), spin=0.6)),
+    'emitter': dict(swing=('stab', 6), use='bow',
+                    first=dict(turn=[('x', -82), ('y', 16)], at=(-1.0, 1.5, -4.0), size=0.9),
+                    third=dict(turn=[('y', -90), ('x', 4)]),
+                    active=dict(on='use', move1=(0, 0, 1.0), hum=True, third=dict(turn=[('y', -90), ('x', -90)]))),
+    'hammer': dict(swing=('whack', 14),
+                   first=dict(turn=[('y', -70), ('z', 16)], at=(0.0, 2.0, -8.0)),
+                   third=dict(turn=[('y', -90), ('x', 100)], slide=0.05, size=0.9)),
+    'polearm': dict(swing=('stab', 12),
+                    first=dict(turn=[('y', -60), ('x', -80), ('y', 12)], at=(-1.0, 3.0, -2.0), slide=0.1),
+                    third=dict(turn=[('y', -90), ('x', -6)], slide=0.3)),
+    'scythe': dict(swing=('whack', 10),
+                   first=dict(turn=[('y', -75), ('z', 25), ('x', 5)], at=(-1.0, 0.0, -3.0), size=1.1),
+                   third=dict(turn=[('y', -90), ('x', 80)], slide=0.3)),
+    'staff': dict(swing=('stab', 8),
+                  first=dict(turn=[('z', 10), ('y', -60)], at=(-3.0, -1.0, -4.0)),
+                  third=dict(turn=[('y', -90), ('x', 80)], slide=0.3)),
+    'greatsword': dict(swing=('whack', 10),
+                       first=dict(turn=[('y', -70), ('z', 14), ('x', -8)], at=(-4.0, -0.5, -4.0), size=1.05),
+                       third=dict(turn=[('y', -90), ('x', 105)], slide=0.2)),
+    'dagger': dict(swing=('stab', 5),
+                   first=dict(turn=[('y', -75), ('x', -50)], at=(EYE[0], EYE[1] - 1.0, -4.0))),
+    'rapier': dict(swing=('stab', 7),
+                   first=dict(turn=[('y', -75), ('x', -40)])),
+    'axe': dict(swing=('whack', 9)),
+}
+
+# What a use animation does to the item in first person for the right hand, before its display transform: the turn and
+# the move in blocks. Read from the 26.3 client. Only the bow draw is used by a motion; its shake and stretch are left out.
+_BOW_TURN = rot('x', -13.935) @ rot('y', 35.3) @ rot('z', -9.785)
+USE_POSES = {
+    'bow': (_BOW_TURN @ rot('y', -45), np.array([-0.2785682, 0.18344387, 0.15731531]) + _BOW_TURN @ np.array([0, 0, 0.04])),
+}
+
+# Which motion a held model gets: a name here, then its archetype and style, then a word in its name.
+MOTION_OF = {
+    'hpebm_mk1': 'emitter', 'hpebm_mk2': 'emitter', 'hpebm_mk3': 'emitter', 'hpebm_mk4': 'emitter', 'hpebm_mk5': 'emitter',
+    'ultra_overclocked_hpebm': 'emitter', 'core_lance': 'emitter', 'spindle_rail': 'emitter',
+    'rejection_stamp': 'hammer', 'n_14_mh': 'hammer', 'stand_in_bear': 'hammer', 'ridgebreaker': 'axe', 'reclaim_axe': 'axe',
+    'ring_cleaver': 'axe', 'shieldwall_axe': 'axe', 'n_40_sb': 'polearm', 'n_22_ns': 'scythe', 'n_51_lh': 'scythe',
+    'harveys_stick': 'staff', 'n_31_mn': 'staff', 'twin_aperture': 'staff', 'return_coil': 'staff', 'examination_lamp': 'staff',
+    'standing_order': 'staff', 'sovereign_edge': 'greatsword', 'signing_pen': 'rapier', 'letter_opener': 'dagger',
+    'unpicking_shears': 'dagger', 'n_17_td': 'dagger',
+}
+ARCHETYPE_MOTION = {
+    ('battleaxe', 'hammer'): 'hammer', ('battleaxe', None): 'axe', ('hoe', 'scythe'): 'scythe', ('staff', None): 'staff',
+    ('dagger', None): 'dagger', ('sword', 'rapier'): 'rapier',
+}
+NAME_MOTION = (
+    ('drill', 'drill'), ('auger', 'drill'), ('lancet', 'dagger'), ('gavel', 'hammer'), ('hammer', 'hammer'), ('maul', 'hammer'),
+    ('mallet', 'hammer'), ('club', 'hammer'), ('mace', 'hammer'), ('glaive', 'polearm'), ('halberd', 'polearm'),
+    ('spear', 'polearm'), ('pike', 'polearm'), ('lance', 'polearm'), ('trident', 'polearm'), ('scythe', 'scythe'),
+    ('greatsword', 'greatsword'), ('staff', 'staff'), ('scepter', 'staff'), ('wand', 'staff'), ('dagger', 'dagger'),
+    ('knife', 'dagger'), ('shiv', 'dagger'), ('dirk', 'dagger'),
+)
+HELD = os.path.join(OUT, 'held')
+MOTIONS_FILE = os.path.join(os.path.dirname(OUT), '..', 'held_motions.json')
+SPIN_FRAMES = 8
+
+
+def motion_for(name):
+    """The motion of a registered spec: motion= on the spec wins over the guess from its name and archetype."""
+    kind, options, spec = REGISTRY[name]
+    return options.get('motion') or motion_of(name, spec) if kind == 'held' else None
+
+
+def motion_of(name, spec=None):
+    """The motion of a held model, or None for the plain hold and swing."""
+    if name in MOTION_OF:
+        return MOTION_OF[name]
+    if spec is not None and '.<locals>.' in spec.__qualname__:
+        import inspect
+        archetype = spec.__qualname__.split('.')[0]
+        style = inspect.getclosurevars(spec).nonlocals.get('style')
+        for key in ((archetype, style), (archetype, None)):
+            if key in ARCHETYPE_MOTION:
+                return ARCHETYPE_MOTION[key]
+    for word, motion in NAME_MOTION:
+        if word in name:
+            return motion
+    return None
+
+
 def _face_uv(w, h, origin=None):
     """UVs for a face of w by h units: one unit is one unit of the 16 wide material, the same on both axes, so texels stay square.
     A face bigger than the material shrinks the whole mapping evenly. The top left starts at the material's bevel; a sliver
@@ -407,7 +525,11 @@ class Model:
         middle = (lo + hi) / 2
         return scale, [-middle[0] * scale, -middle[1] * scale, 0.0]
 
-    def display(self):
+    def motion(self):
+        return MOTIONS.get(self.options.get('motion')) if self.kind == 'held' else None
+
+    def display(self, active=False):
+        """The display transforms. With active, the held ones are moved the way the motion's active model is."""
         entries = {}
 
         def put(key, rotation, translation, scale):
@@ -421,19 +543,39 @@ class Model:
             scale = self.options.get('scale') or max(0.7, min(1.0, 30.5 / height))
             eye_scale = self.options.get('eye_scale') or max(0.425, 0.637 * scale ** 1.15)
             gx, gy = self.options.get('grip', (8.0, 3.0))
-            dx, dy = gx - 8.0, gy - 8.0
+            motion = self.motion() or {}
+            moves = motion.get('active', {}) if active else {}
+            holds = (('thirdperson_', (0, -90, tilt), (HAND[0], HAND[1], 0.5), scale, moves.get('third') or motion.get('third'), moves.get('move3')),
+                     ('firstperson_', (0, -65, eye_tilt), (EYE[0], EYE[1], -5.0), eye_scale, moves.get('first') or motion.get('first'), moves.get('move1')))
 
-            def gripped(rotation, target, size):
+            def gripped(rotation, target, size, grip):
                 # The grip is turned with the model, so the shift that brings it back to the hand is taken after the turn, on
                 # all three axes. A grip off the middle of the model (a bow's stave) would otherwise end up beside the hand.
-                g = display_matrix(rotation) @ np.array([dx, dy, 0.0])
+                g = display_matrix(rotation) @ np.array([grip[0] - 8.0, grip[1] - 8.0, 0.0])
                 return (target[0] - size * g[0], target[1] - size * g[1], target[2] - size * g[2])
 
             for side, sign in (('right', 1), ('left', -1)):
-                turn = (0, -90 * sign, tilt * sign)
-                put('thirdperson_' + side + 'hand', turn, gripped(turn, (HAND[0] * sign, HAND[1], 0.5), scale), scale)
-                turn = (0, -65 * sign, eye_tilt * sign)
-                put('firstperson_' + side + 'hand', turn, gripped(turn, (EYE[0] * sign, EYE[1], -5.0), eye_scale), eye_scale)
+                for key, (a, b, c), target, size, hold, move in holds:
+                    grip = (gx, gy)
+                    if hold:
+                        a, b, c = euler(turned(hold['turn']))
+                        target = hold.get('at') or target
+                        size *= hold.get('size', 1.0)
+                        grip = (gx, gy + hold.get('slide', 0.0) * height)
+                    if move:
+                        target = (target[0] + move[0], target[1] + move[1], target[2] + move[2])
+                    pose = USE_POSES.get(motion.get('use')) if active and key == 'firstperson_' and moves.get('on') == 'use' else None
+                    if pose:
+                        # The client turns and moves the item for its use animation before the display transform. Undo
+                        # that for the right hand and mirror the result, so the hold is the same as when not in use.
+                        turn_matrix, shift = pose
+                        right = gripped((a, b, c), target, size, grip)
+                        a, b, c = euler(turn_matrix.T @ display_matrix((a, b, c)))
+                        right = turn_matrix.T @ (np.array(right) - 16 * np.array(shift))
+                        put(key + side + 'hand', (a, b * sign, c * sign), (right[0] * sign, right[1], right[2]), size)
+                        continue
+                    turn = (a, b * sign, c * sign)
+                    put(key + side + 'hand', turn, gripped(turn, (target[0] * sign, target[1], target[2]), size, grip), size)
             gui = self.options.get('gui', (10, -25, -45))
             scale, shift = self._fit(gui, SLOT)
             put('gui', gui, shift, scale)
@@ -456,19 +598,47 @@ class Model:
                 put('head', (0, 0, 0), (0, 0, 0), 1.0)
         return entries
 
-    def json(self):
-        import json
-        slots = {}
+    def spinning(self):
+        """The boxes whose textures scroll in the active model: all above the motion's spin line except lit ones."""
+        spin = (self.motion() or {}).get('active', {}).get('spin')
+        if spin is None:
+            return set()
+        ys = self.points()[:, 1]
+        line = ys.min() + spin * (ys.max() - ys.min())
+        return {i for i, e in enumerate(self.elements) if e['from'][1] >= line and not e['glow'] and not skin(e['tex']).startswith('energy_')}
+
+    def slots(self):
+        """Texture slots by material, and the separate slots the spinning boxes use so the active model can swap only them."""
+        slots, spun = {}, {}
         for tex in self.textures:
             slots.setdefault(skin(tex), 't' + str(len(slots)))
+        for i in sorted(self.spinning()):
+            spun.setdefault(skin(self.elements[i]['tex']), 's' + str(len(spun)))
+        return slots, spun
+
+    def active(self, parent):
+        """The child model shown while the motion's button is held, or None when the motion has none."""
+        active = (self.motion() or {}).get('active')
+        if not active:
+            return None
+        slots, spun = self.slots()
+        textures = {slot: spin_texture(material) for material, slot in spun.items()}
+        if active.get('hum'):
+            textures.update({slot: hum_texture(material) for material, slot in slots.items() if material.startswith('energy_')})
+        return held_child(parent, self.display(True), textures)
+
+    def json(self):
+        import json
+        slots, spun = self.slots()
+        spinning = self.spinning()
         lines = ['{', '\t"textures": {']
-        for name, slot in slots.items():
+        for name, slot in list(slots.items()) + list(spun.items()):
             lines.append('\t\t"%s": "civilcraft:item/mat/%s",' % (slot, name))
         lines.append('\t\t"particle": "civilcraft:item/mat/%s"' % next(iter(slots)))
         lines.append('\t},')
         lines.append('\t"elements": [')
         rows = []
-        for element in self.elements:
+        for index, element in enumerate(self.elements):
             lo = [round(v, 3) for v in element['from']]
             hi = [round(v, 3) for v in element['to']]
             for v in lo + hi:
@@ -476,7 +646,7 @@ class Model:
                     raise ValueError(self.name + ': a box leaves the -16..32 range')
             dx, dy, dz = hi[0] - lo[0], hi[1] - lo[1], hi[2] - lo[2]
             sizes = {'north': (dx, dy), 'south': (dx, dy), 'east': (dz, dy), 'west': (dz, dy), 'up': (dx, dz), 'down': (dx, dz)}
-            slot = '#' + slots[skin(element['tex'])]
+            slot = '#' + (spun if index in spinning else slots)[skin(element['tex'])]
             faces = {}
             for face, (w, h) in sizes.items():
                 faces[face] = {'uv': [round(v, 3) for v in _face_uv(w, h, element['uv'])], 'texture': slot}
@@ -493,6 +663,142 @@ class Model:
         lines.append('\t"display": ' + json.dumps(self.display(), indent='\t').replace('\n', '\n\t'))
         lines.append('}')
         return '\n'.join(lines) + '\n'
+
+
+def held_child(parent, display, textures=None):
+    """A model that is its parent with other held transforms and, if given, some texture slots swapped."""
+    child = {'parent': parent}
+    if textures:
+        child['textures'] = textures
+    child['display'] = {key: value for key, value in display.items() if 'person' in key}
+    return child
+
+
+# Animated textures this run makes, by (folder under textures, name): the frames stacked and the ticks per frame.
+ANIMATED = {}
+TEXTURES = os.path.join(os.path.dirname(OUT), '..', 'textures')
+
+
+def spin_texture(material):
+    """A copy of the material that scrolls sideways a full turn every SPIN_FRAMES ticks, so a box seems to turn on its long axis."""
+    import mats
+    tile = mats.render(material)
+    size = tile.shape[1]
+    frames = [np.roll(tile, size * i // SPIN_FRAMES, axis=1) for i in range(SPIN_FRAMES)]
+    ANIMATED[('item/mat', material + '_spin')] = (np.concatenate(frames, axis=0), 1)
+    return 'civilcraft:item/mat/' + material + '_spin'
+
+
+def hum_texture(material, folder='item/mat'):
+    """A lit material running at twice its speed. A model on the block atlas (one with vanilla block textures) needs it
+    under block/, since the client will not mix atlases in one model."""
+    import mats
+    ANIMATED[(folder, material + '_hum')] = (np.concatenate([mats.render(material, t) for t in range(mats.FRAMES)], axis=0), 1)
+    return 'civilcraft:' + folder + '/' + material + '_hum'
+
+
+def hand_made_model(name, motion):
+    """A hand-made model's boxes and grip as a Model, enough to work out its display, and its JSON."""
+    import json
+    with open(os.path.join(OUT, name + '.json'), encoding='utf-8') as f:
+        data = json.load(f)
+    # These were laid out with the plain third person turn, so the grip height comes back out of that transform.
+    third = data['display']['thirdperson_righthand']
+    g = display_matrix(third['rotation']).T @ ((np.array([HAND[0], HAND[1], 0.5]) - np.array(third['translation'])) / third['scale'][0])
+    result = Model(name, 'held', {'grip': (8.0, float(g[1]) + 8.0), 'motion': motion})
+    for element in data['elements']:
+        turn = element.get('rotation')
+        result.elements.append({'from': element['from'], 'to': element['to'], 'glow': False, 'tex': None, 'uv': None,
+                                'turn': (turn['axis'], turn['angle'], turn['origin']) if turn and 'axis' in turn else None})
+    return result, data
+
+
+def hand_made_held(name, motion):
+    """A hand-made model's motion as child models: its hold (None if the motion keeps the plain one) and its active model."""
+    result, data = hand_made_model(name, motion)
+    row = MOTIONS[motion]
+    hold = held_child('civilcraft:item/' + name, result.display()) if row.get('first') or row.get('third') else None
+    active = row.get('active')
+    if not active:
+        return hold, None
+    textures = {}
+    if active.get('hum'):
+        for slot, path in data['textures'].items():
+            material = skin(path.split('/')[-1])
+            if slot != 'particle' and material.startswith('energy_'):
+                textures[slot] = hum_texture(material, 'block' if path.startswith('minecraft:block/') else 'item/mat')
+    parent = 'civilcraft:item/' + ('held/' + name if hold else name)
+    return hold, held_child(parent, result.display(True), textures)
+
+
+def motion_entry(name, motion, hand_made):
+    """What the server needs to know about a model's motion: the swing, the models and the button."""
+    row = MOTIONS[motion]
+    held = hand_made and (row.get('first') or row.get('third'))
+    entry = {'motion': motion, 'swing': row['swing'][0], 'ticks': row['swing'][1], 'idle': 'civilcraft:item/' + ('held/' + name if held else name)}
+    if row.get('active'):
+        entry['active'] = 'civilcraft:item/held/' + name + '_active'
+        entry['on'] = row['active']['on']
+    if row.get('use'):
+        entry['use'] = row['use']
+    return entry
+
+
+def write_motions(built, only=None):
+    """Writes the child models under held/, the animated textures they use and held_motions.json for the server.
+    built is the generated models of this run. Stale files only go on a run without only, which builds them all."""
+    import json
+    from PIL import Image
+    import mats
+    os.makedirs(HELD, exist_ok=True)
+    written = set()
+
+    def save(name, data):
+        written.add(name + '.json')
+        with open(os.path.join(HELD, name + '.json'), 'w', encoding='utf-8', newline='\n') as f:
+            json.dump(data, f, indent='\t')
+            f.write('\n')
+
+    for result in built:
+        active = result.active('civilcraft:item/' + result.name)
+        if active:
+            save(result.name + '_active', active)
+    for name in sorted(HAND_MADE):
+        motion = motion_of(name)
+        if motion and (not only or only in name):
+            hold, active = hand_made_held(name, motion)
+            if hold:
+                save(name, hold)
+            if active:
+                save(name + '_active', active)
+    for (folder, name), (strip, frametime) in ANIMATED.items():
+        os.makedirs(os.path.join(TEXTURES, folder), exist_ok=True)
+        path = os.path.join(TEXTURES, folder, name + '.png')
+        Image.fromarray(strip.astype(np.uint8), 'RGBA').save(path)
+        with open(path + '.mcmeta', 'w', encoding='utf-8', newline='\n') as f:
+            json.dump({'animation': {'frametime': frametime, 'interpolate': True}}, f)
+            f.write('\n')
+    if only:
+        return len(written)
+    for stale in set(os.listdir(HELD)) - written:
+        os.remove(os.path.join(HELD, stale))
+    for folder in ('item/mat', 'block'):
+        if os.path.isdir(os.path.join(TEXTURES, folder)):
+            for stale in os.listdir(os.path.join(TEXTURES, folder)):
+                name = stale.split('.')[0]
+                if name.endswith(('_spin', '_hum')) and (folder, name) not in ANIMATED:
+                    os.remove(os.path.join(TEXTURES, folder, stale))
+    entries = {}
+    for name in sorted(REGISTRY):
+        if motion_for(name):
+            entries[name] = motion_entry(name, motion_for(name), False)
+    for name in sorted(HAND_MADE):
+        if motion_of(name):
+            entries[name] = motion_entry(name, motion_of(name), True)
+    with open(MOTIONS_FILE, 'w', encoding='utf-8', newline='\n') as f:
+        json.dump(entries, f, indent='\t', sort_keys=True)
+        f.write('\n')
+    return len(entries)
 
 
 def haft(m, y0, y1, width, tex, wrap=None, wraps=(), cap=None, bands=(), band=None, cx=8.0):
@@ -1202,7 +1508,7 @@ def showpieces():
 
 def build(name):
     kind, options, spec = REGISTRY[name]
-    result = Model(name, kind, options)
+    result = Model(name, kind, dict(options, motion=motion_for(name)))
     spec(result)
     if not result.elements:
         raise ValueError(name + ' has no boxes')
@@ -1244,6 +1550,8 @@ def main():
             with open(os.path.join(OUT, name + '.json'), 'w', encoding='utf-8', newline='\n') as f:
                 f.write(result.json())
     print('%d models, %d boxes' % (len(built), sum(len(result.elements) for result in built)))
+    if not args.dry:
+        print('%d held motions' % write_motions(built, args.only))
 
     if args.preview:
         import json

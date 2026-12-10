@@ -1,0 +1,21 @@
+{
+  "anvil_cost": 4,
+  "description": "Quarryman",
+  "max_cost": {
+    "base": 45,
+    "per_level_above_first": 8
+  },
+  "max_level": 5,
+  "min_cost": {
+    "base": 5,
+    "per_level_above_first": 8
+  },
+  "slots": [
+    "mainhand"
+  ],
+  "supported_items": "#civilcraft:enchantable/pick_and_shovel",
+  "weight": 4,
+  "exclusive_set": [
+    "minecraft:efficiency"
+  ]
+}

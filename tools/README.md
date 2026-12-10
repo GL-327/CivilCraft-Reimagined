@@ -82,6 +82,25 @@ Richer shapes. Minecraft 26.3 element rotation takes any angle about one axis (t
 
 Display classes, set with `kind=`: `held` (default: swords, staffs, tools, rods, upright, needs `grip`), `bow` (grip on the stave at x 3.2, string at higher x), `block` (small things inside the 16 cube, seen from above like a block), `worn` (armour icons, front faces north), `helmet` (drawn on the head as a model: the head is the cube 1.6 to 14.4).
 
+### Held motions
+A held model can belong to a motion class that changes how it sits in the hands and how it moves. `MOTIONS` in `tools/models.py` holds every number for every class; nothing is edited per model. A model gets its class from `motion=` on its spec, then `MOTION_OF` (by name), then `ARCHETYPE_MOTION` (archetype and style, so `battleaxe(..., style='hammer')` is a hammer) and last a word in its name (`NAME_MOTION`: drill, maul, glaive, spear, scythe, staff, knife and so on). Anything else keeps the plain hold and swing.
+
+| Class | Swing | Hold | While held |
+|---|---|---|---|
+| drill | none | level and pointed at the crosshair | attack: pushes in and the bit spins |
+| emitter | quick stab | level and pointed at the crosshair | use: bow pose with both arms up and the item along them, lit parts hum |
+| hammer | slow heavy whack | raised and cocked back, on the shoulder in third person | |
+| polearm | stab | low and level | |
+| scythe | wide whack | leaning across, blade up in third person | |
+| staff | short stab | upright and planted | |
+| greatsword | heavy whack | up the middle, on the shoulder in third person | |
+| dagger, rapier | quick stab | point forward | |
+| axe | heavy whack | plain | |
+
+The columns: `swing` is the client's attack animation (`whack`, `stab` or `none` and its length in ticks; a plain swing is 6). `first` and `third` are the holds: `turn` is a list of turns about the display axes done in order to the upright model (first person: x right, y up, z toward the eye; third person: x across the body, y forward, z up), `at` is where the grip lands in pixels, `slide` moves the hand up the long axis by that part of the height and `size` scales. `active` is a second model shown in the hands while a button is held: `on` is `attack` (only for the player whose eyes these are) or `use`, `first` and `third` replace the holds, `move1` and `move3` shift it, `spin` makes every texture above that part of the height scroll round the long axis (`<material>_spin`, 8 frames) and `hum` runs lit materials twice as fast (`<material>_hum`). `use` is the use animation of a channelled item.
+
+`python tools/models.py` writes the hold into each model, the active models and the hold of a hand-made model under `models/item/held/`, the scrolling textures and `assets/civilcraft/held_motions.json`. `com.civilcraft.items.Motion` reads that file: the pack switches models with `keybind_down` or `using_item`, and the swing is the `attack_animation` component. The server item carries it because the server tells everyone else how a player swings. A client without the pack gets its own copy of the item without it, so it swings the base item the way it always does. `gradlew runClientGameTest -Ptests=anims` screenshots one item of every class idle and with its button held.
+
 ## 3. Armour textures: `tools/armor_<batch>.py`
 Worn armour is pixel art on the same 64x32 sheets a player skin uses (wings: the 64x32 elytra sheet). Every pixel is placed on purpose: no blur, no noise, no random speckle, fully opaque or fully clear. A set is a function that declares colour ramps, lays a shaded base on each part with helpers and then places the motif by hand with character maps.
 ```python

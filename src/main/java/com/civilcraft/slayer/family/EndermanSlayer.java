@@ -99,7 +99,8 @@ public final class EndermanSlayer {
 		Loot.drop("phase_lens", 2, 3, 1),
 		Loot.scaled("null_core", 1, 1, 0.30),
 		Loot.rare("riftwalker_heartstone", 0.03),
-		Loot.rare(Slayers.book("aegis_pulse", 3), 0.02));
+		Loot.rare(Slayers.book("aegis_pulse", 3), 0.02),
+		Loot.rare(Slayers.book("overcharge", 5), 0.02));
 
 	static final SlayerTier T1 = new SlayerTier(1, Gear.G2, 10_000, 60, 40, 2_500, T1_BOSS, T1_LOOT, Riftwalker::new);
 	static final SlayerTier T2 = new SlayerTier(2, Gear.G3, 75_000, 90, 220, 20_000, T2_BOSS, T2_LOOT, Riftwalker::new);

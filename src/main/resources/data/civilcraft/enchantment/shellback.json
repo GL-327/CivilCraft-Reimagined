@@ -1,0 +1,18 @@
+{
+  "anvil_cost": 4,
+  "description": "Shellback",
+  "max_cost": {
+    "base": 45,
+    "per_level_above_first": 8
+  },
+  "max_level": 4,
+  "min_cost": {
+    "base": 5,
+    "per_level_above_first": 8
+  },
+  "slots": [
+    "chest"
+  ],
+  "supported_items": "#minecraft:enchantable/chest_armor",
+  "weight": 2
+}

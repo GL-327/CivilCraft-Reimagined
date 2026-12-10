@@ -1,0 +1,18 @@
+{
+  "anvil_cost": 4,
+  "description": "Vigor",
+  "max_cost": {
+    "base": 45,
+    "per_level_above_first": 8
+  },
+  "max_level": 5,
+  "min_cost": {
+    "base": 5,
+    "per_level_above_first": 8
+  },
+  "slots": [
+    "armor"
+  ],
+  "supported_items": "#civilcraft:enchantable/chest_and_legs",
+  "weight": 4
+}

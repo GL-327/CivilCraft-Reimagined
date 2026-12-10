@@ -1,0 +1,18 @@
+{
+  "anvil_cost": 4,
+  "description": "Fidelity",
+  "max_cost": {
+    "base": 45,
+    "per_level_above_first": 8
+  },
+  "max_level": 5,
+  "min_cost": {
+    "base": 5,
+    "per_level_above_first": 8
+  },
+  "slots": [
+    "mainhand"
+  ],
+  "supported_items": "#civilcraft:enchantable/armed",
+  "weight": 1
+}

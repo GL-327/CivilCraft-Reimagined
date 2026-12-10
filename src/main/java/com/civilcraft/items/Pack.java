@@ -90,7 +90,8 @@ public final class Pack {
 			return json;
 		}
 		if (look.shownModel() != null) {
-			return plain(Ids.of("item/" + look.shownModel()), look);
+			Motion motion = Motion.of(look.shownModel());
+			return motion == null ? plain(Ids.of("item/" + look.shownModel()), look) : held(motion, look);
 		}
 		Identifier base = BuiltInRegistries.ITEM.getKey(look.base());
 		if (look.base() == Items.BOW) {
@@ -116,6 +117,42 @@ public final class Pack {
 			return plain(variant(base, "_16"), look);
 		}
 		return plain(variant(base, ""), look);
+	}
+
+	/**
+	 * A held model with a motion. In the hands it switches to the active model while its button is held: use while the item is
+	 * being used, or attack while the key is down. The attack key is only this client's, so other players' items stay idle.
+	 * The inventory, the ground and frames always show the idle model.
+	 */
+	static JsonObject held(Motion motion, Look look) {
+		JsonObject idle = plain(motion.idle(), look);
+		if (motion.active() == null) {
+			return idle;
+		}
+		JsonObject active = plain(motion.active(), look);
+		JsonObject inHand;
+		if (motion.onUse()) {
+			inHand = condition("minecraft:using_item", active, idle);
+		} else {
+			JsonObject keyDown = condition("minecraft:keybind_down", active, idle);
+			keyDown.addProperty("keybind", "key.attack");
+			inHand = condition("minecraft:view_entity", keyDown, idle);
+		}
+		JsonArray hands = new JsonArray();
+		for (String context : new String[] {"firstperson_righthand", "firstperson_lefthand", "thirdperson_righthand", "thirdperson_lefthand"}) {
+			hands.add(context);
+		}
+		JsonObject when = new JsonObject();
+		when.add("when", hands);
+		when.add("model", inHand);
+		JsonArray cases = new JsonArray();
+		cases.add(when);
+		JsonObject select = new JsonObject();
+		select.addProperty("type", "minecraft:select");
+		select.addProperty("property", "minecraft:display_context");
+		select.add("cases", cases);
+		select.add("fallback", idle);
+		return select;
 	}
 
 	private static Identifier variant(Identifier base, String suffix) {

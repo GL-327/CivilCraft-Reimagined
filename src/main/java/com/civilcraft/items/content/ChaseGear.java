@@ -152,7 +152,8 @@ final class ChaseGear {
 	private static void ultraHpebm() {
 		Beams.Spec spec = Beams.SPECS.get(Singularity.ID);
 		CustomItem.of(Singularity.ID, "Ultra Overclocked HPEBM", ItemKind.STAFF, Rarity.SOVEREIGN)
-			.look(Look.of(Items.SPYGLASS).model(Singularity.ID))
+			// Never a spyglass: a client draws one in use at the eye behind a scope, which would hide the beam pose.
+			.look(Look.of(Items.BLAZE_ROD).model(Singularity.ID))
 			.channelled()
 			.stats(DAMAGE, 80, INTELLIGENCE, 700, ABILITY_DAMAGE, 25)
 			.ability(Ability.of("Channel Beam", Trigger.RIGHT_CLICK, "Hold use to channel a beam " + spec.range() + " blocks long: " + Math.round(spec.tick()) + " base damage 5 times a second to the first enemy in line, "

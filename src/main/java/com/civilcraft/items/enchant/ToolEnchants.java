@@ -75,7 +75,7 @@ public final class ToolEnchants {
 		return level == 0 ? 0 : Enchants.get("treasure_lure").extra(level);
 	}
 
-	private static ItemStack rod(ServerPlayer player) {
+	static ItemStack rod(ServerPlayer player) {
 		ItemStack main = player.getItemInHand(InteractionHand.MAIN_HAND);
 		return StackEnchants.kinds(main).contains(ItemKind.FISHING_ROD) ? main : player.getItemInHand(InteractionHand.OFF_HAND);
 	}

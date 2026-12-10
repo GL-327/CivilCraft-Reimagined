@@ -1,0 +1,76 @@
+{
+	"parent": "civilcraft:item/held/hpebm_mk2",
+	"textures": {
+		"t4": "civilcraft:block/energy_amber_hum"
+	},
+	"display": {
+		"thirdperson_righthand": {
+			"rotation": [
+				0.0,
+				-90.0,
+				90.0
+			],
+			"translation": [
+				0.9,
+				-1.3,
+				-5.281
+			],
+			"scale": [
+				0.993,
+				0.993,
+				0.993
+			]
+		},
+		"firstperson_righthand": {
+			"rotation": [
+				-62.201,
+				-0.567,
+				27.767
+			],
+			"translation": [
+				0.397,
+				2.329,
+				-9.197
+			],
+			"scale": [
+				0.569,
+				0.569,
+				0.569
+			]
+		},
+		"thirdperson_lefthand": {
+			"rotation": [
+				0.0,
+				90.0,
+				-90.0
+			],
+			"translation": [
+				-0.9,
+				-1.3,
+				-5.281
+			],
+			"scale": [
+				0.993,
+				0.993,
+				0.993
+			]
+		},
+		"firstperson_lefthand": {
+			"rotation": [
+				-62.201,
+				0.567,
+				-27.767
+			],
+			"translation": [
+				-0.397,
+				2.329,
+				-9.197
+			],
+			"scale": [
+				0.569,
+				0.569,
+				0.569
+			]
+		}
+	}
+}

@@ -8,6 +8,7 @@ import static com.civilcraft.items.enchant.Enchant.ROD;
 
 import com.civilcraft.core.text.Txt;
 import com.civilcraft.items.ItemKind;
+import com.civilcraft.items.enchant.Enchant.Origin;
 import java.util.Collection;
 import java.util.EnumSet;
 import java.util.LinkedHashMap;
@@ -17,11 +18,13 @@ import java.util.Set;
 import org.jspecify.annotations.Nullable;
 
 /**
- * Every enchant the books can carry: the 18 custom ones and the vanilla ones with their shop prices. The rows are
- * the catalog tables; the rules (what fits where, what conflicts, how far a level goes) live here too.
+ * Every enchant the books can carry: the 18 custom ones, the vanilla ones with their shop prices and the mod's registry
+ * enchants by source. The rows are the catalog tables; the rules (what fits where, what conflicts, how far a level goes) live here too.
  */
 public final class Enchants {
 	private static final Map<String, Enchant> ALL = new LinkedHashMap<>();
+	/** Prices for an enchant the Librarian never sells. */
+	private static final long[] NONE = {};
 
 	static {
 		custom("ember_edge", "Ember Edge", 5, MELEE, p(5_000, 15_000, 45_000), "hits ignite the target for 3 s, burning {}% of the hit per second", new double[] {4,6,8,10,12}, null, "frostbite");
@@ -78,6 +81,65 @@ public final class Enchants {
 		vanilla("multishot", "Multishot", 1, BOW, p(1_000), "piercing");
 		vanilla("piercing", "Piercing", 4, BOW, p(1_000, 2_000, 3_000, 4_000), "multishot");
 		vanilla("quick_charge", "Quick Charge", 3, BOW, p(1_000, 2_000, 3_000));
+
+		// The civilcraft registry enchants. Each source keeps its own: tables, villagers, the sea, and the Librarian with bounties.
+		Set<ItemKind> armed = both(MELEE, BOW);
+		mod("serrated", "Serrated", 5, MELEE, Origin.TABLE, NONE, "+{}% melee damage and the cut bleeds for {2}% of the hit each second for 3 s",
+			new double[] {3,6,9,12,15}, new double[] {1,1.5,2,2.5,3}, "sharpness", "smite", "bane_of_arthropods");
+		mod("steady_draw", "Steady Draw", 5, BOW, Origin.TABLE, NONE, "+{}% bow damage and critical shots deal {2}% more", new double[] {3,6,9,12,15},
+			new double[] {2,4,6,8,10}, "power");
+		mod("rummage", "Rummage", 3, MELEE, Origin.TABLE, NONE, "+{} Magic Find and tiered mobs have a {2}% chance to drop their rare roll twice",
+			new double[] {4,8,12}, new double[] {5,10,15}, "looting");
+		mod("rootdeep", "Rootdeep", 5, EnumSet.of(ItemKind.HOE, ItemKind.TOOL_AXE), Origin.TABLE, NONE,
+			"+{} Farming Fortune on a hoe or Foraging Fortune on an axe", new double[] {8,16,24,32,40}, null, "fortune");
+		mod("quarryman", "Quarryman", 5, EnumSet.of(ItemKind.PICKAXE, ItemKind.SHOVEL), Origin.TABLE, NONE, "+{} Mining Speed",
+			new double[] {10,20,30,40,50}, null, "efficiency");
+		mod("bulwark", "Bulwark", 4, ARMOR, Origin.TABLE, NONE, "+{} Defense", new double[] {5,10,15,20}, null,
+			"protection", "fire_protection", "blast_protection", "projectile_protection");
+		mod("fleetfoot", "Fleetfoot", 3, kinds(ItemKind.BOOTS), Origin.TABLE, NONE, "+{} Speed", new double[] {4,8,12}, null, "wayfarer");
+		mod("vigor", "Vigor", 5, EnumSet.of(ItemKind.CHESTPLATE, ItemKind.LEGGINGS), Origin.TABLE, NONE, "+{} Health", new double[] {8,16,24,32,40}, null);
+		mod("honed", "Honed", 5, MELEE, Origin.TABLE, NONE, "+{}% Crit Damage", new double[] {4,8,12,16,20}, null);
+		mod("sure_hand", "Sure Hand", 5, armed, Origin.TABLE, NONE, "+{}% Crit Chance", new double[] {1,2,3,4,5}, null);
+		mod("tidecaller", "Tidecaller", 3, ROD, Origin.TABLE, NONE, "+{} Fishing Speed and +{2}% Sea Creature Chance", new double[] {8,16,24},
+			new double[] {1,2,3}, "lure");
+
+		mod("scholars_mark", "Scholar's Mark", 3, kinds(ItemKind.HELMET), Origin.TRADE, NONE, "+{} Intelligence", new double[] {20,40,60}, null);
+		mod("warrant", "Warrant", 5, armed, Origin.TRADE, NONE, "+{}% damage to the kind of mob your current bounty is on",
+			new double[] {4,8,12,16,20}, null);
+		mod("wellspring", "Wellspring", 3, EnumSet.of(ItemKind.HELMET, ItemKind.CHESTPLATE), Origin.TRADE, NONE, "kills restore {}% of your max mana",
+			new double[] {2,4,6}, null);
+		mod("prospector", "Prospector", 3, kinds(ItemKind.PICKAXE), Origin.TRADE, NONE, "+{} Mining Fortune on ores", new double[] {15,30,45}, null,
+			"silk_touch");
+		mod("fieldhand", "Fieldhand", 3, kinds(ItemKind.HOE), Origin.TRADE, NONE, "+{} Farming Fortune and +{2} Speed", new double[] {6,12,18},
+			new double[] {3,6,9});
+		mod("wayfarer", "Wayfarer", 3, kinds(ItemKind.BOOTS), Origin.TRADE, NONE, "+{} Speed while you are in a copy", new double[] {6,12,18}, null,
+			"fleetfoot");
+		mod("deep_cast", "Deep Cast", 3, armed, Origin.TRADE, NONE, "+{}% damage to sea and lava creatures", new double[] {5,10,15}, null);
+		mod("steadfast", "Steadfast", 3, kinds(ItemKind.LEGGINGS), Origin.TRADE, NONE, "take {}% less damage while below half health",
+			new double[] {4,8,12}, null);
+		mod("heft", "Heft", 4, kinds(ItemKind.AXE), Origin.TRADE, NONE, "+{} Strength", new double[] {6,12,18,24}, null);
+		mod("long_shot", "Long Shot", 4, BOW, Origin.TRADE, NONE, "+{}% bow damage to targets more than 15 blocks away", new double[] {5,10,15,20}, null);
+
+		mod("undertow", "Undertow", 3, MELEE, Origin.FISHING, NONE, "+{}% melee damage while you stand in water or rain", new double[] {5,10,15}, null);
+		mod("pearl_diver", "Pearl Diver", 3, kinds(ItemKind.HELMET), Origin.FISHING, NONE, "+{}% Sea Creature Chance and +{2} Magic Find",
+			new double[] {1,2,3}, new double[] {2,4,6});
+		mod("kelpweave", "Kelpweave", 3, EnumSet.of(ItemKind.LEGGINGS, ItemKind.BOOTS), Origin.FISHING, NONE, "+{} Defense while you are in water",
+			new double[] {8,16,24}, null);
+		mod("sunken_luck", "Sunken Luck", 3, ROD, Origin.FISHING, NONE, "{}% chance a catch comes up twice", new double[] {4,8,12}, null);
+		mod("tidebound", "Tidebound", 3, BOW, Origin.FISHING, NONE, "+{}% bow damage to targets in water", new double[] {8,16,24}, null);
+		mod("shellback", "Shellback", 4, kinds(ItemKind.CHESTPLATE), Origin.FISHING, NONE, "take {}% less damage from sea and lava creatures",
+			new double[] {5,10,15,20}, null);
+
+		mod("conduit", "Conduit", 5, armed, Origin.BOOK, p(6_000, 18_000, 54_000), "hits restore {}% of your max mana, once a second",
+			new double[] {0.5,1,1.5,2,2.5}, null);
+		mod("overcharge", "Overcharge", 5, armed, Origin.BOOK, p(5_000, 15_000, 45_000), "+{}% Ability Damage", new double[] {2,4,6,8,10}, null);
+		mod("fidelity", "Fidelity", 5, armed, Origin.BOOK, p(8_000, 24_000, 72_000), "+{}% damage in the copies, rising to double that by copy 100",
+			new double[] {2,4,6,8,10}, null);
+		mod("thick_file", "Thick File", 3, kinds(ItemKind.HELMET), Origin.BOOK, p(6_000, 18_000), "+{} Magic Find while you are in a copy",
+			new double[] {3,6,9}, null);
+		mod("hunters_tally", "Hunter's Tally", 5, armed, Origin.BOOK, p(10_000, 30_000, 90_000), "+{}% damage to bosses", new double[] {3,6,9,12,15}, null);
+		mod("echo_edge", "Echo Edge", 3, EnumSet.of(ItemKind.SWORD, ItemKind.DAGGER), Origin.BOOK, p(12_000, 36_000), "+{} Ferocity",
+			new double[] {4,8,12}, null);
 	}
 
 	private Enchants() {
@@ -85,11 +147,16 @@ public final class Enchants {
 
 	private static void custom(String id, String name, int max, Set<ItemKind> applies, long[] prices, String text, double[] values, double[] extra,
 		String... conflicts) {
-		add(new Enchant(id, name, max, prices, applies, Set.of(conflicts), true, text, values, extra));
+		add(new Enchant(id, name, max, prices, applies, Set.of(conflicts), Origin.CUSTOM, text, values, extra));
 	}
 
 	private static void vanilla(String id, String name, int max, Set<ItemKind> applies, long[] prices, String... conflicts) {
-		add(new Enchant(id, name, max, prices, applies, Set.of(conflicts), false, "", new double[] {0}, null));
+		add(new Enchant(id, name, max, prices, applies, Set.of(conflicts), Origin.VANILLA, "", new double[] {0}, null));
+	}
+
+	private static void mod(String id, String name, int max, Set<ItemKind> applies, Origin origin, long[] prices, String text, double[] values,
+		double[] extra, String... conflicts) {
+		add(new Enchant(id, name, max, prices, applies, Set.of(conflicts), origin, text, values, extra));
 	}
 
 	private static void add(Enchant enchant) {
@@ -137,6 +204,7 @@ public final class Enchants {
 		BowEnchants.init();
 		ArmorEnchants.init();
 		ToolEnchants.init();
+		ModEnchants.init();
 		EnchantingLectern.init();
 		Librarian.init();
 	}
@@ -151,6 +219,15 @@ public final class Enchants {
 
 	public static List<Enchant> custom() {
 		return ALL.values().stream().filter(Enchant::custom).toList();
+	}
+
+	/** The mod's enchants in the civilcraft enchantment registry, every source. */
+	public static List<Enchant> registry() {
+		return ALL.values().stream().filter(Enchant::registry).toList();
+	}
+
+	public static List<Enchant> from(Origin origin) {
+		return ALL.values().stream().filter(enchant -> enchant.origin() == origin).toList();
 	}
 
 	/** The display name; unknown ids are title-cased so a stray id still reads. */

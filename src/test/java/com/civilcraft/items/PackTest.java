@@ -93,6 +93,63 @@ class PackTest {
 		}
 	}
 
+	/** A held model with a motion switches to its active model in the hands only, and the client decodes it. */
+	@Test
+	void heldMotionsSwitchModelsInTheHandsAndDecode() {
+		net.minecraft.client.color.item.ItemTintSources.bootstrap();
+		net.minecraft.client.renderer.item.ItemModels.bootstrap();
+		net.minecraft.client.renderer.item.properties.conditional.ConditionalItemModelProperties.bootstrap();
+		net.minecraft.client.renderer.item.properties.select.SelectItemModelProperties.bootstrap();
+		if (net.minecraft.client.KeyMapping.get("key.attack") == null) {
+			new net.minecraft.client.KeyMapping("key.attack", com.mojang.blaze3d.platform.InputConstants.Type.MOUSE, 0,
+				net.minecraft.client.KeyMapping.Category.GAMEPLAY);
+		}
+		Motion drill = Motion.of("coring_drill");
+		assertEquals("drill", drill.name());
+		assertFalse(drill.onUse());
+		JsonObject select = Pack.held(drill, Look.of(Items.NETHERITE_PICKAXE).model("coring_drill"));
+		assertEquals("minecraft:display_context", select.get("property").getAsString());
+		assertEquals("civilcraft:item/coring_drill", select.getAsJsonObject("fallback").get("model").getAsString());
+		JsonObject keyed = select.getAsJsonArray("cases").get(0).getAsJsonObject().getAsJsonObject("model").getAsJsonObject("on_true");
+		assertEquals("key.attack", keyed.get("keybind").getAsString());
+		assertEquals("civilcraft:item/held/coring_drill_active", keyed.getAsJsonObject("on_true").get("model").getAsString());
+		assertTrue(Motion.of("hpebm_mk1").onUse());
+		assertEquals("civilcraft:item/held/the_gavel", Motion.of("the_gavel").idle().toString());
+		for (String model : new String[] {"coring_drill", "hpebm_mk1", "the_gavel", "kettle_axe"}) {
+			Look look = Look.of(Items.STICK).model(model).tint(0x123456);
+			var parsed = ClientItem.CODEC.parse(JsonOps.INSTANCE, JsonParser.parseString(Pack.itemDefinition(look)));
+			assertTrue(parsed.result().isPresent(), () -> parsed.error().map(error -> error.message()).orElse("") + " for " + model);
+		}
+	}
+
+	/** Every model a motion names exists, and every child under held/ has a parent and textures that exist. */
+	@Test
+	void everyMotionModelExists() throws java.io.IOException {
+		for (CustomItem item : CustomItems.all()) {
+			Motion motion = Motion.of(item.look().shownModel());
+			if (motion == null) {
+				continue;
+			}
+			for (var model : motion.active() == null ? java.util.List.of(motion.idle()) : java.util.List.of(motion.idle(), motion.active())) {
+				String path = "/assets/civilcraft/models/" + model.getPath() + ".json";
+				try (var in = PackTest.class.getResourceAsStream(path)) {
+					assertTrue(in != null, path + " is missing for " + item.id());
+					JsonObject json = JsonParser.parseReader(new java.io.InputStreamReader(in, java.nio.charset.StandardCharsets.UTF_8)).getAsJsonObject();
+					if (json.has("parent")) {
+						String parent = json.get("parent").getAsString().substring("civilcraft:".length());
+						assertTrue(PackTest.class.getResource("/assets/civilcraft/models/" + parent + ".json") != null, path + " has no parent " + parent);
+					}
+					if (json.has("textures")) {
+						for (var texture : json.getAsJsonObject("textures").entrySet()) {
+							String name = texture.getValue().getAsString().substring("civilcraft:".length());
+							assertTrue(PackTest.class.getResource("/assets/civilcraft/textures/" + name + ".png") != null, path + " uses a missing " + name);
+						}
+					}
+				}
+			}
+		}
+	}
+
 	@Test
 	void aSetWithItsOwnTexturesWearsThemAndBabiesKeepTheMaterial() {
 		JsonObject layers = JsonParser.parseString(Pack.wornAsset("leafwrap", ArmorLook.LEATHER)).getAsJsonObject().getAsJsonObject("layers");

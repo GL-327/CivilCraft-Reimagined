@@ -43,10 +43,19 @@ final class Skin implements PolymerItem {
 	@Override
 	public void modifyBasePolymerItemStack(ItemStack out, ItemStack stack, PacketContext context, HolderLookup.Provider lookup) {
 		Look look = def.look();
+		boolean hasPack = PolymerResourcePackUtils.hasMainPack(context);
+		Motion motion = Motion.of(look.shownModel());
+		if (motion != null) {
+			// The swing goes with the model: a client without the pack sees the base item, so its own swing is the base item's.
+			if (hasPack) {
+				out.set(DataComponents.ATTACK_ANIMATION, motion.swing());
+			} else {
+				out.remove(DataComponents.ATTACK_ANIMATION);
+			}
+		}
 		if (look.armor() == null) {
 			return;
 		}
-		boolean hasPack = PolymerResourcePackUtils.hasMainPack(context);
 		Equippable equippable = out.get(DataComponents.EQUIPPABLE);
 		if (equippable != null && !hasPack) {
 			// Without the pack there are no textures of ours to wear, so the piece shows as its vanilla material.
