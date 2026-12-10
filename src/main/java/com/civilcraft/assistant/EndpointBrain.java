@@ -66,8 +66,10 @@ final class EndpointBrain implements Brain {
 		body.addProperty("model", model);
 		body.add("messages", messages);
 		body.addProperty("max_tokens", maxTokens);
-		body.addProperty("temperature", LocalBrain.TEMPERATURE);
+		body.addProperty("temperature", 0.8);
 		body.addProperty("top_p", LocalBrain.TOP_P);
+		body.addProperty("presence_penalty", 0.55);
+		body.addProperty("frequency_penalty", 0.4);
 		JsonArray stops = new JsonArray();
 		Prompt.STOPS.forEach(stops::add);
 		body.add("stop", stops);
