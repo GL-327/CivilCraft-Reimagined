@@ -114,14 +114,15 @@ public record Direction(String face, String arms, String move, String sign, Plac
 				continue;
 			}
 			Direction read = direction;
+			boolean understood = false;
 			for (String word : WORDS.split(tag.group(1).toLowerCase(Locale.ROOT))) {
 				String means = WORDS_KNOWN.get(word);
 				if (means != null) {
+					understood = true;
 					int colon = means.indexOf(':');
 					read = read.with(means.substring(0, colon), means.substring(colon + 1));
 				}
 			}
-			boolean understood = !read.equals(direction);
 			boolean leading = reply.substring(0, tag.start()).isBlank();
 			if (!understood && !leading) {
 				continue;
@@ -129,6 +130,9 @@ public record Direction(String face, String arms, String move, String sign, Plac
 			direction = read;
 			text.append(reply, from, tag.start());
 			from = tag.end();
+			if (!text.isEmpty() && text.charAt(text.length() - 1) == ' ' && from < reply.length() && reply.charAt(from) == ' ') {
+				from++;
+			}
 		}
 		text.append(reply, from, reply.length());
 		return new Parsed(text.toString().strip(), direction);

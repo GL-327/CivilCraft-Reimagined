@@ -548,7 +548,7 @@ final class AiCommand {
 		}
 		UUID who = player.getUUID();
 		CutOff.Result result = new CutOff.Result(text, false);
-		if (persona == Persona.MICA && parsed.marked()) {
+		if (persona == Persona.MICA && parsed.marked() && (scripted || !request.truth().isBlank())) {
 			result = CUTS.apply(who, text + " " + CutOff.MARKER, System.currentTimeMillis(), ThreadLocalRandom.current().nextLong());
 			if (!result.cut() && (scripted || result.text().isEmpty())) {
 				// Too soon for another cut, and nothing of hers is left once the true thing comes off: the plain scripted answer instead.

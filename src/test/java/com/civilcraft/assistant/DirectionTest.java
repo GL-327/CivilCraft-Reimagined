@@ -25,8 +25,11 @@ class DirectionTest {
 	void modelsDoNotSpellTheWayTheyWereTold() {
 		assertEquals(Direction.of("smile", "wave", null, null, null), Direction.parse("[Smiling, waving] Hi.").direction());
 		assertEquals(Direction.of("laugh", "think", "nod", null, null), Direction.parse("[giggle / chin / nods] Yes.").direction());
-		// The first word of a kind wins.
+		// The first word of a kind wins, and a second tag mid-sentence still comes out of the text.
 		assertEquals("happy", Direction.parse("[happy sad] Hm.").direction().face());
+		Direction.Parsed mid = Direction.parse("[smile] Cows moo to find the herd. [wink] Just like you.");
+		assertEquals("Cows moo to find the herd. Just like you.", mid.text());
+		assertEquals("smile", mid.direction().face());
 	}
 
 	@Test

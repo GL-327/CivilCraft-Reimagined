@@ -41,12 +41,18 @@ final class EndpointBrain implements Brain {
 		return (base.endsWith("/") ? base.substring(0, base.length() - 1) : base) + "/chat/completions";
 	}
 
+	static final int THINK_TOKENS = 420;
+
 	static String body(Request request, String model) {
-		return body(request, model, true);
+		return body(request, model, true, LocalBrain.MAX_TOKENS);
 	}
 
 	/** Without thinking, the last turn carries Qwen3's "/no_think" and Ollama is told the same; other servers ignore both. */
 	static String body(Request request, String model, boolean think) {
+		return body(request, model, think, think ? THINK_TOKENS : LocalBrain.MAX_TOKENS);
+	}
+
+	static String body(Request request, String model, boolean think, int maxTokens) {
 		JsonArray messages = new JsonArray();
 		List<Prompt.Message> turns = Prompt.messages(request);
 		for (int i = 0; i < turns.size(); i++) {
@@ -59,7 +65,7 @@ final class EndpointBrain implements Brain {
 		JsonObject body = new JsonObject();
 		body.addProperty("model", model);
 		body.add("messages", messages);
-		body.addProperty("max_tokens", LocalBrain.MAX_TOKENS);
+		body.addProperty("max_tokens", maxTokens);
 		body.addProperty("temperature", LocalBrain.TEMPERATURE);
 		body.addProperty("top_p", LocalBrain.TOP_P);
 		JsonArray stops = new JsonArray();
@@ -102,7 +108,8 @@ final class EndpointBrain implements Brain {
 	 */
 	static final String REPHRASE = "You are %s, a warm, playful, slightly smug anime girl AI who lives in the chip in the player's head in a Minecraft world."
 		+ " You get a line you are about to say to the player. Rewrite it in your own voice with different wording, the same meaning and about the same"
-		+ " length. Keep every name, number, quoted title and /command exactly as written. Reply with the rewritten line only, no quotes and no tags.";
+		+ " length. Keep every name, number, quoted title and /command exactly as written. Keep any internal thinking to one short sentence."
+		+ " Reply with the rewritten line only, no quotes and no tags.";
 
 	static String rephraseBody(String line, String name, String personality, String model, boolean think) {
 		JsonArray messages = new JsonArray();
@@ -133,7 +140,7 @@ final class EndpointBrain implements Brain {
 		return send(rephraseBody(line, Assistant.name(), personality, config.assistantEndpointModel, config.assistantEndpointThink));
 	}
 
-	private static final int REPHRASE_TOKENS = 120;
+	private static final int REPHRASE_TOKENS = 260;
 	private static final double REPHRASE_TEMPERATURE = 0.9;
 
 	private CompletableFuture<String> send(String body) {

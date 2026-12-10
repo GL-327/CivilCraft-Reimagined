@@ -38,14 +38,15 @@ const float CIVILCRAFT_FEET = 65.0;    // her feet stay this far below the line 
 
 vec3 civilcraftPlaced(vec3 position, inout vec4 colour) {
     ivec2 size = textureSize(Sampler0, 0);
-    int corner = gl_VertexIndex % 4;
-    // The game gives a glyph's corners top left, bottom left, bottom right, top right.
-    bool top = corner == 0 || corner == 3;
-    float across = corner <= 1 ? 1.0 : -1.0;
-    vec2 inward = vec2(0.5 * across, top ? 0.5 : -0.5);
+    // FontTexture insets each glyph's UVs by 0.01 texels from its outer edges, so floor(at) is already the corner texel
+    // and fract(at) says which corner of the quad this vertex is, regardless of how many GUI vertices came before it.
     vec2 at = UV0 * vec2(size);
-    ivec4 mark = ivec4(round(texelFetch(Sampler0, clamp(ivec2(floor(at + inward)), ivec2(0), size - 1), 0) * 255.0));
-    ivec4 edge = ivec4(round(texelFetch(Sampler0, clamp(ivec2(floor(at + inward + vec2(across, 0.0))), ivec2(0), size - 1), 0) * 255.0));
+    vec2 cell = fract(at);
+    bool top = cell.y < 0.5;
+    int across = cell.x < 0.5 ? 1 : -1;
+    ivec2 corner = clamp(ivec2(floor(at)), ivec2(0), size - 1);
+    ivec4 mark = ivec4(round(texelFetch(Sampler0, corner, 0) * 255.0));
+    ivec4 edge = ivec4(round(texelFetch(Sampler0, clamp(corner + ivec2(across, 0), ivec2(0), size - 1), 0) * 255.0));
     if (mark.r != 202 || mark.a != 1 || edge.r != 203 || edge.a != 1 || edge.b == 0) {
         return position;
     }
@@ -57,11 +58,14 @@ vec3 civilcraftPlaced(vec3 position, inout vec4 colour) {
     float line = position.y + (top ? abs(other - v) : 0.0);
     vec2 feet = vec2(position.x - u + CIVILCRAFT_WIDE * 0.5, line + CIVILCRAFT_FEET);
     vec2 placed = vec2(position.x, feet.y - CIVILCRAFT_TALL + v);
-    ivec3 bits = ivec3(round(Color.rgb * 255.0)) & 7;
+    ivec3 raw = ivec3(round(Color.rgb * 255.0));
+    ivec3 bits = raw & 7;
     float scale = 0.5 + float(bits.r + bits.g * 8) / 24.0;
     placed.y += float(bits.b - 3);
     placed = feet + (placed - feet) * scale;
-    colour = vec4((vec3(ivec3(round(Color.rgb * 255.0)) & ~7) + 4.0) / 255.0, Color.a);
+    ivec3 high = raw & ~7;
+    vec3 restored = vec3(high) + vec3(greaterThanEqual(high, ivec3(248))) * 3.0 + 4.0;
+    colour = vec4(min(restored, vec3(255.0)) / 255.0, Color.a);
     return vec3(placed, position.z);
 }
 
