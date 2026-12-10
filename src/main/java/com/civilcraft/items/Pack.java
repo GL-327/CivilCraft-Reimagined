@@ -12,6 +12,7 @@ import java.util.EnumSet;
 import java.util.Map;
 import java.util.Set;
 import java.util.TreeMap;
+import java.util.TreeSet;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.Items;
@@ -37,6 +38,7 @@ public final class Pack {
 	private static void build(ResourcePackBuilder builder) {
 		Set<ArmorLook> armor = EnumSet.noneOf(ArmorLook.class);
 		Map<String, ArmorLook> worn = new TreeMap<>();
+		Set<String> winged = new TreeSet<>();
 		for (CustomItem item : CustomItems.all()) {
 			Look look = item.look();
 			if (look.needsModelDefinition()) {
@@ -44,6 +46,9 @@ public final class Pack {
 			}
 			if (look.worn() != null) {
 				worn.putIfAbsent(look.worn(), look.armor());
+				if (look.winged()) {
+					winged.add(look.worn());
+				}
 			} else if (look.armor() != null) {
 				armor.add(look.armor());
 			}
@@ -51,7 +56,7 @@ public final class Pack {
 		for (ArmorLook look : armor) {
 			builder.addStringData(equipmentPath(look.assetName()), equipmentAsset(look));
 		}
-		worn.forEach((name, fallback) -> builder.addStringData(equipmentPath(name), wornAsset(name, fallback)));
+		worn.forEach((name, fallback) -> builder.addStringData(equipmentPath(name), wornAsset(name, fallback, winged.contains(name))));
 	}
 
 	private static String equipmentPath(String name) {
@@ -154,6 +159,14 @@ public final class Pack {
 	 * a piece up wears the plain material.
 	 */
 	static String wornAsset(String name, ArmorLook fallback) {
+		return wornAsset(name, fallback, false);
+	}
+
+	/**
+	 * With wings, the set also has a {@code wings} layer. The client's wings layer draws it for any chestplate that has an
+	 * equipment asset, not only gliders, so a set can carry a painted wing or cape on the back.
+	 */
+	static String wornAsset(String name, ArmorLook fallback, boolean wings) {
 		JsonObject layers = new JsonObject();
 		for (String type : Look.WORN_LAYERS) {
 			JsonObject layer = new JsonObject();
@@ -163,6 +176,13 @@ public final class Pack {
 			layers.add(type, list);
 		}
 		layers.add("humanoid_baby", material(fallback));
+		if (wings) {
+			JsonObject layer = new JsonObject();
+			layer.addProperty("texture", Ids.of(name).toString());
+			JsonArray list = new JsonArray();
+			list.add(layer);
+			layers.add("wings", list);
+		}
 		JsonObject root = new JsonObject();
 		root.add("layers", layers);
 		return Json.GSON.toJson(root);

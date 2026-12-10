@@ -55,6 +55,7 @@ public final class Shop {
 	}
 
 	public static void init() {
+		ChipBuffs.init();
 		for (Category category : Category.values()) {
 			StationTypes.register(StationType.of(category.stationId, category.title + " &8Shop")
 				.npc(profession(category))

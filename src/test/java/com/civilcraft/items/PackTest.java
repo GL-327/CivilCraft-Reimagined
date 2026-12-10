@@ -120,4 +120,16 @@ class PackTest {
 		assertEquals(ArmorLook.IRON, plain.worn("leafwrap").armor());
 		assertEquals("leafwrap", plain.worn("leafwrap").trim("coast", "gold").glint().model("leafwrap_helmet").tint(1).worn());
 	}
+
+	@Test
+	void aSetOnlyGetsAWingsLayerWhenAskedAndTheClientAcceptsIt() {
+		JsonObject plain = JsonParser.parseString(Pack.wornAsset("leafwrap", ArmorLook.LEATHER)).getAsJsonObject().getAsJsonObject("layers");
+		assertFalse(plain.has("wings"));
+		String json = Pack.wornAsset("leafwrap", ArmorLook.LEATHER, true);
+		JsonArray wings = JsonParser.parseString(json).getAsJsonObject().getAsJsonObject("layers").getAsJsonArray("wings");
+		assertEquals("civilcraft:leafwrap", wings.get(0).getAsJsonObject().get("texture").getAsString());
+		var parsed = EquipmentClientInfo.CODEC.parse(JsonOps.INSTANCE, JsonParser.parseString(json));
+		assertTrue(parsed.result().isPresent(), () -> parsed.error().map(error -> error.message()).orElse(""));
+		assertTrue(Look.of(Items.IRON_CHESTPLATE).armor(ArmorLook.IRON).worn("leafwrap").wings().winged());
+	}
 }

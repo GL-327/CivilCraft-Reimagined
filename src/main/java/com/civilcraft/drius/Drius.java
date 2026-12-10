@@ -74,10 +74,10 @@ public final class Drius {
 		PlayerBlockBreakEvents.BEFORE.register((level, player, pos, state, entity) -> !(player instanceof ServerPlayer wearer) || !locked(wearer));
 	}
 
-	/** True while the player wears the Drius helm. */
+	/** True while the player wears the Drius helm or a Division 13 helmet that can carry him. */
 	public static boolean active(ServerPlayer player) {
 		CustomItem helm = CustomItems.of(player.getItemBySlot(EquipmentSlot.HEAD));
-		return helm != null && helm.id().equals(DivisionGear.DRIUS_HELM);
+		return helm != null && DivisionGear.carriesDrius(helm.id());
 	}
 
 	/** He speaks in one voice and calls the player wearer. */

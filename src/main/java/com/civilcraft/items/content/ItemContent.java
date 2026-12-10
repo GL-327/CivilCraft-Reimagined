@@ -36,11 +36,18 @@ public final class ItemContent {
 		FieldIssue.register();
 		RiftGear.register();
 		Marvels.register();
+		ThirteenSalvage.register();
+		CatalogueN.register();
+		DeepCopyGear.register();
 		SettlementItems.register();
 		EconomyItems.register();
 		MicaHardware.register();
 		EnchantBooks.register();
 		Relics.register();
 		Pets.register();
+		UnderstudyItems.register();
+		CharadriusGear.register();
+		DirectorateGear.register();
+		ReatomGear.register();
 	}
 }

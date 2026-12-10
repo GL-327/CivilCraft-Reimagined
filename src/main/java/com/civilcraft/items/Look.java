@@ -1,6 +1,7 @@
 package com.civilcraft.items;
 
 import com.civilcraft.core.Ids;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
@@ -17,22 +18,23 @@ import org.jspecify.annotations.Nullable;
  * @param armor the vanilla armor material a piece falls back to: what a client without the pack sees worn
  * @param armorColor RGB the vanilla material is dyed with, or -1 for undyed
  * @param worn name of the set's own worn textures, or null to wear the vanilla material
+ * @param winged whether the set also paints a wing sheet that this chestplate wears behind the back
  */
 public record Look(Item base, int tint, boolean glinting, @Nullable String model, @Nullable ArmorLook armor, int armorColor,
-		@Nullable String trimPattern, @Nullable String trimMaterial, @Nullable String worn) {
+		@Nullable String trimPattern, @Nullable String trimMaterial, @Nullable String worn, boolean winged) {
 	/** The folders a worn texture set has a sheet in: the helmet, chestplate and boots, and the leggings. */
 	static final String[] WORN_LAYERS = {"humanoid", "humanoid_leggings"};
 
 	public static Look of(Item base) {
-		return new Look(base, -1, false, null, null, -1, null, null, null);
+		return new Look(base, -1, false, null, null, -1, null, null, null, false);
 	}
 
 	public Look tint(int rgb) {
-		return new Look(base, rgb & 0xFFFFFF, glinting, model, armor, armorColor, trimPattern, trimMaterial, worn);
+		return new Look(base, rgb & 0xFFFFFF, glinting, model, armor, armorColor, trimPattern, trimMaterial, worn, winged);
 	}
 
 	public Look glint() {
-		return new Look(base, tint, true, model, armor, armorColor, trimPattern, trimMaterial, worn);
+		return new Look(base, tint, true, model, armor, armorColor, trimPattern, trimMaterial, worn, winged);
 	}
 
 	/**
@@ -40,22 +42,22 @@ public record Look(Item base, int tint, boolean glinting, @Nullable String model
 	 * as that model: the client draws it on the head.
 	 */
 	public Look model(String name) {
-		return new Look(base, tint, glinting, name, armor, armorColor, trimPattern, trimMaterial, worn);
+		return new Look(base, tint, glinting, name, armor, armorColor, trimPattern, trimMaterial, worn, winged);
 	}
 
 	/** Worn look of an armor piece. The inventory icon is tinted with the same colour unless {@link #tint} says otherwise. */
 	public Look armor(ArmorLook look, int rgb) {
-		return new Look(base, tint >= 0 ? tint : rgb & 0xFFFFFF, glinting, model, look, rgb & 0xFFFFFF, trimPattern, trimMaterial, worn);
+		return new Look(base, tint >= 0 ? tint : rgb & 0xFFFFFF, glinting, model, look, rgb & 0xFFFFFF, trimPattern, trimMaterial, worn, winged);
 	}
 
 	/** An undyed worn look. */
 	public Look armor(ArmorLook look) {
-		return new Look(base, tint, glinting, model, look, -1, trimPattern, trimMaterial, worn);
+		return new Look(base, tint, glinting, model, look, -1, trimPattern, trimMaterial, worn, winged);
 	}
 
 	/** A vanilla trim shown on the worn model, by name: {@code trim("coast", "gold")}. Only clients that wear the vanilla material see it. */
 	public Look trim(String pattern, String material) {
-		return new Look(base, tint, glinting, model, armor, armorColor, pattern, material, worn);
+		return new Look(base, tint, glinting, model, armor, armorColor, pattern, material, worn, winged);
 	}
 
 	/**
@@ -64,7 +66,16 @@ public record Look(Item base, int tint, boolean glinting, @Nullable String model
 	 * the material given to {@link #armor}.
 	 */
 	public Look worn(String name) {
-		return new Look(base, tint, glinting, model, armor, armorColor, trimPattern, trimMaterial, name);
+		return new Look(base, tint, glinting, model, armor, armorColor, trimPattern, trimMaterial, name, winged);
+	}
+
+	/**
+	 * Also wears {@code textures/entity/equipment/wings/<name>.png}, painted by {@code tools/armor.py}. The client draws that layer
+	 * with the elytra model for any chestplate that has an equipment asset, glider or not: folded on the back while walking and
+	 * spread while gliding. Only a chestplate with {@link #worn} textures can carry it.
+	 */
+	public Look wings() {
+		return new Look(base, tint, glinting, model, armor, armorColor, trimPattern, trimMaterial, worn, true);
 	}
 
 	public boolean tinted() {
@@ -105,6 +116,15 @@ public record Look(Item base, int tint, boolean glinting, @Nullable String model
 		}
 		if (worn != null && armor == null) {
 			throw new IllegalStateException(itemId + ": only armor can have worn textures");
+		}
+		if (winged) {
+			if (worn == null || !BuiltInRegistries.ITEM.getKey(base).getPath().endsWith("_chestplate")) {
+				throw new IllegalStateException(itemId + ": wings need worn textures on a chestplate");
+			}
+			String path = "assets/civilcraft/textures/entity/equipment/wings/" + worn + ".png";
+			if (Look.class.getResource("/" + path) == null) {
+				throw new IllegalStateException(itemId + ": missing wing texture " + path);
+			}
 		}
 		if (worn != null) {
 			for (String layer : WORN_LAYERS) {

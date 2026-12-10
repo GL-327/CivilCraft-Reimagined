@@ -25,7 +25,14 @@ public final class DivisionGear {
 	public static final String SET = "division_plate";
 	public static final String PLATE_HELM = "division_helmet";
 	public static final String DRIUS_HELM = "drius_helm";
+	/** Helmets from Division 13 and above that Drius can ride in besides his own: the Redoubt Frame and the Vane Rig. */
+	private static final java.util.Set<String> DRIUS_HELMETS = java.util.Set.of(DRIUS_HELM, "redoubt_helmet", "vane_helmet");
 	public static final String BONUS = "Mission assist: while on a mission you deal 15% more damage and take 15% less.";
+
+	/** Whether Drius can be installed in the helmet with this id. */
+	public static boolean carriesDrius(String helmetId) {
+		return DRIUS_HELMETS.contains(helmetId);
+	}
 
 	private static final ItemKind[] KIND = {ItemKind.HELMET, ItemKind.CHESTPLATE, ItemKind.LEGGINGS, ItemKind.BOOTS};
 	private static final Item[] IRON = {Items.IRON_HELMET, Items.IRON_CHESTPLATE, Items.IRON_LEGGINGS, Items.IRON_BOOTS};

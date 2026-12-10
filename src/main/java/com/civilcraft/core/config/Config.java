@@ -62,6 +62,9 @@ public final class Config {
 	public int slayerAwayBlocks = 40;
 	public int slayerAwaySeconds = 15;
 	public int slayerHelperXpPercent = 25;
+	/** What the altar charges to summon The Understudy. */
+	public long understudyPrice = 2_500_000;
+	public int understudyTimeLimitSeconds = 1_500;
 	public long settlementFoundingFee = 50_000;
 	public long settlementCornerstonePrice = 25_000;
 	public int settlementMinSpawnDistance = 400;

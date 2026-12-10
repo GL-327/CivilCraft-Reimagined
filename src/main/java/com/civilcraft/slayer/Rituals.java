@@ -213,7 +213,7 @@ public final class Rituals {
 		return tier.fight().create(tier, level, centre).ritual(family, owner);
 	}
 
-	private static @Nullable BlockPos findSpot(ServerPlayer player) {
+	public static @Nullable BlockPos findSpot(ServerPlayer player) {
 		ServerLevel level = player.level();
 		BlockPos.MutableBlockPos probe = new BlockPos.MutableBlockPos();
 		return Spot.find(new Spot.Voxels() {

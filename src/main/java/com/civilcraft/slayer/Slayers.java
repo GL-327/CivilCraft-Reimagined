@@ -8,6 +8,7 @@ import com.civilcraft.core.text.Txt;
 import com.civilcraft.items.Gates;
 import com.civilcraft.mobs.Family;
 import com.civilcraft.slayer.family.SlayerFamilies;
+import com.civilcraft.slayer.understudy.Understudy;
 import com.civilcraft.vfx.Sfx;
 import java.util.Collection;
 import java.util.LinkedHashMap;
@@ -38,6 +39,7 @@ public final class Slayers {
 		SlayerAltar.register();
 		Quests.init();
 		Rituals.init();
+		Understudy.init();
 		SlayerCommand.init();
 		MainMenu.add(40, Icon.of(Items.ZOMBIE_HEAD).name("&5Slayers").lore("&7Your levels, your quest", "&7and the bosses you can hunt"), SlayerMenu::open);
 	}

@@ -125,22 +125,23 @@ class ContentRulesTest {
 		try (InputStream in = ContentRulesTest.class.getResourceAsStream(path)) {
 			assertNotNull(in, "missing " + path);
 			BufferedImage image = ImageIO.read(in);
-			assertEquals(64, image.getWidth(), path);
-			assertEquals(32, image.getHeight(), path);
+			assertEquals(0, image.getWidth() % 64, path);
+			assertEquals(image.getWidth() / 2, image.getHeight(), path);
 			return image;
 		}
 	}
 
-	/** How many pixels of the box are painted. */
+	/** How many 64 by 32 pixels of the box are painted, counted on a sheet of any multiple of that size. */
 	private static int paint(BufferedImage sheet, int x0, int y0, int x1, int y1) {
+		int scale = sheet.getWidth() / 64;
 		int count = 0;
-		for (int y = y0; y < y1; y++) {
-			for (int x = x0; x < x1; x++) {
+		for (int y = y0 * scale; y < y1 * scale; y++) {
+			for (int x = x0 * scale; x < x1 * scale; x++) {
 				if ((sheet.getRGB(x, y) >>> 24) > 0) {
 					count++;
 				}
 			}
 		}
-		return count;
+		return count / (scale * scale);
 	}
 }

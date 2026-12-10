@@ -10,9 +10,12 @@ import com.civilcraft.items.reforge.ReforgeEffects;
 import com.civilcraft.stats.Mana;
 import com.civilcraft.stats.damage.DamageEvents;
 import com.civilcraft.stats.damage.Hit;
+import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import java.util.function.Consumer;
 import java.util.function.ToDoubleBiFunction;
 import net.fabricmc.fabric.api.entity.event.v1.ServerPlayerEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
@@ -41,6 +44,7 @@ public final class Abilities {
 
 	private static final Map<UUID, Map<String, Long>> COOLDOWNS = new HashMap<>();
 	private static ToDoubleBiFunction<ServerPlayer, CustomItem> cooldownFactor = (player, item) -> 1;
+	private static final List<Consumer<AbilityUse>> CAST_LISTENERS = new ArrayList<>();
 
 	private Abilities() {
 	}
@@ -104,6 +108,11 @@ public final class Abilities {
 			}
 		}
 		return fired;
+	}
+
+	/** Called after a clicked ability worked, with what was cast. Passives and damage triggers are not reported. */
+	public static void onCast(Consumer<AbilityUse> listener) {
+		CAST_LISTENERS.add(listener);
 	}
 
 	/** Whether the player is holding the use button with the main-hand item, as channelled items need. */
@@ -192,6 +201,11 @@ public final class Abilities {
 		}
 		if (!worked || passive) {
 			return worked;
+		}
+		if (use.trigger().isClick()) {
+			for (Consumer<AbilityUse> listener : CAST_LISTENERS) {
+				listener.accept(use);
+			}
 		}
 		if (ability.mana() > 0 && Mana.spend(player, manaCost(player, ability))) {
 			ActionBar.flash(player, Txt.of("&b-" + Txt.num(manaCost(player, ability)) + " Mana &7(" + ability.name() + ")"), FEEDBACK_TICKS);

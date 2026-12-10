@@ -1,0 +1,147 @@
+"""What Project Charadrius left behind. Two frames: the white one built for the one who never came, and the soot-black rigs the
+rejects wore."""
+
+from armor import *  # noqa: F403
+
+
+@armor('whitebird')
+def whitebird(s):
+    """The frame for the one who never came: lacquered white plate, gold leaf filigree, a pale light behind the breastbone and
+    wings of real feathers on a hospital gown lining."""
+    s.mat('plate', 0xF1EEE6, shine=0.5, grit=0.1).mat('gilt', 0xE8BC4E, shine=0.65, grit=0.08).mat('gown', 0xC9D4DE, grit=0.2)
+    s.mat('feather', 0xFBF8F0, shine=0.15, grit=0.15).mat('plume', 0xE2DBC8, shine=0.1, grit=0.2).mat('steel', 0x9AA6B4, shine=0.55, grit=0.1)
+    light = 0xFFF0B0
+
+    helm(s, 'plate', 'none')
+    s.head.cutpoly('f', [(1.4, 3.6), (6.6, 3.6), (6.0, 5.2), (2.0, 5.2)])
+    engraving(s.head, 'plate', None, 0.6, 'border', 'rlb', rows=(0, 8))
+    filigree(s.head, 'gilt', None, 1.0, 'f', rows=(0, 3.4))
+    s.head.rect('f', 3.5, 0, 4.5, 3.6, 'gilt')
+    trim(s.head, 'gilt', 3.0, 'rlbf', 0.4)
+    gem(s.head, 'f', 4, 1.6, 0xFFE9A0, 1.6, 'gilt', 'diamond', 0.9)
+    s.hat.rect('b', 2.6, 0, 5.4, 8, 'gilt').top('gilt', 0, 3.2, 0, 4.8, 8)
+    feathers(s.hat, 'feather', (0, 3), 2.0, 'rl', 'plume')
+
+    torso(s, 'plate')
+    plates(s.body, 'plate', [4, 8], 'rflb')
+    engraving(s.body, 'plate', None, 0.55, 'border', 'fb', rows=(0, 8))
+    filigree(s.body, 'gilt', None, 0.9, 'f', rows=(1.5, 8))
+    s.body.rows(8, 12, 'gown')
+    weave(s.body, 'gown', 1.0, 'rflb')
+    trim(s.body, 'gilt', 8.0, 'rflb', 0.3)
+    tatters(s.body, 'gown', 10.5, 1.8, 'rflb')
+    s.body.rows(0, 1.0, 'gilt')
+    s.body.rect('f', 3.4, 1.0, 4.6, 6.5, 'gilt')
+    gem(s.body, 'f', 4, 3.8, light, 2.2, 'gilt', 'round', 1.0)
+    rivets(s.body, 'gilt', 'f', [(0.9, 1.0), (7.1, 1.0), (0.9, 7.0), (7.1, 7.0)], 0.5)
+    chevrons(s.body, 'plate', 'gilt', 1.3, 0.25, 'f', rows=(5.6, 8))
+    feathers(s.body, 'feather', (0, 2.5), 2.2, 'fb', 'plume')
+    filigree(s.body, 'gilt', None, 0.8, 'b', rows=(2, 8))
+
+    sleeves(s, 'plate', 0, 12)
+    s.arm.rows(0, 5, 'feather').top('feather')
+    feathers(s.arm, 'feather', (0, 5), 2.2, 'rflb', 'plume')
+    s.arm.rows(5, 6, 'gilt')
+    s.arm.rows(8.5, 12, 'gown')
+    weave(s.arm, 'gown', 1.0)
+    trim(s.arm, 'gilt', 8.5, 'rflb', 0.6)
+    points(s.arm, 10.0, 2.0, 2.0)
+    engraving(s.arm, 'plate', None, 0.5, 'border', 'rflb', rows=(5, 8.5))
+    gem(s.arm, 'r', 2, 6.5, light, 1.0, 'gilt', 'diamond', 0.6)
+
+    s.waist.rows(7, 8, 'gilt').rows(8, 12, 'gown')
+    weave(s.waist, 'gown', 1.0)
+    tatters(s.waist, 'gown', 9.5, 2.4, 'rflb')
+    filigree(s.waist, 'gilt', None, 0.8, 'f', rows=(8, 10))
+    s.leg.rows(0, 10, 'plate').top('plate')
+    plates(s.leg, 'plate', [3, 7], 'rflb')
+    engraving(s.leg, 'plate', None, 0.5, 'border', 'rflb', rows=(0, 3))
+    s.leg.rows(3, 4, 'gilt')
+    trim(s.leg, 'gilt', 3.0, 'rflb', 0.3)
+    gem(s.leg, 'f', 2, 5.0, light, 1.2, 'gilt', 'diamond', 0.5)
+    feathers(s.leg, 'feather', (7, 10), 2.0, 'rflb', 'plume')
+
+    boots(s, 'plate', 6)
+    s.foot.rows(6, 8, 'gilt')
+    feathers(s.foot, 'feather', (5, 8), 1.8, 'rflb', 'plume')
+    points(s.foot, 11.5, 1.0, 2.0)
+    trim(s.foot, 'gilt', 9.5, 'rflb', 0.3)
+    s.foot.rect('f', 0, 10.4, 4, 12, 'gilt')
+
+    wings(s, 'feather', 'wing', 'gown', 'gilt')
+    feathers(s.wing, 'feather', (0, 20), 2.6, 'b', 'plume')
+    filigree(s.wing, 'gown', 'gilt', 0.6, 'f', rows=(2, 16))
+    trim(s.wing, 'gilt', 0.5, 'bf', 0.5)
+    gem(s.wing, 'b', 1.5, 2.0, light, 1.0, 'gilt', 'diamond', 0.6)
+
+
+@armor('sootbird')
+def sootbird(s):
+    """What the rejects wore: soot feathers over tarnished brass, hoses and filters, and one red indicator light on the chest
+    that was lit when it was handed out."""
+    s.mat('soot', 0x2B2825, grit=0.4).mat('ash', 0x4B443E, grit=0.35).mat('brass', 0xA37E3A, shine=0.4, grit=0.15)
+    s.mat('verdi', 0x5F7A66, grit=0.3).mat('hide', 0x3A322D, grit=0.3).mat('wine', 0x5C1D1D, grit=0.25).mat('plume', 0x6A615A, shine=0.1, grit=0.25)
+    red = 0xFF3B2F
+
+    helm(s, 'soot', 'none')
+    scales(s.head, 'soot', 0.9)
+    s.head.rows(3, 5, 'brass')
+    rivets(s.head, 'brass', 'f', [(0.8, 3.5), (7.2, 3.5), (0.8, 4.5), (7.2, 4.5)], 0.5)
+    gem(s.head, 'f', 2, 2.0, red, 1.4, 'brass', 'round', 1.0)
+    gem(s.head, 'f', 6, 2.0, red, 1.4, 'brass', 'round', 1.0)
+    s.head.rect('f', 3.4, 2.4, 4.6, 7, 'brass').px('f', 4, 7, 'brass', -0.5)
+    cracks(s.head, 'brass', 3, 'f')
+    s.hat.top('ash', 0, 2, 0, 6, 8)
+    feathers(s.hat, 'plume', (0, 4), 2.0, 'rlb', 'ash')
+
+    torso(s, 'soot')
+    scales(s.body, 'soot', 1.0)
+    s.body.rect('f', 1, 1, 7, 6, 'brass')
+    plates(s.body, 'brass', [3], 'f')
+    cracks(s.body, 'brass', 4, 'f')
+    rivets(s.body, 'brass', 'f', [(1.4, 1.4), (6.6, 1.4), (1.4, 5.4), (6.6, 5.4)], 0.5)
+    gem(s.body, 'f', 4, 3.4, red, 2.2, 'brass', 'round', 1.0)
+    s.body.rows(6, 12, 'hide')
+    weave(s.body, 'hide', 1.0, 'rflb')
+    trim(s.body, 'brass', 6.0, 'rflb', 0.4)
+    stitches(s.body, 'brass', 'f', 1.0, 7.5, 7.0, 7.5)
+    tatters(s.body, 'hide', 10.0, 2.4, 'rflb')
+    feathers(s.body, 'plume', (0, 2), 2.0, 'rflb', 'ash')
+    s.body.rect('b', 1.5, 1.5, 3.5, 5.5, 'brass').rect('b', 4.5, 1.5, 6.5, 5.5, 'brass')
+    rivets(s.body, 'verdi', 'b', [(2.5, 2), (2.5, 5), (5.5, 2), (5.5, 5)], 0.5)
+
+    sleeves(s, 'soot', 0, 12)
+    scales(s.arm, 'soot', 1.0)
+    s.arm.rows(0, 4, 'brass').top('brass')
+    plates(s.arm, 'brass', [2], 'rflb')
+    rivets(s.arm, 'brass', 'f', [(1, 1), (3, 1)], 0.5)
+    ragged(s.arm, 4.5, 'plume')
+    s.arm.rows(8, 12, 'hide')
+    weave(s.arm, 'hide', 1.0)
+    trim(s.arm, 'brass', 8.0, 'rflb', 0.4)
+    torn(s.arm, 11, 1.4, 'rflb')
+
+    s.waist.rows(7, 8, 'brass').rows(8, 12, 'hide')
+    weave(s.waist, 'hide', 1.0)
+    tatters(s.waist, 'hide', 9.0, 3.0, 'rflb')
+    rivets(s.waist, 'brass', 'f', [(1.5, 7.5), (4, 7.5), (6.5, 7.5)], 0.5)
+    s.leg.rows(0, 10, 'soot').top('soot')
+    scales(s.leg, 'soot', 1.0)
+    s.leg.rows(0, 3, 'brass')
+    trim(s.leg, 'brass', 3.0, 'rflb', 0.3)
+    cracks(s.leg, 'brass', 2, 'f')
+    ragged(s.leg, 6, 'plume')
+    gem(s.leg, 'f', 2, 1.4, red, 0.9, 'brass', 'round', 0.7)
+
+    boots(s, 'soot', 5)
+    scales(s.foot, 'soot', 1.0)
+    s.foot.rows(5, 7, 'brass')
+    points(s.foot, 11.0, 1.4, 1.6)
+    trim(s.foot, 'brass', 7.0, 'rflb', 0.3)
+
+    wings(s, 'plume', 'wing', 'wine', 'brass')
+    feathers(s.wing, 'plume', (0, 20), 2.6, 'b', 'ash')
+    ragged(s.wing, 17, 'soot')
+    torn(s.wing, 17, 2.4, 'b')
+    s.wing.rows(0, 3, 'brass')
+    gem(s.wing, 'b', 1.5, 2.0, red, 0.9, 'brass', 'round', 0.8)

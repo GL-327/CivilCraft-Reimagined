@@ -71,6 +71,7 @@ final class ShopMenu extends PagedMenu<Entry> {
 	protected void draw() {
 		super.draw();
 		set(4, Icon.of(Items.GOLD_INGOT).name("&6Purse &f" + Txt.num(Coins.purse(player.getUUID()))));
+		set(2, Icon.of(Items.REDSTONE_LAMP).name("&dBuffs").lore("&7Chip tweaks that last", "&7until you fall."), () -> new ChipMenu(player).open());
 		set(6, Icon.of(Items.HOPPER).name("&eSell held item").lore("&7Sells the stack in your hand", "&7at the shop's price."), () -> {
 			String id = CustomItems.idOf(player.getMainHandItem());
 			long received = id == null ? -1 : Shop.sell(player, id, player.getMainHandItem().getCount());

@@ -29,6 +29,71 @@ HAND_MADE = {
     'the_gavel', 'ultra_overclocked_hpebm', 'venomous_dagger', 'voidwalkers_crown', 'warlord_halberd',
 }
 
+# Every vanilla block texture a spec may name, and the HD material that skins it. Specs keep their vanilla names,
+# so a new batch is skinned for free and a spec can also name a material (see mats.py) directly.
+REMAP = {
+    'amethyst_block': 'crystal_amethyst', 'budding_amethyst': 'crystal_amethyst', 'andesite': 'stone', 'azalea_leaves': 'leaf',
+    'flowering_azalea_leaves': 'leaf', 'bamboo_block': 'wood_bamboo', 'stripped_bamboo_block': 'wood_bamboo', 'basalt_side': 'basalt',
+    'smooth_basalt': 'basalt', 'birch_planks': 'wood_birch', 'stripped_birch_log': 'wood_birch', 'black_concrete': 'enamel_black',
+    'black_wool': 'wrap_black', 'blackstone': 'blackstone', 'polished_blackstone': 'blackstone', 'gilded_blackstone': 'blackstone',
+    'blue_concrete': 'enamel_blue', 'blue_ice': 'ice_deep', 'ice': 'ice', 'packed_ice': 'ice', 'blue_wool': 'cloth_blue',
+    'bone_block_side': 'bone', 'bone_block_top': 'bone', 'bricks': 'brick', 'brown_concrete': 'enamel_brown',
+    'brown_terracotta': 'clay_brown', 'brown_wool': 'wrap_brown', 'cactus_side': 'moss', 'dried_kelp_side': 'moss', 'moss_block': 'moss',
+    'calcite': 'marble', 'coal_block': 'coal', 'coarse_dirt': 'dirt', 'dirt': 'dirt', 'rooted_dirt': 'dirt', 'cobblestone': 'cobble',
+    'mossy_cobblestone': 'cobble_mossy', 'cobweb': 'web', 'copper_block': 'copper', 'cut_copper': 'copper',
+    'crimson_planks': 'wood_crimson', 'crimson_stem': 'wood_crimson', 'warped_stem': 'wood_warped', 'warped_planks': 'wood_warped',
+    'crying_obsidian': 'obsidian', 'obsidian': 'obsidian', 'sculk': 'void_matter', 'cyan_concrete': 'enamel_cyan',
+    'cyan_stained_glass': 'glass_blue', 'light_blue_stained_glass': 'glass_blue', 'cyan_terracotta': 'clay_cyan',
+    'dark_oak_log': 'wood_dark_oak', 'dark_oak_planks': 'wood_dark_oak', 'stripped_dark_oak_log': 'wood_dark_oak',
+    'dark_prismarine': 'prismarine_dark', 'prismarine': 'prismarine', 'prismarine_bricks': 'prismarine',
+    'dead_brain_coral_block': 'fossil', 'dead_tube_coral_block': 'fossil', 'tube_coral_block': 'coral_blue', 'fire_coral_block': 'coral_red',
+    'deepslate': 'deepslate', 'polished_deepslate': 'deepslate', 'deepslate_bricks': 'deepslate_tile', 'deepslate_tiles': 'deepslate_tile',
+    'diamond_block': 'crystal_blue', 'emerald_block': 'crystal_emerald', 'redstone_block': 'crystal_ruby', 'lapis_block': 'lapis',
+    'end_rod': 'energy_white', 'end_stone': 'end_stone', 'glass': 'glass', 'white_stained_glass': 'glass', 'light_gray_stained_glass': 'glass_smoke',
+    'lime_stained_glass': 'glass_green', 'orange_stained_glass': 'glass_amber', 'yellow_stained_glass': 'glass_amber',
+    'purple_stained_glass': 'glass_purple', 'glowstone': 'energy_amber', 'shroomlight': 'energy_amber', 'ochre_froglight_side': 'energy_amber',
+    'redstone_lamp_on': 'energy_amber', 'magma': 'energy_red', 'sea_lantern': 'energy_blue', 'soul_lantern': 'energy_blue',
+    'pearlescent_froglight_side': 'energy_magenta', 'gold_block': 'gold', 'raw_gold_block': 'brass', 'iron_block': 'steel',
+    'raw_iron_block': 'rusted', 'lodestone_top': 'riveted_iron', 'netherite_block': 'netherite', 'gravel': 'gravel',
+    'gray_concrete': 'enamel_gray', 'gray_wool': 'cloth_grey', 'green_concrete': 'enamel_green', 'green_terracotta': 'clay_green',
+    'lime_terracotta': 'clay_green', 'green_wool': 'cloth_green', 'lime_wool': 'cloth_green', 'hay_block_side': 'hay',
+    'honey_block_side': 'honey', 'honeycomb_block': 'honey', 'light_blue_concrete': 'enamel_light_blue', 'light_blue_wool': 'cloth_cyan',
+    'light_gray_concrete': 'enamel_light_gray', 'light_gray_wool': 'cloth_white', 'lime_concrete': 'enamel_lime',
+    'magenta_concrete': 'enamel_magenta', 'mud': 'mud', 'soul_sand': 'mud', 'mushroom_stem': 'bone', 'nether_bricks': 'nether_brick',
+    'red_nether_bricks': 'brick_red', 'nether_wart_block': 'wart', 'warped_wart_block': 'chitin_teal', 'oak_log': 'wood_oak',
+    'oak_planks': 'wood_oak', 'stripped_oak_log': 'wood_oak', 'stripped_jungle_log': 'wood_oak', 'spruce_log': 'wood_spruce',
+    'spruce_planks': 'wood_spruce', 'stripped_spruce_log': 'wood_spruce', 'stripped_cherry_log': 'wood_cherry',
+    'orange_concrete': 'enamel_orange', 'orange_terracotta': 'clay_orange', 'orange_wool': 'cloth_orange', 'pumpkin_side': 'enamel_orange',
+    'pink_concrete': 'enamel_pink', 'polished_andesite': 'stone_polished', 'smooth_stone': 'stone_polished', 'stone': 'stone',
+    'stone_bricks': 'stone_brick', 'purple_concrete': 'enamel_purple', 'purple_terracotta': 'clay_purple', 'purple_wool': 'cloth_purple',
+    'purpur_block': 'purpur', 'quartz_block_side': 'quartz', 'red_concrete': 'enamel_red', 'red_wool': 'wrap_red', 'sand': 'sand',
+    'sandstone': 'sandstone', 'sandstone_top': 'sandstone', 'slime_block': 'slime', 'snow': 'snow', 'terracotta': 'clay',
+    'tuff': 'tuff', 'white_concrete': 'enamel_white', 'white_wool': 'cloth_white', 'yellow_concrete': 'enamel_yellow',
+    'yellow_terracotta': 'clay_yellow', 'yellow_wool': 'cloth_yellow', 'calcite_top': 'marble',
+}
+
+# For a vanilla name that is not listed above: the first keyword found wins.
+KEYWORDS = (
+    ('glass', 'glass'), ('wool', 'cloth_white'), ('concrete', 'enamel_gray'), ('terracotta', 'clay'), ('log', 'wood_oak'),
+    ('planks', 'wood_oak'), ('stem', 'wood_oak'), ('ice', 'ice'), ('lantern', 'energy_blue'), ('froglight', 'energy_amber'),
+    ('copper', 'copper'), ('iron', 'steel'), ('gold', 'gold'), ('leaves', 'leaf'), ('brick', 'stone_brick'), ('coral', 'coral_blue'),
+    ('sand', 'sand'), ('dirt', 'dirt'), ('slate', 'deepslate'), ('ore', 'stone'),
+)
+
+
+def skin(tex):
+    """The material name for a texture a spec asked for: a material itself, a vanilla name or a keyword match."""
+    import mats
+    if tex in mats.NAMES:
+        return tex
+    if tex in REMAP:
+        return REMAP[tex]
+    for word, material in KEYWORDS:
+        if word in tex:
+            return material
+    return 'stone'
+
+
 # Where the hand is, in the numbers the hand-made models use: third person and first person.
 HAND = (0.9, -1.3)
 EYE = (-0.35, -0.87)
@@ -61,13 +126,37 @@ def display_matrix(rotation):
     return rot('x', rotation[0]) @ rot('y', rotation[1]) @ rot('z', rotation[2])
 
 
-def _span(a, b):
-    """The stretch of a 16 pixel texture that covers a..b: world aligned, wrapped, never over the edge."""
-    size = min(16.0, b - a)
-    start = a % 16.0
-    if start + size > 16.0:
-        start = 16.0 - size
-    return start, start + size
+def _face_uv(w, h, origin=None):
+    """UVs for a face of w by h units: one unit is one unit of the 16 wide material, the same on both axes, so texels stay square.
+    A face bigger than the material shrinks the whole mapping evenly. The top left starts at the material's bevel; a sliver
+    starts in the middle so it never shows only the dark rim."""
+    k = min(1.0, 16.0 / max(w, h, 1e-6))
+    du, dv = w * k, h * k
+    if origin:
+        u0, v0 = origin
+    else:
+        u0 = 0.0 if du >= 2.4 else (16 - du) / 2
+        v0 = 0.0 if dv >= 2.4 else (16 - dv) / 2
+    u0, v0 = min(u0, 16 - du), min(v0, 16 - dv)
+    return u0, v0, u0 + du, v0 + dv
+
+
+def arcpts(cx, cy, r, a0, a1, count=6):
+    """Points along a circle, for ribbon: a scimitar is a few of these through ribbon(...)."""
+    return [(cx + r * math.cos(math.radians(a0 + (a1 - a0) * i / (count - 1))), cy + r * math.sin(math.radians(a0 + (a1 - a0) * i / (count - 1))))
+            for i in range(count)]
+
+
+def _spline(points, samples):
+    """Catmull-Rom through the points, with the given number of samples between each pair."""
+    p = [points[0]] + list(points) + [points[-1]]
+    out = [tuple(points[0])]
+    for i in range(1, len(p) - 2):
+        for k in range(1, samples + 1):
+            t = k / samples
+            out.append(tuple(0.5 * (2 * p[i][j] + (-p[i - 1][j] + p[i + 1][j]) * t + (2 * p[i - 1][j] - 5 * p[i][j] + 4 * p[i + 1][j] - p[i + 2][j]) * t * t
+                                    + (-p[i - 1][j] + 3 * p[i][j] - 3 * p[i + 1][j] + p[i + 2][j]) * t ** 3) for j in range(2)))
+    return out
 
 
 class Model:
@@ -152,6 +241,144 @@ class Model:
                 self.slab(cx + shift - width * 0.16, a, cx + shift + width * 0.16, b, depth + 0.3, fuller[0], zc=zc, glow=fuller[1])
         return self
 
+    # Richer shapes. Element rotation in 26.3 takes any angle about one axis, so these turn boxes freely.
+
+    def rbox(self, cx, cy, cz, sx, sy, sz, tex, axis='z', angle=0.0, **more):
+        """A box by its centre and full sizes, turned about its own centre."""
+        turn = (axis, round(angle, 3), (cx, cy, cz)) if abs(angle) > 0.01 else None
+        return self.box(cx - sx / 2, cy - sy / 2, cz - sz / 2, cx + sx / 2, cy + sy / 2, cz + sz / 2, tex, turn=turn, **more)
+
+    def beam(self, p0, p1, width, depth, tex, plane='xy', over=0.0, **more):
+        """A beam between two points (x, y, z) lying in a plane: xy (face on, depth along z), xz (flat, depth is the height) or yz."""
+        (x0, y0, z0), (x1, y1, z1) = p0, p1
+        cx, cy, cz = (x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2
+        if plane == 'xy':
+            return self.bar(x0, y0, x1, y1, width, depth, tex, zc=cz, over=over, **more)
+        if plane == 'xz':
+            length = math.hypot(x1 - x0, z1 - z0) + over * 2
+            return self.rbox(cx, cy, cz, length, depth, width, tex, 'y', -math.degrees(math.atan2(z1 - z0, x1 - x0)), **more)
+        length = math.hypot(y1 - y0, z1 - z0) + over * 2
+        return self.rbox(cx, cy, cz, depth, length, width, tex, 'x', math.degrees(math.atan2(z1 - z0, y1 - y0)), **more)
+
+    def arc(self, cx, cy, r, a0, a1, width, depth, tex, segs=None, zc=8.0, plane='xy', taper=1.0, **more):
+        """A band along an arc of radius r from angle a0 to a1 (degrees, 0 is +x, 90 is +y, or +z in the xz and yz planes).
+        width is the radial thickness, depth the thickness across the plane. taper is the width at the end as a share of the start."""
+        segs = segs or max(3, int(abs(a1 - a0) / 360 * 4 * max(3, r)))
+        pts = []
+        for i in range(segs + 1):
+            a = math.radians(a0 + (a1 - a0) * i / segs)
+            c, s = r * math.cos(a), r * math.sin(a)
+            pts.append((cx + c, cy + s, zc) if plane == 'xy' else (cx + c, cy, zc + s) if plane == 'xz' else (cx, cy + c, zc + s))
+        for i in range(segs):
+            w = width * (1 - (1 - taper) * (i + 0.5) / segs)
+            self.beam(pts[i], pts[i + 1], w, depth, tex, plane, over=w * 0.25, **more)
+        return self
+
+    def ring(self, cx, cy, r, width, depth, tex, segs=12, zc=8.0, plane='xy', **more):
+        """A closed band. plane xy faces the viewer, xz lies flat (a halo or a crossguard disc), yz faces sideways."""
+        return self.arc(cx, cy, r, 0, 360, width, depth, tex, segs, zc, plane, **more)
+
+    def spike(self, x0, y0, x1, y1, width, tex, depth=None, steps=4, zc=8.0, **more):
+        """A tapering point in the flat of the item: base at (x0, y0) with the given width, tip at (x1, y1)."""
+        depth = width if depth is None else depth
+        for i in range(steps):
+            t0, t1 = i / steps, (i + 1) / steps
+            share = 1 - 0.93 * (i + 0.5) / steps
+            self.bar(x0 + (x1 - x0) * t0, y0 + (y1 - y0) * t0, x0 + (x1 - x0) * t1, y0 + (y1 - y0) * t1,
+                     width * share, depth * (0.45 + 0.55 * share), tex, zc=zc, over=0.12, **more)
+        return self
+
+    def cone(self, cx, y0, y1, r0, r1, tex, zc=8.0, steps=5, facets=8, lean=0.0, **more):
+        """An upright round-ish taper from half width r0 at y0 to r1 at y1 (r1 may be bigger). facets 8 stacks two squares turned
+        45 degrees; 4 or a lean (degrees about z, pivoting on the base) keeps plain squares."""
+        h = (y1 - y0) / steps
+        pivot = (cx, y0, zc)
+        for i in range(steps):
+            r = r0 + (r1 - r0) * (i + 0.5) / max(1, steps)
+            a, b = y0 + i * h, y0 + (i + 1) * h + 0.02
+            turn = ('z', lean, pivot) if abs(lean) > 0.01 else None
+            self.box(cx - r, a, zc - r, cx + r, b, zc + r, tex, turn=turn, **more)
+            if facets >= 8 and turn is None:
+                self.box(cx - r, a, zc - r, cx + r, b, zc + r, tex, turn=('y', 45, (cx, (a + b) / 2, zc)), **more)
+        return self
+
+    def crystal(self, cx, y0, y1, r, tex, zc=8.0, tip=0.3, lean=0.0, facets=8, **more):
+        """A pointed crystal: a faceted body between two cones. tip is the share of the height each point takes."""
+        h = y1 - y0
+        lo, hi = y0 + h * tip * 0.7, y1 - h * tip
+        self.cone(cx, y0, lo, r * 0.18, r, tex, zc, steps=3, facets=facets, lean=lean, **more)
+        self.cone(cx, lo, hi, r, r, tex, zc, steps=1, facets=facets, lean=lean, **more)
+        self.cone(cx, hi, y1, r, r * 0.12, tex, zc, steps=4, facets=facets, lean=lean, **more)
+        return self
+
+    def chain(self, points, tex, link=2.6, thick=0.7, zc=8.0, hollow=True, **more):
+        """Links along a path of (x, y) points, turned to follow it. Every second link is seen edge on."""
+        length = [0.0]
+        for a, b in zip(points, points[1:]):
+            length.append(length[-1] + math.hypot(b[0] - a[0], b[1] - a[1]))
+        pitch = link * 0.78
+        for i in range(int((length[-1] - link * 0.4) / pitch) + 1):
+            d = link / 2 + i * pitch
+            k = max(j for j in range(len(points) - 1) if length[j] <= d + 1e-9)
+            (x0, y0), (x1, y1) = points[k], points[k + 1]
+            t = (d - length[k]) / max(1e-9, length[k + 1] - length[k])
+            x, y = x0 + (x1 - x0) * min(1, t), y0 + (y1 - y0) * min(1, t)
+            angle = math.degrees(math.atan2(y1 - y0, x1 - x0))
+            if i % 2 or not hollow:
+                self.rbox(x, y, zc, link, thick * 1.1, link * 0.55, tex, 'z', angle, **more)
+                continue
+            w = link * 0.5
+            for off in (-w / 2, w / 2):                    # the two rails, turned about the link centre
+                self.box(x - link / 2, y + off - thick / 2, zc - thick / 2, x + link / 2, y + off + thick / 2, zc + thick / 2, tex,
+                         turn=('z', round(angle, 3), (x, y, zc)), **more)
+            for off in (-link / 2 + thick / 2, link / 2 - thick / 2):
+                self.box(x + off - thick / 2, y - w / 2, zc - thick / 2, x + off + thick / 2, y + w / 2, zc + thick / 2, tex,
+                         turn=('z', round(angle, 3), (x, y, zc)), **more)
+        return self
+
+    def teeth(self, x0, y0, x1, y1, count, height, tex, side=1, depth=1.2, lean=0.0, zc=8.0, **more):
+        """A row of points along a line, standing off one side of it (side 1 is the left of x0 to x1). lean sweeps the tips along the line."""
+        length = math.hypot(x1 - x0, y1 - y0)
+        ux, uy = (x1 - x0) / length, (y1 - y0) / length
+        nx, ny = -uy * side, ux * side
+        base = length / count
+        for k in range(count):
+            t = (k + 0.5) / count
+            bx, by = x0 + (x1 - x0) * t, y0 + (y1 - y0) * t
+            tx, ty = bx + nx * height + ux * lean * height, by + ny * height + uy * lean * height
+            self.spike(bx, by, tx, ty, base * 0.95, tex, depth, 4, zc, **more)
+        return self
+
+    def fin(self, x0, y0, x1, y1, height, tex, depth=1.0, sweep=0.7, steps=7, side=1, zc=8.0, **more):
+        """A swept fin or sail on the line from (x0, y0) to (x1, y1): tallest near the start, tips raked toward the end."""
+        length = math.hypot(x1 - x0, y1 - y0)
+        ux, uy = (x1 - x0) / length, (y1 - y0) / length
+        nx, ny = -uy * side, ux * side
+        for i in range(steps):
+            t = (i + 0.5) / steps
+            h = height * (1 - t ** 1.7) + 0.4
+            bx, by = x0 + (x1 - x0) * t, y0 + (y1 - y0) * t
+            self.bar(bx, by, bx + nx * h + ux * sweep * h, by + ny * h + uy * sweep * h, length / steps * 1.2, depth * (1 - 0.5 * t), tex, zc=zc, **more)
+        return self
+
+    def ribbon(self, points, w0, w1, depth, tex, edge=None, edge_width=0.5, samples=3, zc=8.0, **more):
+        """A curved blade or horn: a smooth curve through points (x, y), width tapering from w0 to w1, built from many
+        thin turned boxes. edge names a second material for a thin lit strip down the outer side."""
+        pts = _spline(points, samples)
+        count = len(pts) - 1
+        for i in range(count):
+            t = (i + 0.5) / count
+            w = w0 + (w1 - w0) * t
+            (x0, y0), (x1, y1) = pts[i], pts[i + 1]
+            self.bar(x0, y0, x1, y1, w, depth * (1 - 0.35 * t), tex, zc=zc, over=0.18 + w * 0.06, **more)
+            if edge:
+                ux, uy = x1 - x0, y1 - y0
+                length = math.hypot(ux, uy) or 1.0
+                nx, ny = -uy / length, ux / length
+                o = (w - edge_width) / 2
+                self.bar(x0 + nx * o, y0 + ny * o, x1 + nx * o, y1 + ny * o, edge_width, depth * 0.7 * (1 - 0.35 * t), edge, zc=zc, over=0.18)
+        return self
+
     def both(self, build):
         """Runs build(side) for the left (-1) and the right (+1) half. mirror() helps place things."""
         build(-1)
@@ -230,11 +457,13 @@ class Model:
 
     def json(self):
         import json
-        slots = {tex: 't' + str(i) for i, tex in enumerate(self.textures)}
+        slots = {}
+        for tex in self.textures:
+            slots.setdefault(skin(tex), 't' + str(len(slots)))
         lines = ['{', '\t"textures": {']
-        for tex, slot in slots.items():
-            lines.append('\t\t"%s": "minecraft:block/%s",' % (slot, tex))
-        lines.append('\t\t"particle": "minecraft:block/%s"' % self.textures[0])
+        for name, slot in slots.items():
+            lines.append('\t\t"%s": "civilcraft:item/mat/%s",' % (slot, name))
+        lines.append('\t\t"particle": "civilcraft:item/mat/%s"' % next(iter(slots)))
         lines.append('\t},')
         lines.append('\t"elements": [')
         rows = []
@@ -244,23 +473,16 @@ class Model:
             for v in lo + hi:
                 if v < -16 or v > 32:
                     raise ValueError(self.name + ': a box leaves the -16..32 range')
-            side_v = _span(16 - hi[1], 16 - lo[1])
-            spans = {
-                'north': _span(lo[0], hi[0]) + side_v, 'south': _span(lo[0], hi[0]) + side_v,
-                'east': _span(lo[2], hi[2]) + side_v, 'west': _span(lo[2], hi[2]) + side_v,
-                'up': _span(lo[0], hi[0]) + _span(lo[2], hi[2]), 'down': _span(lo[0], hi[0]) + _span(lo[2], hi[2]),
-            }
+            dx, dy, dz = hi[0] - lo[0], hi[1] - lo[1], hi[2] - lo[2]
+            sizes = {'north': (dx, dy), 'south': (dx, dy), 'east': (dz, dy), 'west': (dz, dy), 'up': (dx, dz), 'down': (dx, dz)}
+            slot = '#' + slots[skin(element['tex'])]
             faces = {}
-            for face, (u0, u1, v0, v1) in spans.items():
-                if element['uv']:
-                    u0, u1, v0, v1 = element['uv'][0], element['uv'][0] + (u1 - u0), element['uv'][1], element['uv'][1] + (v1 - v0)
-                    shift_u, shift_v = max(0.0, u1 - 16.0), max(0.0, v1 - 16.0)
-                    u0, u1, v0, v1 = u0 - shift_u, u1 - shift_u, v0 - shift_v, v1 - shift_v
-                faces[face] = {'uv': [round(u0, 3), round(v0, 3), round(u1, 3), round(v1, 3)], 'texture': '#' + slots[element['tex']]}
+            for face, (w, h) in sizes.items():
+                faces[face] = {'uv': [round(v, 3) for v in _face_uv(w, h, element['uv'])], 'texture': slot}
             row = {'from': lo, 'to': hi}
             if element['turn']:
                 axis, angle, origin = element['turn']
-                row['rotation'] = {'origin': [round(v, 3) for v in origin], 'axis': axis, 'angle': angle}
+                row['rotation'] = {'origin': [round(v, 3) for v in origin], 'axis': axis, 'angle': round(angle, 3)}
             if element['glow']:
                 row['light_emission'] = 15
             row['faces'] = faces
@@ -930,7 +1152,51 @@ def gallery():
         case('demo_case_' + style, 'light_gray_concrete' if style == 'box' else 'spruce_planks', 'iron_block', accent='yellow_concrete', glow='sea_lantern' if style == 'box' else None, style=style)
     for style in STYLES['shard']:
         shard('demo_shard_' + style, 'amethyst_block', trim='smooth_stone', glow='sea_lantern', count=5, style=style)
+    showpieces()
     icons('demo', main='iron_block', trim='gold_block', dark='gray_concrete', lit='sea_lantern', face='tee', top='crest', front='plate')
+
+
+def showpieces():
+    """The new primitives in use: a curved blade, a chained flail, a crystal staff, a fanged halo and a finned lance."""
+    @model('demo_scimitar', grip=(8, 2))
+    def scimitar(m):
+        haft(m, -2, 7, 1.8, 'leather_dark', 'wrap_black', [(-1, 5)], cap='brass')
+        m.box(5, 7, 6.2, 11, 8.6, 9.8, 'brass')
+        m.ribbon([(8, 8.5), (8.6, 14), (10.2, 19), (13, 23.5), (16.5, 26)], 3.4, 0.6, 1.2, 'damascus', edge='silver', edge_width=0.6)
+        m.ribbon([(8, 8.5), (8.6, 14), (10.2, 19), (13, 23.5)], 0.7, 0.5, 1.5, 'energy_blue', glow=True)
+
+    @model('demo_flail', grip=(8, 2))
+    def flail(m):
+        haft(m, -3, 9, 1.8, 'wood_dark_oak', 'leather_brown', [(-2, 3)], cap='steel', bands=(6,), band='steel')
+        m.chain([(8, 9), (10, 14), (14, 17)], 'dark_iron', link=2.8, thick=0.8)
+        m.cone(15.5, 15, 22, 1.6, 3.4, 'steel', steps=3)
+        m.cone(15.5, 22, 27, 3.4, 0.4, 'steel', steps=3)
+        for a in (0, 90, 180, 270):
+            m.spike(15.5, 21.5, 15.5 + 6 * math.cos(math.radians(a)), 21.5 + 6 * math.sin(math.radians(a)), 1.8, 'dark_iron', 1.8, 3)
+
+    @model('demo_crystal_staff', grip=(8, 0))
+    def crystal_staff(m):
+        haft(m, -4, 20, 1.8, 'wood_spruce', 'wrap_cord', [(2, 8)], cap='bronze')
+        m.ring(8, 24, 5, 1.1, 1.4, 'gold', 10)
+        m.ring(8, 24, 3.4, 0.9, 1.0, 'brass', 8, plane='xz')
+        m.crystal(8, 19, 30, 2.1, 'crystal_blue')
+        m.crystal(8, 15, 24, 1.0, 'crystal_amethyst', lean=35, facets=4)
+        m.crystal(8, 15, 24, 1.0, 'crystal_amethyst', lean=-35, facets=4)
+
+    @model('demo_fang_halo', kind='block')
+    def fang_halo(m):
+        m.ring(8, 8, 6.5, 1.8, 1.6, 'bone', 14)
+        m.teeth(2, 8, 14, 8, 6, 4, 'bone', side=1)
+        m.teeth(2, 8, 14, 8, 6, 4, 'bone', side=-1)
+        m.arc(8, 8, 3.2, 20, 340, 1.0, 1.0, 'energy_red', 10, glow=True)
+
+    @model('demo_finlance', grip=(8, 0))
+    def finlance(m):
+        haft(m, -4, 14, 1.8, 'wood_oak', 'wrap_red', [(-1, 5)], cap='copper')
+        m.fin(8, 14, 8, 28, 5, 'blued_steel', side=1, sweep=0.5)
+        m.fin(8, 14, 8, 28, 5, 'blued_steel', side=-1, sweep=0.5)
+        m.spike(8, 24, 8, 30, 2.4, 'steel', 1.6, 4)
+
 
 
 def build(name):
@@ -944,6 +1210,7 @@ def build(name):
 
 def main():
     import armor
+    import mats
     parser = argparse.ArgumentParser(description=__doc__.split('\n')[0])
     parser.add_argument('--preview', metavar='DIR', help='render the models into this folder')
     parser.add_argument('--only', metavar='NAME', help='only names that contain this')
@@ -952,6 +1219,8 @@ def main():
     parser.add_argument('--drafts', action='store_true', help='also build the specs in models_drafts.py, which have no item yet')
     parser.add_argument('--gallery', metavar='DIR', help='render one of every archetype in every style into this folder and write nothing else')
     args = parser.parse_args()
+    if not args.dry and not args.gallery:
+        print('%d materials' % mats.write_all())
     if args.gallery:
         gallery()
         args.dry, args.preview = True, args.gallery
@@ -967,8 +1236,8 @@ def main():
             raise SystemExit(name + ' is one of the hand-made models and is never generated')
         result = build(name)
         for tex in result.textures:
-            if 'block/' + tex not in allowed:
-                raise SystemExit(name + ' uses a texture the game does not ship: ' + tex)
+            if tex not in mats.NAMES and 'block/' + tex not in allowed:
+                raise SystemExit(name + ' uses a texture that is neither a material nor one the game ships: ' + tex)
         built.append(result)
         if not args.dry:
             with open(os.path.join(OUT, name + '.json'), 'w', encoding='utf-8', newline='\n') as f:

@@ -26,7 +26,7 @@ import java.util.Set;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
-/** The hand-made item models: they parse, stay inside the range the client accepts and only use textures vanilla ships. */
+/** The hand-made item models: they parse, stay inside the range the client accepts and only use textures vanilla ships or the mod's own material library. */
 class ModelFilesTest {
 	private static final Set<String> VANILLA_TEXTURES = new HashSet<>();
 
@@ -46,6 +46,17 @@ class ModelFilesTest {
 			assertNotNull(in, "missing model " + model);
 			return JsonParser.parseReader(new InputStreamReader(in, StandardCharsets.UTF_8)).getAsJsonObject();
 		}
+	}
+
+	/** A vanilla block texture the game ships, or a civilcraft texture that exists in the mod's assets (the material library). */
+	private static boolean knownTexture(String path) {
+		if (path.startsWith("minecraft:")) {
+			return VANILLA_TEXTURES.contains(path.substring("minecraft:".length()));
+		}
+		if (path.startsWith("civilcraft:")) {
+			return ModelFilesTest.class.getResource("/assets/civilcraft/textures/" + path.substring("civilcraft:".length()) + ".png") != null;
+		}
+		return false;
 	}
 
 	@Test
@@ -71,7 +82,7 @@ class ModelFilesTest {
 			assertTrue(json.has("display") && !json.getAsJsonObject("display").isEmpty(), model + " has no display block");
 			for (var texture : json.getAsJsonObject("textures").entrySet()) {
 				String path = texture.getValue().getAsString();
-				assertTrue(path.startsWith("minecraft:") && VANILLA_TEXTURES.contains(path.substring("minecraft:".length())), model + " uses an unknown texture " + path);
+				assertTrue(knownTexture(path), model + " uses an unknown texture " + path);
 			}
 			if (RealItems.wornAsModel(item)) {
 				assertTrue(json.getAsJsonObject("display").has("head"), model + " is worn but has no head display");
@@ -97,7 +108,7 @@ class ModelFilesTest {
 			JsonObject json = JsonParser.parseString(Files.readString(file)).getAsJsonObject();
 			for (var texture : json.getAsJsonObject("textures").entrySet()) {
 				String path = texture.getValue().getAsString();
-				assertTrue(path.startsWith("minecraft:") && VANILLA_TEXTURES.contains(path.substring("minecraft:".length())), file.getFileName() + " uses an unknown texture " + path);
+				assertTrue(knownTexture(path), file.getFileName() + " uses an unknown texture " + path);
 			}
 			assertTrue(json.has("display") && json.getAsJsonObject("display").has("gui"), file.getFileName() + " has no inventory display");
 		}

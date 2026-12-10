@@ -1,6 +1,7 @@
 package com.civilcraft.slayer;
 
 import com.civilcraft.core.Perms;
+import com.civilcraft.slayer.understudy.Understudy;
 import com.civilcraft.core.player.Profiles;
 import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.arguments.StringArgumentType;
@@ -34,6 +35,10 @@ final class SlayerCommand {
 					.then(Commands.literal("spawn")
 						.then(Commands.argument("family", StringArgumentType.word()).suggests((c, b) -> families(b))
 							.then(Commands.argument("tier", IntegerArgumentType.integer(1, 2)).executes(SlayerCommand::spawn))))
+					.then(Commands.literal("understudy").executes(c -> {
+						Understudy.spawn(c.getSource().getPlayerOrException());
+						return 1;
+					}))
 					.then(Commands.literal("charge").executes(SlayerCommand::charge))
 					.then(Commands.literal("level")
 						.then(Commands.argument("player", EntityArgument.player())

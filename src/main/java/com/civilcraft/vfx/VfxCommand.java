@@ -28,6 +28,8 @@ final class VfxCommand {
 	}
 
 	private static final Map<String, Demo> DEMOS = new LinkedHashMap<>();
+	/** The sprite and mesh effects of {@link Fx}, run with {@code /cca vfx fx <name>}. */
+	private static final Map<String, Demo> FX = new LinkedHashMap<>();
 
 	static {
 		DEMOS.put("numbers", (l, p, who) -> {
@@ -111,6 +113,56 @@ final class VfxCommand {
 		});
 	}
 
+	static {
+		int red = 0xFF4A3A;
+		int blue = 0x55B8FF;
+		int gold = 0xFFC23A;
+		int violet = 0xB06CFF;
+		FX.put("ring", (l, p, who) -> {
+			Fx.ring(l, p.add(-6, 0, 0), 3, blue, 24, "ring_clean");
+			Fx.ring(l, p.add(-2, 0, 0), 3, gold, 24, "ring_cracked");
+			Fx.ring(l, p.add(2, 0, 0), 3, red, 24, "ring_dotted");
+			Fx.ring(l, p.add(6, 0, 0), 3, violet, 24, "ring_double");
+		});
+		FX.put("slash", (l, p, who) -> {
+			Vec3 eye = who.getEyePosition();
+			Fx.slash(l, eye, who.getYRot(), 20, 4, blue, 14);
+			Fx.slash(l, eye.add(0, 0, 0), who.getYRot(), -60, 3, red, 14, "slash_jagged");
+			Fx.slash(l, p.add(0, 1.5, 0), 0, 0, 3, gold, 14, "slash_thin");
+			Fx.slash(l, p.add(4, 1.5, 0), 0, 0, 3, violet, 14, "slash_cross");
+		});
+		FX.put("pillar", (l, p, who) -> Fx.pillar(l, p, 12, 1.4, blue, 60));
+		FX.put("orb", (l, p, who) -> Fx.orb(l, p.add(0, 2, 0), 0.6, violet, 80));
+		FX.put("bolt", (l, p, who) -> {
+			Fx.bolt(l, p.add(-4, 6, 0), p.add(2, 0.2, 3), blue, 10);
+			Scene.at(l, p).at(14, () -> Fx.bolt(l, p.add(4, 7, -2), p.add(-3, 0.2, 2), gold, 10)).lifetime(15).start();
+		});
+		FX.put("circle", (l, p, who) -> Fx.circle(l, p, 5, gold, 120));
+		FX.put("crack", (l, p, who) -> Fx.crack(l, p, 4, 0xFFFFFF, 60));
+		FX.put("burst", (l, p, who) -> {
+			Fx.burst(l, p.add(-3, 2, 0), 3, gold, 20, 14);
+			Fx.burst(l, p.add(3, 2, 0), 3, blue, 14, 18, "shard");
+			Fx.burst(l, p.add(0, 2, 3), 3, red, 14, 18, "ember");
+		});
+		FX.put("trail", (l, p, who) -> Fx.trail(who, blue, 100));
+		FX.put("afterimage", (l, p, who) -> {
+			for (int i = 0; i < 4; i++) {
+				Scene.at(l, p).at(1 + i * 8, () -> Fx.afterimage(who, violet, 16)).lifetime(2 + i * 8).start();
+			}
+		});
+		FX.put("dome", (l, p, who) -> Fx.dome(l, p, 4, blue, 120));
+		FX.put("beam", (l, p, who) -> Fx.beam(l, p.add(-4, 1.5, 0), p.add(6, 3.5, 3), red, 80));
+		FX.put("comet", (l, p, who) -> Fx.comet(l, p, 24, gold, 22));
+		FX.put("shards", (l, p, who) -> Fx.shards(l, p, 2.5, violet, 14, 40));
+		FX.put("impact", (l, p, who) -> {
+			Fx.impact(l, p.add(-8, 0, 0), 0.5, blue);
+			Fx.impact(l, p, 1.5, gold);
+			Fx.impact(l, p.add(10, 0, 0), 3, red);
+		});
+		FX.put("aura", (l, p, who) -> Fx.aura(who, gold, 400, "feather"));
+		FX.put("gallery", (l, p, who) -> Fx.gallery(l, p));
+	}
+
 	private VfxCommand() {
 	}
 
@@ -138,6 +190,26 @@ final class VfxCommand {
 				SceneVfx.liveScenes() + " scenes, " + SceneVfx.liveElements() + " of " + SceneVfx.ELEMENT_BUDGET + " elements"), false);
 			return SceneVfx.liveScenes();
 		}));
+		LiteralArgumentBuilder<CommandSourceStack> fx = Commands.literal("fx");
+		for (String name : FX.keySet()) {
+			fx.then(Commands.literal(name).executes(c -> {
+				ServerPlayer player = c.getSource().getPlayerOrException();
+				FX.get(name).play(player.level(), target(player), player);
+				return 1;
+			}));
+		}
+		fx.then(Commands.literal("all").executes(c -> {
+			ServerPlayer player = c.getSource().getPlayerOrException();
+			Vec3 origin = target(player);
+			int i = 0;
+			for (Map.Entry<String, Demo> demo : FX.entrySet()) {
+				if (!demo.getKey().equals("gallery")) {
+					demo.getValue().play(player.level(), origin.add(i++ * 16, 0, 0), player);
+				}
+			}
+			return FX.size() - 1;
+		}));
+		vfx.then(fx);
 		dispatcher.register(Commands.literal("cca").then(vfx));
 	}
 

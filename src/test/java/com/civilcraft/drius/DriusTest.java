@@ -13,6 +13,7 @@ import com.civilcraft.items.ItemTags;
 import com.civilcraft.items.Rarity;
 import com.civilcraft.items.Sets;
 import com.civilcraft.items.TestItems;
+import com.civilcraft.items.content.DivisionGear;
 import com.civilcraft.items.content.ItemContent;
 import com.civilcraft.vfx.Shape;
 import java.util.Random;
@@ -163,5 +164,19 @@ class DriusTest {
 		assertEquals("&8[MFLUX: Salvage | Division 13 issue]", ItemTags.line(CustomItems.get("division_scrap"), false));
 		assertEquals("&8[MFLUX: Field intelligence core | DRIUS]", ItemTags.line(CustomItems.get("drius_core_fragment"), false));
 		assertNotNull(CustomItems.get("drius_core"));
+	}
+
+	@Test
+	void driusRidesInTheThirteenSalvageHelmetsToo() {
+		TestItems.bootstrap();
+		TestItems.reset();
+		ItemContent.registerAll();
+		for (String id : new String[] {"drius_helm", "redoubt_helmet", "vane_helmet"}) {
+			assertEquals(ItemKind.HELMET, CustomItems.get(id).kind());
+			assertTrue(DivisionGear.carriesDrius(id), id);
+		}
+		for (String id : new String[] {"division_helmet", "redoubt_chestplate", "vane_boots", "whitebird_helmet"}) {
+			assertFalse(DivisionGear.carriesDrius(id), id);
+		}
 	}
 }

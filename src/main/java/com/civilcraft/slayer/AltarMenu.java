@@ -8,6 +8,7 @@ import com.civilcraft.core.gui.Menu;
 import com.civilcraft.core.text.Txt;
 import com.civilcraft.vfx.Sfx;
 import com.civilcraft.mobs.Family;
+import com.civilcraft.slayer.understudy.Understudy;
 import com.civilcraft.world.station.Station;
 import java.util.ArrayList;
 import java.util.List;
@@ -19,6 +20,8 @@ import org.jspecify.annotations.Nullable;
 /** The altar's chest menu: pick a family, then a tier, see the price, the requirements and the drops. */
 final class AltarMenu extends Menu {
 	private static final int MAX_FAMILIES = 7;
+	/** Below the families, in the middle of its own row. */
+	private static final int UNDERSTUDY_SLOT = 31;
 
 	private final Station station;
 	private final @Nullable SlayerFamily family;
@@ -28,7 +31,7 @@ final class AltarMenu extends Menu {
 	}
 
 	private AltarMenu(ServerPlayer player, Station station, @Nullable SlayerFamily family) {
-		super(player, family == null ? "&5Slayer Altar" : "&5" + family.boss(), Layout.height(family == null ? Math.min(Slayers.families().size(), MAX_FAMILIES) : family.tiers().size()));
+		super(player, family == null ? "&5Slayer Altar" : "&5" + family.boss(), family == null ? Layout.height(Math.min(Slayers.families().size(), MAX_FAMILIES)) + 1 : Layout.height(family.tiers().size()));
 		this.station = station;
 		this.family = family;
 		autoRefresh(20);
@@ -43,6 +46,9 @@ final class AltarMenu extends Menu {
 			drawQuest(quest);
 		} else {
 			drawFamilies();
+		}
+		if (family == null) {
+			set(UNDERSTUDY_SLOT, Understudy.icon(player), () -> Understudy.ask(player));
 		}
 	}
 

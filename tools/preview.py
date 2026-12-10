@@ -30,20 +30,24 @@ def find_jar():
 
 
 class Textures:
-    """Vanilla textures by reference ("minecraft:block/magma"). Animated ones give their first frame."""
+    """Textures by reference ("minecraft:block/magma", "civilcraft:item/mat/steel"). Animated ones give their first frame."""
 
     def __init__(self, jar=None):
         self.zip = zipfile.ZipFile(jar or find_jar())
         self.cache = {}
 
     def get(self, ref):
-        ref = ref.split(':', 1)[-1]
-        if ref not in self.cache:
-            data = self.zip.read('assets/minecraft/textures/' + ref + '.png')
-            image = Image.open(io.BytesIO(data)).convert('RGBA')
+        space, _, ref = ref.rpartition(':')
+        key = space + ':' + ref
+        if key not in self.cache:
+            if space == 'civilcraft':
+                # Project textures (the material library). Animated strips give their first frame.
+                image = Image.open(os.path.join(ROOT, 'src', 'main', 'resources', 'assets', 'civilcraft', 'textures', ref + '.png')).convert('RGBA')
+            else:
+                image = Image.open(io.BytesIO(self.zip.read('assets/minecraft/textures/' + ref + '.png'))).convert('RGBA')
             width = image.size[0]
-            self.cache[ref] = np.asarray(image.crop((0, 0, width, width)), dtype=np.float32)
-        return self.cache[ref]
+            self.cache[key] = np.asarray(image.crop((0, 0, width, width)), dtype=np.float32)
+        return self.cache[key]
 
 
 def rot(axis, degrees):
