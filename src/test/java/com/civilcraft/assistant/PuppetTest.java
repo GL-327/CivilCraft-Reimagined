@@ -360,14 +360,14 @@ class PuppetTest {
 		assertEquals(0xB98CE0, Look.readable(0xB98CE0));
 		assertEquals("0a0b0c", Look.hex(0x0A0B0C));
 		assertEquals("lilac", Look.nameOf(0xBA8DE1, Look.HAIR));
-		assertEquals("lilac hair and pink eyes, a cosy knit sweater, tailored trousers and full leggings", new Look().describe());
+		assertEquals("black hair and gold eyes, a tucked-in blouse, a skirt and tights", new Look().describe());
 		Look other = new Look();
 		other.bottom = "shorts";
 		other.legs = "bare";
 		other.eyes = 0x5AA8FF;
-		assertEquals("lilac hair and blue eyes, a cosy knit sweater, shorts and bare legs", other.describe());
+		assertEquals("black hair and blue eyes, a tucked-in blouse, shorts and bare legs", other.describe());
 		other.top = "tube";
-		assertEquals("lilac hair and blue eyes, a tube top, shorts and bare legs", other.describe());
+		assertEquals("black hair and blue eyes, a tube top, shorts and bare legs", other.describe());
 		// The pieces kept for staff say so, and what a new player is given is not one of them.
 		assertTrue(Look.TOPS.stream().anyMatch(Look.Piece::staff));
 		assertFalse(Look.TOPS.getFirst().staff());

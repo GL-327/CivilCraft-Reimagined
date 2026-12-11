@@ -125,6 +125,10 @@ final class Follow {
 	 * all the way. It takes hold and lets go on a spring of its own, so her skirt rises, flutters at the top and falls back.
 	 */
 	Frames step(double x, double y, double head, long tick, String legs, double draught) {
+		return step(x, y, head, tick, legs, draught, Config.get().assistantSkirtLift);
+	}
+
+	Frames step(double x, double y, double head, long tick, String legs, double draught, boolean allowLift) {
 		double puffed = Math.max(0, air.pull(0));
 		double drawn = Math.max(0, this.draught.pull(Math.clamp(draught, 0, 1)));
 		// Wet cloth and wet hair are heavy: they swing and lift far less.
@@ -141,7 +145,7 @@ final class Follow {
 		double billow = skirtLift.follow(2 * y) * SKIRT_TOSS * keep - lifted * SKIRT_DRAUGHT - drift * DRIFT_SKIRT;
 		// Only the draught itself may take her skirt past the lift of a hop, and no further than it would take it alone.
 		int reach = liftStep(-drawn * keep * SKIRT_DRAUGHT);
-		String skirt = hold(skirtFrame(sweep, billow, Config.get().assistantSkirtLift, reach), draught > STILL_AIR || reach > 0);
+		String skirt = hold(skirtFrame(sweep, billow, allowLift, reach), draught > STILL_AIR || reach > 0);
 		return new Frames(bustFrame(chest), backFrame(swing, toss), frontFrame(swing, toss), skirt, legs);
 	}
 

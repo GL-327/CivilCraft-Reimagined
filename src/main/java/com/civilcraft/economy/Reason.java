@@ -24,6 +24,14 @@ public enum Reason {
 	SLAYER_FEE(Kind.SINK),
 	SLAYER_REWARD(Kind.SOURCE),
 	BANK_INTEREST(Kind.TRANSFER),
+	/** Credit-scaled interest earned on a 6-hour Locked Savings balance. */
+	SAVINGS_INTEREST(Kind.SOURCE),
+	/** Principal disbursed to a player taking out a bank loan. */
+	LOAN_DISBURSE(Kind.SOURCE),
+	/** Principal and interest paid back on a bank loan. */
+	LOAN_REPAY(Kind.SINK),
+	/** One-time starter stipend awarded for completing M.I.C.A's new-player tutorial. */
+	TUTORIAL_REWARD(Kind.SOURCE),
 	DEATH(Kind.ANY),
 	PAY(Kind.TRANSFER),
 	CARAVAN(Kind.SOURCE),

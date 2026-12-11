@@ -765,8 +765,9 @@ public final class Stage {
 				actor.burnt = player.isOnFire() ? Math.min(1, actor.burnt + BURN_RISE) : Math.max(0, actor.burnt - BURN_FADE);
 				actor.cloth = clothTint(feels.wet(), actor.burnt);
 				actor.follow.feel(feels.wet(), feels.drift(), feels.wind(), onLeft(where(actor)) ? 1 : -1);
+				boolean allowLift = Config.get().assistantSkirtLift && (Perms.isAdmin(player) || Look.allClassicOpen(Config.get().assistantWardrobe));
 				actor.frames = actor.follow.step(x(actor, now), actor.step.all() + actor.step.upper(), actor.step.headX(), now, actor.step.legs(),
-					Elements.draught(player));
+					Elements.draught(player), allowLift);
 				if (!data(player).jiggle) {
 					// Bounce switched off: her bust keeps still, while her hair and skirt still move with her.
 					actor.frames = new Frames(Frames.AT_REST, actor.frames.back(), actor.frames.front(), actor.frames.skirt(), actor.frames.legs());

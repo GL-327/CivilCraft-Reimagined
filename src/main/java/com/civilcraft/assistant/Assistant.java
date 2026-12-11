@@ -72,6 +72,7 @@ public final class Assistant {
 		Bond.init();
 		Notice.init();
 		Jailbreak.init();
+		Tutorial.init();
 		Stage.init();
 		AiCommand.init();
 		Wardrobe.init();

@@ -161,14 +161,16 @@ final class Wardrobe extends Menu {
 			pieces(LEGS_ROW, 8, Items.LEATHER_BOOTS, "legs", Look.LEGS, worn.legs, id -> look.legs = id, admin);
 
 			// Quick one-click outfit presets on row 4
-			preset(38, 0xE79AD6, "&fCosy Casual", "sweater", "jeans", "boots",
+			preset(37, 0xFFD24A, "&fModest Classic", "tucked", "skirt", "tights",
+				"&7Tucked blouse, regular skirt & opaque tights.", look, worn);
+			preset(39, 0xE79AD6, "&fCosy Casual", "sweater", "jeans", "boots",
 				"&7Knit sweater, fitted jeans & ankle boots.", look, worn);
-			preset(40, 0x5AA8FF, "&fSmart Classic", "jacket", "pants", "leggings",
+			preset(41, 0x5AA8FF, "&fSmart Classic", "jacket", "pants", "leggings",
 				"&7Cropped jacket, tailored trousers & leggings.", look, worn);
-			preset(42, 0xB98CE0, "&fAcademic Midi", "cardigan", "pleated", "tights",
+			preset(43, 0xB98CE0, "&fAcademic Midi", "cardigan", "pleated", "tights",
 				"&7Knit cardigan, pleated midi skirt & tights.", look, worn);
 			if (admin || Look.allClassicOpen(Config.get().assistantWardrobe)) {
-				preset(44, 0xFF5FB0, "&6Classic M.I.C.A", "blouse", "skirt", "thigh_highs",
+				preset(44, 0xFF5FB0, "&6Original M.I.C.A", "blouse", "skirt", "thigh_highs",
 					"&7Original blouse, skirt & thigh-high stockings.", look, worn);
 			}
 		}

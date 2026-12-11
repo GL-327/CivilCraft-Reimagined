@@ -11,6 +11,7 @@ import com.civilcraft.core.player.Profiles;
 import com.civilcraft.core.text.Txt;
 import com.civilcraft.economy.auction.Auctions;
 import com.civilcraft.economy.bank.Bank;
+import com.civilcraft.economy.bank.CreditSystem;
 import com.civilcraft.economy.shop.Shop;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.arguments.IntegerArgumentType;
@@ -66,7 +67,16 @@ public final class Economy {
 
 		MarketMakerService.init();
 		Sidebar.addLine(20, player -> Txt.of("&6Purse: &f" + Txt.num(Coins.purse(player.getUUID()))));
-		Sidebar.addLine(21, player -> Txt.of("&6Bank: &f" + Txt.num(Coins.bank(player.getUUID()))));
+		Sidebar.addLine(21, player -> {
+			long savings = Coins.savings(player.getUUID());
+			return Txt.of("&6Bank: &f" + Txt.num(Coins.bank(player.getUUID()))
+				+ (savings > 0 ? " &8| &bSav: &f" + Txt.num(savings) : ""));
+		});
+		Sidebar.addLine(22, player -> {
+			int score = CreditSystem.score(player.getUUID());
+			CreditSystem.Tier tier = CreditSystem.Tier.of(score);
+			return Txt.of("&7Credit: " + tier.colour + score + " &8(" + tier.label + ")");
+		});
 
 		CommandRegistrationCallback.EVENT.register((dispatcher, buildContext, selection) -> registerCommands(dispatcher));
 
@@ -113,8 +123,12 @@ public final class Economy {
 			source.sendFailure(Component.literal(who.name() + " has no account."));
 			return 0;
 		}
+		int score = CreditSystem.score(who.id());
+		CreditSystem.Tier ct = CreditSystem.Tier.of(score);
 		source.sendSystemMessage(Txt.of("&6" + who.name() + "&7: purse &f" + Txt.num(Coins.purse(who.id()))
-			+ " &7| bank &f" + Txt.num(Coins.bank(who.id()))));
+			+ " &7| bank &f" + Txt.num(Coins.bank(who.id()))
+			+ " &7| savings &b" + Txt.num(Coins.savings(who.id()))
+			+ " &7| credit " + ct.colour + score + " (" + ct.label + ")"));
 		return 1;
 	}
 

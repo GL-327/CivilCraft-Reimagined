@@ -264,8 +264,11 @@ final class KnowledgeBuilder {
 		}
 		out.add(fact("The display", "The sidebar and the line over the hotbar are off until you switch them on with /ai ui on, and /ai ui off puts them "
 			+ "away again. In a copy the whole display is always on and " + Config.get().assistantName + " is always beside you."));
-		out.add(fact("Death", "Dying is reatomisation: your body turns to smoke and builds itself again, and " + Config.get().assistantName + " restarts. Up to " + Config.get().deathPercent
-			+ " percent of your purse drops, so keep your savings in the bank."));
+		out.add(fact("Death", "Dying is reatomisation: your body turns to smoke and builds itself again, and " + Config.get().assistantName
+			+ " restarts. Outside the Capitol safe zone you lose 25% of your purse at File Level 1 to 25, 50% at Level 26 to 50 and 75% above Level 50 (dropped as a temporary Credit Note). "
+			+ "Your Normal Bank Account cuts that death tax to 17.5%, 25% or 37.5%, and Locked Savings loses 0%."));
+		out.add(fact("Tutorial", "New players get a skippable guided tutorial from " + Config.get().assistantName
+			+ " with instant scripted answers and a 1,000-coin starter stipend. Use /tutorial, /tutorial next, /tutorial skip or /tutorial replay."));
 	}
 
 	/** What she is, as she may tell it: what her name stands for and what she was built to do. */
@@ -312,7 +315,12 @@ final class KnowledgeBuilder {
 		for (BankTier tier : BankTier.values()) {
 			tiers.append(tier.label).append(" holds ").append(tier.depositCap).append(" (").append(tier.requirement).append("). ");
 		}
-		out.add(fact("The bank", "The Banker keeps coins safe even when you die and pays daily interest on the balance. /bank opens it, /withdraw takes coins out. Tiers: " + tiers));
+		out.add(fact("The bank", "Open /bank or visit a Banker for your Normal Account (cuts death tax to 17.5%, 25% or 37.5% up to your tier cap), "
+			+ "your 6-hour Locked Savings vault (0% death tax, interest starting at 0.1% per 6h and rising with Credit Score), "
+			+ "your Credit Score (300 to 850) and up to 3 Loans at 25%, 50% and 75% interest. Tiers: " + tiers));
+		out.add(fact("Credit score and loans", "Credit Score runs from 300 to 850 (starts at 500 Fair). Raise it by levelling skills, staying alive without dying, "
+			+ "earning coins in gameplay, holding Locked Savings and repaying loans on time. You can take up to 3 concurrent loans at 25%, 50% and 75% interest "
+			+ "within Credit Score and File Level limits, repayable within 48 hours via /bank or /bank repay."));
 		out.add(fact("Bazaar", "The Bazaar Clerk trades materials with buy and sell orders, filled at the best price. A small fill fee applies, lower with the Trade Accord perk."));
 		out.add(fact("Stock exchange", "The Stock Broker and /stocks trade company shares, the Crypto Broker trades crypto and the Ticker Board shows prices. Market Panic widens the spreads."));
 		out.add(fact("Auctions", "The Auction Master lists items for up to " + c.auctionMaxListings + " listings; the listing fee is " + c.auctionListingFeeBps / 100.0

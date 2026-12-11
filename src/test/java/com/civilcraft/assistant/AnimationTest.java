@@ -145,7 +145,7 @@ class AnimationTest {
 		assertFalse(lying.empty());
 		Look look = new Look();
 		Set<Integer> modestIn = drawn(lying, look, Stage.asleep(0, false));
-		assertTrue(modestIn.contains(lying.tile("bust", "sweater@up")));
+		assertTrue(modestIn.contains(lying.tile("bust", "tucked@up")));
 		look.top = "blouse";
 		Set<Integer> in = drawn(lying, look, Stage.asleep(0, false));
 		assertTrue(in.contains(lying.tile("shadow", "default")));

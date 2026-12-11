@@ -159,9 +159,6 @@ public final class Jailbreak {
 			if (!data.look.chosen) {
 				data.appear = Presence.BODY;
 				data.presence = Stage.STAY;
-				data.look.top = "blouse";
-				data.look.bottom = "skirt";
-				data.look.legs = "thigh_highs";
 				changed = true;
 			}
 		} else if (physicalAllowed(player) && !data.look.chosen && Presence.WORDS.equals(data.appear)) {

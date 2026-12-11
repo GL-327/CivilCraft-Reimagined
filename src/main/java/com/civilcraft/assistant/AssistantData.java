@@ -54,6 +54,10 @@ public final class AssistantData {
 	public boolean adminBound;
 	/** True when an admin explicitly granted this player M.I.C.A's anime girl HUD body (/cca ai body &lt;player&gt; on). */
 	public boolean bodyGranted;
+	/** New-player M.I.C.A tutorial progress: 0 = not started, 1..N = active step, -1 = completed or skipped. */
+	public int tutorialStep;
+	/** True once this player claimed the one-time starter stipend for finishing the tutorial. */
+	public boolean tutorialRewarded;
 	/** How she appears on this player's screen: "words" (default help system), "dot" (talking companion light), or "body" (anime body when granted/enabled). */
 	public String appear = "words";
 	/** Her size on screen in percent: 100, or 75 and 50, which are smaller and show less detail. */

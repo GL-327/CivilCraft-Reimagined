@@ -24,14 +24,14 @@ class AdminTest {
 	void aPieceIsOfferedAsItWasMadeUntilTheServerSaysOtherwise() {
 		Map<String, String> set = new LinkedHashMap<>();
 		Look.Piece tube = Look.part("top").piece("tube");
-		Look.Piece tights = Look.part("legs").piece("tights");
+		Look.Piece socks = Look.part("legs").piece("socks");
 		assertEquals(Look.Offer.STAFF, Look.offer(tube, set));
-		assertEquals(Look.Offer.ON, Look.offer(tights, set));
-		assertNull(Look.setOffer(set, "tights", Look.Offer.OFF));
+		assertEquals(Look.Offer.ON, Look.offer(socks, set));
+		assertNull(Look.setOffer(set, "socks", Look.Offer.OFF));
 		assertNull(Look.setOffer(set, "tube", Look.Offer.ON));
-		assertEquals(Look.Offer.OFF, Look.offer(tights, set));
+		assertEquals(Look.Offer.OFF, Look.offer(socks, set));
 		assertEquals(Look.Offer.ON, Look.offer(tube, set));
-		assertEquals("off", set.get("tights"));
+		assertEquals("off", set.get("socks"));
 		// A word in the file that is no state reads as the piece was made.
 		set.put("tube", "maybe");
 		assertEquals(Look.Offer.STAFF, Look.offer(tube, set));
@@ -43,10 +43,10 @@ class AdminTest {
 		Look look = new Look();
 		look.top = "tube";
 		look.bottom = "shorts";
-		look.legs = "tights";
+		look.legs = "socks";
 		assertSame(look, look.shown(set));
 		Look.setOffer(set, "tube", Look.Offer.OFF);
-		Look.setOffer(set, "tights", Look.Offer.OFF);
+		Look.setOffer(set, "socks", Look.Offer.OFF);
 		Look shown = look.shown(set);
 		assertEquals(Look.TOPS.getFirst().id(), shown.top);
 		assertEquals("shorts", shown.bottom);
@@ -240,20 +240,22 @@ class AdminTest {
 	void nonAdminsDefaultToModestClothingAndAdminsCanToggleClassicOutfitsForEveryone() {
 		Map<String, String> set = new LinkedHashMap<>();
 		Look fresh = new Look();
-		assertEquals("sweater", fresh.top);
-		assertEquals("pants", fresh.bottom);
-		assertEquals("leggings", fresh.legs);
+		assertEquals("tucked", fresh.top);
+		assertEquals("skirt", fresh.bottom);
+		assertEquals("tights", fresh.legs);
+		assertEquals(0x585862, fresh.hair);
+		assertEquals(0xFFD24A, fresh.eyes);
 		assertFalse(Look.allClassicOpen(set));
 
-		// Classic outfits are restricted to admins by default: non-admins fall back to modest defaults.
+		// Revealing/classic outfits are restricted to admins by default: non-admins fall back to modest defaults.
 		Look classic = new Look();
 		classic.top = "tube";
 		classic.bottom = "skirt_short";
 		classic.legs = "thigh_highs";
 		Look forPlayer = classic.shown(set, false);
-		assertEquals("sweater", forPlayer.top);
-		assertEquals("pants", forPlayer.bottom);
-		assertEquals("leggings", forPlayer.legs);
+		assertEquals("tucked", forPlayer.top);
+		assertEquals("skirt", forPlayer.bottom);
+		assertEquals("tights", forPlayer.legs);
 		Look forAdmin = classic.shown(set, true);
 		assertEquals("tube", forAdmin.top);
 		assertEquals("skirt_short", forAdmin.bottom);
@@ -268,7 +270,21 @@ class AdminTest {
 
 		Look.setAllClassic(set, false);
 		assertFalse(Look.allClassicOpen(set));
-		assertEquals("sweater", classic.shown(set, false).top);
+		assertEquals("tucked", classic.shown(set, false).top);
+	}
+
+	@Test
+	void tutorialHasSixPredeterminedLessonsAndInstantTopicAnswers() {
+		assertEquals(6, Tutorial.LESSONS.size());
+		Set<String> ids = new HashSet<>();
+		for (Tutorial.Lesson lesson : Tutorial.LESSONS) {
+			assertTrue(ids.add(lesson.id()), lesson.id());
+			assertFalse(lesson.speech().isBlank());
+			assertFalse(lesson.askReply().isBlank());
+			assertSame(lesson, Tutorial.findTopic(lesson.askId()));
+			assertSame(lesson, Tutorial.findTopic(lesson.id()));
+		}
+		assertNull(Tutorial.findTopic("nonexistent"));
 	}
 
 	@Test

@@ -189,7 +189,7 @@ public final class Config {
 	 * is offered as it was made. Set with /cca ai wardrobe. The default piece of each part is never off.
 	 */
 	public Map<String, String> assistantWardrobe = new LinkedHashMap<>();
-	/** Whether a draught may lift her skirt all the way. Off, it goes no higher than the small lift of a hop. */
+	/** Whether a draught may lift her skirt all the way (applies only to admins or when classic outfits are unlocked). */
 	public boolean assistantSkirtLift = true;
 	/** The personality she has on this server, by name. A player can be given another with /cca ai persona. */
 	public String assistantPersonality = "default";

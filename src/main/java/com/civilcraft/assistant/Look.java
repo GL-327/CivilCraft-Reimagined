@@ -72,34 +72,34 @@ public final class Look {
 	}
 
 	public static final List<Swatch> HAIR = List.of(
-		new Swatch("Lilac", 0xB98CE0), new Swatch("Orchid", 0xE79AD6), new Swatch("Rose", 0xE08AA6), new Swatch("Blossom", 0xF6B3CF),
-		new Swatch("Plum", 0x8A5AA8), new Swatch("Silver", 0xD8DCEC), new Swatch("Snow", 0xF4F4FA), new Swatch("Honey", 0xE8C873),
-		new Swatch("Copper", 0xD07A4A), new Swatch("Chestnut", 0x8A5A44), new Swatch("Raven", 0x4A4458), new Swatch("Mint", 0x9FE0C4),
+		new Swatch("Black", 0x585862), new Swatch("Lilac", 0xB98CE0), new Swatch("Orchid", 0xE79AD6), new Swatch("Rose", 0xE08AA6),
+		new Swatch("Blossom", 0xF6B3CF), new Swatch("Plum", 0x8A5AA8), new Swatch("Silver", 0xD8DCEC), new Swatch("Snow", 0xF4F4FA),
+		new Swatch("Honey", 0xE8C873), new Swatch("Copper", 0xD07A4A), new Swatch("Chestnut", 0x8A5A44), new Swatch("Mint", 0x9FE0C4),
 		new Swatch("Sky", 0x8FC6F2), new Swatch("Scarlet", 0xD8454F));
 	public static final List<Swatch> EYES = List.of(
-		new Swatch("Pink", 0xFF5FB0), new Swatch("Red", 0xF0406E), new Swatch("Amber", 0xFFB347), new Swatch("Gold", 0xFFD24A),
+		new Swatch("Gold", 0xFFD24A), new Swatch("Pink", 0xFF5FB0), new Swatch("Red", 0xF0406E), new Swatch("Amber", 0xFFB347),
 		new Swatch("Green", 0x5FD38A), new Swatch("Teal", 0x3FC8C0), new Swatch("Blue", 0x5AA8FF), new Swatch("Violet", 0xB06AFF),
 		new Swatch("Grey", 0xB8C0D0));
 	public static final List<Piece> TOPS = List.of(
+		new Piece("tucked", "Tucked blouse", "a tucked-in blouse"),
 		new Piece("sweater", "Knit sweater", "a cosy knit sweater"),
 		new Piece("hoodie", "Hoodie", "a soft hoodie"),
 		new Piece("jacket", "Cropped jacket", "a smart jacket"),
 		new Piece("turtleneck", "Turtleneck", "a warm turtleneck"),
 		new Piece("cardigan", "Cardigan", "a knit cardigan"),
 		new Piece("blouse", "Blouse", "a blouse", true),
-		new Piece("tucked", "Tucked blouse", "a tucked-in blouse", true),
 		new Piece("tube", "Tube top", "a tube top", true));
 	public static final List<Piece> BOTTOMS = List.of(
+		new Piece("skirt", "Skirt", "a skirt"),
 		new Piece("pants", "Trousers", "tailored trousers"),
 		new Piece("jeans", "Jeans", "fitted jeans"),
 		new Piece("pleated", "Pleated midi skirt", "a pleated midi skirt"),
 		new Piece("skirt_long", "Long skirt", "a long skirt"),
-		new Piece("skirt", "Skirt", "a skirt", true),
 		new Piece("skirt_short", "Short skirt", "a short skirt", true),
 		new Piece("shorts", "Shorts", "shorts", true));
 	public static final List<Piece> LEGS = List.of(
-		new Piece("leggings", "Leggings", "full leggings"),
 		new Piece("tights", "Tights", "tights"),
+		new Piece("leggings", "Leggings", "full leggings"),
 		new Piece("boots", "Ankle boots", "ankle boots"),
 		new Piece("socks", "Knee socks", "knee socks"),
 		new Piece("thigh_highs", "Thigh-high stockings", "thigh-high stockings", true),
