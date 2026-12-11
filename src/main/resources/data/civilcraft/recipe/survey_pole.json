@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "  A",
+    " B ",
+    "C  "
+  ],
+  "key": {
+    "A": "civilcraft:enchanted_redstone",
+    "B": "civilcraft:enchanted_iron",
+    "C": "civilcraft:division_scrap"
+  },
+  "result": {
+    "id": "civilcraft:survey_pole",
+    "count": 1
+  },
+  "show_notification": false
+}

@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:sugar_cane",
+    "minecraft:string"
+  ],
+  "result": {
+    "id": "civilcraft:breathing_reed",
+    "count": 1
+  },
+  "show_notification": false
+}

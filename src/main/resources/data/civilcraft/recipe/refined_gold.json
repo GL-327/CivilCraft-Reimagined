@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "civilcraft:enchanted_gold",
+    "civilcraft:enchanted_gold",
+    "civilcraft:enchanted_gold",
+    "civilcraft:enchanted_gold",
+    "civilcraft:enchanted_gold"
+  ],
+  "result": {
+    "id": "civilcraft:refined_gold",
+    "count": 1
+  },
+  "show_notification": false
+}

@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "AB",
+    "CD",
+    " E"
+  ],
+  "key": {
+    "A": "civilcraft:grave_silt",
+    "B": "civilcraft:rot_tusk",
+    "C": "civilcraft:enchanted_iron",
+    "D": "civilcraft:grave_core",
+    "E": "minecraft:stick"
+  },
+  "result": {
+    "id": "civilcraft:grave_cleaver",
+    "count": 1
+  },
+  "show_notification": false
+}

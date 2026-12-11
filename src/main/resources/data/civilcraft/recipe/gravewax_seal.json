@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "ingredients": [
+    "civilcraft:rot_tusk",
+    "civilcraft:grave_silt"
+  ],
+  "result": {
+    "id": "civilcraft:gravewax_seal",
+    "count": 1
+  },
+  "show_notification": false
+}

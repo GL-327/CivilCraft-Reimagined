@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "ABA",
+    "AAA",
+    "AAC"
+  ],
+  "key": {
+    "A": "minecraft:cactus",
+    "B": "minecraft:pufferfish",
+    "C": "civilcraft:enchanted_string"
+  },
+  "result": {
+    "id": "civilcraft:spinecoat_chestplate",
+    "count": 1
+  },
+  "show_notification": false
+}

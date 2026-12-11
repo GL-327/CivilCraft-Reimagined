@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "civilcraft:enchanted_sugar_cane",
+    "civilcraft:green_baize",
+    "civilcraft:red_wax"
+  ],
+  "result": {
+    "id": "civilcraft:letterhead",
+    "count": 1
+  },
+  "show_notification": false
+}

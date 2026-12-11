@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "A A",
+    "AAA",
+    "AAA"
+  ],
+  "key": {
+    "A": "minecraft:ancient_debris"
+  },
+  "result": {
+    "id": "civilcraft:ancient_debris_chestplate",
+    "count": 1
+  },
+  "show_notification": false
+}

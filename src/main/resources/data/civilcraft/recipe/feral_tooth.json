@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "ingredients": [
+    "civilcraft:feral_essence",
+    "civilcraft:feral_essence",
+    "civilcraft:feral_essence",
+    "civilcraft:feral_essence",
+    "civilcraft:feral_heart"
+  ],
+  "result": {
+    "id": "civilcraft:feral_tooth",
+    "count": 1
+  },
+  "show_notification": false
+}

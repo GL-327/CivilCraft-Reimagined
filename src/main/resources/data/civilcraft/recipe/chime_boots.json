@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "ABA",
+    "A A"
+  ],
+  "key": {
+    "A": "minecraft:amethyst_shard",
+    "B": "civilcraft:enchanted_string"
+  },
+  "result": {
+    "id": "civilcraft:chime_boots",
+    "count": 1
+  },
+  "show_notification": false
+}

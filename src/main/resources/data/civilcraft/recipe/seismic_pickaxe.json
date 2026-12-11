@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "ABC",
+    " D ",
+    " E "
+  ],
+  "key": {
+    "A": "civilcraft:enchanted_redstone",
+    "B": "civilcraft:tempered_pickaxe",
+    "C": "civilcraft:enchanted_obsidian",
+    "D": "civilcraft:enchanted_diamond",
+    "E": "minecraft:stick"
+  },
+  "result": {
+    "id": "civilcraft:seismic_pickaxe",
+    "count": 1
+  },
+  "show_notification": false
+}

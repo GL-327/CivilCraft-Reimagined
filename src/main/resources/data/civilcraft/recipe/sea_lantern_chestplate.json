@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "A A",
+    "AAA",
+    "AAA"
+  ],
+  "key": {
+    "A": "minecraft:sea_lantern"
+  },
+  "result": {
+    "id": "civilcraft:sea_lantern_chestplate",
+    "count": 1
+  },
+  "show_notification": false
+}

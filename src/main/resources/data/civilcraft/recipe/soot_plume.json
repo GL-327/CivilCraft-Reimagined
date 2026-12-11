@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:feather",
+    "civilcraft:enchanted_coal"
+  ],
+  "result": {
+    "id": "civilcraft:soot_plume",
+    "count": 1
+  },
+  "show_notification": false
+}

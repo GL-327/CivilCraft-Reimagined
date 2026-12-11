@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "ingredients": [
+    "minecraft:glass",
+    "minecraft:sand",
+    "minecraft:copper_ingot"
+  ],
+  "result": {
+    "id": "civilcraft:pocket_sandglass",
+    "count": 1
+  },
+  "show_notification": false
+}

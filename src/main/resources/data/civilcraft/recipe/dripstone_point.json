@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "A",
+    "B",
+    "C"
+  ],
+  "key": {
+    "A": "civilcraft:enchanted_cobblestone",
+    "B": "minecraft:pointed_dripstone",
+    "C": "minecraft:stick"
+  },
+  "result": {
+    "id": "civilcraft:dripstone_point",
+    "count": 1
+  },
+  "show_notification": false
+}

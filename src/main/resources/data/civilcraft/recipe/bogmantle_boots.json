@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "ABA",
+    "ACA"
+  ],
+  "key": {
+    "A": "civilcraft:mire_gel",
+    "B": "civilcraft:bog_pearl",
+    "C": "civilcraft:enchanted_slime_ball"
+  },
+  "result": {
+    "id": "civilcraft:bogmantle_boots",
+    "count": 1
+  },
+  "show_notification": false
+}

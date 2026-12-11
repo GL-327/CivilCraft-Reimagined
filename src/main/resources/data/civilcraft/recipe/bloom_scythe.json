@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "ABA",
+    "CDE",
+    " D "
+  ],
+  "key": {
+    "A": "civilcraft:enchanted_wheat",
+    "B": "civilcraft:furrow_hoe",
+    "C": "civilcraft:enchanted_sugar_cane",
+    "D": "minecraft:stick",
+    "E": "civilcraft:thorn_bloom"
+  },
+  "result": {
+    "id": "civilcraft:bloom_scythe",
+    "count": 1
+  },
+  "show_notification": false
+}

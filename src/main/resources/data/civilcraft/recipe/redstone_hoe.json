@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "AA",
+    " B",
+    " B"
+  ],
+  "key": {
+    "A": "minecraft:redstone_block",
+    "B": "minecraft:stick"
+  },
+  "result": {
+    "id": "civilcraft:redstone_hoe",
+    "count": 1
+  },
+  "show_notification": false
+}

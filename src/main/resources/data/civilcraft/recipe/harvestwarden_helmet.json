@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "AAA",
+    "BCD"
+  ],
+  "key": {
+    "A": "civilcraft:enchanted_pumpkin",
+    "B": "civilcraft:enchanted_carrot",
+    "C": "civilcraft:tiller_helmet",
+    "D": "civilcraft:enchanted_wheat"
+  },
+  "result": {
+    "id": "civilcraft:harvestwarden_helmet",
+    "count": 1
+  },
+  "show_notification": false
+}

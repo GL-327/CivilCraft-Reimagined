@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "ABC",
+    " D ",
+    " D "
+  ],
+  "key": {
+    "A": "civilcraft:slag_scale",
+    "B": "civilcraft:lode_ingot",
+    "C": "civilcraft:enchanted_diamond",
+    "D": "minecraft:stick"
+  },
+  "result": {
+    "id": "civilcraft:black_pick",
+    "count": 1
+  },
+  "show_notification": false
+}

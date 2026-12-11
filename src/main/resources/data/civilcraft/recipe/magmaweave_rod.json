@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "  A",
+    " AB",
+    "C D"
+  ],
+  "key": {
+    "A": "civilcraft:magma_scale",
+    "B": "civilcraft:molten_fin",
+    "C": "civilcraft:emberline_rod",
+    "D": "civilcraft:enchanted_obsidian"
+  },
+  "result": {
+    "id": "civilcraft:magmaweave_rod",
+    "count": 1
+  },
+  "show_notification": false
+}

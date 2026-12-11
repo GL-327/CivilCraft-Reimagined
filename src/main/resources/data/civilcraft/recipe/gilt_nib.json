@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "civilcraft:enchanted_gold",
+    "civilcraft:enchanted_diamond",
+    "civilcraft:black_lacquer"
+  ],
+  "result": {
+    "id": "civilcraft:gilt_nib",
+    "count": 1
+  },
+  "show_notification": false
+}

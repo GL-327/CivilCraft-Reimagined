@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "ingredients": [
+    "civilcraft:mire_gel",
+    "civilcraft:bog_pearl"
+  ],
+  "result": {
+    "id": "civilcraft:specimen_jar",
+    "count": 1
+  },
+  "show_notification": false
+}

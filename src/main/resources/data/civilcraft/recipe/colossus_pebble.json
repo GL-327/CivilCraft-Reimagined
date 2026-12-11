@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "ingredients": [
+    "civilcraft:colossus_heartrock",
+    "civilcraft:enchanted_cobblestone"
+  ],
+  "result": {
+    "id": "civilcraft:colossus_pebble",
+    "count": 1
+  },
+  "show_notification": false
+}

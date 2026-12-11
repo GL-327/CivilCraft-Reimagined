@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "ingredients": [
+    "civilcraft:enchanted_redstone",
+    "civilcraft:enchanted_iron"
+  ],
+  "result": {
+    "id": "civilcraft:wayfarers_compass",
+    "count": 1
+  },
+  "show_notification": false
+}

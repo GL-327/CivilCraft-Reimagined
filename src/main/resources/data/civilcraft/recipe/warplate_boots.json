@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "ABA",
+    "ACD"
+  ],
+  "key": {
+    "A": "civilcraft:gilt_scrap",
+    "B": "civilcraft:warlord_seal",
+    "C": "civilcraft:gilded_core",
+    "D": "civilcraft:enchanted_gold"
+  },
+  "result": {
+    "id": "civilcraft:warplate_boots",
+    "count": 1
+  },
+  "show_notification": false
+}

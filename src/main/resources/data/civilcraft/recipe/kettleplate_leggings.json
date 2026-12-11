@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "AAA",
+    "ABA",
+    "ABA"
+  ],
+  "key": {
+    "A": "minecraft:copper_ingot",
+    "B": "civilcraft:enchanted_coal"
+  },
+  "result": {
+    "id": "civilcraft:kettleplate_leggings",
+    "count": 1
+  },
+  "show_notification": false
+}

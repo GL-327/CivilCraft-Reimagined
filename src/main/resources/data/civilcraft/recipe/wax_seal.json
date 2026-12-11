@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "civilcraft:enchanted_redstone",
+    "civilcraft:gold_thread",
+    "civilcraft:tissue_wrap"
+  ],
+  "result": {
+    "id": "civilcraft:wax_seal",
+    "count": 1
+  },
+  "show_notification": false
+}

@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:bone",
+    "civilcraft:enchanted_bone",
+    "civilcraft:enchanted_rotten_flesh"
+  ],
+  "result": {
+    "id": "civilcraft:half_limb",
+    "count": 1
+  },
+  "show_notification": false
+}

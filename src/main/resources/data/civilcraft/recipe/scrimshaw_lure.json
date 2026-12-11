@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "ingredients": [
+    "civilcraft:scrimshaw_plate",
+    "civilcraft:stair_antler",
+    "civilcraft:enchanted_diamond"
+  ],
+  "result": {
+    "id": "civilcraft:scrimshaw_lure",
+    "count": 1
+  },
+  "show_notification": false
+}

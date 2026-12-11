@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "AB",
+    "AC",
+    " C"
+  ],
+  "key": {
+    "A": "minecraft:mossy_cobblestone",
+    "B": "minecraft:string",
+    "C": "minecraft:stick"
+  },
+  "result": {
+    "id": "civilcraft:moss_hatchet",
+    "count": 1
+  },
+  "show_notification": false
+}

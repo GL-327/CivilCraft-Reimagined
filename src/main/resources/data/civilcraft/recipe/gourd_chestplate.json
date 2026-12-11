@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "ABA",
+    "AAA",
+    "AAC"
+  ],
+  "key": {
+    "A": "minecraft:pumpkin_seeds",
+    "B": "civilcraft:enchanted_pumpkin",
+    "C": "civilcraft:enchanted_oak"
+  },
+  "result": {
+    "id": "civilcraft:gourd_chestplate",
+    "count": 1
+  },
+  "show_notification": false
+}

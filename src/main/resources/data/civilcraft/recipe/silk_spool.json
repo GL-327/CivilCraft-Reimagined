@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "ingredients": [
+    "civilcraft:brood_silk",
+    "civilcraft:venom_gland"
+  ],
+  "result": {
+    "id": "civilcraft:silk_spool",
+    "count": 1
+  },
+  "show_notification": false
+}

@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "ingredients": [
+    "civilcraft:null_dust",
+    "civilcraft:phase_lens"
+  ],
+  "result": {
+    "id": "civilcraft:fixing_lens",
+    "count": 1
+  },
+  "show_notification": false
+}

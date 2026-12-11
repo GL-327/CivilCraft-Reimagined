@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "AAA",
+    "ABA",
+    "ACD"
+  ],
+  "key": {
+    "A": "civilcraft:grave_silt",
+    "B": "civilcraft:rot_tusk",
+    "C": "civilcraft:grave_core",
+    "D": "civilcraft:enchanted_rotten_flesh"
+  },
+  "result": {
+    "id": "civilcraft:gravecaller_leggings",
+    "count": 1
+  },
+  "show_notification": false
+}

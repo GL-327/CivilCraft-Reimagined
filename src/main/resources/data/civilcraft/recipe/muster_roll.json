@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "ingredients": [
+    "civilcraft:marrow_shard",
+    "civilcraft:marshal_insignia"
+  ],
+  "result": {
+    "id": "civilcraft:muster_roll",
+    "count": 1
+  },
+  "show_notification": false
+}

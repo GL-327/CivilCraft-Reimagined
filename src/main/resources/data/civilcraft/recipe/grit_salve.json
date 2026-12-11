@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:clay_ball",
+    "minecraft:sand"
+  ],
+  "result": {
+    "id": "civilcraft:grit_salve",
+    "count": 1
+  },
+  "show_notification": false
+}

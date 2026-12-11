@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "ABC",
+    " D "
+  ],
+  "key": {
+    "A": "minecraft:iron_ingot",
+    "B": "civilcraft:brine_scale",
+    "C": "civilcraft:enchanted_cod",
+    "D": "minecraft:stick"
+  },
+  "result": {
+    "id": "civilcraft:gutting_knife",
+    "count": 1
+  },
+  "show_notification": false
+}

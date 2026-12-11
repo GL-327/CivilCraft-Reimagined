@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "  A",
+    " AB",
+    "C D"
+  ],
+  "key": {
+    "A": "civilcraft:rift_shard",
+    "B": "civilcraft:enchanted_salmon",
+    "C": "civilcraft:enchanted_string",
+    "D": "minecraft:string"
+  },
+  "result": {
+    "id": "civilcraft:dry_rod",
+    "count": 1
+  },
+  "show_notification": false
+}

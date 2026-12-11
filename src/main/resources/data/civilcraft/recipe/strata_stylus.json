@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "ingredients": [
+    "civilcraft:core_sample",
+    "civilcraft:enchanted_gold",
+    "civilcraft:refined_gold"
+  ],
+  "result": {
+    "id": "civilcraft:strata_stylus",
+    "count": 1
+  },
+  "show_notification": false
+}

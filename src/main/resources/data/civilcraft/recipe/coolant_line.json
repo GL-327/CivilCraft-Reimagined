@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:packed_ice",
+    "civilcraft:enchanted_iron"
+  ],
+  "result": {
+    "id": "civilcraft:coolant_line",
+    "count": 1
+  },
+  "show_notification": false
+}

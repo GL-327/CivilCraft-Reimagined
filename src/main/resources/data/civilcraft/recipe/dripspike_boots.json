@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "ABA",
+    "A A"
+  ],
+  "key": {
+    "A": "minecraft:pointed_dripstone",
+    "B": "civilcraft:enchanted_cobblestone"
+  },
+  "result": {
+    "id": "civilcraft:dripspike_boots",
+    "count": 1
+  },
+  "show_notification": false
+}

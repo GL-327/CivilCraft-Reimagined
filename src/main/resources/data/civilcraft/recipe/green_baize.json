@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "civilcraft:enchanted_string",
+    "civilcraft:enchanted_slime_ball"
+  ],
+  "result": {
+    "id": "civilcraft:green_baize",
+    "count": 2
+  },
+  "show_notification": false
+}

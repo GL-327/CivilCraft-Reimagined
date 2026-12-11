@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "ingredients": [
+    "civilcraft:sculk_tendon",
+    "civilcraft:deepsworn_core"
+  ],
+  "result": {
+    "id": "civilcraft:echoing_bell",
+    "count": 1
+  },
+  "show_notification": false
+}

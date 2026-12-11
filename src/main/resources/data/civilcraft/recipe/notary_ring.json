@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "ingredients": [
+    "civilcraft:gilt_nib",
+    "civilcraft:red_wax",
+    "civilcraft:enchanted_gold"
+  ],
+  "result": {
+    "id": "civilcraft:notary_ring",
+    "count": 1
+  },
+  "show_notification": false
+}

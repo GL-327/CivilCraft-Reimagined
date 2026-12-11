@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    " AB",
+    "C D",
+    " AE"
+  ],
+  "key": {
+    "A": "civilcraft:marrow_shard",
+    "B": "civilcraft:ossein_core",
+    "C": "civilcraft:marshal_insignia",
+    "D": "minecraft:string",
+    "E": "civilcraft:enchanted_string"
+  },
+  "result": {
+    "id": "civilcraft:marshal_longbow",
+    "count": 1
+  },
+  "show_notification": false
+}

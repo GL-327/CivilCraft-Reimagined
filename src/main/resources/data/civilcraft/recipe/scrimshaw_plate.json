@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "civilcraft:enchanted_bone",
+    "minecraft:ink_sac"
+  ],
+  "result": {
+    "id": "civilcraft:scrimshaw_plate",
+    "count": 2
+  },
+  "show_notification": false
+}

@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "  A",
+    " B ",
+    "C  "
+  ],
+  "key": {
+    "A": "civilcraft:gloom_spore",
+    "B": "civilcraft:enchanted_obsidian",
+    "C": "civilcraft:enchanted_redstone"
+  },
+  "result": {
+    "id": "civilcraft:gloomcap_staff",
+    "count": 1
+  },
+  "show_notification": false
+}

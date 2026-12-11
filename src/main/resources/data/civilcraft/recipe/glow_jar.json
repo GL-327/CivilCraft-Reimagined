@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:glow_lichen",
+    "minecraft:glass_bottle"
+  ],
+  "result": {
+    "id": "civilcraft:glow_jar",
+    "count": 1
+  },
+  "show_notification": false
+}

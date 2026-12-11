@@ -1,0 +1,22 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "ABA",
+    "CDE",
+    " F "
+  ],
+  "key": {
+    "A": "civilcraft:enchanted_pumpkin",
+    "B": "civilcraft:furrow_hoe",
+    "C": "civilcraft:enchanted_wheat",
+    "D": "civilcraft:enchanted_sugar_cane",
+    "E": "civilcraft:enchanted_carrot",
+    "F": "minecraft:stick"
+  },
+  "result": {
+    "id": "civilcraft:bountiful_hoe",
+    "count": 1
+  },
+  "show_notification": false
+}

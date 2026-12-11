@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "A",
+    "B",
+    "C"
+  ],
+  "key": {
+    "A": "minecraft:obsidian",
+    "B": "civilcraft:enchanted_string",
+    "C": "minecraft:stick"
+  },
+  "result": {
+    "id": "civilcraft:blackglass_edge",
+    "count": 1
+  },
+  "show_notification": false
+}

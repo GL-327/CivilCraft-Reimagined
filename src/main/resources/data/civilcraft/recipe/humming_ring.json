@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "ingredients": [
+    "civilcraft:rebuild_coil",
+    "civilcraft:clean_print",
+    "civilcraft:enchanted_iron"
+  ],
+  "result": {
+    "id": "civilcraft:humming_ring",
+    "count": 1
+  },
+  "show_notification": false
+}

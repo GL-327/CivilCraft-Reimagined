@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "civilcraft:enchanted_diamond",
+    "civilcraft:enchanted_obsidian",
+    "civilcraft:enchanted_redstone"
+  ],
+  "result": {
+    "id": "civilcraft:core_sample",
+    "count": 1
+  },
+  "show_notification": false
+}

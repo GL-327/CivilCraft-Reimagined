@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "civilcraft:refined_redstone",
+    "civilcraft:enchanted_redstone",
+    "civilcraft:gold_leaf"
+  ],
+  "result": {
+    "id": "civilcraft:indicator_lamp",
+    "count": 1
+  },
+  "show_notification": false
+}

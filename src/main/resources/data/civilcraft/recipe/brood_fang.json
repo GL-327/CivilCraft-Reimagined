@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "ABC",
+    " D "
+  ],
+  "key": {
+    "A": "civilcraft:venom_gland",
+    "B": "civilcraft:brood_silk",
+    "C": "civilcraft:brood_core",
+    "D": "civilcraft:enchanted_iron"
+  },
+  "result": {
+    "id": "civilcraft:brood_fang",
+    "count": 1
+  },
+  "show_notification": false
+}

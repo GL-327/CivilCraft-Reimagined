@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "ABA",
+    "CDE",
+    " D "
+  ],
+  "key": {
+    "A": "civilcraft:gilt_scrap",
+    "B": "civilcraft:warlord_seal",
+    "C": "civilcraft:gilded_core",
+    "D": "minecraft:stick",
+    "E": "civilcraft:enchanted_gold"
+  },
+  "result": {
+    "id": "civilcraft:warlord_halberd",
+    "count": 1
+  },
+  "show_notification": false
+}

@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "  A",
+    " AB",
+    "C D"
+  ],
+  "key": {
+    "A": "minecraft:stick",
+    "B": "civilcraft:enchanted_string",
+    "C": "civilcraft:enchanted_cod",
+    "D": "minecraft:string"
+  },
+  "result": {
+    "id": "civilcraft:riverglass_rod",
+    "count": 1
+  },
+  "show_notification": false
+}

@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "AAA",
+    "BCD"
+  ],
+  "key": {
+    "A": "civilcraft:enchanted_redstone",
+    "B": "civilcraft:enchanted_obsidian",
+    "C": "civilcraft:prospector_helmet",
+    "D": "civilcraft:enchanted_diamond"
+  },
+  "result": {
+    "id": "civilcraft:deepdelver_helmet",
+    "count": 1
+  },
+  "show_notification": false
+}

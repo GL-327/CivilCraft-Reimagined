@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:gunpowder",
+    "civilcraft:enchanted_coal"
+  ],
+  "result": {
+    "id": "civilcraft:memory_ash",
+    "count": 1
+  },
+  "show_notification": false
+}

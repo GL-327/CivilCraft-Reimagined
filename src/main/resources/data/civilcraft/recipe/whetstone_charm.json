@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "ingredients": [
+    "civilcraft:enchanted_cobblestone"
+  ],
+  "result": {
+    "id": "civilcraft:whetstone_charm",
+    "count": 1
+  },
+  "show_notification": false
+}

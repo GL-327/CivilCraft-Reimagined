@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:pumpkin",
+    "minecraft:pumpkin",
+    "minecraft:pumpkin",
+    "minecraft:pumpkin",
+    "minecraft:pumpkin"
+  ],
+  "result": {
+    "id": "civilcraft:enchanted_pumpkin",
+    "count": 1
+  },
+  "show_notification": false
+}

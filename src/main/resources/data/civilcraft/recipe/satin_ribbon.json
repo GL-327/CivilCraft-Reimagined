@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:pink_wool",
+    "civilcraft:enchanted_string"
+  ],
+  "result": {
+    "id": "civilcraft:satin_ribbon",
+    "count": 1
+  },
+  "show_notification": false
+}

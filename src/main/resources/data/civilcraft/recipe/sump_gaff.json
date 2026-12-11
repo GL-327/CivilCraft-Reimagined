@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "A",
+    "B",
+    "C"
+  ],
+  "key": {
+    "A": "civilcraft:mire_gel",
+    "B": "civilcraft:bog_pearl",
+    "C": "civilcraft:enchanted_slime_ball"
+  },
+  "result": {
+    "id": "civilcraft:sump_gaff",
+    "count": 1
+  },
+  "show_notification": false
+}

@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "ingredients": [
+    "civilcraft:nemesis_sigil",
+    "civilcraft:enchanted_gold"
+  ],
+  "result": {
+    "id": "civilcraft:kept_locket",
+    "count": 1
+  },
+  "show_notification": false
+}

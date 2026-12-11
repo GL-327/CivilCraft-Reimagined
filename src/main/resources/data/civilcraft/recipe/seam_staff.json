@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "ABC",
+    "CDC",
+    "EC "
+  ],
+  "key": {
+    "A": "civilcraft:enchanted_obsidian",
+    "B": "civilcraft:refined_diamond",
+    "C": "civilcraft:slag_scale",
+    "D": "civilcraft:lode_ingot",
+    "E": "minecraft:stick"
+  },
+  "result": {
+    "id": "civilcraft:seam_staff",
+    "count": 1
+  },
+  "show_notification": false
+}

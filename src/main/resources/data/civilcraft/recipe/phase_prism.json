@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "ingredients": [
+    "civilcraft:phase_lens",
+    "civilcraft:null_dust"
+  ],
+  "result": {
+    "id": "civilcraft:phase_prism",
+    "count": 1
+  },
+  "show_notification": false
+}

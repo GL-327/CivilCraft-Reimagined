@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:glass",
+    "civilcraft:enchanted_coal",
+    "civilcraft:memory_ash"
+  ],
+  "result": {
+    "id": "civilcraft:smoke_glass",
+    "count": 1
+  },
+  "show_notification": false
+}

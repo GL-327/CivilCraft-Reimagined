@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "ABA",
+    "ACD"
+  ],
+  "key": {
+    "A": "civilcraft:enchanted_sugar_cane",
+    "B": "civilcraft:tiller_boots",
+    "C": "civilcraft:enchanted_pumpkin",
+    "D": "civilcraft:enchanted_wheat"
+  },
+  "result": {
+    "id": "civilcraft:harvestwarden_boots",
+    "count": 1
+  },
+  "show_notification": false
+}

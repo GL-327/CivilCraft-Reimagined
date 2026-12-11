@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "AAA",
+    "ABA"
+  ],
+  "key": {
+    "A": "minecraft:leather",
+    "B": "civilcraft:enchanted_string"
+  },
+  "result": {
+    "id": "civilcraft:rawhide_helmet",
+    "count": 1
+  },
+  "show_notification": false
+}

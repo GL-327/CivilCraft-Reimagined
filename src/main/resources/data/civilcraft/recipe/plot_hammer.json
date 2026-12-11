@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "AB",
+    "AC",
+    " D"
+  ],
+  "key": {
+    "A": "civilcraft:grave_silt",
+    "B": "civilcraft:rot_tusk",
+    "C": "civilcraft:enchanted_rotten_flesh",
+    "D": "minecraft:stick"
+  },
+  "result": {
+    "id": "civilcraft:plot_hammer",
+    "count": 1
+  },
+  "show_notification": false
+}

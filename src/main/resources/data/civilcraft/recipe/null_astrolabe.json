@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "ingredients": [
+    "civilcraft:null_core",
+    "civilcraft:phase_lens"
+  ],
+  "result": {
+    "id": "civilcraft:null_astrolabe",
+    "count": 1
+  },
+  "show_notification": false
+}

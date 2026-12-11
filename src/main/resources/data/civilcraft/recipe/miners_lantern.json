@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "ingredients": [
+    "civilcraft:enchanted_coal",
+    "civilcraft:enchanted_iron"
+  ],
+  "result": {
+    "id": "civilcraft:miners_lantern",
+    "count": 1
+  },
+  "show_notification": false
+}

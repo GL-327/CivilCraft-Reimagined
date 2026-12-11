@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "civilcraft:enchanted_redstone",
+    "minecraft:honeycomb"
+  ],
+  "result": {
+    "id": "civilcraft:red_wax",
+    "count": 2
+  },
+  "show_notification": false
+}

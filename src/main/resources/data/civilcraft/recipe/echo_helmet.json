@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "AAA",
+    "A A"
+  ],
+  "key": {
+    "A": "minecraft:echo_shard"
+  },
+  "result": {
+    "id": "civilcraft:echo_helmet",
+    "count": 1
+  },
+  "show_notification": false
+}

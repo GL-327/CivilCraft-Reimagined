@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "ingredients": [
+    "civilcraft:ward_feather",
+    "civilcraft:gold_leaf",
+    "civilcraft:enchanted_diamond"
+  ],
+  "result": {
+    "id": "civilcraft:dropped_primary",
+    "count": 1
+  },
+  "show_notification": false
+}

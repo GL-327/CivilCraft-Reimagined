@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "ingredients": [
+    "civilcraft:tide_dial",
+    "civilcraft:growth_lens",
+    "civilcraft:rigging_cable",
+    "civilcraft:enchanted_diamond"
+  ],
+  "result": {
+    "id": "civilcraft:weather_glass",
+    "count": 1
+  },
+  "show_notification": false
+}

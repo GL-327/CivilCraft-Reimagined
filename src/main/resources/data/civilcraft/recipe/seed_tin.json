@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "ingredients": [
+    "minecraft:copper_ingot",
+    "minecraft:wheat_seeds"
+  ],
+  "result": {
+    "id": "civilcraft:seed_tin",
+    "count": 1
+  },
+  "show_notification": false
+}

@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "ingredients": [
+    "civilcraft:smoke_glass",
+    "civilcraft:clean_print",
+    "civilcraft:enchanted_gold"
+  ],
+  "result": {
+    "id": "civilcraft:smoke_lens",
+    "count": 1
+  },
+  "show_notification": false
+}

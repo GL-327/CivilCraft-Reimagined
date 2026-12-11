@@ -44,6 +44,7 @@ public final class CustomItems {
 		Pack.init();
 		Equipment.init();
 		VanillaGear.init();
+		TableCrafting.init();
 		Abilities.init();
 		Gates.init();
 		ItemCommands.init();

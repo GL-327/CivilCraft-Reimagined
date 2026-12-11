@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "ABA",
+    "AAA",
+    "AAC"
+  ],
+  "key": {
+    "A": "civilcraft:slag_scale",
+    "B": "civilcraft:lode_ingot",
+    "C": "civilcraft:enchanted_cobblestone"
+  },
+  "result": {
+    "id": "civilcraft:slagscale_chestplate",
+    "count": 1
+  },
+  "show_notification": false
+}

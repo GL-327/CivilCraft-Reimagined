@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "A",
+    "B",
+    "B"
+  ],
+  "key": {
+    "A": "minecraft:prismarine",
+    "B": "minecraft:stick"
+  },
+  "result": {
+    "id": "civilcraft:prismarine_shovel",
+    "count": 1
+  },
+  "show_notification": false
+}

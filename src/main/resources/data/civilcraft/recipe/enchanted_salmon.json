@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:salmon",
+    "minecraft:salmon",
+    "minecraft:salmon",
+    "minecraft:salmon",
+    "minecraft:salmon"
+  ],
+  "result": {
+    "id": "civilcraft:enchanted_salmon",
+    "count": 1
+  },
+  "show_notification": false
+}

@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "ABA",
+    "AAA",
+    "ACD"
+  ],
+  "key": {
+    "A": "civilcraft:brine_scale",
+    "B": "civilcraft:angler_chestplate",
+    "C": "civilcraft:abyssal_ink",
+    "D": "civilcraft:enchanted_salmon"
+  },
+  "result": {
+    "id": "civilcraft:tideborn_chestplate",
+    "count": 1
+  },
+  "show_notification": false
+}

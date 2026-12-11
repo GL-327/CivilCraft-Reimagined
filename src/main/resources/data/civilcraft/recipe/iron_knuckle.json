@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "ingredients": [
+    "civilcraft:enchanted_iron"
+  ],
+  "result": {
+    "id": "civilcraft:iron_knuckle",
+    "count": 1
+  },
+  "show_notification": false
+}

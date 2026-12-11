@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "A",
+    "A",
+    "B"
+  ],
+  "key": {
+    "A": "minecraft:andesite",
+    "B": "minecraft:stick"
+  },
+  "result": {
+    "id": "civilcraft:andesite_sword",
+    "count": 1
+  },
+  "show_notification": false
+}

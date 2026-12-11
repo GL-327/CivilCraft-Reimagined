@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "AAA",
+    "ABA",
+    "ABA"
+  ],
+  "key": {
+    "A": "civilcraft:enchanted_wheat",
+    "B": "civilcraft:enchanted_carrot"
+  },
+  "result": {
+    "id": "civilcraft:tiller_leggings",
+    "count": 1
+  },
+  "show_notification": false
+}

@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "ingredients": [
+    "minecraft:glass_bottle",
+    "civilcraft:brine_scale",
+    "civilcraft:enchanted_cod"
+  ],
+  "result": {
+    "id": "civilcraft:brine_flask",
+    "count": 1
+  },
+  "show_notification": false
+}

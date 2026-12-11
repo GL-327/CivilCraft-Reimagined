@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "A A",
+    "A A"
+  ],
+  "key": {
+    "A": "minecraft:quartz_block"
+  },
+  "result": {
+    "id": "civilcraft:quartz_boots",
+    "count": 1
+  },
+  "show_notification": false
+}

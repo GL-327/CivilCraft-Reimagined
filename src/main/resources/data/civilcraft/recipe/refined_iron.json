@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "civilcraft:enchanted_iron",
+    "civilcraft:enchanted_iron",
+    "civilcraft:enchanted_iron",
+    "civilcraft:enchanted_iron",
+    "civilcraft:enchanted_iron"
+  ],
+  "result": {
+    "id": "civilcraft:refined_iron",
+    "count": 1
+  },
+  "show_notification": false
+}

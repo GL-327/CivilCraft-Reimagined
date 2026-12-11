@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "A A",
+    "AAA",
+    "AAA"
+  ],
+  "key": {
+    "A": "minecraft:gilded_blackstone"
+  },
+  "result": {
+    "id": "civilcraft:gilded_blackstone_chestplate",
+    "count": 1
+  },
+  "show_notification": false
+}

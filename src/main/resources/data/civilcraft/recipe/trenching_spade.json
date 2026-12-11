@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "ABB",
+    " C ",
+    " C "
+  ],
+  "key": {
+    "A": "civilcraft:division_scrap",
+    "B": "civilcraft:enchanted_iron",
+    "C": "minecraft:stick"
+  },
+  "result": {
+    "id": "civilcraft:trenching_spade",
+    "count": 1
+  },
+  "show_notification": false
+}

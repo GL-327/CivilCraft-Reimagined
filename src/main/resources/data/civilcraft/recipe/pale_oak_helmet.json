@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "AAA",
+    "A A"
+  ],
+  "key": {
+    "A": "minecraft:pale_oak_log"
+  },
+  "result": {
+    "id": "civilcraft:pale_oak_helmet",
+    "count": 1
+  },
+  "show_notification": false
+}

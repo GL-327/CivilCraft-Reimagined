@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "ingredients": [
+    "minecraft:iron_ingot",
+    "minecraft:dirt",
+    "civilcraft:enchanted_cod"
+  ],
+  "result": {
+    "id": "civilcraft:bait_tin",
+    "count": 1
+  },
+  "show_notification": false
+}

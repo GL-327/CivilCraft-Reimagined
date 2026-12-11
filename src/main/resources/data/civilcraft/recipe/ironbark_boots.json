@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "ABA",
+    "ACA"
+  ],
+  "key": {
+    "A": "civilcraft:enchanted_iron",
+    "B": "civilcraft:enchanted_oak",
+    "C": "civilcraft:enchanted_cobblestone"
+  },
+  "result": {
+    "id": "civilcraft:ironbark_boots",
+    "count": 1
+  },
+  "show_notification": false
+}

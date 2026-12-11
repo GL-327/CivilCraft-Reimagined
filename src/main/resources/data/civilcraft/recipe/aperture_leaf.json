@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "civilcraft:enchanted_iron",
+    "civilcraft:enchanted_redstone",
+    "civilcraft:enchanted_diamond"
+  ],
+  "result": {
+    "id": "civilcraft:aperture_leaf",
+    "count": 1
+  },
+  "show_notification": false
+}

@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "ingredients": [
+    "civilcraft:gilded_core",
+    "civilcraft:warlord_seal"
+  ],
+  "result": {
+    "id": "civilcraft:tithe_crown",
+    "count": 1
+  },
+  "show_notification": false
+}

@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "AAA",
+    "BCD"
+  ],
+  "key": {
+    "A": "civilcraft:null_dust",
+    "B": "civilcraft:enchanted_ender_pearl",
+    "C": "civilcraft:phase_lens",
+    "D": "civilcraft:null_core"
+  },
+  "result": {
+    "id": "civilcraft:nullweave_helmet",
+    "count": 1
+  },
+  "show_notification": false
+}

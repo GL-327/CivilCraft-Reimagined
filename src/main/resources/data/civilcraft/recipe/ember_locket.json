@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "ingredients": [
+    "civilcraft:magma_scale",
+    "civilcraft:magma_scale",
+    "civilcraft:molten_fin"
+  ],
+  "result": {
+    "id": "civilcraft:ember_locket",
+    "count": 1
+  },
+  "show_notification": false
+}

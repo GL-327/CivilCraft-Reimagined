@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "ABA",
+    "AAA",
+    "ACD"
+  ],
+  "key": {
+    "A": "civilcraft:marrow_shard",
+    "B": "civilcraft:marshal_insignia",
+    "C": "civilcraft:enchanted_bone",
+    "D": "civilcraft:ossein_core"
+  },
+  "result": {
+    "id": "civilcraft:ossuary_chestplate",
+    "count": 1
+  },
+  "show_notification": false
+}

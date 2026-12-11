@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:honeycomb",
+    "minecraft:string"
+  ],
+  "result": {
+    "id": "civilcraft:seam_candle",
+    "count": 1
+  },
+  "show_notification": false
+}

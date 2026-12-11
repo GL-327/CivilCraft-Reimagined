@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "ingredients": [
+    "minecraft:string",
+    "minecraft:feather",
+    "minecraft:stick"
+  ],
+  "result": {
+    "id": "civilcraft:bobber_charm",
+    "count": 1
+  },
+  "show_notification": false
+}

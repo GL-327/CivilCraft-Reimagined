@@ -3,6 +3,7 @@
 	"package": "com.civilcraft.mixin",
 	"compatibilityLevel": "JAVA_25",
 	"mixins": [
+		"CraftingTableMixin",
 		"EnderManMixin",
 		"EntityAccessor",
 		"FishingTimersAccessor",
@@ -10,6 +11,7 @@
 		"MobAccessor",
 		"MobMixin",
 		"PlayerMixin",
+		"ResultSlotMixin",
 		"SonicBoomMixin",
 		"ServerPlayerMixin",
 		"world.CropBlockMixin",

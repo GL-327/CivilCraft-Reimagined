@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "ingredients": [
+    "civilcraft:tissue_wrap",
+    "civilcraft:gold_thread",
+    "civilcraft:wax_seal"
+  ],
+  "result": {
+    "id": "civilcraft:kind_note",
+    "count": 1
+  },
+  "show_notification": false
+}

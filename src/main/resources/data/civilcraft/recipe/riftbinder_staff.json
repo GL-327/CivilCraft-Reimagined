@@ -1,0 +1,23 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "ABC",
+    "DBE",
+    "FBG"
+  ],
+  "key": {
+    "A": "civilcraft:rime_crystal",
+    "B": "civilcraft:rift_shard",
+    "C": "civilcraft:thorn_bloom",
+    "D": "civilcraft:sandglass_grain",
+    "E": "civilcraft:wrack_pearl",
+    "F": "civilcraft:scorch_glass",
+    "G": "civilcraft:gloom_spore"
+  },
+  "result": {
+    "id": "civilcraft:riftbinder_staff",
+    "count": 1
+  },
+  "show_notification": false
+}

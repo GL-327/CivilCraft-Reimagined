@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "civilcraft:enchanted_gold",
+    "civilcraft:enchanted_coal"
+  ],
+  "result": {
+    "id": "civilcraft:hazard_tape",
+    "count": 2
+  },
+  "show_notification": false
+}

@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:moss_block",
+    "minecraft:string"
+  ],
+  "result": {
+    "id": "civilcraft:moss_poultice",
+    "count": 1
+  },
+  "show_notification": false
+}

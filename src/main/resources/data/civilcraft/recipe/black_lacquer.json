@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "civilcraft:enchanted_coal",
+    "civilcraft:enchanted_obsidian"
+  ],
+  "result": {
+    "id": "civilcraft:black_lacquer",
+    "count": 2
+  },
+  "show_notification": false
+}

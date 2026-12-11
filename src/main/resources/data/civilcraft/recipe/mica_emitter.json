@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "ABA",
+    "CDC",
+    "EBE"
+  ],
+  "key": {
+    "A": "civilcraft:enchanted_ender_pearl",
+    "B": "civilcraft:enchanted_diamond",
+    "C": "civilcraft:enchanted_obsidian",
+    "D": "civilcraft:mica_projector",
+    "E": "civilcraft:refined_redstone"
+  },
+  "result": {
+    "id": "civilcraft:mica_emitter",
+    "count": 1
+  },
+  "show_notification": false
+}

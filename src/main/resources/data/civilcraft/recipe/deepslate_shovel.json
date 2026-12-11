@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "A",
+    "B",
+    "B"
+  ],
+  "key": {
+    "A": "minecraft:cobbled_deepslate",
+    "B": "minecraft:stick"
+  },
+  "result": {
+    "id": "civilcraft:deepslate_shovel",
+    "count": 1
+  },
+  "show_notification": false
+}

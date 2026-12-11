@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "ingredients": [
+    "civilcraft:brine_scale",
+    "civilcraft:brine_scale",
+    "civilcraft:abyssal_ink"
+  ],
+  "result": {
+    "id": "civilcraft:tidal_locket",
+    "count": 1
+  },
+  "show_notification": false
+}

@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "civilcraft:enchanted_diamond",
+    "civilcraft:enchanted_diamond",
+    "civilcraft:enchanted_diamond",
+    "civilcraft:enchanted_diamond",
+    "civilcraft:enchanted_diamond"
+  ],
+  "result": {
+    "id": "civilcraft:refined_diamond",
+    "count": 1
+  },
+  "show_notification": false
+}

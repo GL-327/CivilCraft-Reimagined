@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "ingredients": [
+    "civilcraft:gilt_scrap",
+    "civilcraft:warlord_seal"
+  ],
+  "result": {
+    "id": "civilcraft:tithe_ledger",
+    "count": 1
+  },
+  "show_notification": false
+}

@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:wheat"
+  ],
+  "result": {
+    "id": "civilcraft:field_bread",
+    "count": 1
+  },
+  "show_notification": false
+}

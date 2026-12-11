@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "ingredients": [
+    "civilcraft:gale_eye",
+    "minecraft:feather"
+  ],
+  "result": {
+    "id": "civilcraft:galecrest_plume",
+    "count": 1
+  },
+  "show_notification": false
+}

@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "ABA",
+    "ACA"
+  ],
+  "key": {
+    "A": "minecraft:gray_wool",
+    "B": "civilcraft:enchanted_string",
+    "C": "civilcraft:rime_crystal"
+  },
+  "result": {
+    "id": "civilcraft:feltcoat_boots",
+    "count": 1
+  },
+  "show_notification": false
+}

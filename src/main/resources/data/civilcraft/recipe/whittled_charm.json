@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "ingredients": [
+    "minecraft:oak_log",
+    "minecraft:string"
+  ],
+  "result": {
+    "id": "civilcraft:whittled_charm",
+    "count": 1
+  },
+  "show_notification": false
+}

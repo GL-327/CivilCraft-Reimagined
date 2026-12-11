@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "civilcraft:enchanted_salmon",
+    "civilcraft:brine_scale",
+    "civilcraft:refined_gold"
+  ],
+  "result": {
+    "id": "civilcraft:tide_dial",
+    "count": 1
+  },
+  "show_notification": false
+}

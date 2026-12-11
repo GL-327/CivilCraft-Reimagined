@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "civilcraft:enchanted_ender_pearl",
+    "civilcraft:enchanted_ender_pearl",
+    "civilcraft:enchanted_ender_pearl",
+    "civilcraft:enchanted_ender_pearl",
+    "civilcraft:enchanted_ender_pearl"
+  ],
+  "result": {
+    "id": "civilcraft:refined_ender_pearl",
+    "count": 1
+  },
+  "show_notification": false
+}

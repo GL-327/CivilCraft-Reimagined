@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "ABB",
+    " C ",
+    " C "
+  ],
+  "key": {
+    "A": "civilcraft:lode_ingot",
+    "B": "civilcraft:slag_scale",
+    "C": "minecraft:stick"
+  },
+  "result": {
+    "id": "civilcraft:lode_spade",
+    "count": 1
+  },
+  "show_notification": false
+}

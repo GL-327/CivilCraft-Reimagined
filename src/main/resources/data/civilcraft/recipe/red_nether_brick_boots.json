@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "A A",
+    "A A"
+  ],
+  "key": {
+    "A": "minecraft:red_nether_bricks"
+  },
+  "result": {
+    "id": "civilcraft:red_nether_brick_boots",
+    "count": 1
+  },
+  "show_notification": false
+}

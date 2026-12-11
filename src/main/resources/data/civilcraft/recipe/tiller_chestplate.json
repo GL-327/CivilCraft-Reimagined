@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "ABA",
+    "AAA",
+    "AAC"
+  ],
+  "key": {
+    "A": "civilcraft:enchanted_wheat",
+    "B": "civilcraft:enchanted_carrot",
+    "C": "civilcraft:enchanted_pumpkin"
+  },
+  "result": {
+    "id": "civilcraft:tiller_chestplate",
+    "count": 1
+  },
+  "show_notification": false
+}

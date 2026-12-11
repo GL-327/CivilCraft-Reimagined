@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "  A",
+    " AB",
+    "C D"
+  ],
+  "key": {
+    "A": "civilcraft:wrack_pearl",
+    "B": "civilcraft:abyssal_ink",
+    "C": "civilcraft:magmaweave_rod",
+    "D": "civilcraft:bog_pearl"
+  },
+  "result": {
+    "id": "civilcraft:deadwater_rod",
+    "count": 1
+  },
+  "show_notification": false
+}

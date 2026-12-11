@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "ABA",
+    " C ",
+    " C "
+  ],
+  "key": {
+    "A": "civilcraft:voidstone",
+    "B": "civilcraft:enchanted_coal",
+    "C": "minecraft:stick"
+  },
+  "result": {
+    "id": "civilcraft:slag_pick",
+    "count": 1
+  },
+  "show_notification": false
+}

@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "civilcraft:enchanted_pumpkin",
+    "civilcraft:enchanted_carrot",
+    "civilcraft:enchanted_sugar_cane"
+  ],
+  "result": {
+    "id": "civilcraft:growth_lens",
+    "count": 1
+  },
+  "show_notification": false
+}

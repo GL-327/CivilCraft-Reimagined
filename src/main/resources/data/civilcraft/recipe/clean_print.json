@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "civilcraft:enchanted_diamond",
+    "civilcraft:smoke_glass",
+    "civilcraft:rebuild_coil"
+  ],
+  "result": {
+    "id": "civilcraft:clean_print",
+    "count": 1
+  },
+  "show_notification": false
+}

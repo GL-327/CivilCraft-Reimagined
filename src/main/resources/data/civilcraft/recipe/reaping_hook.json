@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "AB",
+    " C",
+    " C"
+  ],
+  "key": {
+    "A": "civilcraft:enchanted_wheat",
+    "B": "civilcraft:enchanted_iron",
+    "C": "minecraft:stick"
+  },
+  "result": {
+    "id": "civilcraft:reaping_hook",
+    "count": 1
+  },
+  "show_notification": false
+}

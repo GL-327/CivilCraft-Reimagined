@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "  A",
+    " B ",
+    "C  "
+  ],
+  "key": {
+    "A": "minecraft:stick",
+    "B": "minecraft:bone",
+    "C": "minecraft:feather"
+  },
+  "result": {
+    "id": "civilcraft:knotted_staff",
+    "count": 1
+  },
+  "show_notification": false
+}

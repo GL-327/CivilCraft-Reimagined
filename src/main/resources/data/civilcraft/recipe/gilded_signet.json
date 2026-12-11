@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "ingredients": [
+    "civilcraft:warlord_seal",
+    "civilcraft:gilt_scrap"
+  ],
+  "result": {
+    "id": "civilcraft:gilded_signet",
+    "count": 1
+  },
+  "show_notification": false
+}

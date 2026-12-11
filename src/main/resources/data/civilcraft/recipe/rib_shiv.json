@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "A",
+    "B",
+    "C"
+  ],
+  "key": {
+    "A": "civilcraft:enchanted_bone",
+    "B": "civilcraft:marrow_shard",
+    "C": "civilcraft:marshal_insignia"
+  },
+  "result": {
+    "id": "civilcraft:rib_shiv",
+    "count": 1
+  },
+  "show_notification": false
+}

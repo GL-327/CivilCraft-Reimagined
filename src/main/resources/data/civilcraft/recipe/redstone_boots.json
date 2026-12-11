@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "A A",
+    "A A"
+  ],
+  "key": {
+    "A": "minecraft:redstone_block"
+  },
+  "result": {
+    "id": "civilcraft:redstone_boots",
+    "count": 1
+  },
+  "show_notification": false
+}

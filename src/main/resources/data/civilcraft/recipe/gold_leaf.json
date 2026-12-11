@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "civilcraft:enchanted_gold"
+  ],
+  "result": {
+    "id": "civilcraft:gold_leaf",
+    "count": 4
+  },
+  "show_notification": false
+}

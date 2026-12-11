@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "ingredients": [
+    "civilcraft:blockjaw",
+    "civilcraft:gut_lashing",
+    "civilcraft:enchanted_bone"
+  ],
+  "result": {
+    "id": "civilcraft:bone_toggle",
+    "count": 1
+  },
+  "show_notification": false
+}

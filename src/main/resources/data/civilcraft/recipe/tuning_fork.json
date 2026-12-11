@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "ingredients": [
+    "civilcraft:deep_residue",
+    "civilcraft:sculk_tendon",
+    "civilcraft:refined_diamond"
+  ],
+  "result": {
+    "id": "civilcraft:tuning_fork",
+    "count": 1
+  },
+  "show_notification": false
+}

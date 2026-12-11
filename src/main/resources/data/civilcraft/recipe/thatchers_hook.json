@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "AB",
+    " C",
+    " C"
+  ],
+  "key": {
+    "A": "minecraft:wheat",
+    "B": "minecraft:copper_ingot",
+    "C": "minecraft:stick"
+  },
+  "result": {
+    "id": "civilcraft:thatchers_hook",
+    "count": 1
+  },
+  "show_notification": false
+}

@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "ingredients": [
+    "civilcraft:gold_thread",
+    "civilcraft:satin_ribbon",
+    "civilcraft:enchanted_diamond"
+  ],
+  "result": {
+    "id": "civilcraft:held_button",
+    "count": 1
+  },
+  "show_notification": false
+}

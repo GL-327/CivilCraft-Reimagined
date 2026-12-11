@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:spruce_log",
+    "minecraft:glass_bottle"
+  ],
+  "result": {
+    "id": "civilcraft:pine_tea",
+    "count": 1
+  },
+  "show_notification": false
+}

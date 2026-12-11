@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "ABA",
+    "AAA",
+    "ACD"
+  ],
+  "key": {
+    "A": "civilcraft:brood_silk",
+    "B": "civilcraft:venom_gland",
+    "C": "civilcraft:enchanted_string",
+    "D": "civilcraft:brood_core"
+  },
+  "result": {
+    "id": "civilcraft:broodsilk_chestplate",
+    "count": 1
+  },
+  "show_notification": false
+}

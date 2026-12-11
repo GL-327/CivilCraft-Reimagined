@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "ABA",
+    "ABA"
+  ],
+  "key": {
+    "A": "minecraft:oak_log",
+    "B": "minecraft:string"
+  },
+  "result": {
+    "id": "civilcraft:barkhide_boots",
+    "count": 1
+  },
+  "show_notification": false
+}

@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "AAA",
+    "A A",
+    "A A"
+  ],
+  "key": {
+    "A": "minecraft:gilded_blackstone"
+  },
+  "result": {
+    "id": "civilcraft:gilded_blackstone_leggings",
+    "count": 1
+  },
+  "show_notification": false
+}

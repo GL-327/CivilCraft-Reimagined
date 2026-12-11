@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    " AB",
+    "C D",
+    " AE"
+  ],
+  "key": {
+    "A": "civilcraft:scorch_glass",
+    "B": "civilcraft:enchanted_string",
+    "C": "civilcraft:sandglass_grain",
+    "D": "minecraft:string",
+    "E": "civilcraft:enchanted_gold"
+  },
+  "result": {
+    "id": "civilcraft:scorchglass_bow",
+    "count": 1
+  },
+  "show_notification": false
+}

@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:spruce_log",
+    "minecraft:spruce_log",
+    "minecraft:spruce_log",
+    "minecraft:spruce_log",
+    "minecraft:spruce_log"
+  ],
+  "result": {
+    "id": "civilcraft:enchanted_spruce",
+    "count": 1
+  },
+  "show_notification": false
+}

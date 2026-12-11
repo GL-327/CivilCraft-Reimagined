@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "AAA",
+    "ABA",
+    "ACA"
+  ],
+  "key": {
+    "A": "civilcraft:enchanted_oak",
+    "B": "civilcraft:enchanted_spruce",
+    "C": "civilcraft:enchanted_string"
+  },
+  "result": {
+    "id": "civilcraft:canopy_leggings",
+    "count": 1
+  },
+  "show_notification": false
+}

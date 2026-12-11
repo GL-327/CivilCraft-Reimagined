@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "  A",
+    " AB",
+    "C D"
+  ],
+  "key": {
+    "A": "civilcraft:brine_scale",
+    "B": "civilcraft:wrack_pearl",
+    "C": "civilcraft:riverglass_rod",
+    "D": "civilcraft:enchanted_salmon"
+  },
+  "result": {
+    "id": "civilcraft:wrackline_rod",
+    "count": 1
+  },
+  "show_notification": false
+}

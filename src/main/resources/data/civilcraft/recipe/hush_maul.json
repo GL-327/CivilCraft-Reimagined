@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "ABA",
+    "CDE",
+    " D "
+  ],
+  "key": {
+    "A": "civilcraft:deep_residue",
+    "B": "civilcraft:sculk_tendon",
+    "C": "civilcraft:enchanted_obsidian",
+    "D": "minecraft:stick",
+    "E": "civilcraft:refined_diamond"
+  },
+  "result": {
+    "id": "civilcraft:hush_maul",
+    "count": 1
+  },
+  "show_notification": false
+}

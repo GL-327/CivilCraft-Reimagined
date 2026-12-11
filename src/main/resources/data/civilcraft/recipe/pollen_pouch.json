@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "ingredients": [
+    "minecraft:leather",
+    "minecraft:honeycomb",
+    "civilcraft:enchanted_wheat"
+  ],
+  "result": {
+    "id": "civilcraft:pollen_pouch",
+    "count": 1
+  },
+  "show_notification": false
+}

@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "A",
+    "B",
+    "C"
+  ],
+  "key": {
+    "A": "minecraft:leather",
+    "B": "minecraft:string",
+    "C": "civilcraft:enchanted_iron"
+  },
+  "result": {
+    "id": "civilcraft:boot_knife",
+    "count": 1
+  },
+  "show_notification": false
+}

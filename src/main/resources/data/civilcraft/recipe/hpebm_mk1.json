@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "ABC",
+    "CDC",
+    "EC "
+  ],
+  "key": {
+    "A": "civilcraft:enchanted_gold",
+    "B": "civilcraft:enchanted_obsidian",
+    "C": "civilcraft:enchanted_redstone",
+    "D": "civilcraft:enchanted_iron",
+    "E": "minecraft:stick"
+  },
+  "result": {
+    "id": "civilcraft:hpebm_mk1",
+    "count": 1
+  },
+  "show_notification": false
+}

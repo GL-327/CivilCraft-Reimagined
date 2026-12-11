@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    " AB",
+    "C B",
+    " AB"
+  ],
+  "key": {
+    "A": "minecraft:stick",
+    "B": "minecraft:string",
+    "C": "minecraft:snow_block"
+  },
+  "result": {
+    "id": "civilcraft:floe_bow",
+    "count": 1
+  },
+  "show_notification": false
+}

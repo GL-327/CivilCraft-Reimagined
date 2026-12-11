@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "ABA",
+    "CDC",
+    "BEB"
+  ],
+  "key": {
+    "A": "minecraft:amethyst_shard",
+    "B": "civilcraft:enchanted_gold",
+    "C": "civilcraft:enchanted_diamond",
+    "D": "civilcraft:mica_relay",
+    "E": "civilcraft:enchanted_redstone"
+  },
+  "result": {
+    "id": "civilcraft:mica_projector",
+    "count": 1
+  },
+  "show_notification": false
+}

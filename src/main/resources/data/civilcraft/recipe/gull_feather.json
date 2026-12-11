@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "ingredients": [
+    "minecraft:feather",
+    "minecraft:string"
+  ],
+  "result": {
+    "id": "civilcraft:gull_feather",
+    "count": 1
+  },
+  "show_notification": false
+}

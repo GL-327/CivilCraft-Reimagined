@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "ingredients": [
+    "civilcraft:rift_shard",
+    "civilcraft:rift_shard"
+  ],
+  "result": {
+    "id": "civilcraft:rift_lodestar",
+    "count": 1
+  },
+  "show_notification": false
+}

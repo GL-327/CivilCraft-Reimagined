@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "ingredients": [
+    "civilcraft:grave_silt",
+    "civilcraft:rot_tusk"
+  ],
+  "result": {
+    "id": "civilcraft:plot_marker",
+    "count": 1
+  },
+  "show_notification": false
+}

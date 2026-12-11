@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "ingredients": [
+    "civilcraft:red_wax",
+    "civilcraft:letterhead",
+    "civilcraft:enchanted_string"
+  ],
+  "result": {
+    "id": "civilcraft:red_tape_spool",
+    "count": 1
+  },
+  "show_notification": false
+}

@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "civilcraft:enchanted_sugar_cane",
+    "minecraft:white_wool"
+  ],
+  "result": {
+    "id": "civilcraft:tissue_wrap",
+    "count": 2
+  },
+  "show_notification": false
+}

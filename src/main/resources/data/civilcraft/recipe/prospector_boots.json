@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "ABA",
+    "ABA"
+  ],
+  "key": {
+    "A": "civilcraft:enchanted_cobblestone",
+    "B": "civilcraft:enchanted_coal"
+  },
+  "result": {
+    "id": "civilcraft:prospector_boots",
+    "count": 1
+  },
+  "show_notification": false
+}

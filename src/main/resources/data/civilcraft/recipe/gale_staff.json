@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "  A",
+    " B ",
+    "C  "
+  ],
+  "key": {
+    "A": "minecraft:blaze_rod",
+    "B": "civilcraft:enchanted_iron",
+    "C": "civilcraft:enchanted_diamond"
+  },
+  "result": {
+    "id": "civilcraft:gale_staff",
+    "count": 1
+  },
+  "show_notification": false
+}

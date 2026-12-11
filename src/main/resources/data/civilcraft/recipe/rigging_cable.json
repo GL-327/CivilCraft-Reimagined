@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "civilcraft:enchanted_string",
+    "civilcraft:enchanted_spruce",
+    "civilcraft:refined_iron"
+  ],
+  "result": {
+    "id": "civilcraft:rigging_cable",
+    "count": 1
+  },
+  "show_notification": false
+}

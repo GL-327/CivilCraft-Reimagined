@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "  A",
+    " B ",
+    "C  "
+  ],
+  "key": {
+    "A": "minecraft:vine",
+    "B": "civilcraft:enchanted_spruce",
+    "C": "civilcraft:enchanted_bone"
+  },
+  "result": {
+    "id": "civilcraft:briarhook",
+    "count": 1
+  },
+  "show_notification": false
+}

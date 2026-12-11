@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "A",
+    "A",
+    "B"
+  ],
+  "key": {
+    "A": "minecraft:gilded_blackstone",
+    "B": "minecraft:stick"
+  },
+  "result": {
+    "id": "civilcraft:gilded_blackstone_sword",
+    "count": 1
+  },
+  "show_notification": false
+}

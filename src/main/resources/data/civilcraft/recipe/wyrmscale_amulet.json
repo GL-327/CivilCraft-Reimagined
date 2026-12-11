@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "ingredients": [
+    "civilcraft:wyrm_cinder_heart",
+    "civilcraft:magma_scale"
+  ],
+  "result": {
+    "id": "civilcraft:wyrmscale_amulet",
+    "count": 1
+  },
+  "show_notification": false
+}

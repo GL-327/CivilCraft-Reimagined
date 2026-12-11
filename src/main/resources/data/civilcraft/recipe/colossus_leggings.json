@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "AAA",
+    "ABA",
+    "ACD"
+  ],
+  "key": {
+    "A": "civilcraft:enchanted_cobblestone",
+    "B": "civilcraft:colossus_heartrock",
+    "C": "civilcraft:refined_iron",
+    "D": "civilcraft:enchanted_obsidian"
+  },
+  "result": {
+    "id": "civilcraft:colossus_leggings",
+    "count": 1
+  },
+  "show_notification": false
+}

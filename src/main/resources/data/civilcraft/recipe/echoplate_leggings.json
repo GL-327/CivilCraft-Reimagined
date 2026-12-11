@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "AAA",
+    "ABA",
+    "ACD"
+  ],
+  "key": {
+    "A": "civilcraft:deep_residue",
+    "B": "civilcraft:sculk_tendon",
+    "C": "civilcraft:deepsworn_core",
+    "D": "civilcraft:refined_diamond"
+  },
+  "result": {
+    "id": "civilcraft:echoplate_leggings",
+    "count": 1
+  },
+  "show_notification": false
+}

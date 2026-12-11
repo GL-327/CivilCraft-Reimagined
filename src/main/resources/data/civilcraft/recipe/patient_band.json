@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "ingredients": [
+    "civilcraft:ward_feather",
+    "civilcraft:sterile_lens",
+    "civilcraft:gold_leaf",
+    "civilcraft:enchanted_gold"
+  ],
+  "result": {
+    "id": "civilcraft:patient_band",
+    "count": 1
+  },
+  "show_notification": false
+}

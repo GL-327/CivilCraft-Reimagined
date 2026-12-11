@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "ingredients": [
+    "civilcraft:hazard_tape",
+    "civilcraft:ring_plating",
+    "civilcraft:enchanted_iron"
+  ],
+  "result": {
+    "id": "civilcraft:crew_tag",
+    "count": 1
+  },
+  "show_notification": false
+}

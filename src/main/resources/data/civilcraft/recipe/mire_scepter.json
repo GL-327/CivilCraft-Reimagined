@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "ABC",
+    "CDC",
+    "EC "
+  ],
+  "key": {
+    "A": "civilcraft:mire_core",
+    "B": "civilcraft:enchanted_slime_ball",
+    "C": "civilcraft:mire_gel",
+    "D": "civilcraft:bog_pearl",
+    "E": "minecraft:stick"
+  },
+  "result": {
+    "id": "civilcraft:mire_scepter",
+    "count": 1
+  },
+  "show_notification": false
+}

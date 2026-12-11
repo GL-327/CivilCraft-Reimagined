@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "civilcraft:voidstone",
+    "civilcraft:enchanted_coal"
+  ],
+  "result": {
+    "id": "civilcraft:lode_ingot",
+    "count": 1
+  },
+  "show_notification": false
+}

@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "ABA",
+    "CDC",
+    "EBE"
+  ],
+  "key": {
+    "A": "civilcraft:refined_ender_pearl",
+    "B": "minecraft:nether_star",
+    "C": "civilcraft:refined_diamond",
+    "D": "civilcraft:mica_emitter",
+    "E": "civilcraft:refined_redstone"
+  },
+  "result": {
+    "id": "civilcraft:mica_core",
+    "count": 1
+  },
+  "show_notification": false
+}

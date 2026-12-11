@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "ingredients": [
+    "civilcraft:enchanted_cod"
+  ],
+  "result": {
+    "id": "civilcraft:painted_bobber",
+    "count": 1
+  },
+  "show_notification": false
+}

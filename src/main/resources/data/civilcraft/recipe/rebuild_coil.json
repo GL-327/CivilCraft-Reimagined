@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:copper_ingot",
+    "civilcraft:enchanted_redstone",
+    "civilcraft:enchanted_iron"
+  ],
+  "result": {
+    "id": "civilcraft:rebuild_coil",
+    "count": 1
+  },
+  "show_notification": false
+}

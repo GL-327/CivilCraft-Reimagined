@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "  A",
+    " AB",
+    "C D"
+  ],
+  "key": {
+    "A": "minecraft:blaze_rod",
+    "B": "civilcraft:enchanted_gold",
+    "C": "civilcraft:enchanted_obsidian",
+    "D": "civilcraft:enchanted_string"
+  },
+  "result": {
+    "id": "civilcraft:emberline_rod",
+    "count": 1
+  },
+  "show_notification": false
+}

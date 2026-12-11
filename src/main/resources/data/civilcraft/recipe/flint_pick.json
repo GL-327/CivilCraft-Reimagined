@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "ABA",
+    " C ",
+    " C "
+  ],
+  "key": {
+    "A": "minecraft:flint",
+    "B": "minecraft:string",
+    "C": "minecraft:stick"
+  },
+  "result": {
+    "id": "civilcraft:flint_pick",
+    "count": 1
+  },
+  "show_notification": false
+}

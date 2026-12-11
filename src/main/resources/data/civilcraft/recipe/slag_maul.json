@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "AB",
+    "AC",
+    " C"
+  ],
+  "key": {
+    "A": "civilcraft:slag_scale",
+    "B": "civilcraft:lode_ingot",
+    "C": "minecraft:stick"
+  },
+  "result": {
+    "id": "civilcraft:slag_maul",
+    "count": 1
+  },
+  "show_notification": false
+}

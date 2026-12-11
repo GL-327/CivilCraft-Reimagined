@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:feather",
+    "civilcraft:enchanted_bone"
+  ],
+  "result": {
+    "id": "civilcraft:ward_feather",
+    "count": 1
+  },
+  "show_notification": false
+}
