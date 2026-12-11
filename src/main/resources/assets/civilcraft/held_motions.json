@@ -1,15 +1,69 @@
 {
+	"amethyst_axe": {
+		"idle": "civilcraft:item/amethyst_axe",
+		"motion": "axe",
+		"swing": "whack",
+		"ticks": 9
+	},
+	"amethyst_sword": {
+		"idle": "civilcraft:item/amethyst_sword",
+		"motion": "rapier",
+		"swing": "stab",
+		"ticks": 7
+	},
 	"anchor_staff": {
 		"idle": "civilcraft:item/anchor_staff",
 		"motion": "staff",
 		"swing": "stab",
 		"ticks": 8
 	},
+	"ancient_debris_axe": {
+		"idle": "civilcraft:item/ancient_debris_axe",
+		"motion": "axe",
+		"swing": "whack",
+		"ticks": 9
+	},
+	"ancient_debris_hoe": {
+		"idle": "civilcraft:item/ancient_debris_hoe",
+		"motion": "scythe",
+		"swing": "whack",
+		"ticks": 10
+	},
+	"andesite_axe": {
+		"idle": "civilcraft:item/andesite_axe",
+		"motion": "axe",
+		"swing": "whack",
+		"ticks": 9
+	},
+	"bamboo_axe": {
+		"idle": "civilcraft:item/bamboo_axe",
+		"motion": "axe",
+		"swing": "whack",
+		"ticks": 9
+	},
+	"basalt_axe": {
+		"idle": "civilcraft:item/basalt_axe",
+		"motion": "axe",
+		"swing": "whack",
+		"ticks": 9
+	},
+	"basalt_hoe": {
+		"idle": "civilcraft:item/basalt_hoe",
+		"motion": "scythe",
+		"swing": "whack",
+		"ticks": 10
+	},
 	"bedside_lancet": {
 		"idle": "civilcraft:item/bedside_lancet",
 		"motion": "dagger",
 		"swing": "stab",
 		"ticks": 5
+	},
+	"blackstone_axe": {
+		"idle": "civilcraft:item/blackstone_axe",
+		"motion": "axe",
+		"swing": "whack",
+		"ticks": 9
 	},
 	"blockjaw_maul": {
 		"idle": "civilcraft:item/blockjaw_maul",
@@ -23,11 +77,35 @@
 		"swing": "whack",
 		"ticks": 10
 	},
+	"blue_ice_axe": {
+		"idle": "civilcraft:item/blue_ice_axe",
+		"motion": "axe",
+		"swing": "whack",
+		"ticks": 9
+	},
+	"blue_ice_hoe": {
+		"idle": "civilcraft:item/blue_ice_hoe",
+		"motion": "scythe",
+		"swing": "whack",
+		"ticks": 10
+	},
+	"bone_axe": {
+		"idle": "civilcraft:item/bone_axe",
+		"motion": "axe",
+		"swing": "whack",
+		"ticks": 9
+	},
 	"bone_club": {
 		"idle": "civilcraft:item/bone_club",
 		"motion": "hammer",
 		"swing": "whack",
 		"ticks": 14
+	},
+	"bone_hoe": {
+		"idle": "civilcraft:item/bone_hoe",
+		"motion": "scythe",
+		"swing": "whack",
+		"ticks": 10
 	},
 	"boot_knife": {
 		"idle": "civilcraft:item/boot_knife",
@@ -47,6 +125,42 @@
 		"swing": "stab",
 		"ticks": 5
 	},
+	"cactus_axe": {
+		"idle": "civilcraft:item/cactus_axe",
+		"motion": "axe",
+		"swing": "whack",
+		"ticks": 9
+	},
+	"calcite_axe": {
+		"idle": "civilcraft:item/calcite_axe",
+		"motion": "axe",
+		"swing": "whack",
+		"ticks": 9
+	},
+	"calcite_hoe": {
+		"idle": "civilcraft:item/calcite_hoe",
+		"motion": "scythe",
+		"swing": "whack",
+		"ticks": 10
+	},
+	"calcite_sword": {
+		"idle": "civilcraft:item/calcite_sword",
+		"motion": "rapier",
+		"swing": "stab",
+		"ticks": 7
+	},
+	"cherry_axe": {
+		"idle": "civilcraft:item/cherry_axe",
+		"motion": "axe",
+		"swing": "whack",
+		"ticks": 9
+	},
+	"cherry_sword": {
+		"idle": "civilcraft:item/cherry_sword",
+		"motion": "rapier",
+		"swing": "stab",
+		"ticks": 7
+	},
 	"chime_blade": {
 		"idle": "civilcraft:item/chime_blade",
 		"motion": "rapier",
@@ -58,6 +172,18 @@
 		"motion": "greatsword",
 		"swing": "whack",
 		"ticks": 10
+	},
+	"coal_axe": {
+		"idle": "civilcraft:item/coal_axe",
+		"motion": "hammer",
+		"swing": "whack",
+		"ticks": 14
+	},
+	"copper_axe": {
+		"idle": "civilcraft:item/copper_axe",
+		"motion": "axe",
+		"swing": "whack",
+		"ticks": 9
 	},
 	"core_lance": {
 		"active": "civilcraft:item/held/core_lance_active",
@@ -76,17 +202,113 @@
 		"swing": "none",
 		"ticks": 0
 	},
+	"crimson_axe": {
+		"idle": "civilcraft:item/crimson_axe",
+		"motion": "axe",
+		"swing": "whack",
+		"ticks": 9
+	},
+	"crimson_hoe": {
+		"idle": "civilcraft:item/crimson_hoe",
+		"motion": "scythe",
+		"swing": "whack",
+		"ticks": 10
+	},
+	"crying_obsidian_axe": {
+		"idle": "civilcraft:item/crying_obsidian_axe",
+		"motion": "axe",
+		"swing": "whack",
+		"ticks": 9
+	},
+	"crying_obsidian_hoe": {
+		"idle": "civilcraft:item/crying_obsidian_hoe",
+		"motion": "scythe",
+		"swing": "whack",
+		"ticks": 10
+	},
+	"dark_prismarine_axe": {
+		"idle": "civilcraft:item/dark_prismarine_axe",
+		"motion": "axe",
+		"swing": "whack",
+		"ticks": 9
+	},
+	"dark_prismarine_hoe": {
+		"idle": "civilcraft:item/dark_prismarine_hoe",
+		"motion": "scythe",
+		"swing": "whack",
+		"ticks": 10
+	},
+	"deepslate_axe": {
+		"idle": "civilcraft:item/deepslate_axe",
+		"motion": "axe",
+		"swing": "whack",
+		"ticks": 9
+	},
 	"deepsworn_glaive": {
 		"idle": "civilcraft:item/held/deepsworn_glaive",
 		"motion": "polearm",
 		"swing": "stab",
 		"ticks": 12
 	},
+	"diorite_axe": {
+		"idle": "civilcraft:item/diorite_axe",
+		"motion": "axe",
+		"swing": "whack",
+		"ticks": 9
+	},
+	"dragon_axe": {
+		"idle": "civilcraft:item/dragon_axe",
+		"motion": "axe",
+		"swing": "whack",
+		"ticks": 9
+	},
+	"dragon_hoe": {
+		"idle": "civilcraft:item/dragon_hoe",
+		"motion": "scythe",
+		"swing": "whack",
+		"ticks": 10
+	},
 	"dripstone_point": {
 		"idle": "civilcraft:item/dripstone_point",
 		"motion": "dagger",
 		"swing": "stab",
 		"ticks": 5
+	},
+	"echo_axe": {
+		"idle": "civilcraft:item/echo_axe",
+		"motion": "axe",
+		"swing": "whack",
+		"ticks": 9
+	},
+	"echo_hoe": {
+		"idle": "civilcraft:item/echo_hoe",
+		"motion": "scythe",
+		"swing": "whack",
+		"ticks": 10
+	},
+	"echo_sword": {
+		"idle": "civilcraft:item/echo_sword",
+		"motion": "rapier",
+		"swing": "stab",
+		"ticks": 7
+	},
+	"emerald_axe": {
+		"idle": "civilcraft:item/emerald_axe",
+		"motion": "axe",
+		"swing": "whack",
+		"ticks": 9
+	},
+	"emerald_sword": {
+		"idle": "civilcraft:item/emerald_sword",
+		"motion": "rapier",
+		"swing": "stab",
+		"ticks": 7
+	},
+	"end_stone_axe": {
+		"idle": "civilcraft:item/end_stone_axe",
+		"motion": "hammer",
+		"swing": "whack",
+		"ticks": 14
 	},
 	"examination_lamp": {
 		"idle": "civilcraft:item/examination_lamp",
@@ -118,11 +340,29 @@
 		"swing": "stab",
 		"ticks": 8
 	},
+	"gilded_blackstone_axe": {
+		"idle": "civilcraft:item/gilded_blackstone_axe",
+		"motion": "axe",
+		"swing": "whack",
+		"ticks": 9
+	},
 	"gloomcap_staff": {
 		"idle": "civilcraft:item/gloomcap_staff",
 		"motion": "staff",
 		"swing": "stab",
 		"ticks": 8
+	},
+	"glowstone_axe": {
+		"idle": "civilcraft:item/glowstone_axe",
+		"motion": "axe",
+		"swing": "whack",
+		"ticks": 9
+	},
+	"granite_axe": {
+		"idle": "civilcraft:item/granite_axe",
+		"motion": "axe",
+		"swing": "whack",
+		"ticks": 9
 	},
 	"grave_cleaver": {
 		"idle": "civilcraft:item/grave_cleaver",
@@ -142,6 +382,12 @@
 		"swing": "stab",
 		"ticks": 8
 	},
+	"hay_axe": {
+		"idle": "civilcraft:item/hay_axe",
+		"motion": "axe",
+		"swing": "whack",
+		"ticks": 9
+	},
 	"hillfold_maul": {
 		"idle": "civilcraft:item/hillfold_maul",
 		"motion": "hammer",
@@ -159,6 +405,18 @@
 		"motion": "staff",
 		"swing": "stab",
 		"ticks": 8
+	},
+	"honey_axe": {
+		"idle": "civilcraft:item/honey_axe",
+		"motion": "hammer",
+		"swing": "whack",
+		"ticks": 14
+	},
+	"honeycomb_axe": {
+		"idle": "civilcraft:item/honeycomb_axe",
+		"motion": "axe",
+		"swing": "whack",
+		"ticks": 9
 	},
 	"hpebm_mk1": {
 		"active": "civilcraft:item/held/hpebm_mk1_active",
@@ -217,6 +475,18 @@
 		"swing": "stab",
 		"ticks": 5
 	},
+	"kelp_axe": {
+		"idle": "civilcraft:item/kelp_axe",
+		"motion": "axe",
+		"swing": "whack",
+		"ticks": 9
+	},
+	"kelp_hoe": {
+		"idle": "civilcraft:item/kelp_hoe",
+		"motion": "scythe",
+		"swing": "whack",
+		"ticks": 10
+	},
 	"kettle_axe": {
 		"idle": "civilcraft:item/kettle_axe",
 		"motion": "axe",
@@ -228,6 +498,12 @@
 		"motion": "staff",
 		"swing": "stab",
 		"ticks": 8
+	},
+	"lapis_axe": {
+		"idle": "civilcraft:item/lapis_axe",
+		"motion": "axe",
+		"swing": "whack",
+		"ticks": 9
 	},
 	"letter_opener": {
 		"idle": "civilcraft:item/letter_opener",
@@ -241,6 +517,24 @@
 		"swing": "stab",
 		"ticks": 5
 	},
+	"magma_axe": {
+		"idle": "civilcraft:item/magma_axe",
+		"motion": "axe",
+		"swing": "whack",
+		"ticks": 9
+	},
+	"magma_hoe": {
+		"idle": "civilcraft:item/magma_hoe",
+		"motion": "scythe",
+		"swing": "whack",
+		"ticks": 10
+	},
+	"mangrove_axe": {
+		"idle": "civilcraft:item/mangrove_axe",
+		"motion": "axe",
+		"swing": "whack",
+		"ticks": 9
+	},
 	"mire_scepter": {
 		"idle": "civilcraft:item/mire_scepter",
 		"motion": "staff",
@@ -249,6 +543,12 @@
 	},
 	"moss_maul": {
 		"idle": "civilcraft:item/moss_maul",
+		"motion": "hammer",
+		"swing": "whack",
+		"ticks": 14
+	},
+	"mud_axe": {
+		"idle": "civilcraft:item/mud_axe",
 		"motion": "hammer",
 		"swing": "whack",
 		"ticks": 14
@@ -289,6 +589,42 @@
 		"swing": "whack",
 		"ticks": 10
 	},
+	"nether_brick_axe": {
+		"idle": "civilcraft:item/nether_brick_axe",
+		"motion": "hammer",
+		"swing": "whack",
+		"ticks": 14
+	},
+	"obsidian_axe": {
+		"idle": "civilcraft:item/obsidian_axe",
+		"motion": "hammer",
+		"swing": "whack",
+		"ticks": 14
+	},
+	"packed_ice_axe": {
+		"idle": "civilcraft:item/packed_ice_axe",
+		"motion": "axe",
+		"swing": "whack",
+		"ticks": 9
+	},
+	"packed_ice_hoe": {
+		"idle": "civilcraft:item/packed_ice_hoe",
+		"motion": "scythe",
+		"swing": "whack",
+		"ticks": 10
+	},
+	"pale_oak_axe": {
+		"idle": "civilcraft:item/pale_oak_axe",
+		"motion": "axe",
+		"swing": "whack",
+		"ticks": 9
+	},
+	"pale_oak_hoe": {
+		"idle": "civilcraft:item/pale_oak_hoe",
+		"motion": "scythe",
+		"swing": "whack",
+		"ticks": 10
+	},
 	"plot_hammer": {
 		"idle": "civilcraft:item/plot_hammer",
 		"motion": "hammer",
@@ -301,6 +637,54 @@
 		"swing": "whack",
 		"ticks": 14
 	},
+	"prismarine_axe": {
+		"idle": "civilcraft:item/prismarine_axe",
+		"motion": "axe",
+		"swing": "whack",
+		"ticks": 9
+	},
+	"prismarine_hoe": {
+		"idle": "civilcraft:item/prismarine_hoe",
+		"motion": "scythe",
+		"swing": "whack",
+		"ticks": 10
+	},
+	"pumpkin_axe": {
+		"idle": "civilcraft:item/pumpkin_axe",
+		"motion": "axe",
+		"swing": "whack",
+		"ticks": 9
+	},
+	"pumpkin_hoe": {
+		"idle": "civilcraft:item/pumpkin_hoe",
+		"motion": "scythe",
+		"swing": "whack",
+		"ticks": 10
+	},
+	"purpur_axe": {
+		"idle": "civilcraft:item/purpur_axe",
+		"motion": "axe",
+		"swing": "whack",
+		"ticks": 9
+	},
+	"purpur_hoe": {
+		"idle": "civilcraft:item/purpur_hoe",
+		"motion": "scythe",
+		"swing": "whack",
+		"ticks": 10
+	},
+	"quartz_axe": {
+		"idle": "civilcraft:item/quartz_axe",
+		"motion": "axe",
+		"swing": "whack",
+		"ticks": 9
+	},
+	"quartz_sword": {
+		"idle": "civilcraft:item/quartz_sword",
+		"motion": "rapier",
+		"swing": "stab",
+		"ticks": 7
+	},
 	"reaping_hook": {
 		"idle": "civilcraft:item/reaping_hook",
 		"motion": "scythe",
@@ -309,6 +693,18 @@
 	},
 	"reclaim_axe": {
 		"idle": "civilcraft:item/reclaim_axe",
+		"motion": "axe",
+		"swing": "whack",
+		"ticks": 9
+	},
+	"red_nether_brick_axe": {
+		"idle": "civilcraft:item/red_nether_brick_axe",
+		"motion": "axe",
+		"swing": "whack",
+		"ticks": 9
+	},
+	"redstone_axe": {
+		"idle": "civilcraft:item/redstone_axe",
 		"motion": "axe",
 		"swing": "whack",
 		"ticks": 9
@@ -330,6 +726,12 @@
 		"motion": "staff",
 		"swing": "stab",
 		"ticks": 8
+	},
+	"resin_axe": {
+		"idle": "civilcraft:item/resin_axe",
+		"motion": "axe",
+		"swing": "whack",
+		"ticks": 9
 	},
 	"return_coil": {
 		"idle": "civilcraft:item/return_coil",
@@ -367,6 +769,36 @@
 		"swing": "stab",
 		"ticks": 5
 	},
+	"sculk_axe": {
+		"idle": "civilcraft:item/sculk_axe",
+		"motion": "axe",
+		"swing": "whack",
+		"ticks": 9
+	},
+	"sculk_hoe": {
+		"idle": "civilcraft:item/sculk_hoe",
+		"motion": "scythe",
+		"swing": "whack",
+		"ticks": 10
+	},
+	"sea_lantern_axe": {
+		"idle": "civilcraft:item/sea_lantern_axe",
+		"motion": "axe",
+		"swing": "whack",
+		"ticks": 9
+	},
+	"sea_lantern_hoe": {
+		"idle": "civilcraft:item/sea_lantern_hoe",
+		"motion": "scythe",
+		"swing": "whack",
+		"ticks": 10
+	},
+	"sea_lantern_sword": {
+		"idle": "civilcraft:item/sea_lantern_sword",
+		"motion": "rapier",
+		"swing": "stab",
+		"ticks": 7
+	},
 	"seam_staff": {
 		"idle": "civilcraft:item/seam_staff",
 		"motion": "staff",
@@ -391,6 +823,12 @@
 		"swing": "whack",
 		"ticks": 9
 	},
+	"shroomlight_axe": {
+		"idle": "civilcraft:item/shroomlight_axe",
+		"motion": "axe",
+		"swing": "whack",
+		"ticks": 9
+	},
 	"signing_pen": {
 		"idle": "civilcraft:item/signing_pen",
 		"motion": "rapier",
@@ -403,11 +841,23 @@
 		"swing": "whack",
 		"ticks": 14
 	},
+	"slime_axe": {
+		"idle": "civilcraft:item/slime_axe",
+		"motion": "hammer",
+		"swing": "whack",
+		"ticks": 14
+	},
 	"smokestep_dirk": {
 		"idle": "civilcraft:item/smokestep_dirk",
 		"motion": "dagger",
 		"swing": "stab",
 		"ticks": 5
+	},
+	"snow_axe": {
+		"idle": "civilcraft:item/snow_axe",
+		"motion": "axe",
+		"swing": "whack",
+		"ticks": 9
 	},
 	"sovereign_edge": {
 		"idle": "civilcraft:item/held/sovereign_edge",
@@ -460,8 +910,20 @@
 		"swing": "stab",
 		"ticks": 8
 	},
+	"terracotta_axe": {
+		"idle": "civilcraft:item/terracotta_axe",
+		"motion": "axe",
+		"swing": "whack",
+		"ticks": 9
+	},
 	"the_gavel": {
 		"idle": "civilcraft:item/held/the_gavel",
+		"motion": "hammer",
+		"swing": "whack",
+		"ticks": 14
+	},
+	"tuff_axe": {
+		"idle": "civilcraft:item/tuff_axe",
 		"motion": "hammer",
 		"swing": "whack",
 		"ticks": 14
@@ -498,6 +960,12 @@
 		"motion": "polearm",
 		"swing": "stab",
 		"ticks": 12
+	},
+	"warped_axe": {
+		"idle": "civilcraft:item/warped_axe",
+		"motion": "axe",
+		"swing": "whack",
+		"ticks": 9
 	},
 	"weightless_greatsword": {
 		"idle": "civilcraft:item/weightless_greatsword",

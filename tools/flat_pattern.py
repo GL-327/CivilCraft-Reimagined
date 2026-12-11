@@ -1,12 +1,12 @@
-"""Pattern gear icons: vanilla's iron sword, tools and armour, with the iron recoloured from each material's own block texture.
-The wooden handles stay as vanilla drew them; the darkest iron tone becomes a dark outline in the material's colour."""
+"""Pattern gear armour icons: vanilla's iron armour, with the iron recoloured from each material's own block texture.
+The weapons and tools are 3D models (tools/models_pattern.py). The darkest iron tone becomes a dark outline in the material's colour."""
 
 import colorsys
 
 from flat import icon
 from pattern_mats import MATS, block, vanilla
 
-PIECES = ('helmet', 'chestplate', 'leggings', 'boots', 'sword', 'axe', 'pickaxe', 'shovel', 'hoe')
+PIECES = ('helmet', 'chestplate', 'leggings', 'boots')
 METAL = 'ABCDEF'
 WOOD = 'abcdefghij'
 

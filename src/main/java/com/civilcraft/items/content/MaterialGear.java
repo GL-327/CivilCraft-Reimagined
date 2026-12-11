@@ -32,7 +32,8 @@ import net.minecraft.world.item.Items;
 /**
  * Pattern gear. The copies keep the old gear patterns, and a pattern takes whatever block it is fed: a chestplate of crying
  * obsidian is as easy to make as one of iron. Some of the block stays in the piece, so each one carries a small passive.
- * Every material makes a helmet, chestplate, leggings, boots, sword, axe, pickaxe, shovel and hoe in the vanilla shapes.
+ * Every material makes a helmet, chestplate, leggings, boots, sword, axe, pickaxe, shovel and hoe in the vanilla shapes. The
+ * weapons and tools are 3D models from tools/models_pattern.py, picked up by their ids.
  */
 public final class MaterialGear {
 	private record Mat(String id, String name, String block, int tier, int color, String perk, Stat stat, int amount, When when, Strike strike) {
@@ -119,7 +120,7 @@ public final class MaterialGear {
 		double scale = 1 + 0.6 * mat.tier;
 		for (int i = 0; i < 4; i++) {
 			String id = mat.id + "_" + PIECE[i];
-			item(mat, id, mat.name + " " + PIECE_NAME[i], KIND[i], Look.of(LEATHER[i]).armor(ArmorLook.LEATHER).worn(mat.id),
+			item(mat, id, mat.name + " " + PIECE_NAME[i], KIND[i], Look.of(LEATHER[i]).armor(ArmorLook.LEATHER).worn(mat.id).model("flat/" + id),
 				HEALTH, (int) Math.round(ARMOUR[i][0] * scale), DEFENSE, (int) Math.round(ARMOUR[i][1] * scale))
 				.ability(GearPerks.worn(mat.perk, id, mat.when, mat.stat, mat.amount))
 				.register();
@@ -160,7 +161,7 @@ public final class MaterialGear {
 	private static CustomItem item(Mat mat, String id, String name, ItemKind kind, Look look, Object... stats) {
 		ItemTags.file("Copy pattern stock", id);
 		return CustomItem.of(id, name, kind, RARITY[mat.tier])
-			.look(look.model("flat/" + id))
+			.look(look)
 			.stats(stats)
 			.lore("&7A copy's gear pattern, pressed from " + mat.name.toLowerCase(java.util.Locale.ROOT) + ".")
 			.tier(mat.tier)

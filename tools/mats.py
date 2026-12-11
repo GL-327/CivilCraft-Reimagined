@@ -1658,7 +1658,16 @@ def write_all(folder=OUT):
                 f.write('\n')
         else:
             Image.fromarray(render(name), 'RGBA').save(path)
+    # A model may only draw from one texture atlas. These also go to textures/block for models whose other parts are vanilla
+    # block textures (Daniel's pickaxe), as civilcraft:block/<name>.
+    block = os.path.join(os.path.dirname(os.path.dirname(folder)), 'block')
+    os.makedirs(block, exist_ok=True)
+    for name in BLOCK_COPIES:
+        Image.fromarray(render(name), 'RGBA').save(os.path.join(block, name + '.png'))
     return len(NAMES)
+
+
+BLOCK_COPIES = ('enamel_trans_blue', 'enamel_trans_pink', 'enamel_white')
 
 
 def contact_sheet(path, columns=12, cell=96):

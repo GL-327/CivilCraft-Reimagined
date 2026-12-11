@@ -1,6 +1,0 @@
-{
-	"parent": "minecraft:item/generated",
-	"textures": {
-		"layer0": "civilcraft:item/flat/gilded_blackstone_sword"
-	}
-}

@@ -4,9 +4,9 @@
 		"t1": "minecraft:block/stripped_dark_oak_log_top",
 		"t2": "minecraft:block/gold_block",
 		"particle": "minecraft:block/stripped_dark_oak_log",
-		"t3": "civilcraft:item/mat/enamel_trans_blue",
-		"t4": "civilcraft:item/mat/enamel_trans_pink",
-		"t5": "civilcraft:item/mat/enamel_white"
+		"t3": "civilcraft:block/enamel_trans_blue",
+		"t4": "civilcraft:block/enamel_trans_pink",
+		"t5": "civilcraft:block/enamel_white"
 	},
 	"elements": [
 		{
