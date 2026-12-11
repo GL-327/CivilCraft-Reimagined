@@ -463,6 +463,8 @@ ENAMEL = {
     'cyan': (0x0C4850, 0x14707C, 0x20A0AE, 0x48CCD8), 'light_blue': (0x1A5C8C, 0x2C84BC, 0x4CAAE0, 0x84D0F8),
     'blue': (0x0E1E58, 0x1A3490, 0x2C52C4, 0x5278E8), 'purple': (0x3A1062, 0x5A1C94, 0x7E30C4, 0xA450E8),
     'magenta': (0x6E1068, 0x9C1C94, 0xCC30C0, 0xEC66E4), 'pink': (0x8E3A62, 0xBC5A88, 0xE07CAC, 0xF8A8CC),
+    # The trans flag's own blue and pink, for Daniel's pickaxe.
+    'trans_blue': (0x2A86B8, 0x3FA8DE, 0x5BCEFA, 0x9AE2FF), 'trans_pink': (0xB0607A, 0xD8849A, 0xF5A9B8, 0xFFD0DA),
 }
 for _name, _hex in ENAMEL.items():
     mat('enamel_' + _name, band=0.24)(lambda g, h=_hex: enamel(g, cols(*h)))
