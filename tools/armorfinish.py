@@ -1,7 +1,10 @@
 """What every armour set gets after its spec has painted it, so the whole wardrobe reads as one family.
 
 cover(suit)       fills the cut-away parts of the chestplate, leggings and boots with a quilted under-layer in the set's own
-                  darkest tones, so the pieces keep the vanilla outline: full torso, sleeves to the wrist, legs to the boot top.
+                  darkest tones, inside the outline every set shares: a torso, shoulder plates and bracers, legs to the boot top.
+shape(suit)       cuts every piece to that outline and shades it for depth. The armour model is the player's own boxes blown up,
+                  so a full sleeve or boot reads as a block: the elbow, the hand, the shin and the chest above the belt are left
+                  open, the chestplate's sides pull in at the waist and every plate darkens towards its edges as if it curved.
 head(suit)        the helmet as a head, like a skull worn on the head: the head and hat faces of the sheet on two cubes, the
                   openings filled with shadow and the eyes lit in the set's brightest colour.
 colour(suit)      the colour the chestplate, leggings and boots are dyed in the inventory: they show as the vanilla leather
@@ -72,8 +75,14 @@ def palette(suit):
 
 
 # The vanilla outline of each piece. Rows run from the top of the sheet; anything below the range is left as the spec drew it.
-COVER = (('body', 'rflbt', (0, 12)), ('arm', 'rflbt', (0, 10)), ('waist', 'rflb', (7, 12)), ('leg', 'rflb', (0, 10)),
-         ('foot', 'rflbu', (7, 12)))
+COVER = (('body', 'rflbt', (0, 10)), ('arm', 'rflbt', (0, 5)), ('arm', 'rflb', (8, 11)), ('waist', 'rflb', (7, 12)),
+         ('leg', 'rflb', (0, 10)), ('foot', 'rflbu', (7, 12)))
+# What shape() opens up: rows of the side faces, and whole faces. The elbow and hand, the shin above the boot, the chest above
+# the belt.
+OPEN = (('arm', (5, 8)), ('arm', (11, 12)), ('waist', (0, 7)), ('foot', (0, 7)))
+OPEN_FACES = (('arm', 'u'), ('waist', 't'), ('foot', 't'))
+# Front and back of the torso, darker towards the sides as if the plate curved round the chest.
+CURVE = (0.8, 0.92, 1.0, 1.06, 1.06, 1.0, 0.92, 0.8)
 
 
 def cover(suit):
@@ -93,6 +102,75 @@ def cover(suit):
                     # Quilting: a seam every third row and a stitch every fourth pixel, staggered from row to row.
                     stitched = y % 3 == 2 or (x + (y // 3) * 2) % 4 == 3
                     part.put(face, x, y, seam if stitched else pad)
+
+
+def _scale(part, face, x, y, k):
+    c = part.get(face, x, y)
+    if c[3] > 0:
+        part.put(face, x, y, _mul(c, k))
+
+
+def _rows(part, face, rows, k):
+    w, h = part.size(face)
+    for y in rows:
+        if 0 <= y < h:
+            for x in range(w):
+                _scale(part, face, x, y, k)
+
+
+def shape(suit):
+    for part_name, (y0, y1) in OPEN:
+        part = getattr(suit, part_name)
+        for face in 'rflb':
+            w, _ = part.size(face)
+            for y in range(y0, y1):
+                for x in range(w):
+                    part.put(face, x, y, None)
+    for part_name, face in OPEN_FACES:
+        part = getattr(suit, part_name)
+        w, h = part.size(face)
+        for y in range(h):
+            for x in range(w):
+                part.put(face, x, y, None)
+    body = suit.body
+    # The waist pulls in: the outer columns of the front and back and the sides open for the last two rows.
+    for face in 'fb':
+        for y in (10, 11):
+            for x in (0, 7):
+                body.put(face, x, y, None)
+    for face in 'rl':
+        for y in (10, 11):
+            for x in range(4):
+                body.put(face, x, y, None)
+    for face in 'fb':
+        for y in range(12):
+            for x in range(8):
+                _scale(body, face, x, y, CURVE[x] * (0.88 if y >= 8 and x in (1, 6) else 1.0))
+    for face in 'rl':
+        for y in range(12):
+            for x in range(4):
+                _scale(body, face, x, y, 0.86 if y < 2 or y >= 8 else 0.92)
+    # Shoulder plates: a lit top edge and a dark lip where they end. Bracers: lit top, dark cuff.
+    arm = suit.arm
+    for face in 'rflb':
+        _rows(arm, face, (0,), 1.1)
+        _rows(arm, face, (4,), 0.7)
+        _rows(arm, face, (8,), 1.12)
+        _rows(arm, face, (10,), 0.78)
+        for y in range(12):
+            for x in (0, 3):
+                _scale(arm, face, x, y, 0.9)
+    # The belt and the boot cuffs catch the light on top and shade underneath.
+    for face in 'rflb':
+        _rows(suit.waist, face, (7,), 1.1)
+        _rows(suit.waist, face, (11,), 0.82)
+        _rows(suit.foot, face, (7,), 1.12)
+        _rows(suit.foot, face, (11,), 0.8)
+    for face in 'fb':
+        for y in range(12):
+            for x in (0, 3):
+                _scale(suit.leg, face, x, y, 0.88)
+                _scale(suit.foot, face, x, y, 0.9)
 
 
 def _painted(part):

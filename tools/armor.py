@@ -623,6 +623,7 @@ def build(name):
         REGISTRY[name](suit)
         import armorfinish
         armorfinish.cover(suit)
+        armorfinish.shape(suit)
         return suit, suit.images(), suit.wings()
     except Exception as error:
         hint = ' (old painter spec, not rewritten yet)' if not suit.ramps else ''

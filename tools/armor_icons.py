@@ -50,7 +50,7 @@ def sample(name, piece):
     if piece == 'chestplate':
         return face(first, 20, 20, 8, 12)
     if piece == 'boots':
-        return pair(face(first, 4, 26, 4, 6))
+        return pair(face(first, 4, 27, 4, 5))
     second = os.path.join(WORN, 'humanoid_leggings', name + '.png')
     return pair(face(Image.open(second).convert('RGBA'), 4, 20, 4, 12)) if os.path.exists(second) else None
 
