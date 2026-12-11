@@ -287,6 +287,18 @@ class Model:
 
     # Boxes
 
+    def mirror_x(self):
+        """Flips the model across its middle, left for right. Axes and hoes are built with the head on +X; vanilla holds them
+        with the head on -X, blade towards the crosshair, so their helpers flip them once built."""
+        for element in self.elements:
+            lo, hi = element['from'], element['to']
+            lo[0], hi[0] = 16 - hi[0], 16 - lo[0]
+            if element['turn']:
+                axis, angle, origin = element['turn']
+                origin = [16 - origin[0]] + list(origin[1:])
+                element['turn'] = (axis, angle if axis == 'x' else -angle, origin)
+        return self
+
     def box(self, x0, y0, z0, x1, y1, z1, tex, turn=None, glow=False, uv=None):
         """A box from one corner to the other. turn is (axis, degrees, origin); glow makes it shine in the dark."""
         lo = [min(x0, x1), min(y0, y1), min(z0, z1)]
@@ -1072,6 +1084,7 @@ def battleaxe(name, head, shaft, trim, accent=None, glow=None, length=28, style=
             m.blade(top + 1.2, top + 4.6, 1.8, 0.6, 1.3, head, steps=3)
         if glow:
             m.gem(8, cy, 2.3, 2.7 if style != 'hammer' else 6.4 * size, glow, glow=True)
+        m.mirror_x()
 
     model(name, grip=(8, 0.5))(spec)
 
@@ -1187,6 +1200,7 @@ def toolaxe(name, head, shaft, trim, accent=None, glow=None, length=22, style='h
         m.bar(6.2, cy - h * 0.7, 9.8, cy + h * 0.7, 0.7, 2.9, trim).bar(6.2, cy + h * 0.7, 9.8, cy - h * 0.7, 0.7, 2.9, trim)
         if glow:
             m.gem(8.8 + w * 0.3, cy, 1.6, 2.1, glow, glow=True)
+        m.mirror_x()
 
     model(name, grip=(8, 1))(spec)
 
@@ -1211,6 +1225,7 @@ def hoe(name, head, shaft, trim, accent=None, glow=None, length=24, style='hoe')
                 m.path([(x, y + 0.9) for x, y in points[:4]], 0.6, 1.3, accent)
         if glow:
             m.gem(8, top - 0.9, 1.7, 2.9, glow, glow=True)
+        m.mirror_x()
 
     model(name, grip=(8, 1))(spec)
 
