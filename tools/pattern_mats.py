@@ -31,3 +31,65 @@ def tones(base, count=5):
         rr, gg, bb = colorsys.hsv_to_rgb(h, max(0.0, min(1.0, ss)), max(0.0, min(1.0, vv)))
         out.append('%02X%02X%02X' % (round(rr * 255), round(gg * 255), round(bb * 255)))
     return out
+
+
+# The vanilla block (or item) texture each material is drawn from, where its name alone does not find it.
+TEXTURE = {
+    'mud': 'block/packed_mud', 'basalt': 'block/basalt_side', 'deepslate': 'block/cobbled_deepslate', 'bone': 'block/bone_block_side',
+    'hay': 'block/hay_block_side', 'kelp': 'block/dried_kelp_side', 'cactus': 'block/cactus_side', 'pumpkin': 'block/pumpkin_side',
+    'snow': 'block/snow', 'cherry': 'block/cherry_planks', 'bamboo': 'block/bamboo_block', 'mangrove': 'block/mangrove_planks',
+    'pale_oak': 'block/pale_oak_planks', 'crimson': 'block/crimson_stem', 'warped': 'block/warped_stem', 'quartz': 'block/quartz_block_side',
+    'purpur': 'block/purpur_block', 'magma': 'block/magma', 'nether_brick': 'block/nether_bricks', 'red_nether_brick': 'block/red_nether_bricks',
+    'copper': 'block/copper_block', 'amethyst': 'block/amethyst_block', 'lapis': 'block/lapis_block', 'redstone': 'block/redstone_block',
+    'coal': 'block/coal_block', 'slime': 'block/slime_block', 'honeycomb': 'block/honeycomb_block', 'resin': 'block/resin_block',
+    'emerald': 'block/emerald_block', 'honey': 'block/honey_block_side', 'echo': 'item/echo_shard',
+    'ancient_debris': 'block/ancient_debris_side', 'dragon': 'block/dragon_egg',
+}
+
+_JAR = []
+
+
+def vanilla(path):
+    """A vanilla texture (path under textures/, no .png) as 16 wide RGBA, the first frame of an animated strip; None if missing."""
+    import glob
+    import io
+    import os
+    import zipfile
+    from PIL import Image
+    if not _JAR:
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        jars = [j for j in sorted(glob.glob(os.path.join(root, '.gradle', 'loom-cache', 'minecraftMaven', 'net', 'minecraft',
+                                                         'minecraft-merged-*', '*', '*.jar'))) if 'sources' not in j]
+        for jar in jars:
+            z = zipfile.ZipFile(jar)
+            if 'assets/minecraft/textures/item/iron_sword.png' in z.namelist():
+                _JAR.append(z)
+                break
+        if not _JAR:
+            raise SystemExit('no Minecraft jar with textures in .gradle/loom-cache; build once first')
+    name = 'assets/minecraft/textures/%s.png' % path
+    if name not in _JAR[0].namelist():
+        return None
+    img = Image.open(io.BytesIO(_JAR[0].read(name))).convert('RGBA')
+    return img.crop((0, 0, img.width, img.width))
+
+
+def block(name):
+    """The material's own block texture, quantised: (tones lightest first as hex, 16 rows of tone indexes)."""
+    from PIL import Image
+    img = vanilla(TEXTURE.get(name, 'block/' + name))
+    if img is None:
+        return tones(MATS[name]), [[(x + y) % 3 + 1 for x in range(16)] for y in range(16)]
+    # See-through pixels (slime, honey, an item texture) sit on the material's own colour.
+    back = Image.new('RGBA', img.size, tuple(int(MATS[name][i:i + 2], 16) for i in (0, 2, 4)) + (255,))
+    back.alpha_composite(img)
+    img = back.resize((16, 16))
+    px = [img.getpixel((x, y))[:3] for y in range(16) for x in range(16)]
+    order = sorted(range(256), key=lambda i: -(0.3 * px[i][0] + 0.59 * px[i][1] + 0.11 * px[i][2]))
+    groups = [order[i * 256 // 5:(i + 1) * 256 // 5] for i in range(5)]
+    out, index = [], [0] * 256
+    for g, members in enumerate(groups):
+        out.append('%02X%02X%02X' % tuple(sum(px[i][c] for i in members) // len(members) for c in range(3)))
+        for i in members:
+            index[i] = g
+    return out, [index[y * 16:(y + 1) * 16] for y in range(16)]
