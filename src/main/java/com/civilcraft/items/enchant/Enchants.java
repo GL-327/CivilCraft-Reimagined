@@ -205,6 +205,7 @@ public final class Enchants {
 		ArmorEnchants.init();
 		ToolEnchants.init();
 		ModEnchants.init();
+		CustomEnchantSupport.init();
 		EnchantingLectern.init();
 		Librarian.init();
 	}

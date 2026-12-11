@@ -2,6 +2,7 @@ package com.civilcraft.items;
 
 import com.civilcraft.CivilCraft;
 import com.civilcraft.core.Tasks;
+import com.civilcraft.core.Tester;
 import com.civilcraft.core.hud.ActionBar;
 import com.civilcraft.core.text.Txt;
 import com.civilcraft.drius.Drius;
@@ -81,6 +82,7 @@ public final class Abilities {
 		ServerLifecycleEvents.SERVER_STARTED.register(server -> Tasks.every(PASSIVE_PERIOD, Abilities::passives));
 		ServerPlayerEvents.LEAVE.register(player -> COOLDOWNS.remove(player.getUUID()));
 		ServerLifecycleEvents.SERVER_STOPPED.register(server -> COOLDOWNS.clear());
+		Tester.onEnable(player -> COOLDOWNS.remove(player.getUUID()));
 	}
 
 	/**
@@ -125,6 +127,9 @@ public final class Abilities {
 
 	/** Seconds until the ability can be used again, 0 when ready. */
 	public static double cooldownLeft(ServerPlayer player, CustomItem item, Ability ability) {
+		if (Tester.isActive(player)) {
+			return 0;
+		}
 		Map<String, Long> cooldowns = COOLDOWNS.get(player.getUUID());
 		long ready = cooldowns == null ? 0 : cooldowns.getOrDefault(key(item, ability), 0L);
 		return Math.max(0, ready - Tasks.tick()) / 20.0;
@@ -180,7 +185,8 @@ public final class Abilities {
 		Ability ability = use.ability();
 		boolean passive = use.trigger() == Trigger.PASSIVE;
 		boolean tell = use.trigger().isClick();
-		if (!passive) {
+		boolean tester = Tester.isActive(player);
+		if (!passive && !tester) {
 			double left = cooldownLeft(player, use.item(), ability);
 			if (left > 0) {
 				if (tell) {
@@ -210,10 +216,10 @@ public final class Abilities {
 				listener.accept(use);
 			}
 		}
-		if (ability.mana() > 0 && Mana.spend(player, manaCost(player, ability))) {
+		if (!tester && ability.mana() > 0 && Mana.spend(player, manaCost(player, ability))) {
 			ActionBar.flash(player, Txt.of("&b-" + Txt.num(manaCost(player, ability)) + " Mana &7(" + ability.name() + ")"), FEEDBACK_TICKS);
 		}
-		if (ability.cooldownTicks() > 0) {
+		if (!tester && ability.cooldownTicks() > 0) {
 			int ticks = (int) Math.round(ability.cooldownTicks() * cooldownFactor.applyAsDouble(player, use.item()));
 			COOLDOWNS.computeIfAbsent(player.getUUID(), id -> new HashMap<>()).put(key(use.item(), ability), Tasks.tick() + ticks);
 			// Shows the sweep on the item in the hotbar; the real cooldown is the one above.
@@ -259,6 +265,6 @@ public final class Abilities {
 
 	/** The ability's mana cost for this player, after the pet perks and the reforge that make casting cheaper. */
 	private static double manaCost(ServerPlayer player, Ability ability) {
-		return ability.mana() * PetPerks.manaCostFactor(player) * ReforgeEffects.manaCostFactor(player);
+		return Tester.isActive(player) ? 0 : ability.mana() * PetPerks.manaCostFactor(player) * ReforgeEffects.manaCostFactor(player);
 	}
 }

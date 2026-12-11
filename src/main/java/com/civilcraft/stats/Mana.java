@@ -1,6 +1,7 @@
 package com.civilcraft.stats;
 
 import com.civilcraft.core.Tasks;
+import com.civilcraft.core.Tester;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
@@ -24,6 +25,7 @@ public final class Mana {
 		ServerPlayerEvents.AFTER_RESPAWN.register((oldPlayer, newPlayer, alive) -> CURRENT.remove(newPlayer.getUUID()));
 		ServerPlayerEvents.LEAVE.register(player -> CURRENT.remove(player.getUUID()));
 		ServerLifecycleEvents.SERVER_STOPPED.register(server -> CURRENT.clear());
+		Tester.onEnable(player -> CURRENT.put(player.getUUID(), max(player)));
 	}
 
 	public static double max(ServerPlayer player) {
@@ -32,12 +34,18 @@ public final class Mana {
 
 	public static double current(ServerPlayer player) {
 		double max = max(player);
+		if (Tester.isActive(player)) {
+			return max;
+		}
 		double value = CURRENT.getOrDefault(player.getUUID(), max);
 		return Math.min(value, max);
 	}
 
 	/** Takes the mana and returns true, or returns false and takes nothing if there is not enough. */
 	public static boolean spend(ServerPlayer player, double amount) {
+		if (Tester.isActive(player)) {
+			return true;
+		}
 		double value = current(player);
 		if (value < amount) {
 			return false;

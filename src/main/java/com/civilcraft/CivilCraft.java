@@ -4,6 +4,7 @@ import com.civilcraft.assistant.Assistant;
 import com.civilcraft.bestiary.Bestiary;
 import com.civilcraft.collections.Collecting;
 import com.civilcraft.core.Core;
+import com.civilcraft.core.Tester;
 import com.civilcraft.core.admin.Admin;
 import com.civilcraft.drius.Drius;
 import com.civilcraft.fishing.Angler;
@@ -15,6 +16,7 @@ import com.civilcraft.items.pet.PetFinds;
 import com.civilcraft.level.PlayerLevels;
 import com.civilcraft.mobs.Mobs;
 import com.civilcraft.mobs.Nameplates;
+import com.civilcraft.mobs.SpawnCommand;
 import com.civilcraft.mobs.boss.BossFight;
 import com.civilcraft.orders.Orders;
 import com.civilcraft.mobs.example.BarrowBrute;
@@ -55,10 +57,12 @@ public class CivilCraft implements ModInitializer {
 	public void onInitialize() {
 		Core.init();
 		Admin.init();
+		Tester.init();
 		SceneVfx.init();
 		Economy.init();
 		Damage.init();
 		Mobs.init();
+		SpawnCommand.init();
 		Nameplates.init();
 		BossFight.init();
 		BarrowBrute.init();

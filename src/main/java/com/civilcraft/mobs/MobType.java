@@ -1,6 +1,8 @@
 package com.civilcraft.mobs;
 
+import com.civilcraft.stats.damage.CombatMath;
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.Collections;
 import java.util.EnumMap;
 import java.util.HashMap;
@@ -11,6 +13,8 @@ import java.util.function.Function;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.ai.attributes.DefaultAttributes;
 import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.scores.TeamColor;
 import org.jspecify.annotations.Nullable;
@@ -39,7 +43,8 @@ public final class MobType {
 	private String name;
 	private Family family;
 	private int level = 1;
-	private double maxHp = 100;
+	/** Explicit max HP override, or <= 0 to derive directly from the base mob's vanilla max health. */
+	private double maxHp;
 	private double damage;
 	private double defense;
 	private double speed = 1;
@@ -68,6 +73,11 @@ public final class MobType {
 
 	public static @Nullable MobType byId(@Nullable String id) {
 		return id == null ? null : BY_ID.get(id);
+	}
+
+	/** Every custom CivilCraft mob type defined so far. */
+	public static Collection<MobType> all() {
+		return Collections.unmodifiableCollection(BY_ID.values());
 	}
 
 	public MobType name(String displayName) {
@@ -147,7 +157,7 @@ public final class MobType {
 	}
 
 	public MobProfile profile() {
-		return new MobProfile(id, family, level, 0, maxHp, damage, defense);
+		return new MobProfile(id, family, level, 0, maxHp(), damage, defense);
 	}
 
 	public String id() {
@@ -160,6 +170,35 @@ public final class MobType {
 
 	public String name() {
 		return name;
+	}
+
+	public Family family() {
+		return family;
+	}
+
+	public int level() {
+		return level;
+	}
+
+	public double maxHp() {
+		if (maxHp > 0) {
+			return maxHp;
+		}
+		if (DefaultAttributes.hasSupplier(entityType)) {
+			double vanilla = DefaultAttributes.getSupplier(entityType).getBaseValue(Attributes.MAX_HEALTH);
+			if (vanilla > 0) {
+				return vanilla * CombatMath.HP_PER_VANILLA;
+			}
+		}
+		return 100;
+	}
+
+	public double damage() {
+		return damage;
+	}
+
+	public double defense() {
+		return defense;
 	}
 
 	public double speed() {

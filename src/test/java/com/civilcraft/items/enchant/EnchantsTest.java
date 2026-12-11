@@ -13,9 +13,11 @@ import com.civilcraft.items.TestItems;
 import com.civilcraft.items.content.ItemContent;
 import com.civilcraft.items.enchant.Enchants.Outcome;
 import com.civilcraft.slayer.Slayers;
+import com.mojang.brigadier.CommandDispatcher;
 import java.util.EnumSet;
 import java.util.Map;
 import java.util.Set;
+import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import org.junit.jupiter.api.BeforeAll;
@@ -159,5 +161,19 @@ class EnchantsTest {
 		assertEquals(2, StackEnchants.level(sword, "ember_edge"));
 		assertEquals(0, StackEnchants.level(sword, "sharpness"));
 		assertEquals(0, StackEnchants.level(ItemStack.EMPTY, "ember_edge"));
+	}
+
+	@Test
+	void customEnchantsMergeCleanlyIntoSlashEnchantDispatcher() {
+		CommandDispatcher<CommandSourceStack> dispatcher = new CommandDispatcher<>();
+		CustomEnchantSupport.registerCustomEnchants(dispatcher);
+		var enchantRoot = dispatcher.getRoot().getChild("enchant");
+		assertNotNull(enchantRoot);
+		var targets = enchantRoot.getChild("targets");
+		assertNotNull(targets);
+		for (Enchant enchant : Enchants.custom()) {
+			assertNotNull(targets.getChild("civilcraft:" + enchant.id()), "missing civilcraft:" + enchant.id());
+			assertNotNull(targets.getChild(enchant.id()), "missing " + enchant.id());
+		}
 	}
 }

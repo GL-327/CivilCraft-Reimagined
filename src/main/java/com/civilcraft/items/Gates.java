@@ -1,6 +1,7 @@
 package com.civilcraft.items;
 
 import com.civilcraft.CivilCraft;
+import com.civilcraft.core.Tester;
 import java.util.HashMap;
 import java.util.LinkedHashSet;
 import java.util.Map;
@@ -40,6 +41,9 @@ public final class Gates {
 	}
 
 	public static boolean open(ServerPlayer player, Recipe.Gate gate) {
+		if (Tester.isActive(player)) {
+			return true;
+		}
 		Provider provider = PROVIDERS.get(gate.type());
 		return provider != null && provider.check.test(player, gate.arg());
 	}

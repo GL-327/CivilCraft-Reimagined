@@ -1,6 +1,7 @@
 package com.civilcraft.items.ability.slayer;
 
 import com.civilcraft.core.Tasks;
+import com.civilcraft.core.Tester;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -52,7 +53,11 @@ public final class PlayerState<T> {
 	}
 
 	public T get(ServerPlayer player) {
-		return values.computeIfAbsent(player.getUUID(), id -> fresh.get());
+		T value = values.computeIfAbsent(player.getUUID(), id -> fresh.get());
+		if (value instanceof Cooldown cooldown) {
+			cooldown.owner = player.getUUID();
+		}
+		return value;
 	}
 
 	public @Nullable T peek(UUID player) {
@@ -81,18 +86,23 @@ public final class PlayerState<T> {
 
 	/** A deadline on the server tick clock. */
 	public static final class Cooldown {
+		private @Nullable UUID owner;
 		private long until;
 
 		public boolean ready() {
-			return Tasks.tick() >= until;
+			return (owner != null && Tester.isActive(owner)) || Tasks.tick() >= until;
 		}
 
 		public void start(int ticks) {
+			if (owner != null && Tester.isActive(owner)) {
+				until = 0;
+				return;
+			}
 			until = Tasks.tick() + ticks;
 		}
 
 		public long left() {
-			return Math.max(0, until - Tasks.tick());
+			return (owner != null && Tester.isActive(owner)) ? 0 : Math.max(0, until - Tasks.tick());
 		}
 	}
 }

@@ -3,16 +3,20 @@ package com.civilcraft.items;
 import com.civilcraft.core.text.Txt;
 import com.civilcraft.stats.Stat;
 import com.civilcraft.stats.StatMap;
+import com.civilcraft.stats.damage.CombatMath;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.function.Function;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.component.ItemAttributeModifiers;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -123,6 +127,97 @@ public final class Tooltips {
 		out.add(Txt.of(""));
 		abilities(profile, false, out);
 		return out;
+	}
+
+	/** Reforge prefix, vanilla item display name and stars painted in CivilCraft's rarity colour. */
+	static Component vanillaName(ItemStack stack, CustomItem profile) {
+		ItemData data = ItemData.of(stack);
+		String reforge = data.reforge();
+		String baseName = stack.getItem().getName(stack).getString();
+		String text = (reforge == null ? "" : title(reforge) + " ") + baseName;
+		Component name = profile.rarity().paint(text, false);
+		if (data.stars() > 0) {
+			name = Txt.of("").copy().append(name).append(Txt.of(" &#e8b04a" + "✪".repeat(Math.min(5, data.stars()))));
+		}
+		return name;
+	}
+
+	/** Full CivilCraft-styled tooltip lines for vanilla gear: base Damage/Defense + bonus stats, enchants, abilities and rarity footer. */
+	static List<Component> vanillaLines(ItemStack stack, CustomItem profile) {
+		List<Component> lines = new ArrayList<>();
+		List<Component> statLines = new ArrayList<>();
+		vanillaStats(stack, profile, statLines);
+		appendSection(lines, statLines);
+
+		List<Component> enchantLines = new ArrayList<>();
+		enchants(stack, enchantLines);
+		appendSection(lines, enchantLines);
+
+		List<Component> abilityLines = new ArrayList<>();
+		abilities(profile, false, abilityLines);
+		appendSection(lines, abilityLines);
+
+		List<Component> footer = List.of(profile.rarity().paint(profile.rarity().label() + " " + profile.kind().footer(), true));
+		appendSection(lines, footer);
+		return lines;
+	}
+
+	private static void appendSection(List<Component> target, List<Component> part) {
+		if (part.isEmpty()) {
+			return;
+		}
+		if (!target.isEmpty()) {
+			target.add(Txt.of(""));
+		}
+		target.addAll(part);
+	}
+
+	private static void vanillaStats(ItemStack stack, CustomItem profile, List<Component> out) {
+		StatMap base = new StatMap();
+		base.addAll(profile.stats());
+		ItemAttributeModifiers attrs = stack.getOrDefault(DataComponents.ATTRIBUTE_MODIFIERS, ItemAttributeModifiers.EMPTY);
+		EquipmentSlot slot = profile.kind().slot();
+		if (slot == EquipmentSlot.MAINHAND) {
+			double attackAttr = attrs.compute(Attributes.ATTACK_DAMAGE, 1.0, slot);
+			double dmg = CombatMath.vanillaWeaponDamage(attackAttr);
+			if (dmg > 0) {
+				base.add(Stat.DAMAGE, dmg);
+			}
+		} else {
+			double armor = attrs.compute(Attributes.ARMOR, 0.0, slot);
+			double toughness = attrs.compute(Attributes.ARMOR_TOUGHNESS, 0.0, slot);
+			double def = CombatMath.armorDefense(armor, toughness);
+			if (def > 0) {
+				base.add(Stat.DEFENSE, def);
+			}
+		}
+		StatMap total = new StatMap();
+		total.addAll(base);
+		// Include any reforge or enchant bonuses cleanly on top of the base stats.
+		StatMap withMods = ItemStats.of(stack, profile);
+		for (Stat stat : Stat.values()) {
+			double delta = withMods.get(stat) - profile.stats().get(stat);
+			if (delta != 0) {
+				total.add(stat, delta);
+			}
+		}
+		for (Stat stat : Stat.values()) {
+			double value = total.get(stat);
+			double bonus = value - base.get(stat);
+			if (value == 0 && bonus == 0) {
+				continue;
+			}
+			String color = hex(stat.color());
+			String line = color + stat.symbol() + " &7" + stat.displayName() + ": " + color + signed(stat, value);
+			if (bonus != 0) {
+				line += " &#8c9eda(" + signed(stat, bonus) + ")";
+			}
+			out.add(Txt.of(line));
+		}
+		int kills = ItemData.of(stack).kills();
+		if (kills > 0) {
+			out.add(Txt.of("&7Kills: &f" + Txt.num(kills)));
+		}
 	}
 
 	private static void stats(ItemStack stack, CustomItem item, List<Component> out) {

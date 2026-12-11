@@ -1,6 +1,7 @@
 package com.civilcraft.items.ability.signature;
 
 import com.civilcraft.core.Tasks;
+import com.civilcraft.core.Tester;
 import com.civilcraft.core.hud.ActionBar;
 import com.civilcraft.core.text.Txt;
 import com.civilcraft.items.Abilities;
@@ -96,6 +97,14 @@ public final class Beams {
 
 	public static void init() {
 		ServerLifecycleEvents.SERVER_STARTED.register(server -> Tasks.every(PULSE_TICKS, Beams::tick));
+		Tester.onEnable(player -> {
+			State state = STATES.peek(player.getUUID());
+			if (state != null) {
+				state.heat = 0;
+				state.lockUntil = 0;
+				state.overclockUntil = 0;
+			}
+		});
 	}
 
 	/** Damage multiplier after channelling the same target for {@code seconds}: +10% per second, at most +50%. */
@@ -117,11 +126,12 @@ public final class Beams {
 		ServerPlayer player = use.player();
 		Spec spec = SPECS.get(use.item().id());
 		State state = STATES.get(player);
-		if (Tasks.tick() < state.lockUntil) {
+		boolean tester = Tester.isActive(player);
+		if (!tester && Tasks.tick() < state.lockUntil) {
 			ActionBar.flash(player, Txt.of("&cOverheated &7" + Txt.num(Math.ceil((state.lockUntil - Tasks.tick()) / 2.0) / 10) + "s"), 20);
 			return false;
 		}
-		if (Mana.current(player) < spec.manaPerSecond() / PULSES_PER_SECOND) {
+		if (!tester && Mana.current(player) < spec.manaPerSecond() / PULSES_PER_SECOND) {
 			ActionBar.flash(player, Txt.of("&cNot enough mana"), 20);
 			return false;
 		}
@@ -180,24 +190,30 @@ public final class Beams {
 
 	private static void pulse(ServerPlayer player, State state, Spec spec) {
 		long now = Tasks.tick();
-		if (now < state.lockUntil) {
+		boolean tester = Tester.isActive(player);
+		if (!tester && now < state.lockUntil) {
 			end(state);
 			player.stopUsingItem();
 			return;
 		}
 		boolean over = state.overclockUntil > now;
-		if (state.overclockUntil != 0 && !over) {
+		if (!tester && state.overclockUntil != 0 && !over) {
 			state.overclockUntil = 0;
 			lockOut(player, state, OVERCLOCK_LOCKOUT_TICKS);
 			return;
 		}
-		if (!Mana.spend(player, spec.manaPerSecond() / PULSES_PER_SECOND)) {
+		if (!tester && !Mana.spend(player, spec.manaPerSecond() / PULSES_PER_SECOND)) {
 			ActionBar.flash(player, Txt.of("&cOut of mana"), 20);
 			end(state);
 			player.stopUsingItem();
 			return;
 		}
 		fire(player, state, spec, over);
+		if (tester) {
+			state.heat = 0;
+			ActionBar.flash(player, Txt.of("&d&lTESTER BEAM &7(∞ Mana / 0% Heat)"), 10);
+			return;
+		}
 		if (over) {
 			drain(player);
 		} else {

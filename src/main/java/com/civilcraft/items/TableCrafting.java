@@ -1,14 +1,22 @@
 package com.civilcraft.items;
 
 import com.civilcraft.CivilCraft;
+import com.civilcraft.core.text.Txt;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import net.minecraft.network.protocol.game.ClientboundContainerSetSlotPacket;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.util.Prediction;
+import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.AbstractContainerMenu;
+import net.minecraft.world.inventory.AbstractCraftingMenu;
 import net.minecraft.world.inventory.CraftingContainer;
+import net.minecraft.world.inventory.RecipeBookMenu;
 import net.minecraft.world.inventory.ResultContainer;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.RecipeHolder;
@@ -17,7 +25,8 @@ import org.jspecify.annotations.Nullable;
 /**
  * Grid recipes at the vanilla crafting table and in the inventory grid. Every one is also a plain vanilla recipe file
  * (data/civilcraft/recipe, written by RecipeBookFilesTest) so it shows in the recipe book, which every player has unlocked.
- * The table itself asks {@link Recipes} what the grid makes, so the amounts per slot and the gates count there as well.
+ * The table itself asks {@link Recipes} what the grid makes, so the amounts per slot and the gates count there as well,
+ * and clicking a CivilCraft recipe in the recipe book places the real per-slot amounts instead of 1 per slot.
  */
 public final class TableCrafting {
 	/** What each slot of the grid gives up for the craft being taken, between the start and the end of the take. */
@@ -46,6 +55,12 @@ public final class TableCrafting {
 		}
 		Recipe.Match match = match(player, craft);
 		ItemStack out = match == null ? ItemStack.EMPTY : CustomItems.resolve(match.recipe().result(), match.recipe().resultCount());
+		if (match == null && TAKING.get() == null) {
+			String hint = mismatchHint(player, craft);
+			if (hint != null) {
+				Txt.actionBar(player, hint);
+			}
+		}
 		if (ItemStack.matches(out, shown)) {
 			return;
 		}
@@ -81,28 +96,306 @@ public final class TableCrafting {
 	}
 
 	/** End of taking the result: vanilla took one from each slot, so the rest of what each slot owes goes now. */
-	public static void endTake(CraftingContainer craft) {
+	public static void endTake(ServerPlayer player, CraftingContainer craft) {
 		int[] need = TAKING.get();
 		TAKING.remove();
 		if (need == null) {
 			return;
 		}
+		boolean shrunkExtra = false;
 		for (int slot = 0; slot < need.length; slot++) {
 			if (need[slot] > 1) {
 				craft.removeItem(slot, need[slot] - 1);
+				shrunkExtra = true;
 			}
+		}
+		// Vanilla updated slot 0 after removing 1 per slot; re-evaluate now that the real per-slot amounts are gone.
+		if (shrunkExtra) {
+			player.containerMenu.slotsChanged(craft);
 		}
 	}
 
-	private static Recipe.@Nullable Match match(ServerPlayer player, CraftingContainer craft) {
-		ItemStack[] grid = new ItemStack[Recipe.SIZE * Recipe.SIZE];
-		Arrays.fill(grid, ItemStack.EMPTY);
-		for (int y = 0; y < craft.getHeight(); y++) {
-			for (int x = 0; x < craft.getWidth(); x++) {
-				grid[y * Recipe.SIZE + x] = craft.getItem(y * craft.getWidth() + x);
+	/**
+	 * Places a CivilCraft recipe from the vanilla recipe book using the real per-slot item counts.
+	 * Normal click places 1 craft (or +1 if the same recipe is already in the grid); shift-click places max crafts.
+	 * Returns null only if the id is not a known CivilCraft grid recipe.
+	 */
+	public static RecipeBookMenu.@Nullable PostPlaceAction placeFromBook(AbstractCraftingMenu menu, CraftingContainer craft,
+		boolean useMaxItems, boolean isCreative, RecipeHolder<?> holder, ServerLevel level, Inventory inventory) {
+		Recipe recipe = findBookRecipe(holder.id().identifier().getPath());
+		if (recipe == null) {
+			return null;
+		}
+		ServerPlayer player = inventory.player instanceof ServerPlayer sp ? sp : null;
+		int width = menu.getGridWidth();
+		int height = menu.getGridHeight();
+		Recipe.@Nullable Ingredient[] layout = layoutForGrid(recipe, width, height);
+		if (layout == null) {
+			if (player != null) {
+				Txt.actionBar(player, "&eUse a Crafting Table or /craft for this 3x3 recipe");
+			}
+			return RecipeBookMenu.PostPlaceAction.PLACE_GHOST_RECIPE;
+		}
+
+		// Compute how many crafts of this exact recipe are already sitting in the grid (so repeated clicks add +1 craft).
+		int existingCrafts = 0;
+		Recipe.Match existing = Recipes.matching(Station.GRID, to3x3(craft));
+		if (existing != null && existing.recipe() == recipe) {
+			existingCrafts = existing.maxCrafts(to3x3(craft));
+		}
+
+		// Count total items available across inventory (0..35) and current crafting grid.
+		Map<String, Integer> available = new LinkedHashMap<>();
+		for (int i = 0; i < 36; i++) {
+			countInto(available, inventory.getItem(i));
+		}
+		for (int i = 0; i < craft.getContainerSize(); i++) {
+			countInto(available, craft.getItem(i));
+		}
+
+		int maxCrafts = maxCraftsFrom(layout, available);
+		if (maxCrafts < 1) {
+			clearGridToInventory(craft, inventory);
+			if (player != null) {
+				Txt.actionBar(player, missingMessage(recipe, available));
+			}
+			return RecipeBookMenu.PostPlaceAction.PLACE_GHOST_RECIPE;
+		}
+
+		int desiredCrafts = useMaxItems ? maxCrafts : Math.min(maxCrafts, existingCrafts + 1);
+		List<ItemStack> leftovers = clearGridToInventory(craft, inventory);
+		for (int slot = 0; slot < layout.length; slot++) {
+			Recipe.Ingredient ing = layout[slot];
+			if (ing == null) {
+				continue;
+			}
+			int want = ing.count() * desiredCrafts;
+			ItemStack placed = takeFrom(ing.id(), want, leftovers, inventory);
+			craft.setItem(slot, placed);
+		}
+		for (ItemStack extra : leftovers) {
+			if (!extra.isEmpty()) {
+				inventory.placeItemBackInInventory(extra, Prediction.SERVER_ONLY);
 			}
 		}
-		Recipe.Match match = Recipes.matching(Station.GRID, grid);
+		inventory.setChanged();
+
+		if (player != null && !Gates.open(player, recipe)) {
+			String locked = firstLockedGate(player, recipe);
+			if (locked != null) {
+				Txt.actionBar(player, "&c" + displayName(recipe.result()) + " locked: &f" + locked);
+			}
+		}
+		return RecipeBookMenu.PostPlaceAction.NOTHING;
+	}
+
+	/** Matches the filename convention emitted by {@code RecipeBookFilesTest} ({@code id}, {@code id_2}, ...). */
+	static @Nullable Recipe findBookRecipe(String bookPath) {
+		Map<String, Integer> seen = new LinkedHashMap<>();
+		for (Recipe recipe : Recipes.all()) {
+			if (recipe.station() != Station.GRID || recipe.isUpgrade()) {
+				continue;
+			}
+			int idx = seen.merge(recipe.result(), 1, Integer::sum);
+			String expected = recipe.result() + (idx > 1 ? "_" + idx : "");
+			if (expected.equals(bookPath)) {
+				return recipe;
+			}
+		}
+		return null;
+	}
+
+	/** Lays out a grid recipe into a {@code width x height} array, or returns null if it does not fit. */
+	static Recipe.@Nullable Ingredient @Nullable [] layoutForGrid(Recipe recipe, int width, int height) {
+		Recipe.@Nullable Ingredient[] out = new Recipe.Ingredient[width * height];
+		if (!recipe.isShaped()) {
+			List<Recipe.Ingredient> list = recipe.ingredients();
+			if (list.size() > out.length) {
+				return null;
+			}
+			for (int i = 0; i < list.size(); i++) {
+				out[i] = list.get(i);
+			}
+			return out;
+		}
+		for (int y = 0; y < Recipe.SIZE; y++) {
+			for (int x = 0; x < Recipe.SIZE; x++) {
+				Recipe.Ingredient ing = recipe.displayCell(x, y);
+				if (ing == null) {
+					continue;
+				}
+				if (x >= width || y >= height) {
+					return null;
+				}
+				out[y * width + x] = ing;
+			}
+		}
+		return out;
+	}
+
+	/** Maximum crafts possible given per-slot needs, available stock and vanilla max stack sizes. */
+	static int maxCraftsFrom(Recipe.@Nullable Ingredient[] layout, Map<String, Integer> available) {
+		Map<String, Integer> totalNeed = new LinkedHashMap<>();
+		int capByStack = Integer.MAX_VALUE;
+		for (Recipe.Ingredient ing : layout) {
+			if (ing == null) {
+				continue;
+			}
+			totalNeed.merge(ing.id(), ing.count(), Integer::sum);
+			int maxStack = Math.max(1, CustomItems.resolve(ing.id(), 1).getMaxStackSize());
+			capByStack = Math.min(capByStack, maxStack / ing.count());
+		}
+		if (totalNeed.isEmpty() || capByStack < 1) {
+			return 0;
+		}
+		int crafts = capByStack;
+		for (Map.Entry<String, Integer> entry : totalNeed.entrySet()) {
+			int have = available.getOrDefault(entry.getKey(), 0);
+			crafts = Math.min(crafts, have / entry.getValue());
+		}
+		return Math.max(0, crafts);
+	}
+
+	private static List<ItemStack> clearGridToInventory(CraftingContainer craft, Inventory inventory) {
+		List<ItemStack> leftovers = new ArrayList<>();
+		for (int i = 0; i < craft.getContainerSize(); i++) {
+			ItemStack stack = craft.removeItemNoUpdate(i);
+			if (stack.isEmpty()) {
+				continue;
+			}
+			if (!inventory.add(stack) && !stack.isEmpty()) {
+				leftovers.add(stack);
+			}
+		}
+		return leftovers;
+	}
+
+	private static ItemStack takeFrom(String id, int want, List<ItemStack> leftovers, Inventory inventory) {
+		ItemStack built = ItemStack.EMPTY;
+		int remaining = want;
+		for (int i = 0; i < leftovers.size() && remaining > 0; i++) {
+			ItemStack stack = leftovers.get(i);
+			if (!stack.isEmpty() && id.equals(CustomItems.idOf(stack))) {
+				int take = Math.min(remaining, stack.getCount());
+				if (built.isEmpty()) {
+					built = stack.copyWithCount(take);
+				} else {
+					built.grow(take);
+				}
+				stack.shrink(take);
+				remaining -= take;
+			}
+		}
+		for (int i = 0; i < 36 && remaining > 0; i++) {
+			ItemStack stack = inventory.getItem(i);
+			if (!stack.isEmpty() && id.equals(CustomItems.idOf(stack))) {
+				int take = Math.min(remaining, stack.getCount());
+				if (built.isEmpty()) {
+					built = stack.copyWithCount(take);
+				} else {
+					built.grow(take);
+				}
+				stack.shrink(take);
+				remaining -= take;
+			}
+		}
+		return built;
+	}
+
+	private static void countInto(Map<String, Integer> totals, ItemStack stack) {
+		String id = CustomItems.idOf(stack);
+		if (id != null) {
+			totals.merge(id, stack.getCount(), Integer::sum);
+		}
+	}
+
+	private static String missingMessage(Recipe recipe, Map<String, Integer> available) {
+		Map<String, Integer> totalNeed = new LinkedHashMap<>();
+		Map<String, Integer> perSlot = new LinkedHashMap<>();
+		for (Recipe.Ingredient ing : recipe.ingredients()) {
+			totalNeed.merge(ing.id(), ing.count(), Integer::sum);
+			perSlot.merge(ing.id(), ing.count(), Math::max);
+		}
+		for (Map.Entry<String, Integer> entry : totalNeed.entrySet()) {
+			int have = available.getOrDefault(entry.getKey(), 0);
+			if (have < entry.getValue()) {
+				int slotNeed = perSlot.getOrDefault(entry.getKey(), entry.getValue());
+				String slotNote = slotNeed > 1 ? " &8(" + slotNeed + "/slot)" : "";
+				return "&e" + displayName(recipe.result()) + " &7needs &f" + entry.getValue() + "x " + displayName(entry.getKey())
+					+ slotNote + " &7(have &c" + have + "&7)";
+			}
+		}
+		return "&cNot enough ingredients for " + displayName(recipe.result());
+	}
+
+	private static @Nullable String mismatchHint(ServerPlayer player, CraftingContainer craft) {
+		ItemStack[] grid = to3x3(craft);
+		// 1. Check if counts match but a gate is locked.
+		Recipe.Match matched = Recipes.matching(Station.GRID, grid);
+		if (matched != null && !Gates.open(player, matched.recipe())) {
+			String locked = firstLockedGate(player, matched.recipe());
+			return locked == null ? null : "&c" + displayName(matched.recipe().result()) + " locked: &f" + locked;
+		}
+		// 2. Check if the player placed the exact right item types/shape with counts too low (e.g. 1 wheat instead of 32).
+		ItemStack[] inflated = new ItemStack[grid.length];
+		boolean anyNonEmpty = false;
+		for (int i = 0; i < grid.length; i++) {
+			if (grid[i].isEmpty()) {
+				inflated[i] = ItemStack.EMPTY;
+			} else {
+				anyNonEmpty = true;
+				inflated[i] = grid[i].copyWithCount(64);
+			}
+		}
+		if (!anyNonEmpty) {
+			return null;
+		}
+		Recipe.Match shapeOnly = Recipes.matching(Station.GRID, inflated);
+		if (shapeOnly == null) {
+			return null;
+		}
+		Recipe recipe = shapeOnly.recipe();
+		for (int slot = 0; slot < shapeOnly.need().length; slot++) {
+			int need = shapeOnly.need()[slot];
+			if (need > 0 && grid[slot].getCount() < need) {
+				return "&e" + displayName(recipe.result()) + " &7needs &f" + need + "x " + displayName(CustomItems.idOf(grid[slot]))
+					+ " &7in that slot (have &c" + grid[slot].getCount() + "&7)";
+			}
+		}
+		return null;
+	}
+
+	private static @Nullable String firstLockedGate(ServerPlayer player, Recipe recipe) {
+		for (Recipe.Gate gate : recipe.gates()) {
+			if (!Gates.open(player, gate)) {
+				return Gates.describe(gate);
+			}
+		}
+		return null;
+	}
+
+	private static String displayName(@Nullable String id) {
+		if (id == null) {
+			return "item";
+		}
+		CustomItem custom = CustomItems.find(id);
+		return custom != null ? custom.name() : CustomItems.resolve(id, 1).getHoverName().getString();
+	}
+
+	private static ItemStack[] to3x3(CraftingContainer craft) {
+		ItemStack[] grid = new ItemStack[Recipe.SIZE * Recipe.SIZE];
+		Arrays.fill(grid, ItemStack.EMPTY);
+		int width = craft.getWidth();
+		for (int y = 0; y < craft.getHeight() && y < Recipe.SIZE; y++) {
+			for (int x = 0; x < width && x < Recipe.SIZE; x++) {
+				grid[y * Recipe.SIZE + x] = craft.getItem(y * width + x);
+			}
+		}
+		return grid;
+	}
+
+	private static Recipe.@Nullable Match match(ServerPlayer player, CraftingContainer craft) {
+		Recipe.Match match = Recipes.matching(Station.GRID, to3x3(craft));
 		return match != null && Gates.open(player, match.recipe()) ? match : null;
 	}
 }

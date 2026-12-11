@@ -3,6 +3,7 @@
 	"package": "com.civilcraft.mixin",
 	"compatibilityLevel": "JAVA_25",
 	"mixins": [
+		"AbstractCraftingMenuMixin",
 		"CraftingTableMixin",
 		"EnderManMixin",
 		"EntityAccessor",
@@ -30,6 +31,7 @@
 		"gather.BrewingStandMixin",
 		"gather.EffectsMixin",
 		"gather.EnchantmentMenuMixin",
+		"gather.EnchantmentMixin",
 		"gather.FarmlandMixin",
 		"gather.FishingHookAccessor",
 		"gather.GrindstoneSlotMixin",

@@ -38,6 +38,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.ExperienceOrb;
@@ -155,6 +156,43 @@ public final class Mobs {
 		return mob;
 	}
 
+	/** Spawns a custom CivilCraft mob with optional level, tier, HP, damage and scale overrides (admin {@code /spawnCC}). */
+	public static Mob spawnConfigured(MobType type, ServerLevel level, Vec3 pos, int mobLevel, int tier,
+		double maxHp, double damage, double scale) {
+		Mob mob = type.entityType().create(level, EntitySpawnReason.COMMAND);
+		if (mob == null) {
+			throw new IllegalStateException("Cannot create " + type.entityType() + " for " + type.id());
+		}
+		mob.snapTo(pos.x, pos.y, pos.z, level.getRandom().nextFloat() * 360, 0);
+		type.equipment().forEach((slot, itemId) -> equip(mob, slot, itemId));
+		setBase(mob, Attributes.SCALE, Math.clamp(scale, 0.2, 8.0));
+		mob.addTag(TAG);
+		mob.addTag(TAG + "." + type.id());
+		apply(mob, new MobProfile(type.id(), type.family(), mobLevel, Math.clamp(tier, 0, MobTiers.MAX), maxHp, damage, type.defense()), type);
+		level.addFreshEntity(mob);
+		return mob;
+	}
+
+	/** Spawns any vanilla mob with a custom CivilCraft level, tier, HP, damage and scale (admin {@code /spawnCC}). */
+	public static Mob spawnConfiguredVanilla(EntityType<? extends Mob> entityType, ServerLevel level, Vec3 pos, int mobLevel, int tier,
+		double maxHp, double damage, double scale) {
+		Mob mob = entityType.create(level, EntitySpawnReason.COMMAND);
+		if (mob == null) {
+			throw new IllegalStateException("Cannot create " + entityType);
+		}
+		mob.snapTo(pos.x, pos.y, pos.z, level.getRandom().nextFloat() * 360, 0);
+		mob.finalizeSpawn(level, level.getCurrentDifficultyAt(mob.blockPosition()), EntitySpawnReason.COMMAND, null);
+		if (scale != 1.0) {
+			setBase(mob, Attributes.SCALE, Math.clamp(scale, 0.2, 8.0));
+		}
+		mob.addTag(TAG);
+		int clampedTier = Math.clamp(tier, 0, MobTiers.MAX);
+		double finalHp = maxHp > 0 ? maxHp : MobTiers.maxHp(baseVanillaHealth(mob), mobLevel, clampedTier);
+		apply(mob, new MobProfile(null, Family.of(entityType), mobLevel, clampedTier, finalHp, Math.max(0, damage), 0), null);
+		level.addFreshEntity(mob);
+		return mob;
+	}
+
 	/** A vanilla mob rolled at a fixed level and tier, owned like {@link #spawn(MobType, ServerLevel, Vec3, String)}: bandits, siege waves. */
 	public static Mob spawnTiered(EntityType<? extends Mob> entityType, ServerLevel level, Vec3 pos, int mobLevel, int tier, String owner) {
 		Mob mob = entityType.create(level, EntitySpawnReason.EVENT);
@@ -168,7 +206,7 @@ public final class Mobs {
 		ACTIVE_OWNERS.add(owner);
 		mob.setAttached(OWNER, new Owner(session, owner));
 		mob.setPersistenceRequired();
-		apply(mob, new MobProfile(null, Family.of(entityType), mobLevel, tier, MobTiers.maxHp(mob.getMaxHealth(), mobLevel, tier), 0, 0), null);
+		apply(mob, new MobProfile(null, Family.of(entityType), mobLevel, tier, MobTiers.maxHp(baseVanillaHealth(mob), mobLevel, tier), 0, 0), null);
 		level.addFreshEntity(mob);
 		return mob;
 	}
@@ -221,7 +259,7 @@ public final class Mobs {
 
 	/** HP an attack from {@code mob} deals before defense; {@code vanilla} is what vanilla would have dealt. */
 	public static double attackDamage(LivingEntity mob, float vanilla, boolean explosion) {
-		double base = vanilla * CombatMath.HP_PER_VANILLA;
+		double base = vanilla * CombatMath.HP_PER_VANILLA * (explosion ? 1.0 : baseDamageFactor(mob.getType()));
 		MobProfile profile = mob.getAttached(PROFILE);
 		if (profile == null) {
 			return base;
@@ -230,6 +268,51 @@ public final class Mobs {
 			return profile.damage() * MobTiers.tier(profile.tier()).damage();
 		}
 		return base * MobTiers.damageScale(profile.level(), profile.tier());
+	}
+
+	/**
+	 * Effective base vanilla health for a mob: honours every mob's true vanilla max health (Silverfish 8, Spider 16,
+	 * Enderman 40, Ravager 100, Warden 500, Slimes by size) and differentiates the mobs vanilla lumped together at 20.
+	 */
+	public static double baseVanillaHealth(Mob mob) {
+		double vanilla = mob.getMaxHealth();
+		EntityType<?> type = mob.getType();
+		if (type == EntityTypes.SKELETON || type == EntityTypes.STRAY || type == EntityTypes.PHANTOM) {
+			return 16;
+		}
+		if (type == EntityTypes.CREEPER) {
+			return 18;
+		}
+		if (type == EntityTypes.DROWNED || type == EntityTypes.PIGLIN) {
+			return 22;
+		}
+		if (type == EntityTypes.HUSK || type == EntityTypes.BLAZE) {
+			return 26;
+		}
+		if (type == EntityTypes.WITHER_SKELETON || type == EntityTypes.BREEZE) {
+			return 30;
+		}
+		return vanilla;
+	}
+
+	/** Subtle base-mob damage multiplier so tougher variants (Husk, Drowned, Wither Skeleton) hit harder than basic zombies. */
+	public static double baseDamageFactor(EntityType<?> type) {
+		if (type == EntityTypes.SPIDER) {
+			return 0.85;
+		}
+		if (type == EntityTypes.CAVE_SPIDER) {
+			return 0.9;
+		}
+		if (type == EntityTypes.DROWNED || type == EntityTypes.STRAY || type == EntityTypes.BOGGED) {
+			return 1.15;
+		}
+		if (type == EntityTypes.HUSK || type == EntityTypes.BLAZE) {
+			return 1.2;
+		}
+		if (type == EntityTypes.WITHER_SKELETON) {
+			return 1.25;
+		}
+		return 1.0;
 	}
 
 	/** Gives a mob a profile: health, speed, name plate and glow. Health is refilled. */
@@ -361,6 +444,7 @@ public final class Mobs {
 		int cap = switch (reason) {
 			case NATURAL, CHUNK_GENERATION, STRUCTURE, PATROL -> MobTiers.MAX;
 			case SPAWNER, TRIAL_SPAWNER, EVENT -> 1;
+			case SPAWN_ITEM_USE -> 0;
 			default -> -1;
 		};
 		if (cap < 0) {
@@ -370,7 +454,7 @@ public final class Mobs {
 		Danger.Ring ring = Danger.ring(distance);
 		int mobLevel = SpawnLevel.pick(Danger.baseLevel(distance), ring.minLevel(), ring.maxLevel(), playerTarget(level, mob.position()), mob.getRandom());
 		int tier = Danger.tier(distance, cap, mob.getRandom());
-		double maxHp = MobTiers.maxHp(mob.getMaxHealth(), mobLevel, tier);
+		double maxHp = MobTiers.maxHp(baseVanillaHealth(mob), mobLevel, tier);
 		apply(mob, new MobProfile(null, Family.of(mob.getType()), mobLevel, tier, maxHp, 0, 0), null);
 		for (BiConsumer<Mob, ServerLevel> hook : WILD_HOOKS) {
 			hook.accept(mob, level);

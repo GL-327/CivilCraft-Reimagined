@@ -1,6 +1,7 @@
 package com.civilcraft.items;
 
 import com.civilcraft.core.Ids;
+import com.civilcraft.items.enchant.CustomEnchantSupport;
 import com.civilcraft.items.reforge.ReforgeEffects;
 import eu.pb4.polymer.core.api.item.PolymerItem;
 import java.util.List;
@@ -32,6 +33,7 @@ import net.minecraft.world.item.component.DyedItemColor;
 import net.minecraft.world.item.component.ItemAttributeModifiers;
 import net.minecraft.world.item.component.Tool;
 import net.minecraft.world.item.component.Weapon;
+import net.minecraft.world.item.enchantment.Enchantable;
 import net.minecraft.world.item.equipment.Equippable;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
@@ -121,6 +123,9 @@ final class RealItems {
 			ItemUseAnimation animation = motion != null && motion.use() != null ? motion.use() : ItemUseAnimation.BOW;
 			properties.component(DataComponents.CONSUMABLE, Consumable.builder().consumeSeconds(3600).animation(animation)
 				.hasConsumeParticles(false).sound(Holder.direct(SoundEvent.createVariableRangeEvent(Ids.of("silence")))).build());
+		}
+		if (CustomEnchantSupport.isEnchantableKind(kind)) {
+			properties.component(DataComponents.ENCHANTABLE, new Enchantable(10 + def.tier() * 3));
 		}
 		if (kind.statsWhileHeld() && def.attackSpeed() != ItemKind.BASE_ATTACK_SPEED) {
 			properties.attributes(ItemAttributeModifiers.builder()
