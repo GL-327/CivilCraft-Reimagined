@@ -14,10 +14,12 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import com.civilcraft.items.ability.signature.Beams;
 import com.civilcraft.items.content.ItemContent;
 import com.civilcraft.stats.Stat;
 import com.civilcraft.stats.StatMap;
 import java.util.List;
+import net.minecraft.world.item.Items;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
@@ -145,5 +147,19 @@ class ShowpieceGearTest {
 		assertTrue(Recipes.byResult("ultra_overclocked_hpebm").get(0).ingredients().stream().anyMatch(i -> i.id().equals("hpebm_mk5")));
 		assertEquals(Rarity.MYTHIC, CustomItems.get("hpebm_mk5").rarity());
 		assertEquals(480, CustomItems.get("hpebm_mk5").stats().get(INTELLIGENCE));
+	}
+
+	@Test
+	void beamWeaponsNeverUseSpyglassAndHaveLongRange() {
+		for (String id : List.of("hpebm_mk1", "hpebm_mk2", "hpebm_mk3", "hpebm_mk4", "hpebm_mk5", "ultra_overclocked_hpebm", "core_lance", "spindle_rail")) {
+			assertFalse(CustomItems.get(id).look().base() == Items.SPYGLASS, id + " must never use spyglass base");
+		}
+		assertEquals(64, Beams.SPECS.get("hpebm_mk1").range());
+		assertEquals(80, Beams.SPECS.get("hpebm_mk2").range());
+		assertEquals(100, Beams.SPECS.get("hpebm_mk3").range());
+		assertEquals(128, Beams.SPECS.get("hpebm_mk4").range());
+		assertEquals(160, Beams.SPECS.get("hpebm_mk5").range());
+		assertEquals(200, Beams.SPECS.get("ultra_overclocked_hpebm").range());
+		assertEquals(140, Beams.SPECS.get("core_lance").range());
 	}
 }

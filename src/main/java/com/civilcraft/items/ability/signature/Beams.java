@@ -66,12 +66,12 @@ public final class Beams {
 	public static final Map<String, Spec> SPECS = new HashMap<>();
 
 	static {
-		SPECS.put("hpebm_mk1", new Spec(12, 30, 10, 10, 0xFF8A2A, 0.14f, 0, false, 0, 0, false));
-		SPECS.put("hpebm_mk2", new Spec(16, 38, 16, 9, 0xFFE23A, 0.18f, 1, false, 0, 0, false));
-		SPECS.put("hpebm_mk3", new Spec(20, 55, 24, 8, 0x3AF0FF, 0.22f, 0, true, 0, 0, false));
-		SPECS.put("hpebm_mk4", new Spec(24, 105, 36, 8, 0xFFFFFF, 0.26f, 0, true, 2, 0.5, false));
-		SPECS.put("hpebm_mk5", new Spec(28, 120, 40, 7, 0xB04CFF, 0.3f, 0, true, 2, 0.7, false));
-		SPECS.put("ultra_overclocked_hpebm", new Spec(32, 200, 55, 6, 0xFF4DFF, 0.4f, 0, true, 4, 0.75, true));
+		SPECS.put("hpebm_mk1", new Spec(64, 30, 10, 10, 0xFF8A2A, 0.14f, 0, false, 0, 0, false));
+		SPECS.put("hpebm_mk2", new Spec(80, 38, 16, 9, 0xFFE23A, 0.18f, 1, false, 0, 0, false));
+		SPECS.put("hpebm_mk3", new Spec(100, 55, 24, 8, 0x3AF0FF, 0.22f, 0, true, 0, 0, false));
+		SPECS.put("hpebm_mk4", new Spec(128, 105, 36, 8, 0xFFFFFF, 0.26f, 0, true, 2, 0.5, false));
+		SPECS.put("hpebm_mk5", new Spec(160, 120, 40, 7, 0xB04CFF, 0.3f, 0, true, 2, 0.7, false));
+		SPECS.put("ultra_overclocked_hpebm", new Spec(200, 200, 55, 6, 0xFF4DFF, 0.4f, 0, true, 4, 0.75, true));
 	}
 
 	private static final class State {
@@ -218,7 +218,7 @@ public final class Beams {
 		Vec3 look = player.getLookAngle();
 		Vec3 far = eye.add(look.scale(spec.range()));
 		Vec3 end = level.clip(new ClipContext(eye, far, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, player)).getLocation();
-		List<LivingEntity> line = Gear.along(player, eye, end, 0.35);
+		List<LivingEntity> line = Gear.along(player, eye, end, 0.45);
 		line.sort(Comparator.comparingDouble(entity -> entity.distanceToSqr(eye)));
 		int count = Math.min(line.size(), 1 + spec.pierce());
 		Vec3 impact = end;
@@ -238,9 +238,9 @@ public final class Beams {
 			for (int i = 0; i < count; i++) {
 				LivingEntity target = line.get(i);
 				Damage.deal(target, player, hit);
-				impact = target.getBoundingBox().inflate(0.3).clip(eye, end).orElse(target.position().add(0, target.getBbHeight() / 2, 0));
+				impact = target.getBoundingBox().inflate(0.4).clip(eye, end).orElse(target.position().add(0, target.getBbHeight() / 2, 0));
 			}
-			prongs(player, spec, over, line.subList(0, count), main.getBoundingBox().inflate(0.3).clip(eye, end).orElse(main.position()), spec.tick() * multiplier);
+			prongs(player, spec, over, line.subList(0, count), main.getBoundingBox().inflate(0.4).clip(eye, end).orElse(main.position()), spec.tick() * multiplier);
 		}
 		Vec3 tip = eye.add(look.scale(0.9)).add(look.cross(new Vec3(0, 1, 0)).normalize().scale(0.3)).add(0, -0.25, 0);
 		if (state.beam != null && state.beamOverclocked != over) {

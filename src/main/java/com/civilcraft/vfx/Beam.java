@@ -44,6 +44,10 @@ public final class Beam {
 	/** One-shot beam: thin at first, flares, then fades. */
 	public static Beam fire(ServerLevel level, Vec3 from, Vec3 to, Options options) {
 		Beam b = new Beam(level, from, to, options, 0.04f);
+		float viewRange = Math.max(4f, (float) Math.ceil(from.distanceTo(to) / 16.0) + 4f);
+		b.core.setViewRange(viewRange);
+		b.halo.setViewRange(viewRange);
+		b.hot.setViewRange(viewRange);
 		int ticks = Math.max(6, options.ticks());
 		b.scene.at(1, () -> b.size(options.thickness() * 1.6f, 2));
 		b.scene.at(3, () -> b.size(options.thickness(), 2));
@@ -65,9 +69,12 @@ public final class Beam {
 	/** Open-ended beam for channels; re-aim it with {@link #aim} and end it with {@link #stop}. */
 	public static Beam sustain(ServerLevel level, Vec3 from, Vec3 to, Options options) {
 		Beam b = new Beam(level, from, to, options, 0.04f);
+		b.core.setViewRange(16f);
+		b.halo.setViewRange(16f);
+		b.hot.setViewRange(16f);
 		b.scene.at(1, () -> b.size(options.thickness(), 2));
 		if (options.particles()) {
-			b.scene.every(6, () -> Sfx.line(level, b.from, b.to, ParticleTypes.END_ROD, 2.5));
+			b.scene.every(6, () -> Sfx.line(level, b.from, b.to, ParticleTypes.END_ROD, Math.max(2.5, b.from.distanceTo(b.to) / 36.0)));
 		}
 		b.scene.start();
 		return b;

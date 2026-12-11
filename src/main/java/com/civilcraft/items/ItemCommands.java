@@ -20,9 +20,10 @@ import net.minecraft.util.Prediction;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 
-/** {@code /craft}, {@code /recipe [search]}, {@code /customitems} and {@code /cca give}, plus their main menu entries. */
+/** {@code /craft}, {@code /recipe [search]}, {@code /checkrecipe} ({@code /checkrecipes}, {@code /cr}), {@code /customitems} and {@code /cca give}, plus their main menu entries. */
 final class ItemCommands {
 	private static final DynamicCommandExceptionType UNKNOWN_ITEM = new DynamicCommandExceptionType(id -> Component.literal("Unknown item '" + id + "'"));
+	private static final String[] CHECK_RECIPE_ALIASES = {"checkrecipe", "checkrecipes", "checkrecipies", "cr"};
 
 	private ItemCommands() {
 	}
@@ -31,6 +32,7 @@ final class ItemCommands {
 		MainMenu.add(20, Icon.of(Items.CRAFTING_TABLE).name("&6Crafting").lore("&7Craft custom items"), CraftMenu::open);
 		MainMenu.add(21, Icon.of(Items.KNOWLEDGE_BOOK).name("&6Recipes").lore("&7Everything you can craft"), player -> ItemBrowser.open(player, true, null));
 		MainMenu.add(22, Icon.of(Items.ENDER_CHEST).name("&6Item Catalog").lore("&7Every custom item"), player -> ItemBrowser.open(player, false, null));
+		MainMenu.add(23, Icon.of(Items.SPYGLASS).name("&bCheck Recipe (/cr)").lore("&7Click any item you hold to see", "&7its recipe & every recipe using it"), CheckRecipeMenu::open);
 		CommandRegistrationCallback.EVENT.register((dispatcher, buildContext, selection) -> register(dispatcher));
 	}
 
@@ -43,6 +45,16 @@ final class ItemCommands {
 			.executes(context -> browse(context.getSource(), true, null))
 			.then(Commands.argument("search", StringArgumentType.greedyString())
 				.executes(context -> browse(context.getSource(), true, StringArgumentType.getString(context, "search")))));
+		for (String alias : CHECK_RECIPE_ALIASES) {
+			dispatcher.register(Commands.literal(alias)
+				.executes(context -> {
+					CheckRecipeMenu.open(context.getSource().getPlayerOrException());
+					return 1;
+				})
+				.then(Commands.argument("item", StringArgumentType.greedyString())
+					.executes(context -> CheckRecipeMenu.openQuery(context.getSource().getPlayerOrException(),
+						StringArgumentType.getString(context, "item")) ? 1 : 0)));
+		}
 		dispatcher.register(Commands.literal("customitems").executes(context -> browse(context.getSource(), false, null)));
 		dispatcher.register(Commands.literal("cca")
 			.then(Commands.literal("give").requires(Perms.admin())

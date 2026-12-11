@@ -100,7 +100,7 @@ final class Marvels {
 
 	/** The one prototype: the HPEBM's channel with its own numbers, a narrow beam that passes through two more targets. */
 	private static void coreLance() {
-		Beams.Spec spec = new Beams.Spec(26, 140, 45, 9, 0xFFB02E, 0.24f, 2, true, 0, 0, false);
+		Beams.Spec spec = new Beams.Spec(140, 140, 45, 9, 0xFFB02E, 0.24f, 2, true, 0, 0, false);
 		Beams.SPECS.put(CORE_LANCE, spec);
 		String beam = "Hold use to channel an amber cutting beam " + spec.range() + " blocks long: " + Math.round(spec.tick()) + " base damage 5 times a second to the first enemy in line, "
 			+ Math.round(spec.manaPerSecond()) + " mana and " + Math.round(spec.heatPerSecond()) + " Heat per second. Releasing cools 25 Heat per second; at 100 it overheats, vents and locks for 3s. "
