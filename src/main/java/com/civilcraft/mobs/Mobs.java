@@ -387,8 +387,12 @@ public final class Mobs {
 		}
 		MobProfile profile = mob.getAttached(PROFILE);
 		if (profile == null) {
-			if (mob instanceof Enemy && !mob.isLoadedFromDisk()) {
-				rollWild(mob, level);
+			if (mob instanceof Enemy) {
+				if (!mob.isLoadedFromDisk()) {
+					rollWild(mob, level);
+				}
+			} else if (owner == null) {
+				plain(mob);
 			}
 			profile = mob.getAttached(PROFILE);
 			if (profile == null) {
@@ -436,6 +440,18 @@ public final class Mobs {
 	}
 
 	/** Natural, structure and patrol spawns roll the full ring; spawner and raid mobs at most tier 1; anything else stays vanilla. */
+	/**
+	 * Animals, villagers, golems and every other mob that never rolls a level still show their health: a plain level 1 plate
+	 * with their vanilla health. A name tag's name stays on the plate.
+	 */
+	private static void plain(Mob mob) {
+		String tagged = mob.hasCustomName() ? mob.getCustomName().getString() : null;
+		apply(mob, new MobProfile(null, Family.of(mob.getType()), 1, 0, MobTiers.maxHp(baseVanillaHealth(mob), 1, 0), 0, 0), null);
+		if (tagged != null) {
+			alias(mob, tagged);
+		}
+	}
+
 	private static void rollWild(Mob mob, ServerLevel level) {
 		EntitySpawnReason reason = mob.spawnReason();
 		if (reason == null) {
