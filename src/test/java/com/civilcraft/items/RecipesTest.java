@@ -80,25 +80,20 @@ class RecipesTest {
 		ItemStack stick = new ItemStack(Items.STICK, 3);
 		assertNotNull(Recipes.matching(Station.GRID, grid(0, ingot, 1, ingot, 4, stick)));
 		assertNotNull(Recipes.matching(Station.GRID, grid(4, ingot, 5, ingot, 8, stick)));
-		assertNull(Recipes.matching(Station.GRID, grid(0, ingot, 1, ingot, 3, stick)));
+		// Flipped left to right, as vanilla allows.
+		assertNotNull(Recipes.matching(Station.GRID, grid(0, ingot, 1, ingot, 3, stick)));
 		assertNull(Recipes.matching(Station.GRID, grid(0, ingot, 1, ingot, 4, stick, 8, stick)));
 		ItemStack thin = TestItems.stack("test_ingot");
 		assertNull(Recipes.matching(Station.GRID, grid(0, thin, 1, ingot, 4, stick)));
 	}
 
 	@Test
-	void mirroredPatternOnlyMatchesWhenDeclared() {
+	void shapedPatternsMatchMirrored() {
 		Recipe.shaped("test_blade", 1, "XX", " S").with('X', "test_ingot").with('S', "minecraft:stick").register();
 		ItemStack ingot = TestItems.stack("test_ingot");
 		ItemStack stick = new ItemStack(Items.STICK);
-		ItemStack[] mirrored = grid(0, ingot, 1, ingot, 3, stick);
-		assertNull(Recipes.matching(Station.GRID, mirrored));
-
-		TestItems.reset();
-		CustomItem.of("test_ingot", "Test Ingot", ItemKind.MATERIAL, Rarity.UNCOMMON).look(Look.of(Items.COAL)).register();
-		CustomItem.of("test_blade", "Test Blade", ItemKind.SWORD, Rarity.RARE).look(Look.of(Items.IRON_SWORD)).register();
-		Recipe.shaped("test_blade", 1, "XX", " S").with('X', "test_ingot").with('S', "minecraft:stick").mirrorable().register();
-		assertNotNull(Recipes.matching(Station.GRID, grid(0, TestItems.stack("test_ingot"), 1, TestItems.stack("test_ingot"), 3, stick)));
+		assertNotNull(Recipes.matching(Station.GRID, grid(0, ingot, 1, ingot, 3, stick)));
+		assertNotNull(Recipes.matching(Station.GRID, grid(4, ingot, 5, ingot, 7, stick)));
 	}
 
 	@Test

@@ -73,12 +73,17 @@ public final class Recipe {
 		this.rows = rows;
 	}
 
-	/** Rows of up to three characters, one per grid row; a space is an empty slot. Define each letter with {@code with}. */
+	/**
+	 * Rows of up to three characters, one per grid row; a space is an empty slot. Define each letter with {@code with}. Like
+	 * vanilla, the pattern matches anywhere it fits in the grid and flipped left to right.
+	 */
 	public static Recipe shaped(String result, int count, String... rows) {
 		if (rows.length < 1 || rows.length > SIZE) {
 			throw new IllegalArgumentException(result + ": a shaped recipe has 1 to 3 rows");
 		}
-		return new Recipe(result, count, rows);
+		Recipe recipe = new Recipe(result, count, rows);
+		recipe.mirrorable = true;
+		return recipe;
 	}
 
 	public static Recipe shapeless(String result, int count) {
@@ -134,7 +139,7 @@ public final class Recipe {
 		return this;
 	}
 
-	/** Also accepts the pattern flipped left to right. Off by default. */
+	/** Also accepts the pattern flipped left to right. Shaped recipes already do; kept for older declarations. */
 	public Recipe mirrorable() {
 		this.mirrorable = true;
 		return this;

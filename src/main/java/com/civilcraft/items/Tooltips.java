@@ -109,6 +109,22 @@ public final class Tooltips {
 		return lines;
 	}
 
+	/** The stat row and passives of a vanilla item's profile, added below its own tooltip. */
+	static List<Component> profileLines(CustomItem profile) {
+		List<Component> out = new ArrayList<>();
+		out.add(Txt.of(""));
+		for (Stat stat : Stat.values()) {
+			double value = profile.stats().get(stat);
+			if (value != 0) {
+				String color = hex(stat.color());
+				out.add(Txt.of(color + stat.symbol() + " &7" + stat.displayName() + ": " + color + signed(stat, value)));
+			}
+		}
+		out.add(Txt.of(""));
+		abilities(profile, false, out);
+		return out;
+	}
+
 	private static void stats(ItemStack stack, CustomItem item, List<Component> out) {
 		StatMap total = ItemStats.of(stack, item);
 		StatMap base = item.stats(item.isUpgraded(stack));

@@ -45,6 +45,10 @@ final class Equipment {
 			if (item != null && counts(item, slot)) {
 				out.addAll(ItemStats.of(stack, item));
 			}
+			CustomItem profile = VanillaGear.of(stack);
+			if (profile != null && counts(profile, slot)) {
+				out.addAll(profile.stats());
+			}
 		}
 		for (int i = 1; i < SLOTS.length; i++) {
 			ArmorSet set = Sets.wornSet(worn, SLOTS[i]);

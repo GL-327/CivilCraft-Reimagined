@@ -9,7 +9,8 @@ import org.jspecify.annotations.Nullable;
 
 /**
  * Lays the grid recipes of armour, weapons and tools out in the vanilla shapes: a helmet is a helmet of material, a sword a
- * blade on a stick. A batch only lists what a piece costs; this places it. The material there is most of spreads over the
+ * blade on a stick. Armour keeps the whole vanilla shape in its material and puts any extra in the gaps. A batch only lists
+ * what a piece costs; this places it. The material there is most of spreads over the
  * shape, a few slots holding one more than the rest so the total is exactly what was listed. Sticks go in the handle and string
  * in the bowstring. Every other ingredient takes a set slot of its own, as a trim, a guard or a buckle would, and an amount too
  * big for one slot takes two.
@@ -31,10 +32,10 @@ final class GearShapes {
 		new Pattern(new String[] {"MaM", "bpc", " H "}, "abcp"));
 	private static final List<Pattern> HEAVY = List.of(new Pattern(new String[] {"aMb", "cMd", "eMf"}, "abcdef"));
 	private static final Map<ItemKind, List<Pattern>> PATTERNS = Map.ofEntries(
-		Map.entry(ItemKind.HELMET, List.of(new Pattern(new String[] {"MaM", "b c"}, "abc"), new Pattern(new String[] {"MaM", "bMc", "d e"}, "abcde"))),
-		Map.entry(ItemKind.CHESTPLATE, List.of(new Pattern(new String[] {"b c", "MaM", "MdM"}, "adbc"), new Pattern(new String[] {"bec", "MaM", "MdM"}, "adbce"))),
-		Map.entry(ItemKind.LEGGINGS, List.of(new Pattern(new String[] {"MaM", "b c", "M M"}, "abc"), new Pattern(new String[] {"MaM", "b c", "d e"}, "abcde"))),
-		Map.entry(ItemKind.BOOTS, List.of(new Pattern(new String[] {"a b", "M M"}, "ab"), new Pattern(new String[] {"a b", "c d", "M M"}, "abcd"))),
+		Map.entry(ItemKind.HELMET, List.of(new Pattern(new String[] {"MMM", "MwM"}, "w"), new Pattern(new String[] {"MaM", "b c"}, "abc"), new Pattern(new String[] {"MaM", "bMc", "d e"}, "abcde"))),
+		Map.entry(ItemKind.CHESTPLATE, List.of(new Pattern(new String[] {"MwM", "MMM", "MMM"}, "w"), new Pattern(new String[] {"b c", "MaM", "MdM"}, "adbc"), new Pattern(new String[] {"bec", "MaM", "MdM"}, "adbce"))),
+		Map.entry(ItemKind.LEGGINGS, List.of(new Pattern(new String[] {"MMM", "MwM", "MxM"}, "wx"), new Pattern(new String[] {"MaM", "b c", "M M"}, "abc"), new Pattern(new String[] {"MaM", "b c", "d e"}, "abcde"))),
+		Map.entry(ItemKind.BOOTS, List.of(new Pattern(new String[] {"MwM", "MxM"}, "wx"), new Pattern(new String[] {"a b", "M M"}, "ab"), new Pattern(new String[] {"a b", "c d", "M M"}, "abcd"))),
 		Map.entry(ItemKind.SWORD, List.of(new Pattern(new String[] {"M", "a", "p"}, "ap"), new Pattern(new String[] {" M ", "bMc", " p "}, "bcp"),
 			new Pattern(new String[] {"aMb", "cMd", " p "}, "abcdp"))),
 		Map.entry(ItemKind.DAGGER, List.of(new Pattern(new String[] {"w", "M", "p"}, "pw"), new Pattern(new String[] {"aMb", " p "}, "abp"),
@@ -116,6 +117,10 @@ final class GearShapes {
 		// The rest take the pattern's own slots in order, then main slots from the far end if they run out.
 		for (String other : others) {
 			int need = (totals.get(other) + STACK - 1) / STACK;
+			// A lone extra spreads over the gaps in the shape, one in each, like the string between a pair of boots.
+			if (others.size() == 1) {
+				need = Math.max(need, Math.min(totals.get(other), cellsOf(letters, taken, "wx").size()));
+			}
 			for (int i = 0; i < need; i++) {
 				int cell = nextFree(letters, taken, pattern.order);
 				if (cell < 0) {

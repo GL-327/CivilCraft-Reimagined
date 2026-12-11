@@ -98,4 +98,47 @@ class CraftingTest {
 		assertTrue(Crafting.craft(match, grid, 0).isEmpty());
 		assertEquals(32, grid[0].getCount());
 	}
+
+	private static ItemStack[] laid(String rows, ItemStack... byLetter) {
+		ItemStack[] grid = new ItemStack[9];
+		Arrays.fill(grid, ItemStack.EMPTY);
+		for (int slot = 0; slot < 9; slot++) {
+			char letter = rows.charAt(slot);
+			if (letter != '.') {
+				grid[slot] = byLetter[letter - 'a'].copy();
+			}
+		}
+		return grid;
+	}
+
+	@Test
+	void gearShapesMatchShiftedAndMirrored() {
+		CustomItem.of("test_axe", "Test Axe", ItemKind.AXE, Rarity.COMMON).look(Look.of(Items.STONE_AXE)).register();
+		CustomItem.of("test_shovel", "Test Shovel", ItemKind.SHOVEL, Rarity.COMMON).look(Look.of(Items.STONE_SHOVEL)).register();
+		CustomItem.of("test_boots", "Test Boots", ItemKind.BOOTS, Rarity.COMMON).look(Look.of(Items.LEATHER_BOOTS).armor(ArmorLook.LEATHER, 0x55AA55)).register();
+		Recipe.shapeless("test_axe", 1).with("minecraft:copper_ingot", 1, 3).with("minecraft:stick", 1, 2).register();
+		Recipe.shapeless("test_shovel", 1).with("minecraft:sand", 12).with("minecraft:stick", 1, 2).register();
+		Recipe.shapeless("test_boots", 1).with("minecraft:moss_block", 8).with("minecraft:string", 2).register();
+		Recipes.shapeGear();
+		ItemStack copper = new ItemStack(Items.COPPER_INGOT);
+		ItemStack stick = new ItemStack(Items.STICK);
+		for (String axe : List.of("aa.ab..b.", ".aa.ab..b", "aa.ba.b..", ".aa.ba.b.")) {
+			Recipe.Match match = Recipes.matching(Station.GRID, laid(axe, copper, stick));
+			assertNotNull(match, axe);
+			assertEquals("test_axe", match.recipe().result());
+		}
+		ItemStack sand = new ItemStack(Items.SAND, 12);
+		for (String shovel : List.of("a..b..b..", ".a..b..b.", "..a..b..b")) {
+			Recipe.Match match = Recipes.matching(Station.GRID, laid(shovel, sand, stick));
+			assertNotNull(match, shovel);
+			assertEquals("test_shovel", match.recipe().result());
+		}
+		ItemStack moss = new ItemStack(Items.MOSS_BLOCK, 2);
+		ItemStack string = new ItemStack(Items.STRING);
+		for (String boots : List.of("abaaba...", "...abaaba")) {
+			Recipe.Match match = Recipes.matching(Station.GRID, laid(boots, moss, string));
+			assertNotNull(match, boots);
+			assertEquals("test_boots", match.recipe().result());
+		}
+	}
 }

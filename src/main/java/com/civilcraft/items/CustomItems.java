@@ -43,6 +43,7 @@ public final class CustomItems {
 		validate();
 		Pack.init();
 		Equipment.init();
+		VanillaGear.init();
 		Abilities.init();
 		Gates.init();
 		ItemCommands.init();

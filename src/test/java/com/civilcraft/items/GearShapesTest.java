@@ -82,8 +82,8 @@ class GearShapesTest {
 		Recipe plate = only("t_plate");
 		assertTrue(plate.isShaped());
 		assertEquals(Map.of("minecraft:bone", 32, "minecraft:iron_ingot", 3, "minecraft:string", 5), totals(plate));
-		// The first other ingredient is the centre of the chest.
-		assertEquals("minecraft:iron_ingot", plate.displayCell(1, 1).id());
+		// The chest keeps its vanilla shape and the first other ingredient fills the gap at the neck.
+		assertEquals("minecraft:iron_ingot", plate.displayCell(1, 0).id());
 	}
 
 	@Test

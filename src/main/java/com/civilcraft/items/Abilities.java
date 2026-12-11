@@ -98,6 +98,9 @@ public final class Abilities {
 			}
 			ItemStack stack = player.getItemBySlot(slot);
 			CustomItem item = CustomItems.of(stack);
+			if (item == null) {
+				item = VanillaGear.of(stack);
+			}
 			if (item == null || item.kind().slot() != slot) {
 				continue;
 			}
