@@ -18,7 +18,7 @@ public record Reforge(String id, String name, Set<Group> applies, List<Bonus> bo
 
 		public static Group of(ItemKind kind) {
 			return switch (kind) {
-				case SWORD, DAGGER, AXE -> MELEE;
+				case SWORD, DAGGER, SPEAR, AXE -> MELEE;
 				case STAFF -> STAFF;
 				case BOW -> BOW;
 				case HELMET, CHESTPLATE, LEGGINGS, BOOTS -> ARMOR;

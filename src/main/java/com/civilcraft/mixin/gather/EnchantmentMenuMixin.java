@@ -23,7 +23,7 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.ModifyArg;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
-/** The table past level 30: an outer ring of shelves raises the costs to 90, and a cost over 30 lifts vanilla enchants past their maximum. */
+/** The table past level 30: shelves past fifteen raise the costs to 90, a cost over 30 lifts vanilla enchants past their maximum and adds custom enchants. */
 @Mixin(EnchantmentMenu.class)
 abstract class EnchantmentMenuMixin {
 	@Shadow
@@ -34,12 +34,35 @@ abstract class EnchantmentMenuMixin {
 		target = "Lnet/minecraft/world/item/enchantment/EnchantmentHelper;getEnchantmentCost(Lnet/minecraft/util/RandomSource;IILnet/minecraft/world/item/ItemStack;)I"))
 	private int civilcraft$cost(RandomSource random, int slot, int shelves, ItemStack stack, Operation<Integer> original,
 		@Local(argsOnly = true) Level level, @Local(argsOnly = true) BlockPos table) {
-		int power = shelves < LevelCaps.VANILLA_SHELVES ? shelves : LevelCaps.power(shelves, LevelCaps.outerShelves(level, table));
+		int rings = shelves < LevelCaps.VANILLA_SHELVES ? shelves : LevelCaps.power(shelves, LevelCaps.outerShelves(level, table));
+		int power = Math.max(rings, Math.min(LevelCaps.shelvesAround(level, table), LevelCaps.VANILLA_SHELVES + LevelCaps.OUTER_SHELVES));
 		if (power <= LevelCaps.VANILLA_SHELVES || !stack.has(DataComponents.ENCHANTABLE)) {
 			return original.call(random, slot, shelves, stack);
 		}
 		int eight = random.nextInt(8);
 		return LevelCaps.cost(slot, power, eight, random.nextInt(power + 1));
+	}
+
+	@Shadow
+	@Final
+	public int[] costs;
+
+	@Shadow
+	@Final
+	private net.minecraft.world.Container enchantSlots;
+
+	@Inject(method = "clickMenuButton", at = @At("HEAD"))
+	private void civilcraft$costPaid(net.minecraft.world.entity.player.Player player, int button,
+		CallbackInfoReturnable<Boolean> cir, @com.llamalad7.mixinextras.sugar.Share("cost") com.llamalad7.mixinextras.sugar.ref.LocalIntRef cost) {
+		cost.set(button >= 0 && button < costs.length ? costs[button] : 0);
+	}
+
+	@Inject(method = "clickMenuButton", at = @At("RETURN"))
+	private void civilcraft$customEnchant(net.minecraft.world.entity.player.Player player, int button,
+		CallbackInfoReturnable<Boolean> cir, @com.llamalad7.mixinextras.sugar.Share("cost") com.llamalad7.mixinextras.sugar.ref.LocalIntRef cost) {
+		if (cir.getReturnValue() && player instanceof net.minecraft.server.level.ServerPlayer serverPlayer) {
+			com.civilcraft.items.enchant.TableCustoms.roll(serverPlayer, enchantSlots.getItem(0), cost.get());
+		}
 	}
 
 	/** The pool is always drawn as at cost 30, where every vanilla enchant can still appear; the level is lifted after. */

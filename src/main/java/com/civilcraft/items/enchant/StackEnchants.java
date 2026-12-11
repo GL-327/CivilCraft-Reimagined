@@ -63,6 +63,10 @@ public final class StackEnchants {
 		if (stack.is(ItemTags.SWORDS)) {
 			kinds.add(ItemKind.SWORD);
 		}
+		CustomItem profile = com.civilcraft.items.VanillaGear.of(stack);
+		if (profile != null && profile.kind() == ItemKind.SPEAR) {
+			kinds.add(ItemKind.SPEAR);
+		}
 		if (stack.is(ItemTags.AXES)) {
 			kinds.add(ItemKind.TOOL_AXE);
 			kinds.add(ItemKind.AXE);

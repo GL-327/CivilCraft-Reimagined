@@ -67,7 +67,7 @@ public final class CustomEnchantSupport {
 	@SuppressWarnings("deprecation")
 	public static @Nullable Holder<Item> vanillaStandIn(ItemKind kind) {
 		Item item = switch (kind) {
-			case SWORD, DAGGER -> Items.DIAMOND_SWORD;
+			case SWORD, DAGGER, SPEAR -> Items.DIAMOND_SWORD;
 			case AXE, TOOL_AXE -> Items.DIAMOND_AXE;
 			case PICKAXE -> Items.DIAMOND_PICKAXE;
 			case SHOVEL -> Items.DIAMOND_SHOVEL;

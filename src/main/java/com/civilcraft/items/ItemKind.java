@@ -7,6 +7,7 @@ public enum ItemKind {
 	MATERIAL("MATERIAL", EquipmentSlot.MAINHAND, 4.0, 64),
 	SWORD("SWORD", EquipmentSlot.MAINHAND, 1.6, 1),
 	DAGGER("DAGGER", EquipmentSlot.MAINHAND, 2.5, 1),
+	SPEAR("SPEAR", EquipmentSlot.MAINHAND, 1.25, 1),
 	AXE("BATTLE AXE", EquipmentSlot.MAINHAND, 1.0, 1),
 	BOW("BOW", EquipmentSlot.MAINHAND, 4.0, 1),
 	STAFF("STAFF", EquipmentSlot.MAINHAND, 1.6, 1),
@@ -54,7 +55,7 @@ public enum ItemKind {
 	}
 
 	public boolean isWeapon() {
-		return this == SWORD || this == DAGGER || this == AXE || this == BOW || this == STAFF;
+		return this == SWORD || this == DAGGER || this == SPEAR || this == AXE || this == BOW || this == STAFF;
 	}
 
 	public boolean isTool() {

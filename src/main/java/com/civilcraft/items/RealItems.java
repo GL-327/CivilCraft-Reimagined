@@ -137,7 +137,7 @@ final class RealItems {
 		// Custom gear has no durability, so the damage a tool or weapon takes per use is zero everywhere below.
 		float speed = 6 + def.tier();
 		switch (kind) {
-			case SWORD, DAGGER -> properties.component(DataComponents.TOOL, swordRules(blocks)).component(DataComponents.WEAPON, new Weapon(0, 0));
+			case SWORD, DAGGER, SPEAR -> properties.component(DataComponents.TOOL, swordRules(blocks)).component(DataComponents.WEAPON, new Weapon(0, 0));
 			case AXE -> properties.component(DataComponents.TOOL, toolRules(blocks, BlockTags.MINEABLE_WITH_AXE, speed))
 				.component(DataComponents.WEAPON, new Weapon(0, WEAPON_BLOCK_DISABLE_SECONDS));
 			case PICKAXE -> properties.component(DataComponents.TOOL, toolRules(blocks, BlockTags.MINEABLE_WITH_PICKAXE, speed));

@@ -11,7 +11,7 @@ import java.util.Set;
  */
 public record Enchant(String id, String name, int max, long[] prices, Set<ItemKind> applies, Set<String> conflicts, Origin origin,
 	String text, double[] values, double[] extra) {
-	static final Set<ItemKind> MELEE = EnumSet.of(ItemKind.SWORD, ItemKind.DAGGER, ItemKind.AXE);
+	static final Set<ItemKind> MELEE = EnumSet.of(ItemKind.SWORD, ItemKind.DAGGER, ItemKind.SPEAR, ItemKind.AXE);
 	static final Set<ItemKind> BOW = EnumSet.of(ItemKind.BOW);
 	static final Set<ItemKind> ARMOR = EnumSet.of(ItemKind.HELMET, ItemKind.CHESTPLATE, ItemKind.LEGGINGS, ItemKind.BOOTS);
 	static final Set<ItemKind> DIGGERS = EnumSet.of(ItemKind.PICKAXE, ItemKind.TOOL_AXE, ItemKind.SHOVEL, ItemKind.HOE);

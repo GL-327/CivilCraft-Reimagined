@@ -75,6 +75,8 @@ public final class VanillaGear {
 			if (mat.strike != null) {
 				profile(mat.prefix + "_sword", ItemKind.SWORD, mat.rarity, STRENGTH, 3 + 4 * t, CRIT_DAMAGE, 5 + 5 * t)
 					.ability(GearPerks.strike(mat.perk, mat.strike));
+				profile(mat.prefix + "_spear", ItemKind.SPEAR, mat.rarity, STRENGTH, 2 + 4 * t, CRIT_CHANCE, 2 + t)
+					.ability(GearPerks.strike(mat.perk, mat.strike));
 				profile(mat.prefix + "_axe", ItemKind.TOOL_AXE, mat.rarity, STRENGTH, 2 + 3 * t, FORAGING_FORTUNE, 5 + 5 * t)
 					.ability(GearPerks.strike(mat.perk, mat.strike));
 				held(mat, "pickaxe", ItemKind.PICKAXE, MINING_FORTUNE, 3 + 3 * t, MINING_SPEED, 10 + 10 * t);
@@ -128,12 +130,62 @@ public final class VanillaGear {
 		if (profile != null) {
 			return profile.rarity();
 		}
-		return switch (stack.getRarity()) {
+		Rarity vanilla = switch (stack.getRarity()) {
 			case UNCOMMON -> Rarity.UNCOMMON;
 			case RARE -> Rarity.RARE;
 			case EPIC -> Rarity.EPIC;
 			default -> Rarity.COMMON;
 		};
+		if (stack.has(DataComponents.STORED_ENCHANTMENTS)) {
+			return bookRarity(stack.get(DataComponents.STORED_ENCHANTMENTS));
+		}
+		String path = BuiltInRegistries.ITEM.getKey(stack.getItem()).getPath();
+		for (Map.Entry<String, Rarity> entry : BY_NAME) {
+			if (path.contains(entry.getKey())) {
+				return entry.getValue().ordinal() > vanilla.ordinal() ? entry.getValue() : vanilla;
+			}
+		}
+		return vanilla;
+	}
+
+	/** How rare a plain vanilla item is, by the first word of its id that matches. Vanilla's own rarity wins when it is higher. */
+	private static final List<Map.Entry<String, Rarity>> BY_NAME = List.of(
+		Map.entry("command_block", Rarity.SOVEREIGN), Map.entry("structure_", Rarity.SOVEREIGN), Map.entry("jigsaw", Rarity.SOVEREIGN),
+		Map.entry("barrier", Rarity.SOVEREIGN), Map.entry("debug_stick", Rarity.SOVEREIGN), Map.entry("dragon_egg", Rarity.MYTHIC),
+		Map.entry("nether_star", Rarity.LEGENDARY), Map.entry("beacon", Rarity.LEGENDARY), Map.entry("elytra", Rarity.LEGENDARY),
+		Map.entry("enchanted_golden_apple", Rarity.LEGENDARY), Map.entry("dragon_head", Rarity.EPIC), Map.entry("totem_of_undying", Rarity.EPIC),
+		Map.entry("heavy_core", Rarity.EPIC), Map.entry("heart_of_the_sea", Rarity.EPIC), Map.entry("conduit", Rarity.EPIC),
+		Map.entry("netherite", Rarity.EPIC), Map.entry("ancient_debris", Rarity.EPIC), Map.entry("spawn_egg", Rarity.RARE),
+		Map.entry("music_disc", Rarity.RARE), Map.entry("shulker", Rarity.RARE), Map.entry("diamond", Rarity.RARE), Map.entry("emerald", Rarity.RARE),
+		Map.entry("echo_shard", Rarity.RARE), Map.entry("sculk_catalyst", Rarity.RARE), Map.entry("sculk_shrieker", Rarity.RARE),
+		Map.entry("end_crystal", Rarity.RARE), Map.entry("ender_eye", Rarity.RARE), Map.entry("ghast_tear", Rarity.RARE),
+		Map.entry("wither_skeleton_skull", Rarity.RARE), Map.entry("trial_key", Rarity.RARE), Map.entry("ominous", Rarity.RARE),
+		Map.entry("golden_apple", Rarity.UNCOMMON), Map.entry("gold", Rarity.UNCOMMON), Map.entry("iron", Rarity.UNCOMMON),
+		Map.entry("lapis", Rarity.UNCOMMON), Map.entry("redstone_block", Rarity.UNCOMMON), Map.entry("amethyst", Rarity.UNCOMMON),
+		Map.entry("quartz", Rarity.UNCOMMON), Map.entry("obsidian", Rarity.UNCOMMON), Map.entry("ender_pearl", Rarity.UNCOMMON),
+		Map.entry("blaze", Rarity.UNCOMMON), Map.entry("prismarine", Rarity.UNCOMMON), Map.entry("_head", Rarity.UNCOMMON),
+		Map.entry("skull", Rarity.UNCOMMON), Map.entry("chorus", Rarity.UNCOMMON), Map.entry("purpur", Rarity.UNCOMMON),
+		Map.entry("enchanting_table", Rarity.UNCOMMON), Map.entry("experience_bottle", Rarity.UNCOMMON), Map.entry("name_tag", Rarity.UNCOMMON),
+		Map.entry("saddle", Rarity.UNCOMMON));
+
+	/**
+	 * A book is as rare as its best enchant: half the vanilla maximum is uncommon, the maximum rare, a treasure enchant epic and a level
+	 * past the maximum (only the deep table makes those) legendary. Three enchants or more on one book lift it one step.
+	 */
+	static Rarity bookRarity(net.minecraft.world.item.enchantment.ItemEnchantments stored) {
+		int best = 0;
+		for (var entry : stored.entrySet()) {
+			var enchant = entry.getKey();
+			int level = entry.getIntValue();
+			int max = enchant.value().getMaxLevel();
+			int score = level > max ? 4 : enchant.is(net.minecraft.tags.EnchantmentTags.TREASURE) && !enchant.is(net.minecraft.tags.EnchantmentTags.CURSE) ? 3
+				: level >= max && max > 1 ? 2 : level * 2 >= max && max > 1 ? 1 : 0;
+			best = Math.max(best, score);
+		}
+		if (stored.size() >= 3) {
+			best++;
+		}
+		return Rarity.values()[Math.min(best, Rarity.LEGENDARY.ordinal())];
 	}
 
 	/** Category footer word for non-gear vanilla items, matching {@link ItemKind#footer()} style. */
@@ -188,6 +240,17 @@ public final class VanillaGear {
 		if (existing != null && !existing.lines().isEmpty()) {
 			lines.addAll(existing.lines());
 			lines.add(Component.empty());
+		}
+		// Books list what they hold in the same style as gear; the vanilla lines are hidden so nothing shows twice.
+		var stored = original.get(DataComponents.STORED_ENCHANTMENTS);
+		if (stored != null && !stored.isEmpty()) {
+			for (var entry : stored.entrySet()) {
+				entry.getKey().unwrapKey().ifPresent(key -> lines.add(com.civilcraft.core.text.Txt.of(
+					"&#8c9eda" + com.civilcraft.items.enchant.Enchants.label(key.identifier().getPath(), entry.getIntValue()))));
+			}
+			lines.add(Component.empty());
+			client.set(DataComponents.TOOLTIP_DISPLAY, client.getOrDefault(DataComponents.TOOLTIP_DISPLAY, TooltipDisplay.DEFAULT)
+				.withHidden(DataComponents.STORED_ENCHANTMENTS, true));
 		}
 		lines.add(rarity.paint(rarity.label() + " " + plainCategory(original), true));
 		client.set(DataComponents.LORE, new ItemLore(lines));

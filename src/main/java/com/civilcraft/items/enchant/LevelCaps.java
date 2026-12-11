@@ -13,9 +13,9 @@ import net.minecraft.world.item.enchantment.EnchantmentInstance;
 import net.minecraft.world.level.Level;
 
 /**
- * How far the enchanting table reaches past vanilla, and the rules that keep those levels at the table. Fifteen shelves in
- * the vanilla ring give costs up to 30 as always. With that ring full, every shelf in the outer ring (three blocks out, two
- * high) adds two more, up to 90 with thirty of them. A cost over 30 lets a vanilla enchant roll past its maximum: up to
+ * How far the enchanting table reaches past vanilla, and the rules that keep those levels at the table. Fifteen shelves give
+ * costs up to 30 as always. Every shelf past fifteen within four blocks of the table ({@link #shelvesAround}) adds two more, up to
+ * 90 with forty-five; the vanilla ring and the outer ring (three blocks out, two high) still count the way they did. A cost over 30 lets a vanilla enchant roll past its maximum: up to
  * two more by 60 and up to double by 90. Anvils, books, trades and the grindstone never make or raise those levels.
  */
 public final class LevelCaps {
@@ -54,6 +54,27 @@ public final class LevelCaps {
 			return Math.max(base / 3, 1);
 		}
 		return slot == 1 ? base * 2 / 3 + 1 : Math.max(base, shelves * 2);
+	}
+
+	/** Shelves farther out than this are not counted. */
+	public static final int REACH = 4;
+
+	/**
+	 * Every bookshelf near a table, whatever the layout: up to four blocks out on each side, from one below the table to two above,
+	 * with nothing needed in between. A room lined with shelves reaches the full 90 without building the rings by hand.
+	 */
+	public static int shelvesAround(Level level, BlockPos table) {
+		int count = 0;
+		for (int dy = -1; dy <= 2; dy++) {
+			for (int dx = -REACH; dx <= REACH; dx++) {
+				for (int dz = -REACH; dz <= REACH; dz++) {
+					if ((dx != 0 || dz != 0) && level.getBlockState(table.offset(dx, dy, dz)).is(BlockTags.ENCHANTMENT_POWER_PROVIDER)) {
+						count++;
+					}
+				}
+			}
+		}
+		return count;
 	}
 
 	/** Bookshelves in the outer ring around a table: three blocks out on each side, at the table's height and one above. */

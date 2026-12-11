@@ -55,7 +55,7 @@ public final class AuctionHouse {
 				return OTHER;
 			}
 			return switch (custom.kind()) {
-				case SWORD, DAGGER, AXE, BOW, STAFF -> WEAPONS;
+				case SWORD, DAGGER, SPEAR, AXE, BOW, STAFF -> WEAPONS;
 				case HELMET, CHESTPLATE, LEGGINGS, BOOTS -> ARMOR;
 				case PICKAXE, TOOL_AXE, HOE, SHOVEL, FISHING_ROD -> TOOLS;
 				case RELIC, PET -> RELICS;

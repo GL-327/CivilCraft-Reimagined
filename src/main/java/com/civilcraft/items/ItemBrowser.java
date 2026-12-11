@@ -27,8 +27,8 @@ public final class ItemBrowser extends PagedMenu<CustomItem> {
 
 	/** The shelves in the order the front page shows them. Every kind of item sits on exactly one. */
 	enum Shelf {
-		WEAPONS("Weapons", Items.IRON_SWORD, "Swords, daggers, battle axes, bows and staves",
-			ItemKind.SWORD, ItemKind.DAGGER, ItemKind.AXE, ItemKind.BOW, ItemKind.STAFF),
+		WEAPONS("Weapons", Items.IRON_SWORD, "Swords, daggers, spears, battle axes, bows and staves",
+			ItemKind.SWORD, ItemKind.DAGGER, ItemKind.SPEAR, ItemKind.AXE, ItemKind.BOW, ItemKind.STAFF),
 		ARMOR("Armour", Items.IRON_CHESTPLATE, "Helmets, chestplates, leggings and boots",
 			ItemKind.HELMET, ItemKind.CHESTPLATE, ItemKind.LEGGINGS, ItemKind.BOOTS),
 		TOOLS("Tools", Items.IRON_PICKAXE, "Pickaxes, axes, hoes, shovels and fishing rods",
