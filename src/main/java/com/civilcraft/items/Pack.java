@@ -77,10 +77,12 @@ public final class Pack {
 	private static JsonObject itemModel(Look look) {
 		int dye = look.iconDye();
 		if (dye >= 0) {
-			// The vanilla leather piece in the set's colour. Its first layer takes the dye and the overlay stays as it is.
+			// The vanilla leather piece in the set's colour. Its first layer takes the dye and the overlay stays as it is. A set with
+			// worn textures also has its pattern on top, painted by tools/armor_icons.py.
 			JsonObject json = new JsonObject();
 			json.addProperty("type", "minecraft:model");
-			json.addProperty("model", "minecraft:item/leather_" + look.piece());
+			String pattern = look.worn() == null ? null : "armor_icon/" + look.worn() + "_" + look.piece();
+			json.addProperty("model", pattern != null && Look.hasModel(pattern) ? Ids.of("item/" + pattern).toString() : "minecraft:item/leather_" + look.piece());
 			JsonObject tint = new JsonObject();
 			tint.addProperty("type", "minecraft:constant");
 			tint.addProperty("value", dye);
