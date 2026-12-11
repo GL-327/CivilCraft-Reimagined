@@ -74,6 +74,7 @@ public final class MiningAbilities {
 		PlayerBlockBreakEvents.AFTER.register((level, player, pos, state, blockEntity) -> {
 			if (player instanceof ServerPlayer sp && level instanceof ServerLevel world) {
 				faultLine(sp, world, pos, state);
+				danielsVein(sp, pos, state);
 			}
 		});
 	}
@@ -89,12 +90,6 @@ public final class MiningAbilities {
 			Lodes.reveal(player, Lodes.find(player.level(), harvest.pos(), ORE_SENSE_RADIUS, state -> family.contains(state.getBlock())),
 				ORE_SENSE_TICKS, 0xFFFFAA, 0);
 		}
-		if ("daniels_pickaxe".equals(held)) {
-			LAST_ORE.get(player)[0] = OreType.key(harvest.state().getBlock());
-			if (!Chain.active()) {
-				veinMemory(harvest);
-			}
-		}
 		if (Gear.setForm(player, "prospector") > 0 && player.getRandom().nextDouble() < GLIMMER_CHANCE) {
 			glimmer(harvest);
 		}
@@ -104,16 +99,29 @@ public final class MiningAbilities {
 		}
 	}
 
+	/**
+	 * Daniel's pickaxe remembers the ore it broke and follows the vein. It hangs off the block break itself rather than the
+	 * harvest, so it also runs in creative and on ores a player placed, where no harvest is counted.
+	 */
+	private static void danielsVein(ServerPlayer player, BlockPos pos, BlockState state) {
+		if (!GatherBlocks.isOre(state) || !"daniels_pickaxe".equals(CustomItems.idOf(player.getMainHandItem()))) {
+			return;
+		}
+		LAST_ORE.get(player)[0] = OreType.key(state.getBlock());
+		if (!Chain.active()) {
+			veinMemory(player, pos, state);
+		}
+	}
+
 	/** Breaking an ore also breaks the ore touching it, a block every two ticks. */
-	private static void veinMemory(Gathering.Harvest harvest) {
-		ServerPlayer player = harvest.player();
+	private static void veinMemory(ServerPlayer player, BlockPos origin, BlockState broken) {
 		long[] ready = VEIN_READY.get(player);
 		if (Tasks.tick() < ready[0]) {
 			return;
 		}
 		ServerLevel level = player.level();
-		Set<Block> family = OreType.family(OreType.key(harvest.state().getBlock()));
-		List<BlockPos> vein = Flood.connected(harvest.pos(), VEIN_BLOCKS, pos -> family.contains(level.getBlockState(pos).getBlock()));
+		Set<Block> family = OreType.family(OreType.key(broken.getBlock()));
+		List<BlockPos> vein = Flood.connected(origin, VEIN_BLOCKS, pos -> family.contains(level.getBlockState(pos).getBlock()));
 		if (vein.isEmpty()) {
 			return;
 		}
