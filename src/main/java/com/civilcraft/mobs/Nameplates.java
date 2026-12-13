@@ -30,7 +30,7 @@ public final class Nameplates {
 	private static final ProfileKey<Prefs> PREFS = ProfileKey.of("nameplates", Prefs.class, Prefs::new);
 	private static final int PERIOD = 10;
 	private static final long RESEND = 200;
-	private static final double MAX_SCAN_RADIUS = 28;
+	private static final double MAX_SCAN_RADIUS = 64;
 	// Per player: entity id to the game time it was last sent as visible.
 	private static final Map<UUID, Map<Integer, Long>> SHOWN = new HashMap<>();
 	private static final Map<UUID, Object> WORLD = new HashMap<>();
@@ -102,6 +102,22 @@ public final class Nameplates {
 			send(player, id, false);
 			return true;
 		});
+	}
+
+	/** Immediately reveals {@code mob}'s nameplate to nearby players whose mode includes it (e.g. right after applying a Name Tag). */
+	static void showNow(Mob mob) {
+		if (!Mobs.wantsPlate(mob) || !(mob.level() instanceof net.minecraft.server.level.ServerLevel level)) {
+			return;
+		}
+		long now = level.getGameTime();
+		for (ServerPlayer player : level.players()) {
+			NameplateMode mode = mode(player);
+			if (mode != NameplateMode.OFF && mode.shows(mob.distanceToSqr(player))) {
+				Map<Integer, Long> shown = SHOWN.computeIfAbsent(player.getUUID(), id -> new HashMap<>());
+				send(player, mob.getId(), true);
+				shown.put(mob.getId(), now);
+			}
+		}
 	}
 
 	private static void send(ServerPlayer player, int id, boolean visible) {

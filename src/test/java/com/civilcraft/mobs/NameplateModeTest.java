@@ -15,16 +15,16 @@ class NameplateModeTest {
 	}
 
 	@Test
-	void nearIsTheDefaultAndShowsWithinTenBlocks() {
+	void nearIsTheDefaultAndShowsWithinTwentyFiveBlocks() {
 		assertEquals(NameplateMode.CLOSE, new Nameplates.Prefs().mode);
-		assertTrue(NameplateMode.CLOSE.shows(10 * 10));
+		assertTrue(NameplateMode.CLOSE.shows(25 * 25));
 		assertTrue(NameplateMode.CLOSE.shows(0));
 	}
 
 	@Test
 	void hidesAsSoonAsItLeavesTheRange() {
-		assertFalse(NameplateMode.CLOSE.shows(10.01 * 10.01));
-		assertFalse(NameplateMode.CLOSE.shows(11 * 11));
+		assertFalse(NameplateMode.CLOSE.shows(25.01 * 25.01));
+		assertFalse(NameplateMode.CLOSE.shows(26 * 26));
 		assertTrue(NameplateMode.ALWAYS.shows(64 * 64));
 		assertFalse(NameplateMode.ALWAYS.shows(64.5 * 64.5));
 	}

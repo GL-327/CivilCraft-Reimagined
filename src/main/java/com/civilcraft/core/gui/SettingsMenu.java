@@ -31,7 +31,7 @@ public final class SettingsMenu extends Menu {
 	protected void draw() {
 		NameplateMode mode = Nameplates.mode(player);
 		set(11, Icon.of(Items.NAME_TAG).name("&eMob name plates: &f" + mode.label())
-			.lore("&7How close a mob must be before", "&7you see its name, level and health", "&7Near: within 10 blocks", "&7Far: within 64 blocks", "&7It hides as soon as it is further", "", "&eClick to change"), () -> {
+			.lore("&7How close a mob must be before", "&7you see its name, level and health", "&7Near: within 25 blocks", "&7Far: within 64 blocks", "&7It hides as soon as it is further", "", "&eClick to change"), () -> {
 				Nameplates.cycle(player);
 				refresh();
 			});

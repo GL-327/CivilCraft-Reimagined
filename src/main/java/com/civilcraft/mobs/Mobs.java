@@ -29,12 +29,16 @@ import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
+import net.fabricmc.fabric.api.event.player.UseEntityCallback;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.Holder;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
@@ -51,6 +55,9 @@ import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.scores.PlayerTeam;
 import net.minecraft.world.scores.Scoreboard;
@@ -80,6 +87,9 @@ public final class Mobs {
 
 	/** A name that replaces the type's in the name plate. Not saved: these are mobs that never outlive a session. */
 	private static final AttachmentType<String> ALIAS = AttachmentRegistry.create(Ids.of("mob_alias"));
+	/** Player-applied vanilla Name Tag text, persisted across saves and conversions so it stays inside the health plate. */
+	private static final AttachmentType<String> TAG_NAME = AttachmentRegistry.create(Ids.of("mob_tag_name"),
+		builder -> builder.persistent(Codec.STRING).copyOnDeath());
 
 	private static final Identifier SPEED_ID = Ids.of("mob_speed");
 	private static final String GLOW_TEAM = "cc_glow_";
@@ -114,8 +124,13 @@ public final class Mobs {
 		ServerEntityEvents.ENTITY_UNLOAD.register(Mobs::onUnload);
 		ServerTickEvents.END_SERVER_TICK.register(server -> runTickHooks());
 		ServerLivingEntityEvents.AFTER_DEATH.register(Mobs::onDeath);
+		UseEntityCallback.EVENT.register(Mobs::onUseNameTag);
 		// A tiered zombie that drowns stays tiered; the new mob was already loaded, so its health and glow are set here.
 		ServerLivingEntityEvents.MOB_CONVERSION.register((previous, converted, params) -> {
+			String tag = previous.getAttached(TAG_NAME);
+			if (tag != null) {
+				converted.setAttached(TAG_NAME, tag);
+			}
 			MobProfile profile = previous.getAttached(PROFILE);
 			if (profile != null && converted.level() instanceof ServerLevel level) {
 				apply(converted, profile, null);
@@ -373,8 +388,39 @@ public final class Mobs {
 		refreshName(entity);
 	}
 
-	/** What the mob is called without its level, tier or health: its alias, its custom type or its vanilla type. Mobs of one kind share it. */
+	/** Normal vanilla Name Tags are stored persistently and rendered inside the mob health plate instead of overwriting it. */
+	private static InteractionResult onUseNameTag(Player player, Level world, InteractionHand hand, Entity entity, @Nullable EntityHitResult hit) {
+		if (!(player instanceof ServerPlayer sp) || !(world instanceof ServerLevel) || !(entity instanceof Mob mob) || !mob.isAlive() || sp.isSpectator()) {
+			return InteractionResult.PASS;
+		}
+		ItemStack stack = sp.getItemInHand(hand);
+		if (!stack.is(Items.NAME_TAG) || !stack.has(DataComponents.CUSTOM_NAME) || com.civilcraft.items.CustomItems.of(stack) != null) {
+			return InteractionResult.PASS;
+		}
+		String tagText = stack.getHoverName().getString().strip();
+		if (tagText.isEmpty()) {
+			return InteractionResult.PASS;
+		}
+		mob.setAttached(TAG_NAME, tagText);
+		mob.setPersistenceRequired();
+		if (mob.getAttached(PROFILE) == null) {
+			apply(mob, new MobProfile(null, Family.of(mob.getType()), 1, 0, MobTiers.maxHp(baseVanillaHealth(mob), 1, 0), 0, 0), null);
+		} else {
+			refreshName(mob);
+		}
+		Nameplates.showNow(mob);
+		if (!sp.isCreative()) {
+			stack.shrink(1);
+		}
+		return InteractionResult.SUCCESS;
+	}
+
+	/** What the mob is called without its level, tier or health: its name tag, alias, custom type or vanilla type. */
 	public static String plainName(LivingEntity entity) {
+		String tag = entity.getAttached(TAG_NAME);
+		if (tag != null) {
+			return tag;
+		}
 		String alias = entity.getAttached(ALIAS);
 		if (alias != null) {
 			return alias;
@@ -384,27 +430,35 @@ public final class Mobs {
 		return type != null ? type.name() : entity.getType().getDescription().getString();
 	}
 
-	/** {@code [Lv 12] Vicious Zombie ❤ 240/240}. Skips rebuilding/sending entity metadata when HP text has not changed. */
+	/** {@code [Lv 12] Vicious Zombie ❤ 240/240}. Preserves normal Name Tags inside the health plate and skips redundant packets. */
 	public static void refreshName(LivingEntity entity) {
 		MobProfile profile = entity.getAttached(PROFILE);
 		if (profile == null || entity instanceof Player) {
 			return;
 		}
 		double hp = entity.isAlive() ? Math.ceil(Vitals.hp(entity)) : 0;
-		String hpSuffix = " ❤ " + Txt.compact(hp) + "/" + Txt.compact(profile.maxHp());
-		net.minecraft.network.chat.Component existing = entity.getCustomName();
-		if (existing != null && existing.getString().endsWith(hpSuffix)) {
-			return;
-		}
 		MutableComponent name = Txt.of("&8[&7Lv " + profile.level() + "&8] ").copy();
 		MobTiers.Tier tier = MobTiers.tier(profile.tier());
 		if (profile.tier() > 0) {
 			name.append(Txt.of(tier.colour() + tier.name() + " "));
 		}
 		MobType type = MobType.byId(profile.typeId());
+		String tag = entity.getAttached(TAG_NAME);
 		String alias = entity.getAttached(ALIAS);
-		name.append(alias != null ? Txt.of("&f" + alias) : type != null ? Txt.of("&f" + type.name()) : entity.getType().getDescription().copy().withStyle(ChatFormatting.WHITE));
+		if (tag != null) {
+			name.append(net.minecraft.network.chat.Component.literal(tag).withStyle(ChatFormatting.WHITE));
+		} else if (alias != null) {
+			name.append(Txt.of("&f" + alias));
+		} else if (type != null) {
+			name.append(Txt.of("&f" + type.name()));
+		} else {
+			name.append(entity.getType().getDescription().copy().withStyle(ChatFormatting.WHITE));
+		}
 		name.append(Txt.of(" &#d9576b❤ &f" + Txt.compact(hp) + "&7/&f" + Txt.compact(profile.maxHp())));
+		net.minecraft.network.chat.Component existing = entity.getCustomName();
+		if (existing != null && existing.getString().equals(name.getString())) {
+			return;
+		}
 		entity.setCustomName(name);
 	}
 
@@ -421,11 +475,20 @@ public final class Mobs {
 		if (owner != null) {
 			TRANSIENT.computeIfAbsent(owner.key(), k -> new ArrayList<>()).add(mob);
 		}
+		// Preserve any pre-existing vanilla Name Tag so it appears inside the health plate too.
+		if (mob.hasCustomName() && mob.getAttached(TAG_NAME) == null) {
+			String existingName = mob.getCustomName().getString().strip();
+			if (!existingName.isEmpty() && !existingName.startsWith("[Lv ") && !existingName.contains("❤")) {
+				mob.setAttached(TAG_NAME, existingName);
+			}
+		}
 		MobProfile profile = mob.getAttached(PROFILE);
 		if (profile == null) {
 			if (mob instanceof Enemy) {
 				if (!mob.isLoadedFromDisk()) {
 					rollWild(mob, level);
+				} else if (mob.getAttached(TAG_NAME) != null) {
+					plain(mob);
 				}
 			} else if (owner == null) {
 				plain(mob);
@@ -434,6 +497,9 @@ public final class Mobs {
 			if (profile == null) {
 				return;
 			}
+		} else if (mob.getAttached(TAG_NAME) != null) {
+			mob.setCustomNameVisible(false);
+			refreshName(mob);
 		}
 		MobType type = MobType.byId(profile.typeId());
 		if (type != null) {
@@ -481,15 +547,12 @@ public final class Mobs {
 	 * with their vanilla health. A name tag's name stays on the plate.
 	 */
 	private static void plain(Mob mob) {
-		// Skip tagging ambient creatures (bats, small fish, squids) to prevent entity nameplate & death-log spam.
-		if (mob instanceof net.minecraft.world.entity.ambient.AmbientCreature || mob instanceof net.minecraft.world.entity.animal.fish.AbstractFish) {
+		boolean tagged = mob.getAttached(TAG_NAME) != null;
+		// Skip tagging unnamed ambient creatures (bats, small fish) to prevent entity nameplate & death-log spam.
+		if (!tagged && (mob instanceof net.minecraft.world.entity.ambient.AmbientCreature || mob instanceof net.minecraft.world.entity.animal.fish.AbstractFish)) {
 			return;
 		}
-		String tagged = mob.hasCustomName() ? mob.getCustomName().getString() : null;
 		apply(mob, new MobProfile(null, Family.of(mob.getType()), 1, 0, MobTiers.maxHp(baseVanillaHealth(mob), 1, 0), 0, 0), null);
-		if (tagged != null) {
-			alias(mob, tagged);
-		}
 	}
 
 	private static void rollWild(Mob mob, ServerLevel level) {

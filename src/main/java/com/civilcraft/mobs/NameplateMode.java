@@ -2,7 +2,7 @@ package com.civilcraft.mobs;
 
 /** How far away a player sees mob name plates. The constant names are saved in profiles, so they stay as they are. */
 public enum NameplateMode {
-	CLOSE("Near", 10),
+	CLOSE("Near", 25),
 	ALWAYS("Far", 64),
 	OFF("Off", 0);
 
