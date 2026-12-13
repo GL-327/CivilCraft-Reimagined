@@ -1,17 +1,17 @@
 package com.civilcraft.core.gui;
 
 import com.civilcraft.assistant.Assistant;
+import com.civilcraft.core.Tasks;
+import com.civilcraft.core.hud.TabMenu;
 import java.util.ArrayList;
 import java.util.Comparator;
-import java.util.HashMap;
+import java.util.EnumMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
-import java.util.UUID;
 import java.util.function.Consumer;
 import java.util.function.Function;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
-import net.fabricmc.fabric.api.entity.event.v1.ServerPlayerEvents;
 import net.minecraft.commands.Commands;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.server.level.ServerPlayer;
@@ -21,66 +21,80 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.item.component.ResolvableProfile;
 
 /**
- * The hub, {@code /cc}. Features add themselves with {@link #add}. The hub sorts them under five tabs so that no
- * screen holds more than a dozen icons, shows the open tab's entries in its colour and keeps a short summary of the
- * player in the corner. It opens on the tab the player last had open.
+ * The hub, {@code /cc}. Features add themselves with {@link #add}. Everything is on one screen, a row to a group:
+ * the coloured pane at the left of a row says what the row is and the entries follow it in that colour, so nothing
+ * has to be looked for behind a tab.
  */
 public final class MainMenu extends Menu {
-	private record Entry(int order, Icon icon, Consumer<ServerPlayer> open) {
+	private record Entry(int order, Function<ServerPlayer, Icon> icon, Consumer<ServerPlayer> open) {
+	}
+
+	private record Placed(Icon icon, Consumer<ServerPlayer> open) {
 	}
 
 	/**
-	 * The tabs. An entry goes under the first tab that has a word of its name, so a feature needs no tab of its own to be
-	 * found: a name that matches nothing lands under More.
+	 * The rows, top to bottom. An entry goes in the first row that has a word of its name, so a feature needs no row of
+	 * its own to be found: a name that matches nothing lands in the last one.
 	 */
-	private enum Tab {
-		YOU("You", "&a", Items.PLAYER_HEAD, "Your stats, your skills and what you have gathered",
-			"stats", "skills", "file level", "collections", "bestiary", "records", "pets", "bag", "ender chest", "sidequests", "team"),
-		MAKE("Make", "&e", Items.CRAFTING_TABLE, "Crafting, recipes, enchants and research",
-			"crafting", "recipes", "catalog", "check recipe", "codex", "research"),
-		TRADE("Trade", "&6", Items.GOLD_INGOT, "The market, the auction house, the exchange and the bank",
+	private enum Group {
+		YOU("You", "&a", "Your stats, your skills and what you carry",
+			"stats", "skills", "file level", "pets", "bag", "ender chest", "sidequests", "team"),
+		PROGRESS("Progress", "&b", "Research and everything else you work towards",
+			"research", "collections", "bestiary", "records", "bounties", "hunt", "quests"),
+		MAKE("Make", "&e", "Crafting, recipes and enchants",
+			"crafting", "recipe", "catalog", "codex"),
+		TRADE("Trade", "&6", "The market, the auction house, the exchange and the bank",
 			"market", "auction", "stocks", "bank"),
-		WORLD("World", "&b", Items.MAP, "The site, its people and what is going on out there",
-			"government", "town", "bounties", "hunt", "quests", "travel", "minimap", "people"),
-		MORE("More", "&7", Items.COMPARATOR, "Settings and help");
+		WORLD("World", "&d", "The site and the people on it",
+			"government", "town", "travel", "minimap", "people"),
+		MORE("More", "&7", "Settings and help");
 
 		final String title;
 		final String colour;
-		final Item icon;
 		final String summary;
 		final String[] words;
 
-		Tab(String title, String colour, Item icon, String summary, String... words) {
+		Group(String title, String colour, String summary, String... words) {
 			this.title = title;
 			this.colour = colour;
-			this.icon = icon;
 			this.summary = summary;
 			this.words = words;
 		}
 
-		static Tab of(Icon icon) {
+		static Group of(Icon icon) {
 			String name = icon.plainName().toLowerCase(Locale.ROOT);
-			for (Tab tab : values()) {
-				for (String word : tab.words) {
+			for (Group group : values()) {
+				for (String word : group.words) {
 					if (name.contains(word)) {
-						return tab;
+						return group;
 					}
 				}
 			}
 			return MORE;
 		}
+
+		Item pane() {
+			return switch (this) {
+				case YOU -> Items.STAINED_GLASS_PANE.lime();
+				case PROGRESS -> Items.STAINED_GLASS_PANE.lightBlue();
+				case MAKE -> Items.STAINED_GLASS_PANE.yellow();
+				case TRADE -> Items.STAINED_GLASS_PANE.orange();
+				case WORLD -> Items.STAINED_GLASS_PANE.magenta();
+				case MORE -> Items.STAINED_GLASS_PANE.lightGray();
+			};
+		}
+
+		/** How many entries the row holds beside its label. The last row gives one slot to the close button. */
+		int room() {
+			return this == MORE ? 7 : 8;
+		}
 	}
 
-	private static final int[] TAB_SLOTS = {2, 3, 4, 5, 6};
 	private static final List<Entry> ENTRIES = new ArrayList<>();
 	private static final List<Function<ServerPlayer, String>> SUMMARY = new ArrayList<>();
-	private static final Map<UUID, Tab> LAST = new HashMap<>();
-
-	private Tab tab;
 
 	private MainMenu(ServerPlayer player) {
 		super(player, "&8" + Assistant.hubTitle(player), 6);
-		this.tab = LAST.getOrDefault(player.getUUID(), Tab.YOU);
 	}
 
 	public static void init() {
@@ -89,11 +103,20 @@ public final class MainMenu extends Menu {
 				open(context.getSource().getPlayerOrException());
 				return 1;
 			})));
-		ServerPlayerEvents.LEAVE.register(player -> LAST.remove(player.getUUID()));
+		TabMenu.addHeader(0, player -> List.of("&6CIVILCRAFT", "&7" + Tasks.server().getPlayerList().getPlayerCount() + " on site"));
+		TabMenu.addHeader(5, player -> {
+			List<String> lines = summary(player);
+			return lines.isEmpty() ? lines : List.of(String.join("   ", lines));
+		});
 	}
 
-	/** Lower orders come first inside a tab. */
+	/** Lower orders come first inside a row. */
 	public static void add(int order, Icon icon, Consumer<ServerPlayer> open) {
+		ENTRIES.add(new Entry(order, player -> icon, open));
+	}
+
+	/** An entry whose icon is built for whoever opens the hub, so it can say where that player stands. */
+	public static void add(int order, Function<ServerPlayer, Icon> icon, Consumer<ServerPlayer> open) {
 		ENTRIES.add(new Entry(order, icon, open));
 	}
 
@@ -102,58 +125,87 @@ public final class MainMenu extends Menu {
 		SUMMARY.add(line);
 	}
 
+	/** The lines the features gave about this player. */
+	public static List<String> summary(ServerPlayer player) {
+		List<String> lines = new ArrayList<>();
+		for (Function<ServerPlayer, String> line : SUMMARY) {
+			String text = line.apply(player);
+			if (text != null) {
+				lines.add(text);
+			}
+		}
+		return lines;
+	}
+
 	public static void open(ServerPlayer player) {
 		new MainMenu(player).open();
 	}
 
+	/** How many entries the hub has no slot for. More than none means a row has outgrown the screen. */
+	public static int unplaced(ServerPlayer player) {
+		return Math.max(0, rows(player).get(Group.MORE).size() - Group.MORE.room());
+	}
+
+	/** Every entry in its row. What a row cannot hold moves to the last one. */
+	private static Map<Group, List<Placed>> rows(ServerPlayer player) {
+		Map<Group, List<Placed>> rows = new EnumMap<>(Group.class);
+		for (Group group : Group.values()) {
+			rows.put(group, new ArrayList<>());
+		}
+		for (Entry entry : ENTRIES.stream().sorted(Comparator.comparingInt(Entry::order)).toList()) {
+			Icon icon = entry.icon.apply(player);
+			rows.get(Group.of(icon)).add(new Placed(icon, entry.open));
+		}
+		for (Group group : Group.values()) {
+			List<Placed> row = rows.get(group);
+			while (group != Group.MORE && row.size() > group.room()) {
+				rows.get(Group.MORE).add(row.remove(row.size() - 1));
+			}
+		}
+		return rows;
+	}
+
+	@Override
+	protected boolean framed() {
+		return false;
+	}
+
 	@Override
 	protected void draw() {
-		List<Entry> sorted = ENTRIES.stream().sorted(Comparator.comparingInt(Entry::order)).toList();
-		set(0, about());
-		Tab[] tabs = Tab.values();
-		for (int i = 0; i < tabs.length; i++) {
-			Tab each = tabs[i];
-			long count = sorted.stream().filter(entry -> Tab.of(entry.icon) == each).count();
-			Icon icon = (each == Tab.YOU ? Icon.of(head()) : Icon.of(each.icon)).name(each.colour + each.title + " &8(" + count + ")");
-			List<String> lore = new ArrayList<>(Lore.wrap("&7", each.summary));
-			lore.add("");
-			lore.add(each == tab ? "&aOpen" : "&eClick to open");
-			if (each == tab) {
-				icon.glint();
+		Map<Group, List<Placed>> rows = rows(player);
+		for (Group group : Group.values()) {
+			int first = group.ordinal() * 9;
+			set(first, label(group));
+			List<Placed> row = rows.get(group);
+			for (int i = 0; i < group.room(); i++) {
+				if (i < row.size()) {
+					Placed placed = row.get(i);
+					// One colour for the whole row reads better than each feature's own.
+					set(first + 1 + i, placed.icon.copy().name(group.colour + placed.icon.plainName()), () -> placed.open.accept(player));
+				} else {
+					set(first + 1 + i, Icon.of(Items.STAINED_GLASS_PANE.black()).name("&r"));
+				}
 			}
-			set(TAB_SLOTS[i], icon.lore(lore), () -> {
-				tab = each;
-				LAST.put(player.getUUID(), each);
-				refresh();
-			});
 		}
-		List<Entry> shown = sorted.stream().filter(entry -> Tab.of(entry.icon) == tab).toList();
-		int[] slots = Layout.grid(1, shown.size());
-		for (int i = 0; i < slots.length && i < shown.size(); i++) {
-			Entry entry = shown.get(i);
-			// One colour for the whole tab reads better than each feature's own.
-			set(slots[i], entry.icon.copy().name(tab.colour + entry.icon.plainName()), () -> entry.open.accept(player));
-		}
+		closeButton(53);
 	}
 
-	private ItemStack head() {
-		ItemStack head = new ItemStack(Items.PLAYER_HEAD);
-		head.set(DataComponents.PROFILE, ResolvableProfile.createResolved(player.getGameProfile()));
-		return head;
-	}
-
-	/** The corner icon: who the player is, in the few lines the features gave. */
-	private Icon about() {
+	/** What a row is. The first row's is the player themselves, with the few lines the features gave about them. */
+	private Icon label(Group group) {
 		List<String> lore = new ArrayList<>();
-		for (Function<ServerPlayer, String> line : SUMMARY) {
-			String text = line.apply(player);
-			if (text != null) {
-				lore.add(text);
-			}
+		if (group == Group.YOU) {
+			lore.addAll(summary(player));
+			lore.add("");
+		}
+		lore.addAll(Lore.wrap("&7", group.summary));
+		if (group != Group.YOU) {
+			return Icon.of(group.pane()).name(group.colour + group.title).lore(lore);
 		}
 		lore.add("");
 		lore.add("&8The compass in your last hotbar");
 		lore.add("&8slot opens this menu.");
-		return Icon.of(head()).name("&f" + player.getPlainTextName()).lore(lore);
+		ItemStack head = new ItemStack(Items.PLAYER_HEAD);
+		head.set(DataComponents.PROFILE, ResolvableProfile.createResolved(player.getGameProfile()));
+		return Icon.of(head).name(group.colour + player.getPlainTextName()).lore(lore);
 	}
 }

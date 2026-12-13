@@ -87,7 +87,9 @@ Player data and world state are JSON files in the world folder under `civilcraft
 - **Teams**: `/team` starts one for free and `/team invite <player>` fills it, up to four. Members cannot hurt one another, each gets 25% of the skill XP the others earn while both are online and they share one research tree: what one researches, all have. A shared tree costs 15% more for every member past the first. Leaving keeps everything that was researched and starts a three day wait before the next team, and a team that lost a member waits as long before it takes a new one.
 - **Stats**: `/stats` lists them all. Skill Wisdom adds 1% per point to the XP every skill gains. A fall, a crash and lava cost a fixed amount of health that Defense does not reduce, so more Health is what dulls them. Wild mobs spawn at one to three times the level of the players near them, rarely up to ten times.
 
-`/cc` is the hub menu for all of it, sorted under five tabs, and the compass in the ninth hotbar slot opens it (`menuCompass` in the config). The sidebar carries your purse, your file level, your next research with how much of what it needs you have (Settings turns that line off), your open bounty and how many of your team are online.
+`/cc` is the hub menu for all of it on one screen, a row to each group with the research tree first in the second row, and the compass in the ninth hotbar slot opens it (`menuCompass` in the config). The sidebar carries your purse, your file level, your main stats, your skill average, your next research with what it still lacks line by line (Settings turns that off), your open bounty and how many of your team are online. A client draws 15 lines at most, so past that the gaps and the detail lines give way first. Holding Tab shows every stat and skill above the list of players and, below it, the next three research nodes with everything each asks for (`tabMenu` in the config).
+
+The Grappling Hook and the Hookshot Launcher fire a line at the block you look at and you swing from it. Firing again moves the line, sneaking lets go with a push and a fall just after does no harm.
 
 ## Admin commands
 

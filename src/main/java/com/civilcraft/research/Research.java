@@ -4,8 +4,10 @@ import com.civilcraft.core.Perms;
 import com.civilcraft.core.Tasks;
 import com.civilcraft.core.Tester;
 import com.civilcraft.core.gui.Icon;
+import com.civilcraft.core.gui.Lore;
 import com.civilcraft.core.gui.MainMenu;
 import com.civilcraft.core.hud.Sidebar;
+import com.civilcraft.core.hud.TabMenu;
 import com.civilcraft.core.player.ProfileKey;
 import com.civilcraft.core.player.Profiles;
 import com.civilcraft.core.text.Txt;
@@ -21,6 +23,7 @@ import com.civilcraft.stats.PlayerStats;
 import com.civilcraft.stats.StatMap;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.arguments.StringArgumentType;
+import java.util.ArrayList;
 import java.util.Collection;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -122,7 +125,13 @@ public final class Research {
 		PlayerStats.addSource(Research::contributeStats);
 		Skills.addXpFactor(ResearchPerks::xpFactor);
 		ServerPlayerEvents.JOIN.register(ResearchPerks::syncShop);
+		Sidebar.addGap(29);
 		Sidebar.addLine(30, Research::sidebar);
+		for (int i = 0; i < SIDEBAR_NEEDS; i++) {
+			int index = i;
+			Sidebar.addDetail(30, player -> sidebarNeed(player, index));
+		}
+		TabMenu.addFooter(10, Research::tabLines);
 		MainMenu.addSummary(player -> {
 			int done = 0;
 			for (ResearchNode node : ResearchTree.all()) {
@@ -130,9 +139,23 @@ public final class Research {
 			}
 			return "&7Research &b" + done + "&7/" + ResearchTree.all().size();
 		});
-		MainMenu.add(15, Icon.of(Items.BEACON).name("&bResearch Tree &8(/research)")
-			.lore("&7Unlock custom recipes across the", "&7Foundation Spine & 6 Branches!", "&7Earn permanent Mastery stats."),
-			ResearchMenu::open);
+		MainMenu.add(15, player -> {
+			ResearchNode next = recommended(player);
+			boolean ready = next != null && canResearch(player, next);
+			List<String> lore = new ArrayList<>();
+			lore.add("&7New recipes and bonuses for good");
+			lore.add("");
+			if (next == null) {
+				lore.add("&aThe whole tree is researched");
+			} else {
+				lore.add((ready ? "&aReady: &f" : "&eNext: &f") + next.name());
+				lore.addAll(needs(player, next));
+			}
+			lore.add("");
+			lore.add("&eClick to open");
+			Icon icon = Icon.of(Items.BEACON).name("&bResearch Tree &8(/research)").lore(lore);
+			return ready ? icon.glint() : icon;
+		}, ResearchMenu::open);
 		CommandRegistrationCallback.EVENT.register((dispatcher, ctx, sel) -> registerCommands(dispatcher));
 	}
 
@@ -174,6 +197,98 @@ public final class Research {
 			return null;
 		}
 		return "Requires Research: " + node.branch().title + " -> " + node.name() + " (/research)";
+	}
+
+	private static final int SIDEBAR_NEEDS = 4;
+	private static final int TAB_NODES = 3;
+
+	/** What a node asks for, a line each and ticked when the player has it: earlier nodes not yet done, what it uses up or scans and its coins. */
+	public static List<String> needs(ServerPlayer player, ResearchNode node) {
+		List<String> lines = new ArrayList<>();
+		for (String parentId : node.parents()) {
+			ResearchNode parent = ResearchTree.get(parentId);
+			if (parent != null && !unlocked(player, parentId)) {
+				lines.add(Lore.need(false, parent.name() + " &8researched"));
+			}
+		}
+		for (ResearchNode.Req req : node.requirements()) {
+			int need = need(player, req);
+			int have = countItem(player, req.itemId());
+			String label = displayItem(req.itemId());
+			if (req.altItemId() != null) {
+				have = Math.max(have, countItem(player, req.altItemId()));
+				label = label + " &7or &f" + displayItem(req.altItemId());
+			}
+			lines.add(Lore.need(reqMet(player, req), Math.min(have, need) + "&7/" + need + " &f" + label + (req.scanned() ? " &8(kept)" : "")));
+		}
+		if (node.coins() > 0) {
+			lines.add(Lore.need(Coins.purse(player.getUUID()) >= coins(player, node), "&6" + Txt.num(coins(player, node)) + " coins"));
+		}
+		return lines;
+	}
+
+	/** The nodes a player could research next: not done, with every earlier node done. The one the tree recommends comes first. */
+	public static List<ResearchNode> upNext(ServerPlayer player) {
+		List<ResearchNode> next = new ArrayList<>();
+		ResearchNode first = recommended(player);
+		if (first != null) {
+			next.add(first);
+		}
+		for (ResearchNode node : ResearchTree.all()) {
+			if (node != first && !unlocked(player, node.id()) && parentsMet(player, node)) {
+				next.add(node);
+			}
+		}
+		return next;
+	}
+
+	/** One of the things the next node still lacks, for the lines under the sidebar's research line. The last line says how many more there are. */
+	private static @Nullable Component sidebarNeed(ServerPlayer player, int index) {
+		if (!Sidebar.showsResearch(player)) {
+			return null;
+		}
+		ResearchNode next = recommended(player);
+		if (next == null || canResearch(player, next)) {
+			return null;
+		}
+		List<String> missing = new ArrayList<>();
+		for (String line : needs(player, next)) {
+			if (line.startsWith(Lore.MISSING)) {
+				missing.add(line);
+			}
+		}
+		if (index >= missing.size()) {
+			return null;
+		}
+		if (index == SIDEBAR_NEEDS - 1 && missing.size() > SIDEBAR_NEEDS) {
+			return Txt.of(" &8and " + (missing.size() - index) + " more");
+		}
+		return Txt.of(" " + missing.get(index));
+	}
+
+	/** Below the list of players: the nodes that are next and all that each asks for, two requirements to a line. */
+	private static List<String> tabLines(ServerPlayer player) {
+		List<ResearchNode> next = upNext(player);
+		if (next.isEmpty()) {
+			return List.of("&bResearch &7The whole tree is researched");
+		}
+		List<String> lines = new ArrayList<>();
+		lines.add("&bResearch: what to collect next");
+		for (int i = 0; i < next.size(); i++) {
+			if (i == TAB_NODES) {
+				lines.add("&8and " + (next.size() - TAB_NODES) + " more in /research");
+				break;
+			}
+			ResearchNode node = next.get(i);
+			if (canResearch(player, node)) {
+				lines.add(node.branch().color + node.name() + " &aready to research");
+				continue;
+			}
+			int[] progress = progress(player, node);
+			lines.add(node.branch().color + node.name() + " &8" + progress[0] + " of " + progress[1] + " in hand");
+			lines.addAll(TabMenu.columns(needs(player, node), 2));
+		}
+		return lines;
 	}
 
 	/** How many of a node's requirements a player meets and how many there are: what it uses up, what it scans and its coins. */

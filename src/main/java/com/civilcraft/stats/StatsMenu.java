@@ -3,11 +3,16 @@ package com.civilcraft.stats;
 import com.civilcraft.core.gui.Icon;
 import com.civilcraft.core.gui.MainMenu;
 import com.civilcraft.core.gui.Menu;
+import com.civilcraft.core.hud.Sidebar;
+import com.civilcraft.core.hud.TabMenu;
 import com.civilcraft.core.text.Txt;
 import com.civilcraft.level.PlayerLevels;
+import com.civilcraft.skills.Skill;
+import com.civilcraft.skills.Skills;
 import com.civilcraft.stats.damage.CombatMath;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.minecraft.commands.Commands;
@@ -61,7 +66,45 @@ public final class StatsMenu extends Menu {
 		super(player, "&8Your stats", 6);
 	}
 
+	/** A stat with its sign, its name and what the player has of it. */
+	private static String cell(ServerPlayer player, Stat stat) {
+		return stat.code() + stat.symbol() + " " + stat.displayName() + " &f" + stat.format(PlayerStats.get(player, stat));
+	}
+
 	public static void init() {
+		Sidebar.addGap(18);
+		Sidebar.addLine(23, player -> Txt.of(Stat.HEALTH.code() + Stat.HEALTH.symbol() + " Health &f" + Txt.compact(Math.ceil(Vitals.hp(player))) + "&7/&f"
+			+ Txt.compact(Vitals.maxHp(player)) + "  " + cell(player, Stat.DEFENSE)));
+		Sidebar.addLine(24, player -> Txt.of(cell(player, Stat.DAMAGE) + "  " + cell(player, Stat.STRENGTH)));
+		Sidebar.addDetail(25, player -> Txt.of(cell(player, Stat.CRIT_CHANCE) + "  " + cell(player, Stat.CRIT_DAMAGE)));
+		Sidebar.addDetail(26, player -> Txt.of(cell(player, Stat.SPEED) + "  " + cell(player, Stat.INTELLIGENCE)));
+		Sidebar.addDetail(27, player -> {
+			double levels = 0;
+			for (Skill skill : Skill.values()) {
+				levels += Skills.level(player, skill);
+			}
+			return Txt.of("&7Skill average &f" + String.format(Locale.ROOT, "%.1f", levels / Skill.values().length));
+		});
+		TabMenu.addHeader(10, player -> {
+			List<String> cells = new ArrayList<>();
+			for (Stat stat : Stat.values()) {
+				cells.add(cell(player, stat));
+			}
+			List<String> lines = new ArrayList<>();
+			lines.add("&6Your stats");
+			lines.addAll(TabMenu.columns(cells, 3));
+			return lines;
+		});
+		TabMenu.addHeader(20, player -> {
+			List<String> cells = new ArrayList<>();
+			for (Skill skill : Skill.values()) {
+				cells.add("&7" + skill.displayName + " &f" + Skills.level(player, skill));
+			}
+			List<String> lines = new ArrayList<>();
+			lines.add("&6Your skills");
+			lines.addAll(TabMenu.columns(cells, 4));
+			return lines;
+		});
 		MainMenu.add(5, Icon.of(Items.PAPER).name("&6Your stats").lore("&7Every stat you have", "&7and where it comes from"), StatsMenu::open);
 		CommandRegistrationCallback.EVENT.register((dispatcher, buildContext, selection) ->
 			dispatcher.register(Commands.literal("stats").executes(context -> {

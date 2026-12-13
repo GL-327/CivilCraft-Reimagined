@@ -2,6 +2,7 @@ package com.civilcraft.test;
 
 import com.civilcraft.core.anticheat.OreVeil;
 import com.civilcraft.core.config.Config;
+import com.civilcraft.core.gui.MainMenu;
 import com.civilcraft.items.CustomItems;
 import com.civilcraft.research.Research;
 import com.civilcraft.research.ResearchTree;
@@ -104,6 +105,17 @@ public class ServerTests {
 		helper.assertTrue(Research.costFactor(second) == 1 && Research.costFactor(first) == 1, "Research still costs more after the team is gone");
 		helper.assertTrue(Teams.of(first.getUUID()) == null, "A team of one is still a team");
 		helper.assertTrue(Teams.create(second) == null, "Someone who just left a shared team could start another at once");
+		helper.succeed();
+	}
+
+	@GameTest
+	public void theHubHasASlotForEveryEntryAndSaysWhatResearchNeeds(GameTestHelper helper) {
+		ServerPlayer player = player(helper, "HubReader");
+		MainMenu.open(player);
+		player.closeContainer();
+		helper.assertTrue(MainMenu.unplaced(player) == 0, "The hub has " + MainMenu.unplaced(player) + " entries with no slot");
+		helper.assertTrue(!Research.upNext(player).isEmpty(), "A new player has nothing to research next");
+		helper.assertTrue(!Research.needs(player, Research.upNext(player).getFirst()).isEmpty(), "The first node asks for nothing");
 		helper.succeed();
 	}
 

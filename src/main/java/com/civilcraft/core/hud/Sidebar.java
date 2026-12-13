@@ -48,11 +48,13 @@ public final class Sidebar {
 	private static final class Line {
 		final int order;
 		final int id;
+		final int kind;
 		final Function<ServerPlayer, Component> text;
 
-		Line(int order, int id, Function<ServerPlayer, Component> text) {
+		Line(int order, int id, int kind, Function<ServerPlayer, Component> text) {
 			this.order = order;
 			this.id = id;
+			this.kind = kind;
 			this.text = text;
 		}
 	}
@@ -62,6 +64,11 @@ public final class Sidebar {
 
 	private static final String OBJECTIVE = "civilcraft";
 	private static final int TOP_SCORE = 1000;
+	/** The most lines a client draws. With more, the lines that matter least go first. */
+	static final int MAX_LINES = 15;
+	static final int CORE = 0;
+	static final int DETAIL = 1;
+	static final int GAP = 2;
 
 	/** Built when it is sent, because the title is each player's own: her portrait in their colours and with the face she has now. */
 	private static Objective objective(ServerPlayer player) {
@@ -98,8 +105,59 @@ public final class Sidebar {
 
 	/** Lower orders sit higher. The function returns null to hide the line for that player. */
 	public static void addLine(int order, Function<ServerPlayer, Component> line) {
-		LINES.add(new Line(order, LINES.size(), line));
+		add(order, CORE, line);
+	}
+
+	/** A line that adds to another, such as what the next research still needs. It gives way when the sidebar is full. */
+	public static void addDetail(int order, Function<ServerPlayer, Component> line) {
+		add(order, DETAIL, line);
+	}
+
+	/** An empty line that parts two groups of lines. It shows only with lines on both sides of it and gives way first. */
+	public static void addGap(int order) {
+		add(order, GAP, player -> Component.empty());
+	}
+
+	private static void add(int order, int kind, Function<ServerPlayer, Component> line) {
+		LINES.add(new Line(order, LINES.size(), kind, line));
 		LINES.sort(Comparator.comparingInt((Line l) -> l.order).thenComparingInt(l -> l.id));
+	}
+
+	/**
+	 * Which of the lines that have something to say are shown, top to bottom. A gap needs a line above it since the
+	 * last gap and a line below it. Past {@code max} lines the gaps go, then the details, then the rest, each from
+	 * the bottom up.
+	 */
+	static boolean[] fit(int[] kinds, boolean[] present, int max) {
+		boolean[] keep = present.clone();
+		boolean above = false;
+		for (int i = 0; i < keep.length; i++) {
+			if (keep[i] && kinds[i] == GAP) {
+				keep[i] = above;
+				above = false;
+			} else if (keep[i]) {
+				above = true;
+			}
+		}
+		boolean below = false;
+		int count = 0;
+		for (int i = keep.length - 1; i >= 0; i--) {
+			if (keep[i] && kinds[i] == GAP) {
+				keep[i] = below;
+			} else if (keep[i]) {
+				below = true;
+			}
+			count += keep[i] ? 1 : 0;
+		}
+		for (int kind = GAP; kind >= CORE && count > max; kind--) {
+			for (int i = keep.length - 1; i >= 0 && count > max; i--) {
+				if (keep[i] && kinds[i] == kind) {
+					keep[i] = false;
+					count--;
+				}
+			}
+		}
+		return keep;
 	}
 
 	private static void refresh() {
@@ -130,9 +188,18 @@ public final class Sidebar {
 			player.connection.send(new ClientboundSetObjectivePacket(sent, ClientboundSetObjectivePacket.METHOD_ADD));
 			player.connection.send(new ClientboundSetDisplayObjectivePacket(DisplaySlot.SIDEBAR, sent));
 		}
+		Component[] texts = new Component[LINES.size()];
+		int[] kinds = new int[LINES.size()];
+		boolean[] present = new boolean[LINES.size()];
+		for (int rank = 0; rank < LINES.size(); rank++) {
+			texts[rank] = LINES.get(rank).text.apply(player);
+			kinds[rank] = LINES.get(rank).kind;
+			present[rank] = texts[rank] != null;
+		}
+		boolean[] keep = fit(kinds, present, MAX_LINES);
 		for (int rank = 0; rank < LINES.size(); rank++) {
 			Line line = LINES.get(rank);
-			Component text = line.text.apply(player);
+			Component text = keep[rank] ? texts[rank] : null;
 			Sent before = shown.get(line.id);
 			if (text == null) {
 				if (before != null) {

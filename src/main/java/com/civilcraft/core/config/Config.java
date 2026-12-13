@@ -98,6 +98,8 @@ public final class Config {
 	public boolean antiCheat = true;
 	/** Whether ore with solid rock on every side is sent to clients as that rock, so an x-ray client has nothing to find. */
 	public boolean antiXray = true;
+	/** Whether holding Tab shows each player their stats above the list of players and what their next research needs below it. */
+	public boolean tabMenu = true;
 	/** Whether mobs in the Nether are stronger than above ground and some of them are marked, with a move of their own. */
 	public boolean netherChallenge = true;
 	/** Whether heat builds on players in the Nether, and how fast against the usual: 0.5 is half as fast. */

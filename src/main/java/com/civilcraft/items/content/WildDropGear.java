@@ -25,6 +25,7 @@ import com.civilcraft.items.Rarity;
 import com.civilcraft.items.Recipe;
 import com.civilcraft.items.Source;
 import com.civilcraft.items.Trigger;
+import com.civilcraft.items.ability.WebSwing;
 import com.civilcraft.items.ability.slayer.Gear;
 import com.civilcraft.stats.damage.Damage;
 import com.civilcraft.stats.damage.Hit;
@@ -66,21 +67,17 @@ final class WildDropGear {
 		automation();
 	}
 
+	private static final WebSwing.Hook GRAPPLE = new WebSwing.Hook(32, 0.10, 1.15);
+	private static final WebSwing.Hook HOOKSHOT = new WebSwing.Hook(56, 0.16, 1.35);
+
 	private static void movement() {
+		WebSwing.init();
 		// Tier 1 Grappling Hook: early accessible launch mobility.
 		CustomItem.of("grappling_hook", "Grappling Hook", ItemKind.FISHING_ROD, Rarity.UNCOMMON)
 			.look(Look.of(Items.FISHING_ROD).model("briarhook").glint())
 			.stats(SPEED, 8)
-			.ability(Ability.of("Grapple", Trigger.RIGHT_CLICK, "Pull yourself forward and upward along your view.", use -> {
-				ServerPlayer p = use.player();
-				Vec3 dir = p.getLookAngle();
-				p.setDeltaMovement(dir.x * 1.45, Math.max(0.55, dir.y * 1.1 + 0.45), dir.z * 1.45);
-				p.connection.send(new ClientboundSetEntityMotionPacket(p));
-				p.resetFallDistance();
-				Sfx.play(p.level(), p.position(), SoundEvents.FISHING_BOBBER_RETRIEVE, 1.0f, 1.25f);
-				Sfx.burst(p.level(), p.position().add(0, 0.5, 0), ParticleTypes.CLOUD, 8, 0.1);
-				return true;
-			}).cooldown(2.0))
+			.ability(Ability.of("Grapple", Trigger.RIGHT_CLICK, "Fire a line at the block you look at and swing from it. Fire again to move the line. Sneak to let go.",
+				use -> WebSwing.fire(use.player(), GRAPPLE)).cooldown(0.4))
 			.lore("&7Light line and chitin hook for crossing hills fast.")
 			.tier(1).source(Source.CRAFTED).sell(1_200).register();
 		Recipe.shaped("grappling_hook", 1, "  C", " SC", "S I")
@@ -138,17 +135,8 @@ final class WildDropGear {
 		CustomItem.of("hookshot_launcher", "Hookshot Launcher", ItemKind.FISHING_ROD, Rarity.EPIC)
 			.look(Look.of(Items.FISHING_ROD).model("thatchers_hook").glint())
 			.stats(SPEED, 16)
-			.ability(Ability.of("Hookshot", Trigger.RIGHT_CLICK, "Launch far along your view with brief Slow Falling.", use -> {
-				ServerPlayer p = use.player();
-				Vec3 dir = p.getLookAngle();
-				p.setDeltaMovement(dir.x * 2.1, Math.max(0.85, dir.y * 1.45 + 0.55), dir.z * 2.1);
-				p.connection.send(new ClientboundSetEntityMotionPacket(p));
-				p.resetFallDistance();
-				p.addEffect(new MobEffectInstance(MobEffects.SLOW_FALLING, 50, 0, true, false, false));
-				Sfx.play(p.level(), p.position(), SoundEvents.WIND_CHARGE_THROW, 1.0f, 1.2f);
-				Sfx.burst(p.level(), p.position().add(0, 0.5, 0), ParticleTypes.GUST, 3, 0.1);
-				return true;
-			}).mana(15).cooldown(1.2))
+			.ability(Ability.of("Hookshot", Trigger.RIGHT_CLICK, "Fire a longer line that pulls harder and swing from it. Fire again to move the line. Sneak to let go.",
+				use -> WebSwing.fire(use.player(), HOOKSHOT)).mana(8).cooldown(0.4))
 			.lore("&7Storm-charged reel that clears whole valleys.")
 			.tier(3).source(Source.CRAFTED).sell(18_000).register();
 		Recipe.shaped("hookshot_launcher", 1, "SVS", "VGV", " R ")

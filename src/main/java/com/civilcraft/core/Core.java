@@ -8,6 +8,7 @@ import com.civilcraft.core.gui.MenuCompass;
 import com.civilcraft.core.gui.SettingsMenu;
 import com.civilcraft.core.hud.ActionBar;
 import com.civilcraft.core.hud.Sidebar;
+import com.civilcraft.core.hud.TabMenu;
 import com.civilcraft.core.player.Profiles;
 import com.civilcraft.stats.Mana;
 import com.civilcraft.stats.PlayerStats;
@@ -34,6 +35,7 @@ public final class Core {
 		Fed.init();
 		Mana.init();
 		Sidebar.init();
+		TabMenu.init();
 		SettingsMenu.init();
 		ActionBar.init();
 		MainMenu.init();
