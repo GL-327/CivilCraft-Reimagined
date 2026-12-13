@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    " AB",
+    "BC ",
+    "C  "
+  ],
+  "key": {
+    "A": "civilcraft:kiln_scale",
+    "B": "civilcraft:razor_tusk",
+    "C": "minecraft:stick"
+  },
+  "result": {
+    "id": "civilcraft:tusk_lance",
+    "count": 1
+  },
+  "show_notification": false
+}

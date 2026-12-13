@@ -57,6 +57,7 @@ public final class ItemContent {
 		StrangeGame.register();
 		GroundworkGear.register();
 		WildDropGear.register();
+		NetherGear.register();
 		MaterialGear.register();
 		Recipes.shapeGear();
 	}

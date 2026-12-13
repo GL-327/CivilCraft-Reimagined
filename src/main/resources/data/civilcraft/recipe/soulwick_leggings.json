@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "AAA",
+    "ABA",
+    "ACA"
+  ],
+  "key": {
+    "A": "civilcraft:soul_ash",
+    "B": "civilcraft:furnace_core",
+    "C": "civilcraft:spectral_dust"
+  },
+  "result": {
+    "id": "civilcraft:soulwick_leggings",
+    "count": 1
+  },
+  "show_notification": false
+}

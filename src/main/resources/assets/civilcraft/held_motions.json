@@ -53,6 +53,12 @@
 		"swing": "whack",
 		"ticks": 10
 	},
+	"basalt_maul": {
+		"idle": "civilcraft:item/basalt_maul",
+		"motion": "hammer",
+		"swing": "whack",
+		"ticks": 14
+	},
 	"bedside_lancet": {
 		"idle": "civilcraft:item/bedside_lancet",
 		"motion": "dagger",
@@ -859,6 +865,12 @@
 		"swing": "whack",
 		"ticks": 9
 	},
+	"soulwick_staff": {
+		"idle": "civilcraft:item/soulwick_staff",
+		"motion": "staff",
+		"swing": "stab",
+		"ticks": 8
+	},
 	"sovereign_edge": {
 		"idle": "civilcraft:item/held/sovereign_edge",
 		"motion": "greatsword",
@@ -928,6 +940,12 @@
 		"swing": "whack",
 		"ticks": 14
 	},
+	"tusk_lance": {
+		"idle": "civilcraft:item/tusk_lance",
+		"motion": "polearm",
+		"swing": "stab",
+		"ticks": 12
+	},
 	"twin_aperture": {
 		"idle": "civilcraft:item/twin_aperture",
 		"motion": "staff",
@@ -960,6 +978,12 @@
 		"motion": "polearm",
 		"swing": "stab",
 		"ticks": 12
+	},
+	"warp_fang": {
+		"idle": "civilcraft:item/warp_fang",
+		"motion": "dagger",
+		"swing": "stab",
+		"ticks": 5
 	},
 	"warped_axe": {
 		"idle": "civilcraft:item/warped_axe",

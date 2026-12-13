@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "ingredients": [
+    "civilcraft:razor_tusk",
+    "minecraft:gold_block",
+    "civilcraft:furnace_core"
+  ],
+  "result": {
+    "id": "civilcraft:bastion_seal",
+    "count": 1
+  },
+  "show_notification": false
+}

@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "A",
+    "B",
+    "C"
+  ],
+  "key": {
+    "A": "minecraft:ender_pearl",
+    "B": "civilcraft:warp_filament",
+    "C": "civilcraft:furnace_core"
+  },
+  "result": {
+    "id": "civilcraft:warp_fang",
+    "count": 1
+  },
+  "show_notification": false
+}

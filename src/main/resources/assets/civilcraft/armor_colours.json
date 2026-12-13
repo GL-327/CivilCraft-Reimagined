@@ -60,6 +60,7 @@
 	"ironbark": "#858E9D",
 	"kelp": "#232F18",
 	"kettleplate": "#D27541",
+	"kilnplate": "#783130",
 	"kilnware": "#B55E35",
 	"lamp_room": "#A6A190",
 	"lampwright": "#AC7D45",
@@ -101,6 +102,7 @@
 	"snow": "#FDFFFF",
 	"snowpack": "#D2DFE8",
 	"sootbird": "#453F39",
+	"soulwick": "#273142",
 	"spinecoat": "#4FA73A",
 	"sporecap": "#CABDA1",
 	"stormwing": "#405576",
@@ -113,6 +115,7 @@
 	"vane": "#262C3C",
 	"warped": "#3F3754",
 	"warplate": "#E1AC2F",
+	"warpstride": "#2AA092",
 	"whitebird": "#DEDBD6",
 	"wildstalker": "#7A5530",
 	"wrongpelt": "#B47D42"

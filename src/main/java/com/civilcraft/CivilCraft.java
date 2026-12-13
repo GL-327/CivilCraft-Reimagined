@@ -105,6 +105,7 @@ public class CivilCraft implements ModInitializer {
 		com.civilcraft.minimap.Minimap.init();
 		com.civilcraft.automation.Minions.init();
 		com.civilcraft.automation.Spawners.init();
+		com.civilcraft.world.nether.Nether.init();
 		ProfileView.init();
 		PetFinds.setBeeSeason(() -> Seasons.current() == Season.BLOOMTIDE);
 		Slayers.setCombatLevel(player -> Skills.level(player, Skill.COMBAT));

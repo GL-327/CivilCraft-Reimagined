@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "ingredients": [
+    "minecraft:packed_ice",
+    "minecraft:copper_ingot",
+    "civilcraft:kiln_scale"
+  ],
+  "result": {
+    "id": "civilcraft:coolant_coil",
+    "count": 1
+  },
+  "show_notification": false
+}

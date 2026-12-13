@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "ABC",
+    "CDC",
+    "EC "
+  ],
+  "key": {
+    "A": "civilcraft:kiln_heart",
+    "B": "minecraft:ghast_tear",
+    "C": "civilcraft:soul_ash",
+    "D": "civilcraft:furnace_core",
+    "E": "minecraft:stick"
+  },
+  "result": {
+    "id": "civilcraft:soulwick_staff",
+    "count": 1
+  },
+  "show_notification": false
+}

@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:snowball",
+    "minecraft:glass_bottle"
+  ],
+  "result": {
+    "id": "civilcraft:coolant_flask",
+    "count": 1
+  },
+  "show_notification": false
+}

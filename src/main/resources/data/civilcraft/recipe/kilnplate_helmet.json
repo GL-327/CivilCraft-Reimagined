@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "AAA",
+    "ABC"
+  ],
+  "key": {
+    "A": "civilcraft:kiln_scale",
+    "B": "civilcraft:furnace_core",
+    "C": "civilcraft:ember_cinder"
+  },
+  "result": {
+    "id": "civilcraft:kilnplate_helmet",
+    "count": 1
+  },
+  "show_notification": false
+}

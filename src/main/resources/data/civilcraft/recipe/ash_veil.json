@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "ingredients": [
+    "civilcraft:soul_ash",
+    "civilcraft:warp_filament",
+    "minecraft:string"
+  ],
+  "result": {
+    "id": "civilcraft:ash_veil",
+    "count": 1
+  },
+  "show_notification": false
+}

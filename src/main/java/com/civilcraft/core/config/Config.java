@@ -96,6 +96,13 @@ public final class Config {
 	public boolean menuCompass = true;
 	/** Whether autoclickers, nukers, hovering and the mining of someone who sees through stone are refused or reported to the admins online. */
 	public boolean antiCheat = true;
+	/** Whether mobs in the Nether are stronger than above ground and some of them are marked, with a move of their own. */
+	public boolean netherChallenge = true;
+	/** Whether heat builds on players in the Nether, and how fast against the usual: 0.5 is half as fast. */
+	public boolean netherHeat = true;
+	public double netherHeatRate = 1;
+	/** Whether the ground of the Nether strikes at the players on it: vents, embers, wails, spores and static. */
+	public boolean netherHazards = true;
 	public double bossDamageMultiplier = 1;
 
 	public int auctionMaxListings = 14;

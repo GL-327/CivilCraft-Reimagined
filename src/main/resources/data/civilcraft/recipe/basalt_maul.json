@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "AB",
+    "CD",
+    " E"
+  ],
+  "key": {
+    "A": "minecraft:basalt",
+    "B": "civilcraft:kiln_scale",
+    "C": "civilcraft:furnace_core",
+    "D": "civilcraft:razor_tusk",
+    "E": "minecraft:stick"
+  },
+  "result": {
+    "id": "civilcraft:basalt_maul",
+    "count": 1
+  },
+  "show_notification": false
+}

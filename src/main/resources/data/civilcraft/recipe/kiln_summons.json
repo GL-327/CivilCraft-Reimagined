@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "civilcraft:furnace_core",
+    "civilcraft:kiln_scale",
+    "civilcraft:soul_ash",
+    "minecraft:blaze_rod"
+  ],
+  "result": {
+    "id": "civilcraft:kiln_summons",
+    "count": 1
+  },
+  "show_notification": false
+}

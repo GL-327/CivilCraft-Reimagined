@@ -151,6 +151,7 @@ A station shows its folk name and, under it, the department the AI files it unde
 | Tactical minimap | A survey chart wired into the chip's beacon feed. It maps nearby terrain and pins world bosses, open rifts, outstations and waystones |
 | Virtual Ender Chest (/echest) and Accessory Bag (/bag) | Remote storage lockers and charm pouches indexed to a player's file, letting charms work without crowding pockets |
 | Sidequest milestones and stack requisitions | Long-term field tallies that grant small permanent stat improvements once reached, and bulk stock turn-ins that open permanent store supply lines at ten times floor value |
+| The Nether: heat, what the ground does, stronger and marked mobs, the Stoker and the gear made from what they shed | Section 1 says nothing about what lies under a copy, so the game does not say either. It is treated the way item 5 treats every copy: what the void held before it took shape lies close to the surface there. It is hostile to anyone who stays and worth what can be carried out. The records file it as a thermal survey. Kiln, Stoker and the marked ones are what people on site call things. None of them is history. This row is a working description and still wants the owner's word |
 
 ## 8. How players find out
 
