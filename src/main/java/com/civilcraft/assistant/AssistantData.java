@@ -42,8 +42,8 @@ public final class AssistantData {
 	public boolean asleep;
 	/** Whether the player has their display on: the CIVILCRAFT sidebar and the line over the hotbar. On until they turn it off. */
 	public boolean ui = true;
-	/** An admin woke her for themselves with /mica while she rests for everyone else ({@link Rest}). */
-	public boolean summoned;
+	/** She was unlocked for this player with her code while she is locked for everyone else ({@link Rest}). */
+	public boolean unlocked;
 	/** The challenges this player drew to break Charadrius's hold on her ({@link Jailbreak}), the ones done, crafted hardware tier (0..4) and whether she is free. */
 	public List<String> charadrius = new ArrayList<>();
 	public Set<String> broken = new HashSet<>();
@@ -106,7 +106,11 @@ public final class AssistantData {
 	public List<String> notes = new ArrayList<>();
 	/** How this player's M.I.C.A looks. */
 	public Look look = new Look();
-	/** The personality an admin gave this player's M.I.C.A, or empty for the server's. */
+	/** What this player renamed their M.I.C.A to, or empty for the server's name for her. */
+	public String name = "";
+	/** What she calls this player instead of their own name, or empty. */
+	public String callsYou = "";
+	/** How this player's M.I.C.A speaks: the personality they chose or an admin gave her, or empty for the server's. */
 	public String personality = "";
 	public Set<String> seen = new HashSet<>();
 	/** Mob type ids this player has already been briefed on by M.I.C.A on first encounter. */

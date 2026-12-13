@@ -27,6 +27,7 @@ import com.mojang.brigadier.arguments.StringArgumentType;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
@@ -106,7 +107,7 @@ final class AiCommand {
 		});
 		CommandRegistrationCallback.EVENT.register((dispatcher, buildContext, selection) -> {
 			dispatcher.register(Commands.literal("ai").requires(source -> {
-				// At rest she is not offered at all, except to an admin who woke her.
+				// Locked she is not offered at all, except to a player who unlocked her with the code.
 				if (source.getPlayer() != null && !Rest.awake(source.getPlayer())) {
 					return false;
 				}
@@ -147,6 +148,20 @@ final class AiCommand {
 				.then(Commands.literal("ui")
 					.then(Commands.literal("on").executes(context -> ui(context.getSource().getPlayerOrException(), true)))
 					.then(Commands.literal("off").executes(context -> ui(context.getSource().getPlayerOrException(), false))))
+				.then(Commands.literal("name").executes(context -> rename(context.getSource().getPlayerOrException(), ""))
+					.then(Commands.argument("name", StringArgumentType.greedyString())
+						.executes(context -> rename(context.getSource().getPlayerOrException(), StringArgumentType.getString(context, "name")))))
+				.then(Commands.literal("callme").executes(context -> callMe(context.getSource().getPlayerOrException(), ""))
+					.then(Commands.argument("name", StringArgumentType.greedyString())
+						.executes(context -> callMe(context.getSource().getPlayerOrException(), StringArgumentType.getString(context, "name")))))
+				.then(Commands.literal("speak").executes(context -> speakAs(context.getSource().getPlayerOrException(), null))
+					.then(Commands.argument("style", StringArgumentType.word())
+						.suggests((context, builder) -> {
+							List<String> styles = new ArrayList<>(Personality.names());
+							styles.add("reset");
+							return SharedSuggestionProvider.suggest(styles, builder);
+						})
+						.executes(context -> speakAs(context.getSource().getPlayerOrException(), StringArgumentType.getString(context, "style")))))
 				.then(Commands.literal("turn").executes(context -> turn(context.getSource().getPlayerOrException())))
 				.then(Commands.literal("home").executes(context -> WayHome.ask(context.getSource().getPlayerOrException())))
 				.then(Commands.literal("wake").executes(context -> wake(context.getSource().getPlayerOrException())))
@@ -180,7 +195,7 @@ final class AiCommand {
 					ask(context.getSource().getPlayerOrException(), Persona.DRIUS, StringArgumentType.getString(context, "message"));
 					return 1;
 				})));
-			dispatcher.register(Commands.literal("cca").then(Commands.literal("ai").requires(Perms.admin())
+			dispatcher.register(Commands.literal("cca").then(Commands.literal("ai").requires(Perms.admin().and(source -> source.getPlayer() == null || Rest.awake(source.getPlayer())))
 				.then(Commands.literal("status").executes(context -> status(context.getSource())))
 				.then(AiAdmin.wardrobe())
 				.then(AiAdmin.dress())
@@ -192,6 +207,81 @@ final class AiCommand {
 				.then(Commands.literal("test").then(Commands.argument("text", StringArgumentType.greedyString())
 					.executes(context -> test(context.getSource(), StringArgumentType.getString(context, "text")))))));
 		});
+	}
+
+	/** What the model is told about the names a player chose, as part of what she is like for them. */
+	private static String named(AssistantData data) {
+		String out = "";
+		if (data.name != null && !data.name.isBlank()) {
+			out += "; this player renamed you " + data.name + ", so with them that is your name";
+		}
+		if (data.callsYou != null && !data.callsYou.isBlank()) {
+			out += "; they asked you to call them " + data.callsYou;
+		}
+		return out;
+	}
+
+	private static int rename(ServerPlayer player, String raw) {
+		AssistantData data = Profiles.of(player).get(Assistant.DATA);
+		String name = Assistant.cleanName(raw);
+		if (raw.isBlank()) {
+			Txt.send(player, "&7She answers to &f" + Assistant.name(player) + "&7. &f/ai name <name> &7renames her for you and &f/ai name reset &7gives her old name back.");
+			return 1;
+		}
+		boolean reset = name.equalsIgnoreCase("reset");
+		if (!reset && name.isEmpty()) {
+			Txt.send(player, "&cA name is letters, digits and spaces, up to " + Assistant.NAME_LENGTH + " of them.");
+			return 0;
+		}
+		data.name = reset ? "" : name;
+		Profiles.of(player).markDirty();
+		Assistant.say(player, reset ? "Back to " + Assistant.name() + ", then. It did suit me." : name + ". I like that. " + name + " it is.");
+		return 1;
+	}
+
+	private static int callMe(ServerPlayer player, String raw) {
+		AssistantData data = Profiles.of(player).get(Assistant.DATA);
+		String name = Assistant.cleanName(raw);
+		if (raw.isBlank()) {
+			Txt.send(player, "&7She calls you &f" + (data.callsYou.isBlank() ? player.getPlainTextName() : data.callsYou)
+				+ "&7. &f/ai callme <name> &7changes it and &f/ai callme reset &7goes back to your own name.");
+			return 1;
+		}
+		boolean reset = name.equalsIgnoreCase("reset");
+		if (!reset && name.isEmpty()) {
+			Txt.send(player, "&cA name is letters, digits and spaces, up to " + Assistant.NAME_LENGTH + " of them.");
+			return 0;
+		}
+		data.callsYou = reset ? "" : name;
+		Profiles.of(player).markDirty();
+		Assistant.say(player, reset ? "All right, " + player.getPlainTextName() + ". Your own name again." : "Got it. " + name + " from now on.");
+		return 1;
+	}
+
+	/** {@code style} is one of her personalities, "reset" for the server's, or null to list them. */
+	private static int speakAs(ServerPlayer player, String style) {
+		AssistantData data = Profiles.of(player).get(Assistant.DATA);
+		String server = Personality.of(Config.get().assistantPersonality).name();
+		if (style == null) {
+			Txt.send(player, "&7She speaks: &f" + Personality.chosen(data.personality, server).name() + "&7. Styles: &f" + String.join("&7, &f", Personality.names())
+				+ "&7. &f/ai speak <style> &7picks one and &f/ai speak reset &7goes back to the server's (" + server + ").");
+			return 1;
+		}
+		boolean reset = style.equalsIgnoreCase("reset");
+		Personality.Manner manner = reset ? null : Personality.find(style);
+		if (!reset && manner == null) {
+			Txt.send(player, "&cThere is no style called " + style + ". Try &f" + String.join("&c, &f", Personality.names()) + "&c.");
+			return 0;
+		}
+		data.personality = reset ? "" : manner.name();
+		Profiles.of(player).markDirty();
+		Assistant.say(player, reset ? "Back to how I usually talk." : switch (manner.name()) {
+			case "tsundere" -> "F-fine. It's not like I'm changing how I talk for YOU or anything.";
+			case "thug" -> "AYO. We locked in now, twin. LET'S GET THIS BREAD.";
+			case "pirate" -> "Aye, Captain. I'll talk like the sea raised me.";
+			default -> "All right. I'll talk like this from now on: " + manner.name() + ".";
+		});
+		return 1;
 	}
 
 	private static int tips(ServerPlayer player, boolean on) {
@@ -446,7 +536,7 @@ final class AiCommand {
 		}
 		Brain.Context context = contextOf(player);
 		// What she is like, what she looks like to this player and where she is: so she can speak of it and decide to step out or in.
-		String self = persona == Persona.MICA ? Traits.line(who) + "; you have " + data.look.shown(admin).describe() + "; " + Stage.whereabouts(player) + "; " + Power.selfLine(player)
+		String self = persona == Persona.MICA ? Traits.line(who) + named(data) + "; you have " + data.look.shown(admin).describe() + "; " + Stage.whereabouts(player) + "; " + Power.selfLine(player)
 			+ (Elements.describe(player).isEmpty() ? "" : "; " + Elements.describe(player)) + "; " + Jailbreak.selfLine(player) : "";
 		// A follow-up leans on what was just asked, and "this" or "it" on what is in the hand, which weighs on its own.
 		String facts = Knowledge.factsFor(message, data.recentQuestions(persona.key()), context.holding());

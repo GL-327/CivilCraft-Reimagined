@@ -33,4 +33,14 @@ class FortuneTest {
 		}
 		assertEquals(1.35, total / (double) rolls, 0.001);
 	}
+
+	@Test
+	void pastAHundredADropCanTripleAndPastTwoHundredQuadruple() {
+		// 150 fortune is two and a half times: double on a high roll, triple on a low one.
+		assertEquals(3, Fortune.scale(1, 150, 0.4));
+		assertEquals(2, Fortune.scale(1, 150, 0.6));
+		assertEquals(4, Fortune.scale(1, 250, 0.4));
+		assertEquals(3, Fortune.scale(1, 250, 0.6));
+		assertEquals(5, Fortune.scale(1, 400, 0.99));
+	}
 }

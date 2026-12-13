@@ -10,7 +10,7 @@ import org.junit.jupiter.api.Test;
 class MobGuideTest {
 	@Test
 	void micaIsOffByDefaultUntilAdminEnablesForPlayer() {
-		assertTrue(new Config().assistantResting, "M.I.C.A should be off by default until an admin enables her with /MICA <player>");
+		assertTrue(new Config().assistantResting, "M.I.C.A should be locked by default until a player unlocks her with /mica <code>");
 	}
 
 	@Test

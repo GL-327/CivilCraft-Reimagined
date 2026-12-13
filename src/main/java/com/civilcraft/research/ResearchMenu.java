@@ -163,7 +163,7 @@ public final class ResearchMenu {
 			// Row 0: Command Header Bar
 			List<String> progLore = new ArrayList<>();
 			progLore.add("&7Research Progress: " + bar(doneNodes, totalNodes, "&b"));
-			progLore.add("&7Starter recipes open: &f" + ResearchTree.STARTER_ITEMS.size() + " basic survival crafts");
+			progLore.add("&7You start with vanilla recipes only. Field Salvage opens the first custom ones.");
 			progLore.add("");
 			progLore.add("&bPermanent Mastery Stats Earned:");
 			boolean anyStat = false;
@@ -269,6 +269,11 @@ public final class ResearchMenu {
 				"&b■ Blue &7= Available next (gather materials)",
 				"&8■ Gray &7= Locked behind earlier node"));
 			closeButton(bottom(8));
+			for (ResearchPerk.Section section : ResearchPerk.Section.values()) {
+				set(bottom(section == ResearchPerk.Section.SUPPLY ? 2 : 6), Icon.of(section.icon).name(section.color + section.title)
+					.lore("&7" + section.summary[0], "&7" + section.summary[1], "", "&7Mining, combat, farming and enchanting", "&7each fork by what the research is for.", "", "&eClick to open"),
+					() -> PerkMenu.open(player, section));
+			}
 
 			// Background canvas fill (top/bottom dark gray, center black schematic board)
 			for (int s = 0; s < 54; s++) {

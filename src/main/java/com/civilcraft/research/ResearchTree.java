@@ -24,9 +24,8 @@ import org.jspecify.annotations.Nullable;
  * plus a deterministic total mapping from every custom CivilCraft item/recipe to its unlocking node.
  */
 public final class ResearchTree {
-	/** Only these 4 day-one survival basics are unlocked at fresh spawn; everything else unlocks through Research. */
-	public static final Set<String> STARTER_ITEMS = Set.of(
-		"flint_knife", "flint_pick", "bone_club", "field_bread");
+	/** Custom recipes open from the start. There are none: a new player has the vanilla recipes and Field Salvage opens the first custom ones. */
+	public static final Set<String> STARTER_ITEMS = Set.of();
 
 	private static final Map<String, ResearchNode> NODES = new LinkedHashMap<>();
 	private static final Map<String, String> ITEM_TO_NODE = new LinkedHashMap<>();
@@ -251,6 +250,7 @@ public final class ResearchTree {
 	private static void registerExplicitMappings() {
 		// Trunk 1: Field Salvage
 		mapArmorSet("first_steps", "leafwrap");
+		map("first_steps", "flint_knife", "flint_pick", "bone_club", "field_bread");
 		map("first_steps", "reed_spear", "greenwood_bow", "fieldstone_hammer", "knotted_staff",
 			"flint_hatchet", "jawbone_hoe", "reed_pole", "bark_scoop",
 			"moss_poultice", "grit_salve", "pine_tea", "seam_candle", "glow_jar", "breathing_reed", "down_pouch");

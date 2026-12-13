@@ -15,6 +15,7 @@
 		"MobMixin",
 		"PlayerMixin",
 		"RecipeManagerAccessor",
+		"RecipeManagerMixin",
 		"ResultSlotMixin",
 		"SonicBoomMixin",
 		"ServerPlayerMixin",

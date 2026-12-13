@@ -21,7 +21,8 @@ public enum Stat {
 	FARMING_FORTUNE("Farming Fortune", "❦", 0xA9C46A, 0, false),
 	FORAGING_FORTUNE("Foraging Fortune", "♣", 0x7DAF6A, 0, false),
 	FISHING_SPEED("Fishing Speed", "☂", 0x5DB6C9, 0, false),
-	SEA_CREATURE_CHANCE("Sea Creature Chance", "α", 0x3FA39A, 0, true);
+	SEA_CREATURE_CHANCE("Sea Creature Chance", "α", 0x3FA39A, 0, true),
+	SKILL_WISDOM("Skill Wisdom", "☯", 0x4FB8C4, 0, false);
 
 	private final String displayName;
 	private final String symbol;

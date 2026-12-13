@@ -1211,12 +1211,17 @@ def band(part, picture, to_gui, ascent, lifts):
     return high, low
 
 
+def sprites(name):
+    """The folder of a set's sheets inside textures/mica, where all of her pictures are kept: front for the set mica, else its name without mica_."""
+    return 'front' if name == 'mica' else name[len('mica_'):]
+
+
 def write_set(name, parts, order, size, shown, ascent, lifts, banded=False):
     """One font: the sheets of tiles, a glyph for every tile at every lift, and the steps. A banded set also gets a font for each of
     the SMALLER sizes, on the same sheets."""
     wide, tall = size
     to_gui = tall / shown
-    folder = os.path.join(ROOT, 'assets', 'civilcraft', 'textures', 'font', name)
+    folder = os.path.join(ROOT, 'assets', 'civilcraft', 'textures', 'mica', sprites(name))
     os.makedirs(folder, exist_ok=True)
     for old in os.listdir(folder):
         os.remove(os.path.join(folder, old))
@@ -1261,7 +1266,7 @@ def write_set(name, parts, order, size, shown, ascent, lifts, banded=False):
         out = [{'type': 'space', 'advances': advances}]
         for file, high, low, chunk in sheets:
             for at, lift in enumerate(lifts):
-                out.append({'type': 'bitmap', 'file': 'civilcraft:font/%s/%s' % (name, file), 'ascent': top - high * small // tall - lift,
+                out.append({'type': 'bitmap', 'file': 'civilcraft:mica/%s/%s' % (sprites(name), file), 'ascent': top - high * small // tall - lift,
                             'height': (low - high) * small // tall, 'chars': [''.join(chr(FIRST + at * 0x100 + number) for number, _ in chunk)]})
         return out
 

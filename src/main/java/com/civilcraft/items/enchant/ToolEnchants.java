@@ -20,34 +20,43 @@ public final class ToolEnchants {
 	private static final Map<Item, Item> SMELTED = Map.of(
 		Items.RAW_IRON, Items.IRON_INGOT,
 		Items.RAW_GOLD, Items.GOLD_INGOT,
-		Items.RAW_COPPER, Items.COPPER_INGOT);
+		Items.RAW_COPPER, Items.COPPER_INGOT,
+		Items.ANCIENT_DEBRIS, Items.NETHERITE_SCRAP);
 
 	private ToolEnchants() {
 	}
 
 	static void init() {
+		Gathering.BROKEN.register(ToolEnchants::smelt);
 		Gathering.HARVEST.register(ToolEnchants::harvest);
 		Fishing.CATCH.register(ToolEnchants::caught);
+	}
+
+	/** Runs on every block a player breaks, so an ore the player set down themselves smelts as well. It runs before fortune, which then multiplies the ingots. */
+	private static void smelt(Gathering.Broken broken) {
+		ServerPlayer player = broken.player();
+		if (!(player.level() instanceof ServerLevel level) || StackEnchants.level(broken.tool(), "smelters_touch") <= 0) {
+			return;
+		}
+		boolean smelted = false;
+		List<ItemStack> drops = broken.drops();
+		for (int i = 0; i < drops.size(); i++) {
+			Item result = SMELTED.get(drops.get(i).getItem());
+			if (result != null) {
+				drops.set(i, new ItemStack(result, drops.get(i).getCount()));
+				smelted = true;
+			}
+		}
+		if (smelted) {
+			level.sendParticles(ParticleTypes.FLAME, broken.pos().getX() + 0.5, broken.pos().getY() + 0.6, broken.pos().getZ() + 0.5, 8, 0.25, 0.25, 0.25, 0.02);
+			level.playSound(null, broken.pos(), SoundEvents.FIRECHARGE_USE, player.getSoundSource(), 0.4f, 1.4f);
+		}
 	}
 
 	private static void harvest(Gathering.Harvest harvest) {
 		ServerPlayer player = harvest.player();
 		if (!(player.level() instanceof ServerLevel level)) {
 			return;
-		}
-		if (harvest.kind() == Gathering.Kind.MINING && StackEnchants.level(harvest.tool(), "smelters_touch") > 0) {
-			boolean smelted = false;
-			for (ItemStack drop : harvest.drops()) {
-				Item result = SMELTED.get(drop.getItem());
-				if (result != null) {
-					harvest.drops().set(harvest.drops().indexOf(drop), new ItemStack(result, drop.getCount()));
-					smelted = true;
-				}
-			}
-			if (smelted) {
-				level.sendParticles(ParticleTypes.FLAME, harvest.pos().getX() + 0.5, harvest.pos().getY() + 0.6, harvest.pos().getZ() + 0.5, 8, 0.25, 0.25, 0.25, 0.02);
-				level.playSound(null, harvest.pos(), SoundEvents.FIRECHARGE_USE, player.getSoundSource(), 0.4f, 1.4f);
-			}
 		}
 		int crop = harvest.kind() == Gathering.Kind.FARMING ? StackEnchants.level(harvest.tool(), "bumper_crop") : 0;
 		if (crop > 0 && player.getRandom().nextDouble() * 100 < Enchants.get("bumper_crop").value(crop)) {

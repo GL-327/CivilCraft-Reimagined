@@ -2,7 +2,7 @@
 # Usage: powershell -File tools/mascot.ps1 [-Out path] [-Preview path]
 # Each map row is 32 characters (the left half, mirrored to the right) or 64 characters (the whole row).
 param(
-	[string]$Out = (Join-Path $PSScriptRoot '..\src\main\resources\assets\civilcraft\textures\font\mascot.png'),
+	[string]$Out = (Join-Path $PSScriptRoot '..\src\main\resources\assets\civilcraft\textures\mica\mascot.png'),
 	[string]$Preview = ''
 )
 Add-Type -AssemblyName System.Drawing

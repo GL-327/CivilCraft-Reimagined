@@ -14,6 +14,7 @@ import com.civilcraft.items.CustomItems;
 import com.civilcraft.items.Gates;
 import com.civilcraft.items.Recipe;
 import com.civilcraft.items.TableCrafting;
+import com.civilcraft.skills.Skills;
 import com.civilcraft.stats.PlayerStats;
 import com.civilcraft.stats.StatMap;
 import com.mojang.brigadier.CommandDispatcher;
@@ -55,6 +56,7 @@ public final class Research {
 			}
 		});
 		PlayerStats.addSource(Research::contributeStats);
+		Skills.addXpFactor(ResearchPerks::xpFactor);
 		MainMenu.add(15, Icon.of(Items.BEACON).name("&bResearch Tree &8(/research)")
 			.lore("&7Unlock custom recipes across the", "&7Foundation Spine & 6 Branches!", "&7Earn permanent Mastery stats."),
 			ResearchMenu::open);
@@ -115,6 +117,7 @@ public final class Research {
 
 	private static void contributeStats(ServerPlayer player, StatMap out) {
 		out.addAll(masteryStats(player));
+		out.addAll(ResearchPerks.stats(player));
 	}
 
 	/** Counts how many of {@code itemId} the player carries across their main inventory and worn equipment. */
@@ -206,7 +209,7 @@ public final class Research {
 		return true;
 	}
 
-	private static void consumeItems(ServerPlayer player, String itemId, int amount) {
+	static void consumeItems(ServerPlayer player, String itemId, int amount) {
 		String target = CustomItems.canonical(itemId);
 		int left = amount;
 		Inventory inv = player.getInventory();
@@ -289,6 +292,8 @@ public final class Research {
 		ResearchData d = data(target);
 		if ("all".equalsIgnoreCase(nodeId)) {
 			ResearchTree.all().forEach(n -> d.unlocked.add(n.id()));
+			ResearchPerks.all().forEach(perk -> d.perks.add(perk.id()));
+			PlayerStats.invalidate(target);
 			Profiles.of(target).markDirty();
 			TableCrafting.syncRecipeBook(target);
 			source.sendSuccess(() -> Txt.of("&aUnlocked all " + d.unlocked.size() + " Research Tree nodes for &f" + target.getPlainTextName() + "&a."), true);
@@ -318,6 +323,8 @@ public final class Research {
 
 	private static int adminReset(CommandSourceStack source, ServerPlayer target) {
 		data(target).unlocked.clear();
+		data(target).perks.clear();
+		PlayerStats.invalidate(target);
 		Profiles.of(target).markDirty();
 		TableCrafting.syncRecipeBook(target);
 		source.sendSuccess(() -> Txt.of("&eReset Research Tree for &f" + target.getPlainTextName() + "&e."), true);

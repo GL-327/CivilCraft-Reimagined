@@ -90,6 +90,12 @@ public final class Config {
 	public double skillXpMultiplier = 1;
 	/** Dials for every boss fight (slayers, world bosses, sea creatures, sieges): raise or lower these before touching single bosses. */
 	public double bossHealthMultiplier = 1;
+	/** Whether an HPEBM beam held on a block breaks it, where the wielder may break blocks. */
+	public boolean beamsBreakBlocks = true;
+	/** Whether every player carries the menu compass in the ninth hotbar slot. A right click with it opens /cc. */
+	public boolean menuCompass = true;
+	/** Whether autoclickers, nukers, hovering and the mining of someone who sees through stone are refused or reported to the admins online. */
+	public boolean antiCheat = true;
 	public double bossDamageMultiplier = 1;
 
 	public int auctionMaxListings = 14;
@@ -229,7 +235,7 @@ public final class Config {
 	public boolean assistantElementLines = true;
 	/** Whether she paces to and fro beside the hotbar while the model takes its time over an answer. */
 	public boolean assistantPace = true;
-	/** M.I.C.A and Drius rest by default: off for players until an admin enables them with /MICA <player>. See Rest. */
+	/** M.I.C.A and Drius are locked by default: off for every player, admins included, until one unlocks her with /mica <code>. False opens her to everyone. See Rest. */
 	public boolean assistantResting = true;
 	/** Whether the copies' ground is warped and worn with depth. Off, every copy is the original world's ground and only what lives there goes wrong. */
 	public boolean copyTerrainFaults = false;

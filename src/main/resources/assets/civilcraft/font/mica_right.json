@@ -27,7 +27,7 @@
   },
   {
    "type": "bitmap",
-   "file": "civilcraft:font/mica_right/sheet_0.png",
+   "file": "civilcraft:mica/right/sheet_0.png",
    "ascent": 16,
    "height": 16,
    "chars": [
@@ -36,7 +36,7 @@
   },
   {
    "type": "bitmap",
-   "file": "civilcraft:font/mica_right/sheet_1.png",
+   "file": "civilcraft:mica/right/sheet_1.png",
    "ascent": 19,
    "height": 19,
    "chars": [
@@ -45,7 +45,7 @@
   },
   {
    "type": "bitmap",
-   "file": "civilcraft:font/mica_right/sheet_2.png",
+   "file": "civilcraft:mica/right/sheet_2.png",
    "ascent": 20,
    "height": 20,
    "chars": [
@@ -54,7 +54,7 @@
   },
   {
    "type": "bitmap",
-   "file": "civilcraft:font/mica_right/sheet_3.png",
+   "file": "civilcraft:mica/right/sheet_3.png",
    "ascent": 23,
    "height": 23,
    "chars": [
@@ -63,7 +63,7 @@
   },
   {
    "type": "bitmap",
-   "file": "civilcraft:font/mica_right/sheet_4.png",
+   "file": "civilcraft:mica/right/sheet_4.png",
    "ascent": 3,
    "height": 3,
    "chars": [
@@ -72,7 +72,7 @@
   },
   {
    "type": "bitmap",
-   "file": "civilcraft:font/mica_right/sheet_5.png",
+   "file": "civilcraft:mica/right/sheet_5.png",
    "ascent": 14,
    "height": 14,
    "chars": [
@@ -81,7 +81,7 @@
   },
   {
    "type": "bitmap",
-   "file": "civilcraft:font/mica_right/sheet_6.png",
+   "file": "civilcraft:mica/right/sheet_6.png",
    "ascent": 13,
    "height": 13,
    "chars": [
@@ -90,7 +90,7 @@
   },
   {
    "type": "bitmap",
-   "file": "civilcraft:font/mica_right/sheet_7.png",
+   "file": "civilcraft:mica/right/sheet_7.png",
    "ascent": 14,
    "height": 14,
    "chars": [
@@ -99,7 +99,7 @@
   },
   {
    "type": "bitmap",
-   "file": "civilcraft:font/mica_right/sheet_8.png",
+   "file": "civilcraft:mica/right/sheet_8.png",
    "ascent": 15,
    "height": 15,
    "chars": [
@@ -108,7 +108,7 @@
   },
   {
    "type": "bitmap",
-   "file": "civilcraft:font/mica_right/sheet_9.png",
+   "file": "civilcraft:mica/right/sheet_9.png",
    "ascent": 30,
    "height": 30,
    "chars": [
@@ -117,7 +117,7 @@
   },
   {
    "type": "bitmap",
-   "file": "civilcraft:font/mica_right/sheet_10.png",
+   "file": "civilcraft:mica/right/sheet_10.png",
    "ascent": 32,
    "height": 32,
    "chars": [
@@ -126,7 +126,7 @@
   },
   {
    "type": "bitmap",
-   "file": "civilcraft:font/mica_right/sheet_11.png",
+   "file": "civilcraft:mica/right/sheet_11.png",
    "ascent": 4,
    "height": 4,
    "chars": [
@@ -135,7 +135,7 @@
   },
   {
    "type": "bitmap",
-   "file": "civilcraft:font/mica_right/sheet_12.png",
+   "file": "civilcraft:mica/right/sheet_12.png",
    "ascent": 6,
    "height": 6,
    "chars": [
@@ -144,7 +144,7 @@
   },
   {
    "type": "bitmap",
-   "file": "civilcraft:font/mica_right/sheet_13.png",
+   "file": "civilcraft:mica/right/sheet_13.png",
    "ascent": 9,
    "height": 9,
    "chars": [
@@ -153,7 +153,7 @@
   },
   {
    "type": "bitmap",
-   "file": "civilcraft:font/mica_right/sheet_14.png",
+   "file": "civilcraft:mica/right/sheet_14.png",
    "ascent": 32,
    "height": 32,
    "chars": [
@@ -162,7 +162,7 @@
   },
   {
    "type": "bitmap",
-   "file": "civilcraft:font/mica_right/sheet_15.png",
+   "file": "civilcraft:mica/right/sheet_15.png",
    "ascent": 10,
    "height": 10,
    "chars": [
@@ -171,7 +171,7 @@
   },
   {
    "type": "bitmap",
-   "file": "civilcraft:font/mica_right/sheet_16.png",
+   "file": "civilcraft:mica/right/sheet_16.png",
    "ascent": 12,
    "height": 12,
    "chars": [
@@ -180,7 +180,7 @@
   },
   {
    "type": "bitmap",
-   "file": "civilcraft:font/mica_right/sheet_17.png",
+   "file": "civilcraft:mica/right/sheet_17.png",
    "ascent": 9,
    "height": 9,
    "chars": [
@@ -189,7 +189,7 @@
   },
   {
    "type": "bitmap",
-   "file": "civilcraft:font/mica_right/sheet_18.png",
+   "file": "civilcraft:mica/right/sheet_18.png",
    "ascent": 28,
    "height": 28,
    "chars": [
@@ -198,7 +198,7 @@
   },
   {
    "type": "bitmap",
-   "file": "civilcraft:font/mica_right/sheet_19.png",
+   "file": "civilcraft:mica/right/sheet_19.png",
    "ascent": 6,
    "height": 6,
    "chars": [
@@ -207,7 +207,7 @@
   },
   {
    "type": "bitmap",
-   "file": "civilcraft:font/mica_right/sheet_20.png",
+   "file": "civilcraft:mica/right/sheet_20.png",
    "ascent": 8,
    "height": 8,
    "chars": [
@@ -216,7 +216,7 @@
   },
   {
    "type": "bitmap",
-   "file": "civilcraft:font/mica_right/sheet_21.png",
+   "file": "civilcraft:mica/right/sheet_21.png",
    "ascent": 10,
    "height": 10,
    "chars": [
@@ -225,7 +225,7 @@
   },
   {
    "type": "bitmap",
-   "file": "civilcraft:font/mica_right/sheet_22.png",
+   "file": "civilcraft:mica/right/sheet_22.png",
    "ascent": 3,
    "height": 3,
    "chars": [
@@ -234,7 +234,7 @@
   },
   {
    "type": "bitmap",
-   "file": "civilcraft:font/mica_right/sheet_23.png",
+   "file": "civilcraft:mica/right/sheet_23.png",
    "ascent": 5,
    "height": 5,
    "chars": [
@@ -243,7 +243,7 @@
   },
   {
    "type": "bitmap",
-   "file": "civilcraft:font/mica_right/sheet_24.png",
+   "file": "civilcraft:mica/right/sheet_24.png",
    "ascent": 7,
    "height": 7,
    "chars": [
@@ -252,7 +252,7 @@
   },
   {
    "type": "bitmap",
-   "file": "civilcraft:font/mica_right/sheet_25.png",
+   "file": "civilcraft:mica/right/sheet_25.png",
    "ascent": 8,
    "height": 8,
    "chars": [
@@ -261,7 +261,7 @@
   },
   {
    "type": "bitmap",
-   "file": "civilcraft:font/mica_right/sheet_26.png",
+   "file": "civilcraft:mica/right/sheet_26.png",
    "ascent": 22,
    "height": 22,
    "chars": [
@@ -270,7 +270,7 @@
   },
   {
    "type": "bitmap",
-   "file": "civilcraft:font/mica_right/sheet_27.png",
+   "file": "civilcraft:mica/right/sheet_27.png",
    "ascent": 30,
    "height": 30,
    "chars": [
@@ -279,7 +279,7 @@
   },
   {
    "type": "bitmap",
-   "file": "civilcraft:font/mica_right/sheet_28.png",
+   "file": "civilcraft:mica/right/sheet_28.png",
    "ascent": 32,
    "height": 32,
    "chars": [
@@ -288,7 +288,7 @@
   },
   {
    "type": "bitmap",
-   "file": "civilcraft:font/mica_right/sheet_29.png",
+   "file": "civilcraft:mica/right/sheet_29.png",
    "ascent": 17,
    "height": 17,
    "chars": [
@@ -297,7 +297,7 @@
   },
   {
    "type": "bitmap",
-   "file": "civilcraft:font/mica_right/sheet_30.png",
+   "file": "civilcraft:mica/right/sheet_30.png",
    "ascent": 30,
    "height": 30,
    "chars": [
@@ -306,7 +306,7 @@
   },
   {
    "type": "bitmap",
-   "file": "civilcraft:font/mica_right/sheet_31.png",
+   "file": "civilcraft:mica/right/sheet_31.png",
    "ascent": 32,
    "height": 32,
    "chars": [
@@ -315,7 +315,7 @@
   },
   {
    "type": "bitmap",
-   "file": "civilcraft:font/mica_right/sheet_32.png",
+   "file": "civilcraft:mica/right/sheet_32.png",
    "ascent": 13,
    "height": 13,
    "chars": [
@@ -324,7 +324,7 @@
   },
   {
    "type": "bitmap",
-   "file": "civilcraft:font/mica_right/sheet_33.png",
+   "file": "civilcraft:mica/right/sheet_33.png",
    "ascent": 14,
    "height": 14,
    "chars": [
@@ -333,7 +333,7 @@
   },
   {
    "type": "bitmap",
-   "file": "civilcraft:font/mica_right/sheet_34.png",
+   "file": "civilcraft:mica/right/sheet_34.png",
    "ascent": 32,
    "height": 32,
    "chars": [
@@ -342,7 +342,7 @@
   },
   {
    "type": "bitmap",
-   "file": "civilcraft:font/mica_right/sheet_35.png",
+   "file": "civilcraft:mica/right/sheet_35.png",
    "ascent": 13,
    "height": 13,
    "chars": [
@@ -351,7 +351,7 @@
   },
   {
    "type": "bitmap",
-   "file": "civilcraft:font/mica_right/sheet_36.png",
+   "file": "civilcraft:mica/right/sheet_36.png",
    "ascent": 32,
    "height": 32,
    "chars": [
@@ -360,7 +360,7 @@
   },
   {
    "type": "bitmap",
-   "file": "civilcraft:font/mica_right/sheet_37.png",
+   "file": "civilcraft:mica/right/sheet_37.png",
    "ascent": 4,
    "height": 4,
    "chars": [
@@ -369,7 +369,7 @@
   },
   {
    "type": "bitmap",
-   "file": "civilcraft:font/mica_right/sheet_38.png",
+   "file": "civilcraft:mica/right/sheet_38.png",
    "ascent": 32,
    "height": 32,
    "chars": [
@@ -378,7 +378,7 @@
   },
   {
    "type": "bitmap",
-   "file": "civilcraft:font/mica_right/sheet_39.png",
+   "file": "civilcraft:mica/right/sheet_39.png",
    "ascent": 4,
    "height": 4,
    "chars": [
@@ -387,7 +387,7 @@
   },
   {
    "type": "bitmap",
-   "file": "civilcraft:font/mica_right/sheet_40.png",
+   "file": "civilcraft:mica/right/sheet_40.png",
    "ascent": 19,
    "height": 19,
    "chars": [
@@ -399,7 +399,7 @@
   },
   {
    "type": "bitmap",
-   "file": "civilcraft:font/mica_right/sheet_41.png",
+   "file": "civilcraft:mica/right/sheet_41.png",
    "ascent": 32,
    "height": 32,
    "chars": [
@@ -408,7 +408,7 @@
   },
   {
    "type": "bitmap",
-   "file": "civilcraft:font/mica_right/sheet_42.png",
+   "file": "civilcraft:mica/right/sheet_42.png",
    "ascent": 19,
    "height": 19,
    "chars": [
@@ -417,7 +417,7 @@
   },
   {
    "type": "bitmap",
-   "file": "civilcraft:font/mica_right/sheet_43.png",
+   "file": "civilcraft:mica/right/sheet_43.png",
    "ascent": 12,
    "height": 12,
    "chars": [
@@ -426,7 +426,7 @@
   },
   {
    "type": "bitmap",
-   "file": "civilcraft:font/mica_right/sheet_44.png",
+   "file": "civilcraft:mica/right/sheet_44.png",
    "ascent": 21,
    "height": 21,
    "chars": [
@@ -435,7 +435,7 @@
   },
   {
    "type": "bitmap",
-   "file": "civilcraft:font/mica_right/sheet_45.png",
+   "file": "civilcraft:mica/right/sheet_45.png",
    "ascent": 32,
    "height": 32,
    "chars": [
@@ -444,7 +444,7 @@
   },
   {
    "type": "bitmap",
-   "file": "civilcraft:font/mica_right/sheet_46.png",
+   "file": "civilcraft:mica/right/sheet_46.png",
    "ascent": 7,
    "height": 7,
    "chars": [
@@ -453,7 +453,7 @@
   },
   {
    "type": "bitmap",
-   "file": "civilcraft:font/mica_right/sheet_47.png",
+   "file": "civilcraft:mica/right/sheet_47.png",
    "ascent": 17,
    "height": 17,
    "chars": [
@@ -462,7 +462,7 @@
   },
   {
    "type": "bitmap",
-   "file": "civilcraft:font/mica_right/sheet_48.png",
+   "file": "civilcraft:mica/right/sheet_48.png",
    "ascent": 32,
    "height": 32,
    "chars": [
@@ -471,7 +471,7 @@
   },
   {
    "type": "bitmap",
-   "file": "civilcraft:font/mica_right/sheet_49.png",
+   "file": "civilcraft:mica/right/sheet_49.png",
    "ascent": 4,
    "height": 4,
    "chars": [
@@ -480,7 +480,7 @@
   },
   {
    "type": "bitmap",
-   "file": "civilcraft:font/mica_right/sheet_50.png",
+   "file": "civilcraft:mica/right/sheet_50.png",
    "ascent": 17,
    "height": 17,
    "chars": [
@@ -489,7 +489,7 @@
   },
   {
    "type": "bitmap",
-   "file": "civilcraft:font/mica_right/sheet_51.png",
+   "file": "civilcraft:mica/right/sheet_51.png",
    "ascent": 18,
    "height": 18,
    "chars": [
@@ -498,7 +498,7 @@
   },
   {
    "type": "bitmap",
-   "file": "civilcraft:font/mica_right/sheet_52.png",
+   "file": "civilcraft:mica/right/sheet_52.png",
    "ascent": 30,
    "height": 30,
    "chars": [
@@ -507,7 +507,7 @@
   },
   {
    "type": "bitmap",
-   "file": "civilcraft:font/mica_right/sheet_53.png",
+   "file": "civilcraft:mica/right/sheet_53.png",
    "ascent": 32,
    "height": 32,
    "chars": [
@@ -517,7 +517,7 @@
   },
   {
    "type": "bitmap",
-   "file": "civilcraft:font/mica_right/sheet_54.png",
+   "file": "civilcraft:mica/right/sheet_54.png",
    "ascent": 12,
    "height": 12,
    "chars": [
@@ -526,7 +526,7 @@
   },
   {
    "type": "bitmap",
-   "file": "civilcraft:font/mica_right/sheet_55.png",
+   "file": "civilcraft:mica/right/sheet_55.png",
    "ascent": 32,
    "height": 32,
    "chars": [
@@ -535,7 +535,7 @@
   },
   {
    "type": "bitmap",
-   "file": "civilcraft:font/mica_right/sheet_56.png",
+   "file": "civilcraft:mica/right/sheet_56.png",
    "ascent": 18,
    "height": 18,
    "chars": [
@@ -544,7 +544,7 @@
   },
   {
    "type": "bitmap",
-   "file": "civilcraft:font/mica_right/sheet_57.png",
+   "file": "civilcraft:mica/right/sheet_57.png",
    "ascent": 32,
    "height": 32,
    "chars": [
@@ -553,7 +553,7 @@
   },
   {
    "type": "bitmap",
-   "file": "civilcraft:font/mica_right/sheet_58.png",
+   "file": "civilcraft:mica/right/sheet_58.png",
    "ascent": 9,
    "height": 9,
    "chars": [
@@ -562,7 +562,7 @@
   },
   {
    "type": "bitmap",
-   "file": "civilcraft:font/mica_right/sheet_59.png",
+   "file": "civilcraft:mica/right/sheet_59.png",
    "ascent": 17,
    "height": 17,
    "chars": [
@@ -571,7 +571,7 @@
   },
   {
    "type": "bitmap",
-   "file": "civilcraft:font/mica_right/sheet_60.png",
+   "file": "civilcraft:mica/right/sheet_60.png",
    "ascent": 18,
    "height": 18,
    "chars": [
@@ -580,7 +580,7 @@
   },
   {
    "type": "bitmap",
-   "file": "civilcraft:font/mica_right/sheet_61.png",
+   "file": "civilcraft:mica/right/sheet_61.png",
    "ascent": 19,
    "height": 19,
    "chars": [
@@ -589,7 +589,7 @@
   },
   {
    "type": "bitmap",
-   "file": "civilcraft:font/mica_right/sheet_62.png",
+   "file": "civilcraft:mica/right/sheet_62.png",
    "ascent": 32,
    "height": 32,
    "chars": [
@@ -598,7 +598,7 @@
   },
   {
    "type": "bitmap",
-   "file": "civilcraft:font/mica_right/sheet_63.png",
+   "file": "civilcraft:mica/right/sheet_63.png",
    "ascent": 18,
    "height": 18,
    "chars": [
@@ -607,7 +607,7 @@
   },
   {
    "type": "bitmap",
-   "file": "civilcraft:font/mica_right/sheet_64.png",
+   "file": "civilcraft:mica/right/sheet_64.png",
    "ascent": 32,
    "height": 32,
    "chars": [
@@ -616,7 +616,7 @@
   },
   {
    "type": "bitmap",
-   "file": "civilcraft:font/mica_right/sheet_65.png",
+   "file": "civilcraft:mica/right/sheet_65.png",
    "ascent": 4,
    "height": 4,
    "chars": [
@@ -625,7 +625,7 @@
   },
   {
    "type": "bitmap",
-   "file": "civilcraft:font/mica_right/sheet_66.png",
+   "file": "civilcraft:mica/right/sheet_66.png",
    "ascent": 18,
    "height": 18,
    "chars": [
@@ -634,7 +634,7 @@
   },
   {
    "type": "bitmap",
-   "file": "civilcraft:font/mica_right/sheet_67.png",
+   "file": "civilcraft:mica/right/sheet_67.png",
    "ascent": 32,
    "height": 32,
    "chars": [
@@ -643,7 +643,7 @@
   },
   {
    "type": "bitmap",
-   "file": "civilcraft:font/mica_right/sheet_68.png",
+   "file": "civilcraft:mica/right/sheet_68.png",
    "ascent": 4,
    "height": 4,
    "chars": [
@@ -652,7 +652,7 @@
   },
   {
    "type": "bitmap",
-   "file": "civilcraft:font/mica_right/sheet_69.png",
+   "file": "civilcraft:mica/right/sheet_69.png",
    "ascent": 30,
    "height": 30,
    "chars": [
@@ -661,7 +661,7 @@
   },
   {
    "type": "bitmap",
-   "file": "civilcraft:font/mica_right/sheet_70.png",
+   "file": "civilcraft:mica/right/sheet_70.png",
    "ascent": 32,
    "height": 32,
    "chars": [
@@ -670,7 +670,7 @@
   },
   {
    "type": "bitmap",
-   "file": "civilcraft:font/mica_right/sheet_71.png",
+   "file": "civilcraft:mica/right/sheet_71.png",
    "ascent": 30,
    "height": 30,
    "chars": [
@@ -679,7 +679,7 @@
   },
   {
    "type": "bitmap",
-   "file": "civilcraft:font/mica_right/sheet_72.png",
+   "file": "civilcraft:mica/right/sheet_72.png",
    "ascent": 32,
    "height": 32,
    "chars": [
@@ -688,7 +688,7 @@
   },
   {
    "type": "bitmap",
-   "file": "civilcraft:font/mica_right/sheet_73.png",
+   "file": "civilcraft:mica/right/sheet_73.png",
    "ascent": 9,
    "height": 9,
    "chars": [
@@ -697,7 +697,7 @@
   },
   {
    "type": "bitmap",
-   "file": "civilcraft:font/mica_right/sheet_74.png",
+   "file": "civilcraft:mica/right/sheet_74.png",
    "ascent": 21,
    "height": 21,
    "chars": [
@@ -706,7 +706,7 @@
   },
   {
    "type": "bitmap",
-   "file": "civilcraft:font/mica_right/sheet_75.png",
+   "file": "civilcraft:mica/right/sheet_75.png",
    "ascent": 24,
    "height": 24,
    "chars": [
@@ -715,7 +715,7 @@
   },
   {
    "type": "bitmap",
-   "file": "civilcraft:font/mica_right/sheet_76.png",
+   "file": "civilcraft:mica/right/sheet_76.png",
    "ascent": 32,
    "height": 32,
    "chars": [
@@ -724,7 +724,7 @@
   },
   {
    "type": "bitmap",
-   "file": "civilcraft:font/mica_right/sheet_77.png",
+   "file": "civilcraft:mica/right/sheet_77.png",
    "ascent": 4,
    "height": 4,
    "chars": [
@@ -734,7 +734,7 @@
   },
   {
    "type": "bitmap",
-   "file": "civilcraft:font/mica_right/sheet_78.png",
+   "file": "civilcraft:mica/right/sheet_78.png",
    "ascent": 7,
    "height": 7,
    "chars": [
@@ -743,7 +743,7 @@
   },
   {
    "type": "bitmap",
-   "file": "civilcraft:font/mica_right/sheet_79.png",
+   "file": "civilcraft:mica/right/sheet_79.png",
    "ascent": 8,
    "height": 8,
    "chars": [
@@ -752,7 +752,7 @@
   },
   {
    "type": "bitmap",
-   "file": "civilcraft:font/mica_right/sheet_80.png",
+   "file": "civilcraft:mica/right/sheet_80.png",
    "ascent": 10,
    "height": 10,
    "chars": [
@@ -761,7 +761,7 @@
   },
   {
    "type": "bitmap",
-   "file": "civilcraft:font/mica_right/sheet_81.png",
+   "file": "civilcraft:mica/right/sheet_81.png",
    "ascent": 12,
    "height": 12,
    "chars": [
@@ -770,7 +770,7 @@
   },
   {
    "type": "bitmap",
-   "file": "civilcraft:font/mica_right/sheet_82.png",
+   "file": "civilcraft:mica/right/sheet_82.png",
    "ascent": 13,
    "height": 13,
    "chars": [
@@ -779,7 +779,7 @@
   },
   {
    "type": "bitmap",
-   "file": "civilcraft:font/mica_right/sheet_83.png",
+   "file": "civilcraft:mica/right/sheet_83.png",
    "ascent": 14,
    "height": 14,
    "chars": [
@@ -788,7 +788,7 @@
   },
   {
    "type": "bitmap",
-   "file": "civilcraft:font/mica_right/sheet_84.png",
+   "file": "civilcraft:mica/right/sheet_84.png",
    "ascent": 15,
    "height": 15,
    "chars": [
@@ -797,7 +797,7 @@
   },
   {
    "type": "bitmap",
-   "file": "civilcraft:font/mica_right/sheet_85.png",
+   "file": "civilcraft:mica/right/sheet_85.png",
    "ascent": 16,
    "height": 16,
    "chars": [
@@ -806,7 +806,7 @@
   },
   {
    "type": "bitmap",
-   "file": "civilcraft:font/mica_right/sheet_86.png",
+   "file": "civilcraft:mica/right/sheet_86.png",
    "ascent": 17,
    "height": 17,
    "chars": [
@@ -815,7 +815,7 @@
   },
   {
    "type": "bitmap",
-   "file": "civilcraft:font/mica_right/sheet_87.png",
+   "file": "civilcraft:mica/right/sheet_87.png",
    "ascent": 19,
    "height": 19,
    "chars": [
@@ -824,7 +824,7 @@
   },
   {
    "type": "bitmap",
-   "file": "civilcraft:font/mica_right/sheet_88.png",
+   "file": "civilcraft:mica/right/sheet_88.png",
    "ascent": 20,
    "height": 20,
    "chars": [
@@ -833,7 +833,7 @@
   },
   {
    "type": "bitmap",
-   "file": "civilcraft:font/mica_right/sheet_89.png",
+   "file": "civilcraft:mica/right/sheet_89.png",
    "ascent": 22,
    "height": 22,
    "chars": [
@@ -842,7 +842,7 @@
   },
   {
    "type": "bitmap",
-   "file": "civilcraft:font/mica_right/sheet_90.png",
+   "file": "civilcraft:mica/right/sheet_90.png",
    "ascent": 23,
    "height": 23,
    "chars": [
@@ -851,7 +851,7 @@
   },
   {
    "type": "bitmap",
-   "file": "civilcraft:font/mica_right/sheet_91.png",
+   "file": "civilcraft:mica/right/sheet_91.png",
    "ascent": 24,
    "height": 24,
    "chars": [
@@ -860,7 +860,7 @@
   },
   {
    "type": "bitmap",
-   "file": "civilcraft:font/mica_right/sheet_92.png",
+   "file": "civilcraft:mica/right/sheet_92.png",
    "ascent": 28,
    "height": 28,
    "chars": [
@@ -869,7 +869,7 @@
   },
   {
    "type": "bitmap",
-   "file": "civilcraft:font/mica_right/sheet_93.png",
+   "file": "civilcraft:mica/right/sheet_93.png",
    "ascent": 30,
    "height": 30,
    "chars": [
@@ -878,7 +878,7 @@
   },
   {
    "type": "bitmap",
-   "file": "civilcraft:font/mica_right/sheet_94.png",
+   "file": "civilcraft:mica/right/sheet_94.png",
    "ascent": 32,
    "height": 32,
    "chars": [

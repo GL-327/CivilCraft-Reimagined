@@ -25,6 +25,7 @@ import com.civilcraft.items.Rarity;
 import com.civilcraft.items.Recipe;
 import com.civilcraft.items.Source;
 import com.civilcraft.items.Trigger;
+import com.civilcraft.items.ability.slayer.Gear;
 import com.civilcraft.stats.damage.Damage;
 import com.civilcraft.stats.damage.Hit;
 import com.civilcraft.vfx.Sfx;
@@ -40,7 +41,6 @@ import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.LightningBolt;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.phys.Vec3;
@@ -239,7 +239,7 @@ final class WildDropGear {
 			.stats(DAMAGE, 86, STRENGTH, 55, DEFENSE, 20)
 			.ability(Ability.of("Shockwave", Trigger.RIGHT_CLICK, "Slam the ground, blasting nearby enemies for 140 ability damage.", use -> {
 				ServerPlayer p = use.player();
-				var hit = Damage.area(p.level(), p.position(), 5.0, p, Hit.ability(140, 0.6).knockback(0.6), e -> e instanceof Enemy);
+				var hit = Damage.area(p.level(), p.position(), 5.0, p, Hit.ability(140, 0.6).knockback(0.6), Gear.enemies(p));
 				Sfx.play(p.level(), p.position(), SoundEvents.GENERIC_EXPLODE.value(), 0.9f, 1.1f);
 				Sfx.burst(p.level(), p.position().add(0, 0.5, 0), ParticleTypes.EXPLOSION, 4, 0.2);
 				return !hit.isEmpty();
@@ -258,7 +258,7 @@ final class WildDropGear {
 				Vec3 look = p.getLookAngle();
 				LivingEntity best = null;
 				double bestDist = 16;
-				for (LivingEntity e : p.level().getEntitiesOfClass(LivingEntity.class, p.getBoundingBox().inflate(16), ent -> ent instanceof Enemy && ent.isAlive())) {
+				for (LivingEntity e : p.level().getEntitiesOfClass(LivingEntity.class, p.getBoundingBox().inflate(16), ent -> Gear.enemies(p).test(ent) && ent.isAlive())) {
 					Vec3 to = e.getEyePosition().subtract(p.getEyePosition());
 					double d = to.length();
 					if (d < bestDist && to.normalize().dot(look) > 0.82) {
@@ -275,7 +275,7 @@ final class WildDropGear {
 					bolt.setVisualOnly(true);
 					p.level().addFreshEntity(bolt);
 				}
-				Damage.area(p.level(), best.position(), 3.2, p, Hit.ability(180, 1.0), e -> e instanceof Enemy);
+				Damage.area(p.level(), best.position(), 3.2, p, Hit.ability(180, 1.0), Gear.enemies(p));
 				return true;
 			}).mana(55).cooldown(3.0))
 			.lore("&7Draws lightning out of clear skies.")

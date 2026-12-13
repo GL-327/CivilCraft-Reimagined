@@ -118,6 +118,14 @@ public final class ItemDiscovery {
 		return list;
 	}
 
+	/** Opens an item in the Store for this player without a stack handed in, for research that pays for it another way. */
+	public static void grant(ServerPlayer player, String id) {
+		Data data = Profiles.of(player).get(KEY);
+		if (data.discovered.add(id) | data.stackUnlocked.add(id)) {
+			Profiles.of(player).markDirty();
+		}
+	}
+
 	/** Full stack size required to permanently unlock buying this item (64 for normal items, 16 for pearls/snowballs). */
 	public static int stackUnlockCost(String id) {
 		if (!CustomItems.exists(id)) {

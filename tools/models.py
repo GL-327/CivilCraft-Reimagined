@@ -168,7 +168,8 @@ MOTIONS = {
                     active=dict(on='use', move1=(0, 0, 1.0), hum=True, third=dict(turn=[('y', -90), ('x', -90)]))),
     'hammer': dict(swing=('whack', 14),
                    first=dict(turn=[('y', -70), ('z', 16)], at=(0.0, 2.0, -8.0)),
-                   third=dict(turn=[('y', -90), ('x', 100)], slide=0.05, size=0.9)),
+                   # Past 90 the head hangs behind the shoulder and the weapon reads as held backwards. This leans it forward.
+                   third=dict(turn=[('y', -90), ('x', 55)], slide=0.05, size=0.9)),
     'polearm': dict(swing=('stab', 12),
                     first=dict(turn=[('y', -60), ('x', -80), ('y', 12)], at=(-1.0, 3.0, -2.0), slide=0.1),
                     third=dict(turn=[('y', -90), ('x', -6)], slide=0.3)),
@@ -180,7 +181,8 @@ MOTIONS = {
                   third=dict(turn=[('y', -90), ('x', 80)], slide=0.3)),
     'greatsword': dict(swing=('whack', 10),
                        first=dict(turn=[('y', -70), ('z', 14), ('x', -8)], at=(-1.0, 0.5, -1.5), size=1.15),
-                       third=dict(turn=[('y', -90), ('x', 105)], slide=0.2)),
+                       # Blade forward and up, in front of the wielder. Over the shoulder (past 90) it reads as held backwards.
+                       third=dict(turn=[('y', -90), ('x', 35)], slide=0.2)),
     'dagger': dict(swing=('stab', 5),
                    first=dict(turn=[('y', -75), ('x', -50)], at=(EYE[0], EYE[1] - 0.5, -2.0))),
     'rapier': dict(swing=('whack', 8),

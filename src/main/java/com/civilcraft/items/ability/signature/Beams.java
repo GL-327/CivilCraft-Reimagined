@@ -2,6 +2,7 @@ package com.civilcraft.items.ability.signature;
 
 import com.civilcraft.core.Tasks;
 import com.civilcraft.core.Tester;
+import com.civilcraft.core.config.Config;
 import com.civilcraft.core.hud.ActionBar;
 import com.civilcraft.core.text.Txt;
 import com.civilcraft.items.Abilities;
@@ -20,12 +21,14 @@ import com.civilcraft.vfx.Burst;
 import com.civilcraft.vfx.Displays;
 import com.civilcraft.vfx.Sfx;
 import com.civilcraft.vfx.Shockwave;
+import com.civilcraft.world.protect.Protection;
 import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -34,6 +37,9 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.ClipContext;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
@@ -63,6 +69,8 @@ public final class Beams {
 	private static final double VENT_TICKS = 20;
 	private static final double OVERHEAT_BURST_RADIUS = 3;
 	private static final int OVERCLOCK_COLOUR = 0xFF9BFF;
+	/** Beam damage a block soaks up for each point of its hardness before it breaks. */
+	private static final double BURN_PER_HARDNESS = 40;
 
 	public static final Map<String, Spec> SPECS = new HashMap<>();
 
@@ -84,6 +92,8 @@ public final class Beams {
 		boolean beamOverclocked;
 		@Nullable UUID focus;
 		int focusTicks;
+		@Nullable BlockPos burning;
+		double burn;
 	}
 
 	private static final PlayerState<State> STATES = PlayerState.of(State::new, state -> {
@@ -180,6 +190,7 @@ public final class Beams {
 				if (state.active) {
 					end(state);
 				}
+				cool(player, state);
 				state.heat = Math.max(0, state.heat - COOL_PER_SECOND / PULSES_PER_SECOND);
 				if (state.heat <= 0 && Tasks.tick() >= state.lockUntil) {
 					STATES.remove(id);
@@ -233,7 +244,8 @@ public final class Beams {
 		Vec3 eye = player.getEyePosition();
 		Vec3 look = player.getLookAngle();
 		Vec3 far = eye.add(look.scale(spec.range()));
-		Vec3 end = level.clip(new ClipContext(eye, far, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, player)).getLocation();
+		BlockHitResult clip = level.clip(new ClipContext(eye, far, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, player));
+		Vec3 end = clip.getLocation();
 		List<LivingEntity> line = Gear.along(player, eye, end, 0.45);
 		line.sort(Comparator.comparingDouble(entity -> entity.distanceToSqr(eye)));
 		int count = Math.min(line.size(), 1 + spec.pierce());
@@ -241,7 +253,9 @@ public final class Beams {
 		if (count == 0) {
 			state.focus = null;
 			state.focusTicks = 0;
+			burn(player, state, clip, spec.tick() * (over ? OVERCLOCK_DAMAGE : 1));
 		} else {
+			cool(player, state);
 			LivingEntity main = line.get(0);
 			if (main.getUUID().equals(state.focus)) {
 				state.focusTicks += PULSE_TICKS;
@@ -272,6 +286,50 @@ public final class Beams {
 		if (count > 0) {
 			Sfx.burst(level, impact, ParticleTypes.ELECTRIC_SPARK, 4, 0.2);
 		}
+	}
+
+	/**
+	 * With nothing alive in the way the beam works on the block it lands on: each pulse adds its damage, and the block gives
+	 * once that passes {@link #BURN_PER_HARDNESS} times its hardness. Stone goes in a pulse or two and obsidian takes a while.
+	 * Blocks that cannot be mined, blocks that hold something and blocks the wielder may not break are left alone.
+	 */
+	private static void burn(ServerPlayer player, State state, BlockHitResult clip, double damage) {
+		ServerLevel level = player.level();
+		BlockPos pos = clip.getBlockPos();
+		BlockState block = level.getBlockState(pos);
+		float hardness = block.getDestroySpeed(level, pos);
+		if (!Config.get().beamsBreakBlocks || clip.getType() != HitResult.Type.BLOCK || block.isAir() || hardness < 0 || block.hasBlockEntity()
+			|| !Protection.allow(player, Protection.Action.BREAK, pos)) {
+			cool(player, state);
+			return;
+		}
+		if (!pos.equals(state.burning)) {
+			cool(player, state);
+			state.burning = pos.immutable();
+		}
+		state.burn += damage;
+		double needed = Math.max(1, hardness * BURN_PER_HARDNESS);
+		if (state.burn < needed) {
+			level.destroyBlockProgress(crackId(player), pos, (int) (state.burn / needed * 10));
+			return;
+		}
+		cool(player, state);
+		level.destroyBlock(pos, true, player);
+		Sfx.burst(level, Vec3.atCenterOf(pos), ParticleTypes.LAVA, 6, 0.3);
+	}
+
+	/** Forgets the block the beam was working on and takes its cracks away. */
+	private static void cool(ServerPlayer player, State state) {
+		if (state.burning != null) {
+			player.level().destroyBlockProgress(crackId(player), state.burning, -1);
+			state.burning = null;
+		}
+		state.burn = 0;
+	}
+
+	/** Cracks are kept per id, and a player's own id is taken by the block they are mining by hand. */
+	private static int crackId(ServerPlayer player) {
+		return -1_000_000 - player.getId();
 	}
 
 	/** The beam splits where it lands and reaches the nearest other enemies. */

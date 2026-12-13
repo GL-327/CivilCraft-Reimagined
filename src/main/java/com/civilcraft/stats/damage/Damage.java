@@ -342,10 +342,12 @@ public final class Damage {
 	}
 
 	private static Resolved environmental(LivingEntity victim, DamageSource source, float vanilla) {
-		// Players lose the same share of their bar at any gear level; mobs take it as plain HP so a boss does not melt in lava.
-		double amount = victim instanceof Player
-			? CombatMath.environmental(vanilla, Vitals.maxHp(victim))
-			: vanilla * CombatMath.HP_PER_VANILLA;
+		// Mobs take it as plain HP so a boss does not melt in lava. Players do too for a fall, a crash and lava: a fixed amount that
+		// defense never touches, so more health is what dulls it. Everything else costs a player the same share of the bar at any gear level.
+		boolean flat = !(victim instanceof Player) || source.is(DamageTypeTags.IS_FALL) || source.is(DamageTypes.FLY_INTO_WALL) || source.is(DamageTypes.LAVA);
+		double amount = flat
+			? vanilla * CombatMath.HP_PER_VANILLA
+			: CombatMath.environmental(vanilla, Vitals.maxHp(victim));
 		DamageNumbers.Style style = source.is(DamageTypeTags.IS_FIRE) ? DamageNumbers.Style.FIRE
 			: source.is(DamageTypeTags.IS_FREEZING) ? DamageNumbers.Style.FROST
 			: source.is(DamageTypes.WITHER) ? DamageNumbers.Style.VOID

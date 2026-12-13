@@ -222,6 +222,11 @@ public final class Mobs {
 		}
 	}
 
+	/** Whether one of the mod's systems put this mob in the world and keeps track of it: a caravan's beasts, a boss, a wave. */
+	public static boolean isOwned(Entity entity) {
+		return entity.getAttached(OWNER) != null;
+	}
+
 	/** The owner's mobs that are loaded right now, for counting summons. */
 	public static List<Mob> ownedBy(String owner) {
 		List<Mob> mobs = TRANSIENT.get(owner);
@@ -503,7 +508,9 @@ public final class Mobs {
 		}
 		double distance = Danger.distance(level, mob.blockPosition());
 		Danger.Ring ring = Danger.ring(distance);
-		int mobLevel = SpawnLevel.pick(Danger.baseLevel(distance), ring.minLevel(), ring.maxLevel(), playerTarget(level, mob.position()), mob.getRandom());
+		// The Capitol Lands never roll a rare one; further rings roll it a little more often.
+		double rare = ring.index() == 0 ? 0 : 0.03 + ring.tierChance() / 2;
+		int mobLevel = SpawnLevel.wild(Danger.baseLevel(distance), playerTarget(level, mob.position()), distance / Danger.RINGS.getLast().from(), rare, mob.getRandom());
 		int tier = Danger.tier(distance, cap, mob.getRandom());
 		double maxHp = MobTiers.maxHp(baseVanillaHealth(mob), mobLevel, tier);
 		apply(mob, new MobProfile(null, Family.of(mob.getType()), mobLevel, tier, maxHp, 0, 0), null);

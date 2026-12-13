@@ -1,8 +1,10 @@
 package com.civilcraft.core;
 
+import com.civilcraft.core.anticheat.AntiCheat;
 import com.civilcraft.core.config.Config;
 import com.civilcraft.core.data.JsonStore;
 import com.civilcraft.core.gui.MainMenu;
+import com.civilcraft.core.gui.MenuCompass;
 import com.civilcraft.core.gui.SettingsMenu;
 import com.civilcraft.core.hud.ActionBar;
 import com.civilcraft.core.hud.Sidebar;
@@ -35,6 +37,8 @@ public final class Core {
 		SettingsMenu.init();
 		ActionBar.init();
 		MainMenu.init();
+		MenuCompass.init();
+		AntiCheat.init();
 
 		ServerLifecycleEvents.SERVER_STARTING.register(server -> {
 			Path root = server.getWorldPath(LevelResource.ROOT).resolve("civilcraft");

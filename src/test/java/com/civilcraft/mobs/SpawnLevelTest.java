@@ -79,4 +79,29 @@ class SpawnLevelTest {
 	void anEmptyBandStillGivesItsFloor() {
 		assertEquals(1, SpawnLevel.pick(1, 1, 1, 50, RandomSource.create(7)));
 	}
+
+	@Test
+	void aNewFileMeetsLevelsOneToThreeAndRarelyMore() {
+		RandomSource random = RandomSource.create(8);
+		int above = 0;
+		for (int i = 0; i < 2000; i++) {
+			int calm = SpawnLevel.wild(1, 1, 0, 0, random);
+			assertTrue(calm >= 1 && calm <= 3, "level " + calm);
+			int rare = SpawnLevel.wild(5, 1, 0.3, 0.05, random);
+			assertTrue(rare >= 1 && rare <= 10, "level " + rare);
+			above += rare > 3 ? 1 : 0;
+		}
+		assertTrue(above > 0 && above < 200, "above three times: " + above);
+	}
+
+	@Test
+	void wildLevelsRiseWithThePlayer() {
+		RandomSource random = RandomSource.create(9);
+		for (int i = 0; i < 500; i++) {
+			int level = SpawnLevel.wild(1, 20, 1, 0, random);
+			assertTrue(level >= 20 && level <= 60, "level " + level);
+		}
+		assertTrue(SpawnLevel.wild(12, Double.NaN, 0, 0, random) >= 12 - SpawnLevel.SPREAD);
+		assertTrue(SpawnLevel.wild(1, 200, 1, 1, random) <= SpawnLevel.MAX_LEVEL);
+	}
 }

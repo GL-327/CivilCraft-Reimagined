@@ -42,6 +42,8 @@ public final class RelicBag {
 	private static final class BagMenu extends PagedMenu<Cell> {
 		BagMenu(ServerPlayer player) {
 			super(player, "&8Accessory / Relic Bag");
+			// Clicks on the player's own inventory only reach onClick while it is locked. Without this a talisman clicked there never went in.
+			setLockPlayerInventory(true);
 		}
 
 		@Override

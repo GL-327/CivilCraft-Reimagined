@@ -30,6 +30,7 @@ import com.civilcraft.items.content.GearPerks.Strike;
 import com.civilcraft.items.content.GearPerks.When;
 import com.civilcraft.stats.Stat;
 import java.util.List;
+import java.util.Map;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
 
@@ -102,6 +103,24 @@ public final class MaterialGear {
 		new Mat("ancient_debris", "Ancient Debris", "minecraft:ancient_debris", 3, 0x6A4A3C, "Old Forge", STRENGTH, 20, DEFENSE, 18, When.ALWAYS, Aura.FIRE_WARD, Strike.HELLFIRE, Aura.HASTE),
 		new Mat("dragon", "Dragon", "minecraft:dragon_breath", 3, 0x9A3AB0, "Last Breath", CRIT_DAMAGE, 22, ABILITY_DAMAGE, 8, When.ALWAYS, Aura.MANA_FLOW, Strike.WITHER, Aura.HASTE));
 
+	/**
+	 * A sword's Damage by material. What the block is decides how well it holds an edge, not how deep in the copies it turns up:
+	 * slime and hay make poor blades and obsidian a fine one. For scale, a vanilla iron sword is 25, diamond 30 and netherite 35.
+	 */
+	private static final Map<String, Integer> EDGE = Map.ofEntries(
+		Map.entry("andesite", 18), Map.entry("diorite", 17), Map.entry("granite", 19), Map.entry("tuff", 16), Map.entry("calcite", 14),
+		Map.entry("terracotta", 15), Map.entry("mud", 10), Map.entry("basalt", 20), Map.entry("blackstone", 21), Map.entry("deepslate", 22),
+		Map.entry("bone", 16), Map.entry("hay", 8), Map.entry("kelp", 9), Map.entry("cactus", 13), Map.entry("pumpkin", 9), Map.entry("snow", 7),
+		Map.entry("cherry", 12), Map.entry("bamboo", 13), Map.entry("mangrove", 13), Map.entry("pale_oak", 14), Map.entry("crimson", 15),
+		Map.entry("warped", 14),
+		Map.entry("prismarine", 23), Map.entry("quartz", 24), Map.entry("purpur", 22), Map.entry("end_stone", 24), Map.entry("magma", 22),
+		Map.entry("glowstone", 16), Map.entry("sea_lantern", 17), Map.entry("nether_brick", 23), Map.entry("red_nether_brick", 24),
+		Map.entry("copper", 20), Map.entry("amethyst", 22), Map.entry("lapis", 18), Map.entry("redstone", 19), Map.entry("coal", 17),
+		Map.entry("packed_ice", 18), Map.entry("slime", 11), Map.entry("honeycomb", 12), Map.entry("resin", 14), Map.entry("sculk", 21),
+		Map.entry("crying_obsidian", 30), Map.entry("obsidian", 32), Map.entry("gilded_blackstone", 27), Map.entry("emerald", 28),
+		Map.entry("blue_ice", 25), Map.entry("shroomlight", 18), Map.entry("honey", 13), Map.entry("dark_prismarine", 29),
+		Map.entry("echo", 34), Map.entry("ancient_debris", 38), Map.entry("dragon", 42));
+
 	private static final String[] PIECE = {"helmet", "chestplate", "leggings", "boots"};
 	private static final String[] PIECE_NAME = {"Helmet", "Chestplate", "Leggings", "Boots"};
 	private static final ItemKind[] KIND = {ItemKind.HELMET, ItemKind.CHESTPLATE, ItemKind.LEGGINGS, ItemKind.BOOTS};
@@ -139,13 +158,14 @@ public final class MaterialGear {
 
 	private static void weapons(Mat mat) {
 		int t = mat.tier;
+		int edge = EDGE.get(mat.id);
 		String sword = mat.id + "_sword";
-		item(mat, sword, mat.name + " Sword", ItemKind.SWORD, Look.of(Items.IRON_SWORD), DAMAGE, 34 + 15 * t, STRENGTH, 8 + 7 * t)
+		item(mat, sword, mat.name + " Sword", ItemKind.SWORD, Look.of(Items.IRON_SWORD), withTrait(mat, DAMAGE, edge, STRENGTH, 4 + 5 * t))
 			.ability(GearPerks.strike(mat.perk, mat.strike))
 			.register();
 		Costs.of(Recipe.shapeless(sword, 1), mat.block, PER[t] * 2, "minecraft:stick", 1).register();
 		String axe = mat.id + "_axe";
-		item(mat, axe, mat.name + " Axe", ItemKind.AXE, Look.of(Items.IRON_AXE), DAMAGE, 40 + 18 * t, STRENGTH, 6 + 6 * t)
+		item(mat, axe, mat.name + " Axe", ItemKind.AXE, Look.of(Items.IRON_AXE), withTrait(mat, DAMAGE, Math.round(edge * 1.2F), STRENGTH, 3 + 4 * t))
 			.ability(GearPerks.strike(mat.perk, mat.strike))
 			.attackSpeed(0.9)
 			.register();
@@ -154,12 +174,26 @@ public final class MaterialGear {
 
 	private static void tools(Mat mat) {
 		int t = mat.tier;
+		// A harder material digs faster, the same way it cuts better.
+		int dig = Math.round(EDGE.get(mat.id) * 1.6F);
 		tool(mat, "pickaxe", "Pickaxe", ItemKind.PICKAXE, Items.IRON_PICKAXE, 3,
-			MINING_FORTUNE, 10 + 6 * t, MINING_SPEED, 16 + 10 * t, MINING_SPEED, 36 + 22 * t, MINING_FORTUNE, 8 + 7 * t);
+			MINING_FORTUNE, 10 + 6 * t, MINING_SPEED, 16 + 10 * t, MINING_SPEED, 14 + dig + 6 * t, MINING_FORTUNE, 8 + 7 * t);
 		tool(mat, "shovel", "Shovel", ItemKind.SHOVEL, Items.IRON_SHOVEL, 1,
-			MINING_SPEED, 22 + 12 * t, SPEED, 5 + 2 * t, MINING_SPEED, 40 + 22 * t);
+			MINING_SPEED, 22 + 12 * t, SPEED, 5 + 2 * t, MINING_SPEED, 18 + dig + 6 * t);
 		tool(mat, "hoe", "Hoe", ItemKind.HOE, Items.IRON_HOE, 2,
 			FARMING_FORTUNE, 12 + 7 * t, SPEED, 5 + 2 * t, FARMING_FORTUNE, 14 + 10 * t);
+	}
+
+	/** The two base stats and half of whichever of the material's own stats is not one of them, so no two materials make the same blade. */
+	private static Object[] withTrait(Mat mat, Stat first, int amount, Stat second, int amount2) {
+		boolean secondFits = mat.stat2 != first && mat.stat2 != second;
+		boolean firstFits = mat.stat != first && mat.stat != second;
+		if (!secondFits && !firstFits) {
+			return new Object[] {first, amount, second, amount2 + Math.max(1, mat.amount / 2)};
+		}
+		Stat trait = secondFits ? mat.stat2 : mat.stat;
+		int traitAmount = secondFits ? mat.amount2 : mat.amount;
+		return new Object[] {first, amount, second, amount2, trait, Math.max(1, traitAmount / 2)};
 	}
 
 	private static void tool(Mat mat, String piece, String pieceName, ItemKind kind, Item base, int slots,

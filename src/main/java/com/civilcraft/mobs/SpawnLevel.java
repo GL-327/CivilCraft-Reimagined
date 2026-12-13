@@ -23,6 +23,11 @@ public final class SpawnLevel {
 	public static final double PULL = 0.75;
 	/** Random spread either side of the picked level. */
 	public static final int SPREAD = 2;
+	/** Most mobs in the open spawn at one to this many times the level of the players near them. */
+	public static final double COMMON_TIMES = 3;
+	/** A rare one spawns at up to this many times it. */
+	public static final double RARE_TIMES = 10;
+	public static final int MAX_LEVEL = 250;
 
 	private SpawnLevel() {
 	}
@@ -64,5 +69,25 @@ public final class SpawnLevel {
 		double level = Double.isNaN(target) ? place : place + PULL * (target - place);
 		int rolled = (int) Math.round(level) + random.nextInt(SPREAD * 2 + 1) - SPREAD;
 		return Math.clamp(rolled, min, Math.max(min, max));
+	}
+
+	/**
+	 * The level of a mob spawning in the open. It follows the players near it: usually one to {@link #COMMON_TIMES}
+	 * times their level, and with {@code rareChance} anything up to {@link #RARE_TIMES} times it, the high end rarest.
+	 * {@code far} runs from 0 at the Capitol to 1 at the frontier: close in the common roll leans to the players' own
+	 * level, far out it is even across the band. With nobody near ({@code target} NaN) the place decides.
+	 */
+	public static int wild(double place, double target, double far, double rareChance, RandomSource random) {
+		if (Double.isNaN(target)) {
+			return Math.clamp((int) Math.round(place) + random.nextInt(SPREAD * 2 + 1) - SPREAD, 1, MAX_LEVEL);
+		}
+		double times;
+		if (random.nextDouble() < rareChance) {
+			double roll = random.nextDouble();
+			times = COMMON_TIMES + (RARE_TIMES - COMMON_TIMES) * roll * roll;
+		} else {
+			times = 1 + (COMMON_TIMES - 1) * Math.pow(random.nextDouble(), 2 - Math.clamp(far, 0, 1));
+		}
+		return Math.clamp((int) Math.round(Math.max(1, target) * times), 1, MAX_LEVEL);
 	}
 }

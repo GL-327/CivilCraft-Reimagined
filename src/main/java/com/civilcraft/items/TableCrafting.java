@@ -8,6 +8,7 @@ import java.util.Arrays;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import net.minecraft.network.protocol.game.ClientboundContainerSetSlotPacket;
 import net.minecraft.server.level.ServerLevel;
@@ -20,10 +21,14 @@ import net.minecraft.world.inventory.CraftingContainer;
 import net.minecraft.world.inventory.RecipeBookMenu;
 import net.minecraft.world.inventory.ResultContainer;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.CraftingInput;
 import net.minecraft.world.item.crafting.CraftingRecipe;
+import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.crafting.RecipeHolder;
+import net.minecraft.world.item.crafting.RecipeManager;
 import net.minecraft.world.item.crafting.RecipeType;
+import net.minecraft.world.item.crafting.display.RecipeDisplayEntry;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -41,6 +46,30 @@ public final class TableCrafting {
 
 	static void init() {
 		ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> syncRecipeBook(handler.player));
+	}
+
+	/** Nobody in survival carries one, so a recipe that asks for it is never lit as one the player can make. */
+	private static final List<Ingredient> NEVER = List.of(Ingredient.of(Items.BARRIER));
+
+	/**
+	 * The recipe book entry of a CivilCraft recipe as the client should be told it. The client decides by itself which recipes
+	 * to light as makeable, from the items the entry lists, and it only knows a custom item as the vanilla item it is drawn from:
+	 * it would light a recipe that wants Raider Steel for anyone with plain iron. An entry with a custom ingredient is therefore
+	 * told to need something no player has. It is never lit, a click on it still asks the server, and the server places the real
+	 * ingredients when they are there. Recipes of vanilla ingredients only are left as they are.
+	 */
+	public static RecipeManager.ServerDisplayInfo honest(RecipeManager.ServerDisplayInfo info) {
+		RecipeDisplayEntry entry = info.display();
+		if (!info.parent().id().identifier().getNamespace().equals(CivilCraft.MOD_ID) || entry.craftingRequirements().isEmpty()) {
+			return info;
+		}
+		boolean custom = entry.craftingRequirements().get().stream().anyMatch(ingredient -> ingredient.items()
+			.anyMatch(item -> item.unwrapKey().map(key -> key.identifier().getNamespace().equals(CivilCraft.MOD_ID)).orElse(false)));
+		if (!custom) {
+			return info;
+		}
+		return new RecipeManager.ServerDisplayInfo(
+			new RecipeDisplayEntry(entry.id(), entry.display(), entry.group(), entry.category(), Optional.of(NEVER)), info.parent());
 	}
 
 	/**

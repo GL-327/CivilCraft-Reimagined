@@ -76,9 +76,16 @@ public final class Tutorial {
 	static void init() {
 		ServerPlayerEvents.JOIN.register(player -> Tasks.later(JOIN_DELAY_TICKS, () -> onJoin(player)));
 		MainMenu.add(95, Icon.of(Items.BOOK).name("&dM.I.C.A Tutorial").lore("&7Guided starter lessons", "&7with instant scripted tips"),
-			player -> startOrShow(player, false));
+			player -> {
+				// The tutorial is hers, so it is locked with her.
+				if (Rest.awake(player)) {
+					startOrShow(player, false);
+				} else {
+					Txt.send(player, "&7" + Assistant.name() + " is locked for now, and her tutorial with her.");
+				}
+			});
 		CommandRegistrationCallback.EVENT.register((dispatcher, buildContext, selection) ->
-			dispatcher.register(Commands.literal("tutorial")
+			dispatcher.register(Commands.literal("tutorial").requires(source -> source.getPlayer() == null || Rest.awake(source.getPlayer()))
 				.executes(context -> startOrShow(context.getSource().getPlayerOrException(), false))
 				.then(Commands.literal("next").executes(context -> next(context.getSource().getPlayerOrException())))
 				.then(Commands.literal("back").executes(context -> back(context.getSource().getPlayerOrException())))

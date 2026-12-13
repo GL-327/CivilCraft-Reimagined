@@ -51,7 +51,7 @@ def write_pieces(name, parts, order):
     step = grid(density)
     if tall // 4 > 255 or wide // 4 > 255:
         raise ValueError('%s: a tile of %dx%d is too big for the marks' % (name, wide, tall))
-    folder = os.path.join(m.ROOT, 'assets', 'civilcraft', 'textures', 'font', name)
+    folder = os.path.join(m.ROOT, 'assets', 'civilcraft', 'textures', 'mica', m.sprites(name))
     os.makedirs(folder, exist_ok=True)
     for old in os.listdir(folder):
         os.remove(os.path.join(folder, old))
@@ -105,7 +105,7 @@ def write_pieces(name, parts, order):
         for row in range(rows):
             line = members[row * cols:(row + 1) * cols]
             chars.append(''.join(chr(BASE + n) for n, _ in line) + '\u0000' * (cols - len(line)))
-        providers.append({'type': 'bitmap', 'file': 'civilcraft:font/%s/%s' % (name, file), 'ascent': int(h / density),
+        providers.append({'type': 'bitmap', 'file': 'civilcraft:mica/%s/%s' % (m.sprites(name), file), 'ascent': int(h / density),
                           'height': int(h / density), 'chars': chars})
     with m.text_file(os.path.join(fonts, name + '.json')) as out:
         json.dump({'providers': providers}, out, indent=1)

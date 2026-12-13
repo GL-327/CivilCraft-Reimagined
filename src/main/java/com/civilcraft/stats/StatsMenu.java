@@ -37,7 +37,8 @@ public final class StatsMenu extends Menu {
 		new Row(Stat.HEALTH_REGEN, Items.GLISTERING_MELON_SLICE, "Healing on top of the usual. Every 100 doubles it."),
 		new Row(Stat.ATTACK_SPEED, Items.CLOCK, "Shortens the wait between full strength swings."),
 		new Row(Stat.SPEED, Items.SUGAR, "How fast you walk. 100 is the usual pace."),
-		new Row(Stat.MAGIC_FIND, Items.AMETHYST_SHARD, "Better odds on rare drops."));
+		new Row(Stat.MAGIC_FIND, Items.AMETHYST_SHARD, "Better odds on rare drops."),
+		new Row(Stat.SKILL_WISDOM, Items.EXPERIENCE_BOTTLE, "Each point adds 1% to the XP every skill gains."));
 	private static final List<Row> GATHERING = List.of(
 		new Row(Stat.MINING_SPEED, Items.IRON_PICKAXE, "How fast you break blocks."),
 		new Row(Stat.MINING_FORTUNE, Items.RAW_GOLD, "Each 100 is one more drop from ore. The rest is a chance of one."),

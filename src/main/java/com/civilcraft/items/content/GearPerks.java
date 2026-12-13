@@ -3,6 +3,7 @@ package com.civilcraft.items.content;
 import com.civilcraft.items.Ability;
 import com.civilcraft.items.Trigger;
 import com.civilcraft.items.ability.gather.Buffs;
+import com.civilcraft.items.ability.slayer.Gear;
 import com.civilcraft.stats.Mana;
 import com.civilcraft.stats.Stat;
 import com.civilcraft.stats.StatMap;
@@ -22,7 +23,7 @@ import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.monster.Enemy;
+
 import net.minecraft.world.level.Level;
 import org.jspecify.annotations.Nullable;
 
@@ -114,7 +115,7 @@ public final class GearPerks {
 			boolean already = target.isOnFire();
 			target.igniteForSeconds(4);
 			if (already) {
-				Damage.deal(player, target, Hit.ability(14, 0.15));
+				Damage.deal(target, player, Hit.ability(14, 0.15));
 			}
 		}),
 		SLOW("Staggers target with Slowness II for 2.5s and brief Weakness.", 0.5, (target, player) -> {
@@ -146,7 +147,7 @@ public final class GearPerks {
 			target.setTicksFrozen(Math.max(target.getTicksFrozen(), 340));
 			target.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 50, 1));
 			if (chilled) {
-				Damage.deal(player, target, Hit.ability(16, 0.2));
+				Damage.deal(target, player, Hit.ability(16, 0.2));
 			}
 		}),
 		DRAIN("Heals you for 4% max HP and restores +8 Mana on hit.", 1.5, (target, player) -> {
@@ -160,7 +161,7 @@ public final class GearPerks {
 		}),
 		SPLINTER("Drives splinters for bonus chip damage, knockback and +6 Speed for 2.5s.", 1.0, (target, player) -> {
 			Damage.knockback(target, player.position(), 0.7);
-			Damage.deal(player, target, Hit.ability(10, 0.1));
+			Damage.deal(target, player, Hit.ability(10, 0.1));
 			Buffs.give(player, "strike_splinter", StatMap.of(Stat.SPEED, 6), 50);
 		}),
 		STAGGER("Cracks enemy guard (Slowness II + Weakness) and grants you +10 Defense for 2.5s.", 1.0, (target, player) -> {
@@ -171,8 +172,8 @@ public final class GearPerks {
 		SPARK("Arcs a 16-damage spark to a nearby foe (stronger in rain) and grants +8 Speed.", 2.0, (target, player) -> {
 			double dmg = player.isInWaterOrRain() ? 26 : 16;
 			for (LivingEntity near : player.level().getEntitiesOfClass(LivingEntity.class, target.getBoundingBox().inflate(4.0),
-				e -> e instanceof Enemy && e.isAlive() && e != target)) {
-				Damage.deal(player, near, Hit.ability(dmg, 0.2));
+				e -> e != target && Gear.enemies(player).test(e))) {
+				Damage.deal(near, player, Hit.ability(dmg, 0.2));
 				Sfx.burst(player.level(), near.getEyePosition(), ParticleTypes.ELECTRIC_SPARK, 6, 0.2);
 				break;
 			}
@@ -198,7 +199,7 @@ public final class GearPerks {
 			target.igniteForSeconds(5);
 			Buffs.give(player, "strike_hellfire", StatMap.of(Stat.STRENGTH, 14), 60);
 			if (already) {
-				Damage.deal(player, target, Hit.ability(22, 0.25));
+				Damage.deal(target, player, Hit.ability(22, 0.25));
 			}
 		});
 

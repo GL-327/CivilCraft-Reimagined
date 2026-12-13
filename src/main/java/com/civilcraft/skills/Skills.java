@@ -7,7 +7,11 @@ import com.civilcraft.core.player.ProfileKey;
 import com.civilcraft.core.player.Profiles;
 import com.civilcraft.items.Gates;
 import com.civilcraft.stats.PlayerStats;
+import com.civilcraft.stats.Stat;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.UUID;
+import java.util.function.ToDoubleBiFunction;
 import net.fabricmc.fabric.api.event.Event;
 import net.fabricmc.fabric.api.event.EventFactory;
 import net.minecraft.server.level.ServerPlayer;
@@ -32,7 +36,15 @@ public final class Skills {
 	/** XP for reaching collection tiers I to VII, in the collection's skill. */
 	private static final int[] COLLECTION_TIER_XP = {250, 1_000, 2_250, 4_000, 6_250, 9_000, 12_250};
 
+	/** Multipliers on a skill's XP that stack by multiplying, on top of the bonuses that add up. */
+	private static final List<ToDoubleBiFunction<ServerPlayer, Skill>> XP_FACTORS = new ArrayList<>();
+
 	private Skills() {
+	}
+
+	/** Adds a multiplier on the XP a skill gains; 1 leaves it alone. */
+	public static void addXpFactor(ToDoubleBiFunction<ServerPlayer, Skill> factor) {
+		XP_FACTORS.add(factor);
 	}
 
 	public static void init() {
@@ -68,12 +80,15 @@ public final class Skills {
 		addXp(player, skill, base, 0);
 	}
 
-	/** {@code bonusPercent} is a bonus that only applies to this source, on top of the skill-wide perks. */
+	/** {@code bonusPercent} is a bonus that only applies to this source, on top of the skill-wide perks and the player's Skill Wisdom. */
 	public static void addXp(ServerPlayer player, Skill skill, double base, double bonusPercent) {
 		if (base <= 0) {
 			return;
 		}
-		double amount = base * (1 + (Perks.xpBonus(player, skill) + bonusPercent) / 100) * Config.get().skillXpMultiplier;
+		double amount = base * (1 + (Perks.xpBonus(player, skill) + bonusPercent + PlayerStats.get(player, Stat.SKILL_WISDOM)) / 100) * Config.get().skillXpMultiplier;
+		for (ToDoubleBiFunction<ServerPlayer, Skill> factor : XP_FACTORS) {
+			amount *= factor.applyAsDouble(player, skill);
+		}
 		grant(player, skill, amount);
 	}
 

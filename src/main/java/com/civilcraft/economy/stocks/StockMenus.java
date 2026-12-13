@@ -37,13 +37,16 @@ import net.minecraft.world.level.block.Blocks;
 
 /** The ticker list, ticker pages with a candle chart, the portfolio, and the brokers and ticker board in the world. */
 public final class StockMenus {
-	private static final String[] BLOCKS = {"\u2581", "\u2582", "\u2583", "\u2584", "\u2585", "\u2586", "\u2587", "\u2588"};
+	private static final String BLOCK = "\u2588";
 	private static final String UP = "\u25B2";
 	private static final String DOWN = "\u25BC";
 	private static final int[] PRESETS = {1, 10, 50, 100};
 	/** Candles per chart column, and candles in a day. */
 	private static final int CANDLES_PER_COLUMN = 4;
 	private static final int CANDLES_PER_DAY = 96;
+	/** The candlestick chart in a ticker's tooltip: how many candles wide and how many rows tall. */
+	private static final int CHART_COLUMNS = 20;
+	private static final int CHART_ROWS = 6;
 	private static final int BOARD_ROWS = 5;
 	private static final int BOARD_TICKS = 80;
 
@@ -97,21 +100,69 @@ public final class StockMenus {
 		return reference.open == 0 ? 0 : ticker.price / reference.open - 1;
 	}
 
-	private static String sparkline(Ticker ticker) {
-		List<Candle> candles = MarketMakerService.stocks().history(ticker.symbol);
-		int from = Math.max(0, candles.size() - 24 * CANDLES_PER_COLUMN);
+	/** The newest candles in groups of {@link #CANDLES_PER_COLUMN}, at most {@code most} of them, oldest first: open, low, high and close of each group. */
+	private static double[][] columns(List<Candle> candles, int most) {
+		int count = Math.min(most, (candles.size() + CANDLES_PER_COLUMN - 1) / CANDLES_PER_COLUMN);
+		double[][] columns = new double[count][];
+		for (int c = 0; c < count; c++) {
+			int end = candles.size() - (count - 1 - c) * CANDLES_PER_COLUMN;
+			int start = Math.max(0, end - CANDLES_PER_COLUMN);
+			double[] column = {candles.get(start).open, Double.MAX_VALUE, 0, candles.get(end - 1).close};
+			for (int i = start; i < end; i++) {
+				column[1] = Math.min(column[1], candles.get(i).low);
+				column[2] = Math.max(column[2], candles.get(i).high);
+			}
+			columns[c] = column;
+		}
+		return columns;
+	}
+
+	/**
+	 * A candlestick chart drawn in a tooltip, one candle an hour and the newest on the right: the body from open to close in
+	 * green when the hour closed higher and red when it closed lower, the wick from low to high in the darker shade. Every cell
+	 * is the same block character, so the columns line up, and the highest and lowest price stand beside the top and bottom rows.
+	 */
+	static List<String> candleLines(List<Candle> candles) {
+		double[][] columns = columns(candles, CHART_COLUMNS);
+		if (columns.length == 0) {
+			return List.of("&8No trades yet");
+		}
 		double low = Double.MAX_VALUE;
 		double high = 0;
-		for (int i = from; i < candles.size(); i += CANDLES_PER_COLUMN) {
-			low = Math.min(low, candles.get(i).close);
-			high = Math.max(high, candles.get(i).close);
+		for (double[] column : columns) {
+			low = Math.min(low, column[1]);
+			high = Math.max(high, column[2]);
 		}
-		StringBuilder line = new StringBuilder("&7");
-		for (int i = from; i < candles.size(); i += CANDLES_PER_COLUMN) {
-			int level = high == low ? 3 : (int) Math.round((candles.get(i).close - low) / (high - low) * 7);
-			line.append(BLOCKS[level]);
+		double range = Math.max(1e-9, high - low);
+		List<String> lines = new ArrayList<>();
+		for (int row = CHART_ROWS - 1; row >= 0; row--) {
+			StringBuilder line = new StringBuilder();
+			String colour = "";
+			for (double[] column : columns) {
+				int open = chartRow((column[0] - low) / range);
+				int close = chartRow((column[3] - low) / range);
+				boolean rose = column[3] >= column[0];
+				String next = row >= Math.min(open, close) && row <= Math.max(open, close) ? (rose ? "&a" : "&c")
+					: row >= chartRow((column[1] - low) / range) && row <= chartRow((column[2] - low) / range) ? (rose ? "&2" : "&4")
+					: "&0";
+				if (!next.equals(colour)) {
+					line.append(next);
+					colour = next;
+				}
+				line.append(BLOCK);
+			}
+			if (row == CHART_ROWS - 1) {
+				line.append(" &7").append(Txt.num(high));
+			} else if (row == 0) {
+				line.append(" &7").append(Txt.num(low));
+			}
+			lines.add(line.toString());
 		}
-		return line.toString();
+		return lines;
+	}
+
+	private static int chartRow(double share) {
+		return Math.clamp((int) (share * CHART_ROWS), 0, CHART_ROWS - 1);
 	}
 
 	private static Item blockOf(Listing listing) {
@@ -141,9 +192,13 @@ public final class StockMenus {
 			Ticker ticker = MarketMakerService.stocks().ticker(listing.symbol());
 			double change = dailyChange(ticker);
 			int held = Stocks.held(player.getUUID(), listing.symbol());
-			return Icon.of(blockOf(listing)).name("&6" + listing.symbol() + " &7" + listing.name())
-				.lore("&7Price &f" + Txt.num(ticker.price) + (change >= 0 ? " &a" + UP + " +" : " &c" + DOWN + " ") + Txt.num(change * 100) + "% today",
-					sparkline(ticker), held > 0 ? "&7You hold &f" + Txt.num(held) : "&8Click to trade");
+			List<String> lore = new ArrayList<>();
+			lore.add("&7Price &f" + Txt.num(ticker.price) + (change >= 0 ? " &a" + UP + " +" : " &c" + DOWN + " ") + Txt.num(change * 100) + "% today");
+			lore.add("");
+			lore.addAll(candleLines(MarketMakerService.stocks().history(listing.symbol())));
+			lore.add("");
+			lore.add(held > 0 ? "&7You hold &f" + Txt.num(held) : "&8Click to trade");
+			return Icon.of(blockOf(listing)).name("&6" + listing.symbol() + " &7" + listing.name()).lore(lore);
 		}
 
 		@Override
@@ -177,8 +232,10 @@ public final class StockMenus {
 			Ticker ticker = ticker();
 			double change = dailyChange(ticker);
 			List<String> info = new ArrayList<>(List.of("&7Price &f" + Txt.num(ticker.price) + (change >= 0 ? " &a+" : " &c") + Txt.num(change * 100) + "%",
-				"&7Buy at &6" + Txt.num(market.askPrice(listing.symbol())) + " &8| &7Sell at &6" + Txt.num(market.bidPrice(listing.symbol())), sparkline(ticker),
-				"&7Driven by: &f" + listing.driver()));
+				"&7Buy at &6" + Txt.num(market.askPrice(listing.symbol())) + " &8| &7Sell at &6" + Txt.num(market.bidPrice(listing.symbol())), ""));
+			info.addAll(candleLines(market.history(listing.symbol())));
+			info.add("");
+			info.add("&7Driven by: &f" + listing.driver());
 			info.add(listing.weeklyYield() > 0 ? "&7Dividend &f" + Txt.num(listing.weeklyYield() * 100) + "% weekly, from the fee pool" : "&7No dividend");
 			set(4, Icon.of(blockOf(listing)).name("&6" + listing.symbol()).lore(info));
 			Stocks.Position position = Stocks.position(player.getUUID(), listing.symbol());
@@ -210,19 +267,11 @@ public final class StockMenus {
 
 		/** Candles in groups, one column each: body in green (rose) or red (fell), thin grey wick above and below. */
 		private void chart(List<Candle> candles) {
-			int count = Math.min(9, (candles.size() + CANDLES_PER_COLUMN - 1) / CANDLES_PER_COLUMN);
-			double[][] columns = new double[count][4];
+			double[][] columns = columns(candles, 9);
+			int count = columns.length;
 			double low = Double.MAX_VALUE;
 			double high = 0;
-			for (int c = 0; c < count; c++) {
-				int end = candles.size() - (count - 1 - c) * CANDLES_PER_COLUMN;
-				int start = Math.max(0, end - CANDLES_PER_COLUMN);
-				double[] column = {candles.get(start).open, Double.MAX_VALUE, 0, candles.get(end - 1).close};
-				for (int i = start; i < end; i++) {
-					column[1] = Math.min(column[1], candles.get(i).low);
-					column[2] = Math.max(column[2], candles.get(i).high);
-				}
-				columns[c] = column;
+			for (double[] column : columns) {
 				low = Math.min(low, column[1]);
 				high = Math.max(high, column[2]);
 			}

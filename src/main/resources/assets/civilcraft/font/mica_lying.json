@@ -27,7 +27,7 @@
   },
   {
    "type": "bitmap",
-   "file": "civilcraft:font/mica_lying/sheet_0.png",
+   "file": "civilcraft:mica/lying/sheet_0.png",
    "ascent": -14,
    "height": 60,
    "chars": [
@@ -36,7 +36,7 @@
   },
   {
    "type": "bitmap",
-   "file": "civilcraft:font/mica_lying/sheet_1.png",
+   "file": "civilcraft:mica/lying/sheet_1.png",
    "ascent": -14,
    "height": 60,
    "chars": [
@@ -45,7 +45,7 @@
   },
   {
    "type": "bitmap",
-   "file": "civilcraft:font/mica_lying/sheet_2.png",
+   "file": "civilcraft:mica/lying/sheet_2.png",
    "ascent": -14,
    "height": 60,
    "chars": [
@@ -54,7 +54,7 @@
   },
   {
    "type": "bitmap",
-   "file": "civilcraft:font/mica_lying/sheet_3.png",
+   "file": "civilcraft:mica/lying/sheet_3.png",
    "ascent": -14,
    "height": 60,
    "chars": [
@@ -63,7 +63,7 @@
   },
   {
    "type": "bitmap",
-   "file": "civilcraft:font/mica_lying/sheet_4.png",
+   "file": "civilcraft:mica/lying/sheet_4.png",
    "ascent": -14,
    "height": 60,
    "chars": [
@@ -72,7 +72,7 @@
   },
   {
    "type": "bitmap",
-   "file": "civilcraft:font/mica_lying/sheet_5.png",
+   "file": "civilcraft:mica/lying/sheet_5.png",
    "ascent": -14,
    "height": 60,
    "chars": [
@@ -81,7 +81,7 @@
   },
   {
    "type": "bitmap",
-   "file": "civilcraft:font/mica_lying/sheet_6.png",
+   "file": "civilcraft:mica/lying/sheet_6.png",
    "ascent": -14,
    "height": 60,
    "chars": [
@@ -90,7 +90,7 @@
   },
   {
    "type": "bitmap",
-   "file": "civilcraft:font/mica_lying/sheet_7.png",
+   "file": "civilcraft:mica/lying/sheet_7.png",
    "ascent": -14,
    "height": 60,
    "chars": [

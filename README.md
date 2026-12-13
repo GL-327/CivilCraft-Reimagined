@@ -47,6 +47,10 @@ Admins have a say over her too, under `/cca ai`, with tab completion:
 
 Her rules always come after the personality and the note in her prompt, and neither can change them: affection only and nothing sexual or crude, no invented numbers, the one true thing she may start to say and the format of her tags.
 
+Each player can also make her their own: `/ai name <name>` renames her for them (`/ai name reset` gives her old name back), `/ai callme <name>` changes what she calls them, and `/ai speak <style>` picks how she talks from the personalities above plus `tsundere`, `thug` and `pirate` (`/ai speak` lists them, `/ai speak reset` goes back to the server's). Her build (standard, petite, slim, tall, curvy or athletic) is in her wardrobe. Sell Daniel's pickaxe to a store and she has something to say about it.
+
+For now she is locked. While `assistantResting` is true in the config she is off for every player, admins included, and `/ai` and `/cca ai` are not offered at all. `/mica <code>` unlocks her for whoever types it, `/mica <code> <player> on|off` for somebody else, and `/mica lock` puts her back. Five wrong codes make a player wait ten minutes. Setting `assistantResting` to false opens her to everyone.
+
 Nothing a player types can make either of them give items or run commands. They only talk.
 
 ## Requirements
@@ -73,12 +77,15 @@ Player data and world state are JSON files in the world folder under `civilcraft
 - **Economy**: coins, a bank, NPC shops, a Bazaar with order books, a stock exchange, an auction house and the twice-weekly Underground Auction. NPC market makers keep the markets liquid. Dying drops part of your purse as a Credit Note.
 - **Government**: one elected Chair with a Vice Chair and a Judge, taxes into a Treasury, national perks, parties, impeachment, coups and crises (`/gov`, `/vote`, `/party`).
 - **Settlements**: claims for small groups that grow by being built up, with citizens, caravans, wars and night sieges (`/town`, `/caravan`).
-- **The world**: mobs get tougher with distance from spawn, world bosses and the Great Hunt run on a schedule, rifts open in the wild, a mob that kills you may come back as your Nemesis, and seasons change crops and prices (`/hunt`).
+- **The world**: mobs are matched to the level of the players near them and the rare strong one turns up more often far from spawn, world bosses and the Great Hunt run on a schedule, rifts open in the wild, a mob that kills you may come back as your Nemesis, and seasons change crops and prices (`/hunt`).
 - **Odd finds**: tiered mobs out past the Capitol Lands sometimes carry an ordinary thing that came through slightly wrong, a Seedless Apple or a Thirteen-Hour Clock. They look like the vanilla item, they sell to a Shopkeeper and the stranger ones only turn up far out.
 - **Records**: memos, survey logs and specimen files turn up as you play. `/records` keeps what you have found.
 - **The Way Out**: the System posts an extraction route at the Capitol. A team of up to four signs on at the gate and walks through copies of the Capitol toward what the signs call origin.
 
-`/cc` is the hub menu for all of it.
+- **Research**: `/research` is the tree. A new player has the vanilla recipes only; Field Salvage opens the first custom ones and each node after it needs the node before it and resources. Two side sections hang off it for mining, combat, farming and enchanting, and each of their trees forks by what the research is for: Supply Lines open a resource in the shop for good (hand in 16 diamonds and the Shopkeepers sell you diamonds), Conditioning trades resources for small permanent bonuses (64 cobblestone for +5 Mining Speed, 64 redstone for x1.05 Enchanting XP).
+- **Stats**: `/stats` lists them all. Skill Wisdom adds 1% per point to the XP every skill gains. A fall, a crash and lava cost a fixed amount of health that Defense does not reduce, so more Health is what dulls them. Wild mobs spawn at one to three times the level of the players near them, rarely up to ten times.
+
+`/cc` is the hub menu for all of it, and the compass in the ninth hotbar slot opens it (`menuCompass` in the config).
 
 ## Admin commands
 
@@ -95,6 +102,7 @@ Everything hangs off `/cca` (operators only):
 | `tunnel`, `miscopy`, `records` | Preview a copy, start or end a tunnel run, inspect the distance effects, hand out or reset records |
 | `boss`, `vfx` | The reference boss fight and the effect gallery |
 | `ai` | The assistant: `status` for the brain, the model and the queue, `test <text>` to ask it something |
+| `anticheat` | Who tripped the autoclicker, nuker, hovering or x-ray checks, and `reset <player>`. Swings and block breaks past what a hand can do are refused; the rest is reported to the admins online (`antiCheat` in the config) |
 | `reload` | Reread the config |
 
 ## Building

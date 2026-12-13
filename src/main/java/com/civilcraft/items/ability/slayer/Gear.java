@@ -22,6 +22,7 @@ import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.OwnableEntity;
 import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -62,9 +63,27 @@ public final class Gear {
 		return use.item().isUpgraded(use.stack());
 	}
 
-	/** Things a player's ability may hurt: hostile mobs and anything that is fighting them. */
+	/**
+	 * Things a player's ability may hurt: every mob, hostile or not, and any player they may fight where both stand. Never the
+	 * wielder, never something that cannot be hurt, and a tamed animal only when its owner could be fought.
+	 */
 	public static Predicate<LivingEntity> enemies(ServerPlayer player) {
-		return entity -> entity instanceof Mob mob && (mob instanceof Enemy || mob.getTarget() == player);
+		return entity -> {
+			if (entity == player || !entity.isAlive() || entity.isInvulnerable()) {
+				return false;
+			}
+			if (entity instanceof ServerPlayer other) {
+				return !other.isCreative() && !other.isSpectator() && Damage.pvpAllowed(player, other);
+			}
+			if (entity instanceof OwnableEntity owned && owned.getOwner() instanceof ServerPlayer owner) {
+				return owner != player && Damage.pvpAllowed(player, owner);
+			}
+			if (!(entity instanceof Mob mob)) {
+				return false;
+			}
+			// A beast one of our systems put there and keeps (a caravan's train) is left alone, unless it is a fight's own mob or has turned on the wielder.
+			return mob instanceof Enemy || !Mobs.isOwned(mob) || Mobs.isTyped(mob) || mob.getTarget() == player;
+		};
 	}
 
 	/** Our own typed mobs (bosses and slayer bosses) shrug off crowd control. */

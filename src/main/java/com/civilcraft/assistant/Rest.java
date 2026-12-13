@@ -1,11 +1,19 @@
 package com.civilcraft.assistant;
 
-import com.civilcraft.core.Perms;
 import com.civilcraft.core.Tasks;
 import com.civilcraft.core.config.Config;
 import com.civilcraft.core.player.Profiles;
 import com.civilcraft.core.text.Txt;
 import com.mojang.brigadier.CommandDispatcher;
+import com.mojang.brigadier.arguments.StringArgumentType;
+import com.mojang.brigadier.exceptions.CommandSyntaxException;
+import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
+import java.security.NoSuchAlgorithmException;
+import java.util.HashMap;
+import java.util.HexFormat;
+import java.util.Map;
+import java.util.UUID;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.fabricmc.fabric.api.entity.event.v1.ServerPlayerEvents;
 import net.minecraft.commands.CommandSourceStack;
@@ -14,16 +22,38 @@ import net.minecraft.commands.arguments.EntityArgument;
 import net.minecraft.server.level.ServerPlayer;
 
 /**
- * M.I.C.A and Drius at rest by default. While {@link Config#assistantResting} is true they stay off for players
- * until an admin enables them for a specific player with {@code /MICA <player>} (or {@code /mica <player> on|off}).
+ * M.I.C.A and Drius behind a code lock. While {@link Config#assistantResting} is true they are off for every player,
+ * admins included, until the code is given: {@code /mica <code>} unlocks her for whoever typed it and
+ * {@code /mica <code> <player> on|off} for somebody else. {@code /mica lock} puts her back. Being an admin opens nothing.
  */
 public final class Rest {
+	/** SHA-256 of the salt and the code, so the code is not written down here. */
+	private static final String CODE_HASH = "f21ae5df37cdb8b72d6af68183b1772af284af856e4a2b2357224e7b80c6ddf6";
+	private static final String SALT = "civilcraft-mica:";
+	/** Wrong codes one player may give before they have to wait, so the code cannot be found by trying them all. */
+	static final int TRIES = 5;
+	private static final long WAIT_TICKS = 10 * 60 * 20;
+
+	private record Tries(int wrong, long until) {
+	}
+
+	private static final Map<UUID, Tries> TRIED = new HashMap<>();
+
 	private Rest() {
 	}
 
-	/** True when M.I.C.A is active for this player: server-wide when not resting, or enabled for them by an admin. */
+	/** True when M.I.C.A is active for this player: server-wide when not resting, or unlocked for them with the code. */
 	public static boolean awake(ServerPlayer player) {
-		return !Config.get().assistantResting || Profiles.of(player).get(Assistant.DATA).summoned;
+		return !Config.get().assistantResting || Profiles.of(player).get(Assistant.DATA).unlocked;
+	}
+
+	static boolean matches(String code) {
+		try {
+			byte[] hash = MessageDigest.getInstance("SHA-256").digest((SALT + code.strip()).getBytes(StandardCharsets.UTF_8));
+			return MessageDigest.isEqual(hash, HexFormat.of().parseHex(CODE_HASH));
+		} catch (NoSuchAlgorithmException e) {
+			return false;
+		}
 	}
 
 	static void init() {
@@ -31,7 +61,7 @@ public final class Rest {
 			register(dispatcher, "mica");
 			register(dispatcher, "MICA");
 		});
-		// If a player already had M.I.C.A enabled before a restart, bring up the local AI automatically when they join.
+		// If a player already had M.I.C.A unlocked before a restart, bring up the local AI automatically when they join.
 		ServerPlayerEvents.JOIN.register(player -> {
 			if (awake(player)) {
 				AiCommand.BRAINS.local.startNow();
@@ -40,27 +70,60 @@ public final class Rest {
 	}
 
 	private static void register(CommandDispatcher<CommandSourceStack> dispatcher, String name) {
-		dispatcher.register(Commands.literal(name).requires(Perms.admin())
-			.executes(context -> {
-				ServerPlayer self = context.getSource().getPlayerOrException();
-				return setFor(context.getSource(), self, null);
-			})
-			.then(Commands.argument("player", EntityArgument.player())
-				.executes(context -> setFor(context.getSource(), EntityArgument.getPlayer(context, "player"), null))
-				.then(Commands.literal("on")
-					.executes(context -> setFor(context.getSource(), EntityArgument.getPlayer(context, "player"), Boolean.TRUE)))
-				.then(Commands.literal("off")
-					.executes(context -> setFor(context.getSource(), EntityArgument.getPlayer(context, "player"), Boolean.FALSE)))));
+		dispatcher.register(Commands.literal(name)
+			.executes(context -> status(context.getSource()))
+			.then(Commands.literal("lock").executes(context -> set(context.getSource(), context.getSource().getPlayerOrException(), false)))
+			.then(Commands.argument("code", StringArgumentType.word())
+				.executes(context -> withCode(context.getSource(), StringArgumentType.getString(context, "code"), null, true))
+				.then(Commands.argument("player", EntityArgument.player())
+					.executes(context -> withCode(context.getSource(), StringArgumentType.getString(context, "code"), EntityArgument.getPlayer(context, "player"), true))
+					.then(Commands.literal("on")
+						.executes(context -> withCode(context.getSource(), StringArgumentType.getString(context, "code"), EntityArgument.getPlayer(context, "player"), true)))
+					.then(Commands.literal("off")
+						.executes(context -> withCode(context.getSource(), StringArgumentType.getString(context, "code"), EntityArgument.getPlayer(context, "player"), false))))));
 	}
 
-	private static int setFor(CommandSourceStack source, ServerPlayer target, Boolean explicit) {
+	private static int status(CommandSourceStack source) {
+		ServerPlayer player = source.getPlayer();
+		if (!Config.get().assistantResting) {
+			source.sendSuccess(() -> Txt.of("&7" + Assistant.name() + " is active for everyone on this server."), false);
+		} else if (player != null && awake(player)) {
+			source.sendSuccess(() -> Txt.of("&7" + Assistant.name() + " is &aunlocked &7for you. &f/mica lock &7puts her back."), false);
+		} else {
+			source.sendSuccess(() -> Txt.of("&7" + Assistant.name() + " is &clocked&7. She opens with her code: &f/mica <code>"), false);
+		}
+		return 1;
+	}
+
+	private static int withCode(CommandSourceStack source, String code, ServerPlayer target, boolean on) throws CommandSyntaxException {
+		ServerPlayer typed = source.getPlayer();
+		UUID who = typed == null ? null : typed.getUUID();
+		Tries tries = who == null ? null : TRIED.get(who);
+		if (tries != null && tries.wrong >= TRIES && Tasks.tick() < tries.until) {
+			source.sendFailure(Txt.of("&cToo many wrong codes. Try again in " + Math.max(1, (tries.until - Tasks.tick()) / 1200) + " min."));
+			return 0;
+		}
+		if (!matches(code)) {
+			if (who != null) {
+				int wrong = tries == null || tries.wrong >= TRIES ? 1 : tries.wrong + 1;
+				TRIED.put(who, new Tries(wrong, Tasks.tick() + WAIT_TICKS));
+			}
+			source.sendFailure(Txt.of("&cThat is not her code."));
+			return 0;
+		}
+		if (who != null) {
+			TRIED.remove(who);
+		}
+		return set(source, target != null ? target : source.getPlayerOrException(), on);
+	}
+
+	private static int set(CommandSourceStack source, ServerPlayer target, boolean next) {
 		if (!Config.get().assistantResting) {
 			source.sendSuccess(() -> Txt.of("&7" + Assistant.name() + " is already active for everyone on this server (assistantResting is false)."), false);
 			return 1;
 		}
 		AssistantData data = Profiles.of(target).get(Assistant.DATA);
-		boolean next = explicit != null ? explicit : !data.summoned;
-		data.summoned = next;
+		data.unlocked = next;
 		Profiles.of(target).markDirty();
 		// /ai is only offered to players she is awake for, so the client needs the refreshed command tree.
 		Tasks.server().getCommands().sendCommands(target);
@@ -69,19 +132,19 @@ public final class Rest {
 		if (next) {
 			AiCommand.BRAINS.local.startNow();
 			if (self) {
-				source.sendSuccess(() -> Txt.of("&a" + Assistant.name() + " &7is now &aenabled &7for you. Run &f/MICA &7again to turn her off."), false);
+				source.sendSuccess(() -> Txt.of("&a" + Assistant.name() + " &7is now &aunlocked &7for you. &f/mica lock &7puts her back."), false);
 			} else {
-				source.sendSuccess(() -> Txt.of("&a" + Assistant.name() + " &7is now &aenabled &7for &f" + who + "&7."), true);
-				target.sendSystemMessage(Txt.of("&d" + Assistant.name() + " &7has been enabled for you. Use &f/ai <question> &7anytime or let her guide you passively."));
+				source.sendSuccess(() -> Txt.of("&a" + Assistant.name() + " &7is now &aunlocked &7for &f" + who + "&7."), false);
+				target.sendSystemMessage(Txt.of("&d" + Assistant.name() + " &7has been unlocked for you. Use &f/ai <question> &7anytime or let her guide you passively."));
 			}
 			Assistant.say(target, "I'm awake, " + who + ". I'll keep an eye out for you and call out anything dangerous nearby.",
 				Direction.of("happy", "wave", "hop", "note", Direction.Place.OUT));
 		} else {
 			if (self) {
-				source.sendSuccess(() -> Txt.of("&7" + Assistant.name() + " is now &coff &7for you."), false);
+				source.sendSuccess(() -> Txt.of("&7" + Assistant.name() + " is now &clocked &7for you."), false);
 			} else {
-				source.sendSuccess(() -> Txt.of("&7" + Assistant.name() + " is now &coff &7for &f" + who + "&7."), true);
-				target.sendSystemMessage(Txt.of("&7" + Assistant.name() + " has been put back to rest for you."));
+				source.sendSuccess(() -> Txt.of("&7" + Assistant.name() + " is now &clocked &7for &f" + who + "&7."), false);
+				target.sendSystemMessage(Txt.of("&7" + Assistant.name() + " has been locked again for you."));
 			}
 		}
 		return 1;

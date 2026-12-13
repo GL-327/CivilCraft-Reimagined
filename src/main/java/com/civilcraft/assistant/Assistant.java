@@ -74,6 +74,7 @@ public final class Assistant {
 		Notice.init();
 		Jailbreak.init();
 		Tutorial.init();
+		Scold.init();
 		Stage.init();
 		AiCommand.init();
 		Wardrobe.init();
@@ -83,9 +84,25 @@ public final class Assistant {
 		return Config.get().assistantName;
 	}
 
+	/** Her name to this player: the one they gave her, or the server's. */
+	public static String name(ServerPlayer player) {
+		String own = Profiles.of(player).get(DATA).name;
+		return own == null || own.isBlank() ? name() : own;
+	}
+
+	/** The longest name a player may give her or ask to be called. */
+	static final int NAME_LENGTH = 16;
+
+	/** A name a player typed, down to letters, digits, spaces and . ' - and to {@link #NAME_LENGTH}; empty when nothing is left of it. */
+	static String cleanName(String raw) {
+		// Colour codes go whole, so "&cNova" is Nova and not cNova.
+		String clean = raw == null ? "" : raw.replaceAll("(?i)[&\u00a7](#[0-9a-f]{6}|[0-9a-fk-or])", "").replaceAll("[^\\p{L}\\p{N} .'-]", "").strip().replaceAll("\\s+", " ");
+		return clean.length() > NAME_LENGTH ? clean.substring(0, NAME_LENGTH).strip() : clean;
+	}
+
 	/** The hub's title: hers while she is there for the player, the site's while she rests. */
 	public static String hubTitle(ServerPlayer player) {
-		return Rest.awake(player) ? name() : "CivilCraft";
+		return Rest.awake(player) ? name(player) : "CivilCraft";
 	}
 
 	/** The colour code of her eyes for this player. Everything of hers in their interface wears it. */
@@ -95,7 +112,7 @@ public final class Assistant {
 
 	/** What stands in front of her lines in chat: her name in the colour of her eyes. */
 	static String prefix(ServerPlayer player) {
-		return eyeColour(player) + name() + " &8\u00bb &f";
+		return eyeColour(player) + name(player) + " &8\u00bb &f";
 	}
 
 	public static void say(ServerPlayer player, String text) {
@@ -140,7 +157,7 @@ public final class Assistant {
 		}
 		if (Power.asleep(player)) {
 			// Asleep, whatever she has to say comes out as a murmur, and she does not stir for it.
-			player.sendSystemMessage(Component.empty().append(Txt.of("&8" + name() + " &8» ")).append(words(text).withStyle(ChatFormatting.GRAY, ChatFormatting.ITALIC)));
+			player.sendSystemMessage(Component.empty().append(Txt.of("&8" + name(player) + " &8» ")).append(words(text).withStyle(ChatFormatting.GRAY, ChatFormatting.ITALIC)));
 			return;
 		}
 		player.sendSystemMessage(Component.empty().append(Txt.of(prefix(player))).append(words(text).withStyle(ChatFormatting.WHITE)));
@@ -163,6 +180,6 @@ public final class Assistant {
 
 	/** The bottom line of the sidebar: who routes it, in the colour of her eyes. */
 	private static Component routedBy(ServerPlayer player) {
-		return Txt.of("&8⌁ routed via " + eyeColour(player) + name());
+		return Txt.of("&8⌁ routed via " + eyeColour(player) + name(player));
 	}
 }

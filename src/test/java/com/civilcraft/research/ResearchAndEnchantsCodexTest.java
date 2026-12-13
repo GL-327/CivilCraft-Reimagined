@@ -3,7 +3,6 @@ package com.civilcraft.research;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.civilcraft.items.CustomItems;
@@ -28,8 +27,9 @@ class ResearchAndEnchantsCodexTest {
 	}
 
 	@Test
-	void freshPlayersStartWithOnlyFourStarterRecipesAndEveryOtherRecipeMapsToANode() {
-		assertEquals(4, ResearchTree.STARTER_ITEMS.size());
+	void freshPlayersStartWithVanillaRecipesOnlyAndEveryCustomRecipeMapsToANode() {
+		assertEquals(0, ResearchTree.STARTER_ITEMS.size());
+		assertEquals("first_steps", ResearchTree.nodeForItem("flint_pick").id());
 		int starterRecipes = 0;
 		int gatedRecipes = 0;
 		for (Recipe recipe : Recipes.all()) {
@@ -93,7 +93,7 @@ class ResearchAndEnchantsCodexTest {
 				branch + " Tier 1 should branch from branch_nexus");
 		}
 		assertEquals(6, branches);
-		assertNull(ResearchTree.nodeForItem("flint_pick"));
+		assertEquals("first_steps", ResearchTree.nodeForItem("flint_pick").id());
 		assertNotNull(ResearchTree.nodeForItem("andesite_pickaxe"));
 		assertNotNull(ResearchTree.nodeForItem("tempered_pickaxe"));
 		assertNotNull(ResearchTree.nodeForItem("stormcaller_staff"));
@@ -125,5 +125,43 @@ class ResearchAndEnchantsCodexTest {
 		assertTrue(CustomEnchantsMenu.describeVanilla("efficiency", 5).contains("+60 Mining Speed"));
 		assertTrue(CustomEnchantsMenu.describeVanilla("lunge", 3).contains("+12 Base Damage"));
 		assertTrue(CustomEnchantsMenu.describeVanilla("unbreaking", 3).toLowerCase().contains("durability"));
+	}
+
+	@Test
+	void everySideTreeIsARootAndTwoForksOfThree() {
+		for (ResearchPerk.Section section : ResearchPerk.Section.values()) {
+			for (ResearchBranch branch : ResearchPerks.BRANCHES) {
+				var perks = ResearchPerks.of(section, branch);
+				assertEquals(7, perks.size(), section + " " + branch);
+				Set<Integer> slots = new HashSet<>();
+				int roots = 0;
+				for (ResearchPerk perk : perks) {
+					assertTrue(slots.add(perk.slot()), perk.id() + " shares a slot");
+					assertTrue(CustomItems.exists(perk.costItem()), perk.id() + " costs unknown " + perk.costItem());
+					assertTrue(perk.costCount() >= 1 && perk.costCount() <= 64, perk.id());
+					if (perk.parent() == null) {
+						roots++;
+					} else {
+						ResearchPerk parent = ResearchPerks.get(perk.parent());
+						assertNotNull(parent, perk.id() + " has no parent " + perk.parent());
+						assertEquals(section, parent.section());
+						assertEquals(branch, parent.branch());
+					}
+				}
+				assertEquals(1, roots, section + " " + branch);
+			}
+		}
+	}
+
+	@Test
+	void everySupplyNodeOpensSomethingTheShopBuysButDoesNotSell() {
+		for (ResearchPerk perk : ResearchPerks.all()) {
+			if (perk.effect() instanceof ResearchPerk.ShopUnlock unlock) {
+				var entry = com.civilcraft.economy.shop.ShopCatalog.find(unlock.itemId());
+				assertNotNull(entry, perk.id() + ": the shop does not know " + unlock.itemId());
+				assertTrue(entry.sell() > 0 && !entry.sold(), perk.id() + ": " + unlock.itemId() + " is already sold or has no price");
+				assertEquals(unlock.itemId(), perk.costItem(), perk.id() + " should cost what it opens");
+			}
+		}
 	}
 }
