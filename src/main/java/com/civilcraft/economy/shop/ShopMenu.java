@@ -4,6 +4,8 @@ import com.civilcraft.core.config.Config;
 import com.civilcraft.core.gui.Icon;
 import com.civilcraft.core.gui.PagedMenu;
 import com.civilcraft.core.text.Txt;
+import com.civilcraft.research.ResearchPerk;
+import com.civilcraft.research.ResearchPerks;
 import com.civilcraft.economy.Coins;
 import com.civilcraft.economy.shop.ShopCatalog.Category;
 import com.civilcraft.economy.shop.ShopCatalog.Entry;
@@ -74,13 +76,14 @@ final class ShopMenu extends PagedMenu<Entry> {
 			: stackUnlocked ? Shop.buyCost(ItemDiscovery.stackUnlockBuyPrice(entry.id()), 1, Shop.buyPermille()) : 0;
 		if (canBuyEntry && discovered) {
 			lore.add("&7Buy " + (entry.sold() && entry.per() > 1 ? "&fx" + entry.per() + " " : "") + "&6" + Txt.num(buyUnit)
-				+ (entry.sold() && entry.per() > 1 ? "" : " &8each") + (stackUnlocked && !entry.sold() ? " &a(10x Stack Unlock)" : ""));
+				+ (entry.sold() && entry.per() > 1 ? "" : " &8each") + (stackUnlocked && !entry.sold() ? " &a(supply line)" : ""));
 		} else if (entry.sold()) {
 			lore.add("&cLocked: Make or find 1 first to buy!");
 			lore.add("&8(Base price: " + Txt.num(buyUnit) + " coins)");
-		} else if (ItemDiscovery.canStackUnlock(entry.id())) {
-			int need = ItemDiscovery.stackUnlockCost(entry.id());
-			lore.add("&8Not sold yet &7| &ePay " + need + " to unlock at &6" + Txt.num(ItemDiscovery.stackUnlockBuyPrice(entry.id())));
+		} else if (ResearchPerks.supplyFor(entry.id()) != null) {
+			lore.add("&8Not sold yet");
+			lore.add("&7Research &f" + ResearchPerks.supplyFor(entry.id()).name() + " &7to buy it here");
+			lore.add("&7for &6" + Txt.num(ItemDiscovery.stackUnlockBuyPrice(entry.id())) + " &8each");
 		} else {
 			lore.add("&8Not for sale");
 		}
@@ -102,8 +105,8 @@ final class ShopMenu extends PagedMenu<Entry> {
 		lore.add("");
 		if (canBuyEntry && discovered) {
 			lore.add("&eClick: buy " + (entry.sold() && entry.per() > 1 ? "x" + entry.per() : "1") + " &8| &eShift: a stack");
-		} else if (!entry.sold() && ItemDiscovery.canStackUnlock(entry.id())) {
-			lore.add("&eLeft click: turn in full stack to unlock buying");
+		} else if (!entry.sold() && ResearchPerks.supplyFor(entry.id()) != null) {
+			lore.add("&eClick: open its Supply Line in the research tree");
 		}
 		if (unit > 0) {
 			lore.add("&eRight click: sell 1 &8| &eShift: a stack");
@@ -150,14 +153,12 @@ final class ShopMenu extends PagedMenu<Entry> {
 					return;
 				}
 				Txt.send(player, "&aBought &f" + Txt.num(bought.items()) + " " + Selling.name(entry.id()) + " &afor &6" + Txt.num(bought.paid()) + "&a.");
-				Sfx.play(player.level(), player.position(), SoundEvents.ITEM_PICKUP, 0.6f, 1.2f);
+				Sfx.playTo(player, SoundEvents.ITEM_PICKUP, 0.6f, 1.2f);
 				return;
 			}
-			if (ItemDiscovery.canStackUnlock(entry.id())) {
-				String err = ItemDiscovery.unlockWithStack(player, entry.id());
-				if (err != null) {
-					Selling.fail(player, err);
-				}
+			ResearchPerk line = ResearchPerks.supplyFor(entry.id());
+			if (line != null) {
+				ResearchPerks.open(player, line);
 				return;
 			}
 			Selling.fail(player, "The stores do not sell that.");
@@ -175,7 +176,7 @@ final class ShopMenu extends PagedMenu<Entry> {
 		}
 		Txt.send(player, "&aBought &f" + Txt.num(bought.items()) + " " + Selling.name(entry.id()) + " &afor &6" + Txt.num(bought.paid()) + "&a."
 			+ (bought.items() < packs * entry.per() ? " &8Only that much fit in your pack." : ""));
-		Sfx.play(player.level(), player.position(), SoundEvents.ITEM_PICKUP, 0.6f, 1.2f);
+		Sfx.playTo(player, SoundEvents.ITEM_PICKUP, 0.6f, 1.2f);
 	}
 
 	private void sell(Entry entry, int limit) {

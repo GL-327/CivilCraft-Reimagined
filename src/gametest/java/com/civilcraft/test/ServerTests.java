@@ -1,19 +1,36 @@
 package com.civilcraft.test;
 
+import com.civilcraft.core.anticheat.OreVeil;
 import com.civilcraft.core.config.Config;
 import com.civilcraft.items.CustomItems;
+import com.civilcraft.research.Research;
+import com.civilcraft.research.ResearchTree;
+import com.civilcraft.social.Teams;
+import com.civilcraft.stats.damage.Damage;
 import com.civilcraft.world.capitol.Capitol;
 import com.civilcraft.world.station.Stations;
 import com.civilcraft.world.tunnel.CopyWorlds;
 import com.civilcraft.world.tunnel.Depth;
 import com.civilcraft.world.tunnel.Tunnel;
+import com.mojang.authlib.GameProfile;
+import io.netty.channel.embedded.EmbeddedChannel;
+import java.util.UUID;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.network.Connection;
+import net.minecraft.network.protocol.PacketFlow;
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.server.network.CommonListenerCookie;
+import net.minecraft.server.network.ServerGamePacketListenerImpl;
 import net.minecraft.world.entity.decoration.ArmorStand;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.chunk.LevelChunk;
+import net.minecraft.world.level.chunk.LevelChunkSection;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.material.Fluids;
 
@@ -33,6 +50,72 @@ public class ServerTests {
 	public void contentIsRegistered(GameTestHelper helper) {
 		helper.assertTrue(CustomItems.all().size() > 200, "Only " + CustomItems.all().size() + " custom items are registered");
 		helper.succeed();
+	}
+
+	/** Ore with rock on every side goes to clients as rock, ore that touches air goes as itself, and the chunk packet still builds. */
+	@GameTest
+	public void buriedOreIsSentAsRock(GameTestHelper helper) {
+		ServerLevel level = helper.getLevel();
+		BlockPos origin = helper.absolutePos(BlockPos.ZERO);
+		LevelChunk chunk = level.getChunkAt(origin);
+		// The middle of the chunk, so every neighbour of the buried ore is in the chunk that is being looked at.
+		BlockPos buried = new BlockPos(chunk.getPos().x() * 16 + 8, origin.getY() + UP, chunk.getPos().z() * 16 + 8);
+		for (BlockPos pos : BlockPos.betweenClosed(buried.offset(-1, -1, -1), buried.offset(1, 1, 1))) {
+			level.setBlockAndUpdate(pos.immutable(), Blocks.STONE.defaultBlockState());
+		}
+		level.setBlockAndUpdate(buried, Blocks.DIAMOND_ORE.defaultBlockState());
+		BlockPos open = buried.above(6);
+		level.setBlockAndUpdate(open, Blocks.DIAMOND_ORE.defaultBlockState());
+
+		LevelChunkSection[] sent = OreVeil.veiled(chunk, false);
+		helper.assertTrue(sentAt(chunk, sent, buried).is(Blocks.STONE), "Buried ore was sent as " + sentAt(chunk, sent, buried));
+		helper.assertTrue(sentAt(chunk, sent, open).is(Blocks.DIAMOND_ORE), "Ore in the open was sent as " + sentAt(chunk, sent, open));
+		helper.assertTrue(level.getBlockState(buried).is(Blocks.DIAMOND_ORE), "The world itself was changed");
+		// A packet sizes its buffer from one read of the sections and fills it from the next. Both must be the very same sections.
+		helper.assertTrue(OreVeil.veiled(chunk, true) == OreVeil.veiled(chunk, false), "The two reads of a chunk packet got different sections");
+
+		level.setBlockAndUpdate(buried.above(), Blocks.AIR.defaultBlockState());
+		sent = OreVeil.veiled(chunk, false);
+		helper.assertTrue(sentAt(chunk, sent, buried).is(Blocks.DIAMOND_ORE), "Ore stayed hidden after the block over it was dug out");
+		helper.succeed();
+	}
+
+	private static BlockState sentAt(LevelChunk chunk, LevelChunkSection[] sections, BlockPos pos) {
+		return sections[chunk.getSectionIndex(pos.getY())].getBlockState(pos.getX() & 15, pos.getY() & 15, pos.getZ() & 15);
+	}
+
+	@GameTest
+	public void aTeamSharesItsResearchAndKeepsItWhenSomeoneLeaves(GameTestHelper helper) {
+		ServerPlayer first = player(helper, "TeamFirst");
+		ServerPlayer second = player(helper, "TeamSecond");
+		String node = ResearchTree.all().iterator().next().id();
+		Research.data(first).unlocked.add(node);
+		helper.assertTrue(!Research.unlocked(second, node), "The second player starts with the node");
+
+		helper.assertTrue(Teams.invite(first, second), "The invite was refused");
+		helper.assertTrue(Teams.accept(second), "The invite could not be accepted");
+		helper.assertTrue(Teams.together(first.getUUID(), second.getUUID()), "They are not in one team");
+		helper.assertTrue(!Damage.pvpAllowed(first, second) && !Damage.pvpAllowed(second, first), "Team members can hurt one another");
+		helper.assertTrue(Research.unlocked(second, node), "Joining did not give the second player the team's research");
+		helper.assertTrue(Math.abs(Research.costFactor(second) - 1.15) < 1e-9, "Two members should make research cost 15% more");
+
+		helper.assertTrue(Teams.leave(second), "Leaving failed");
+		helper.assertTrue(Research.unlocked(second, node), "Leaving took the research away");
+		helper.assertTrue(Research.costFactor(second) == 1 && Research.costFactor(first) == 1, "Research still costs more after the team is gone");
+		helper.assertTrue(Teams.of(first.getUUID()) == null, "A team of one is still a team");
+		helper.assertTrue(Teams.create(second) == null, "Someone who just left a shared team could start another at once");
+		helper.succeed();
+	}
+
+	/** A player with a connection that leads nowhere, who is not put into the world or the list of players. */
+	private static ServerPlayer player(GameTestHelper helper, String name) {
+		MinecraftServer server = helper.getLevel().getServer();
+		CommonListenerCookie cookie = CommonListenerCookie.createInitial(new GameProfile(UUID.randomUUID(), name), false);
+		ServerPlayer player = new ServerPlayer(server, helper.getLevel(), cookie.gameProfile(), cookie.clientInformation());
+		Connection connection = new Connection(PacketFlow.SERVERBOUND);
+		new EmbeddedChannel(connection);
+		new ServerGamePacketListenerImpl(server, connection, player, cookie);
+		return player;
 	}
 
 	@GameTest

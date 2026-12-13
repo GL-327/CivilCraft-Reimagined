@@ -39,6 +39,8 @@ import net.minecraft.world.scores.criteria.ObjectiveCriteria;
 public final class Sidebar {
 	public static class Prefs {
 		public boolean enabled = true;
+		/** Whether the sidebar says how far off the player's next research is. */
+		public boolean research = true;
 	}
 
 	private static final ProfileKey<Prefs> PREFS = ProfileKey.of("sidebar", Prefs.class, Prefs::new);
@@ -154,6 +156,19 @@ public final class Sidebar {
 
 	public static boolean enabled(ServerPlayer player) {
 		return Profiles.of(player).get(PREFS).enabled;
+	}
+
+	public static boolean showsResearch(ServerPlayer player) {
+		return Profiles.of(player).get(PREFS).research;
+	}
+
+	/** Flips the research line on or off for this player and returns the new state. */
+	public static boolean toggleResearch(ServerPlayer player) {
+		Prefs prefs = Profiles.of(player).get(PREFS);
+		prefs.research = !prefs.research;
+		Profiles.of(player).markDirty();
+		update(player);
+		return prefs.research;
 	}
 
 	/** Flips the sidebar on or off for this player and returns the new state. */

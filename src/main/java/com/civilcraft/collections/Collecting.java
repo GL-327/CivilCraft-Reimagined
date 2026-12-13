@@ -133,7 +133,7 @@ public final class Collecting {
 			}
 		}
 		Txt.title(player, " ", "&7" + collection.name() + " Collection &f" + Txt.roman(tier), 5, 40, 15);
-		Sfx.play(player.level(), player.position(), SoundEvents.AMETHYST_BLOCK_CHIME, 0.7f, 0.8f + tier * 0.1f);
+		Sfx.playTo(player, SoundEvents.AMETHYST_BLOCK_CHIME, 0.7f, 0.8f + tier * 0.1f);
 	}
 
 	/** {@code arg} is {@code "iron:3"}: the collection key and the tier it must have reached. */

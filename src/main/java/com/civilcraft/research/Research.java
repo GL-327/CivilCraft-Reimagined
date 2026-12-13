@@ -1,9 +1,11 @@
 package com.civilcraft.research;
 
 import com.civilcraft.core.Perms;
+import com.civilcraft.core.Tasks;
 import com.civilcraft.core.Tester;
 import com.civilcraft.core.gui.Icon;
 import com.civilcraft.core.gui.MainMenu;
+import com.civilcraft.core.hud.Sidebar;
 import com.civilcraft.core.player.ProfileKey;
 import com.civilcraft.core.player.Profiles;
 import com.civilcraft.core.text.Txt;
@@ -19,13 +21,21 @@ import com.civilcraft.stats.PlayerStats;
 import com.civilcraft.stats.StatMap;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.arguments.StringArgumentType;
+import java.util.Collection;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Set;
+import java.util.UUID;
+import java.util.function.Function;
+import java.util.function.ToDoubleFunction;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
+import net.fabricmc.fabric.api.entity.event.v1.ServerPlayerEvents;
+import com.civilcraft.vfx.Sfx;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.SharedSuggestionProvider;
 import net.minecraft.commands.arguments.EntityArgument;
+import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -42,7 +52,61 @@ import org.jspecify.annotations.Nullable;
 public final class Research {
 	static final ProfileKey<ResearchData> DATA = ProfileKey.of("research", ResearchData.class, ResearchData::new);
 
+	/** Who shares a tree with a player, themselves included, and what that makes research cost them. Teams install both. */
+	private static Function<UUID, List<UUID>> teamOf = id -> List.of(id);
+	private static ToDoubleFunction<UUID> teamCost = id -> 1;
+
 	private Research() {
+	}
+
+	public static void setTeam(Function<UUID, List<UUID>> members, ToDoubleFunction<UUID> cost) {
+		teamOf = members;
+		teamCost = cost;
+	}
+
+	/** What research costs this player against a player alone: more for each other member of their team. */
+	public static double costFactor(ServerPlayer player) {
+		return teamCost.applyAsDouble(player.getUUID());
+	}
+
+	/** How many of a requirement this player has to bring. Something that is only scanned is one whatever the team. */
+	public static int need(ServerPlayer player, ResearchNode.Req req) {
+		return req.scanned() ? req.count() : (int) Math.ceil(req.count() * costFactor(player));
+	}
+
+	public static long coins(ServerPlayer player, ResearchNode node) {
+		return Math.round(node.coins() * costFactor(player));
+	}
+
+	/** Gives every one of these players every node and side node any of them has. A team's tree is one tree. */
+	public static void link(Collection<UUID> players) {
+		Set<String> nodes = new LinkedHashSet<>();
+		Set<String> perks = new LinkedHashSet<>();
+		for (UUID id : players) {
+			ResearchData data = Profiles.of(id).get(DATA);
+			nodes.addAll(data.unlocked);
+			perks.addAll(data.perks);
+		}
+		for (UUID id : players) {
+			ResearchData data = Profiles.of(id).get(DATA);
+			if (data.unlocked.addAll(nodes) | data.perks.addAll(perks)) {
+				Profiles.of(id).markDirty();
+				ServerPlayer online = Tasks.server().getPlayerList().getPlayer(id);
+				if (online != null) {
+					TableCrafting.syncRecipeBook(online);
+					ResearchPerks.syncShop(online);
+					PlayerStats.invalidate(online);
+				}
+			}
+		}
+	}
+
+	/** After a player researched something: their team has it too. */
+	static void share(ServerPlayer player) {
+		List<UUID> team = teamOf.apply(player.getUUID());
+		if (team.size() > 1) {
+			link(team);
+		}
 	}
 
 	public static void init() {
@@ -57,6 +121,15 @@ public final class Research {
 		});
 		PlayerStats.addSource(Research::contributeStats);
 		Skills.addXpFactor(ResearchPerks::xpFactor);
+		ServerPlayerEvents.JOIN.register(ResearchPerks::syncShop);
+		Sidebar.addLine(30, Research::sidebar);
+		MainMenu.addSummary(player -> {
+			int done = 0;
+			for (ResearchNode node : ResearchTree.all()) {
+				done += unlocked(player, node.id()) ? 1 : 0;
+			}
+			return "&7Research &b" + done + "&7/" + ResearchTree.all().size();
+		});
 		MainMenu.add(15, Icon.of(Items.BEACON).name("&bResearch Tree &8(/research)")
 			.lore("&7Unlock custom recipes across the", "&7Foundation Spine & 6 Branches!", "&7Earn permanent Mastery stats."),
 			ResearchMenu::open);
@@ -103,6 +176,38 @@ public final class Research {
 		return "Requires Research: " + node.branch().title + " -> " + node.name() + " (/research)";
 	}
 
+	/** How many of a node's requirements a player meets and how many there are: what it uses up, what it scans and its coins. */
+	public static int[] progress(ServerPlayer player, ResearchNode node) {
+		int met = 0;
+		int total = 0;
+		for (ResearchNode.Req req : node.requirements()) {
+			total++;
+			met += reqMet(player, req) ? 1 : 0;
+		}
+		if (node.coins() > 0) {
+			total++;
+			met += Coins.purse(player.getUUID()) >= coins(player, node) ? 1 : 0;
+		}
+		return new int[] {met, total};
+	}
+
+	/** The sidebar's research line: the next node and how much of what it needs the player has. Nothing once the tree is done. */
+	private static @Nullable Component sidebar(ServerPlayer player) {
+		if (!Sidebar.showsResearch(player)) {
+			return null;
+		}
+		ResearchNode next = recommended(player);
+		if (next == null) {
+			return null;
+		}
+		String name = next.name().length() > 16 ? next.name().substring(0, 15).trim() + "." : next.name();
+		if (canResearch(player, next)) {
+			return Txt.of("&bResearch &aready &f" + name);
+		}
+		int[] progress = progress(player, next);
+		return Txt.of("&bResearch &f" + progress[0] + "&7/&f" + progress[1] + " &7" + name);
+	}
+
 	/** Permanent Mastery stats accumulated from all unlocked Research nodes. */
 	public static StatMap masteryStats(ServerPlayer player) {
 		StatMap out = new StatMap();
@@ -135,17 +240,18 @@ public final class Research {
 	}
 
 	public static boolean reqMet(ServerPlayer player, ResearchNode.Req req) {
-		if (countItem(player, req.itemId()) >= req.count()) {
+		int need = need(player, req);
+		if (countItem(player, req.itemId()) >= need) {
 			return true;
 		}
-		return req.altItemId() != null && countItem(player, req.altItemId()) >= req.count();
+		return req.altItemId() != null && countItem(player, req.altItemId()) >= need;
 	}
 
 	public static boolean canResearch(ServerPlayer player, ResearchNode node) {
 		if (unlocked(player, node.id()) || !parentsMet(player, node)) {
 			return false;
 		}
-		if (node.coins() > 0 && Coins.purse(player.getUUID()) < node.coins()) {
+		if (node.coins() > 0 && Coins.purse(player.getUUID()) < coins(player, node)) {
 			return false;
 		}
 		for (ResearchNode.Req req : node.requirements()) {
@@ -166,8 +272,8 @@ public final class Research {
 			Txt.actionBar(player, "&cUnlock prerequisite node(s) first!");
 			return false;
 		}
-		if (node.coins() > 0 && Coins.purse(player.getUUID()) < node.coins()) {
-			Txt.actionBar(player, "&cNeed " + Txt.num(node.coins()) + " coins in your purse!");
+		if (node.coins() > 0 && Coins.purse(player.getUUID()) < coins(player, node)) {
+			Txt.actionBar(player, "&cNeed " + Txt.num(coins(player, node)) + " coins in your purse!");
 			return false;
 		}
 		for (ResearchNode.Req req : node.requirements()) {
@@ -178,7 +284,7 @@ public final class Research {
 			}
 		}
 		// Deduct coins and ONLY non-scanned materials (scanned previous-tier gear stays in the player's inventory!).
-		if (node.coins() > 0 && !Coins.take(player.getUUID(), node.coins(), Reason.SHOP_PURCHASE, "Research: " + node.name())) {
+		if (node.coins() > 0 && !Coins.take(player.getUUID(), coins(player, node), Reason.SHOP_PURCHASE, "Research: " + node.name())) {
 			Txt.actionBar(player, "&cCould not pay research coins.");
 			return false;
 		}
@@ -186,17 +292,19 @@ public final class Research {
 			if (req.scanned()) {
 				continue;
 			}
-			String pick = countItem(player, req.itemId()) >= req.count() ? req.itemId() : req.altItemId();
+			int need = need(player, req);
+			String pick = countItem(player, req.itemId()) >= need ? req.itemId() : req.altItemId();
 			if (pick != null) {
-				consumeItems(player, pick, req.count());
+				consumeItems(player, pick, need);
 			}
 		}
 		data(player).unlocked.add(node.id());
 		Profiles.of(player).markDirty();
 		TableCrafting.syncRecipeBook(player);
+		share(player);
 		List<CustomItem> newlyUnlocked = ResearchTree.unlocksFor(node.id());
 
-		player.level().playSound(null, player.blockPosition(), SoundEvents.UI_TOAST_CHALLENGE_COMPLETE, SoundSource.PLAYERS, 0.85f, 1.15f);
+		Sfx.playTo(player, SoundEvents.UI_TOAST_CHALLENGE_COMPLETE, 0.85f, 1.15f);
 		Txt.send(player, "");
 		Txt.send(player, "&b&lRESEARCH COMPLETE! " + node.branch().color + "&l" + node.name()
 			+ " &8[" + node.branch().title + "]");

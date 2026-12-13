@@ -42,6 +42,20 @@ public final class Skills {
 	private Skills() {
 	}
 
+	/** Told every time a player gains skill XP, with the amount as it was added. */
+	@FunctionalInterface
+	public interface GainListener {
+		void gained(ServerPlayer player, Skill skill, double amount);
+	}
+
+	private static final List<GainListener> GAIN_LISTENERS = new ArrayList<>();
+	/** True while the listeners run, so XP a listener hands on to someone else is not announced again. */
+	private static boolean announcing;
+
+	public static void onGain(GainListener listener) {
+		GAIN_LISTENERS.add(listener);
+	}
+
 	/** Adds a multiplier on the XP a skill gains; 1 leaves it alone. */
 	public static void addXpFactor(ToDoubleBiFunction<ServerPlayer, Skill> factor) {
 		XP_FACTORS.add(factor);
@@ -122,6 +136,16 @@ public final class Skills {
 			PlayerStats.invalidate(player);
 			SkillFeedback.levelUp(player, skill, before, after);
 			LEVEL_UP.invoker().levelled(player, skill, before, after);
+		}
+		if (!announcing) {
+			announcing = true;
+			try {
+				for (GainListener listener : GAIN_LISTENERS) {
+					listener.gained(player, skill, amount);
+				}
+			} finally {
+				announcing = false;
+			}
 		}
 	}
 

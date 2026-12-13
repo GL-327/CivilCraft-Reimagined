@@ -168,7 +168,7 @@ public final class Trades {
 		to.sendSystemMessage(Component.empty().append(Txt.PREFIX).append(Txt.of("&f" + name + " &7wants to trade with you. "))
 			.append(accept).append(Txt.of(" ")).append(decline));
 		Txt.send(from, "&7You asked &f" + to.getPlainTextName() + " &7to trade. The request stands for a minute.");
-		Sfx.play(to.level(), to.position(), SoundEvents.EXPERIENCE_ORB_PICKUP, 0.5f, 1.8f);
+		Sfx.playTo(to, SoundEvents.EXPERIENCE_ORB_PICKUP, 0.5f, 1.8f);
 		return 1;
 	}
 
@@ -355,7 +355,7 @@ public final class Trades {
 			});
 			return;
 		}
-		Sfx.play(player.level(), player.position(), SoundEvents.VILLAGER_WORK_CARTOGRAPHER, 0.7f, 1.2f);
+		Sfx.playTo(player, SoundEvents.VILLAGER_WORK_CARTOGRAPHER, 0.7f, 1.2f);
 		changed(live);
 	}
 
@@ -410,7 +410,7 @@ public final class Trades {
 				for (TradeMenu menu : live.menus) {
 					menu.refresh();
 					ServerPlayer viewer = menu.getPlayer();
-					Sfx.play(viewer.level(), viewer.position(), SoundEvents.EXPERIENCE_ORB_PICKUP, 0.35f, 0.9f + 0.2f * (3 - deal.countdown() / 20));
+					Sfx.playTo(viewer, SoundEvents.EXPERIENCE_ORB_PICKUP, 0.35f, 0.9f + 0.2f * (3 - deal.countdown() / 20));
 				}
 			}
 		}
@@ -500,7 +500,7 @@ public final class Trades {
 			ServerPlayer player = players[side];
 			String got = summary(side == 0 ? fromB : fromA, side == 0 ? coinsB : coinsA);
 			Txt.send(player, "&aTrade done with &f" + live.names[1 - side] + "&a. You received " + got + "&a.");
-			Sfx.play(player.level(), player.position(), SoundEvents.PLAYER_LEVELUP, 0.6f, 1.4f);
+			Sfx.playTo(player, SoundEvents.PLAYER_LEVELUP, 0.6f, 1.4f);
 			player.level().sendParticles(ParticleTypes.HAPPY_VILLAGER, player.getX(), player.getY() + 1.2, player.getZ(), 10, 0.4, 0.5, 0.4, 0.02);
 		}
 		closeMenus(live);
@@ -527,7 +527,7 @@ public final class Trades {
 				if (!rest.isEmpty()) {
 					Txt.send(player, "&eSome of your goods did not fit. They are held for you. Make room and run &f/trade returns&e.");
 				}
-				Sfx.play(player.level(), player.position(), SoundEvents.VILLAGER_NO, 0.5f, 1f);
+				Sfx.playTo(player, SoundEvents.VILLAGER_NO, 0.5f, 1f);
 			}
 		}
 		closeMenus(live);
@@ -611,6 +611,6 @@ public final class Trades {
 
 	private static void fail(ServerPlayer player, String why) {
 		Txt.send(player, "&c" + why);
-		Sfx.play(player.level(), player.position(), SoundEvents.VILLAGER_NO, 0.5f, 1f);
+		Sfx.playTo(player, SoundEvents.VILLAGER_NO, 0.5f, 1f);
 	}
 }

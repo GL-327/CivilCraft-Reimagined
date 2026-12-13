@@ -54,7 +54,7 @@ public final class Miscopy {
 			return 100;
 		}
 		double distance = Danger.distance(level, pos);
-		return Danger.ring(distance).index() == 0 ? 100 : Danger.fidelity(distance);
+		return Danger.ring(distance).index() == 0 ? 100 : Danger.fidelity(distance, Danger.borderRadius(level));
 	}
 
 	private static void register(CommandDispatcher<CommandSourceStack> dispatcher) {

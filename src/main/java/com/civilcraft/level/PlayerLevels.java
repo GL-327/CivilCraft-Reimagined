@@ -6,6 +6,7 @@ import com.civilcraft.collections.Collecting;
 import com.civilcraft.core.Tasks;
 import com.civilcraft.core.gui.Icon;
 import com.civilcraft.core.gui.MainMenu;
+import com.civilcraft.core.hud.Sidebar;
 import com.civilcraft.core.player.ProfileKey;
 import com.civilcraft.core.player.Profiles;
 import com.civilcraft.core.text.Txt;
@@ -64,6 +65,8 @@ public final class PlayerLevels {
 		});
 		MainMenu.add(11, Icon.of(Items.WRITTEN_BOOK).name(COLOUR + "File level").lore("&7Your level and what", "&7it is made of"),
 			LevelMenu::open);
+		MainMenu.addSummary(player -> "&7File level " + COLOUR + level(player));
+		Sidebar.addLine(19, player -> Txt.of("&7File level " + COLOUR + level(player)));
 		CommandRegistrationCallback.EVENT.register((dispatcher, buildContext, selection) ->
 			dispatcher.register(Commands.literal("level").executes(context -> {
 				LevelMenu.open(context.getSource().getPlayerOrException());
@@ -140,7 +143,7 @@ public final class PlayerLevels {
 		}
 		if (data.level > 0 && level > data.level) {
 			Txt.send(player, "&7File level " + COLOUR + level + "&7. Mobs that spawn near you are matched to it.");
-			Sfx.play(player.level(), player.position(), SoundEvents.AMETHYST_BLOCK_CHIME, 0.7f, 0.9f);
+			Sfx.playTo(player, SoundEvents.AMETHYST_BLOCK_CHIME, 0.7f, 0.9f);
 		}
 		data.level = level;
 		data.points = now.total();

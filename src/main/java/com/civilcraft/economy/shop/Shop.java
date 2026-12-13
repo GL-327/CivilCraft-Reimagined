@@ -86,7 +86,7 @@ public final class Shop {
 				.dress((host, station) -> Dressing.label(host, 2.6, List.of(Txt.of(category.title), Txt.of("&8Site Market"))))
 				.onUse((player, station) -> new ShopMenu(player, category).open()));
 		}
-		MainMenu.add(11, Icon.of(Items.BARREL).name("&6Site Market").lore("&7Combined Shop & Bazaar:", "&7buy, sell, order books and", "&710x Stack Requisitions"), MarketMenu::open);
+		MainMenu.add(11, Icon.of(Items.BARREL).name("&6Site Market").lore("&7Combined Shop & Bazaar:", "&7buy, sell and order books"), MarketMenu::open);
 		CommandRegistrationCallback.EVENT.register((dispatcher, context, selection) -> {
 			LiteralArgumentBuilder<CommandSourceStack> shop = Commands.literal("shop")
 				.executes(c -> open(c.getSource(), MarketMenu::open));

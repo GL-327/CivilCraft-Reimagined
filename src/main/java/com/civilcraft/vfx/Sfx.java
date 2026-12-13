@@ -1,7 +1,10 @@
 package com.civilcraft.vfx;
 
 import net.minecraft.core.particles.ParticleOptions;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.network.protocol.game.ClientboundSoundPacket;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -17,6 +20,12 @@ public final class Sfx {
 
 	public static void play(ServerLevel level, Vec3 pos, SoundEvent sound, float volume, float pitch) {
 		level.playSound(null, pos.x, pos.y, pos.z, sound, SoundSource.PLAYERS, volume, pitch);
+	}
+
+	/** A sound only this player hears: a menu click, a purchase, a level, anything that is news for them and noise for everyone else. */
+	public static void playTo(ServerPlayer player, SoundEvent sound, float volume, float pitch) {
+		player.connection.send(new ClientboundSoundPacket(BuiltInRegistries.SOUND_EVENT.wrapAsHolder(sound), SoundSource.PLAYERS,
+			player.getX(), player.getY(), player.getZ(), volume, pitch, player.getRandom().nextLong()));
 	}
 
 	public static void circle(ServerLevel level, Vec3 center, double radius, ParticleOptions particle, int points) {

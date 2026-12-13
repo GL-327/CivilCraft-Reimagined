@@ -168,7 +168,7 @@ public final class Achievements {
 				unlockedAny = true;
 				Txt.send(player, "&6&lMILESTONE UNLOCKED! &f" + m.title() + " &8- &aPermanent +"
 					+ m.stat().format(m.amount()) + " " + m.stat().symbol() + " " + m.stat().displayName() + "!");
-				Sfx.play(player.level(), player.position(), SoundEvents.PLAYER_LEVELUP, 0.7f, 1.4f);
+				Sfx.playTo(player, SoundEvents.PLAYER_LEVELUP, 0.7f, 1.4f);
 			}
 		}
 		Profiles.of(player).markDirty();

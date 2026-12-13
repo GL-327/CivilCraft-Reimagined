@@ -164,4 +164,18 @@ class ResearchAndEnchantsCodexTest {
 			}
 		}
 	}
+
+	@Test
+	void everySupplyLineOpensItsOwnItemAndTheShopCanFindItsLine() {
+		assertEquals(6, ResearchPerks.BRANCHES.size());
+		Set<String> opened = new HashSet<>();
+		for (ResearchPerk perk : ResearchPerks.all()) {
+			if (perk.effect() instanceof ResearchPerk.ShopUnlock unlock) {
+				assertTrue(opened.add(unlock.itemId()), unlock.itemId() + " is opened by two Supply Lines");
+				assertEquals(perk, ResearchPerks.supplyFor(unlock.itemId()));
+			}
+		}
+		assertEquals(42, opened.size());
+		assertEquals(null, ResearchPerks.supplyFor("bedrock"));
+	}
 }

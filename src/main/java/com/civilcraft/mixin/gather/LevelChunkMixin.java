@@ -1,5 +1,6 @@
 package com.civilcraft.mixin.gather;
 
+import com.civilcraft.core.anticheat.OreVeil;
 import com.civilcraft.gather.PlacedBlocks;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.block.state.BlockState;
@@ -17,6 +18,7 @@ abstract class LevelChunkMixin {
 		BlockState old = cir.getReturnValue();
 		if (old != null) {
 			PlacedBlocks.changed((LevelChunk) (Object) this, pos, old, state);
+			OreVeil.changed((LevelChunk) (Object) this, pos, old, state);
 		}
 	}
 }

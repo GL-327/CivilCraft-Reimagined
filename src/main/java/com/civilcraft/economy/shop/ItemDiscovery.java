@@ -32,8 +32,8 @@ import net.minecraft.world.item.ItemStack;
 import org.jspecify.annotations.Nullable;
 
 /**
- * Tracks every item a player has discovered (made, gathered, looted or held) and every item they have
- * stack-unlocked (paid 1 full stack to permanently buy from the Store at 10x+ sell price with strict anti-dupe pricing).
+ * Tracks every item a player has discovered (made, gathered, looted or held) and every item a Supply Line in the
+ * research tree has opened for them in the Store, at ten times its sell price or more so that no profit loop exists.
  */
 public final class ItemDiscovery {
 	public static final class Data {
@@ -126,33 +126,6 @@ public final class ItemDiscovery {
 		}
 	}
 
-	/** Full stack size required to permanently unlock buying this item (64 for normal items, 16 for pearls/snowballs). */
-	public static int stackUnlockCost(String id) {
-		if (!CustomItems.exists(id)) {
-			return 0;
-		}
-		return CustomItems.resolve(id, 1).getMaxStackSize();
-	}
-
-	/** Whether this item is eligible to be permanently unlocked for shop purchase by handing in 1 full stack. */
-	public static boolean canStackUnlock(String id) {
-		if (!CustomItems.exists(id) || Shop.sellPrice(id) <= 0) {
-			return false;
-		}
-		CustomItem custom = CustomItems.find(id);
-		if (custom != null && custom.source() == Source.AUCTION) {
-			return false;
-		}
-		ItemStack sample = CustomItems.resolve(id, 1);
-		if (sample.getMaxStackSize() < 16) {
-			return false;
-		}
-		if (sample.has(DataComponents.CONTAINER) || sample.has(DataComponents.BUNDLE_CONTENTS)) {
-			return false;
-		}
-		return true;
-	}
-
 	/**
 	 * Anti-dupe buy price for a stack-unlocked item: at least 10x its NPC sell price, and strictly above any
 	 * crafting cost, Bazaar best ask, existing catalog price or uncraft/smelt output value so no profit loop can exist.
@@ -201,35 +174,10 @@ public final class ItemDiscovery {
 		return price;
 	}
 
-	/** Pays 1 full plain stack from the player's inventory to permanently unlock buying {@code id} at 10x+ sell price. */
-	public static @Nullable String unlockWithStack(ServerPlayer player, String id) {
-		if (!canStackUnlock(id)) {
-			return "That item cannot be unlocked with a stack.";
-		}
-		if (isStackUnlocked(player, id)) {
-			return "You have already unlocked " + Selling.name(id) + ".";
-		}
-		int needed = stackUnlockCost(id);
-		List<Selling.Take> plan = Selling.plan(player.getInventory(), 0, Inventory.INVENTORY_SIZE, id, needed);
-		int available = plan.stream().mapToInt(Selling.Take::count).sum();
-		if (available < needed) {
-			return "You need a full stack (" + needed + ") of plain " + Selling.name(id) + " (you have " + available + ").";
-		}
-		Selling.takeOut(player.getInventory(), Selling.check(player.getInventory(), plan));
-		Data data = Profiles.of(player).get(KEY);
-		data.discovered.add(id);
-		data.stackUnlocked.add(id);
-		Profiles.of(player).markDirty();
-		long unit = stackUnlockBuyPrice(id);
-		Txt.send(player, "&aUnlocked &f" + Selling.name(id) + " &ain the Market! You can now buy it anytime for &6" + Txt.num(unit) + " coins &aeach.");
-		Sfx.play(player.level(), player.position(), SoundEvents.PLAYER_LEVELUP, 0.8f, 1.3f);
-		return null;
-	}
-
 	/** Buys {@code count} of a stack-unlocked item directly at its anti-dupe 10x+ price. */
 	public static Shop.Bought buyStackUnlocked(ServerPlayer player, String id, int count) {
 		if (!isStackUnlocked(player, id)) {
-			return new Shop.Bought(0, 0, "Unlock this item with a full stack first.");
+			return new Shop.Bought(0, 0, "Research its Supply Line first.");
 		}
 		long unit = stackUnlockBuyPrice(id);
 		if (unit <= 0) {

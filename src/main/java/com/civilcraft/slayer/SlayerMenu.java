@@ -176,7 +176,7 @@ final class SlayerMenu extends Menu {
 		lore.add("&eClick to collect");
 		set(PAY, Icon.of(Items.GOLD_INGOT).name("&eCollect your pay").lore(lore).count(owed.size()).glint(), () -> click(() -> {
 			if (Quests.claim(player) > 0) {
-				Sfx.play(player.level(), player.position(), SoundEvents.EXPERIENCE_ORB_PICKUP, 1f, 1f);
+				Sfx.playTo(player, SoundEvents.EXPERIENCE_ORB_PICKUP, 1f, 1f);
 			}
 			refresh();
 		}));

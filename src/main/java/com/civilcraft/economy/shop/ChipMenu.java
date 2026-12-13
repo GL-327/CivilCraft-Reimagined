@@ -53,10 +53,10 @@ final class ChipMenu extends Menu {
 			String error = ChipBuffs.buy(player, chip);
 			if (error != null) {
 				Txt.send(player, "&c" + error);
-				Sfx.play(player.level(), player.position(), SoundEvents.VILLAGER_NO, 1f, 1f);
+				Sfx.playTo(player, SoundEvents.VILLAGER_NO, 1f, 1f);
 			} else {
 				Txt.send(player, "&a" + chip.name() + " is installed. It lasts until you fall.");
-				Sfx.play(player.level(), player.position(), SoundEvents.PLAYER_LEVELUP, 1f, 1.2f);
+				Sfx.playTo(player, SoundEvents.PLAYER_LEVELUP, 1f, 1.2f);
 			}
 			new ChipMenu(player).open();
 		});

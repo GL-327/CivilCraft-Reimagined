@@ -35,6 +35,12 @@ public final class SettingsMenu extends Menu {
 				Nameplates.cycle(player);
 				refresh();
 			});
+		boolean research = Sidebar.showsResearch(player);
+		set(13, Icon.of(Items.BEACON).name("&eResearch on the sidebar: " + (research ? "&aOn" : "&cOff"))
+			.lore("&7Shows your next research and how", "&7much of what it needs you have", "", "&eClick to toggle"), () -> {
+				Sidebar.toggleResearch(player);
+				refresh();
+			});
 		boolean on = Sidebar.enabled(player);
 		set(15, Icon.of(Items.LEVER).name("&eSidebar: " + (on ? "&aOn" : "&cOff"))
 			.lore("&7The info board on the right", "", "&eClick to toggle"), () -> {

@@ -275,7 +275,7 @@ public final class Orders {
 		}
 		com.civilcraft.achievements.Achievements.onDailyQuestCompleted(player);
 		Txt.send(player, COLOUR + "Order done: &f" + order.title + " &8| &6+" + Txt.num(paid) + " coins" + xpText);
-		Sfx.play(player.level(), player.position(), SoundEvents.PLAYER_LEVELUP, 0.5f, 1.6f);
+		Sfx.playTo(player, SoundEvents.PLAYER_LEVELUP, 0.5f, 1.6f);
 		if (book.claimDay(book.day)) {
 			long bonus = pay(player.getUUID(), OrderMath.dayBonus(book.orders, book.streak), "Work orders: full day");
 			book.earned += bonus;

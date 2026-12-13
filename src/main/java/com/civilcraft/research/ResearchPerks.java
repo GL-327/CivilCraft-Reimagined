@@ -20,6 +20,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
+import com.civilcraft.vfx.Sfx;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -35,7 +36,8 @@ import org.jspecify.annotations.Nullable;
  */
 public final class ResearchPerks {
 	/** The disciplines that have side trees, in the order of their tabs. */
-	public static final List<ResearchBranch> BRANCHES = List.of(ResearchBranch.MINING, ResearchBranch.COMBAT, ResearchBranch.FARMING, ResearchBranch.ARCANA);
+	public static final List<ResearchBranch> BRANCHES = List.of(ResearchBranch.MINING, ResearchBranch.COMBAT, ResearchBranch.FARMING, ResearchBranch.ARCANA,
+		ResearchBranch.FISHING, ResearchBranch.EXPLORATION);
 	/** Menu slots: the root in the middle of the first row, then each fork going down a column. */
 	static final int ROOT_SLOT = 13;
 	static final int[] LEFT_SLOTS = {20, 29, 38};
@@ -85,6 +87,31 @@ public final class ResearchPerks {
 				stat("Wellspring II", Items.AMETHYST_SHARD, "amethyst_shard", 32, Stat.INTELLIGENCE, 15),
 				stat("Wellspring III", Items.BLAZE_POWDER, "blaze_powder", 16, Stat.INTELLIGENCE, 25)});
 
+		tree(Section.BUFFS, ResearchBranch.FISHING, stat("Patient Hands", Items.COD, "cod", 32, Stat.FISHING_SPEED, 5),
+			"Speed", new Node[] {
+				stat("Quick Cast I", Items.SALMON, "salmon", 32, Stat.FISHING_SPEED, 5),
+				stat("Quick Cast II", Items.KELP, "kelp", 64, Stat.FISHING_SPEED, 8),
+				stat("Quick Cast III", Items.PRISMARINE_SHARD, "prismarine_shard", 32, Stat.FISHING_SPEED, 12)},
+			"Depths", new Node[] {
+				stat("Deep Line I", Items.INK_SAC, "ink_sac", 16, Stat.SEA_CREATURE_CHANCE, 1),
+				stat("Deep Line II", Items.PUFFERFISH, "pufferfish", 8, Stat.SEA_CREATURE_CHANCE, 1),
+				stat("Deep Line III", Items.NAUTILUS_SHELL, "nautilus_shell", 2, Stat.SEA_CREATURE_CHANCE, 2)});
+		tree(Section.BUFFS, ResearchBranch.EXPLORATION, stat("Trail Legs", Items.LEATHER, "leather", 16, Stat.SPEED, 2),
+			"Fortune", new Node[] {
+				stat("Sharp Eyes I", Items.GOLD_INGOT, "gold_ingot", 32, Stat.MAGIC_FIND, 2),
+				stat("Sharp Eyes II", Items.EMERALD, "emerald", 16, Stat.MAGIC_FIND, 3),
+				stat("Sharp Eyes III", Items.DIAMOND, "diamond", 16, Stat.MAGIC_FIND, 4)},
+			"Hardiness", new Node[] {
+				stat("Road Rations I", Items.BREAD, "bread", 32, Stat.HEALTH, 10),
+				stat("Road Rations II", Items.COOKED_BEEF, "cooked_beef", 32, Stat.HEALTH, 15),
+				stat("Road Rations III", Items.GOLDEN_APPLE, "golden_apple", 4, Stat.HEALTH, 25)});
+
+		tree(Section.SUPPLY, ResearchBranch.FISHING, shop(Items.COD, "cod", 32),
+			"Catch", new Node[] {shop(Items.SALMON, "salmon", 32), shop(Items.PUFFERFISH, "pufferfish", 8), shop(Items.TROPICAL_FISH, "tropical_fish", 8)},
+			"Depths", new Node[] {shop(Items.INK_SAC, "ink_sac", 16), shop(Items.PRISMARINE_SHARD, "prismarine_shard", 32), shop(Items.NAUTILUS_SHELL, "nautilus_shell", 2)});
+		tree(Section.SUPPLY, ResearchBranch.EXPLORATION, shop(Items.CLAY_BALL, "clay_ball", 32),
+			"Stone", new Node[] {shop(Items.COBBLED_DEEPSLATE, "cobbled_deepslate", 64), shop(Items.OBSIDIAN, "obsidian", 16), shop(Items.END_STONE, "end_stone", 32)},
+			"Ground", new Node[] {shop(Items.RED_SAND, "red_sand", 64), shop(Items.SOUL_SAND, "soul_sand", 32), shop(Items.BRICK, "brick", 32)});
 		tree(Section.SUPPLY, ResearchBranch.MINING, shop(Items.FLINT, "flint", 16),
 			"Metals", new Node[] {shop(Items.RAW_IRON, "raw_iron", 32), shop(Items.RAW_GOLD, "raw_gold", 32), shop(Items.NETHERITE_SCRAP, "netherite_scrap", 4)},
 			"Gems", new Node[] {shop(Items.QUARTZ, "quartz", 32), shop(Items.DIAMOND, "diamond", 16), shop(Items.EMERALD, "emerald", 16)});
@@ -157,6 +184,35 @@ public final class ResearchPerks {
 		return out;
 	}
 
+	/** The Supply Lines node that opens this item in the shop, or null when no research does. */
+	public static @Nullable ResearchPerk supplyFor(String itemId) {
+		for (ResearchPerk perk : PERKS.values()) {
+			if (perk.effect() instanceof ShopUnlock unlock && unlock.itemId().equals(itemId)) {
+				return perk;
+			}
+		}
+		return null;
+	}
+
+	/** Opens the tree a node belongs to. */
+	public static void open(ServerPlayer player, ResearchPerk perk) {
+		new PerkMenu(player, perk.section(), perk.branch()).open();
+	}
+
+	public static void open(ServerPlayer player, Section section) {
+		PerkMenu.open(player, section);
+	}
+
+	/** Makes sure the shop sells a player everything their Supply Lines say it does, for nodes they were given while away. */
+	public static void syncShop(ServerPlayer player) {
+		Set<String> have = Research.data(player).perks;
+		for (ResearchPerk perk : PERKS.values()) {
+			if (perk.effect() instanceof ShopUnlock unlock && have.contains(perk.id())) {
+				ItemDiscovery.grant(player, unlock.itemId());
+			}
+		}
+	}
+
 	public static boolean owned(ServerPlayer player, ResearchPerk perk) {
 		return Research.data(player).perks.contains(perk.id());
 	}
@@ -166,8 +222,13 @@ public final class ResearchPerks {
 		return perk.parent() == null || Research.data(player).perks.contains(perk.parent());
 	}
 
+	/** How many of its resource a node costs this player: more for each other member of their team. */
+	public static int cost(ServerPlayer player, ResearchPerk perk) {
+		return (int) Math.ceil(perk.costCount() * Research.costFactor(player));
+	}
+
 	public static boolean affordable(ServerPlayer player, ResearchPerk perk) {
-		return Research.countItem(player, perk.costItem()) >= perk.costCount();
+		return Research.countItem(player, perk.costItem()) >= cost(player, perk);
 	}
 
 	/** Takes the cost and gives the node. Says why not on the action bar and returns false when it cannot. */
@@ -182,17 +243,18 @@ public final class ResearchPerks {
 			return false;
 		}
 		if (!affordable(player, perk)) {
-			Txt.actionBar(player, "&cYou need " + perk.costCount() + " " + Research.displayItem(perk.costItem()) + "!");
+			Txt.actionBar(player, "&cYou need " + cost(player, perk) + " " + Research.displayItem(perk.costItem()) + "!");
 			return false;
 		}
-		Research.consumeItems(player, perk.costItem(), perk.costCount());
+		Research.consumeItems(player, perk.costItem(), cost(player, perk));
 		Research.data(player).perks.add(perk.id());
 		Profiles.of(player).markDirty();
 		if (perk.effect() instanceof ShopUnlock unlock) {
 			ItemDiscovery.grant(player, unlock.itemId());
 		}
 		PlayerStats.invalidate(player);
-		player.level().playSound(null, player.blockPosition(), SoundEvents.PLAYER_LEVELUP, SoundSource.PLAYERS, 0.7f, 1.4f);
+		Research.share(player);
+		Sfx.playTo(player, SoundEvents.PLAYER_LEVELUP, 0.7f, 1.4f);
 		Txt.send(player, perk.section().color + "&l" + perk.section().title.toUpperCase(Locale.ROOT) + " &f" + perk.name() + " &7researched: &a" + perk.effect().describe() + "&7.");
 		return true;
 	}

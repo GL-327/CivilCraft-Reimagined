@@ -7,6 +7,7 @@ import eu.pb4.sgui.api.ClickType;
 import eu.pb4.sgui.api.elements.GuiElement;
 import java.util.ArrayList;
 import java.util.List;
+import com.civilcraft.vfx.Sfx;
 import net.minecraft.core.NonNullList;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
@@ -179,7 +180,7 @@ final class CraftMenu extends Menu {
 			giveOutput(made);
 		}
 		Crafted.EVENT.invoker().crafted(player, recipe.result(), totalMade);
-		player.level().playSound(null, player.blockPosition(), SoundEvents.UI_STONECUTTER_TAKE_RESULT, SoundSource.PLAYERS, 0.6F, 1.0F);
+		Sfx.playTo(player, SoundEvents.UI_STONECUTTER_TAKE_RESULT, 0.6F, 1.0F);
 		Txt.actionBar(player, "&aCrafted " + totalMade + "x " + template.getHoverName().getString());
 		updateResult();
 		syncAfterCraft();
@@ -253,7 +254,7 @@ final class CraftMenu extends Menu {
 			if (craftedId != null) {
 				Crafted.EVENT.invoker().crafted(player, craftedId, totalMade);
 			}
-			player.level().playSound(null, player.blockPosition(), SoundEvents.UI_STONECUTTER_TAKE_RESULT, SoundSource.PLAYERS, 0.6F, 1.0F);
+			Sfx.playTo(player, SoundEvents.UI_STONECUTTER_TAKE_RESULT, 0.6F, 1.0F);
 			Txt.actionBar(player, "&aCrafted " + totalMade + "x " + sample.getHoverName().getString());
 		}
 		updateResult();

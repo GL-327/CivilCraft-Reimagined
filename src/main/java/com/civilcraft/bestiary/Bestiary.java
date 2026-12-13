@@ -117,7 +117,7 @@ public final class Bestiary {
 		for (int reached = tierOf(before) + 1; reached <= tier; reached++) {
 			Coins.give(player.getUUID(), coins(reached), Reason.MOB_KILL, family.displayName + " bestiary " + Txt.roman(reached));
 			Txt.title(player, " ", "&7" + family.displayName + " Bestiary &f" + Txt.roman(reached) + " &8(+" + Txt.num(coins(reached)) + " coins)", 5, 40, 15);
-			Sfx.play(player.level(), player.position(), SoundEvents.AMETHYST_BLOCK_CHIME, 0.7f, 1.2f);
+			Sfx.playTo(player, SoundEvents.AMETHYST_BLOCK_CHIME, 0.7f, 1.2f);
 		}
 		if (tier > tierOf(before)) {
 			PlayerStats.invalidate(player);

@@ -58,7 +58,7 @@ final class RecentSalesMenu extends Menu {
 			Selling.fail(player, error);
 		} else {
 			Txt.send(player, "&aTook back &f" + Txt.num(entry.count()) + " " + Selling.name(entry.id()) + " &afor &6" + Txt.num(entry.price()) + "&a.");
-			Sfx.play(player.level(), player.position(), SoundEvents.ITEM_PICKUP, 0.6f, 1f);
+			Sfx.playTo(player, SoundEvents.ITEM_PICKUP, 0.6f, 1f);
 		}
 		refresh();
 	}

@@ -76,6 +76,28 @@ public final class Danger {
 		return (int) FIDELITY[FIDELITY.length - 1][1];
 	}
 
+	/** A world border further out than this is the vanilla one nobody set, and fidelity keeps to its fixed distances. */
+	static final double UNSET_BORDER = 1_000_000;
+
+	/**
+	 * Fidelity when the world has a border: it falls the same way, stretched or squeezed so that it reaches its lowest at
+	 * the border however far out that is. Inside the Capitol Lands it is the same as without one.
+	 */
+	public static int fidelity(double distance, double borderRadius) {
+		double inner = RINGS.get(1).from();
+		double reach = FIDELITY[FIDELITY.length - 1][0];
+		if (borderRadius >= UNSET_BORDER || borderRadius <= inner || distance <= inner) {
+			return fidelity(distance);
+		}
+		double part = Math.min(1, (distance - inner) / (borderRadius - inner));
+		return fidelity(inner + part * (reach - inner));
+	}
+
+	/** Half the width of the overworld's border, which is what the other dimensions answer to as well. */
+	public static double borderRadius(ServerLevel level) {
+		return level.getServer().overworld().getWorldBorder().getSize() / 2;
+	}
+
 	/** Horizontal distance to world spawn, in overworld blocks (the Nether counts eight to one). */
 	public static double distance(ServerLevel level, BlockPos pos) {
 		BlockPos spawn = level.getRespawnData().globalPos().pos();

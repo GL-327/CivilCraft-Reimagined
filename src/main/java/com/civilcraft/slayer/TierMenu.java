@@ -165,7 +165,7 @@ final class TierMenu extends Menu {
 			: null;
 		if (refusal != null) {
 			Txt.send(player, "&c" + refusal);
-			Sfx.play(player.level(), player.position(), SoundEvents.VILLAGER_NO, 1f, 1f);
+			Sfx.playTo(player, SoundEvents.VILLAGER_NO, 1f, 1f);
 			return;
 		}
 		selected = selected == tier.number() ? 0 : tier.number();
@@ -183,7 +183,7 @@ final class TierMenu extends Menu {
 		if (error != null) {
 			signing = false;
 			Txt.send(player, "&c" + error);
-			Sfx.play(player.level(), player.position(), SoundEvents.VILLAGER_NO, 1f, 1f);
+			Sfx.playTo(player, SoundEvents.VILLAGER_NO, 1f, 1f);
 			refresh();
 			return;
 		}
@@ -201,7 +201,7 @@ final class TierMenu extends Menu {
 		dropArmedAt = -DROP_WINDOW - 1;
 		if (Quests.abandon(player)) {
 			Txt.send(player, "&7Contract dropped. The fee stays spent.");
-			Sfx.play(player.level(), player.position(), SoundEvents.BOOK_PAGE_TURN, 1f, 0.8f);
+			Sfx.playTo(player, SoundEvents.BOOK_PAGE_TURN, 1f, 0.8f);
 		}
 		refresh();
 	}

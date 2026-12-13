@@ -4,6 +4,8 @@ import com.civilcraft.core.gui.Icon;
 import com.civilcraft.core.gui.Menu;
 import com.civilcraft.core.gui.PagedMenu;
 import com.civilcraft.core.text.Txt;
+import com.civilcraft.research.ResearchPerk;
+import com.civilcraft.research.ResearchPerks;
 import com.civilcraft.economy.Coins;
 import com.civilcraft.economy.bazaar.Bazaar;
 import com.civilcraft.economy.bazaar.BazaarMenu;
@@ -40,12 +42,12 @@ public final class MarketMenu extends Menu {
 	protected void draw() {
 		// Row 0: Unified Market Header Controls
 		set(0, Icon.of(Items.GOLD_INGOT).name("&6Purse: &f" + Txt.num(Coins.purse(player.getUUID())))
-			.lore("&7All items require finding or crafting 1", "&7before you can buy them.", "&7Pay a full stack to unlock buying any", "&7sellable item at 10x its sell price!"));
+			.lore("&7Find or make one of a thing", "&7before the stores sell it to you.", "&7What they only buy, a Supply Line", "&7in the research tree opens."));
 		set(1, Icon.of(Items.SPYGLASS).name("&eSearch Store Goods").lore("&7Browse all NPC store items."), () -> new ShopMenu(player, null).open());
-		set(2, Icon.of(Items.NETHER_STAR).name("&aStack Requisition &7(10x Unlock)")
-			.lore("&7Hand in 1 full stack (64) of any sellable", "&7item to permanently buy it here at", "&610x its sell price &8(anti-dupe protected).",
-				"&7Unlocked: &f" + ItemDiscovery.stackUnlockedIds(player).size(), "", "&aClick to open"),
-			() -> new StackUnlockMenu(player).open());
+		set(2, Icon.of(Items.CHEST).name("&6Supply Lines")
+			.lore("&7Research in the tree opens what the", "&7stores otherwise only buy: hand in", "&716 diamonds once and they sell them.",
+				"&7Opened so far: &f" + ItemDiscovery.stackUnlockedIds(player).size(), "", "&eClick to open the research"),
+			() -> ResearchPerks.open(player, ResearchPerk.Section.SUPPLY));
 		set(4, Icon.of(Items.HOPPER).name("&aSell Crate &7(/sell)")
 			.lore("&7Drop goods in a crate to sell at once,", "&7or use &f/sell hand &7and &f/sell all&7."),
 			() -> SellMenu.open(player));
@@ -128,66 +130,10 @@ public final class MarketMenu extends Menu {
 		};
 	}
 
-	/** Lets players turn in 1 full stack of any eligible item in their inventory to unlock buying it at 10x+ sell price. */
-	static final class StackUnlockMenu extends PagedMenu<String> {
-		StackUnlockMenu(ServerPlayer player) {
-			super(player, "&8Stack Requisition (Pay 64 -> Buy 10x)");
-		}
-
-		@Override
-		protected List<String> entries() {
-			Set<String> ids = new LinkedHashSet<>();
-			Inventory inv = player.getInventory();
-			for (int i = 0; i < Inventory.INVENTORY_SIZE; i++) {
-				ItemStack stack = inv.getItem(i);
-				String id = Selling.sellableId(stack);
-				if (id != null && ItemDiscovery.canStackUnlock(id) && !ItemDiscovery.isStackUnlocked(player, id)) {
-					ids.add(id);
-				}
-			}
-			return new ArrayList<>(ids);
-		}
-
-		@Override
-		protected Icon icon(String id) {
-			int need = ItemDiscovery.stackUnlockCost(id);
-			int have = Selling.plan(player.getInventory(), 0, Inventory.INVENTORY_SIZE, id, Integer.MAX_VALUE)
-				.stream().mapToInt(Selling.Take::count).sum();
-			long sell = Shop.sellPrice(id);
-			long buy = ItemDiscovery.stackUnlockBuyPrice(id);
-			boolean ready = have >= need;
-			return Icon.of(CustomItems.resolve(id, 1))
-				.lore(
-					"&7NPC Sell Price: &6" + Txt.num(sell),
-					"&7Unlocked Buy Price: &6" + Txt.num(buy) + " &8(>= 10x sell)",
-					"&7Required Stack: " + (ready ? "&a" : "&c") + have + "&7/&f" + need,
-					"",
-					ready ? "&aClick to turn in " + need + " & unlock forever!" : "&cGather a full stack of " + need + " first");
-		}
-
-		@Override
-		protected void clicked(String id, ClickType click) {
-			String err = ItemDiscovery.unlockWithStack(player, id);
-			if (err != null) {
-				Selling.fail(player, err);
-			}
-			refresh();
-		}
-
-		@Override
-		protected void draw() {
-			super.draw();
-			set(4, Icon.of(Items.BOOK).name("&eHow Stack Requisition Works")
-				.lore("&7Carry a full stack of any sellable item", "&7(64 for standard items, 16 for pearls).",
-					"&7Click it below to turn in the stack", "&7and permanently unlock buying it here", "&7at &610x+ its sell price&7!"));
-			set(45, Icon.of(Items.ARROW).name("&7Back to Market"), () -> MarketMenu.open(player));
-		}
-	}
-
-	/** Buy menu for every item the player has permanently unlocked via Stack Requisition. */
+	/** Buy menu for every item a Supply Line has opened for the player. */
 	static final class UnlockedStoreMenu extends PagedMenu<String> {
 		UnlockedStoreMenu(ServerPlayer player) {
-			super(player, "&8My Stack-Unlocked Goods");
+			super(player, "&8Goods your Supply Lines opened");
 		}
 
 		@Override
@@ -224,7 +170,7 @@ public final class MarketMenu extends Menu {
 				return;
 			}
 			Txt.send(player, "&aBought &f" + Txt.num(bought.items()) + " " + Selling.name(id) + " &afor &6" + Txt.num(bought.paid()) + "&a.");
-			Sfx.play(player.level(), player.position(), SoundEvents.ITEM_PICKUP, 0.6f, 1.2f);
+			Sfx.playTo(player, SoundEvents.ITEM_PICKUP, 0.6f, 1.2f);
 			refresh();
 		}
 

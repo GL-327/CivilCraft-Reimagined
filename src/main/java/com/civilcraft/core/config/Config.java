@@ -94,8 +94,10 @@ public final class Config {
 	public boolean beamsBreakBlocks = true;
 	/** Whether every player carries the menu compass in the ninth hotbar slot. A right click with it opens /cc. */
 	public boolean menuCompass = true;
-	/** Whether autoclickers, nukers, hovering and the mining of someone who sees through stone are refused or reported to the admins online. */
+	/** Whether autoclickers, nukers and the mining of someone who sees through stone are refused or reported to the admins online. */
 	public boolean antiCheat = true;
+	/** Whether ore with solid rock on every side is sent to clients as that rock, so an x-ray client has nothing to find. */
+	public boolean antiXray = true;
 	/** Whether mobs in the Nether are stronger than above ground and some of them are marked, with a move of their own. */
 	public boolean netherChallenge = true;
 	/** Whether heat builds on players in the Nether, and how fast against the usual: 0.5 is half as fast. */

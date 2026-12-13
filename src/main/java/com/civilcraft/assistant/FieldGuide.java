@@ -319,10 +319,10 @@ final class FieldGuide {
 			}
 		}
 
-		// 10. Unified /market & Stack Requisition tip.
+		// 10. Unified /market and Supply Lines tip.
 		if (!data.seen.contains("guide_market") && PlayerLevels.level(player) >= 2) {
 			deliver(player, data, "guide_market",
-				"The Shop and Bazaar are combined under /market. You can buy any item once you've found or crafted one, or turn in a full stack to permanently unlock buying it at 10x sell price.",
+				"The Shop and Bazaar are combined under /market. You can buy an item once you've found or crafted one. What the stores only buy, a Supply Line in the research tree opens for good.",
 				Direction.of("smile", "hips", null, null, Direction.Place.OUT));
 			return;
 		}

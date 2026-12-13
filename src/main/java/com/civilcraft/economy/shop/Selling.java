@@ -256,12 +256,12 @@ public final class Selling {
 		String what = only != null ? Txt.num(only.count()) + " " + name(only.id()) : Txt.num(sale.items()) + " items";
 		Txt.send(player, "&aSold &f" + what + " &afor &6" + Txt.num(sale.gross()) + " &acoins"
 			+ (sale.tax() > 0 ? " &8(" + Txt.num(sale.tax()) + " tax)" : "") + "&a.");
-		Sfx.play(player.level(), player.position(), SoundEvents.EXPERIENCE_ORB_PICKUP, 0.6f, 1.3f);
+		Sfx.playTo(player, SoundEvents.EXPERIENCE_ORB_PICKUP, 0.6f, 1.3f);
 	}
 
 	static void fail(ServerPlayer player, String why) {
 		Txt.send(player, "&c" + why);
-		Sfx.play(player.level(), player.position(), SoundEvents.VILLAGER_NO, 0.6f, 1f);
+		Sfx.playTo(player, SoundEvents.VILLAGER_NO, 0.6f, 1f);
 	}
 
 	/** {@code /sell hand}: the stack in the main hand, all of it. */

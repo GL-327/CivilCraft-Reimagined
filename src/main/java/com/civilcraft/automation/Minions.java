@@ -91,6 +91,8 @@ public final class Minions {
 	}
 
 	public static final int MAX_TIER = 5;
+	/** The least distance between two minions, in blocks, so their labels do not overlap. */
+	public static final int SPACING = 4;
 	private static final int[] SECONDS_PER_ACTION = {0, 26, 20, 15, 11, 8};
 	private static final int[] STORAGE_CAP = {0, 192, 384, 640, 1024, 1536};
 	private static final long[] UPGRADE_COSTS = {0, 0, 8_000, 25_000, 75_000, 200_000};
@@ -161,6 +163,11 @@ public final class Minions {
 				return InteractionResult.SUCCESS;
 			}
 			if (!Protection.allow(sp, Protection.Action.PLACE, target)) {
+				return InteractionResult.SUCCESS;
+			}
+			// Two labels side by side run into one another and neither can be read.
+			if (Stations.nearest(sl, target, stationType, SPACING - 0.01) != null) {
+				Txt.actionBar(sp, "&cToo close to another minion. Leave " + SPACING + " blocks between them.");
 				return InteractionResult.SUCCESS;
 			}
 			int cap = maxMinions(sp);

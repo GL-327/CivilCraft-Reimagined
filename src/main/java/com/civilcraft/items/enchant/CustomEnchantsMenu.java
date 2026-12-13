@@ -1,6 +1,7 @@
 package com.civilcraft.items.enchant;
 
 import com.civilcraft.core.gui.Icon;
+import com.civilcraft.core.gui.Lore;
 import com.civilcraft.core.gui.MainMenu;
 import com.civilcraft.core.gui.Menu;
 import com.civilcraft.core.gui.PagedMenu;
@@ -166,44 +167,40 @@ public final class CustomEnchantsMenu extends PagedMenu<Enchant> {
 			icon.glint();
 		}
 		List<String> lore = new ArrayList<>();
-		lore.add("&7Max Level: &f" + roman(e.max()) + " &8| &7Fits: &f" + fitsLabel(e.applies()));
-		lore.add("&7Source: &f" + e.origin().where);
+		lore.add(Lore.field("Levels", "&fI" + (e.max() > 1 ? " to " + roman(e.max()) : "")));
+		lore.add(Lore.field("Fits", "&f" + fitsLabel(e.applies())));
+		lore.add(Lore.field("From", "&f" + e.origin().where));
 		lore.add("");
-		if (e.origin() == Origin.VANILLA) {
-			lore.add("&eCivilCraft Custom Stats (Lv." + roman(e.max()) + "):");
-			for (String line : wrap(describe(e, e.max()), 42)) {
-				lore.add("  &f" + line);
-			}
-		} else {
-			lore.add("&bEffect (Lv." + roman(e.max()) + "):");
-			for (String line : wrap(describe(e, e.max()), 42)) {
-				lore.add("  &f" + line);
-			}
-		}
+		lore.add("&7At level " + roman(e.max()));
+		lore.addAll(Lore.wrap("&f", describe(e, e.max())));
 		if (e.max() > 1) {
-			lore.add("&8Lv.I: &7" + describe(e, 1));
+			lore.add("");
+			lore.add("&7At level I");
+			lore.addAll(Lore.wrap("&8", describe(e, 1)));
 		}
 		if (!e.conflicts().isEmpty()) {
 			String conf = e.conflicts().stream()
 				.map(id -> Enchants.get(id) != null ? Enchants.get(id).name() : id)
 				.collect(Collectors.joining(", "));
-			lore.add("&cConflicts: &7" + conf);
+			lore.add("");
+			lore.addAll(Lore.wrap("&c", "Cannot go with " + conf));
 		}
 		if (e.shopMax() > 0) {
-			lore.add("&7Librarian: &6" + Txt.num(e.price(1)) + " coins &7(up to Lv." + roman(e.shopMax()) + ")");
+			lore.add("");
+			lore.add(Lore.field("Librarian", "&6" + Txt.num(e.price(1)) + " coins &8up to " + roman(e.shopMax())));
 		}
 		if (currentLvl > 0) {
 			lore.add("");
-			lore.add("&a✔ Active on your held item (Level " + roman(currentLvl) + ")");
+			lore.add(Lore.DONE + "&aOn the item you hold at level " + roman(currentLvl));
 		} else if (conflictOnHeld != null) {
 			lore.add("");
-			lore.add("&c✘ Conflicts with " + conflictOnHeld + " on your held item");
+			lore.add(Lore.MISSING + "&cClashes with " + conflictOnHeld + " on your item");
 		} else if (heldItemOnly) {
 			lore.add("");
-			lore.add("&a+ Compatible with your held item!");
+			lore.add(Lore.DONE + "&aFits the item you hold");
 		}
 		lore.add("");
-		lore.add("&eClick for full Level I-" + roman(e.max()) + " breakdown!");
+		lore.add("&eClick to see every level");
 		return icon.lore(lore);
 	}
 
@@ -493,9 +490,9 @@ public final class CustomEnchantsMenu extends PagedMenu<Enchant> {
 			topLore.add("&7Where to Find: &f" + enchant.origin().where);
 			if (heldLevel > 0) {
 				topLore.add("");
-				topLore.add("&a✔ Active on your held item at Level " + roman(heldLevel) + "!");
+				topLore.add(Lore.DONE + "&aOn the item you hold at level " + roman(heldLevel));
 			}
-			Icon header = Icon.of(iconFor(enchant)).name(originColor(enchant.origin()) + "&l" + enchant.name()).lore(topLore);
+			Icon header = Icon.of(iconFor(enchant)).name(originColor(enchant.origin()) + enchant.name()).lore(topLore);
 			if (enchant.origin() != Origin.VANILLA || heldLevel > 0) {
 				header.glint();
 			}
@@ -527,10 +524,10 @@ public final class CustomEnchantsMenu extends PagedMenu<Enchant> {
 					lLore.add("&7Obtained via: &f" + enchant.origin().where);
 				}
 				if (isHeldLvl) {
-					lLore.add("&a&l✔ CURRENT LEVEL ON YOUR HELD ITEM");
+					lLore.add(Lore.DONE + "&aThe level on the item you hold");
 				}
 				Icon card = Icon.of(isHeldLvl ? Items.ENCHANTED_BOOK : Items.BOOK)
-					.name((isHeldLvl ? "&a&l" : originColor(enchant.origin())) + enchant.name() + " " + roman(lvl))
+					.name((isHeldLvl ? "&a" : originColor(enchant.origin())) + enchant.name() + " " + roman(lvl))
 					.count(lvl)
 					.lore(lLore);
 				if (isHeldLvl || lvl == max) {

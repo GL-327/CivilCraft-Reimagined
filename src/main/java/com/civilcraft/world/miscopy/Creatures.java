@@ -59,7 +59,7 @@ final class Creatures {
 			return;
 		}
 		mob.addTag(DONE_TAG);
-		int fidelity = Danger.fidelity(Danger.distance(level, mob.blockPosition()));
+		int fidelity = Danger.fidelity(Danger.distance(level, mob.blockPosition()), Danger.borderRadius(level));
 		if (fidelity >= 100 || Settlements.at(level, mob.blockPosition()) != null) {
 			return;
 		}

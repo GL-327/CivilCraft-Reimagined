@@ -22,7 +22,6 @@ import net.minecraft.commands.Commands;
 import net.minecraft.commands.arguments.EntityArgument;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionResult;
-import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 
@@ -31,17 +30,17 @@ import net.minecraft.world.level.block.Blocks;
  * stopped as they happen: a swing or a block broken past what a hand can do is refused. Nobody is kicked or banned by it;
  * that stays an admin's call, with {@code /cca anticheat} to see who tripped what.
  *
- * <p>Movement is left to the game's own checks apart from hovering, because dashes, grapples, wings and Speed in the
- * hundreds all look like speed hacks to a rule that does not know the items.
+ * <p>Movement is left to the game's own checks. Dashes, grapples, wings, gliders and Speed in the hundreds all look like
+ * speed or flight hacks to a rule that does not know the items, and a check that cries wolf is worse than none.
  *
- * <p>X-ray is caught by counting, not by hiding ore: of the natural stone and ore a player mines, the share that is
- * diamond, emerald or ancient debris. Tunnelling finds a few in a hundred. Someone who walks from one to the next
- * finds far more, and that is what the alert reports. Hiding ore from the client would mean rewriting every chunk
- * that is sent, which this does not do.
+ * <p>X-ray is stopped twice over. {@link OreVeil} keeps buried ore out of the chunks a client is sent, so there is nothing
+ * to see through the stone. And the mining is counted: of the natural stone and ore a player mines, the share that is
+ * diamond, emerald or ancient debris. Tunnelling finds a few in a hundred. Someone who walks from one to the next finds
+ * far more, and that is what the alert reports.
  */
 public final class AntiCheat {
 	public enum Check {
-		CLICKS("autoclicker"), NUKER("nuker"), XRAY("x-ray"), HOVER("flight");
+		CLICKS("autoclicker"), NUKER("nuker"), XRAY("x-ray");
 
 		public final String label;
 
@@ -61,8 +60,6 @@ public final class AntiCheat {
 	static final double XRAY_SHARE = 0.12;
 	/** The counts are halved this often, so an old lucky cave does not follow a player around. */
 	private static final int XRAY_DECAY_TICKS = 20 * 60 * 20;
-	/** Seconds in the air without coming down, with nothing that explains it. */
-	static final int HOVER_SECONDS = 6;
 	private static final long ALERT_GAP_TICKS = 20 * 60;
 
 	private static final class Watch {
@@ -72,8 +69,6 @@ public final class AntiCheat {
 		int breaksThisTick;
 		double mined;
 		double rare;
-		int hover;
-		double lastY;
 		final Map<Check, Integer> flags = new EnumMap<>(Check.class);
 		final Map<Check, Long> alerted = new EnumMap<>(Check.class);
 	}
@@ -95,7 +90,6 @@ public final class AntiCheat {
 		});
 		ServerLifecycleEvents.SERVER_STARTED.register(server -> {
 			WATCHED.clear();
-			Tasks.every(20, AntiCheat::everySecond);
 			Tasks.every(XRAY_DECAY_TICKS, () -> WATCHED.values().forEach(watch -> {
 				watch.mined /= 2;
 				watch.rare /= 2;
@@ -179,25 +173,6 @@ public final class AntiCheat {
 	/** Whether this many rare ores among this many mined blocks is more than tunnelling finds. */
 	static boolean suspicious(double mined, double rare) {
 		return mined >= XRAY_SAMPLE && rare >= XRAY_FINDS && rare / mined > XRAY_SHARE;
-	}
-
-	private static void everySecond() {
-		for (ServerPlayer player : Tasks.server().getPlayerList().getPlayers()) {
-			if (!watched(player)) {
-				continue;
-			}
-			Watch watch = watch(player);
-			boolean explained = player.onGround() || player.isInWater() || player.isInLava() || player.onClimbable() || player.isFallFlying() || player.isPassenger()
-				|| player.getAbilities().mayfly || player.hasEffect(MobEffects.LEVITATION) || player.hasEffect(MobEffects.SLOW_FALLING) || !player.isAlive();
-			// Coming down at all is falling, however slowly an item makes it.
-			if (explained || player.getY() < watch.lastY - 0.5) {
-				watch.hover = 0;
-			} else if (++watch.hover >= HOVER_SECONDS) {
-				flag(player, Check.HOVER, watch.hover + " seconds in the air without coming down");
-				watch.hover = 0;
-			}
-			watch.lastY = player.getY();
-		}
 	}
 
 	private static void flag(ServerPlayer player, Check check, String what) {

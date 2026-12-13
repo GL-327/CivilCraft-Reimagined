@@ -3,6 +3,7 @@ package com.civilcraft.slayer;
 import com.civilcraft.core.Tasks;
 import com.civilcraft.core.gui.Icon;
 import com.civilcraft.core.gui.MainMenu;
+import com.civilcraft.core.hud.Sidebar;
 import com.civilcraft.core.player.Profiles;
 import com.civilcraft.core.text.Txt;
 import com.civilcraft.items.Gates;
@@ -16,6 +17,7 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.UUID;
 import java.util.function.ToIntFunction;
+import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.item.Items;
@@ -30,6 +32,7 @@ public final class Slayers {
 	}
 
 	public static void init() {
+		Sidebar.addLine(32, Slayers::sidebar);
 		SlayerFamilies.registerAll();
 		Gates.provider("slayer", Slayers::meetsGate, arg -> {
 			String[] parts = arg.split(":");
@@ -45,6 +48,18 @@ public final class Slayers {
 	}
 
 	/** Adds a family; call from {@link SlayerFamilies#registerAll}. */
+	/** The contract a player has open, for the sidebar: the specimen, its tier and how far the charge has got. */
+	private static @Nullable Component sidebar(ServerPlayer player) {
+		Quest quest = quest(player);
+		if (quest == null) {
+			return null;
+		}
+		String name = quest.family.isEmpty() ? quest.family : Character.toUpperCase(quest.family.charAt(0)) + quest.family.substring(1);
+		String tier = quest.tier >= 1 && quest.tier <= 5 ? new String[] {"I", "II", "III", "IV", "V"}[quest.tier - 1] : String.valueOf(quest.tier);
+		String state = quest.fighting ? "&cfight" : quest.isFull() ? "&aready" : "&f" + (int) Math.floor(quest.charge / Math.max(1, quest.needed) * 100) + "%";
+		return Txt.of(SlayerText.HOUSE + "Bounty &f" + name + " " + tier + " " + state);
+	}
+
 	public static void register(SlayerFamily family) {
 		if (family.tiers().isEmpty() || family.boss().isEmpty()) {
 			throw new IllegalStateException("Bounty family " + family.id() + " needs a boss and at least one tier");

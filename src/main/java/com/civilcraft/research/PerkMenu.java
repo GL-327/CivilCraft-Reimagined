@@ -14,7 +14,7 @@ import net.minecraft.world.item.Items;
  * forks running down either side. The pane between the root and a fork carries the fork's name.
  */
 final class PerkMenu extends Menu {
-	private static final int[] TABS = {1, 3, 5, 7};
+	private static final int[] TABS = {1, 2, 3, 5, 6, 7};
 
 	private final Section section;
 	private ResearchBranch branch;
@@ -92,12 +92,13 @@ final class PerkMenu extends Menu {
 				.lore("&8" + effect, "", "&cResearch " + (parent == null ? "the node before it" : parent.name()) + " first");
 		}
 		int have = Research.countItem(player, perk.costItem());
-		boolean enough = have >= perk.costCount();
-		return Icon.of(perk.icon()).count(Math.min(64, perk.costCount())).name("&e" + perk.name()).lore(
+		int cost = ResearchPerks.cost(player, perk);
+		boolean enough = have >= cost;
+		return Icon.of(perk.icon()).count(Math.min(64, cost)).name("&e" + perk.name()).lore(
 			"&7" + effect,
 			"",
-			"&7Cost: " + (enough ? "&a" : "&c") + perk.costCount() + " " + Research.displayItem(perk.costItem()) + " &8(you have " + have + ")",
+			"&7Cost: " + (enough ? "&a" : "&c") + cost + " " + Research.displayItem(perk.costItem()) + " &8(you have " + have + ")",
 			"",
-			enough ? "&eClick to research" : "&cYou need " + (perk.costCount() - have) + " more");
+			enough ? "&eClick to research" : "&cYou need " + (cost - have) + " more");
 	}
 }

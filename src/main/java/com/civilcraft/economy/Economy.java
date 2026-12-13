@@ -6,6 +6,7 @@ import com.civilcraft.core.config.Config;
 import com.civilcraft.core.gui.Confirm;
 import com.civilcraft.core.gui.Icon;
 import com.civilcraft.core.gui.TextInput;
+import com.civilcraft.core.gui.MainMenu;
 import com.civilcraft.core.hud.Sidebar;
 import com.civilcraft.core.player.Profiles;
 import com.civilcraft.core.text.Txt;
@@ -67,6 +68,7 @@ public final class Economy {
 
 		MarketMakerService.init();
 		Sidebar.addLine(20, player -> Txt.of("&6Purse: &f" + Txt.num(Coins.purse(player.getUUID()))));
+		MainMenu.addSummary(player -> "&7Purse &6" + Txt.num(Coins.purse(player.getUUID())));
 		Sidebar.addLine(21, player -> {
 			long savings = Coins.savings(player.getUUID());
 			return Txt.of("&6Bank: &f" + Txt.num(Coins.bank(player.getUUID()))
