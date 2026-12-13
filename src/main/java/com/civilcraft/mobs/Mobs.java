@@ -295,6 +295,32 @@ public final class Mobs {
 		return vanilla;
 	}
 
+	/** Defense mitigation (armor pierce 0..0.65) on mob attacks: piercing/magic/heavy mobs & high-tier foes bypass part of Defense. */
+	public static double defensePierce(LivingEntity mob, DamageSource source) {
+		EntityType<?> type = mob.getType();
+		double pierce = 0;
+		if (source.is(net.minecraft.tags.DamageTypeTags.IS_EXPLOSION) || type == EntityTypes.CREEPER) {
+			pierce = 0.25;
+		} else if (type == EntityTypes.WARDEN) {
+			pierce = 0.50;
+		} else if (type == EntityTypes.VINDICATOR || type == EntityTypes.PIGLIN_BRUTE || type == EntityTypes.RAVAGER) {
+			pierce = 0.30;
+		} else if (type == EntityTypes.WITHER_SKELETON || type == EntityTypes.BLAZE || type == EntityTypes.WITCH
+			|| type == EntityTypes.EVOKER || type == EntityTypes.GUARDIAN || type == EntityTypes.ELDER_GUARDIAN
+			|| type == EntityTypes.ENDERMAN || type == EntityTypes.SHULKER || type == EntityTypes.BREEZE) {
+			pierce = 0.25;
+		} else if (type == EntityTypes.SKELETON || type == EntityTypes.STRAY || type == EntityTypes.BOGGED
+			|| type == EntityTypes.PILLAGER || type == EntityTypes.SPIDER || type == EntityTypes.CAVE_SPIDER
+			|| type == EntityTypes.DROWNED || type == EntityTypes.PHANTOM) {
+			pierce = 0.15;
+		}
+		MobProfile profile = mob.getAttached(PROFILE);
+		if (profile != null) {
+			pierce += profile.tier() * 0.03 + Math.max(0, profile.level() - 15) * 0.004;
+		}
+		return Math.min(0.65, pierce);
+	}
+
 	/** Subtle base-mob damage multiplier so tougher variants (Husk, Drowned, Wither Skeleton) hit harder than basic zombies. */
 	public static double baseDamageFactor(EntityType<?> type) {
 		if (type == EntityTypes.SPIDER) {
@@ -353,10 +379,16 @@ public final class Mobs {
 		return type != null ? type.name() : entity.getType().getDescription().getString();
 	}
 
-	/** {@code [Lv 12] Vicious Zombie ❤ 240/240}. Called whenever health changes. */
+	/** {@code [Lv 12] Vicious Zombie ❤ 240/240}. Skips rebuilding/sending entity metadata when HP text has not changed. */
 	public static void refreshName(LivingEntity entity) {
 		MobProfile profile = entity.getAttached(PROFILE);
 		if (profile == null || entity instanceof Player) {
+			return;
+		}
+		double hp = entity.isAlive() ? Math.ceil(Vitals.hp(entity)) : 0;
+		String hpSuffix = " ❤ " + Txt.compact(hp) + "/" + Txt.compact(profile.maxHp());
+		net.minecraft.network.chat.Component existing = entity.getCustomName();
+		if (existing != null && existing.getString().endsWith(hpSuffix)) {
 			return;
 		}
 		MutableComponent name = Txt.of("&8[&7Lv " + profile.level() + "&8] ").copy();
@@ -367,7 +399,6 @@ public final class Mobs {
 		MobType type = MobType.byId(profile.typeId());
 		String alias = entity.getAttached(ALIAS);
 		name.append(alias != null ? Txt.of("&f" + alias) : type != null ? Txt.of("&f" + type.name()) : entity.getType().getDescription().copy().withStyle(ChatFormatting.WHITE));
-		double hp = entity.isAlive() ? Math.ceil(Vitals.hp(entity)) : 0;
 		name.append(Txt.of(" &#d9576b❤ &f" + Txt.compact(hp) + "&7/&f" + Txt.compact(profile.maxHp())));
 		entity.setCustomName(name);
 	}
@@ -445,6 +476,10 @@ public final class Mobs {
 	 * with their vanilla health. A name tag's name stays on the plate.
 	 */
 	private static void plain(Mob mob) {
+		// Skip tagging ambient creatures (bats, small fish, squids) to prevent entity nameplate & death-log spam.
+		if (mob instanceof net.minecraft.world.entity.ambient.AmbientCreature || mob instanceof net.minecraft.world.entity.animal.fish.AbstractFish) {
+			return;
+		}
 		String tagged = mob.hasCustomName() ? mob.getCustomName().getString() : null;
 		apply(mob, new MobProfile(null, Family.of(mob.getType()), 1, 0, MobTiers.maxHp(baseVanillaHealth(mob), 1, 0), 0, 0), null);
 		if (tagged != null) {
@@ -537,6 +572,14 @@ public final class Mobs {
 			type.drops().dropAt(level, pos, killer, bestiaryBonus);
 			if (killer != null && type.xp() > 0) {
 				ExperienceOrb.award(level, pos, type.xp());
+			}
+		} else {
+			WildDrops.drop(level, entity, profile, killer, bestiaryBonus);
+			if (killer != null) {
+				int bonusXp = WildDrops.bonusXp(profile.level(), profile.tier());
+				if (bonusXp > 0) {
+					ExperienceOrb.award(level, pos, bonusXp);
+				}
 			}
 		}
 		if (profile.tier() > 0) {

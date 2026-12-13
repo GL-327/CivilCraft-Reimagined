@@ -85,7 +85,7 @@ public final class MarketMakerService {
 	private static final int DIVIDEND_STEPS = 10_080;
 	private static final double SIGNAL_DECAY = 0.003;
 	private static final double SIGNAL_MAX = 3;
-	private static final int STEPS_PER_TICK = 4;
+	private static final int STEPS_PER_TICK = 1;
 
 	private static final double BASE_HALF_SPREAD = 0.15;
 	private static final double BASE_STOCK_HALF_SPREAD = 0.02;
@@ -297,15 +297,20 @@ public final class MarketMakerService {
 		long now = clock.getAsLong();
 		s.marketClock = Math.max(s.marketClock, now - MAX_MARKET_CATCH_UP * MARKET_MILLIS);
 		s.stockClock = Math.max(s.stockClock, now - MAX_STOCK_CATCH_UP * STOCK_MILLIS);
+		boolean stepped = false;
 		for (int i = 0; i < most && now - s.marketClock >= MARKET_MILLIS; i++) {
 			marketStep(s);
 			s.marketClock += MARKET_MILLIS;
+			stepped = true;
 		}
 		for (int i = 0; i < most && now - s.stockClock >= STOCK_MILLIS; i++) {
 			stockStep(s);
 			s.stockClock += STOCK_MILLIS;
+			stepped = true;
 		}
-		STORE.markDirty();
+		if (stepped) {
+			STORE.markDirty();
+		}
 	}
 
 	/** Admin: advances both markets, ignoring the clock. */

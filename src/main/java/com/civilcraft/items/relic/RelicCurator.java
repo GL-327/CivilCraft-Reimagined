@@ -63,6 +63,10 @@ final class RelicCurator {
 	private RelicCurator() {
 	}
 
+	static void open(ServerPlayer player) {
+		new CuratorMenu(player).open();
+	}
+
 	static void init() {
 		StationTypes.register(StationType.of("relic_curator", "&dRelic Curator")
 			.npc(VillagerProfession.CARTOGRAPHER)

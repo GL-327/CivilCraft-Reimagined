@@ -38,6 +38,18 @@ public final class XpTable {
 		Map.entry(EntityTypes.GUARDIAN, 20), Map.entry(EntityTypes.PHANTOM, 15), Map.entry(EntityTypes.WARDEN, 500));
 
 	private static final int OTHER_HOSTILE = 10;
+	private static final int OTHER_PASSIVE = 5;
+	private static final Map<EntityType<?>, Integer> PASSIVE_MOBS = Map.ofEntries(
+		Map.entry(EntityTypes.CHICKEN, 4), Map.entry(EntityTypes.RABBIT, 4), Map.entry(EntityTypes.BAT, 3),
+		Map.entry(EntityTypes.COD, 3), Map.entry(EntityTypes.SALMON, 3), Map.entry(EntityTypes.PUFFERFISH, 4),
+		Map.entry(EntityTypes.TROPICAL_FISH, 3), Map.entry(EntityTypes.SQUID, 4), Map.entry(EntityTypes.GLOW_SQUID, 5),
+		Map.entry(EntityTypes.PIG, 6), Map.entry(EntityTypes.SHEEP, 6), Map.entry(EntityTypes.COW, 7),
+		Map.entry(EntityTypes.MOOSHROOM, 8), Map.entry(EntityTypes.GOAT, 7), Map.entry(EntityTypes.HORSE, 8),
+		Map.entry(EntityTypes.DONKEY, 7), Map.entry(EntityTypes.MULE, 7), Map.entry(EntityTypes.LLAMA, 7),
+		Map.entry(EntityTypes.CAMEL, 8), Map.entry(EntityTypes.WOLF, 8), Map.entry(EntityTypes.FOX, 5),
+		Map.entry(EntityTypes.BEE, 4), Map.entry(EntityTypes.TURTLE, 6), Map.entry(EntityTypes.PANDA, 9),
+		Map.entry(EntityTypes.POLAR_BEAR, 14), Map.entry(EntityTypes.IRON_GOLEM, 35), Map.entry(EntityTypes.SNOW_GOLEM, 6),
+		Map.entry(EntityTypes.DOLPHIN, 7), Map.entry(EntityTypes.STRIDER, 8), Map.entry(EntityTypes.VILLAGER, 4));
 	private static final Map<Family, Integer> SLAYER = Map.of(
 		Family.ZOMBIE, 2_000, Family.SPIDER, 2_500, Family.SKELETON, 3_000, Family.SLIME, 3_500,
 		Family.ENDERMAN, 6_000, Family.PIGLIN, 8_000, Family.WARDEN, 15_000);
@@ -92,7 +104,7 @@ public final class XpTable {
 		};
 	}
 
-	/** Combat XP of a kill before tier and ring multipliers; 0 for animals and anything that is not hostile. */
+	/** Combat XP of a kill before level, tier and ring multipliers; includes passive and neutral mobs. */
 	public static int mobKill(LivingEntity mob) {
 		if (mob instanceof Slime slime) {
 			return switch (slime.getSize()) {
@@ -102,7 +114,22 @@ public final class XpTable {
 			};
 		}
 		Integer fixed = MOBS.get(mob.getType());
-		return fixed != null ? fixed : mob instanceof Enemy ? OTHER_HOSTILE : 0;
+		if (fixed != null) {
+			return fixed;
+		}
+		if (mob instanceof Enemy) {
+			return OTHER_HOSTILE;
+		}
+		Integer passive = PASSIVE_MOBS.get(mob.getType());
+		if (passive != null) {
+			return passive;
+		}
+		return mob.getType() == EntityTypes.ARMOR_STAND || mob.getType() == EntityTypes.PLAYER ? 0 : OTHER_PASSIVE;
+	}
+
+	/** Mob level bonus: level 1 pays x1.0, scaling up by +8% per level above 1. */
+	public static double levelMultiplier(int level) {
+		return level <= 1 ? 1.0 : 1.0 + (level - 1) * 0.08;
 	}
 
 	/** Mob tiers pay x1.5 (Enhanced) up to x6 (Eternal). */

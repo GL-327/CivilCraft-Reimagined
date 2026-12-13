@@ -60,15 +60,25 @@ public final class Settlement {
 	/** Nobody may declare a war from this settlement before this time. */
 	public long declareAfter;
 
+	/** True while the Mayor has picked up the Cornerstone to move it for free to a new site. */
+	public boolean relocating;
 	/** The latest worked-out appeal; null until the first scan result is in. Not saved. */
 	public transient Appeal appeal;
+	private transient Claim cachedClaim;
+	private transient int cachedTier = -1;
+	private transient BlockPos cachedCenter;
 
 	public String treasuryId() {
 		return "settlement:" + id;
 	}
 
 	public Claim claim() {
-		return new Claim(center.getX(), center.getZ(), Tiers.of(tier).radius());
+		if (cachedClaim == null || cachedTier != tier || cachedCenter != center) {
+			cachedCenter = center;
+			cachedTier = tier;
+			cachedClaim = new Claim(center.getX(), center.getZ(), Tiers.of(tier).radius());
+		}
+		return cachedClaim;
 	}
 
 	public Tiers.Tier tierInfo() {

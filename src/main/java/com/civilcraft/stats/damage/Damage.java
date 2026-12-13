@@ -68,8 +68,8 @@ public final class Damage {
 	public record Applying(LivingEntity victim, Reductions reductions) {
 	}
 
-	/** The swing {@code Player.attack} is making, captured before it resets the attack cooldown. */
-	public record Swing(Player player, Entity target, float strength) {
+	/** The swing {@code Player.attack} or {@code Player.stabAttack} is making, captured before cooldown reset. */
+	public record Swing(Player player, Entity target, float strength, boolean spearCharge) {
 	}
 
 	private static final int FEROCITY_GAP_TICKS = 4;
@@ -191,8 +191,12 @@ public final class Damage {
 	// Called from PlayerMixin around Player.attack.
 
 	public static @Nullable Swing beginSwing(Player player, Entity target) {
+		return beginSwing(player, target, false);
+	}
+
+	public static @Nullable Swing beginSwing(Player player, Entity target, boolean spearCharge) {
 		Swing previous = swing;
-		swing = new Swing(player, target, player.getAttackStrengthScale(0.5f));
+		swing = new Swing(player, target, player.getAttackStrengthScale(0.5f), spearCharge);
 		return previous;
 	}
 
@@ -226,7 +230,11 @@ public final class Damage {
 		double base = attacker instanceof LivingEntity mob
 			? Mobs.attackDamage(mob, vanilla, source.is(DamageTypeTags.IS_EXPLOSION))
 			: vanilla * CombatMath.HP_PER_VANILLA;
-		return finish(new Strike(victim, attacker, Hit.Kind.MOB, false, base, 1).from(source), null, Reductions.NONE, false, 0);
+		Strike strike = new Strike(victim, attacker, Hit.Kind.MOB, false, base, 1).from(source);
+		if (attacker instanceof LivingEntity mob) {
+			strike.addDefensePierce(Mobs.defensePierce(mob, source));
+		}
+		return finish(strike, null, Reductions.NONE, false, 0);
 	}
 
 	/** True if vanilla armor should still reduce the hit being applied to {@code entity}. */
@@ -302,21 +310,26 @@ public final class Damage {
 		if (direct == player) {
 			Swing current = swing;
 			boolean inSwing = current != null && current.player() == player;
-			// Outside Player.attack (spear stabs) the cooldown has not been reset yet, so it can be read live.
-			double scale = CombatMath.cooldownScale(inSwing ? current.strength() : player.getAttackStrengthScale(0.5f));
+			boolean spearCharge = source.is(DamageTypes.SPEAR) && (inSwing && current.spearCharge() || player.isUsingItem());
+			// Outside Player.attack (spear stabs) the cooldown has not been reset yet; kinetic charges ignore attack cooldown.
+			double scale = spearCharge ? 1.0 : CombatMath.cooldownScale(inSwing ? current.strength() : player.getAttackStrengthScale(0.5f));
 			boolean primary = !inSwing || isTarget(current.target(), victim);
 			boolean crit = CombatMath.crit(stats.get(Stat.CRIT_CHANCE), roll);
 			double base = meleeBase(player);
+			if (spearCharge) {
+				double baseAttr = Math.max(1.0, player.getAttributeValue(Attributes.ATTACK_DAMAGE));
+				base += Math.max(0, vanilla - baseAttr) * CombatMath.HP_PER_VANILLA;
+			}
 			double factor = CombatMath.physicalFactor(stats.get(Stat.STRENGTH), crit, stats.get(Stat.CRIT_DAMAGE))
 				* scale * (primary ? 1 : CombatMath.SWEEP_FRACTION);
-			Strike strike = new Strike(victim, player, Hit.Kind.MELEE, crit, base, factor);
+			Strike strike = new Strike(victim, player, Hit.Kind.MELEE, crit, base, factor).from(source);
 			return finish(strike, null, Reductions.NONE, false, primary && inSwing ? base * scale : 0);
 		}
 		Shots.Shot shot = Shots.of(direct);
 		if (shot != null) {
 			boolean crit = CombatMath.crit(shot.critChance(), roll);
 			double base = CombatMath.rangedBase(shot.damage(), shot.draw(), vanilla);
-			Strike strike = new Strike(victim, player, Hit.Kind.RANGED, crit, base, CombatMath.physicalFactor(shot.strength(), crit, shot.critDamage()));
+			Strike strike = new Strike(victim, player, Hit.Kind.RANGED, crit, base, CombatMath.physicalFactor(shot.strength(), crit, shot.critDamage())).from(source);
 			return finish(strike, null, Reductions.NONE, false, 0);
 		}
 		// Thorns, splash potions, fireworks, TNT the player lit: no stats of theirs apply.
@@ -372,7 +385,8 @@ public final class Damage {
 		double amount = strike.unabsorbed();
 		Hit.Kind kind = strike.kind();
 		if (kind != Hit.Kind.TRUE && kind != Hit.Kind.ENVIRONMENT) {
-			amount = CombatMath.afterDefense(amount, defense(victim));
+			double effectiveDefense = defense(victim) * (1 - strike.defensePierce());
+			amount = CombatMath.afterDefense(amount, effectiveDefense);
 			MobEffectInstance resistance = victim.getEffect(MobEffects.RESISTANCE);
 			amount = CombatMath.afterResistance(amount, resistance == null ? -1 : resistance.getAmplifier());
 		}

@@ -83,13 +83,10 @@ abstract class LivingEntityMixin {
 		}
 	}
 
-	/** Defense already covered a resolved hit; the armor still wears down as it would have. */
+	/** Defense already covered a resolved hit; armor has no durability wear. */
 	@Inject(method = "getDamageAfterArmorAbsorb", at = @At("HEAD"), cancellable = true)
 	private void civilcraft$armor(DamageSource source, float damage, CallbackInfoReturnable<Float> cir) {
 		if (!Damage.vanillaArmorApplies((LivingEntity) (Object) this)) {
-			if (!source.is(DamageTypeTags.BYPASSES_ARMOR)) {
-				hurtArmor(source, damage);
-			}
 			cir.setReturnValue(damage);
 		}
 	}

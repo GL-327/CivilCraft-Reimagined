@@ -29,8 +29,33 @@ final class TownCommand {
 	static void init() {
 		CommandRegistrationCallback.EVENT.register((dispatcher, context, selection) -> {
 			registerTown(dispatcher);
+			registerClaim(dispatcher);
 			registerAdmin(dispatcher);
 		});
+	}
+
+	private static void registerClaim(CommandDispatcher<CommandSourceStack> dispatcher) {
+		dispatcher.register(Commands.literal("claim").executes(context -> {
+			ServerPlayer sp = player(context);
+			Settlement own = Settlements.of(sp.getUUID());
+			if (own != null) {
+				if (own.relocating) {
+					Txt.send(sp, "&eYour Cornerstone for &f" + own.name + " &eis picked up. Right-click the ground with it to move your claim for free!");
+				} else {
+					Txt.send(sp, "&aYou already belong to " + ClaimRules.coloured(own) + " &7(" + own.tierInfo().name() + ", radius &f" + own.claim().radius() + "&7).");
+					Txt.send(sp, "&7Use &f/town &7to manage members, relocate your Cornerstone for free or show borders.");
+					ClaimRules.showBorder(sp, own);
+				}
+				return 1;
+			}
+			long stonePrice = com.civilcraft.core.config.Config.get().settlementCornerstonePrice;
+			long foundFee = com.civilcraft.core.config.Config.get().settlementFoundingFee;
+			Txt.send(sp, "&6&lHow to Claim Land:");
+			Txt.send(sp, "&71. Buy a &6Settlement Cornerstone &7in &f/shop &7(Stations) for &6" + Txt.num(stonePrice) + " coins&7.");
+			Txt.send(sp, "&72. Travel at least &f" + com.civilcraft.core.config.Config.get().settlementMinSpawnDistance + " blocks &7from the Capitol and right-click the ground with it.");
+			Txt.send(sp, "&73. Founding costs &6" + Txt.num(foundFee) + " coins&7. Afterward you can pick it up and move it for &afree&7!");
+			return 1;
+		}));
 	}
 
 	private static void registerTown(CommandDispatcher<CommandSourceStack> dispatcher) {
@@ -58,6 +83,9 @@ final class TownCommand {
 				ClaimRules.showBorder(player(context), own(player(context)));
 				return 1;
 			}))
+			.then(Commands.literal("relocate").executes(context -> done(context, Settlements.beginRelocate(own(player(context)), player(context)))))
+			.then(Commands.literal("rename").then(Commands.argument("name", StringArgumentType.greedyString())
+				.executes(context -> done(context, Settlements.rename(own(player(context)), player(context), StringArgumentType.getString(context, "name"))))))
 			.then(Commands.literal("place").then(Commands.argument("station", StringArgumentType.word())
 				.suggests((context, builder) -> SharedSuggestionProvider.suggest(StationTypes.all().stream()
 					.filter(StationType::settlementsMayPlace).map(StationType::id), builder))

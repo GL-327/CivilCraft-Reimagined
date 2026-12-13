@@ -56,6 +56,7 @@ public final class ItemContent {
 		ReatomGear.register();
 		StrangeGame.register();
 		GroundworkGear.register();
+		WildDropGear.register();
 		MaterialGear.register();
 		Recipes.shapeGear();
 	}

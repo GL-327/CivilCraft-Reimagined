@@ -2,6 +2,7 @@ package com.civilcraft.items;
 
 import com.civilcraft.CivilCraft;
 import com.civilcraft.core.text.Txt;
+import com.civilcraft.mixin.RecipeManagerAccessor;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.LinkedHashMap;
@@ -19,7 +20,10 @@ import net.minecraft.world.inventory.CraftingContainer;
 import net.minecraft.world.inventory.RecipeBookMenu;
 import net.minecraft.world.inventory.ResultContainer;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.crafting.CraftingInput;
+import net.minecraft.world.item.crafting.CraftingRecipe;
 import net.minecraft.world.item.crafting.RecipeHolder;
+import net.minecraft.world.item.crafting.RecipeType;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -36,37 +40,146 @@ public final class TableCrafting {
 	}
 
 	static void init() {
-		ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> {
-			List<RecipeHolder<?>> ours = new ArrayList<>();
-			for (RecipeHolder<?> holder : server.getRecipeManager().getRecipes()) {
-				if (holder.id().identifier().getNamespace().equals(CivilCraft.MOD_ID)) {
-					ours.add(holder);
-				}
-			}
-			handler.player.awardRecipes(ours);
-		});
+		ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> syncRecipeBook(handler.player));
 	}
 
-	/** After vanilla picked a result: a vanilla craft stays, anything else is what our own recipes make of the grid. */
-	public static void fixResult(AbstractContainerMenu menu, ServerPlayer player, CraftingContainer craft, ResultContainer result) {
-		ItemStack shown = result.getItem(0);
-		if (!shown.isEmpty() && CustomItems.of(shown) == null) {
+	/**
+	 * Syncs the player's vanilla Recipe Book so ONLY CivilCraft recipes unlocked by their Research Tree appear.
+	 * Called on join and immediately whenever a player unlocks or resets a Research Tree node.
+	 */
+	public static void syncRecipeBook(ServerPlayer player) {
+		var server = player.level().getServer();
+		if (server == null) {
 			return;
 		}
-		Recipe.Match match = match(player, craft);
-		ItemStack out = match == null ? ItemStack.EMPTY : CustomItems.resolve(match.recipe().result(), match.recipe().resultCount());
-		if (match == null && TAKING.get() == null) {
+		List<RecipeHolder<?>> unlocked = new ArrayList<>();
+		List<RecipeHolder<?>> locked = new ArrayList<>();
+		for (RecipeHolder<?> holder : server.getRecipeManager().getRecipes()) {
+			if (!holder.id().identifier().getNamespace().equals(CivilCraft.MOD_ID)) {
+				continue;
+			}
+			String path = holder.id().identifier().getPath();
+			if (isBookRecipeUnlocked(player, path)) {
+				unlocked.add(holder);
+			} else {
+				locked.add(holder);
+			}
+		}
+		if (!locked.isEmpty()) {
+			player.resetRecipes(locked);
+		}
+		if (!unlocked.isEmpty()) {
+			player.awardRecipes(unlocked);
+		}
+	}
+
+	private static boolean isBookRecipeUnlocked(ServerPlayer player, String recipePath) {
+		List<Recipe> byId = Recipes.byResult(recipePath);
+		if (byId.isEmpty() && recipePath.lastIndexOf('_') > 0) {
+			String trimmed = recipePath.substring(0, recipePath.lastIndexOf('_'));
+			byId = Recipes.byResult(trimmed);
+		}
+		if (byId.isEmpty()) {
+			return true;
+		}
+		for (Recipe recipe : byId) {
+			if (Gates.open(player, recipe)) {
+				return true;
+			}
+		}
+		return false;
+	}
+
+	/**
+	 * Resolves crafting table and 2x2 inventory grid results cleanly without collisions:
+	 * 1) Custom CivilCraft recipes that use custom ingredients or >1 count per slot take priority over vanilla.
+	 * 2) Otherwise any matching non-CivilCraft vanilla recipe (e.g. iron helmet, copper pickaxe) is resolved so
+	 *    shapeless recipe-book mirror files (like enchanted_iron) never block vanilla crafts when crafting manually.
+	 */
+	public static void fixResult(AbstractContainerMenu menu, ServerLevel level, ServerPlayer player, CraftingContainer craft, ResultContainer result) {
+		ItemStack shown = result.getItem(0);
+		CraftingInput input = craft.asCraftInput();
+		Recipe.Match customMatch = match(player, craft);
+		RecipeHolder<CraftingRecipe> vanillaHolder = findVanillaRecipe(level, input);
+
+		ItemStack out = ItemStack.EMPTY;
+		if (customMatch != null && (isDistinctCustom(customMatch) || vanillaHolder == null)) {
+			out = CustomItems.resolve(customMatch.recipe().result(), customMatch.recipe().resultCount());
+		} else if (vanillaHolder != null) {
+			ItemStack assembled = vanillaHolder.value().assemble(input);
+			if (assembled.isItemEnabled(level.enabledFeatures()) && result.setRecipeUsed(player, vanillaHolder)) {
+				out = assembled;
+			}
+		} else if (TAKING.get() == null) {
 			String hint = mismatchHint(player, craft);
 			if (hint != null) {
 				Txt.actionBar(player, hint);
 			}
 		}
+
 		if (ItemStack.matches(out, shown)) {
 			return;
 		}
 		result.setItem(0, out);
 		menu.setRemoteSlot(0, out);
 		player.connection.send(new ClientboundContainerSetSlotPacket(menu.containerId, menu.incrementStateId(), 0, out));
+	}
+
+	/** Finds the first matching non-CivilCraft vanilla crafting recipe for the given crafting input. */
+	static @Nullable RecipeHolder<CraftingRecipe> findVanillaRecipe(ServerLevel level, CraftingInput input) {
+		if (input.isEmpty()) {
+			return null;
+		}
+		var map = ((RecipeManagerAccessor) level.getServer().getRecipeManager()).civilcraft$recipes();
+		return map.getRecipesFor(RecipeType.CRAFTING, input, level)
+			.filter(holder -> !CivilCraft.MOD_ID.equals(holder.id().identifier().getNamespace()))
+			.findFirst()
+			.orElse(null);
+	}
+
+	/** True if this custom recipe uses any custom ingredient or requires more than 1 item in any slot. */
+	static boolean isDistinctCustom(Recipe.Match match) {
+		for (Recipe.Ingredient ing : match.recipe().ingredients()) {
+			if (ing.count() > 1 || !ing.id().startsWith("minecraft:")) {
+				return true;
+			}
+		}
+		return false;
+	}
+
+	/** Public mismatch hint helper for both Crafting Table and {@link CraftMenu}. */
+	static @Nullable String mismatchHintForGrid(ServerPlayer player, ItemStack[] grid) {
+		Recipe.Match matched = Recipes.matching(Station.GRID, grid);
+		if (matched != null && !Gates.open(player, matched.recipe())) {
+			String locked = firstLockedGate(player, matched.recipe());
+			return locked == null ? null : "&c" + displayName(matched.recipe().result()) + " locked: &f" + locked;
+		}
+		ItemStack[] inflated = new ItemStack[grid.length];
+		boolean anyNonEmpty = false;
+		for (int i = 0; i < grid.length; i++) {
+			if (grid[i].isEmpty()) {
+				inflated[i] = ItemStack.EMPTY;
+			} else {
+				anyNonEmpty = true;
+				inflated[i] = grid[i].copyWithCount(64);
+			}
+		}
+		if (!anyNonEmpty) {
+			return null;
+		}
+		Recipe.Match shapeOnly = Recipes.matching(Station.GRID, inflated);
+		if (shapeOnly == null) {
+			return null;
+		}
+		Recipe recipe = shapeOnly.recipe();
+		for (int slot = 0; slot < shapeOnly.need().length; slot++) {
+			int need = shapeOnly.need()[slot];
+			if (need > 0 && grid[slot].getCount() < need) {
+				return "&e" + displayName(recipe.result()) + " &7needs &f" + need + "x " + displayName(CustomItems.idOf(grid[slot]))
+					+ " &7in that slot (have &c" + grid[slot].getCount() + "&7)";
+			}
+		}
+		return null;
 	}
 
 	/** Start of taking the result: remembers what each slot owes when it is one of ours. */
@@ -155,7 +268,13 @@ public final class TableCrafting {
 
 		int maxCrafts = maxCraftsFrom(layout, available);
 		if (maxCrafts < 1) {
-			clearGridToInventory(craft, inventory);
+			List<ItemStack> returned = clearGridToInventory(craft, inventory);
+			for (ItemStack extra : returned) {
+				if (!extra.isEmpty()) {
+					inventory.placeItemBackInInventory(extra, Prediction.SERVER_ONLY);
+				}
+			}
+			inventory.setChanged();
 			if (player != null) {
 				Txt.actionBar(player, missingMessage(recipe, available));
 			}
@@ -187,6 +306,11 @@ public final class TableCrafting {
 			}
 		}
 		return RecipeBookMenu.PostPlaceAction.NOTHING;
+	}
+
+	/** Whether this vanilla recipe-book holder corresponds to a registered CivilCraft grid recipe. */
+	public static boolean hasBookRecipe(RecipeHolder<?> holder) {
+		return findBookRecipe(holder.id().identifier().getPath()) != null;
 	}
 
 	/** Matches the filename convention emitted by {@code RecipeBookFilesTest} ({@code id}, {@code id_2}, ...). */
@@ -263,7 +387,8 @@ public final class TableCrafting {
 			if (stack.isEmpty()) {
 				continue;
 			}
-			if (!inventory.add(stack) && !stack.isEmpty()) {
+			inventory.add(stack);
+			if (!stack.isEmpty()) {
 				leftovers.add(stack);
 			}
 		}
@@ -329,49 +454,11 @@ public final class TableCrafting {
 	}
 
 	private static @Nullable String mismatchHint(ServerPlayer player, CraftingContainer craft) {
-		ItemStack[] grid = to3x3(craft);
-		// 1. Check if counts match but a gate is locked.
-		Recipe.Match matched = Recipes.matching(Station.GRID, grid);
-		if (matched != null && !Gates.open(player, matched.recipe())) {
-			String locked = firstLockedGate(player, matched.recipe());
-			return locked == null ? null : "&c" + displayName(matched.recipe().result()) + " locked: &f" + locked;
-		}
-		// 2. Check if the player placed the exact right item types/shape with counts too low (e.g. 1 wheat instead of 32).
-		ItemStack[] inflated = new ItemStack[grid.length];
-		boolean anyNonEmpty = false;
-		for (int i = 0; i < grid.length; i++) {
-			if (grid[i].isEmpty()) {
-				inflated[i] = ItemStack.EMPTY;
-			} else {
-				anyNonEmpty = true;
-				inflated[i] = grid[i].copyWithCount(64);
-			}
-		}
-		if (!anyNonEmpty) {
-			return null;
-		}
-		Recipe.Match shapeOnly = Recipes.matching(Station.GRID, inflated);
-		if (shapeOnly == null) {
-			return null;
-		}
-		Recipe recipe = shapeOnly.recipe();
-		for (int slot = 0; slot < shapeOnly.need().length; slot++) {
-			int need = shapeOnly.need()[slot];
-			if (need > 0 && grid[slot].getCount() < need) {
-				return "&e" + displayName(recipe.result()) + " &7needs &f" + need + "x " + displayName(CustomItems.idOf(grid[slot]))
-					+ " &7in that slot (have &c" + grid[slot].getCount() + "&7)";
-			}
-		}
-		return null;
+		return mismatchHintForGrid(player, to3x3(craft));
 	}
 
 	private static @Nullable String firstLockedGate(ServerPlayer player, Recipe recipe) {
-		for (Recipe.Gate gate : recipe.gates()) {
-			if (!Gates.open(player, gate)) {
-				return Gates.describe(gate);
-			}
-		}
-		return null;
+		return Gates.firstFailure(player, recipe);
 	}
 
 	private static String displayName(@Nullable String id) {
@@ -395,7 +482,6 @@ public final class TableCrafting {
 	}
 
 	private static Recipe.@Nullable Match match(ServerPlayer player, CraftingContainer craft) {
-		Recipe.Match match = Recipes.matching(Station.GRID, to3x3(craft));
-		return match != null && Gates.open(player, match.recipe()) ? match : null;
+		return Recipes.matchingFor(Station.GRID, to3x3(craft), recipe -> Gates.open(player, recipe));
 	}
 }

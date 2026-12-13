@@ -25,6 +25,7 @@ public final class Strike {
 	private double flat;
 	private double percent;
 	private double multiplier = 1;
+	private double defensePierce;
 	private @Nullable DamageSource source;
 	private double absorbLeft = 1;
 	private @Nullable Runnable absorbed;
@@ -87,6 +88,17 @@ public final class Strike {
 	/** Separate multiplier: "x1.5 against undead", or below 1 to reduce the hit. */
 	public void multiply(double factorToApply) {
 		multiplier *= factorToApply;
+	}
+
+	/** Ignores a fraction (0..0.85) of the victim's Defense on this hit. */
+	public void addDefensePierce(double fraction) {
+		if (fraction > 0) {
+			defensePierce = Math.min(0.85, defensePierce + fraction);
+		}
+	}
+
+	public double defensePierce() {
+		return defensePierce;
 	}
 
 	/** True while nothing has cut this hit to nothing yet, so a block would have something to block. */

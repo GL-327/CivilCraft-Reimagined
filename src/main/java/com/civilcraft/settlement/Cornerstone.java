@@ -92,23 +92,31 @@ final class Cornerstone {
 
 		UseBlockCallback.EVENT.register(Cornerstone::place);
 
-		// Ahead of the station's own handler, which refuses every break: the Mayor's sneak + break asks to disband instead.
+		// Ahead of the station's own handler, which refuses every break: the Mayor's sneak + break picks up the Cornerstone for FREE.
 		PlayerBlockBreakEvents.BEFORE.addPhaseOrdering(EARLY, Event.DEFAULT_PHASE);
 		PlayerBlockBreakEvents.BEFORE.register(EARLY, (level, player, pos, state, blockEntity) -> {
-			if (!(player instanceof ServerPlayer sp) || !(level instanceof ServerLevel serverLevel) || Perms.isAdmin(sp)) {
+			if (!(player instanceof ServerPlayer sp) || !(level instanceof ServerLevel serverLevel)) {
 				return true;
 			}
 			Station station = Stations.at(serverLevel, pos);
 			if (station == null || !station.type.equals(type.id())) {
 				return true;
 			}
+			if (Perms.isAdmin(sp) && (sp.isCreative() || Protection.isBypassing(sp))) {
+				return true;
+			}
 			Settlement settlement = Settlements.byId(station.get(OWNER_KEY));
 			if (settlement != null && settlement.role(sp.getUUID()) == Role.MAYOR && sp.isShiftKeyDown()) {
-				askToDisband(sp, settlement);
+				String problem = Settlements.beginRelocate(settlement, sp);
+				if (problem != null) {
+					Txt.actionBar(sp, "&c" + problem);
+				} else {
+					Txt.actionBar(sp, "&aCornerstone picked up for free! Place it at your new site.");
+				}
 			} else if (settlement != null && settlement.role(sp.getUUID()) == Role.MAYOR) {
-				Txt.actionBar(sp, "&7Sneak + break to disband " + settlement.name);
+				Txt.actionBar(sp, "&7Sneak + break to pick up & move for free (or /town disband)");
 			} else {
-				Txt.actionBar(sp, "&cOnly the Mayor can disband a settlement.");
+				Txt.actionBar(sp, "&cOnly the Mayor can move this Cornerstone.");
 			}
 			return false;
 		});
@@ -146,6 +154,24 @@ final class Cornerstone {
 			return InteractionResult.PASS;
 		}
 		BlockPos target = clicked.canBeReplaced() ? hit.getBlockPos() : hit.getBlockPos().relative(hit.getDirection());
+		// If the player is relocating an existing settlement, place it immediately for FREE (preserving everything!).
+		Settlement own = Settlements.of(sp.getUUID());
+		if (own != null && own.relocating && own.role(sp.getUUID()) == Role.MAYOR) {
+			String problem = relocateProblem(sp, serverLevel, target, own);
+			if (problem != null) {
+				Txt.actionBar(sp, "&c" + problem);
+				return InteractionResult.SUCCESS;
+			}
+			sp.getMainHandItem().shrink(1);
+			Settlements.finishRelocate(own, sp, serverLevel, target);
+			Station station = Stations.place(type, serverLevel, target, sp.getDirection().getOpposite(), null);
+			station.put(OWNER_KEY, own.id);
+			Vec3 at = Vec3.atCenterOf(target);
+			Sfx.burst(serverLevel, at.add(0, 1, 0), ParticleTypes.END_ROD, 35, 0.25);
+			Sfx.play(serverLevel, at, SoundEvents.BEACON_ACTIVATE, 1f, 1.2f);
+			Txt.send(sp, "&aMoved &f" + own.name + " &afor free! Your claim, members, tier and treasury were kept.");
+			return InteractionResult.SUCCESS;
+		}
 		String problem = placementProblem(sp, serverLevel, target);
 		if (problem != null) {
 			Txt.actionBar(sp, "&c" + problem);
@@ -153,6 +179,23 @@ final class Cornerstone {
 		}
 		TextInput.ask(sp, "&8Name your settlement", "", name -> found(sp, serverLevel, target, name));
 		return InteractionResult.SUCCESS;
+	}
+
+	private static @Nullable String relocateProblem(ServerPlayer player, ServerLevel level, BlockPos target, Settlement own) {
+		if (!level.getBlockState(target).canBeReplaced() || Stations.at(level, target) != null) {
+			return "There is no room for it there.";
+		}
+		BlockPos spawn = Capitol.center();
+		double spawnDistance = Math.hypot(target.getX() - spawn.getX(), target.getZ() - spawn.getZ());
+		String problem = Settlements.foundingProblem(level.dimension() == Level.OVERWORLD, spawnDistance,
+			Settlements.nearestDistanceExcluding(level.dimension(), target, own.id), false);
+		if (problem != null) {
+			return problem;
+		}
+		if (!Protection.allow(player, Protection.Action.PLACE, target)) {
+			return "You cannot build here.";
+		}
+		return null;
 	}
 
 	private static @Nullable String placementProblem(ServerPlayer player, ServerLevel level, BlockPos target) {

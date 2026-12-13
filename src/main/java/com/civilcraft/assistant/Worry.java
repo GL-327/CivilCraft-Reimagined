@@ -153,7 +153,7 @@ final class Worry {
 
 	private static void scan() {
 		for (ServerPlayer player : Tasks.server().getPlayerList().getPlayers()) {
-			if (player.isCreative() || player.isSpectator() || !player.isAlive()) {
+			if (!Rest.awake(player) || player.isCreative() || player.isSpectator() || !player.isAlive()) {
 				continue;
 			}
 			if (!Tips.enabled(player) || Reboot.active(player) || Assistant.silenced(player)) {

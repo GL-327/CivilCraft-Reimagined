@@ -143,7 +143,7 @@ public final class CustomItems {
 	}
 
 	/** "civilcraft:x" and "x" are the same custom item; any other namespace is returned unchanged. */
-	static String canonical(String id) {
+	public static String canonical(String id) {
 		return id.startsWith(CivilCraft.MOD_ID + ":") ? id.substring(CivilCraft.MOD_ID.length() + 1) : id;
 	}
 

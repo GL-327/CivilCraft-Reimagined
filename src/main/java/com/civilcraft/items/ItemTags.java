@@ -36,7 +36,20 @@ public final class ItemTags {
 		fixed("Powered field armour | DRIUS fitted", "drius_helm");
 		fixed("Salvage | Division 13 issue", "division_scrap");
 		fixed("Field intelligence core | DRIUS", "drius_core", "drius_core_fragment");
-		fixed("Site material | Grade I", "feral_essence", "feral_heart");
+		fixed("Site material | Grade I", "feral_essence", "feral_heart",
+			"tainted_marrow", "chitin_plate", "spectral_dust", "ember_cinder", "void_sinew",
+			"frost_shard", "blast_core", "raider_steel", "abyssal_scale", "withered_heart",
+			"storm_core", "apex_fang", "primal_ichor", "feral_crystal");
+		fixed("Field-forged kit | Wild salvage",
+			"grappling_hook", "stride_boots", "riftstep_blade", "skyglider_cloak", "hookshot_launcher",
+			"marrow_spear", "chitin_fang_dagger", "cinder_halberd", "frostbite_bow", "blast_hammer",
+			"stormcaller_staff", "abyssal_trident_spear", "withered_greatsword",
+			"chitin_brawler", "spectral_arcanist", "raider_bulwark");
+		fixed("Outstation equipment | Automated unit",
+			"field_waystone",
+			"mining_minion", "farming_minion", "foraging_minion", "fishing_minion", "combat_minion",
+			"mob_spawner_zombie", "mob_spawner_skeleton", "mob_spawner_spider", "mob_spawner_creeper",
+			"mob_spawner_enderman", "mob_spawner_blaze", "mob_spawner_slime", "mob_spawner_piglin");
 		fixed("Anomalous biological sample | Aquatic", "brine_scale", "abyssal_ink");
 		fixed("Anomalous biological sample | Thermal", "magma_scale", "molten_fin");
 		fixed("Anomalous residue | Unclassified, large", "colossus_heartrock", "gale_eye", "wyrm_cinder_heart", "colossus", "galeshear_bow", "gale_staff", "cinderwake_greatsword");

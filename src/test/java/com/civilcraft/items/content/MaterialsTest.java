@@ -45,9 +45,9 @@ class MaterialsTest {
 	}
 
 	@Test
-	void everyMaterialIsRegisteredOnceAndTheCountIs76() {
-		assertEquals(76, materials.size());
-		assertEquals(76, materials.stream().map(CustomItem::id).distinct().count());
+	void everyMaterialIsRegisteredOnceAndTheCountIs90() {
+		assertEquals(90, materials.size());
+		assertEquals(90, materials.stream().map(CustomItem::id).distinct().count());
 		assertEquals(20, materials.stream().filter(item -> item.id().startsWith("enchanted_")).count());
 		assertEquals(5, materials.stream().filter(item -> item.id().startsWith("refined_")).count());
 	}
@@ -73,7 +73,8 @@ class MaterialsTest {
 			assertEquals(1, recipes.size(), material.id());
 			List<Recipe.Ingredient> ingredients = recipes.get(0).ingredients();
 			assertEquals(5, ingredients.size(), material.id());
-			ingredients.forEach(ingredient -> assertEquals(32, ingredient.count(), material.id()));
+			int expected = material.id().equals("enchanted_ender_pearl") ? 16 : 32;
+			ingredients.forEach(ingredient -> assertEquals(expected, ingredient.count(), material.id()));
 		}
 	}
 

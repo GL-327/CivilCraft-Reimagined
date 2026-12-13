@@ -407,22 +407,10 @@ public final class Rift {
 		}
 	}
 
-	/** A tall torn portal of tinted panes, a ground glyph and drifting shards, all packet-only displays. */
+	/** A tall torn portal of tinted panes, terrain-rooted obsidian spires and boundary stones, all packet-only displays. */
 	private void buildPortal() {
-		portal = Scene.at(level, centre).budget(SceneVfx.Kind.ESSENTIAL, 14);
-		var pane = Displays.fullBright(Displays.block(Displays.glass(type.colour), Xf.at(0, 0, 0).scale(4.2f, 7f, 0.3f).centered().move(0, 3.6, 0)));
-		portal.add(pane);
-		for (int i = 0; i < 4; i++) {
-			float lean = (i - 1.5f) * 9;
-			portal.add(Displays.fullBright(Displays.block(Blocks.CRYING_OBSIDIAN.defaultBlockState(),
-				Xf.at(0, 0, 0).scale(0.4f, 8f - i, 0.4f).rotZ(lean).centered().move((i - 1.5) * 1.6, 3.8, 0))));
-		}
-		portal.add(Displays.fullBright(Displays.block(Displays.concrete(type.colour), Xf.at(0, 0, 0).scale(10f, 0.05f, 10f).centered().move(0, 0.03, 0))));
-		portal.add(Displays.fullBright(Displays.block(Blocks.OBSIDIAN.defaultBlockState(), Xf.at(0, 0, 0).scale(10.6f, 0.04f, 10.6f).centered().move(0, 0.01, 0))));
-		portal.every(20, () -> {
-			Sfx.circle(level, centre.add(0, 0.2, 0), 5, ParticleTypes.PORTAL, 24);
-			Sfx.burst(level, centre.add(0, 4, 0), ParticleTypes.REVERSE_PORTAL, 8, 0.3);
-		});
+		portal = Scene.at(level, centre).budget(SceneVfx.Kind.ESSENTIAL, 20);
+		com.civilcraft.world.tunnel.run.Gateway.build(portal, type.colour, 1.0f);
 		portal.start();
 	}
 

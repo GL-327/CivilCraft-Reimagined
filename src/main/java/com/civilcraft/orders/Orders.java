@@ -119,12 +119,31 @@ public final class Orders {
 		}));
 		ServerLifecycleEvents.SERVER_STARTED.register(server -> Tasks.every(CHECK_TICKS, Orders::checkDay));
 		Sidebar.addLine(SIDEBAR_ORDER, Orders::sidebar);
-		MainMenu.add(HUB_ORDER, Icon.of(Items.MAP).name(COLOUR + "Work Orders").lore("&7Three jobs a day", "&7from the site"), OrdersMenu::open);
-		CommandRegistrationCallback.EVENT.register((dispatcher, buildContext, selection) ->
-			dispatcher.register(Commands.literal("orders").executes(context -> {
-				OrdersMenu.open(context.getSource().getPlayerOrException());
-				return 1;
-			})));
+		MainMenu.add(HUB_ORDER, Icon.of(Items.MAP).name(COLOUR + "Daily Quests &7(/quests)").lore("&7Three daily skill-XP quests", "&7(Mining, Combat, Farming, Craft)"), OrdersMenu::open);
+		// Capitol Quest NPCs standing inside the Capitol Quest Wing!
+		com.civilcraft.world.station.StationTypes.register(com.civilcraft.world.station.StationType.of("quest_master", "&eQuest Master")
+			.npc(net.minecraft.world.entity.npc.villager.VillagerProfession.CARTOGRAPHER)
+			.prompt("Daily Quests")
+			.dress((host, station) -> com.civilcraft.world.station.Dressing.label(host, 2.5, List.of(Txt.of("&e&lQuest Master"), Txt.of("&7Daily Skill Quests & Milestones"))))
+			.onUse((player, station) -> OrdersMenu.open(player)));
+		com.civilcraft.world.station.StationTypes.register(com.civilcraft.world.station.StationType.of("mining_foreman", "&7Mining Foreman")
+			.npc(net.minecraft.world.entity.npc.villager.VillagerProfession.TOOLSMITH)
+			.prompt("Mining Quests")
+			.dress((host, station) -> com.civilcraft.world.station.Dressing.label(host, 2.5, List.of(Txt.of("&7&lMining Foreman"), Txt.of("&8Mining Quests & Buffs"))))
+			.onUse((player, station) -> OrdersMenu.open(player)));
+		com.civilcraft.world.station.StationTypes.register(com.civilcraft.world.station.StationType.of("combat_instructor", "&cCombat Instructor")
+			.npc(net.minecraft.world.entity.npc.villager.VillagerProfession.WEAPONSMITH)
+			.prompt("Combat Quests")
+			.dress((host, station) -> com.civilcraft.world.station.Dressing.label(host, 2.5, List.of(Txt.of("&c&lCombat Instructor"), Txt.of("&8Combat Quests & Sidequests"))))
+			.onUse((player, station) -> com.civilcraft.achievements.Achievements.openMenu(player)));
+		CommandRegistrationCallback.EVENT.register((dispatcher, buildContext, selection) -> {
+			for (String cmd : new String[] {"orders", "quests", "quest", "daily", "dailies"}) {
+				dispatcher.register(Commands.literal(cmd).executes(context -> {
+					OrdersMenu.open(context.getSource().getPlayerOrException());
+					return 1;
+				}));
+			}
+		});
 	}
 
 	/** Today's order day. */
@@ -254,6 +273,7 @@ public final class Orders {
 			Skills.addXp(player, skill, order.xp);
 			xpText = " &8| " + String.format("&#%06x", skill.color) + "+" + Txt.num(order.xp) + " " + skill.displayName + " XP";
 		}
+		com.civilcraft.achievements.Achievements.onDailyQuestCompleted(player);
 		Txt.send(player, COLOUR + "Order done: &f" + order.title + " &8| &6+" + Txt.num(paid) + " coins" + xpText);
 		Sfx.play(player.level(), player.position(), SoundEvents.PLAYER_LEVELUP, 0.5f, 1.6f);
 		if (book.claimDay(book.day)) {

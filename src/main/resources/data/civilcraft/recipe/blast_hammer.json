@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "ABA",
+    "ABA",
+    " C "
+  ],
+  "key": {
+    "A": "civilcraft:raider_steel",
+    "B": "civilcraft:blast_core",
+    "C": "minecraft:stick"
+  },
+  "result": {
+    "id": "civilcraft:blast_hammer",
+    "count": 1
+  },
+  "show_notification": false
+}

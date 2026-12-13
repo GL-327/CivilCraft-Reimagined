@@ -20,8 +20,8 @@ class MobTiersTest {
 			assertEquals(names.get(t - 1), MobTiers.tier(t).name());
 			assertEquals(hp[t - 1], MobTiers.tier(t).hp(), EPS);
 		}
-		assertEquals(1.2, MobTiers.tier(1).damage(), EPS);
-		assertEquals(8, MobTiers.tier(10).damage(), EPS);
+		assertEquals(1.3, MobTiers.tier(1).damage(), EPS);
+		assertEquals(13, MobTiers.tier(10).damage(), EPS);
 	}
 
 	@Test
@@ -57,7 +57,7 @@ class MobTiersTest {
 		assertEquals(100 * Math.pow(1.09, 11), MobTiers.maxHp(20, 12, 0), 1e-6);
 		assertTrue(MobTiers.levelScale(60) > 100 && MobTiers.levelScale(60) < 250);
 		assertEquals(1, MobTiers.damageScale(1, 0), EPS);
-		assertEquals(1.2, MobTiers.damageScale(1, 1), EPS);
+		assertEquals(1.3, MobTiers.damageScale(1, 1), EPS);
 	}
 
 	@Test

@@ -9,11 +9,15 @@ import com.civilcraft.stats.damage.Damage;
 import com.civilcraft.core.text.Txt;
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
+import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.fabricmc.fabric.api.entity.event.v1.ServerPlayerEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
+import net.minecraft.commands.Commands;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.resources.Identifier;
@@ -98,19 +102,48 @@ public final class Protection {
 
 	private static final List<Entry> RULES = new ArrayList<>();
 	private static final Map<UUID, Long> LAST_MESSAGE = new HashMap<>();
+	/** Admins who explicitly turned on claim bypass via {@code /cca bypass}. Off by default so OPs in survival obey claims. */
+	private static final Set<UUID> BYPASS = new HashSet<>();
 
 	private Protection() {
 	}
 
 	public static void init() {
-		// Ops edit anywhere. Explosions, pistons and spawns have no player so they never reach this rule.
+		// Admins only bypass claims in Creative/Spectator or when /cca bypass is explicitly toggled on.
 		addRule(FIRST, query -> query.player() != null && query.action() != Action.PVP && Perms.isAdmin(query.player())
+			&& (query.player().isCreative() || query.player().isSpectator() || isBypassing(query.player()))
 			? Verdict.ALLOW : Verdict.PASS);
 		ProtectionEvents.init();
 		// Abilities and boss-style hits never pass through the vanilla attack event, so the damage pipeline asks too.
 		Damage.restrictPvp(Protection::allowPvp);
-		ServerPlayerEvents.LEAVE.register(player -> LAST_MESSAGE.remove(player.getUUID()));
-		ServerLifecycleEvents.SERVER_STOPPED.register(server -> LAST_MESSAGE.clear());
+		CommandRegistrationCallback.EVENT.register((dispatcher, buildContext, selection) ->
+			dispatcher.register(Commands.literal("cca").then(Commands.literal("bypass").requires(Perms.admin()).executes(ctx -> {
+				ServerPlayer sp = ctx.getSource().getPlayerOrException();
+				boolean on = toggleBypass(sp);
+				Txt.send(sp, on ? "&eClaim protection bypass &aON&e. You can edit any claim in survival."
+					: "&eClaim protection bypass &cOFF&e. Claims protect blocks normally.");
+				return 1;
+			}))));
+		ServerPlayerEvents.LEAVE.register(player -> {
+			LAST_MESSAGE.remove(player.getUUID());
+			BYPASS.remove(player.getUUID());
+		});
+		ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
+			LAST_MESSAGE.clear();
+			BYPASS.clear();
+		});
+	}
+
+	public static boolean isBypassing(ServerPlayer player) {
+		return BYPASS.contains(player.getUUID());
+	}
+
+	public static boolean toggleBypass(ServerPlayer player) {
+		if (!BYPASS.remove(player.getUUID())) {
+			BYPASS.add(player.getUUID());
+			return true;
+		}
+		return false;
 	}
 
 	/** Lower priority is asked first; rules with the same priority are asked in the order they were added. */

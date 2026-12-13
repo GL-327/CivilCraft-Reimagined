@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    " AB",
+    " BA",
+    "C  "
+  ],
+  "key": {
+    "A": "civilcraft:primal_ichor",
+    "B": "civilcraft:abyssal_scale",
+    "C": "civilcraft:marrow_spear"
+  },
+  "result": {
+    "id": "civilcraft:abyssal_trident_spear",
+    "count": 1
+  },
+  "show_notification": false
+}

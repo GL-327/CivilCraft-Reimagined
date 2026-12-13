@@ -4,16 +4,17 @@ import com.civilcraft.stats.damage.Damage;
 import com.llamalad7.mixinextras.sugar.Share;
 import com.llamalad7.mixinextras.sugar.ref.LocalRef;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.player.Player;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 /**
- * Captures the swing for the length of {@code Player.attack}. The attack strength has to be read at the head:
- * {@code attack} calls {@code onAttack()}, which resets the cooldown before the target is hurt. The target tells
- * the primary hit apart from vanilla's sweep hits, which reuse the same damage source.
+ * Captures the swing for the length of {@code Player.attack} and {@code Player.stabAttack} (spears), and allows
+ * eating food even when the hunger bar is pinned full so food can grant its small HP heal.
  */
 @Mixin(Player.class)
 abstract class PlayerMixin {
@@ -21,7 +22,7 @@ abstract class PlayerMixin {
 	private void civilcraft$beginSwing(Entity target, CallbackInfo ci, @Share("swing") LocalRef<Damage.Swing> previous) {
 		Player self = (Player) (Object) this;
 		if (!self.level().isClientSide()) {
-			previous.set(Damage.beginSwing(self, target));
+			previous.set(Damage.beginSwing(self, target, false));
 		}
 	}
 
@@ -30,5 +31,28 @@ abstract class PlayerMixin {
 		if (!((Player) (Object) this).level().isClientSide()) {
 			Damage.endSwing(previous.get());
 		}
+	}
+
+	@Inject(method = "stabAttack", at = @At("HEAD"))
+	private void civilcraft$beginSpearStab(EquipmentSlot slot, Entity target, float baseDamage, boolean dealsDamage,
+		boolean dealsKnockback, boolean dismounts, CallbackInfoReturnable<Boolean> cir, @Share("spearSwing") LocalRef<Damage.Swing> previous) {
+		Player self = (Player) (Object) this;
+		if (!self.level().isClientSide()) {
+			boolean charging = self.isUsingItem() && self.getUsedItemHand().asEquipmentSlot() == slot;
+			previous.set(Damage.beginSwing(self, target, charging));
+		}
+	}
+
+	@Inject(method = "stabAttack", at = @At("RETURN"))
+	private void civilcraft$endSpearStab(EquipmentSlot slot, Entity target, float baseDamage, boolean dealsDamage,
+		boolean dealsKnockback, boolean dismounts, CallbackInfoReturnable<Boolean> cir, @Share("spearSwing") LocalRef<Damage.Swing> previous) {
+		if (!((Player) (Object) this).level().isClientSide()) {
+			Damage.endSwing(previous.get());
+		}
+	}
+
+	@Inject(method = "canEat", at = @At("HEAD"), cancellable = true)
+	private void civilcraft$alwaysCanEat(boolean canAlwaysEat, CallbackInfoReturnable<Boolean> cir) {
+		cir.setReturnValue(true);
 	}
 }

@@ -1,13 +1,17 @@
 package com.civilcraft.stats;
 
 import com.civilcraft.core.Tasks;
+import com.civilcraft.skills.Perk;
+import com.civilcraft.skills.Perks;
 import com.civilcraft.stats.damage.Damage;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.food.FoodProperties;
 
 /**
  * There is no hunger. The food bar is held full with no saturation, which leaves vanilla's slow natural healing as the base
- * (about 1.25% of max health a second). Health Regen adds to it: every 100 doubles the base.
+ * (about 1.25% of max health a second). Health Regen adds to it: every 100 doubles the base. Eating food restores a small
+ * amount of HP instead of hunger.
  */
 public final class Fed {
 	private static final int FULL = 20;
@@ -34,6 +38,29 @@ public final class Fed {
 				}
 			}
 		}
+	}
+
+	/** Share of max HP restored by eating this food (slight heal: ~1% for snacks up to ~11% for steaks/feasts). */
+	public static double foodHealShare(FoodProperties food) {
+		double share = 0.008 * Math.max(0, food.nutrition()) + 0.003 * Math.max(0, food.saturation());
+		return Math.clamp(share, 0.01, 0.12);
+	}
+
+	/** HP restored when {@code player} eats {@code food}, including Iron Stomach. */
+	public static double foodHealAmount(double maxHp, FoodProperties food, boolean ironStomach) {
+		double base = Math.max(2.0, maxHp * foodHealShare(food));
+		return ironStomach ? base * (1 + Perk.IRON_STOMACH.value() / 100.0) : base;
+	}
+
+	/** Called when a player finishes eating food (replaces vanilla hunger/saturation gain). */
+	public static void onEatFood(ServerPlayer player, FoodProperties food) {
+		player.getFoodData().setFoodLevel(FULL);
+		player.getFoodData().setSaturation(0);
+		if (!player.isAlive() || !player.isHurt()) {
+			return;
+		}
+		double heal = foodHealAmount(Vitals.maxHp(player), food, Perks.has(player, Perk.IRON_STOMACH));
+		Damage.heal(player, heal);
 	}
 
 	/** What Health Regen heals each second on top of the base, in health points. */

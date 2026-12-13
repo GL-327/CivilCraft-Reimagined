@@ -1,0 +1,129 @@
+package com.civilcraft.research;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import com.civilcraft.items.CustomItems;
+import com.civilcraft.items.Recipe;
+import com.civilcraft.items.Recipes;
+import com.civilcraft.items.TestItems;
+import com.civilcraft.items.content.ItemContent;
+import com.civilcraft.items.enchant.CustomEnchantsMenu;
+import com.civilcraft.items.enchant.Enchant;
+import com.civilcraft.items.enchant.Enchants;
+import java.util.HashSet;
+import java.util.Set;
+import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.Test;
+
+class ResearchAndEnchantsCodexTest {
+	@BeforeAll
+	static void setup() {
+		TestItems.bootstrap();
+		TestItems.reset();
+		ItemContent.registerAll();
+	}
+
+	@Test
+	void freshPlayersStartWithOnlyFourStarterRecipesAndEveryOtherRecipeMapsToANode() {
+		assertEquals(4, ResearchTree.STARTER_ITEMS.size());
+		int starterRecipes = 0;
+		int gatedRecipes = 0;
+		for (Recipe recipe : Recipes.all()) {
+			ResearchNode node = ResearchTree.nodeFor(recipe);
+			if (node == null) {
+				assertTrue(ResearchTree.STARTER_ITEMS.contains(recipe.result()) || recipe.result().startsWith("minecraft:"),
+					"Unexpected ungated recipe: " + recipe.result());
+				starterRecipes++;
+			} else {
+				assertNotNull(ResearchTree.get(node.id()), "Unknown node " + node.id());
+				gatedRecipes++;
+			}
+		}
+		assertTrue(starterRecipes <= 6, "Expected very few starter recipes, got " + starterRecipes);
+		assertTrue(gatedRecipes >= 1000, "Expected 1000+ custom recipes gated behind Research Tree, got " + gatedRecipes);
+	}
+
+	@Test
+	void researchTreeIsAValidAcyclicGraphWithValidItemRequirements() {
+		assertEquals(25, ResearchTree.all().size());
+		for (ResearchNode node : ResearchTree.all()) {
+			for (String parentId : node.parents()) {
+				assertNotNull(ResearchTree.get(parentId), node.id() + " references missing parent " + parentId);
+			}
+			// Acyclic check via DFS
+			Set<String> visiting = new HashSet<>();
+			checkAcyclic(node.id(), visiting);
+
+			// Every requirement item (and optional alternative) must exist in Minecraft or CivilCraft!
+			for (ResearchNode.Req req : node.requirements()) {
+				assertTrue(CustomItems.exists(req.itemId()), node.id() + " has unknown requirement item " + req.itemId());
+				if (req.altItemId() != null) {
+					assertTrue(CustomItems.exists(req.altItemId()), node.id() + " has unknown alt item " + req.altItemId());
+				}
+			}
+		}
+	}
+
+	private static void checkAcyclic(String id, Set<String> visiting) {
+		assertTrue(visiting.add(id), "Cycle detected at research node " + id);
+		ResearchNode node = ResearchTree.get(id);
+		if (node != null) {
+			for (String parent : node.parents()) {
+				checkAcyclic(parent, visiting);
+			}
+		}
+		visiting.remove(id);
+	}
+
+	@Test
+	void allSixSpecializationBranchesSplitFromBranchNexus() {
+		int branches = 0;
+		for (ResearchBranch branch : ResearchBranch.values()) {
+			if (!branch.isSpecialization()) {
+				continue;
+			}
+			branches++;
+			var nodes = ResearchTree.byBranch(branch);
+			assertFalse(nodes.isEmpty(), branch + " should have nodes");
+			assertTrue(nodes.getFirst().parents().contains("branch_nexus"),
+				branch + " Tier 1 should branch from branch_nexus");
+		}
+		assertEquals(6, branches);
+		assertNull(ResearchTree.nodeForItem("flint_pick"));
+		assertNotNull(ResearchTree.nodeForItem("andesite_pickaxe"));
+		assertNotNull(ResearchTree.nodeForItem("tempered_pickaxe"));
+		assertNotNull(ResearchTree.nodeForItem("stormcaller_staff"));
+	}
+
+	@Test
+	void customEnchantsCodexCoversEveryCustomRegistryAndVanillaEnchant() {
+		int vanillaCount = 0;
+		int customCount = 0;
+		for (Enchant e : Enchants.all()) {
+			if (e.origin() == Enchant.Origin.VANILLA) {
+				vanillaCount++;
+			} else {
+				customCount++;
+			}
+			for (int lvl = 1; lvl <= e.max(); lvl++) {
+				String desc = CustomEnchantsMenu.describe(e, lvl);
+				assertNotNull(desc, e.id());
+				assertFalse(desc.isBlank(), e.id() + " blank at level " + lvl);
+				assertFalse(desc.contains("\u2014") || desc.contains("\u2013"), e.id() + " has banned dash");
+			}
+		}
+		assertTrue(vanillaCount >= 35, "Expected 35+ vanilla enchants, got " + vanillaCount);
+		assertTrue(customCount >= 50, "Expected 50+ custom/mod enchants, got " + customCount);
+
+		// Spot check vanilla custom-stat explanations
+		assertTrue(CustomEnchantsMenu.describeVanilla("sharpness", 5).contains("+25 Base Damage"));
+		assertTrue(CustomEnchantsMenu.describeVanilla("protection", 4).contains("+24 Defense"));
+		assertTrue(CustomEnchantsMenu.describeVanilla("efficiency", 5).contains("+60 Mining Speed"));
+		assertTrue(CustomEnchantsMenu.describeVanilla("lunge", 3).contains("+12 Base Damage"));
+		assertTrue(CustomEnchantsMenu.describeVanilla("unbreaking", 3).toLowerCase().contains("durability"));
+	}
+}

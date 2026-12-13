@@ -3,6 +3,7 @@ package com.civilcraft.world.protect;
 import com.civilcraft.world.protect.Protection.Action;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.fabricmc.fabric.api.event.Event;
+import net.fabricmc.fabric.api.event.player.AttackBlockCallback;
 import net.fabricmc.fabric.api.event.player.AttackEntityCallback;
 import net.fabricmc.fabric.api.event.player.ItemEvents;
 import net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents;
@@ -11,8 +12,29 @@ import net.fabricmc.fabric.api.event.player.UseEntityCallback;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.tags.BlockTags;
 import net.minecraft.world.Container;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.level.block.BellBlock;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.CakeBlock;
+import net.minecraft.world.level.block.CampfireBlock;
+import net.minecraft.world.level.block.CandleBlock;
+import net.minecraft.world.level.block.ChiseledBookShelfBlock;
+import net.minecraft.world.level.block.ComparatorBlock;
+import net.minecraft.world.level.block.ComposterBlock;
+import net.minecraft.world.level.block.DecoratedPotBlock;
+import net.minecraft.world.level.block.DragonEggBlock;
+import net.minecraft.world.level.block.FlowerPotBlock;
+import net.minecraft.world.level.block.JukeboxBlock;
+import net.minecraft.world.level.block.LecternBlock;
+import net.minecraft.world.level.block.LeverBlock;
+import net.minecraft.world.level.block.NoteBlock;
+import net.minecraft.world.level.block.RepeaterBlock;
+import net.minecraft.world.level.block.RespawnAnchorBlock;
+import net.minecraft.world.level.block.SignBlock;
+import net.minecraft.world.level.block.SweetBerryBushBlock;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.animal.equine.AbstractChestedHorse;
@@ -52,10 +74,27 @@ final class ProtectionEvents {
 		PlayerBlockBreakEvents.BEFORE.register(Protection.PHASE, (level, player, pos, state, blockEntity) ->
 			!(player instanceof ServerPlayer sp) || Protection.allow(sp, Action.BREAK, pos));
 
+		AttackBlockCallback.EVENT.register((player, level, hand, pos, direction) -> {
+			if (player instanceof ServerPlayer sp) {
+				BlockState state = level.getBlockState(pos);
+				BlockPos facePos = pos.relative(direction);
+				if ((state.getBlock() instanceof DragonEggBlock || level.getBlockState(facePos).is(BlockTags.FIRE))
+					&& !Protection.allow(sp, Action.BREAK, state.getBlock() instanceof DragonEggBlock ? pos : facePos)) {
+					return InteractionResult.FAIL;
+				}
+			}
+			return InteractionResult.PASS;
+		});
+
 		UseBlockCallback.EVENT.register(Protection.PHASE, (player, level, hand, hit) -> {
-			if (player instanceof ServerPlayer sp && level.getBlockEntity(hit.getBlockPos()) instanceof Container
-				&& !Protection.allow(sp, Action.CONTAINER, hit.getBlockPos())) {
-				return InteractionResult.FAIL;
+			if (player instanceof ServerPlayer sp) {
+				BlockPos pos = hit.getBlockPos();
+				BlockState state = level.getBlockState(pos);
+				if (level.getBlockEntity(pos) instanceof Container || isProtectedInteract(state)) {
+					if (!Protection.allow(sp, Action.CONTAINER, pos)) {
+						return InteractionResult.FAIL;
+					}
+				}
 			}
 			return InteractionResult.PASS;
 		});
@@ -123,6 +162,21 @@ final class ProtectionEvents {
 			? Protection.allow(player, Action.PLACE, new BlockPlaceContext(context).getClickedPos())
 			: Protection.allow(player, Action.PLACE, clicked) && Protection.allow(player, Action.PLACE, clicked.relative(context.getClickedFace()));
 		return allowed ? null : InteractionResult.FAIL;
+	}
+
+	/** Non-container interactive blocks outsiders must not toggle, eat, pick or grief inside protected land. */
+	private static boolean isProtectedInteract(BlockState state) {
+		var block = state.getBlock();
+		return state.is(BlockTags.DOORS) || state.is(BlockTags.TRAPDOORS) || state.is(BlockTags.FENCE_GATES)
+			|| state.is(BlockTags.BUTTONS) || state.is(BlockTags.BEDS) || state.is(BlockTags.CANDLES)
+			|| state.is(BlockTags.CANDLE_CAKES) || state.is(BlockTags.CAMPFIRES)
+			|| block instanceof LeverBlock || block instanceof SignBlock || block instanceof FlowerPotBlock
+			|| block instanceof CakeBlock || block instanceof RepeaterBlock || block instanceof ComparatorBlock
+			|| block instanceof BellBlock || block instanceof NoteBlock || block instanceof ComposterBlock
+			|| block instanceof LecternBlock || block instanceof SweetBerryBushBlock || block instanceof DragonEggBlock
+			|| block instanceof DecoratedPotBlock || block instanceof JukeboxBlock || block instanceof ChiseledBookShelfBlock
+			|| block instanceof RespawnAnchorBlock || block instanceof CampfireBlock || block instanceof CandleBlock
+			|| state.is(Blocks.DAYLIGHT_DETECTOR) || state.is(Blocks.LODESTONE);
 	}
 
 	/** Only items that alter blocks or place things; anything else (food, tools used as weapons) must keep working. */

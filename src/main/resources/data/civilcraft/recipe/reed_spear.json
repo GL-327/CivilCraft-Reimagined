@@ -2,14 +2,15 @@
   "type": "minecraft:crafting_shaped",
   "category": "equipment",
   "pattern": [
-    "A",
-    "B",
-    "C"
+    " AB",
+    "CD ",
+    "D  "
   ],
   "key": {
-    "A": "minecraft:sugar_cane",
-    "B": "minecraft:bone",
-    "C": "minecraft:string"
+    "A": "minecraft:bone",
+    "B": "minecraft:sugar_cane",
+    "C": "minecraft:string",
+    "D": "minecraft:stick"
   },
   "result": {
     "id": "civilcraft:reed_spear",

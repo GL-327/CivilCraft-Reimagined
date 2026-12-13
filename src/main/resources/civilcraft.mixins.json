@@ -8,10 +8,13 @@
 		"EnderManMixin",
 		"EntityAccessor",
 		"FishingTimersAccessor",
+		"FoodPropertiesMixin",
+		"ItemStackMixin",
 		"LivingEntityMixin",
 		"MobAccessor",
 		"MobMixin",
 		"PlayerMixin",
+		"RecipeManagerAccessor",
 		"ResultSlotMixin",
 		"SonicBoomMixin",
 		"ServerPlayerMixin",
@@ -41,6 +44,7 @@
 		"gather.LivingUseAccessor",
 		"gather.PlayerEnchantMixin",
 		"gather.PotionSlotMixin",
+		"gather.ServerPlayerGameModeMixin",
 		"gather.SplashPotionMixin"
 	],
 	"injectors": {

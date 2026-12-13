@@ -104,7 +104,7 @@ final class Tips {
 
 	private static void scan() {
 		for (ServerPlayer player : Tasks.server().getPlayerList().getPlayers()) {
-			if (!enabled(player) || Reboot.active(player)) {
+			if (!Rest.awake(player) || !enabled(player) || Reboot.active(player)) {
 				continue;
 			}
 			ServerLevel level = player.level();

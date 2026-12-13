@@ -42,6 +42,9 @@ final class OrdersMenu extends Menu {
 		}
 		set(INFO[0], streak(book, today));
 		set(INFO[1], dayBonus(book, today));
+		set(40, Icon.of(Items.NETHER_STAR).name("&6Permanent Stat Sidequests &7(/sidequests)")
+			.lore("&7Complete milestones like mining 100 ores", "&7for permanent Mining Speed, Health & more!", "", "&aClick to open"),
+			() -> com.civilcraft.achievements.Achievements.openMenu(player));
 	}
 
 	private Icon header(OrderBook book) {

@@ -177,8 +177,8 @@ class CatalogTest {
 		assertEquals(4, pieces.size());
 		double health = pieces.stream().mapToDouble(piece -> piece.stats().get(Stat.HEALTH)).sum();
 		double defense = pieces.stream().mapToDouble(piece -> piece.stats().get(Stat.DEFENSE)).sum();
-		assertEquals(150, health);
-		assertEquals(100, defense);
+		assertEquals(181, health);
+		assertEquals(123, defense);
 		assertEquals(0.22, pieces.get(0).stats().get(Stat.DEFENSE) / defense, 0.02);
 		assertEquals(0.32, pieces.get(1).stats().get(Stat.DEFENSE) / defense, 0.02);
 		assertEquals(1, set.bonuses().size());

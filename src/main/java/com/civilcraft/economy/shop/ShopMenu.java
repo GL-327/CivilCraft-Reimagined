@@ -67,9 +67,20 @@ final class ShopMenu extends PagedMenu<Entry> {
 		if (category == null) {
 			lore.add("&8" + entry.category().label);
 		}
-		if (entry.sold()) {
-			long one = Shop.buyCost(entry.buy(), 1, Shop.buyPermille());
-			lore.add("&7Buy " + (entry.per() > 1 ? "&fx" + entry.per() + " " : "") + "&6" + Txt.num(one) + (entry.per() > 1 ? "" : " &8each"));
+		boolean discovered = ItemDiscovery.canBuy(player, entry.id());
+		boolean stackUnlocked = ItemDiscovery.isStackUnlocked(player, entry.id());
+		boolean canBuyEntry = entry.sold() || stackUnlocked;
+		long buyUnit = entry.sold() ? Shop.buyCost(entry.buy(), 1, Shop.buyPermille())
+			: stackUnlocked ? Shop.buyCost(ItemDiscovery.stackUnlockBuyPrice(entry.id()), 1, Shop.buyPermille()) : 0;
+		if (canBuyEntry && discovered) {
+			lore.add("&7Buy " + (entry.sold() && entry.per() > 1 ? "&fx" + entry.per() + " " : "") + "&6" + Txt.num(buyUnit)
+				+ (entry.sold() && entry.per() > 1 ? "" : " &8each") + (stackUnlocked && !entry.sold() ? " &a(10x Stack Unlock)" : ""));
+		} else if (entry.sold()) {
+			lore.add("&cLocked: Make or find 1 first to buy!");
+			lore.add("&8(Base price: " + Txt.num(buyUnit) + " coins)");
+		} else if (ItemDiscovery.canStackUnlock(entry.id())) {
+			int need = ItemDiscovery.stackUnlockCost(entry.id());
+			lore.add("&8Not sold yet &7| &ePay " + need + " to unlock at &6" + Txt.num(ItemDiscovery.stackUnlockBuyPrice(entry.id())));
 		} else {
 			lore.add("&8Not for sale");
 		}
@@ -89,8 +100,10 @@ final class ShopMenu extends PagedMenu<Entry> {
 			lore.add("&8Not bought");
 		}
 		lore.add("");
-		if (entry.sold()) {
-			lore.add("&eClick: buy " + (entry.per() > 1 ? "x" + entry.per() : "1") + " &8| &eShift: a stack");
+		if (canBuyEntry && discovered) {
+			lore.add("&eClick: buy " + (entry.sold() && entry.per() > 1 ? "x" + entry.per() : "1") + " &8| &eShift: a stack");
+		} else if (!entry.sold() && ItemDiscovery.canStackUnlock(entry.id())) {
+			lore.add("&eLeft click: turn in full stack to unlock buying");
 		}
 		if (unit > 0) {
 			lore.add("&eRight click: sell 1 &8| &eShift: a stack");
@@ -124,11 +137,34 @@ final class ShopMenu extends PagedMenu<Entry> {
 		set(2, Icon.of(Items.REDSTONE_LAMP).name("&dChip tweaks").lore("&7Small changes to your chip", "&7that last until you fall."), () -> new ChipMenu(player).open());
 		set(4, Icon.of(Items.GOLD_INGOT).name("&6Purse &f" + Txt.num(Coins.purse(player.getUUID()))));
 		set(6, Icon.of(Items.HOPPER).name("&aHand in goods").lore("&7Put goods in a crate", "&7and sell them in one go.", "&8Also /sell"), () -> SellMenu.open(player));
+		set(45, Icon.of(Items.ARROW).name("&7Back to Market"), () -> MarketMenu.open(player));
 	}
 
 	private void buy(Entry entry, boolean stack) {
 		if (!entry.sold()) {
+			if (ItemDiscovery.isStackUnlocked(player, entry.id())) {
+				int count = stack ? CustomItems.resolve(entry.id(), 1).getMaxStackSize() : 1;
+				Shop.Bought bought = ItemDiscovery.buyStackUnlocked(player, entry.id(), count);
+				if (bought.error() != null) {
+					Selling.fail(player, bought.error());
+					return;
+				}
+				Txt.send(player, "&aBought &f" + Txt.num(bought.items()) + " " + Selling.name(entry.id()) + " &afor &6" + Txt.num(bought.paid()) + "&a.");
+				Sfx.play(player.level(), player.position(), SoundEvents.ITEM_PICKUP, 0.6f, 1.2f);
+				return;
+			}
+			if (ItemDiscovery.canStackUnlock(entry.id())) {
+				String err = ItemDiscovery.unlockWithStack(player, entry.id());
+				if (err != null) {
+					Selling.fail(player, err);
+				}
+				return;
+			}
 			Selling.fail(player, "The stores do not sell that.");
+			return;
+		}
+		if (!ItemDiscovery.canBuy(player, entry.id())) {
+			Selling.fail(player, "Make or find 1 " + Selling.name(entry.id()) + " first to unlock buying it!");
 			return;
 		}
 		int packs = stack ? Math.max(1, CustomItems.resolve(entry.id(), 1).getMaxStackSize() / entry.per()) : 1;

@@ -106,10 +106,14 @@ public final class Gathering {
 			begin(player, pos, state);
 			return true;
 		});
-		PlayerBlockBreakEvents.AFTER.register((level, player, pos, state, blockEntity) -> pending = null);
-		PlayerBlockBreakEvents.CANCELED.register((level, player, pos, state, blockEntity) -> pending = null);
+		PlayerBlockBreakEvents.CANCELED.register((level, player, pos, state, blockEntity) -> clearPending());
 		LootTableEvents.MODIFY_DROPS.register(Gathering::onDrops);
 		Fishing.init();
+	}
+
+	/** Clears the active block-break context once destroyBlock completes. */
+	public static void clearPending() {
+		pending = null;
 	}
 
 	/** Extra fortune points a source grants on a particular harvest, on top of the player's fortune stat. */

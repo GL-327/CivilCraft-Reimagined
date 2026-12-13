@@ -29,7 +29,18 @@ final class CapitolCommand {
 		CommandRegistrationCallback.EVENT.register((dispatcher, context, selection) -> dispatcher.register(Commands.literal("cca")
 			.then(Commands.literal("capitol").requires(Perms.admin())
 				.then(Commands.literal("set").executes(c -> set(c.getSource())))
+				.then(Commands.literal("build").executes(c -> build(c.getSource())))
 				.then(Commands.literal("kit").executes(c -> kit(c.getSource()))))));
+	}
+
+	private static int build(CommandSourceStack source) {
+		ServerLevel level = source.getServer().overworld();
+		BlockPos centre = Capitol.center();
+		int placed = CapitolBuilder.build(level, centre);
+		Capitol.markBuilt();
+		source.sendSuccess(() -> Component.literal("Built biome-adaptive Capitol Hall at " + centre.toShortString()
+			+ " and placed " + placed + " NPCs & stations inside!"), true);
+		return 1;
 	}
 
 	private static int set(CommandSourceStack source) throws CommandSyntaxException {
@@ -42,9 +53,14 @@ final class CapitolCommand {
 		return 1;
 	}
 
-	/** One of every admin station on a ring around the centre; types already standing in the Capitol are left alone. */
+	/** Builds the Capitol Hall if not yet built, then places any remaining admin stations. */
 	private static int kit(CommandSourceStack source) {
 		ServerLevel level = source.getServer().overworld();
+		if (!Capitol.isBuilt()) {
+			int builtPlaced = CapitolBuilder.build(level, Capitol.center());
+			Capitol.markBuilt();
+			source.sendSuccess(() -> Component.literal("Built biome-adaptive Capitol Hall and placed " + builtPlaced + " stations inside."), true);
+		}
 		List<StationType> types = StationTypes.all().stream().filter(type -> !type.settlementsMayPlace()).toList();
 		BlockPos centre = Capitol.center();
 		List<CapitolRing.Spot> spots = CapitolRing.spots(centre.getX(), centre.getZ(), types.size(),

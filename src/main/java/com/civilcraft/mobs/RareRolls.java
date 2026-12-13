@@ -61,7 +61,7 @@ public final class RareRolls {
 			return false;
 		}
 		boolean deepDark = level.getBiome(mob.blockPosition()).is(Biomes.DEEP_DARK);
-		table(profile.tier(), profile.family(), deepDark).dropAt(level, mob.position(), killer);
+		table(profile.tier(), profile.family(), deepDark).dropAt(level, mob.position(), killer, Loot.killMagicFind(killer, mob));
 		return true;
 	}
 
@@ -114,6 +114,6 @@ public final class RareRolls {
 				drops.add(Loot.rare(find.item(), find.chance()));
 			}
 		}
-		return Loot.of(drops.toArray(Loot.Drop[]::new));
+		return Loot.dynamic(drops.toArray(Loot.Drop[]::new));
 	}
 }

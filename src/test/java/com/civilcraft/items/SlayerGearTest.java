@@ -111,11 +111,11 @@ class SlayerGearTest {
 
 	@Test
 	void starterSetTotalsMatchTheCatalogue() {
-		assertStats(StatMap.of(HEALTH, 150, DEFENSE, 100, STRENGTH, 15, CRIT_CHANCE, 5, CRIT_DAMAGE, 15), total("wildstalker", false), "wildstalker");
-		assertStats(StatMap.of(HEALTH, 180, DEFENSE, 130), total("ironbark", false), "ironbark");
+		assertStats(StatMap.of(HEALTH, 181, DEFENSE, 123, STRENGTH, 23, CRIT_CHANCE, 9, CRIT_DAMAGE, 23), total("wildstalker", false), "wildstalker");
+		assertStats(StatMap.of(HEALTH, 214, DEFENSE, 157), total("ironbark", false), "ironbark");
 		assertEquals(Rarity.UNCOMMON, CustomItems.get("ironbark_boots").rarity());
-		assertEquals(StatMap.of(Stat.DAMAGE, 75).get(Stat.DAMAGE), CustomItems.get("feral_blade").stats().get(Stat.DAMAGE));
-		assertEquals(70, CustomItems.get("ashwood_bow").stats().get(Stat.DAMAGE));
+		assertEquals(StatMap.of(Stat.DAMAGE, 88).get(Stat.DAMAGE), CustomItems.get("feral_blade").stats().get(Stat.DAMAGE));
+		assertEquals(82, CustomItems.get("ashwood_bow").stats().get(Stat.DAMAGE));
 	}
 
 	@Test

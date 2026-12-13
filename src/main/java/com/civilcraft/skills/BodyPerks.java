@@ -48,7 +48,6 @@ final class BodyPerks {
 	private static final int BITE_WARNING_TICKS = 10;
 	private static final int CHIME_RADIUS = 3;
 
-	private static final Map<UUID, Integer> FOOD = new HashMap<>();
 	private static final Map<UUID, Integer> WARNED_HOOK = new HashMap<>();
 
 	private BodyPerks() {
@@ -60,14 +59,8 @@ final class BodyPerks {
 			Tasks.every(10, BodyPerks::slow);
 			Tasks.every(40, BodyPerks::chime);
 		});
-		ServerPlayerEvents.LEAVE.register(player -> {
-			FOOD.remove(player.getUUID());
-			WARNED_HOOK.remove(player.getUUID());
-		});
-		ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
-			FOOD.clear();
-			WARNED_HOOK.clear();
-		});
+		ServerPlayerEvents.LEAVE.register(player -> WARNED_HOOK.remove(player.getUUID()));
+		ServerLifecycleEvents.SERVER_STOPPED.register(server -> WARNED_HOOK.clear());
 	}
 
 	private static void everyTick() {
@@ -115,25 +108,6 @@ final class BodyPerks {
 			if (rod && data.has(Perk.GILL_TONIC)) {
 				quietEffect(player, MobEffects.WATER_BREATHING);
 			}
-			if (data.has(Perk.IRON_STOMACH)) {
-				ironStomach(player);
-			}
-		}
-	}
-
-	/** Hunger only goes up by eating, so a rise between two looks is a meal; a fifth more of it is added. */
-	private static void ironStomach(ServerPlayer player) {
-		int food = player.getFoodData().getFoodLevel();
-		Integer before = FOOD.put(player.getUUID(), food);
-		if (before == null || food <= before) {
-			return;
-		}
-		double extra = (food - before) * Perk.IRON_STOMACH.value() / 100;
-		int bonus = (int) extra + (player.getRandom().nextDouble() < extra - (int) extra ? 1 : 0);
-		if (bonus > 0) {
-			int total = Math.min(20, food + bonus);
-			player.getFoodData().setFoodLevel(total);
-			FOOD.put(player.getUUID(), total);
 		}
 	}
 

@@ -146,6 +146,11 @@ A station shows its folk name and, under it, the department the AI files it unde
 | Work orders | The AI keeps people busy so they stay orderly. Each morning it posts a few small jobs to every file and pays for each from the site payroll. It pays more for a full day and more again for days in a row, because a habit keeps people busier than a job |
 | Reading someone's file, the list of people on site | The file the AI keeps is open to anyone on site. It shows what a person wears and carries and what their file holds. It is a copy on a screen, so nothing can be taken from it |
 | File level, mob levels near players | The file the AI keeps on everyone comes to one number, from their skills, collections, bestiary and slayer work. The copy keeps what it is fed, so what forms near someone with a thick file comes through stronger |
+| Minions and containment spawners | Small field rigs people assemble from salvage to mine, farm, log, fish or contain wild mobs while they work elsewhere. They log their output and hold it until collected |
+| Fast travel waystones and the Capitol Hall | Survey beacons anchored across the rings and a central hall built from local stone, timber and seasonal plantings. People travel between verified beacons without crossing empty miles on foot |
+| Tactical minimap | A survey chart wired into the chip's beacon feed. It maps nearby terrain and pins world bosses, open rifts, outstations and waystones |
+| Virtual Ender Chest (/echest) and Accessory Bag (/bag) | Remote storage lockers and charm pouches indexed to a player's file, letting charms work without crowding pockets |
+| Sidequest milestones and stack requisitions | Long-term field tallies that grant small permanent stat improvements once reached, and bulk stock turn-ins that open permanent store supply lines at ten times floor value |
 
 ## 8. How players find out
 
@@ -202,4 +207,4 @@ The twenty to thirty years are read from the moment MFLUX understood the harm to
 
 Still open, with this document's wording kept: the newer text calls the voids empty where this document says none was quite empty, and it says MFLUX employees where this document says contractors.
 
-On 2026-12-10 the owner put M.I.C.A and Drius to rest for now, because the local model cannot run. Everything below about her holds for him too: he says nothing and /drius is not offered. She stays in the lore and in the chip. In play she is in the background: no lines, no body over the hotbar, nothing of hers on the sidebar and no /ai. The chip's display (the stat line, the sidebar and the stats screen) keeps working without her. An admin can wake her for themselves with /mica. Text written while she rests should not have her speak or answer.
+M.I.C.A and the local AI rest by default (`assistantResting = true`), keeping her off for players until an admin enables her per player with `/MICA <player>` (or toggles her with `/MICA <player> on|off`). Once enabled for a player, the local AI loads and she acts as a passive field guide: spotting notable mobs beyond creepers, giving a first-time field dossier on each mob type encountered and offering timely tips without waiting to be asked.

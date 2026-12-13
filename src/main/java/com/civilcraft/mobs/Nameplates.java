@@ -28,8 +28,9 @@ public final class Nameplates {
 	}
 
 	private static final ProfileKey<Prefs> PREFS = ProfileKey.of("nameplates", Prefs.class, Prefs::new);
-	private static final int PERIOD = 4;
-	private static final long RESEND = 40;
+	private static final int PERIOD = 10;
+	private static final long RESEND = 200;
+	private static final double MAX_SCAN_RADIUS = 28;
 	// Per player: entity id to the game time it was last sent as visible.
 	private static final Map<UUID, Map<Integer, Long>> SHOWN = new HashMap<>();
 	private static final Map<UUID, Object> WORLD = new HashMap<>();
@@ -81,7 +82,8 @@ public final class Nameplates {
 		long now = player.level().getGameTime();
 		Set<Integer> near = new HashSet<>();
 		if (mode != NameplateMode.OFF) {
-			List<Mob> mobs = player.level().getEntitiesOfClass(Mob.class, player.getBoundingBox().inflate(mode.radius()), Mobs::wantsPlate);
+			double scanRadius = Math.min(MAX_SCAN_RADIUS, mode.radius());
+			List<Mob> mobs = player.level().getEntitiesOfClass(Mob.class, player.getBoundingBox().inflate(scanRadius), Mobs::wantsPlate);
 			for (Mob mob : mobs) {
 				if (mode.shows(mob.distanceToSqr(player))) {
 					near.add(mob.getId());

@@ -20,6 +20,8 @@ public final class Capitol {
 	static final class State {
 		/** Null until an admin sets it; then the Capitol simply follows the world spawn. */
 		@Nullable BlockPos center;
+		/** True once the environment-adaptive Capitol building has been built. */
+		boolean built;
 	}
 
 	private static final JsonStore<State> STORE = JsonStore.open("capitol.json", State.class, State::new);
@@ -30,6 +32,21 @@ public final class Capitol {
 	public static void init() {
 		Protection.addRule(Capitol::rule);
 		CapitolCommand.init();
+		net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents.SERVER_STARTED.register(server ->
+			Tasks.every(1200, () -> {
+				if (STORE.get().built) {
+					CapitolBuilder.refreshSeason(server.overworld(), center());
+				}
+			}));
+	}
+
+	public static boolean isBuilt() {
+		return STORE.get().built;
+	}
+
+	static void markBuilt() {
+		STORE.get().built = true;
+		STORE.markDirty();
 	}
 
 	public static BlockPos center() {

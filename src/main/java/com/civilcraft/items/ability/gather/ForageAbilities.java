@@ -128,7 +128,8 @@ public final class ForageAbilities {
 		for (BlockPos log : felled) {
 			for (BlockPos pos : BlockPos.betweenClosed(log.offset(-LEAF_REACH, -LEAF_REACH, -LEAF_REACH), log.offset(LEAF_REACH, LEAF_REACH, LEAF_REACH))) {
 				BlockState state = level.getBlockState(pos);
-				if (leaves.size() < MAX_LEAVES && state.is(BlockTags.LEAVES) && !state.getValue(LeavesBlock.PERSISTENT) && !leaves.contains(pos)) {
+				if (leaves.size() < MAX_LEAVES && state.is(BlockTags.LEAVES) && !state.getValue(LeavesBlock.PERSISTENT) && !leaves.contains(pos)
+					&& com.civilcraft.world.protect.Protection.allow(player, com.civilcraft.world.protect.Protection.Action.BREAK, pos)) {
 					leaves.add(pos.immutable());
 				}
 			}
@@ -150,7 +151,8 @@ public final class ForageAbilities {
 			Sfx.play(level, Vec3.atCenterOf(stump).add(0, 3, 0), SoundEvents.AZALEA_LEAVES_BREAK, 1f, 0.8f);
 			Sfx.burst(level, Vec3.atCenterOf(stump).add(0, 3, 0), ParticleTypes.FALLING_SPORE_BLOSSOM, 30, 0.2);
 		}
-		if (sapling[0] != null && level.getBlockState(stump).isAir() && sapling[0].canSurvive(level, stump)) {
+		if (sapling[0] != null && level.getBlockState(stump).isAir() && sapling[0].canSurvive(level, stump)
+			&& com.civilcraft.world.protect.Protection.allow(player, com.civilcraft.world.protect.Protection.Action.PLACE, stump)) {
 			level.setBlock(stump, sapling[0], Block.UPDATE_ALL);
 		}
 	}

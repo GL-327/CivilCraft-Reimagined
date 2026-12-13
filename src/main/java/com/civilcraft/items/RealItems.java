@@ -5,6 +5,7 @@ import com.civilcraft.items.enchant.CustomEnchantSupport;
 import com.civilcraft.items.reforge.ReforgeEffects;
 import eu.pb4.polymer.core.api.item.PolymerItem;
 import java.util.List;
+import java.util.Optional;
 import net.minecraft.core.Holder;
 import net.minecraft.core.HolderGetter;
 import net.minecraft.core.HolderSet;
@@ -15,9 +16,11 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.sounds.SoundEvent;
+import net.minecraft.sounds.SoundEvents;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.TagKey;
 import net.minecraft.util.ARGB;
+import net.minecraft.world.damagesource.DamageTypes;
 import net.minecraft.world.entity.EquipmentSlotGroup;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
@@ -27,10 +30,15 @@ import net.minecraft.world.item.FishingRodItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.ItemUseAnimation;
+import net.minecraft.world.item.SwingAnimationType;
+import net.minecraft.world.item.component.AttackRange;
 import net.minecraft.world.item.component.BlockTransformers;
 import net.minecraft.world.item.component.Consumable;
 import net.minecraft.world.item.component.DyedItemColor;
 import net.minecraft.world.item.component.ItemAttributeModifiers;
+import net.minecraft.world.item.component.KineticWeapon;
+import net.minecraft.world.item.component.PiercingWeapon;
+import net.minecraft.world.item.component.SwingAnimation;
 import net.minecraft.world.item.component.Tool;
 import net.minecraft.world.item.component.Weapon;
 import net.minecraft.world.item.enchantment.Enchantable;
@@ -137,7 +145,30 @@ final class RealItems {
 		// Custom gear has no durability, so the damage a tool or weapon takes per use is zero everywhere below.
 		float speed = 6 + def.tier();
 		switch (kind) {
-			case SWORD, DAGGER, SPEAR -> properties.component(DataComponents.TOOL, swordRules(blocks)).component(DataComponents.WEAPON, new Weapon(0, 0));
+			case SWORD, DAGGER -> properties.component(DataComponents.TOOL, swordRules(blocks)).component(DataComponents.WEAPON, new Weapon(0, 0));
+			case SPEAR -> {
+				properties.component(DataComponents.TOOL, swordRules(blocks))
+					.component(DataComponents.WEAPON, new Weapon(0, 0))
+					.delayedHolderComponent(DataComponents.DAMAGE_TYPE, DamageTypes.SPEAR)
+					.component(DataComponents.PIERCING_WEAPON, new PiercingWeapon(true, false,
+						Optional.of(SoundEvents.SPEAR_ATTACK), Optional.of(SoundEvents.SPEAR_HIT)))
+					.component(DataComponents.ATTACK_RANGE, new AttackRange(2.0F, 4.5F, 2.0F, 6.5F, 0.125F, 0.5F))
+					.component(DataComponents.MINIMUM_ATTACK_CHARGE, 1.0F);
+				if (motion == null) {
+					properties.component(DataComponents.ATTACK_ANIMATION, new SwingAnimation(SwingAnimationType.STAB, 14));
+				}
+				boolean hasRightClick = def.abilities().stream().anyMatch(a -> a.trigger() == Trigger.RIGHT_CLICK);
+				if (!hasRightClick && !def.isChannelled()) {
+					float mult = 0.85F + 0.1F * def.tier();
+					properties.component(DataComponents.KINETIC_WEAPON, new KineticWeapon(
+						10, 12,
+						KineticWeapon.Condition.ofAttackerSpeed(60, 10.5F),
+						KineticWeapon.Condition.ofAttackerSpeed(130, 5.1F),
+						KineticWeapon.Condition.ofRelativeSpeed(200, 4.6F),
+						0.38F, mult,
+						Optional.of(SoundEvents.SPEAR_USE), Optional.of(SoundEvents.SPEAR_HIT)));
+				}
+			}
 			case AXE -> properties.component(DataComponents.TOOL, toolRules(blocks, BlockTags.MINEABLE_WITH_AXE, speed))
 				.component(DataComponents.WEAPON, new Weapon(0, WEAPON_BLOCK_DISABLE_SECONDS));
 			case PICKAXE -> properties.component(DataComponents.TOOL, toolRules(blocks, BlockTags.MINEABLE_WITH_PICKAXE, speed));
@@ -157,6 +188,9 @@ final class RealItems {
 				if (look.armorColor() >= 0) {
 					// The renderer reads this value as ARGB and treats 0 as "not dyed", so it needs the alpha byte.
 					properties.component(DataComponents.DYED_COLOR, new DyedItemColor(ARGB.opaque(look.armorColor())));
+				}
+				if ("skyglider_cloak".equals(def.id())) {
+					properties.component(DataComponents.GLIDER, net.minecraft.util.Unit.INSTANCE);
 				}
 			}
 			default -> {

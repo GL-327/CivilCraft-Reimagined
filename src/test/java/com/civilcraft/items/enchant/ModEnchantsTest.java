@@ -183,15 +183,15 @@ class ModEnchantsTest {
 
 	@Test
 	void vanillaNumbersKeepScalingPastTheMaximum() {
-		assertEquals(20, VanillaEnchants.sharpness(10), 1e-9);
-		assertEquals(50, VanillaEnchants.specialist(10), 1e-9);
-		assertEquals(20, VanillaEnchants.power(10), 1e-9);
-		assertEquals(24, VanillaEnchants.protection(8, 100), 1e-9);
-		assertEquals(64, VanillaEnchants.featherFalling(8), 1e-9);
+		assertEquals(50, VanillaEnchants.sharpness(10), 1e-9);
+		assertEquals(120, VanillaEnchants.specialist(10), 1e-9);
+		assertEquals(50, VanillaEnchants.power(10), 1e-9);
+		assertEquals(88, VanillaEnchants.protection(8, 100), 1e-9);
+		assertEquals(80, VanillaEnchants.featherFalling(8), 1e-9);
 		StatMap pick = VanillaEnchants.stats(EnumSet.of(ItemKind.PICKAXE), Map.of("efficiency", 10, "fortune", 6), 0);
-		assertEquals(60, pick.get(Stat.MINING_SPEED), 1e-9);
-		assertEquals(30, pick.get(Stat.MINING_FORTUNE), 1e-9);
-		assertEquals(18, VanillaEnchants.stats(EnumSet.of(ItemKind.SWORD), Map.of("looting", 6), 0).get(Stat.MAGIC_FIND), 1e-9);
+		assertEquals(120, pick.get(Stat.MINING_SPEED), 1e-9);
+		assertEquals(48, pick.get(Stat.MINING_FORTUNE), 1e-9);
+		assertEquals(24, VanillaEnchants.stats(EnumSet.of(ItemKind.SWORD), Map.of("looting", 6), 0).get(Stat.MAGIC_FIND), 1e-9);
 	}
 
 	private static Set<String> ids(Origin origin) {

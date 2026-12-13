@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "ABA",
+    "ABA"
+  ],
+  "key": {
+    "A": "civilcraft:chitin_plate",
+    "B": "civilcraft:apex_fang"
+  },
+  "result": {
+    "id": "civilcraft:chitin_boots",
+    "count": 1
+  },
+  "show_notification": false
+}

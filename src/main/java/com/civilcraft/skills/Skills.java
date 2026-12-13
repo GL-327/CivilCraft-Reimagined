@@ -39,6 +39,7 @@ public final class Skills {
 		PlayerStats.addSource(SkillStats::contribute);
 		SkillFeedback.init();
 		Perks.init();
+		SkillAbility.init();
 		XpSources.init();
 		SkillCommands.init();
 		MainMenu.add(10, Icon.of(Items.EXPERIENCE_BOTTLE).name("&aSkills").lore("&7Levels, bonuses and perks"), SkillsMenu::open);

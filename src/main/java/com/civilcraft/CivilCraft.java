@@ -67,9 +67,12 @@ public class CivilCraft implements ModInitializer {
 		BossFight.init();
 		BarrowBrute.init();
 		CustomItems.init();
+		com.civilcraft.research.Research.init();
+		com.civilcraft.items.enchant.CustomEnchantsMenu.init();
 		Protection.init();
 		Stations.init();
 		Capitol.init();
+		com.civilcraft.world.travel.FastTravel.init();
 		Politics.init();
 		Slayers.init();
 		Settlements.init();
@@ -97,6 +100,11 @@ public class CivilCraft implements ModInitializer {
 		Trades.init();
 		Assistant.init();
 		Orders.init();
+		com.civilcraft.achievements.Achievements.init();
+		com.civilcraft.echest.VirtualEchest.init();
+		com.civilcraft.minimap.Minimap.init();
+		com.civilcraft.automation.Minions.init();
+		com.civilcraft.automation.Spawners.init();
 		ProfileView.init();
 		PetFinds.setBeeSeason(() -> Seasons.current() == Season.BLOOMTIDE);
 		Slayers.setCombatLevel(player -> Skills.level(player, Skill.COMBAT));

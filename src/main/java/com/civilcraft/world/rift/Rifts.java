@@ -78,6 +78,18 @@ public final class Rifts {
 	private static final double NEAR_RIFT = 48;
 	private static final int NEAR_RIFT_LOSS = 10;
 
+	/** Active open rift positions and labels for the Minimap. */
+	public static List<MapMarker> activeMarkers() {
+		List<MapMarker> out = new ArrayList<>();
+		for (Rift r : ACTIVE) {
+			out.add(new MapMarker(r.type.title + " Rift", r.centre.x, r.centre.z));
+		}
+		return out;
+	}
+
+	public record MapMarker(String label, double x, double z) {
+	}
+
 	private Rifts() {
 	}
 

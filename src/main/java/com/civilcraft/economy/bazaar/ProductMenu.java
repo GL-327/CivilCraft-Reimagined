@@ -120,6 +120,10 @@ final class ProductMenu extends Menu {
 	}
 
 	private void buy(int amount) {
+		if (!com.civilcraft.economy.shop.ItemDiscovery.canBuy(player, product.id())) {
+			Txt.send(player, "&cMake or find 1 of this item first before buying it on the Market!");
+			return;
+		}
 		OrderBook book = book();
 		long cost = book.instantBuyCost(amount);
 		if (cost < 0) {
@@ -196,6 +200,10 @@ final class ProductMenu extends Menu {
 	}
 
 	private void newBuyOrder() {
+		if (!com.civilcraft.economy.shop.ItemDiscovery.canBuy(player, product.id())) {
+			Txt.send(player, "&cMake or find 1 of this item first before placing a buy order!");
+			return;
+		}
 		long ask = book().bestAsk();
 		TextInput.askAmount(player, "&8Buy how many?", "1", quantity -> TextInput.askAmount(player, "&8Price each", Long.toString(Math.max(1, book().bestBid() + 1)),
 			price -> Confirm.ask(player, "&8Buy order", Icon.of(BazaarMenu.stack(product.id(), 1)).name("&aBuy " + quantity + " at " + Txt.num(price))

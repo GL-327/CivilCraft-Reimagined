@@ -76,6 +76,20 @@ final class SkillsMenu extends Menu {
 		}
 		set(4, Icon.of(Items.NETHER_STAR).name("&6Total skill levels").lore("&f" + data.totalLevels() + "&8/&f" + skills.length * SkillMath.MAX_LEVEL,
 			"", "&7Glowing skills have a perk", "&7waiting to be chosen."));
+		SkillAbility active = data.chosenAbility();
+		if (active != null) {
+			set(bottom(4), Icon.of(active.icon).glint().name("&6★ Active Ability: &f" + active.name)
+				.lore("&7Skill: &f" + active.skill.displayName, "&7" + active.description, "&7Cooldown: &f" + active.cooldownSeconds + "s",
+					"", "&8You may only pick ONE Skill Tree Ability.", "&8Respec " + active.skill.displayName + " to switch.", "", "&eClick to activate (or run /skill)"),
+				() -> {
+					close();
+					SkillAbility.trigger(player);
+				});
+		} else {
+			set(bottom(4), Icon.of(Items.BLAZE_POWDER).name("&eSkill Tree Ability &7(Pick 1)")
+				.lore("&7You have not chosen a Skill Tree Ability yet.", "&7Reach level 5 in any skill and open its",
+					"&7page to pick your &f1 &7signature ability."));
+		}
 	}
 
 	private static boolean hasOpenChoice(SkillData data, Skill skill) {

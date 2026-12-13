@@ -78,8 +78,17 @@ final class LocalBrain implements Brain {
 		}
 	}
 
-	/** Starts the background work: fetch the file if needed, then load the model. Call when the server has started. */
+	/** Starts the background work at boot: skipped while M.I.C.A rests until an admin enables her for someone. */
 	synchronized void start() {
+		if (Config.get().assistantResting) {
+			state = "resting";
+			return;
+		}
+		startNow();
+	}
+
+	/** Starts loading the local GGUF model immediately (called when M.I.C.A is enabled for any player). */
+	synchronized void startNow() {
 		if (loader != null) {
 			return;
 		}

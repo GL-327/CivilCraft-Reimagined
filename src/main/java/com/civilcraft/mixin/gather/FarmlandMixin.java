@@ -19,7 +19,12 @@ abstract class FarmlandMixin {
 	/** Also runs when farmland dries out, but then there is no entity to credit, so only trampling is stopped. */
 	@Inject(method = "turnToBaseBlock", at = @At("HEAD"), cancellable = true)
 	private void civilcraft$softSoil(@Nullable Entity source, BlockState state, Level level, BlockPos pos, CallbackInfo ci) {
-		if (source instanceof ServerPlayer player && Perks.has(player, Perk.SOFT_SOIL)) {
+		if (source instanceof ServerPlayer player) {
+			if (Perks.has(player, Perk.SOFT_SOIL) || !com.civilcraft.world.protect.Protection.allow(player, com.civilcraft.world.protect.Protection.Action.BREAK, pos)) {
+				ci.cancel();
+			}
+		} else if (source != null && level instanceof net.minecraft.server.level.ServerLevel serverLevel
+			&& !com.civilcraft.world.protect.Protection.allowsExplosion(serverLevel, pos)) {
 			ci.cancel();
 		}
 	}

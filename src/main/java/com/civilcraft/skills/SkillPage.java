@@ -25,6 +25,10 @@ final class SkillPage extends Menu {
 	protected void draw() {
 		SkillData data = Skills.data(player);
 		set(4, SkillsMenu.summary(player, skill, false));
+		SkillAbility skillAbility = SkillAbility.forSkill(skill);
+		if (skillAbility != null) {
+			set(8, abilityIcon(data, skillAbility), () -> pickAbility(skillAbility));
+		}
 		for (int i = 0; i < Perk.MILESTONES.length; i++) {
 			int milestone = Perk.MILESTONES[i];
 			int column = i % MILESTONES_PER_BAND * 2;
@@ -46,19 +50,67 @@ final class SkillPage extends Menu {
 		lore.add("");
 		Icon icon;
 		if (chosen) {
-			lore.add("&aChosen");
+			lore.add("&aChosen (1 of 2 at Lv " + perk.level + ")");
 			icon = Icon.of(Items.CONCRETE.lime()).name("&a" + perk.name).glint();
 		} else if (open) {
-			lore.add("&eClick to choose");
+			lore.add("&eClick to choose &7(locks the other Lv " + perk.level + " choice)");
 			icon = Icon.of(Items.CONCRETE.yellow()).name("&e" + perk.name);
 		} else if (sibling) {
-			lore.add("&8Not chosen. Respec to change.");
+			lore.add("&8Locked: you picked the other Lv " + perk.level + " choice.");
+			lore.add("&8Respec to change.");
 			icon = Icon.of(Items.CONCRETE.gray()).name("&8" + perk.name);
 		} else {
 			lore.add("&cUnlocks at level " + perk.level);
 			icon = Icon.of(Items.CONCRETE.black()).name("&7" + perk.name);
 		}
 		return icon.lore(lore).count(perk.level);
+	}
+
+	private Icon abilityIcon(SkillData data, SkillAbility ability) {
+		SkillAbility current = data.chosenAbility();
+		List<String> lore = new ArrayList<>();
+		lore.add("&6Skill Tree Ability &7(Pick 1 across all skills)");
+		lore.add("");
+		lore.addAll(SkillText.wrap("&7", ability.description));
+		lore.add("&7Cooldown: &f" + ability.cooldownSeconds + "s &8| &7Use: &f/skill");
+		lore.add("");
+		if (current == ability) {
+			lore.add("&aChosen as your sole Skill Tree Ability!");
+			lore.add("&eClick to activate now");
+			return Icon.of(ability.icon).glint().name("&a★ " + ability.name).lore(lore);
+		}
+		if (current != null) {
+			lore.add("&cLocked: you already chose &f" + current.name);
+			lore.add("&8You can only pick ONE Skill Tree Ability.");
+			lore.add("&8Respec &f" + current.skill.displayName + " &8to switch.");
+			return Icon.of(Items.DYE.gray()).name("&8★ " + ability.name).lore(lore);
+		}
+		if (data.level(skill) < ability.unlockLevel) {
+			lore.add("&cUnlocks at " + skill.displayName + " level " + ability.unlockLevel);
+			return Icon.of(Items.COAL).name("&7★ " + ability.name).lore(lore);
+		}
+		lore.add("&eClick to choose as your ONE Skill Tree Ability");
+		return Icon.of(ability.icon).name("&e★ " + ability.name).lore(lore);
+	}
+
+	private void pickAbility(SkillAbility ability) {
+		SkillData data = Skills.data(player);
+		if (data.chosenAbility() == ability) {
+			close();
+			SkillAbility.trigger(player);
+			return;
+		}
+		if (!data.canChooseAbility(ability)) {
+			return;
+		}
+		Confirm.ask(player, "&6Choose " + ability.name + "?", Icon.of(ability.icon).name("&e★ " + ability.name)
+			.lore(SkillText.wrap("&7", ability.description))
+			.lore("", "&cYou may only pick ONE Skill Tree Ability across all skills.", "&7Respec " + skill.displayName + " later to change."), () -> {
+			if (SkillAbility.choose(player, ability) == Perks.Pick.DONE) {
+				Txt.send(player, "&aSkill Tree Ability chosen: &6★ " + ability.name + " &7(activate with &f/skill&7)");
+			}
+			reopen();
+		});
 	}
 
 	private void pick(Perk perk) {

@@ -41,10 +41,12 @@ final class ItemCommands {
 			CraftMenu.open(context.getSource().getPlayerOrException());
 			return 1;
 		}));
-		dispatcher.register(Commands.literal("recipe")
-			.executes(context -> browse(context.getSource(), true, null))
-			.then(Commands.argument("search", StringArgumentType.greedyString())
-				.executes(context -> browse(context.getSource(), true, StringArgumentType.getString(context, "search")))));
+		for (String alias : new String[] {"recipe", "recipes"}) {
+			dispatcher.register(Commands.literal(alias)
+				.executes(context -> browse(context.getSource(), true, null))
+				.then(Commands.argument("search", StringArgumentType.greedyString())
+					.executes(context -> browse(context.getSource(), true, StringArgumentType.getString(context, "search")))));
+		}
 		for (String alias : CHECK_RECIPE_ALIASES) {
 			dispatcher.register(Commands.literal(alias)
 				.executes(context -> {

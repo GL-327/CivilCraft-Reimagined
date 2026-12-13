@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    " A ",
+    "BCB",
+    "DED"
+  ],
+  "key": {
+    "A": "minecraft:amethyst_shard",
+    "B": "minecraft:iron_ingot",
+    "C": "minecraft:ender_pearl",
+    "D": "minecraft:stone_bricks",
+    "E": "civilcraft:feral_essence"
+  },
+  "result": {
+    "id": "civilcraft:field_waystone",
+    "count": 1
+  },
+  "show_notification": false
+}

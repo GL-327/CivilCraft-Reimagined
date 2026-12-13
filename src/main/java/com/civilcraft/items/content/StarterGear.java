@@ -46,7 +46,7 @@ final class StarterGear {
 	private static void wildstalker() {
 		String[] ids = {"wildstalker_helmet", "wildstalker_chestplate", "wildstalker_leggings", "wildstalker_boots"};
 		String[] names = {"Wildstalker Hood", "Wildstalker Jerkin", "Wildstalker Leggings", "Wildstalker Boots"};
-		int[][] stats = {{33, 22, 3, 1, 3}, {48, 32, 5, 2, 5}, {39, 26, 4, 1, 4}, {30, 20, 3, 1, 3}};
+		int[][] stats = {{40, 27, 5, 2, 5}, {58, 39, 7, 3, 7}, {47, 32, 6, 2, 6}, {36, 25, 5, 2, 5}};
 		Object[][] cost = {
 			{"feral_essence", 64, "enchanted_string", 4},
 			{"feral_essence", 96, "enchanted_string", 6, "enchanted_bone", 2},
@@ -69,7 +69,7 @@ final class StarterGear {
 	private static void ironbark() {
 		String[] ids = {"ironbark_helmet", "ironbark_chestplate", "ironbark_leggings", "ironbark_boots"};
 		String[] names = {"Ironbark Helm", "Ironbark Plate", "Ironbark Greaves", "Ironbark Sabatons"};
-		int[][] stats = {{40, 29}, {58, 42}, {47, 34}, {35, 25}};
+		int[][] stats = {{48, 35}, {68, 50}, {56, 41}, {42, 31}};
 		int[][] cost = {{3, 2, 4}, {5, 3, 6}, {4, 3, 5}, {3, 2, 3}};
 		for (int i = 0; i < KINDS; i++) {
 			CustomItem.of(ids[i], names[i], KIND[i], Rarity.UNCOMMON)
@@ -89,7 +89,7 @@ final class StarterGear {
 	private static void weapons() {
 		CustomItem.of("feral_blade", "Feral Blade", ItemKind.SWORD, Rarity.UNCOMMON)
 			.look(Look.of(Items.IRON_SWORD))
-			.stats(DAMAGE, 75, STRENGTH, 30, CRIT_DAMAGE, 10)
+			.stats(DAMAGE, 88, STRENGTH, 36, CRIT_DAMAGE, 15)
 			.ability(Ability.of("Feral Rend", Trigger.ON_HIT, "Every 4th hit on the same target deals +50% damage.", StarterAbilities::feralRend))
 			.lore("&7Standard issue. Keeps its edge longer than it should.")
 			.tier(1).source(Source.CRAFTED).sell(8_000).register();
@@ -98,7 +98,7 @@ final class StarterGear {
 
 		CustomItem.of("ashwood_bow", "Ashwood Bow", ItemKind.BOW, Rarity.UNCOMMON)
 			.look(Look.of(Items.BOW))
-			.stats(DAMAGE, 70, STRENGTH, 25, CRIT_DAMAGE, 15)
+			.stats(DAMAGE, 82, STRENGTH, 32, CRIT_DAMAGE, 20)
 			.ability(Ability.of("Split Draw", Trigger.PASSIVE, "Fully charged shots fire 2 extra arrows at 60% damage in a 10 degree fan.", Gear::onEvents))
 			.lore("&7Strung tight enough to shake in the hand.")
 			.tier(1).source(Source.CRAFTED).sell(8_000).register();

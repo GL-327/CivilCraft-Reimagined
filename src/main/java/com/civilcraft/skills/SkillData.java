@@ -20,6 +20,8 @@ public final class SkillData {
 	public Map<String, Long> brewedOn = new HashMap<>();
 	/** Epoch day of the last free respec; 0 if never. */
 	public long freeRespecDay;
+	/** The sole active Skill Tree Ability chosen across all skills (pick one only). */
+	public @Nullable String chosenAbility;
 
 	private transient int @Nullable [] levels;
 	private transient @Nullable List<Perk> chosen;
@@ -126,9 +128,33 @@ public final class SkillData {
 		return freeRespecDay == 0 || freeRespecDay < seasonStartDay || today - freeRespecDay >= intervalDays;
 	}
 
+	/** The player's sole chosen Skill Tree Ability, or null if none chosen or level no longer reached. */
+	public @Nullable SkillAbility chosenAbility() {
+		SkillAbility ability = SkillAbility.byId(chosenAbility);
+		return ability != null && level(ability.skill) >= ability.unlockLevel ? ability : null;
+	}
+
+	/** Whether this Skill Tree Ability can be chosen (only ONE allowed across the entire skill tree). */
+	public boolean canChooseAbility(SkillAbility ability) {
+		return level(ability.skill) >= ability.unlockLevel && chosenAbility() == null;
+	}
+
+	/** Picks the player's sole Skill Tree Ability; false if level is too low or another ability is already picked. */
+	public boolean chooseAbility(SkillAbility ability) {
+		if (!canChooseAbility(ability)) {
+			return false;
+		}
+		chosenAbility = ability.id;
+		return true;
+	}
+
 	/** Clears every pick of a skill. A free one starts the waiting time until the next free one. */
 	public void respec(Skill skill, boolean free, long today) {
 		perks.keySet().removeIf(key -> key.startsWith(skill.id + ":"));
+		SkillAbility current = SkillAbility.byId(chosenAbility);
+		if (current != null && current.skill == skill) {
+			chosenAbility = null;
+		}
 		chosen = null;
 		if (free) {
 			freeRespecDay = today;

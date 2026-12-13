@@ -77,7 +77,9 @@ public final class Tasks {
 
 	public static Handle every(int periodTicks, Runnable action) {
 		int period = Math.max(1, periodTicks);
-		Entry entry = new Entry(action, tick + period, period, created++);
+		// Phase-stagger periodic tasks on live servers so 50+ listeners never fire in one thundering-herd spike.
+		long stagger = (server != null && period >= 10) ? Math.floorMod(created * 7L, period) : 0;
+		Entry entry = new Entry(action, tick + period + stagger, period, created++);
 		QUEUE.add(entry);
 		return entry;
 	}

@@ -39,22 +39,26 @@ final class Materials {
 		enchanted("bone", "Enchanted Bone", 960, "minecraft:bone", Items.BONE);
 		enchanted("string", "Enchanted String", 960, "minecraft:string", Items.LEAD);
 		enchanted("slime_ball", "Enchanted Slimeball", 2_400, "minecraft:slime_ball", Items.SLIME_BALL);
-		enchanted("ender_pearl", "Enchanted Ender Pearl", 4_000, "minecraft:ender_pearl", Items.ENDER_PEARL);
+		enchanted("ender_pearl", "Enchanted Ender Pearl", 2_000, "minecraft:ender_pearl", Items.ENDER_PEARL, 16);
 
 		refined("iron", "Refined Iron", 256_000, Items.IRON_INGOT);
 		refined("gold", "Refined Gold", 307_200, Items.GOLD_INGOT);
 		refined("diamond", "Refined Diamond", 819_200, Items.DIAMOND);
 		refined("redstone", "Refined Redstone", 102_400, Items.BRICK);
-		refined("ender_pearl", "Refined Ender Pearl", 640_000, Items.ENDER_EYE);
+		refined("ender_pearl", "Refined Ender Pearl", 320_000, Items.ENDER_EYE);
 	}
 
 	private static void enchanted(String key, String name, long sell, String raw, Item base, String... lore) {
+		enchanted(key, name, sell, raw, base, 32, lore);
+	}
+
+	private static void enchanted(String key, String name, long sell, String raw, Item base, int perSlot, String... lore) {
 		String id = "enchanted_" + key;
 		CustomItem.of(id, name, ItemKind.MATERIAL, Rarity.UNCOMMON)
 			.look(Look.of(base).model("flat/" + id).glint())
 			.lore(lore)
 			.source(Source.CRAFTED).sell(sell).register();
-		Recipe.shapeless(id, 1).with(raw, 32, 5).gate("collection", key + ":2").register();
+		Recipe.shapeless(id, 1).with(raw, perSlot, 5).gate("collection", key + ":2").register();
 	}
 
 	private static void refined(String key, String name, long sell, Item base) {

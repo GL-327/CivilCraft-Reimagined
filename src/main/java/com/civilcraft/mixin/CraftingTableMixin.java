@@ -22,7 +22,7 @@ abstract class CraftingTableMixin {
 	private static void civilcraft$ourResult(AbstractContainerMenu menu, ServerLevel level, Player player, CraftingContainer craft,
 			ResultContainer result, RecipeHolder<CraftingRecipe> hint, CallbackInfo ci) {
 		if (player instanceof ServerPlayer serverPlayer) {
-			TableCrafting.fixResult(menu, serverPlayer, craft, result);
+			TableCrafting.fixResult(menu, level, serverPlayer, craft, result);
 		}
 	}
 }

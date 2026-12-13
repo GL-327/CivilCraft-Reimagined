@@ -37,20 +37,20 @@ public final class StackEnchants {
 		if (stack.isEmpty()) {
 			return 0;
 		}
+		int dataLevel = ItemData.of(stack).enchant(id);
 		Enchant enchant = Enchants.get(id);
 		if (enchant != null && enchant.custom()) {
-			return ItemData.of(stack).enchant(id);
+			return dataLevel;
 		}
 		ItemEnchantments vanilla = stack.get(DataComponents.ENCHANTMENTS);
-		if (vanilla == null || vanilla.isEmpty()) {
-			return 0;
-		}
-		for (Object2IntMap.Entry<Holder<Enchantment>> entry : vanilla.entrySet()) {
-			if (entry.getKey().unwrapKey().map(key -> key.identifier().getPath().equals(id)).orElse(false)) {
-				return entry.getIntValue();
+		if (vanilla != null && !vanilla.isEmpty()) {
+			for (Object2IntMap.Entry<Holder<Enchantment>> entry : vanilla.entrySet()) {
+				if (entry.getKey().unwrapKey().map(key -> key.identifier().getPath().equals(id)).orElse(false)) {
+					return Math.max(dataLevel, entry.getIntValue());
+				}
 			}
 		}
-		return 0;
+		return dataLevel;
 	}
 
 	/** The gear kinds a stack counts as: a custom item's own kind, or one worked out from the vanilla item. Empty for anything else. */
@@ -63,9 +63,20 @@ public final class StackEnchants {
 		if (stack.is(ItemTags.SWORDS)) {
 			kinds.add(ItemKind.SWORD);
 		}
+		if (stack.is(ItemTags.SPEARS)) {
+			kinds.add(ItemKind.SPEAR);
+		}
 		CustomItem profile = com.civilcraft.items.VanillaGear.of(stack);
 		if (profile != null && profile.kind() == ItemKind.SPEAR) {
 			kinds.add(ItemKind.SPEAR);
+		}
+		if (stack.is(Items.TRIDENT)) {
+			kinds.add(ItemKind.SPEAR);
+			kinds.add(ItemKind.SWORD);
+		}
+		if (stack.is(Items.MACE)) {
+			kinds.add(ItemKind.SWORD);
+			kinds.add(ItemKind.AXE);
 		}
 		if (stack.is(ItemTags.AXES)) {
 			kinds.add(ItemKind.TOOL_AXE);

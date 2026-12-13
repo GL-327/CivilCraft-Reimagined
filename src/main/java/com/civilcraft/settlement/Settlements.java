@@ -98,7 +98,7 @@ public final class Settlements {
 	/** The settlement whose claim covers this place. Claims are far apart, so there is at most one. */
 	public static @Nullable Settlement at(ResourceKey<Level> dimension, int x, int z) {
 		for (Settlement settlement : STORE.get().settlements) {
-			if (settlement.dimension.equals(dimension) && settlement.claim().contains(x, z)) {
+			if (!settlement.relocating && settlement.dimension.equals(dimension) && settlement.claim().contains(x, z)) {
 				return settlement;
 			}
 		}
@@ -168,13 +168,83 @@ public final class Settlements {
 
 	/** Distance in blocks to the closest Cornerstone, or infinity. */
 	public static double nearestDistance(ResourceKey<Level> dimension, BlockPos pos) {
+		return nearestDistanceExcluding(dimension, pos, null);
+	}
+
+	public static double nearestDistanceExcluding(ResourceKey<Level> dimension, BlockPos pos, @Nullable String excludeId) {
 		double best = Double.POSITIVE_INFINITY;
 		for (Settlement settlement : STORE.get().settlements) {
+			if (settlement.relocating || settlement.id.equals(excludeId)) {
+				continue;
+			}
 			if (settlement.dimension.equals(dimension)) {
 				best = Math.min(best, Math.sqrt(settlement.center.distSqr(new BlockPos(pos.getX(), settlement.center.getY(), pos.getZ()))));
 			}
 		}
 		return best;
+	}
+
+	/** Picks up the Cornerstone for FREE so the Mayor can place it elsewhere without losing members, tier, citizens or treasury. */
+	public static @Nullable String beginRelocate(Settlement settlement, ServerPlayer mayor) {
+		if (settlement.role(mayor.getUUID()) != Role.MAYOR) {
+			return "Only the Mayor can move the Cornerstone.";
+		}
+		if (settlement.relocating) {
+			return "Your Cornerstone is already picked up. Right-click to place it at its new spot.";
+		}
+		ServerLevel level = Tasks.server().getLevel(settlement.dimension);
+		if (level != null) {
+			for (Station station : Stations.all()) {
+				if (settlement.id.equals(station.get(Cornerstone.OWNER_KEY)) && station.type.equals(Cornerstone.type().id())) {
+					Sessions.release(station);
+					Stations.remove(station);
+				}
+			}
+			Cornerstone.giveBack(level, settlement, mayor);
+		}
+		settlement.relocating = true;
+		STORE.markDirty();
+		tell(settlement, "&e" + settlement.name + "'s Cornerstone was picked up for free relocation. Place it anywhere valid to re-establish the claim.");
+		return null;
+	}
+
+	/** Places an already-owned Cornerstone at its new site for FREE, keeping all progress intact. */
+	public static @Nullable String finishRelocate(Settlement settlement, ServerPlayer mayor, ServerLevel level, BlockPos target) {
+		if (settlement.role(mayor.getUUID()) != Role.MAYOR || !settlement.relocating) {
+			return "You are not relocating a Cornerstone.";
+		}
+		settlement.dimension = level.dimension();
+		settlement.center = target.immutable();
+		settlement.relocating = false;
+		STORE.markDirty();
+		Scanner.queueFull(settlement);
+		Tags.refreshAll();
+		return null;
+	}
+
+	/** Renames a settlement for the configured rename fee. Mayor only. */
+	public static @Nullable String rename(Settlement settlement, ServerPlayer mayor, String rawName) {
+		if (settlement.role(mayor.getUUID()) != Role.MAYOR) {
+			return "Only the Mayor can rename the settlement.";
+		}
+		String clean = rawName.trim();
+		if (clean.equalsIgnoreCase(settlement.name)) {
+			return "That is already the settlement's name.";
+		}
+		String problem = nameProblem(clean);
+		if (problem != null) {
+			return problem;
+		}
+		long fee = Config.get().settlementRenameFee;
+		if (fee > 0 && !Coins.take(mayor.getUUID(), fee, Reason.SETTLEMENT, "Renamed settlement to " + clean)) {
+			return "Renaming costs " + Txt.num(fee) + " coins in your purse.";
+		}
+		String oldName = settlement.name;
+		settlement.name = clean;
+		STORE.markDirty();
+		Tags.refreshAll();
+		Sys.broadcast("Outstation " + oldName + " is now known as " + clean + ".");
+		return null;
 	}
 
 	/** Makes the settlement and its first scan. The Cornerstone block is the caller's to place. */

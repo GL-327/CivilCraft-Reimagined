@@ -320,12 +320,8 @@ public final class RunicAltar {
 	}
 
 	private static String firstLock(ServerPlayer player, Recipe recipe) {
-		for (Recipe.Gate gate : recipe.gates()) {
-			if (!Gates.open(player, gate)) {
-				return Gates.describe(gate);
-			}
-		}
-		return "";
+		String failure = Gates.firstFailure(player, recipe);
+		return failure == null ? "" : failure;
 	}
 
 	private static boolean ritualRunning(Station station) {

@@ -29,6 +29,20 @@ final class DropMaterials {
 	private static void wild() {
 		drop("feral_essence", "Feral Essence", Rarity.COMMON, Source.MOB_DROP, 20, Look.of(Items.GLOW_INK_SAC));
 		drop("feral_heart", "Feral Heart", Rarity.RARE, Source.MOB_DROP, 2_000, Look.of(Items.FERMENTED_SPIDER_EYE).glint());
+		plainDrop("tainted_marrow", "Tainted Marrow", Rarity.COMMON, Source.MOB_DROP, 35, Look.of(Items.BONE_MEAL).model("flat/marrow_shard"), "&7Dense marrow from wild undead.");
+		plainDrop("chitin_plate", "Chitin Plate", Rarity.COMMON, Source.MOB_DROP, 40, Look.of(Items.ARMADILLO_SCUTE).model("flat/brood_silk"), "&7Hard shell peeled from wild crawlers.");
+		plainDrop("spectral_dust", "Spectral Dust", Rarity.UNCOMMON, Source.MOB_DROP, 65, Look.of(Items.PHANTOM_MEMBRANE).model("flat/null_dust"), "&7Pale residue left by ranged and arcane foes.");
+		plainDrop("ember_cinder", "Ember Cinder", Rarity.UNCOMMON, Source.MOB_DROP, 85, Look.of(Items.BLAZE_POWDER).model("flat/scorch_glass"), "&7Hot cinder that still glows in your pack.");
+		plainDrop("void_sinew", "Void Sinew", Rarity.RARE, Source.MOB_DROP, 160, Look.of(Items.CHORUS_FRUIT).model("flat/rift_shard").glint(), "&7Stretched strand from creatures that step between places.");
+		plainDrop("frost_shard", "Frost Shard", Rarity.UNCOMMON, Source.MOB_DROP, 70, Look.of(Items.PRISMARINE_CRYSTALS).model("flat/rime_crystal"), "&7Cold splinter taken from chill and water foes.");
+		plainDrop("blast_core", "Blast Core", Rarity.UNCOMMON, Source.MOB_DROP, 90, Look.of(Items.FIRE_CHARGE).model("flat/ossein_core"), "&7Volatile shell from explosive mobs.");
+		plainDrop("raider_steel", "Raider Steel", Rarity.UNCOMMON, Source.MOB_DROP, 110, Look.of(Items.IRON_INGOT).model("flat/gilded_core").glint(), "&7Heavy forged plate prized by raiders and brutes.");
+		plainDrop("abyssal_scale", "Abyssal Scale", Rarity.RARE, Source.MOB_DROP, 140, Look.of(Items.PRISMARINE_SHARD).model("flat/brine_scale").glint(), "&7Ridged scale from deep water guardians.");
+		plainDrop("withered_heart", "Withered Heart", Rarity.EPIC, Source.MOB_DROP, 600, Look.of(Items.COAL).model("flat/tyrant_heartstone").glint(), "&7Darkened core dropped by strong undead and nether foes.");
+		plainDrop("storm_core", "Storm Core", Rarity.RARE, Source.MOB_DROP, 220, Look.of(Items.WIND_CHARGE).model("flat/gale_eye").glint(), "&7Crackling air pocket that hums on high ground.");
+		plainDrop("apex_fang", "Apex Fang", Rarity.UNCOMMON, Source.MOB_DROP, 120, Look.of(Items.GHAST_TEAR).model("flat/rot_tusk"), "&7Sharp tooth pulled from stronger wild hunters.");
+		plainDrop("primal_ichor", "Primal Ichor", Rarity.EPIC, Source.MOB_DROP, 500, Look.of(Items.HONEYCOMB).model("flat/mire_gel").glint(), "&7Thick gold ichor carried by high-tier creatures.");
+		plainDrop("feral_crystal", "Feral Crystal", Rarity.RARE, Source.MOB_DROP, 180, Look.of(Items.AMETHYST_SHARD).model("flat/feral_heart").glint(), "&7Feral essence grown hard inside tiered beasts.");
 	}
 
 	private static void slayer() {
@@ -110,6 +124,14 @@ final class DropMaterials {
 	private static void drop(String id, String name, Rarity rarity, Source source, long sell, Look look, String... lore) {
 		CustomItem.of(id, name, ItemKind.MATERIAL, rarity)
 			.look(look.model("flat/" + id))
+			.lore(lore)
+			.source(source).sell(sell).register();
+	}
+
+	/** Wild drop without a custom flat texture (uses its styled vanilla icon cleanly). */
+	private static void plainDrop(String id, String name, Rarity rarity, Source source, long sell, Look look, String... lore) {
+		CustomItem.of(id, name, ItemKind.MATERIAL, rarity)
+			.look(look)
 			.lore(lore)
 			.source(source).sell(sell).register();
 	}

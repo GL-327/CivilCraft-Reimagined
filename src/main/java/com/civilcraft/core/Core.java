@@ -47,9 +47,9 @@ public final class Core {
 		});
 		// Inventories are saved by the game, coins and claims by us. Writing ours at the same moments (every world save and
 		// every time a player leaves) means a crash rolls both back to the same point instead of leaving items without their price.
-		ServerLifecycleEvents.AFTER_SAVE.register((server, flush, force) -> saveAll());
-		ServerPlayerEvents.LEAVE.register(player -> saveAll());
-		ServerLifecycleEvents.SERVER_STOPPING.register(server -> saveAll());
+		ServerLifecycleEvents.AFTER_SAVE.register((server, flush, force) -> saveAll(true));
+		// Profiles.init() already saves the leaving player's own profile on LEAVE without flushing all 26 world stores.
+		ServerLifecycleEvents.SERVER_STOPPING.register(server -> saveAll(false));
 		ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
 			// Players are gone by now; this catches anything changed while the server shut down.
 			Profiles.stop();
@@ -60,12 +60,12 @@ public final class Core {
 	private static void autosave() {
 		if (++minutesSinceSave >= Config.get().autosaveMinutes) {
 			minutesSinceSave = 0;
-			saveAll();
+			saveAll(true);
 		}
 	}
 
-	private static void saveAll() {
-		JsonStore.saveAll();
+	private static void saveAll(boolean async) {
+		JsonStore.saveAll(async);
 		Profiles.saveAll();
 	}
 }

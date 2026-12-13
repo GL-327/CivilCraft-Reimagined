@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "AAA",
+    "ABA",
+    "CDC"
+  ],
+  "key": {
+    "A": "minecraft:wheat",
+    "B": "minecraft:iron_hoe",
+    "C": "civilcraft:feral_essence",
+    "D": "minecraft:redstone"
+  },
+  "result": {
+    "id": "civilcraft:farming_minion",
+    "count": 1
+  },
+  "show_notification": false
+}

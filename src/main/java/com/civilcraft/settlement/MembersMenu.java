@@ -78,6 +78,15 @@ final class MembersMenu extends PagedMenu<UUID> {
 		}
 	}
 
+	@Override
+	protected void draw() {
+		super.draw();
+		if (settlement.canInvite(player.getUUID())) {
+			set(4, Icon.of(Items.WRITABLE_BOOK).name("&a+ Invite Player").lore("&7Pick an online player from a list."),
+				() -> TownMenu.openInvitePicker(player, settlement, () -> open(player, settlement)));
+		}
+	}
+
 	private void report(String problem) {
 		if (problem != null) {
 			Txt.send(player, "&c" + problem);

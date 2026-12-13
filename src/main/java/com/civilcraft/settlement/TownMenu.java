@@ -1,11 +1,13 @@
 package com.civilcraft.settlement;
 
+import com.civilcraft.core.Tasks;
 import com.civilcraft.core.config.Config;
 import com.civilcraft.core.gui.Confirm;
 import com.civilcraft.core.gui.Icon;
 import com.civilcraft.core.gui.Layout;
 import com.civilcraft.core.gui.MainMenu;
 import com.civilcraft.core.gui.Menu;
+import com.civilcraft.core.gui.PlayerPicker;
 import com.civilcraft.core.gui.TextInput;
 import com.civilcraft.core.text.Txt;
 import com.civilcraft.items.CustomItems;
@@ -63,7 +65,7 @@ final class TownMenu extends Menu {
 		boolean steward = role.atLeast(Role.STEWARD);
 		int[] town = Layout.row(1, 5);
 		int[] works = Layout.row(2, 1 + (role == Role.MAYOR ? 1 : 0) + (steward ? 2 : 0));
-		int[] acts = Layout.row(3, 2 + (settlement.canInvite(player.getUUID()) ? 1 : 0));
+		int[] acts = Layout.row(3, 2 + (settlement.canInvite(player.getUUID()) ? 1 : 0) + (role == Role.MAYOR ? 1 : 0));
 		int work = 0;
 		set(town[0], appealIcon(), () -> AppealMenu.open(player, settlement));
 		set(town[1], Icon.of(Items.VILLAGER_SPAWN_EGG).name("&eCitizens")
@@ -100,24 +102,26 @@ final class TownMenu extends Menu {
 			}
 		}
 		set(works[work], Icon.of(Items.NETHERITE_SWORD).name("&cWar").lore(warLore()), () -> WarMenu.open(player, settlement));
-		set(acts[0], Icon.of(Items.SPYGLASS).name("&eShow border").lore("&7A ring of light along the claim edge."), () -> {
+		int act = 0;
+		set(acts[act++], Icon.of(Items.SPYGLASS).name("&eShow border").lore("&7A ring of light along the claim edge."), () -> {
 			close();
 			ClaimRules.showBorder(player, settlement);
 		});
 		if (settlement.canInvite(player.getUUID())) {
-			set(acts[1], Icon.of(Items.WRITABLE_BOOK).name("&eInvite a player").lore("&7Type the name of someone online."), () ->
-				TextInput.ask(player, "&8Invite whom?", "", name -> {
-					String problem = TownActions.invite(settlement, player, name);
-					if (problem != null) {
-						Txt.send(player, "&c" + problem);
-					}
-					open(player, settlement);
-				}));
+			set(acts[act++], Icon.of(Items.WRITABLE_BOOK).name("&aInvite a player").lore("&7Pick an online player from a list."), () ->
+				openInvitePicker(player, settlement, () -> open(player, settlement)));
 		}
 		if (role == Role.MAYOR) {
-			set(acts[acts.length - 1], Icon.of(Items.TNT).name("&cDisband").lore("&7End the settlement for good."), () -> Cornerstone.askToDisband(player, settlement));
+			set(acts[act++], Icon.of(Items.LODESTONE).name("&eRelocate Cornerstone &a(Free)")
+				.lore("&7Pick up your Cornerstone and place it", "&7somewhere new for free.", "&8Members, tier and treasury stay intact.",
+					settlement.relocating ? "&eAlready picked up: place your Cornerstone!" : "&aClick to pick up"), () -> {
+				String problem = Settlements.beginRelocate(settlement, player);
+				Txt.send(player, problem != null ? "&c" + problem : "&aCornerstone picked up! Place it at your new site for free.");
+				close();
+			});
+			set(acts[act], Icon.of(Items.TNT).name("&cDisband").lore("&7End the settlement for good."), () -> Cornerstone.askToDisband(player, settlement));
 		} else {
-			set(acts[acts.length - 1], Icon.of(Items.OAK_DOOR).name("&cLeave").lore("&7Leave " + settlement.name + "."), () ->
+			set(acts[act], Icon.of(Items.OAK_DOOR).name("&cLeave").lore("&7Leave " + settlement.name + "."), () ->
 				Confirm.ask(player, "&4Leave " + settlement.name + "?", Icon.of(Items.OAK_DOOR).name("&cLeave " + settlement.name), () -> {
 					String problem = TownActions.leave(settlement, player);
 					if (problem != null) {
@@ -125,6 +129,24 @@ final class TownMenu extends Menu {
 					}
 				}));
 		}
+	}
+
+	/** Searchable picker listing every online player who does not already belong to a settlement. */
+	static void openInvitePicker(ServerPlayer actor, Settlement settlement, Runnable onBack) {
+		List<ServerPlayer> eligible = Tasks.server().getPlayerList().getPlayers().stream()
+			.filter(other -> !other.getUUID().equals(actor.getUUID()) && Settlements.of(other.getUUID()) == null)
+			.toList();
+		PlayerPicker.choose(actor, "&8Invite to " + settlement.name, eligible,
+			other -> List.of("&7Click to invite &f" + other.getPlainTextName(), "&7to &f" + settlement.name + "&7."),
+			chosen -> {
+				String problem = TownActions.invite(settlement, actor, chosen.getPlainTextName());
+				if (problem != null) {
+					Txt.send(actor, "&c" + problem);
+				} else {
+					Txt.send(actor, "&aInvited &f" + chosen.getPlainTextName() + " &ato &f" + settlement.name + "&a.");
+				}
+				onBack.run();
+			}, onBack);
 	}
 
 	private List<String> warLore() {

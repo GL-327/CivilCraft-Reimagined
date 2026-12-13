@@ -94,7 +94,7 @@ public final class Tutorial {
 	}
 
 	private static void onJoin(ServerPlayer player) {
-		if (player.hasDisconnected()) {
+		if (player.hasDisconnected() || !Rest.awake(player)) {
 			return;
 		}
 		AssistantData data = data(player);

@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    " A ",
+    "BCB",
+    " A "
+  ],
+  "key": {
+    "A": "civilcraft:frost_shard",
+    "B": "civilcraft:storm_core",
+    "C": "civilcraft:feral_crystal"
+  },
+  "result": {
+    "id": "civilcraft:wayfarer_charm",
+    "count": 1
+  },
+  "show_notification": false
+}

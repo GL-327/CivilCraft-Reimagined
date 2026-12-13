@@ -138,8 +138,13 @@ public final class EventSites {
 	}
 
 	private static @Nullable Vec3 surface(ServerLevel level, int x, int z) {
-		int y = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z);
-		return y <= level.getMinY() ? null : new Vec3(x + 0.5, y, z + 0.5);
+		int top = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z);
+		if (top <= level.getMinY()) {
+			return null;
+		}
+		// Step below tree trunks and canopy so rifts and arenas anchor on solid ground, never perched in trees.
+		double ground = com.civilcraft.vfx.Terrain.surface(level, x + 0.5, z + 0.5, top, 2, 32, new BlockPos.MutableBlockPos());
+		return Double.isNaN(ground) ? new Vec3(x + 0.5, top, z + 0.5) : new Vec3(x + 0.5, ground, z + 0.5);
 	}
 
 	private static boolean wet(ServerLevel level, int x, int z) {

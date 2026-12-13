@@ -55,8 +55,21 @@ public final class Abilities {
 
 	static void init() {
 		listenToCombat();
-		UseItemCallback.EVENT.register((player, level, hand) ->
-			player instanceof ServerPlayer sp && hand == InteractionHand.MAIN_HAND && !sp.isSpectator() ? rightClick(sp, AbilityContext.NONE) : InteractionResult.PASS);
+		UseItemCallback.EVENT.register((player, level, hand) -> {
+			if (player instanceof ServerPlayer sp && hand == InteractionHand.MAIN_HAND && !sp.isSpectator()) {
+				CustomItem held = CustomItems.of(sp.getMainHandItem());
+				if (held != null && held.kind() == ItemKind.RELIC && held.abilities().stream().noneMatch(a -> a.trigger() == Trigger.RIGHT_CLICK)) {
+					if (sp.isShiftKeyDown()) {
+						com.civilcraft.items.relic.RelicBag.quickDeposit(sp, sp.getInventory().getSelectedSlot());
+					} else {
+						com.civilcraft.items.relic.RelicBag.open(sp);
+					}
+					return InteractionResult.SUCCESS;
+				}
+				return rightClick(sp, AbilityContext.NONE);
+			}
+			return InteractionResult.PASS;
+		});
 		UseBlockCallback.EVENT.register((player, level, hand, hit) -> {
 			if (!(player instanceof ServerPlayer sp) || hand != InteractionHand.MAIN_HAND || sp.isSpectator()) {
 				return InteractionResult.PASS;

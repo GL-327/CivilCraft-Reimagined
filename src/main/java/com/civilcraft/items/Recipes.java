@@ -59,10 +59,18 @@ public final class Recipes {
 	 * items, the one that asks for more wins, so each is reachable by putting in its own amounts; a tie goes to the first registered.
 	 */
 	public static Recipe.@Nullable Match matching(Station station, ItemStack[] grid) {
+		return matchingFor(station, grid, recipe -> true);
+	}
+
+	/**
+	 * Like {@link #matching(Station, ItemStack[])}, but only considers recipes accepted by {@code allowed} (such as unlocked gates),
+	 * so a locked higher-count recipe never shadows an unlocked lower-count recipe.
+	 */
+	public static Recipe.@Nullable Match matchingFor(Station station, ItemStack[] grid, java.util.function.Predicate<Recipe> allowed) {
 		Recipe.Match best = null;
 		int bestNeed = -1;
 		for (Recipe recipe : ALL) {
-			if (recipe.station() == station) {
+			if (recipe.station() == station && allowed.test(recipe)) {
 				Recipe.Match match = recipe.match(grid);
 				if (match != null) {
 					int need = java.util.Arrays.stream(match.need()).sum();

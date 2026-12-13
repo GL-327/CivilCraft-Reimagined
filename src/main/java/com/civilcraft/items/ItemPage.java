@@ -74,32 +74,59 @@ final class ItemPage extends Menu {
 			return;
 		}
 		Recipe recipe = recipes.get(index);
-		for (int y = 0; y < Recipe.SIZE; y++) {
-			for (int x = 0; x < Recipe.SIZE; x++) {
-				Recipe.Ingredient ingredient = recipe.displayCell(x, y);
-				int slot = GRID + y * 9 + x;
-				if (ingredient != null) {
-					set(slot, ingredientIcon(ingredient), () -> openIngredient(ingredient));
+		if (recipe.isUpgrade() && recipe.base() != null) {
+			int[] ring = {0, 1, 2, 3, 5, 6, 7, 8};
+			ItemStack baseStack = CustomItems.resolve(recipe.base(), 1);
+			set(GRID + 9 + 1, Icon.of(baseStack).lore("&7Center Upgrade Slot", "&7Not consumed (keeps reforges & enchants)"));
+			List<Recipe.Ingredient> ings = recipe.ingredients();
+			for (int i = 0; i < ring.length; i++) {
+				int cell = ring[i];
+				int slot = GRID + (cell / 3) * 9 + (cell % 3);
+				if (i < ings.size()) {
+					Recipe.Ingredient ing = ings.get(i);
+					set(slot, ingredientIcon(ing), () -> openIngredient(ing));
 				} else {
 					leaveEmpty(slot);
 				}
 			}
+		} else {
+			for (int y = 0; y < Recipe.SIZE; y++) {
+				for (int x = 0; x < Recipe.SIZE; x++) {
+					Recipe.Ingredient ingredient = recipe.displayCell(x, y);
+					int slot = GRID + y * 9 + x;
+					if (ingredient != null) {
+						set(slot, ingredientIcon(ingredient), () -> openIngredient(ingredient));
+					} else {
+						leaveEmpty(slot);
+					}
+				}
+			}
 		}
 		set(ARROW, Icon.of(Items.ARROW).name("&7Makes"));
-		set(RESULT, Icon.of(CustomItems.resolve(recipe.result(), recipe.resultCount())));
+		ItemStack resultStack = CustomItems.resolve(recipe.result(), recipe.resultCount());
+		if (recipe.isUpgrade()) {
+			ItemData.setUpgraded(resultStack, true);
+		}
+		set(RESULT, Icon.of(resultStack));
 		Icon station = Icon.of(recipe.station() == Station.GRID ? Items.CRAFTING_TABLE : Items.ENCHANTING_TABLE).name("&6" + recipe.station().displayName());
 		if (recipe.isUpgrade()) {
 			station.lore("&7Upgrades your " + item.name() + " in place", "&7Reforge, enchants and counters are kept", "&7The centre item is not consumed");
+			set(STATION, station);
 		} else if (recipe.station() == Station.GRID) {
-			station.lore("&7Use &e/craft");
+			station.lore("&7Craft in a Crafting Table or &e/craft", "", "&eClick to open /craft now");
+			set(STATION, station, () -> CraftMenu.open(player));
+		} else {
+			set(STATION, station);
 		}
-		set(STATION, station);
-		if (!recipe.gates().isEmpty()) {
-			List<String> lines = new ArrayList<>();
-			for (Recipe.Gate gate : recipe.gates()) {
-				lines.add((Gates.open(player, gate) ? "&a" : "&c") + Gates.describe(gate));
+		if (Gates.hasRequirements(recipe)) {
+			List<String> lines = new ArrayList<>(Gates.requirementLines(player, recipe));
+			boolean open = Gates.open(player, recipe);
+			if (!open) {
+				lines.add("");
+				lines.add("&eClick to open the Research Tree node!");
 			}
-			set(GATES, Icon.of(Items.TRIPWIRE_HOOK).name("&eRequirements").lore(lines));
+			set(GATES, Icon.of(open ? Items.DYE.lime() : Items.TRIPWIRE_HOOK).name(open ? "&aRequirements Met" : "&eRequirements").lore(lines),
+				() -> Gates.openResearchFor(player, recipe));
 		}
 		if (recipes.size() > 1) {
 			String position = " &7(" + (index + 1) + "/" + recipes.size() + ")";
@@ -139,7 +166,13 @@ final class ItemPage extends Menu {
 
 		@Override
 		protected List<Recipe> entries() {
-			return Recipes.usedIn(id);
+			List<Recipe> out = new ArrayList<>(Recipes.usedIn(id));
+			for (Recipe upgrade : Recipes.byBase(id)) {
+				if (!out.contains(upgrade)) {
+					out.add(upgrade);
+				}
+			}
+			return out;
 		}
 
 		@Override

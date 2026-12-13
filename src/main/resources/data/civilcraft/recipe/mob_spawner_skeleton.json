@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "ABA",
+    "CDC",
+    "ABA"
+  ],
+  "key": {
+    "A": "minecraft:iron_bars",
+    "B": "minecraft:iron_ingot",
+    "C": "civilcraft:feral_crystal",
+    "D": "minecraft:bone"
+  },
+  "result": {
+    "id": "civilcraft:mob_spawner_skeleton",
+    "count": 1
+  },
+  "show_notification": false
+}

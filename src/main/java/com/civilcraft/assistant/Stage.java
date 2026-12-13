@@ -610,33 +610,19 @@ public final class Stage {
 		actor.lastZ = z;
 	}
 
-	/** A creeper in front of the player: she runs to that side of the screen and points it out. */
-	private static void pointOut(ServerPlayer player, Actor actor, long now) {
-		Vec3 eye = player.getEyePosition();
-		Vec3 look = player.getViewVector(1);
-		LivingEntity seen = null;
-		double best = Double.MAX_VALUE;
-		for (LivingEntity mob : player.level().getEntitiesOfClass(LivingEntity.class, player.getBoundingBox().inflate(POINT_RANGE),
-			mob -> mob.getType() == EntityTypes.CREEPER && mob.isAlive())) {
-			Vec3 to = mob.position().subtract(eye);
-			double distance = to.length();
-			if (distance < best && to.normalize().dot(look) > POINT_COS && player.hasLineOfSight(mob)) {
-				best = distance;
-				seen = mob;
-			}
-		}
-		if (seen == null) {
+	/** Called by {@link FieldGuide} when M.I.C.A spots a notable mob in front of the player: she runs to that side of the screen. */
+	static void pointToward(ServerPlayer player, LivingEntity target) {
+		Actor actor = ACTORS.get(player.getUUID());
+		if (actor == null || !actor.out || actor.leaving >= 0) {
 			return;
 		}
-		double radians = Math.toRadians(player.getYRot());
-		Vec3 to = seen.position().subtract(player.position());
-		boolean right = -to.x * Math.cos(radians) - to.z * Math.sin(radians) > 0;
+		long now = Tasks.tick();
+		boolean right = FieldGuide.isRight(player, target);
 		Config config = Config.get();
 		int roam = Math.max(0, config.assistantRoam);
-		int target = right ? roam : config.assistantCrossHotbar ? MIRROR - roam : 0;
-		walk(actor, target, now, RUN_SPEED);
+		int targetX = right ? roam : config.assistantCrossHotbar ? MIRROR - roam : 0;
+		walk(actor, targetX, now, RUN_SPEED);
 		actor.pointAt = now + POINT_COOLDOWN_TICKS;
-		Assistant.say(player, "Creeper! On your " + (right ? "right" : "left") + ", there.", Direction.of("surprised", "guard", null, "exclaim", Place.OUT));
 	}
 
 	private static void tick() {
@@ -755,9 +741,7 @@ public final class Stage {
 					actor.follow.footfall(actor.walk != null && actor.walk.running() ? RUN_BOUNCE : STEP_BOUNCE);
 				}
 				actor.lastRise = rise;
-				if (!talking && actor.walk == null && actor.leaving < 0 && now >= actor.pointAt && now % POINT_CHECK_TICKS == 0) {
-					pointOut(player, actor, now);
-				}
+				// Mob spotting and first-encounter briefs now run via FieldGuide for both text and HUD-body players.
 				// What the world does to her player does to her: wet weighs her down, water and levitation lift her, wind streams her
 				// towards the hotbar.
 				Conditions.Now feels = Elements.now(player);

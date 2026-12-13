@@ -77,23 +77,27 @@ public final class Shop {
 	}
 
 	public static void init() {
+		ItemDiscovery.init();
 		ChipBuffs.init();
 		for (Category category : Category.values()) {
 			StationTypes.register(StationType.of(category.stationId, category.title + " &8Shop")
 				.npc(profession(category))
 				.prompt("Trade")
-				.dress((host, station) -> Dressing.label(host, 2.6, List.of(Txt.of(category.title), Txt.of("&8Site Stores"))))
+				.dress((host, station) -> Dressing.label(host, 2.6, List.of(Txt.of(category.title), Txt.of("&8Site Market"))))
 				.onUse((player, station) -> new ShopMenu(player, category).open()));
 		}
-		MainMenu.add(11, Icon.of(Items.BARREL).name("&6Site Stores").lore("&7Basic goods to buy and sell", "&7from anywhere"), StoresMenu::open);
+		MainMenu.add(11, Icon.of(Items.BARREL).name("&6Site Market").lore("&7Combined Shop & Bazaar:", "&7buy, sell, order books and", "&710x Stack Requisitions"), MarketMenu::open);
 		CommandRegistrationCallback.EVENT.register((dispatcher, context, selection) -> {
 			LiteralArgumentBuilder<CommandSourceStack> shop = Commands.literal("shop")
-				.executes(c -> open(c.getSource(), StoresMenu::open));
+				.executes(c -> open(c.getSource(), MarketMenu::open));
 			for (Category category : Category.values()) {
 				shop.then(Commands.literal(category.key()).executes(c -> open(c.getSource(), player -> new ShopMenu(player, category).open())));
 			}
 			shop.then(Commands.literal("all").executes(c -> open(c.getSource(), player -> new ShopMenu(player, null).open())));
 			dispatcher.register(shop);
+			for (String alias : new String[] {"market", "store"}) {
+				dispatcher.register(Commands.literal(alias).executes(c -> open(c.getSource(), MarketMenu::open)));
+			}
 			dispatcher.register(Commands.literal("sell")
 				.executes(c -> open(c.getSource(), SellMenu::open))
 				.then(Commands.literal("hand").executes(c -> Selling.sellHand(c.getSource().getPlayerOrException())))

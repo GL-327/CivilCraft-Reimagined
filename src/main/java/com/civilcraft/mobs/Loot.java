@@ -78,6 +78,11 @@ public final class Loot {
 		return new Loot(List.of(drops));
 	}
 
+	/** Builds a dynamic drop table without adding its item ids to the static startup validation set. */
+	public static Loot dynamic(Drop... drops) {
+		return new Loot(List.of(drops));
+	}
+
 	public static Drop drop(String item, int min, int max, double chance) {
 		return new Drop(item, min, max, chance, false, false);
 	}

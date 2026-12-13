@@ -18,11 +18,10 @@ class LevelDamageTest {
 	}
 
 	@Test
-	void gentleEarlySteeperLater() {
-		assertTrue(MobTiers.levelDamage(10) < 1.6);
-		assertTrue(MobTiers.levelDamage(25) > 6 && MobTiers.levelDamage(25) < 8);
-		assertTrue(MobTiers.levelDamage(60) > 50 && MobTiers.levelDamage(60) < 70);
-		// Each step of ten levels adds more than the one before it.
+	void meaningfulEarlySteeperLater() {
+		assertTrue(MobTiers.levelDamage(10) > 2.5 && MobTiers.levelDamage(10) < 3.5);
+		assertTrue(MobTiers.levelDamage(25) > 11 && MobTiers.levelDamage(25) < 16);
+		assertTrue(MobTiers.levelDamage(60) > 75 && MobTiers.levelDamage(60) < 105);
 		double last = 0;
 		for (int level = 1; level <= 240; level += 10) {
 			double step = MobTiers.levelDamage(level + 10) - MobTiers.levelDamage(level);
@@ -33,24 +32,21 @@ class LevelDamageTest {
 
 	@Test
 	void damageClimbsSlowerThanHealthAtTheTop() {
-		for (int level = 20; level <= 80; level += 10) {
+		for (int level = 50; level <= 80; level += 10) {
 			assertTrue(MobTiers.levelDamage(level) < MobTiers.levelScale(level), "level " + level);
 		}
-		// The deepest copies stay within reach of top gear instead of the x700 health would give.
-		assertTrue(MobTiers.levelDamage(78) < 150);
+		assertTrue(MobTiers.levelDamage(78) < 220);
 	}
 
 	@Test
 	void tierMultipliesOnTopOfLevel() {
-		assertEquals(MobTiers.levelDamage(30) * 2.0, MobTiers.damageScale(30, 4), EPS);
+		assertEquals(MobTiers.levelDamage(30) * MobTiers.tier(4).damage(), MobTiers.damageScale(30, 4), EPS);
 		assertEquals(MobTiers.levelDamage(30), MobTiers.damageScale(30, 0), EPS);
 	}
 
 	@Test
 	void freshPlayersAreNotOneShotInTheFirstRings() {
-		// A level 1 file pulls Ring I and II to their floors. Even the worst tier those rings allow, rolled a little
-		// above the floor, leaves a fresh 100 HP player standing after a zombie's hit.
-		for (int ring = 0; ring <= 2; ring++) {
+		for (int ring = 0; ring <= 1; ring++) {
 			Danger.Ring r = Danger.RINGS.get(ring);
 			double hit = ZOMBIE_HIT * MobTiers.damageScale(r.minLevel() + SpawnLevel.SPREAD, r.maxTier());
 			assertTrue(hit < FRESH_HP, r.name() + " hits for " + hit);

@@ -119,9 +119,11 @@ class ShopTest {
 		tagged.set(DataComponents.CUSTOM_DATA, CustomData.of(tag));
 		assertNotNull(Selling.refusal(tagged));
 
+		// Base-game items have durability removed, so setDamageValue is a no-op and items stay undamaged.
 		ItemStack worn = new ItemStack(Items.IRON_PICKAXE);
 		worn.setDamageValue(5);
-		assertTrue(Selling.refusal(worn).startsWith("Worn"));
+		assertEquals(0, worn.getDamageValue());
+		assertEquals(Selling.NOT_BOUGHT, Selling.refusal(worn));
 
 		ItemStack full = new ItemStack(Items.SHULKER_BOX);
 		full.set(DataComponents.CONTAINER, ItemContainerContents.fromItems(List.of(new ItemStack(Items.DIAMOND, 64))));

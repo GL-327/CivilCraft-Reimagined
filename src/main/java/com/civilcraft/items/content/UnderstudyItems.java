@@ -40,7 +40,7 @@ public final class UnderstudyItems {
 		CustomItem.of(PIN, "Brass Joint Pin", ItemKind.MATERIAL, Rarity.EPIC)
 			.look(Look.of(Items.GOLD_NUGGET).model("flat/" + PIN))
 			.lore("&7Cut to fit one joint. It fits every joint you try it in.")
-			.source(Source.BOSS).sell(150_000).stack(16).register();
+			.source(Source.BOSS).sell(150_000).stack(64).register();
 		CustomItem.of(FACEPLATE, "Understudy Faceplate", ItemKind.HELMET, Rarity.LEGENDARY)
 			.look(Look.of(Items.NETHERITE_HELMET).armor(ArmorLook.NETHERITE).model(FACEPLATE))
 			.stats(HEALTH, 175, DEFENSE, 120, STRENGTH, 12, CRIT_DAMAGE, 12)

@@ -70,13 +70,13 @@ final class GroundworkGear {
 	private static final ItemKind[] KIND = {ItemKind.HELMET, ItemKind.CHESTPLATE, ItemKind.LEGGINGS, ItemKind.BOOTS};
 	private static final Item[] LEATHER = {Items.LEATHER_HELMET, Items.LEATHER_CHESTPLATE, Items.LEATHER_LEGGINGS, Items.LEATHER_BOOTS};
 	private static final String[] PIECE = {"helmet", "chestplate", "leggings", "boots"};
-	/** Health and defense per piece. Both sit under the first sets made at a table, Kilnware and Fieldstone. */
-	private static final int[][] COMMON = {{8, 4}, {12, 6}, {10, 5}, {7, 3}};
-	private static final int[][] UNCOMMON = {{10, 6}, {15, 9}, {12, 7}, {9, 5}};
+	/** Health and defense per piece. Slightly buffed so early crafted custom sets feel rewarding over vanilla iron. */
+	private static final int[][] COMMON = {{12, 8}, {18, 12}, {15, 10}, {11, 7}};
+	private static final int[][] UNCOMMON = {{18, 14}, {26, 20}, {22, 17}, {16, 13}};
 	/** How much of the set's material each piece takes, and how much binding. */
 	private static final int[] SHARE = {5, 8, 7, 4};
 	private static final int[] BIND = {1, 2, 2, 1};
-	private static final double THORNS = 0.2;
+	private static final double THORNS = 0.25;
 
 	private static final class Still {
 		Vec3 at = Vec3.ZERO;
@@ -108,58 +108,71 @@ final class GroundworkGear {
 		set(BLACKGLASS, "Blackglass", new String[] {"Helm", "Cuirass", "Greaves", "Sabatons"}, 0x2B2238, Rarity.UNCOMMON,
 			"&7Obsidian here weighs half what it should. It chips like flint.", null, null,
 			"minecraft:obsidian", 4, "enchanted_string",
-			"Bracing: +15 Defense while you sneak.",
-			player -> Buffs.set(player, "bracing", player.isShiftKeyDown(), StatMap.of(DEFENSE, 15), BLACKGLASS));
+			"Bracing: +25 Defense & brief Resistance while you sneak.",
+			player -> {
+				boolean sneaking = player.isShiftKeyDown();
+				Buffs.set(player, "bracing", sneaking, StatMap.of(DEFENSE, 25), BLACKGLASS);
+				if (sneaking) {
+					player.addEffect(new MobEffectInstance(MobEffects.RESISTANCE, 40, 0, true, false, false));
+				}
+			});
 		set(DUNECUT, "Dunecut", new String[] {"Headwrap", "Vest", "Leggings", "Sandals"}, 0xD9C38A, Rarity.COMMON,
-			"&7Sandstone cut thin. It bends a little before it breaks.", SPEED, new int[] {1, 2, 2, 1},
+			"&7Sandstone cut thin. It bends a little before it breaks.", SPEED, new int[] {2, 3, 3, 2},
 			"minecraft:sandstone", 3, "minecraft:string",
-			"Sun on Stone: +12 Speed in daylight under open sky.",
+			"Sun on Stone: +18 Speed & +6 Crit Chance in daylight under open sky.",
 			player -> {
 				Level level = player.level();
 				boolean sun = level.isBrightOutside() && level.canSeeSky(player.blockPosition().above());
-				Buffs.set(player, "sun_on_stone", sun, StatMap.of(SPEED, 12), DUNECUT);
+				Buffs.set(player, "sun_on_stone", sun, StatMap.of(SPEED, 18, CRIT_CHANCE, 6), DUNECUT);
 			});
 		set(KETTLEPLATE, "Kettleplate", new String[] {"Helm", "Breastplate", "Greaves", "Boots"}, 0xC4683C, Rarity.UNCOMMON,
-			"&7Beaten copper that will not go green. The kettles are the same.", MINING_SPEED, new int[] {5, 8, 7, 5},
+			"&7Beaten copper that will not go green. The kettles are the same.", MINING_SPEED, new int[] {7, 11, 9, 7},
 			"minecraft:copper_ingot", 4, "enchanted_coal",
-			"Seam Sense: +15 Mining Speed and +5 Mining Fortune below sea level.",
-			player -> Buffs.set(player, "seam_sense", player.getY() < player.level().getSeaLevel(), StatMap.of(MINING_SPEED, 15, MINING_FORTUNE, 5), KETTLEPLATE));
+			"Seam Sense: +25 Mining Speed, +12 Mining Fortune & Haste I below sea level.",
+			player -> {
+				boolean low = player.getY() < player.level().getSeaLevel();
+				Buffs.set(player, "seam_sense", low, StatMap.of(MINING_SPEED, 25, MINING_FORTUNE, 12), KETTLEPLATE);
+				if (low) {
+					player.addEffect(new MobEffectInstance(MobEffects.HASTE, 50, 0, true, false, false));
+				}
+			});
 		set(SNOWPACK, "Snowpack", new String[] {"Hood", "Parka", "Leggings", "Boots"}, 0xE6EEF2, Rarity.COMMON,
 			"&7Packed snow that stays packed. It is never cold to wear.", null, null,
 			"minecraft:snow_block", 3, "minecraft:string",
-			"Sure Footing: +15 Speed and +5 Defense on snow or ice.",
+			"Sure Footing: +22 Speed & +12 Defense on snow or ice.",
 			player -> {
 				BlockState under = player.getBlockStateOn();
 				boolean cold = under.is(BlockTags.ICE) || under.is(BlockTags.SNOW) || player.level().getBlockState(player.blockPosition()).is(Blocks.SNOW);
-				Buffs.set(player, "sure_footing", cold, StatMap.of(SPEED, 15, DEFENSE, 5), SNOWPACK);
+				Buffs.set(player, "sure_footing", cold, StatMap.of(SPEED, 22, DEFENSE, 12), SNOWPACK);
 			});
 		set(MOSSBACK, "Mossback", new String[] {"Cap", "Mantle", "Leggings", "Boots"}, 0x5E7D2C, Rarity.COMMON,
 			"&7The moss is still growing. Trim it now and then.", null, null,
 			"minecraft:moss_block", 2, "minecraft:string",
-			"Overgrowth: +4 Health Regen once you have stood still for 3 seconds.",
+			"Overgrowth: +8 Health Regen & +10 Defense once you have stood still for 3 seconds.",
 			GroundworkGear::overgrowth);
 		set(SPORECAP, "Sporecap", new String[] {"Cap", "Coat", "Breeches", "Boots"}, 0xB23A2E, Rarity.COMMON,
 			"&7Mushroom flesh that set hard in the dark and stayed that way.", null, null,
 			"minecraft:red_mushroom", 2, "minecraft:brown_mushroom",
-			"Damp Dark: +8 Defense and +5 Strength where the light is 7 or lower.",
+			"Damp Dark: +16 Defense & +12 Strength where the light is 7 or lower.",
 			player -> {
 				boolean dark = player.level().getMaxLocalRawBrightness(player.blockPosition()) <= 7;
-				Buffs.set(player, "damp_dark", dark, StatMap.of(DEFENSE, 8, STRENGTH, 5), SPORECAP);
+				Buffs.set(player, "damp_dark", dark, StatMap.of(DEFENSE, 16, STRENGTH, 12), SPORECAP);
 			});
 		set(THATCHWORK, "Thatchwork", new String[] {"Hat", "Smock", "Breeches", "Clogs"}, 0xD8B24C, Rarity.COMMON,
-			"&7Woven from straw. The straw is still gold a year on.", FARMING_FORTUNE, new int[] {3, 5, 4, 3},
+			"&7Woven from straw. The straw is still gold a year on.", FARMING_FORTUNE, new int[] {5, 7, 6, 5},
 			"minecraft:hay_block", 1, "minecraft:string",
-			"Field Hand: +15 Farming Fortune while you stand on farmland.",
-			player -> Buffs.set(player, "field_hand", player.getBlockStateOn().is(Blocks.FARMLAND), StatMap.of(FARMING_FORTUNE, 15), THATCHWORK));
+			"Field Hand: +25 Farming Fortune & +10 Speed while standing on farmland.",
+			player -> Buffs.set(player, "field_hand", player.getBlockStateOn().is(Blocks.FARMLAND), StatMap.of(FARMING_FORTUNE, 25, SPEED, 10), THATCHWORK));
 		set(DRIPSPIKE, "Dripspike", new String[] {"Helm", "Hauberk", "Greaves", "Boots"}, 0x8C6B55, Rarity.UNCOMMON,
 			"&7Grown point down in a cave. The points stayed sharp.", null, null,
 			"minecraft:pointed_dripstone", 3, "enchanted_cobblestone",
-			"Points Out: Mobs that hit you take a fifth of the hit back.", null);
+			"Points Out: Mobs that hit you take a quarter of the hit back.", null);
 		set(CHIME, "Chime", new String[] {"Circlet", "Vest", "Greaves", "Boots"}, 0x9C6CD2, Rarity.UNCOMMON,
-			"&7It rings when you move. The note is a little flat.", INTELLIGENCE, new int[] {8, 12, 10, 6},
+			"&7It rings when you move. The note is a little flat.", INTELLIGENCE, new int[] {10, 16, 13, 9},
 			"minecraft:amethyst_shard", 3, "enchanted_string",
-			"Clear Note: +25 Intelligence while you are at full health.",
-			player -> Buffs.set(player, "clear_note", player.getHealth() >= player.getMaxHealth(), StatMap.of(INTELLIGENCE, 25), CHIME));
+			"Clear Note: +45 Intelligence & +6 Ability Damage while above 75% health.",
+			player -> Buffs.set(player, "clear_note", player.getHealth() >= player.getMaxHealth() * 0.75f,
+				StatMap.of(INTELLIGENCE, 45, com.civilcraft.stats.Stat.ABILITY_DAMAGE, 6), CHIME));
 	}
 
 	/** One set of four. The material is taken by share per piece; the binding is one or two of something per piece. */
@@ -192,7 +205,7 @@ final class GroundworkGear {
 		Vec3 now = player.position();
 		still.seconds = now.distanceToSqr(still.at) < 0.01 ? still.seconds + 1 : 0;
 		still.at = now;
-		Buffs.set(player, "overgrowth", still.seconds >= 3, StatMap.of(HEALTH_REGEN, 4), MOSSBACK);
+		Buffs.set(player, "overgrowth", still.seconds >= 3, StatMap.of(HEALTH_REGEN, 8, DEFENSE, 10), MOSSBACK);
 	}
 
 	/** Dripspike sends part of every mob's hit back to it. Players are left out, so two sets facing each other never echo. */
@@ -211,31 +224,31 @@ final class GroundworkGear {
 
 	private static void weapons() {
 		gear("blackglass_edge", "Blackglass Edge", ItemKind.SWORD, Rarity.UNCOMMON, Items.STONE_SWORD, "&7Knapped like flint. The edge is thinner than paper.",
-			new Object[] {DAMAGE, 50, STRENGTH, 10, CRIT_DAMAGE, 20}, "minecraft:obsidian", 16, "minecraft:stick", 2, "enchanted_string", 1);
+			new Object[] {DAMAGE, 58, STRENGTH, 14, CRIT_DAMAGE, 24}, "minecraft:obsidian", 16, "minecraft:stick", 2, "enchanted_string", 1);
 		gear("dune_scimitar", "Dune Scimitar", ItemKind.SWORD, Rarity.COMMON, Items.STONE_SWORD, "&7Sandstone should not hold an edge. This one does.",
-			new Object[] {DAMAGE, 38, SPEED, 5}, "minecraft:sandstone", 24, "minecraft:stick", 2);
+			new Object[] {DAMAGE, 44, SPEED, 8}, "minecraft:sandstone", 24, "minecraft:stick", 2);
 		gear("chime_blade", "Chime Blade", ItemKind.SWORD, Rarity.UNCOMMON, Items.IRON_SWORD, "&7It hums after every swing until you put it down.",
-			new Object[] {DAMAGE, 35, INTELLIGENCE, 25}, "minecraft:amethyst_shard", 16, "minecraft:copper_ingot", 4, "minecraft:stick", 2);
+			new Object[] {DAMAGE, 42, INTELLIGENCE, 32}, "minecraft:amethyst_shard", 16, "minecraft:copper_ingot", 4, "minecraft:stick", 2);
 		gear("kettle_axe", "Kettle Axe", ItemKind.AXE, Rarity.COMMON, Items.STONE_AXE, "&7Beaten copper on an oak haft. It dents and springs back.",
-			new Object[] {DAMAGE, 46, STRENGTH, 12}, "minecraft:copper_ingot", 12, "minecraft:stick", 2).attackSpeed(0.9);
+			new Object[] {DAMAGE, 54, STRENGTH, 16}, "minecraft:copper_ingot", 12, "minecraft:stick", 2).attackSpeed(0.9);
 		gear("moss_maul", "Moss Maul", ItemKind.AXE, Rarity.COMMON, Items.WOODEN_AXE, "&7A mossy stone on a branch. The moss grows over every chip.",
-			new Object[] {DAMAGE, 52, STRENGTH, 8}, "minecraft:mossy_cobblestone", 24, "minecraft:oak_log", 2, "minecraft:string", 2)
+			new Object[] {DAMAGE, 60, STRENGTH, 12}, "minecraft:mossy_cobblestone", 24, "minecraft:oak_log", 2, "minecraft:string", 2)
 			.ability(Ability.of("Regrowth", Trigger.ON_KILL, "Kills heal you for 5% of your max health.", GroundworkGear::regrowth))
 			.attackSpeed(0.8);
 		gear("icicle_shiv", "Icicle Shiv", ItemKind.DAGGER, Rarity.COMMON, Items.STONE_SWORD, "&7Snow packed in a fist until it turned to ice. It has not melted.",
-			new Object[] {DAMAGE, 28, CRIT_CHANCE, 5}, "minecraft:snowball", 32, "minecraft:string", 1)
+			new Object[] {DAMAGE, 34, CRIT_CHANCE, 7}, "minecraft:snowball", 16, "minecraft:string", 1)
 			.ability(Ability.of("Numb", Trigger.ON_HIT, "Hits slow the target for 2 seconds.", GroundworkGear::numb));
 		gear("dripstone_point", "Dripstone Point", ItemKind.DAGGER, Rarity.UNCOMMON, Items.STONE_SWORD, "&7Snapped off a cave roof. The tip is still wet.",
-			new Object[] {DAMAGE, 34, CRIT_CHANCE, 6, CRIT_DAMAGE, 15}, "minecraft:pointed_dripstone", 8, "minecraft:stick", 1, "enchanted_cobblestone", 1);
+			new Object[] {DAMAGE, 42, CRIT_CHANCE, 8, CRIT_DAMAGE, 18}, "minecraft:pointed_dripstone", 8, "minecraft:stick", 1, "enchanted_cobblestone", 1);
 		gear("copperline_bow", "Copperline Bow", ItemKind.BOW, Rarity.COMMON, Items.BOW, "&7Copper strips on a plain bow. They keep it from warping.",
-			new Object[] {DAMAGE, 36, CRIT_DAMAGE, 10}, "minecraft:stick", 8, "minecraft:string", 6, "minecraft:copper_ingot", 4);
+			new Object[] {DAMAGE, 42, CRIT_DAMAGE, 14}, "minecraft:stick", 8, "minecraft:string", 6, "minecraft:copper_ingot", 4);
 		gear("floe_bow", "Floe Bow", ItemKind.BOW, Rarity.COMMON, Items.BOW, "&7The limbs are faced with packed snow. It draws cold and smooth.",
-			new Object[] {DAMAGE, 32, CRIT_CHANCE, 4}, "minecraft:stick", 8, "minecraft:string", 6, "minecraft:snow_block", 8);
+			new Object[] {DAMAGE, 38, CRIT_CHANCE, 6}, "minecraft:stick", 8, "minecraft:string", 6, "minecraft:snow_block", 8);
 	}
 
 	private static boolean regrowth(AbilityUse use) {
 		ServerPlayer player = use.player();
-		Damage.heal(player, player.getMaxHealth() * 0.05);
+		Damage.heal(player, com.civilcraft.stats.Vitals.maxHp(player) * 0.05);
 		return true;
 	}
 
@@ -323,7 +336,7 @@ final class GroundworkGear {
 			"minecraft:spruce_log", 1, "minecraft:glass_bottle", 1);
 		supply("seam_candle", "Seam Candle", Items.GLOWSTONE_DUST, "&7Beeswax and a long wick. It lights the rock face and not much else.",
 			"Light", "+20 Mining Speed for 2 minutes.", 1, player -> Buffs.give(player, "seam_candle", StatMap.of(MINING_SPEED, 20), 2_400),
-			"minecraft:honeycomb", 1, "minecraft:string", 1);
+			"minecraft:honeycomb", 2, "minecraft:string", 1);
 		supply("glow_jar", "Glow Jar", Items.GLASS_BOTTLE, "&7Lichen in a jar. Your eyes do the rest.",
 			"Open", "Night Vision for 3 minutes.", 1, player -> effect(player, MobEffects.NIGHT_VISION, 3_600),
 			"minecraft:glow_lichen", 4, "minecraft:glass_bottle", 1);

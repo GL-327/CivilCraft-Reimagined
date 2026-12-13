@@ -26,7 +26,7 @@ public final class Config {
 	/** Tunnel copies: half-width of the area taken around the Capitol, and the work done per tick while taking and writing one. */
 	public int tunnelRadius = 48;
 	public int tunnelReadPerTick = 80_000;
-	public int tunnelWritePerTick = 8_000;
+	public int tunnelWritePerTick = 2_000;
 	public int tunnelChunksPerTick = 3;
 	/** Tunnel runs: the fee to sign on, minutes each copy stays open and minutes between route announcements. */
 	public long transferFee = 2_500;
@@ -67,6 +67,7 @@ public final class Config {
 	public int understudyTimeLimitSeconds = 1_500;
 	public long settlementFoundingFee = 50_000;
 	public long settlementCornerstonePrice = 25_000;
+	public long settlementRenameFee = 10_000;
 	public int settlementMinSpawnDistance = 400;
 	public int settlementMinSpacing = 300;
 	public int settlementMaxMembers = 12;
@@ -75,7 +76,7 @@ public final class Config {
 	public int settlementLandTaxPerTier = 100;
 	public long settlementStewardDailyWithdraw = 50_000;
 	/** Block reads the appeal scanner may spend per server tick, over all settlements. */
-	public int settlementScanBlocksPerTick = 3000;
+	public int settlementScanBlocksPerTick = 1000;
 	public long caravanDailyBudget = 2_000_000;
 	/** Chance each 250 blocks of travel that bandits wait on the road, before Safe Roads. */
 	public double caravanAmbushChance = 0.08;
@@ -228,7 +229,7 @@ public final class Config {
 	public boolean assistantElementLines = true;
 	/** Whether she paces to and fro beside the hotbar while the model takes its time over an answer. */
 	public boolean assistantPace = true;
-	/** M.I.C.A and Drius rest in the chip: nobody sees or hears them unless an admin wakes them for themselves with /mica. See Rest. */
+	/** M.I.C.A and Drius rest by default: off for players until an admin enables them with /MICA <player>. See Rest. */
 	public boolean assistantResting = true;
 	/** Whether the copies' ground is warped and worn with depth. Off, every copy is the original world's ground and only what lives there goes wrong. */
 	public boolean copyTerrainFaults = false;

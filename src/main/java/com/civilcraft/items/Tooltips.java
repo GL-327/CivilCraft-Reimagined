@@ -89,7 +89,12 @@ public final class Tooltips {
 		sections.add(new Entry(ENCHANTS, (s, i, v, out) -> enchants(s, out)));
 		sections.add(new Entry(ABILITIES, (s, i, v, out) -> abilities(i, upgraded, out)));
 		sections.add(new Entry(SET, (s, i, v, out) -> set(i, worn, out)));
-		sections.add(new Entry(LORE, (s, i, v, out) -> lore(i, upgraded, out)));
+		sections.add(new Entry(LORE, (s, i, v, out) -> {
+			lore(i, upgraded, out);
+			if (i.kind() == ItemKind.RELIC) {
+				out.add(Txt.of("&dAccessory Bag (/bag): &7Right-click to open, Sneak+Right-click to equip."));
+			}
+		}));
 		sections.add(new Entry(FOOTER, (s, i, v, out) -> out.add(i.rarity(upgraded).paint(i.rarity(upgraded).label() + " " + i.kind().footer(), true))));
 		sections.add(new Entry(TAG, (s, i, v, out) -> {
 			String tag = ItemTags.line(i, upgraded);

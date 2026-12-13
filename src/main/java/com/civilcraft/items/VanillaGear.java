@@ -2,11 +2,14 @@ package com.civilcraft.items;
 
 import static com.civilcraft.stats.Stat.CRIT_CHANCE;
 import static com.civilcraft.stats.Stat.CRIT_DAMAGE;
+import static com.civilcraft.stats.Stat.DAMAGE;
 import static com.civilcraft.stats.Stat.DEFENSE;
 import static com.civilcraft.stats.Stat.FARMING_FORTUNE;
+import static com.civilcraft.stats.Stat.FEROCITY;
 import static com.civilcraft.stats.Stat.FORAGING_FORTUNE;
 import static com.civilcraft.stats.Stat.HEALTH;
 import static com.civilcraft.stats.Stat.HEALTH_REGEN;
+import static com.civilcraft.stats.Stat.INTELLIGENCE;
 import static com.civilcraft.stats.Stat.MAGIC_FIND;
 import static com.civilcraft.stats.Stat.MINING_FORTUNE;
 import static com.civilcraft.stats.Stat.MINING_SPEED;
@@ -14,8 +17,10 @@ import static com.civilcraft.stats.Stat.SPEED;
 import static com.civilcraft.stats.Stat.STRENGTH;
 
 import com.civilcraft.items.content.GearPerks;
+import com.civilcraft.items.content.GearPerks.Aura;
 import com.civilcraft.items.content.GearPerks.Strike;
 import com.civilcraft.items.content.GearPerks.When;
+import com.civilcraft.stats.Fed;
 import com.civilcraft.stats.Stat;
 import eu.pb4.polymer.core.api.item.PolymerItemUtils;
 import java.util.ArrayList;
@@ -26,6 +31,8 @@ import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
+import net.minecraft.util.Unit;
+import net.minecraft.world.food.FoodProperties;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -40,23 +47,34 @@ import org.jspecify.annotations.Nullable;
  * Non-gear vanilla items also get CivilCraft rarity styling on their name and footer without touching GUI menu icons.
  */
 public final class VanillaGear {
-	private record Mat(String prefix, String perk, int tier, Rarity rarity, Stat stat, int amount, When when, Strike strike) {
+	private record Mat(String prefix, String armorPerk, String weaponPerk, String toolPerk, int tier, Rarity rarity,
+			@Nullable Stat stat, int amount, @Nullable Stat stat2, int amount2, When when, Aura armorAura,
+			@Nullable Strike strike, When toolWhen, Aura toolAura) {
 	}
 
 	private static final List<Mat> MATS = List.of(
-		new Mat("leather", "Supple", 0, Rarity.COMMON, SPEED, 2, When.ALWAYS, null),
-		new Mat("chainmail", "Rings", 1, Rarity.UNCOMMON, DEFENSE, 3, When.SNEAKING, null),
-		new Mat("wooden", "Splinter", 0, Rarity.COMMON, null, 0, When.ALWAYS, Strike.SHOVE),
-		new Mat("stone", "Blunt", 1, Rarity.COMMON, null, 0, When.DEEP, Strike.SLOW),
-		new Mat("copper", "Patina", 1, Rarity.UNCOMMON, DEFENSE, 3, When.WET, Strike.SHOVE),
-		new Mat("golden", "Gleam", 1, Rarity.UNCOMMON, MAGIC_FIND, 1, When.NETHER, Strike.WEAKEN),
-		new Mat("iron", "Steady", 2, Rarity.UNCOMMON, DEFENSE, 4, When.HURT, Strike.SLOW),
-		new Mat("diamond", "Hard Facet", 3, Rarity.RARE, CRIT_DAMAGE, 5, When.ALWAYS, Strike.GLOW),
-		new Mat("netherite", "Unburnt", 4, Rarity.EPIC, STRENGTH, 5, When.BURNING, Strike.BURN));
+		new Mat("leather", "Trailrunner", "Trailrunner", "Trailrunner", 0, Rarity.COMMON,
+			SPEED, 6, CRIT_CHANCE, 2, When.ALWAYS, Aura.SWIFTNESS, null, When.ALWAYS, Aura.NONE),
+		new Mat("chainmail", "Linked Mail", "Linked Mail", "Linked Mail", 1, Rarity.UNCOMMON,
+			DEFENSE, 8, FEROCITY, 4, When.ALWAYS, Aura.NONE, null, When.ALWAYS, Aura.NONE),
+		new Mat("wooden", "Splintering", "Splintering", "Light Grain", 0, Rarity.COMMON,
+			null, 0, null, 0, When.ALWAYS, Aura.NONE, Strike.SPLINTER, When.OUTDOORS, Aura.SWIFTNESS),
+		new Mat("stone", "Cragbreaker", "Cragbreaker", "Quarry Cut", 1, Rarity.COMMON,
+			null, 0, null, 0, When.BELOW_SIXTY, Aura.NONE, Strike.STAGGER, When.BELOW_SIXTY, Aura.HASTE),
+		new Mat("copper", "Storm Conductor", "Live Arc", "Quick Seam", 1, Rarity.UNCOMMON,
+			DEFENSE, 8, SPEED, 6, When.WET, Aura.SWIFTNESS, Strike.SPARK, When.ALWAYS, Aura.HASTE),
+		new Mat("golden", "Gilded Fortune", "Gilded Strike", "Midas Touch", 1, Rarity.UNCOMMON,
+			MAGIC_FIND, 4, INTELLIGENCE, 16, When.ALWAYS, Aura.MANA_FLOW, Strike.GILDED, When.ALWAYS, Aura.HASTE),
+		new Mat("iron", "Steady Resolve", "Steady Edge", "Steady Hand", 2, Rarity.UNCOMMON,
+			DEFENSE, 10, HEALTH, 12, When.ALWAYS, Aura.IRON_WILL, Strike.IRON_CLEAVE, When.ALWAYS, Aura.HASTE),
+		new Mat("diamond", "Hard Facet", "Crystal Rend", "Diamond Cut", 3, Rarity.RARE,
+			CRIT_DAMAGE, 10, DEFENSE, 8, When.ALWAYS, Aura.NONE, Strike.CRYSTAL_REND, When.ALWAYS, Aura.HASTE),
+		new Mat("netherite", "Unburnt", "Hellfire Edge", "Forge Drill", 4, Rarity.EPIC,
+			STRENGTH, 12, DEFENSE, 12, When.ALWAYS, Aura.FIRE_WARD, Strike.HELLFIRE, When.ALWAYS, Aura.HASTE));
 
 	private static final String[] ARMOUR = {"helmet", "chestplate", "leggings", "boots"};
 	private static final ItemKind[] ARMOUR_KIND = {ItemKind.HELMET, ItemKind.CHESTPLATE, ItemKind.LEGGINGS, ItemKind.BOOTS};
-	private static final int[] ARMOUR_HEALTH = {4, 6, 5, 3};
+	private static final int[] ARMOUR_HEALTH = {6, 9, 8, 5};
 	private static final Map<Item, CustomItem> PROFILES = new HashMap<>();
 
 	private VanillaGear() {
@@ -69,29 +87,40 @@ public final class VanillaGear {
 				for (int i = 0; i < 4; i++) {
 					String id = mat.prefix + "_" + ARMOUR[i];
 					profile(id, ARMOUR_KIND[i], mat.rarity, HEALTH, ARMOUR_HEALTH[i] * (t + 1))
-						.ability(GearPerks.worn(mat.perk, "vanilla_" + id, mat.when, mat.stat, mat.amount));
+						.ability(GearPerks.worn(mat.armorPerk, "vanilla_" + id, mat.when, mat.stat, mat.amount, mat.stat2, mat.amount2, mat.armorAura));
 				}
 			}
 			if (mat.strike != null) {
-				profile(mat.prefix + "_sword", ItemKind.SWORD, mat.rarity, STRENGTH, 3 + 4 * t, CRIT_DAMAGE, 5 + 5 * t)
-					.ability(GearPerks.strike(mat.perk, mat.strike));
-				profile(mat.prefix + "_spear", ItemKind.SPEAR, mat.rarity, STRENGTH, 2 + 4 * t, CRIT_CHANCE, 2 + t)
-					.ability(GearPerks.strike(mat.perk, mat.strike));
-				profile(mat.prefix + "_axe", ItemKind.TOOL_AXE, mat.rarity, STRENGTH, 2 + 3 * t, FORAGING_FORTUNE, 5 + 5 * t)
-					.ability(GearPerks.strike(mat.perk, mat.strike));
-				held(mat, "pickaxe", ItemKind.PICKAXE, MINING_FORTUNE, 3 + 3 * t, MINING_SPEED, 10 + 10 * t);
-				held(mat, "shovel", ItemKind.SHOVEL, MINING_SPEED, 10 + 5 * t, MINING_SPEED, 15 + 10 * t);
-				held(mat, "hoe", ItemKind.HOE, FARMING_FORTUNE, 3 + 3 * t, FARMING_FORTUNE, 5 + 5 * t);
+				profile(mat.prefix + "_sword", ItemKind.SWORD, mat.rarity, STRENGTH, 4 + 5 * t, CRIT_DAMAGE, 6 + 6 * t)
+					.ability(GearPerks.strike(mat.weaponPerk, mat.strike));
+				// Vanilla spears have lower attack damage attributes than swords (wood/gold are 1 = 0 bonus); top them up cleanly.
+				int spearBonus = switch (mat.prefix) {
+					case "wooden" -> 16;
+					case "golden" -> 20;
+					case "stone" -> 17;
+					case "copper" -> 19;
+					case "iron" -> 18;
+					case "diamond" -> 19;
+					case "netherite" -> 20;
+					default -> 16;
+				};
+				profile(mat.prefix + "_spear", ItemKind.SPEAR, mat.rarity, DAMAGE, spearBonus, STRENGTH, 3 + 5 * t, CRIT_CHANCE, 3 + t)
+					.ability(GearPerks.strike(mat.weaponPerk, mat.strike));
+				profile(mat.prefix + "_axe", ItemKind.TOOL_AXE, mat.rarity, STRENGTH, 3 + 4 * t, FORAGING_FORTUNE, 8 + 6 * t)
+					.ability(GearPerks.strike(mat.weaponPerk, mat.strike));
+				held(mat, "pickaxe", ItemKind.PICKAXE, MINING_FORTUNE, 8 + 5 * t, MINING_SPEED, 12 + 8 * t, MINING_SPEED, 15 + 12 * t);
+				held(mat, "shovel", ItemKind.SHOVEL, MINING_SPEED, 18 + 8 * t, SPEED, 4 + 2 * t, MINING_SPEED, 18 + 12 * t);
+				held(mat, "hoe", ItemKind.HOE, FARMING_FORTUNE, 8 + 6 * t, SPEED, 4 + 2 * t, FARMING_FORTUNE, 8 + 6 * t);
 			}
 		}
-		profile("turtle_helmet", ItemKind.HELMET, Rarity.UNCOMMON, HEALTH, 8)
-			.ability(GearPerks.worn("Shell", "vanilla_turtle_helmet", When.WET, HEALTH_REGEN, 3));
-		profile("bow", ItemKind.BOW, Rarity.UNCOMMON, CRIT_CHANCE, 3).ability(GearPerks.strike("Fletched", Strike.SLOW));
-		profile("crossbow", ItemKind.BOW, Rarity.UNCOMMON, CRIT_DAMAGE, 10).ability(GearPerks.strike("Bolt", Strike.SHOVE));
+		profile("turtle_helmet", ItemKind.HELMET, Rarity.UNCOMMON, HEALTH, 16, DEFENSE, 10)
+			.ability(GearPerks.worn("Tidal Shell", "vanilla_turtle_helmet", When.WET, HEALTH_REGEN, 8, DEFENSE, 12, Aura.WATER_GRACE));
+		profile("bow", ItemKind.BOW, Rarity.UNCOMMON, CRIT_CHANCE, 4).ability(GearPerks.strike("Fletched Mark", Strike.GLOW));
+		profile("crossbow", ItemKind.BOW, Rarity.UNCOMMON, CRIT_DAMAGE, 14).ability(GearPerks.strike("Heavy Bolt", Strike.STAGGER));
 		profile("fishing_rod", ItemKind.FISHING_ROD, Rarity.COMMON);
-		profile("trident", ItemKind.SWORD, Rarity.RARE, STRENGTH, 15)
-			.ability(GearPerks.worn("Tide Call", "vanilla_trident", When.WET, STRENGTH, 15));
-		profile("mace", ItemKind.SWORD, Rarity.EPIC, STRENGTH, 20).ability(GearPerks.strike("Crater", Strike.LIFT));
+		profile("trident", ItemKind.SWORD, Rarity.RARE, STRENGTH, 18)
+			.ability(GearPerks.worn("Tide Call", "vanilla_trident", When.WET, STRENGTH, 24, SPEED, 12, Aura.WATER_GRACE));
+		profile("mace", ItemKind.SWORD, Rarity.EPIC, STRENGTH, 24).ability(GearPerks.strike("Crater", Strike.LIFT));
 
 		// Style every real vanilla item (excluding custom items and GUI menu buttons) to match CivilCraft's modded look.
 		PolymerItemUtils.CONTEXT_ITEM_CHECK.register((instance, context) ->
@@ -100,6 +129,8 @@ public final class VanillaGear {
 			if (!shouldStyleVanilla(original)) {
 				return client;
 			}
+			stripDurability(original, client);
+			makeFoodAlwaysEdible(original, client);
 			CustomItem profile = of(original);
 			if (profile != null) {
 				styleGear(original, client, profile);
@@ -208,6 +239,23 @@ public final class VanillaGear {
 		return "MATERIAL";
 	}
 
+	private static void stripDurability(ItemStack original, ItemStack client) {
+		if (!original.has(DataComponents.MAX_DAMAGE)) {
+			return;
+		}
+		client.set(DataComponents.DAMAGE, 0);
+		client.set(DataComponents.UNBREAKABLE, Unit.INSTANCE);
+		client.set(DataComponents.TOOLTIP_DISPLAY, client.getOrDefault(DataComponents.TOOLTIP_DISPLAY, TooltipDisplay.DEFAULT)
+			.withHidden(DataComponents.UNBREAKABLE, true));
+	}
+
+	private static void makeFoodAlwaysEdible(ItemStack original, ItemStack client) {
+		FoodProperties food = original.get(DataComponents.FOOD);
+		if (food != null && !food.canAlwaysEat()) {
+			client.set(DataComponents.FOOD, new FoodProperties(food.nutrition(), food.saturation(), true));
+		}
+	}
+
 	private static void styleGear(ItemStack original, ItemStack client, CustomItem profile) {
 		// Hide vanilla "When in Main Hand: 6 Attack Damage" and duplicate vanilla enchant lines.
 		TooltipDisplay display = client.getOrDefault(DataComponents.TOOLTIP_DISPLAY, TooltipDisplay.DEFAULT)
@@ -252,13 +300,21 @@ public final class VanillaGear {
 			client.set(DataComponents.TOOLTIP_DISPLAY, client.getOrDefault(DataComponents.TOOLTIP_DISPLAY, TooltipDisplay.DEFAULT)
 				.withHidden(DataComponents.STORED_ENCHANTMENTS, true));
 		}
+		FoodProperties food = original.get(DataComponents.FOOD);
+		if (food != null) {
+			long pct = Math.max(1, Math.round(Fed.foodHealShare(food) * 100));
+			lines.add(com.civilcraft.core.text.Txt.of("&7Restores &a+" + pct + "% ❤ Health &8(light heal)"));
+			lines.add(Component.empty());
+		}
 		lines.add(rarity.paint(rarity.label() + " " + plainCategory(original), true));
 		client.set(DataComponents.LORE, new ItemLore(lines));
 	}
 
-	private static void held(Mat mat, String piece, ItemKind kind, Stat perkStat, int perkAmount, Object... stats) {
+	private static void held(Mat mat, String piece, ItemKind kind, Stat perkStat, int perkAmount,
+			@Nullable Stat perkStat2, int perkAmount2, Object... stats) {
 		String id = mat.prefix + "_" + piece;
-		profile(id, kind, mat.rarity, stats).ability(GearPerks.worn(mat.perk, "vanilla_" + id, mat.when, perkStat, perkAmount));
+		profile(id, kind, mat.rarity, stats)
+			.ability(GearPerks.worn(mat.toolPerk, "vanilla_" + id, mat.toolWhen, perkStat, perkAmount, perkStat2, perkAmount2, mat.toolAura));
 	}
 
 	private static CustomItem profile(String path, ItemKind kind, Rarity rarity, Object... stats) {

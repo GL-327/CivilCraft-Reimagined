@@ -273,15 +273,22 @@ final class CheckRecipeMenu extends Menu {
 			detailLines.add("&7Layout: &f" + entry.layoutLabel());
 			detailLines.add("&7" + entry.hint());
 		}
-		if (!entry.gates().isEmpty()) {
-			detailLines.add("");
-			detailLines.add("&eRequirements:");
+		List<String> reqs = new ArrayList<>();
+		List<Recipe> matchingRecipes = Recipes.byResult(entry.resultId());
+		if (!matchingRecipes.isEmpty()) {
+			reqs.addAll(Gates.requirementLines(player, matchingRecipes.getFirst()));
+		} else {
 			for (Recipe.Gate gate : entry.gates()) {
-				detailLines.add((Gates.open(player, gate) ? "&a✔ " : "&c✘ ") + Gates.describe(gate));
+				reqs.add((Gates.open(player, gate) ? "&a✔ " : "&c✘ ") + Gates.describe(gate));
 			}
 		}
-		set(DETAILS, Icon.of(entry.gates().isEmpty() ? Items.COMPASS : Items.TRIPWIRE_HOOK)
-			.name(entry.gates().isEmpty() ? "&ePlacement Guide" : "&ePlacement & Requirements")
+		if (!reqs.isEmpty()) {
+			detailLines.add("");
+			detailLines.add("&eRequirements:");
+			detailLines.addAll(reqs);
+		}
+		set(DETAILS, Icon.of(reqs.isEmpty() ? Items.COMPASS : Items.TRIPWIRE_HOOK)
+			.name(reqs.isEmpty() ? "&ePlacement Guide" : "&ePlacement & Requirements")
 			.lore(detailLines));
 	}
 

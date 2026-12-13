@@ -26,7 +26,7 @@ import net.minecraft.world.entity.ai.attributes.Attributes;
  * Max health stays vanilla: HP is a ratio of vanilla health, see {@link Vitals}.
  */
 public final class PlayerStats {
-	private static final int CACHE_TICKS = 4;
+	private static final int CACHE_TICKS = 20;
 	private static final double MAX_CRIT_CHANCE = 100;
 	private static final double MAX_SPEED = 400;
 

@@ -10,17 +10,20 @@ import com.civilcraft.core.text.Txt;
 import eu.pb4.sgui.api.ClickType;
 import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Prediction;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import org.jspecify.annotations.Nullable;
 
 /**
- * {@code /customitems} and {@code /recipe}: the catalogue. It opens on a front page of shelves. A shelf is a
- * searchable list with a filter each for kind, rarity, tier and source along its top bar.
+ * {@code /customitems} and {@code /recipe}: the catalogue. Opens on a front page of shelves,
+ * with a dedicated Armour Specialties breakdown and a Craftable Now view for quick discovery.
  */
 public final class ItemBrowser extends PagedMenu<CustomItem> {
 	private static final int TIERS = 6;
@@ -29,14 +32,14 @@ public final class ItemBrowser extends PagedMenu<CustomItem> {
 	enum Shelf {
 		WEAPONS("Weapons", Items.IRON_SWORD, "Swords, daggers, spears, battle axes, bows and staves",
 			ItemKind.SWORD, ItemKind.DAGGER, ItemKind.SPEAR, ItemKind.AXE, ItemKind.BOW, ItemKind.STAFF),
-		ARMOR("Armour", Items.IRON_CHESTPLATE, "Helmets, chestplates, leggings and boots",
+		ARMOR("Armour", Items.IRON_CHESTPLATE, "Split by specialty: Brawling, Mage, Tank, Ranger and Gathering",
 			ItemKind.HELMET, ItemKind.CHESTPLATE, ItemKind.LEGGINGS, ItemKind.BOOTS),
 		TOOLS("Tools", Items.IRON_PICKAXE, "Pickaxes, axes, hoes, shovels and fishing rods",
 			ItemKind.PICKAXE, ItemKind.TOOL_AXE, ItemKind.HOE, ItemKind.SHOVEL, ItemKind.FISHING_ROD),
-		RELICS("Relics", Items.TOTEM_OF_UNDYING, "Charms that work from the relic bag", ItemKind.RELIC),
+		RELICS("Relics & Accessories", Items.TOTEM_OF_UNDYING, "Charms and talismans for your Accessory Bag (/bag)", ItemKind.RELIC),
 		PETS("Pets", Items.BONE, "Companions that level with your skills", ItemKind.PET),
-		MATERIALS("Materials", Items.IRON_INGOT, "What the rest is made of", ItemKind.MATERIAL),
-		SUPPLIES("Supplies", Items.BREWING_STAND, "Consumables and stations", ItemKind.CONSUMABLE, ItemKind.STATION);
+		MATERIALS("Materials", Items.IRON_INGOT, "Mob drops, enchanted resources and crafting parts", ItemKind.MATERIAL),
+		SUPPLIES("Supplies & Stations", Items.BREWING_STAND, "Consumables, minions, spawners and stations", ItemKind.CONSUMABLE, ItemKind.STATION);
 
 		final String label;
 		final Item icon;
@@ -61,18 +64,35 @@ public final class ItemBrowser extends PagedMenu<CustomItem> {
 	}
 
 	private final boolean recipesOnly;
+	private final boolean craftableNowOnly;
 	private final @Nullable Shelf shelf;
 	private final @Nullable String preset;
+	private @Nullable ArmorSpecialty specialty;
 	private @Nullable ItemKind kind;
 	private @Nullable Rarity rarity;
 	private int tier = -1;
 	private @Nullable Source source;
 
-	private ItemBrowser(ServerPlayer player, boolean recipesOnly, @Nullable Shelf shelf, @Nullable String preset) {
-		super(player, (recipesOnly ? "&8Recipes: " : "&8Items: ") + (shelf != null ? shelf.label : preset != null ? preset : "everything"));
+	private ItemBrowser(ServerPlayer player, boolean recipesOnly, boolean craftableNowOnly, @Nullable Shelf shelf,
+		@Nullable ArmorSpecialty specialty, @Nullable String preset) {
+		super(player, titleOf(recipesOnly, craftableNowOnly, shelf, specialty, preset));
 		this.recipesOnly = recipesOnly;
+		this.craftableNowOnly = craftableNowOnly;
 		this.shelf = shelf;
+		this.specialty = specialty;
 		this.preset = preset;
+	}
+
+	private static String titleOf(boolean recipesOnly, boolean craftableNowOnly, @Nullable Shelf shelf,
+		@Nullable ArmorSpecialty specialty, @Nullable String preset) {
+		if (craftableNowOnly) {
+			return "&8Recipes: Craftable Now";
+		}
+		String prefix = recipesOnly ? "&8Recipes: " : "&8Items: ";
+		if (specialty != null) {
+			return prefix + "Armour - " + specialty.label;
+		}
+		return prefix + (shelf != null ? shelf.label : preset != null ? preset : "everything");
 	}
 
 	/** Shows one item's recipe page (other menus link here); an unknown id does nothing. */
@@ -83,13 +103,18 @@ public final class ItemBrowser extends PagedMenu<CustomItem> {
 		}
 	}
 
+	/** Opens the Craftable Now list directly (recipes the player currently has ingredients for). */
+	static void openCraftable(ServerPlayer player) {
+		new ItemBrowser(player, true, true, null, null, null).open();
+	}
+
 	/** The front page, or with a search text the matching items. A search that matches exactly one item goes straight to its page. */
-	static void open(ServerPlayer player, boolean recipesOnly, @Nullable String search) {
+	public static void open(ServerPlayer player, boolean recipesOnly, @Nullable String search) {
 		if (search == null || search.isBlank()) {
 			new Shelves(player, recipesOnly).open();
 			return;
 		}
-		ItemBrowser browser = new ItemBrowser(player, recipesOnly, null, search.trim());
+		ItemBrowser browser = new ItemBrowser(player, recipesOnly, false, null, null, search.trim());
 		List<CustomItem> found = browser.entries();
 		if (found.size() == 1) {
 			new ItemPage(player, found.get(0)).open();
@@ -100,6 +125,53 @@ public final class ItemBrowser extends PagedMenu<CustomItem> {
 
 	private static boolean craftable(CustomItem item) {
 		return !Recipes.byResult(item.id()).isEmpty() || !Recipes.byBase(item.id()).isEmpty();
+	}
+
+	/** Counts every item id in the player's inventory for quick craftability checks. */
+	private static Map<String, Integer> inventoryCounts(ServerPlayer player) {
+		Map<String, Integer> have = new LinkedHashMap<>();
+		for (int i = 0; i < 36; i++) {
+			ItemStack stack = player.getInventory().getItem(i);
+			String id = CustomItems.idOf(stack);
+			if (id != null) {
+				have.merge(id, stack.getCount(), Integer::sum);
+			}
+		}
+		return have;
+	}
+
+	/** Whether the player currently holds all ingredients (and meets gates) for at least one recipe making this item. */
+	private static boolean canCraftNow(ServerPlayer player, CustomItem item, Map<String, Integer> have) {
+		for (Recipe recipe : Recipes.byResult(item.id())) {
+			if (!Gates.open(player, recipe)) {
+				continue;
+			}
+			if (hasAllIngredients(recipe, have)) {
+				return true;
+			}
+		}
+		for (Recipe recipe : Recipes.byBase(item.id())) {
+			if (!Gates.open(player, recipe)) {
+				continue;
+			}
+			if (have.getOrDefault(item.id(), 0) >= 1 && hasAllIngredients(recipe, have)) {
+				return true;
+			}
+		}
+		return false;
+	}
+
+	private static boolean hasAllIngredients(Recipe recipe, Map<String, Integer> have) {
+		Map<String, Integer> need = new LinkedHashMap<>();
+		for (Recipe.Ingredient ing : recipe.ingredients()) {
+			need.merge(ing.id(), ing.count(), Integer::sum);
+		}
+		for (Map.Entry<String, Integer> entry : need.entrySet()) {
+			if (have.getOrDefault(entry.getKey(), 0) < entry.getValue()) {
+				return false;
+			}
+		}
+		return !need.isEmpty();
 	}
 
 	/** "Battle axe" from the kind's tooltip footer. */
@@ -118,10 +190,22 @@ public final class ItemBrowser extends PagedMenu<CustomItem> {
 
 	@Override
 	protected List<CustomItem> entries() {
+		Map<String, Integer> have = craftableNowOnly ? inventoryCounts(player) : Map.of();
 		List<CustomItem> items = new ArrayList<>();
 		for (CustomItem item : CustomItems.all()) {
-			if (recipesOnly && !craftable(item) || shelf != null && !shelf.kinds.contains(item.kind())
-				|| preset != null && !plain(item).contains(preset.toLowerCase(Locale.ROOT))) {
+			if (recipesOnly && !craftable(item)) {
+				continue;
+			}
+			if (craftableNowOnly && !canCraftNow(player, item, have)) {
+				continue;
+			}
+			if (shelf != null && !shelf.kinds.contains(item.kind())) {
+				continue;
+			}
+			if (specialty != null && (!item.kind().isArmor() || ArmorSpecialty.of(item) != specialty)) {
+				continue;
+			}
+			if (preset != null && !plain(item).contains(preset.toLowerCase(Locale.ROOT))) {
 				continue;
 			}
 			if (kind != null && item.kind() != kind || rarity != null && item.rarity() != rarity
@@ -139,7 +223,14 @@ public final class ItemBrowser extends PagedMenu<CustomItem> {
 	protected Icon icon(CustomItem item) {
 		List<String> lore = new ArrayList<>();
 		lore.add("");
-		lore.add("&8Tier " + item.tier() + " | " + item.source().displayName());
+		String meta = "&8Tier " + item.tier() + " | " + item.source().displayName();
+		if (item.kind().isArmor()) {
+			meta += " | &b" + ArmorSpecialty.of(item).label;
+		}
+		lore.add(meta);
+		if (craftableNowOnly) {
+			lore.add("&aYou have the ingredients ready!");
+		}
 		if (isAdminList()) {
 			lore.add("&eClick: get a copy &7(shift: a full stack)");
 			lore.add("&eRight click: recipe and details");
@@ -172,7 +263,7 @@ public final class ItemBrowser extends PagedMenu<CustomItem> {
 
 	@Override
 	protected String emptyText() {
-		return "&7Nothing matches these filters";
+		return craftableNowOnly ? "&7No recipes craftable from your current inventory" : "&7Nothing matches these filters";
 	}
 
 	@Override
@@ -187,14 +278,27 @@ public final class ItemBrowser extends PagedMenu<CustomItem> {
 				filtered();
 			});
 		}
-		List<String> rarities = new ArrayList<>(List.of("All"));
-		for (Rarity each : Rarity.values()) {
-			rarities.add(each.displayName());
+		if (shelf == Shelf.ARMOR) {
+			List<String> specs = new ArrayList<>(List.of("All"));
+			for (ArmorSpecialty each : ArmorSpecialty.values()) {
+				specs.add(each.label);
+			}
+			cycle(2, Icon.of(specialty == null ? Items.ARMOR_STAND : specialty.icon), "Specialty", specs,
+				specialty == null ? 0 : specialty.ordinal() + 1, index -> {
+					specialty = index == 0 ? null : ArmorSpecialty.values()[index - 1];
+					setTitle(Txt.of(titleOf(recipesOnly, craftableNowOnly, shelf, specialty, preset)));
+					filtered();
+				});
+		} else {
+			List<String> rarities = new ArrayList<>(List.of("All"));
+			for (Rarity each : Rarity.values()) {
+				rarities.add(each.displayName());
+			}
+			cycle(2, Icon.of(Items.NETHER_STAR), "Rarity", rarities, rarity == null ? 0 : rarity.ordinal() + 1, index -> {
+				rarity = index == 0 ? null : Rarity.values()[index - 1];
+				filtered();
+			});
 		}
-		cycle(2, Icon.of(Items.NETHER_STAR), "Rarity", rarities, rarity == null ? 0 : rarity.ordinal() + 1, index -> {
-			rarity = index == 0 ? null : Rarity.values()[index - 1];
-			filtered();
-		});
 		List<String> tiers = new ArrayList<>(List.of("All"));
 		for (int each = 0; each < TIERS; each++) {
 			tiers.add("Tier " + each);
@@ -226,12 +330,50 @@ public final class ItemBrowser extends PagedMenu<CustomItem> {
 		return item.name().toLowerCase(Locale.ROOT);
 	}
 
-	/** The front page: one icon a shelf with how much is on it, and the whole catalogue as one list. */
+	/** Sub-menu splitting all custom armour into dedicated specialty sections (Brawling, Mage, Tank, Mining, etc.). */
+	private static final class ArmorShelves extends Menu {
+		private final boolean recipesOnly;
+
+		ArmorShelves(ServerPlayer player, boolean recipesOnly) {
+			super(player, recipesOnly ? "&8Recipes: Armour by Specialty" : "&8Items: Armour by Specialty",
+				Layout.height(ArmorSpecialty.values().length + 1));
+			this.recipesOnly = recipesOnly;
+		}
+
+		@Override
+		protected void draw() {
+			ArmorSpecialty[] specs = ArmorSpecialty.values();
+			int[] counts = new int[specs.length];
+			int total = 0;
+			for (CustomItem item : CustomItems.all()) {
+				if (!item.kind().isArmor() || (recipesOnly && !craftable(item))) {
+					continue;
+				}
+				counts[ArmorSpecialty.of(item).ordinal()]++;
+				total++;
+			}
+			String unit = recipesOnly ? " craftable pieces" : " pieces";
+			int[] slots = Layout.grid(1, specs.length + 1);
+			for (int i = 0; i < specs.length; i++) {
+				ArmorSpecialty spec = specs[i];
+				set(slots[i], Icon.of(spec.icon).name("&6" + spec.label)
+					.lore("&7" + spec.about, "&f" + counts[i] + "&7" + unit, "", "&eClick to browse"),
+					() -> new ItemBrowser(player, recipesOnly, false, Shelf.ARMOR, spec, null).open());
+			}
+			set(slots[specs.length], Icon.of(Items.IRON_CHESTPLATE).name("&6All Armour")
+				.lore("&7Every armour piece across all specialties", "&f" + total + "&7" + unit, "", "&eClick to browse"),
+				() -> new ItemBrowser(player, recipesOnly, false, Shelf.ARMOR, null, null).open());
+			set(4, Icon.of(Items.ARMOR_STAND).name("&6Armour Specialties")
+				.lore("&7Choose a build specialty to browse", "&7matching armour sets and pieces."));
+		}
+	}
+
+	/** The front page: shelves with counts, Craftable Now (for /recipe), and full catalogue search. */
 	private static final class Shelves extends Menu {
 		private final boolean recipesOnly;
 
 		Shelves(ServerPlayer player, boolean recipesOnly) {
-			super(player, recipesOnly ? "&8Recipes" : "&8Item Catalog", Layout.height(Shelf.values().length + 1));
+			super(player, recipesOnly ? "&8Recipes" : "&8Item Catalog", Layout.height(Shelf.values().length + (recipesOnly ? 2 : 1)));
 			this.recipesOnly = recipesOnly;
 		}
 
@@ -240,33 +382,57 @@ public final class ItemBrowser extends PagedMenu<CustomItem> {
 			Shelf[] shelves = Shelf.values();
 			int[] counts = new int[shelves.length];
 			int total = 0;
+			int readyNow = 0;
+			Map<String, Integer> have = recipesOnly ? inventoryCounts(player) : Map.of();
 			for (CustomItem item : CustomItems.all()) {
 				Shelf shelf = Shelf.of(item.kind());
 				if (shelf != null && (!recipesOnly || craftable(item))) {
 					counts[shelf.ordinal()]++;
 					total++;
+					if (recipesOnly && canCraftNow(player, item, have)) {
+						readyNow++;
+					}
 				}
 			}
 			String unit = recipesOnly ? " you can craft" : " items";
-			int[] slots = Layout.grid(1, shelves.length + 1);
+			int extra = recipesOnly ? 2 : 1;
+			int[] slots = Layout.grid(1, shelves.length + extra);
+			int cursor = 0;
+			if (recipesOnly) {
+				Icon readyIcon = Icon.of(Items.EMERALD).name("&aCraftable Now")
+					.lore("&7Recipes you have all materials for right now", "&f" + readyNow + "&7 ready in your bag", "", "&eClick to view");
+				if (readyNow > 0) {
+					readyIcon.glint();
+				}
+				set(slots[cursor++], readyIcon, () -> openCraftable(player));
+			}
 			for (int i = 0; i < shelves.length; i++) {
 				Shelf shelf = shelves[i];
-				set(slots[i], Icon.of(shelf.icon).name("&6" + shelf.label).lore("&7" + shelf.about, "&f" + counts[i] + "&7" + unit, "", "&eClick to browse"),
-					() -> new ItemBrowser(player, recipesOnly, shelf, null).open());
+				set(slots[cursor++], Icon.of(shelf.icon).name("&6" + shelf.label).lore("&7" + shelf.about, "&f" + counts[i] + "&7" + unit, "", "&eClick to browse"),
+					() -> {
+						if (shelf == Shelf.ARMOR) {
+							new ArmorShelves(player, recipesOnly).open();
+						} else {
+							new ItemBrowser(player, recipesOnly, false, shelf, null, null).open();
+						}
+					});
 			}
-			set(slots[shelves.length], Icon.of(Items.COMPASS).name("&6Everything").lore("&7The whole catalogue in one list", "&f" + total + "&7" + unit, "",
+			set(slots[cursor], Icon.of(Items.COMPASS).name("&6Everything").lore("&7The whole catalogue in one list", "&f" + total + "&7" + unit, "",
 				"&eClick to browse", "&eRight click to search by name"), click -> {
 				if (click.isRight) {
 					TextInput.ask(player, "&8Search", "", text -> ItemBrowser.open(player, recipesOnly, text));
 				} else {
-					new ItemBrowser(player, recipesOnly, null, null).open();
+					new ItemBrowser(player, recipesOnly, false, null, null, null).open();
 				}
 			});
-			List<String> help = new ArrayList<>(List.of("&7Click an item for its recipe, where", "&7it comes from and what it is used in."));
+			List<String> help = new ArrayList<>(List.of("&7Click an item for its recipe, where", "&7it comes from and what it is used in.", "&8Tip: /cr checks any item in your bag!"));
 			if (!recipesOnly && Perms.isAdmin(player)) {
 				help.add("&eAdmins: click an item in a list for a copy");
 			}
 			set(4, Icon.of(recipesOnly ? Items.KNOWLEDGE_BOOK : Items.ENDER_CHEST).name(recipesOnly ? "&6Recipes" : "&6Item Catalog").lore(help));
+			if (recipesOnly) {
+				set(bottom(4), Icon.of(Items.CRAFTING_TABLE).name("&aOpen Crafting Grid (/craft)").lore("&7Craft custom and vanilla items anywhere"), () -> CraftMenu.open(player));
+			}
 		}
 	}
 }

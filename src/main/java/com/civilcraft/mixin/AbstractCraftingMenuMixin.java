@@ -36,14 +36,15 @@ abstract class AbstractCraftingMenuMixin {
 	@Inject(method = "handlePlacement", at = @At("HEAD"), cancellable = true)
 	private void civilcraft$placeCustomRecipe(boolean useMaxItems, boolean isCreative, RecipeHolder<?> recipe,
 		ServerLevel level, Inventory inventory, CallbackInfoReturnable<RecipeBookMenu.PostPlaceAction> cir) {
-		if (!CivilCraft.MOD_ID.equals(recipe.id().identifier().getNamespace())) {
+		if (!CivilCraft.MOD_ID.equals(recipe.id().identifier().getNamespace()) || !TableCrafting.hasBookRecipe(recipe)) {
 			return;
 		}
 		beginPlacingRecipe();
 		RecipeBookMenu.PostPlaceAction action = TableCrafting.placeFromBook(
 			(AbstractCraftingMenu) (Object) this, craftSlots, useMaxItems, isCreative, recipe, level, inventory);
+		finishPlacingRecipe(level, (RecipeHolder<CraftingRecipe>) recipe);
+		((AbstractCraftingMenu) (Object) this).broadcastFullState();
 		if (action != null) {
-			finishPlacingRecipe(level, (RecipeHolder<CraftingRecipe>) recipe);
 			cir.setReturnValue(action);
 		}
 	}

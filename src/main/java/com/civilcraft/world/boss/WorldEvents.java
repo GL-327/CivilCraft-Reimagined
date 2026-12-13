@@ -83,6 +83,11 @@ public final class WorldEvents {
 	private static Beam beacon;
 	private static boolean seen;
 
+	/** Active world boss coordinates and name if an event is live, or null. */
+	public static @Nullable Active currentActive() {
+		return STORE.get().active;
+	}
+
 	private WorldEvents() {
 	}
 

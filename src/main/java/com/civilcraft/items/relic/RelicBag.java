@@ -22,7 +22,11 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 
-/** The relic bag: a saved list of relic ids per player and the menu to put relics in and take them out. */
+/**
+ * The Accessory / Relic Bag: stores talismans, charms and relics so all their stats and passives work
+ * without taking up inventory slots. Supports {@code /bag}, {@code /accessories}, {@code /talismans},
+ * {@code /relics}, right-clicking a relic in hand, bottom-inventory quick deposit and direct slot expansion.
+ */
 public final class RelicBag {
 	public static final class Data {
 		public int slots = Slots.START;
@@ -37,7 +41,7 @@ public final class RelicBag {
 
 	private static final class BagMenu extends PagedMenu<Cell> {
 		BagMenu(ServerPlayer player) {
-			super(player, "&8Relic Bag");
+			super(player, "&8Accessory / Relic Bag");
 		}
 
 		@Override
@@ -57,22 +61,21 @@ public final class RelicBag {
 		protected List<Tab<Cell>> tabs() {
 			Data data = Profiles.of(player).get(KEY);
 			return List.of(
-				new Tab<>(Icon.of(Items.ECHO_SHARD).name("&dIn the bag &7(" + data.relics.size() + "/" + data.slots + ")")
-					.lore("&7Click a relic to take it out"), Cell::inBag),
+				new Tab<>(Icon.of(Items.ECHO_SHARD).name("&dEquipped Accessories &7(" + data.relics.size() + "/" + data.slots + ")")
+					.lore("&7Active charms & talismans.", "&eClick one to take it out."), Cell::inBag),
 				new Tab<>(Icon.of(Items.CHEST).name("&eIn your inventory &7(" + carried().size() + ")")
-					.lore("&7Click a relic to put it in the bag"), cell -> !cell.inBag()));
+					.lore("&7Click any charm or talisman to equip it", "&7(or click directly in your inventory below!)"), cell -> !cell.inBag()));
 		}
 
 		@Override
 		protected Icon icon(Cell cell) {
 			if (!cell.inBag()) {
-				return Icon.of(player.getInventory().getItem(cell.index())).lore("&eClick to put in the bag");
+				return Icon.of(player.getInventory().getItem(cell.index())).lore("&aClick to put in Accessory Bag");
 			}
 			String id = Profiles.of(player).get(KEY).relics.get(cell.index());
 			CustomItem relic = CustomItems.find(id);
 			if (relic == null) {
-				// A relic this version no longer has. Drawing it would crash the bag, so show what it was.
-				return Icon.of(Items.BARRIER).name("&cUnknown relic").lore("&7" + id + " no longer exists.", "&eClick to clear the slot");
+				return Icon.of(Items.BARRIER).name("&cUnknown accessory").lore("&7" + id + " no longer exists.", "&eClick to clear the slot");
 			}
 			return Icon.of(CustomItems.stack(relic.id(), 1)).lore("&eClick to take out");
 		}
@@ -90,16 +93,40 @@ public final class RelicBag {
 		}
 
 		@Override
+		public boolean onClick(int index, ClickType type, net.minecraft.world.inventory.ContainerInput action, eu.pb4.sgui.api.elements.GuiElement element) {
+			if (index >= getSize()) {
+				// Bottom player inventory click: deposit a relic/talisman straight into the Accessory Bag!
+				int rel = index - getSize();
+				int invSlot = rel < 27 ? rel + 9 : rel - 27;
+				if (invSlot >= 0 && invSlot < 36) {
+					CustomItem item = CustomItems.of(player.getInventory().getItem(invSlot));
+					if (item != null && item.kind() == ItemKind.RELIC) {
+						put(invSlot);
+						return true;
+					}
+				}
+			}
+			return super.onClick(index, type, action, element);
+		}
+
+		@Override
 		protected String emptyText() {
-			return "&7No relics here";
+			return "&7No accessories here yet";
 		}
 
 		@Override
 		protected void draw() {
 			super.draw();
 			Data data = Profiles.of(player).get(KEY);
-			set(4, Icon.of(Items.PAPER).name("&6Relic Bag &7(" + data.relics.size() + "/" + data.slots + ")")
-				.lore("&7Each relic counts once, whatever", "&7is in the bag.", "&7More slots: the Relic Curator at the Capitol."));
+			set(4, Icon.of(Items.BUNDLE).name("&dAccessory / Relic Bag &7(" + data.relics.size() + "/" + data.slots + ")")
+				.lore("&7Every unique talisman, charm and relic", "&7inside this bag gives its full stats!",
+					"&7Click any talisman in your inventory", "&7below to deposit it straight in."));
+			Slots.Step next = Slots.next(data.slots);
+			if (next != null) {
+				set(6, Icon.of(Items.EMERALD).name("&aExpand Bag Slots &7(-> " + next.slots() + ")")
+					.lore("&7Cost: &6" + Txt.num(next.cost()) + " coins", "&7Click to open Slot Upgrades"),
+					() -> RelicCurator.open(player));
+			}
 		}
 
 		/** Inventory slots holding relics. */
@@ -115,22 +142,7 @@ public final class RelicBag {
 		}
 
 		private void put(int inventorySlot) {
-			Profile profile = Profiles.of(player);
-			Data data = profile.get(KEY);
-			ItemStack stack = player.getInventory().getItem(inventorySlot);
-			CustomItem item = CustomItems.of(stack);
-			if (item == null || item.kind() != ItemKind.RELIC) {
-				refresh();
-				return;
-			}
-			if (data.relics.size() >= data.slots) {
-				Txt.actionBar(player, "&cThe bag is full");
-			} else {
-				stack.shrink(1);
-				data.relics.add(item.id());
-				Records.relicEquipped(player);
-				changed(profile);
-			}
+			quickDeposit(player, inventorySlot);
 			refresh();
 		}
 
@@ -144,7 +156,6 @@ public final class RelicBag {
 			refresh();
 		}
 
-		/** Clears a slot that holds a relic the game no longer knows. */
 		private void discard(int index) {
 			Profile profile = Profiles.of(player);
 			Data data = profile.get(KEY);
@@ -165,12 +176,16 @@ public final class RelicBag {
 	}
 
 	static void init() {
-		MainMenu.add(23, Icon.of(Items.ECHO_SHARD).name("&dRelic Bag").lore("&7Charms and amulets that", "&7work from your bag"), RelicBag::open);
-		CommandRegistrationCallback.EVENT.register((dispatcher, context, selection) ->
-			dispatcher.register(Commands.literal("relics").executes(c -> {
-				open(c.getSource().getPlayerOrException());
-				return 1;
-			})));
+		MainMenu.add(14, Icon.of(Items.BUNDLE).name("&dAccessory / Relic Bag &7(/bag)")
+			.lore("&7Store talismans, charms and relics", "&7for passive stats and perks!"), RelicBag::open);
+		CommandRegistrationCallback.EVENT.register((dispatcher, context, selection) -> {
+			for (String cmd : new String[] {"relics", "relic", "bag", "accessories", "accessory", "talismans", "talisman"}) {
+				dispatcher.register(Commands.literal(cmd).executes(c -> {
+					open(c.getSource().getPlayerOrException());
+					return 1;
+				}));
+			}
+		});
 		RelicCurator.init();
 	}
 
@@ -178,11 +193,32 @@ public final class RelicBag {
 		new BagMenu(player).open();
 	}
 
+	/** Deposits a relic from an inventory slot directly into the Accessory Bag; returns true on success. */
+	public static boolean quickDeposit(ServerPlayer player, int inventorySlot) {
+		Profile profile = Profiles.of(player);
+		Data data = profile.get(KEY);
+		ItemStack stack = player.getInventory().getItem(inventorySlot);
+		CustomItem item = CustomItems.of(stack);
+		if (item == null || item.kind() != ItemKind.RELIC) {
+			return false;
+		}
+		if (data.relics.size() >= data.slots) {
+			Txt.actionBar(player, "&cAccessory Bag is full (" + data.relics.size() + "/" + data.slots + ")! Expand slots inside /bag.");
+			return false;
+		}
+		stack.shrink(1);
+		data.relics.add(item.id());
+		Records.relicEquipped(player);
+		profile.markDirty();
+		PlayerStats.invalidate(player);
+		Txt.actionBar(player, "&dEquipped &f" + item.name() + " &din Accessory Bag (" + data.relics.size() + "/" + data.slots + ")");
+		return true;
+	}
+
 	public static int slots(ServerPlayer player) {
 		return Profiles.of(player).get(KEY).slots;
 	}
 
-	/** Grows the bag to the given step's size; the curator checks the requirements and takes the coins first. */
 	static void growTo(ServerPlayer player, int slots) {
 		Profile profile = Profiles.of(player);
 		profile.get(KEY).slots = slots;

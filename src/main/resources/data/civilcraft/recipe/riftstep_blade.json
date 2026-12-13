@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "A",
+    "B",
+    "C"
+  ],
+  "key": {
+    "A": "civilcraft:void_sinew",
+    "B": "civilcraft:feral_crystal",
+    "C": "minecraft:ender_pearl"
+  },
+  "result": {
+    "id": "civilcraft:riftstep_blade",
+    "count": 1
+  },
+  "show_notification": false
+}

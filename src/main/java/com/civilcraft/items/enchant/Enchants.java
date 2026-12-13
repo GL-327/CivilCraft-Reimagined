@@ -81,6 +81,14 @@ public final class Enchants {
 		vanilla("multishot", "Multishot", 1, BOW, p(1_000), "piercing");
 		vanilla("piercing", "Piercing", 4, BOW, p(1_000, 2_000, 3_000, 4_000), "multishot");
 		vanilla("quick_charge", "Quick Charge", 3, BOW, p(1_000, 2_000, 3_000));
+		vanilla("lunge", "Lunge", 3, kinds(ItemKind.SPEAR), p(1_500, 4_500, 12_000));
+		vanilla("density", "Density", 5, MELEE, damage, "breach", "smite", "bane_of_arthropods");
+		vanilla("breach", "Breach", 4, MELEE, p(1_500, 4_500, 12_000, 28_000), "density", "smite", "bane_of_arthropods");
+		vanilla("wind_burst", "Wind Burst", 3, MELEE, p(3_000, 9_000, 25_000));
+		vanilla("impaling", "Impaling", 5, EnumSet.of(ItemKind.SPEAR, ItemKind.SWORD), damage);
+		vanilla("loyalty", "Loyalty", 3, EnumSet.of(ItemKind.SPEAR, ItemKind.SWORD), p(1_000, 2_000, 3_000), "riptide");
+		vanilla("riptide", "Riptide", 3, EnumSet.of(ItemKind.SPEAR, ItemKind.SWORD), p(1_500, 4_000, 10_000), "loyalty", "channeling");
+		vanilla("channeling", "Channeling", 1, EnumSet.of(ItemKind.SPEAR, ItemKind.SWORD), p(4_000), "riptide");
 
 		// The civilcraft registry enchants. Each source keeps its own: tables, villagers, the sea, and the Librarian with bounties.
 		Set<ItemKind> armed = both(MELEE, BOW);

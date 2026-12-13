@@ -8,8 +8,8 @@
 	"amethyst_sword": {
 		"idle": "civilcraft:item/amethyst_sword",
 		"motion": "rapier",
-		"swing": "stab",
-		"ticks": 7
+		"swing": "whack",
+		"ticks": 8
 	},
 	"anchor_staff": {
 		"idle": "civilcraft:item/anchor_staff",
@@ -146,8 +146,8 @@
 	"calcite_sword": {
 		"idle": "civilcraft:item/calcite_sword",
 		"motion": "rapier",
-		"swing": "stab",
-		"ticks": 7
+		"swing": "whack",
+		"ticks": 8
 	},
 	"cherry_axe": {
 		"idle": "civilcraft:item/cherry_axe",
@@ -158,14 +158,14 @@
 	"cherry_sword": {
 		"idle": "civilcraft:item/cherry_sword",
 		"motion": "rapier",
-		"swing": "stab",
-		"ticks": 7
+		"swing": "whack",
+		"ticks": 8
 	},
 	"chime_blade": {
 		"idle": "civilcraft:item/chime_blade",
 		"motion": "rapier",
-		"swing": "stab",
-		"ticks": 7
+		"swing": "whack",
+		"ticks": 8
 	},
 	"cinderwake_greatsword": {
 		"idle": "civilcraft:item/held/cinderwake_greatsword",
@@ -289,8 +289,8 @@
 	"echo_sword": {
 		"idle": "civilcraft:item/echo_sword",
 		"motion": "rapier",
-		"swing": "stab",
-		"ticks": 7
+		"swing": "whack",
+		"ticks": 8
 	},
 	"emerald_axe": {
 		"idle": "civilcraft:item/emerald_axe",
@@ -301,8 +301,8 @@
 	"emerald_sword": {
 		"idle": "civilcraft:item/emerald_sword",
 		"motion": "rapier",
-		"swing": "stab",
-		"ticks": 7
+		"swing": "whack",
+		"ticks": 8
 	},
 	"end_stone_axe": {
 		"idle": "civilcraft:item/end_stone_axe",
@@ -682,8 +682,8 @@
 	"quartz_sword": {
 		"idle": "civilcraft:item/quartz_sword",
 		"motion": "rapier",
-		"swing": "stab",
-		"ticks": 7
+		"swing": "whack",
+		"ticks": 8
 	},
 	"reaping_hook": {
 		"idle": "civilcraft:item/reaping_hook",
@@ -796,8 +796,8 @@
 	"sea_lantern_sword": {
 		"idle": "civilcraft:item/sea_lantern_sword",
 		"motion": "rapier",
-		"swing": "stab",
-		"ticks": 7
+		"swing": "whack",
+		"ticks": 8
 	},
 	"seam_staff": {
 		"idle": "civilcraft:item/seam_staff",
@@ -832,8 +832,8 @@
 	"signing_pen": {
 		"idle": "civilcraft:item/signing_pen",
 		"motion": "rapier",
-		"swing": "stab",
-		"ticks": 7
+		"swing": "whack",
+		"ticks": 8
 	},
 	"slag_maul": {
 		"idle": "civilcraft:item/slag_maul",
@@ -901,8 +901,8 @@
 	"sump_gaff": {
 		"idle": "civilcraft:item/sump_gaff",
 		"motion": "rapier",
-		"swing": "stab",
-		"ticks": 7
+		"swing": "whack",
+		"ticks": 8
 	},
 	"survey_pole": {
 		"idle": "civilcraft:item/survey_pole",

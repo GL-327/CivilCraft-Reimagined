@@ -179,12 +179,12 @@ MOTIONS = {
                   first=dict(turn=[('z', 10), ('y', -60)], at=(-3.0, -1.0, -4.0)),
                   third=dict(turn=[('y', -90), ('x', 80)], slide=0.3)),
     'greatsword': dict(swing=('whack', 10),
-                       first=dict(turn=[('y', -70), ('z', 14), ('x', -8)], at=(-4.0, -0.5, -4.0), size=1.05),
+                       first=dict(turn=[('y', -70), ('z', 14), ('x', -8)], at=(-1.0, 0.5, -1.5), size=1.15),
                        third=dict(turn=[('y', -90), ('x', 105)], slide=0.2)),
     'dagger': dict(swing=('stab', 5),
-                   first=dict(turn=[('y', -75), ('x', -50)], at=(EYE[0], EYE[1] - 1.0, -4.0))),
-    'rapier': dict(swing=('stab', 7),
-                   first=dict(turn=[('y', -75), ('x', -40)])),
+                   first=dict(turn=[('y', -75), ('x', -50)], at=(EYE[0], EYE[1] - 0.5, -2.0))),
+    'rapier': dict(swing=('whack', 8),
+                   first=dict(turn=[('y', -68), ('z', -14)], at=(0.2, 0.2, -1.5), size=1.12)),
     'axe': dict(swing=('whack', 9)),
 }
 
@@ -553,12 +553,12 @@ class Model:
             points = self.points()
             height = points[:, 1].max() - points[:, 1].min()
             scale = self.options.get('scale') or max(0.7, min(1.0, 30.5 / height))
-            eye_scale = self.options.get('eye_scale') or max(0.425, 0.637 * scale ** 1.15)
+            eye_scale = self.options.get('eye_scale') or max(0.55, 0.72 * scale ** 1.1)
             gx, gy = self.options.get('grip', (8.0, 3.0))
             motion = self.motion() or {}
             moves = motion.get('active', {}) if active else {}
             holds = (('thirdperson_', (0, -90, tilt), (HAND[0], HAND[1], 0.5), scale, moves.get('third') or motion.get('third'), moves.get('move3')),
-                     ('firstperson_', (0, -65, eye_tilt), (EYE[0], EYE[1], -5.0), eye_scale, moves.get('first') or motion.get('first'), moves.get('move1')))
+                     ('firstperson_', (0, -65, eye_tilt), (EYE[0] + 0.5, EYE[1] + 0.8, -1.5), eye_scale, moves.get('first') or motion.get('first'), moves.get('move1')))
 
             def gripped(rotation, target, size, grip):
                 # The grip is turned with the model, so the shift that brings it back to the hand is taken after the turn, on

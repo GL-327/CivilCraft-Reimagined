@@ -34,16 +34,15 @@ public final class BazaarMenu extends Menu {
 	}
 
 	public static void init() {
-		StationTypes.register(StationType.of("bazaar_clerk", "&6Bazaar Clerk")
+		StationTypes.register(StationType.of("bazaar_clerk", "&6Market Clerk")
 			.npc(VillagerProfession.LIBRARIAN)
-			.prompt("Trade")
-			.dress((host, station) -> Dressing.label(host, 2.3, List.of(Txt.of("&6&lBazaar Clerk"), Txt.of("&8Procurement"))))
-			.onUse((player, station) -> open(player)));
-		MainMenu.add(12, Icon.of(Items.CHEST).name("&6Bazaar").lore("&7Buy orders and sell offers", "&7for materials"), BazaarMenu::open);
+			.prompt("Market")
+			.dress((host, station) -> Dressing.label(host, 2.3, List.of(Txt.of("&6&lMarket Clerk"), Txt.of("&8Shop & Bazaar"))))
+			.onUse((player, station) -> com.civilcraft.economy.shop.MarketMenu.open(player)));
 		CommandRegistrationCallback.EVENT.register((dispatcher, context, selection) -> {
 			for (String name : new String[] {"bazaar", "bz"}) {
 				dispatcher.register(Commands.literal(name).executes(c -> {
-					open(c.getSource().getPlayerOrException());
+					com.civilcraft.economy.shop.MarketMenu.open(c.getSource().getPlayerOrException());
 					return 1;
 				}));
 			}
@@ -51,7 +50,19 @@ public final class BazaarMenu extends Menu {
 	}
 
 	public static void open(ServerPlayer player) {
-		new BazaarMenu(player).open();
+		com.civilcraft.economy.shop.MarketMenu.open(player);
+	}
+
+	public static void openCategory(ServerPlayer player, @org.jspecify.annotations.Nullable Category category) {
+		new ProductList(player, category).open();
+	}
+
+	public static void openOrders(ServerPlayer player) {
+		new OrdersMenu(player).open();
+	}
+
+	public static void collectClaims(ServerPlayer player) {
+		deliver(player);
 	}
 
 	@Override
@@ -198,6 +209,12 @@ public final class BazaarMenu extends Menu {
 		@Override
 		protected void clicked(Product product, ClickType click) {
 			new ProductMenu(player, product).open();
+		}
+
+		@Override
+		protected void draw() {
+			super.draw();
+			set(45, Icon.of(Items.ARROW).name("&7Back to Market"), () -> com.civilcraft.economy.shop.MarketMenu.open(player));
 		}
 
 		private static String price(long price) {

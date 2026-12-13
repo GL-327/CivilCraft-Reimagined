@@ -115,8 +115,8 @@ class CustomEnchantAndVanillaStyleTest {
 		assertEquals("Iron Sword", name.getString());
 		List<String> lines = Tooltips.vanillaLines(sword, profile).stream().map(Component::getString).toList();
 		assertTrue(lines.stream().anyMatch(l -> l.contains("Damage: +25")), "Iron sword should show +25 Damage: " + lines);
-		assertTrue(lines.stream().anyMatch(l -> l.contains("Strength: +11")), "Iron sword should show +11 Strength: " + lines);
-		assertTrue(lines.stream().anyMatch(l -> l.contains("Crit Damage: +15%")), "Iron sword should show +15% Crit Damage: " + lines);
+		assertTrue(lines.stream().anyMatch(l -> l.contains("Strength: +14")), "Iron sword should show +14 Strength: " + lines);
+		assertTrue(lines.stream().anyMatch(l -> l.contains("Crit Damage: +18%")), "Iron sword should show +18% Crit Damage: " + lines);
 		assertTrue(lines.stream().anyMatch(l -> l.contains("Ability: Steady")), "Iron sword should show Steady passive: " + lines);
 		assertTrue(lines.getLast().contains("UNCOMMON SWORD"), "Footer should match modded rarity style: " + lines);
 

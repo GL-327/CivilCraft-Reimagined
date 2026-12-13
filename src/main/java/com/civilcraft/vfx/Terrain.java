@@ -8,7 +8,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import org.jspecify.annotations.Nullable;
 
 /** Ground lookups that never load or generate a chunk. */
-final class Terrain {
+public final class Terrain {
 	private Terrain() {
 	}
 
@@ -42,7 +42,7 @@ final class Terrain {
 	}
 
 	/** Top surface height of that ground, or water level over water; NaN when there is nothing. */
-	static double surface(ServerLevel level, double x, double z, double refY, int up, int down, BlockPos.MutableBlockPos scratch) {
+	public static double surface(ServerLevel level, double x, double z, double refY, int up, int down, BlockPos.MutableBlockPos scratch) {
 		int top = (int) Math.floor(refY) + up;
 		int bottom = (int) Math.floor(refY) - down;
 		scratch.set(Math.floor(x), top, Math.floor(z));

@@ -140,7 +140,7 @@ final class ThinSpot {
 	}
 
 	private static Xf holePose(float degrees, float size) {
-		return Xf.at(0, 0.03, 0).rotY(degrees).scale(size, 0.02f, size).pivot(0.5f, 0, 0.5f);
+		return Xf.at(0, -0.18, 0).rotY(degrees).scale(size * 0.7f, 0.24f, size * 0.7f).pivot(0.5f, 0, 0.5f);
 	}
 
 	/** One call a second from {@link Anomalies}. */

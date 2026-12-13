@@ -61,6 +61,7 @@ public final class Assistant {
 		Knowledge.init();
 		Tips.init();
 		Worry.init();
+		FieldGuide.init();
 		Cheer.init();
 		Welcome.init();
 		Helm.init();

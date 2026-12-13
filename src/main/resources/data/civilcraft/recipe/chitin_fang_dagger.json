@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "A",
+    "B",
+    "C"
+  ],
+  "key": {
+    "A": "civilcraft:apex_fang",
+    "B": "civilcraft:chitin_plate",
+    "C": "minecraft:stick"
+  },
+  "result": {
+    "id": "civilcraft:chitin_fang_dagger",
+    "count": 1
+  },
+  "show_notification": false
+}

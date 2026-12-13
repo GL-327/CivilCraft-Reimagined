@@ -321,6 +321,9 @@ public final class Recipe {
 
 	private @Nullable Match matchShapedAt(ItemStack[] grid, int originX, int originY, boolean mirrored) {
 		int[] need = new int[grid.length];
+		Map<String, List<Integer>> slotsById = new HashMap<>();
+		Map<String, List<Integer>> countsById = new HashMap<>();
+		boolean unevenFailure = false;
 		for (int y = 0; y < height; y++) {
 			for (int x = 0; x < width; x++) {
 				Ingredient wanted = cells[y * width + (mirrored ? width - 1 - x : x)];
@@ -329,14 +332,39 @@ public final class Recipe {
 					if (!grid[slot].isEmpty()) {
 						return null;
 					}
-				} else if (!accepts(wanted, grid[slot])) {
+				} else if (grid[slot].isEmpty() || !wanted.id.equals(CustomItems.idOf(grid[slot]))) {
 					return null;
 				} else {
-					need[slot] = wanted.count;
+					slotsById.computeIfAbsent(wanted.id, k -> new ArrayList<>()).add(slot);
+					countsById.computeIfAbsent(wanted.id, k -> new ArrayList<>()).add(wanted.count);
+					if (grid[slot].getCount() < wanted.count) {
+						unevenFailure = true;
+					} else {
+						need[slot] = wanted.count;
+					}
 				}
 			}
 		}
-		return new Match(this, need);
+		if (!unevenFailure) {
+			return new Match(this, need);
+		}
+		// Allow uneven per-slot splits of the same ingredient (e.g. 5/5/5/5/4) in any slot order of that same shape.
+		int[] flexible = new int[grid.length];
+		for (Map.Entry<String, List<Integer>> entry : slotsById.entrySet()) {
+			List<Integer> slots = new ArrayList<>(entry.getValue());
+			List<Integer> wants = new ArrayList<>(countsById.get(entry.getKey()));
+			slots.sort((a, b) -> Integer.compare(grid[b].getCount(), grid[a].getCount()));
+			wants.sort((a, b) -> Integer.compare(b, a));
+			for (int i = 0; i < slots.size(); i++) {
+				int slot = slots.get(i);
+				int want = wants.get(i);
+				if (grid[slot].getCount() < want) {
+					return null;
+				}
+				flexible[slot] = want;
+			}
+		}
+		return new Match(this, flexible);
 	}
 
 	private @Nullable Match matchLoose(ItemStack[] grid) {

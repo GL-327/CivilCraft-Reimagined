@@ -70,9 +70,12 @@ final class XpSources {
 		if (base <= 0 || !(mob.level() instanceof ServerLevel level)) {
 			return;
 		}
-		double xp = base * XpTable.tierMultiplier(profile.tier())
+		double xp = base * XpTable.levelMultiplier(profile.level())
+			* XpTable.tierMultiplier(profile.tier())
 			* XpTable.ringMultiplier(Danger.ring(Danger.distance(level, mob.blockPosition())).index());
-		if (farmed(mob, profile)) {
+		if (mob.entityTags().contains("cc_custom_spawner")) {
+			xp *= 0.60;
+		} else if (farmed(mob, profile)) {
 			xp *= XpTable.FARMED_MOB_SHARE;
 		}
 		if (killer != null) {
