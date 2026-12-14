@@ -47,6 +47,7 @@ public class TourTest implements FabricClientGameTest {
 	public void runTest(ClientGameTestContext context) {
 		flat(context, "tour-ui", TourTest::ui);
 		flat(context, "tour-holds", TourTest::holds);
+		flat(context, "tour-rack", TourTest::rack);
 		flat(context, "tour-mobs", TourTest::mobs);
 		flat(context, "tour-capitol", TourTest::capitol);
 		flat(context, "tour-drill", TourTest::drill);
@@ -221,18 +222,71 @@ public class TourTest implements FabricClientGameTest {
 		});
 	}
 
+	// ------------------------------------------------------------------ the same items in the hands of mannequins seen from their right side
+
+	/** A blade that points the wrong way only shows from the side, and a player's own camera never gets there. Left to right as printed in the log. */
+	private static void rack(ClientGameTestContext context, TestSingleplayerContext world, TestServerContext server) {
+		int wide = 6;
+		server.runCommand("gamemode spectator @a");
+		server.runCommand("tp @a 0 " + FLOOR + " 0 0 0");
+		context.waitTicks(20);
+		server.runOnServer(s -> {
+			for (int i = 0; i < wide; i++) {
+				Entity doll = net.minecraft.world.entity.EntityTypes.MANNEQUIN.create(s.overworld(), net.minecraft.world.entity.EntitySpawnReason.COMMAND);
+				// They face along +x, so the camera looking north sees the right hand side on.
+				doll.snapTo(i * 2.2, FLOOR, 8, -90, 0);
+				doll.setYHeadRot(-90);
+				doll.setYBodyRot(-90);
+				doll.addTag("rack" + i);
+				s.overworld().addFreshEntity(doll);
+			}
+		});
+		server.runCommand(String.format(Locale.ROOT, "tp @a %.2f %.2f %.2f 180 2", (wide - 1) * 2.2 / 2, FLOOR - 0.6, 16.5));
+		context.runOnClient(client -> {
+			client.gui.hud.toggle();
+			client.options.fov().set(50);
+		});
+		List<String> ids = new ArrayList<>();
+		for (CustomItem item : CustomItems.all()) {
+			if (HELD.contains(item.kind())) {
+				ids.add(item.id());
+			}
+		}
+		for (int from = 0; from < ids.size(); from += wide) {
+			List<String> part = ids.subList(from, Math.min(ids.size(), from + wide));
+			server.runOnServer(s -> {
+				for (Entity entity : s.overworld().getEntities((Entity) null, new net.minecraft.world.phys.AABB(-3, FLOOR - 2, 5, 20, FLOOR + 4, 11))) {
+					for (int i = 0; i < wide; i++) {
+						if (entity.entityTags().contains("rack" + i) && entity instanceof net.minecraft.world.entity.LivingEntity doll) {
+							doll.setItemSlot(EquipmentSlot.MAINHAND, i < part.size() ? CustomItems.stack(part.get(i), 1) : ItemStack.EMPTY);
+						}
+					}
+				}
+			});
+			context.waitTicks(12);
+			context.takeScreenshot(String.format(Locale.ROOT, "rack-%03d", from / wide));
+			System.out.println("[rack] " + from / wide + " " + String.join(" ", part));
+		}
+		context.runOnClient(client -> {
+			client.gui.hud.toggle();
+			client.options.fov().set(70);
+		});
+	}
+
 	// ------------------------------------------------------------------ every custom mob type
 
 	private static void mobs(ClientGameTestContext context, TestSingleplayerContext world, TestServerContext server) {
 		server.runCommand("gamemode creative @a");
+		server.runCommand("gamerule send_command_feedback false");
 		server.runCommand("tp @a 0 " + FLOOR + " 0 0 5");
 		context.waitTicks(20);
+		context.runOnClient(client -> client.gui.hud.toggle());
 		List<String> ids = new ArrayList<>();
 		MobType.all().forEach(type -> ids.add(type.id()));
 		for (String id : ids) {
 			server.runOnServer(s -> {
 				ServerPlayer player = s.getPlayerList().getPlayers().getFirst();
-				Mob mob = Mobs.spawn(MobType.byId(id), player.level(), player.position().add(0, 0, 6));
+				Mob mob = Mobs.spawn(MobType.byId(id), player.level(), player.position().add(0, 0, 7));
 				mob.setNoAi(true);
 				mob.setYRot(160);
 				mob.setYHeadRot(160);
@@ -240,11 +294,12 @@ public class TourTest implements FabricClientGameTest {
 			});
 			context.waitTicks(14);
 			context.takeScreenshot("mob-" + id);
-			server.runCommand("kill @e[type=!player]");
-			context.waitTicks(3);
 			server.runOnServer(s -> {
-				for (Entity entity : s.overworld().getAllEntities()) {
-					if (!(entity instanceof ServerPlayer)) {
+				// Listed first: letting one go may take its riders and displays with it.
+				List<Entity> left = new ArrayList<>();
+				s.overworld().getAllEntities().forEach(left::add);
+				for (Entity entity : left) {
+					if (entity != null && !(entity instanceof ServerPlayer) && !entity.isRemoved()) {
 						entity.discard();
 					}
 				}

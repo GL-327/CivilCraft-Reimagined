@@ -568,7 +568,13 @@ class Model:
                 g = display_matrix(rotation) @ np.array([grip[0] - 8.0, grip[1] - 8.0, 0.0])
                 return (target[0] - size * g[0], target[1] - size * g[1], target[2] - size * g[2])
 
-            for side, sign in (('right', 1), ('left', -1)):
+            def left(rotation):
+                # The client negates the Y and Z turns and the X shift of a left hand transform. What is written here comes out as
+                # the mirror image of the right hand: the same shift, and the turn that sends the flat of the item the other way.
+                a, b, c = euler(np.diag([-1.0, 1.0, 1.0]) @ display_matrix(rotation) @ np.diag([1.0, 1.0, -1.0]))
+                return a, -b, -c
+
+            for side in ('right', 'left'):
                 for key, (a, b, c), target, size, hold, move in holds:
                     grip = (gx, gy)
                     if hold:
@@ -581,15 +587,14 @@ class Model:
                     pose = USE_POSES.get(motion.get('use')) if active and key == 'firstperson_' and moves.get('on') == 'use' else None
                     if pose:
                         # The client turns and moves the item for its use animation before the display transform. Undo
-                        # that for the right hand and mirror the result, so the hold is the same as when not in use.
+                        # that for the right hand and mirror the result for the left, so the hold is the same as when not in use.
                         turn_matrix, shift = pose
                         right = gripped((a, b, c), target, size, grip)
                         a, b, c = euler(turn_matrix.T @ display_matrix((a, b, c)))
                         right = turn_matrix.T @ (np.array(right) - 16 * np.array(shift))
-                        put(key + side + 'hand', (a, b * sign, c * sign), (right[0] * sign, right[1], right[2]), size)
+                        put(key + side + 'hand', (a, b, c) if side == 'right' else left((a, b, c)), right, size)
                         continue
-                    turn = (a, b * sign, c * sign)
-                    put(key + side + 'hand', turn, gripped(turn, (target[0] * sign, target[1], target[2]), size, grip), size)
+                    put(key + side + 'hand', (a, b, c) if side == 'right' else left((a, b, c)), gripped((a, b, c), target, size, grip), size)
             gui = self.options.get('gui', (10, -25, -45))
             scale, shift = self._fit(gui, SLOT)
             put('gui', gui, shift, scale)

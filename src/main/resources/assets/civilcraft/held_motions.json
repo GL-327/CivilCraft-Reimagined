@@ -17,6 +17,18 @@
 		"swing": "whack",
 		"ticks": 8
 	},
+	"anchor_maul": {
+		"idle": "civilcraft:item/anchor_maul",
+		"motion": "hammer",
+		"swing": "whack",
+		"ticks": 14
+	},
+	"anchor_pike": {
+		"idle": "civilcraft:item/anchor_pike",
+		"motion": "polearm",
+		"swing": "stab",
+		"ticks": 12
+	},
 	"anchor_staff": {
 		"idle": "civilcraft:item/anchor_staff",
 		"motion": "staff",
@@ -205,6 +217,12 @@
 	},
 	"chitin_fang_dagger": {
 		"idle": "civilcraft:item/chitin_fang_dagger",
+		"motion": "dagger",
+		"swing": "stab",
+		"ticks": 5
+	},
+	"chorus_thorn": {
+		"idle": "civilcraft:item/chorus_thorn",
 		"motion": "dagger",
 		"swing": "stab",
 		"ticks": 5

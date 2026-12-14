@@ -15,6 +15,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.concurrent.CompletableFuture;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.arguments.DoubleArgument;
@@ -69,9 +70,16 @@ public final class SpawnCommand {
 		"com.civilcraft.slayer.family.ZombieSlayer",
 		"com.civilcraft.slayer.understudy.Understudy",
 		"com.civilcraft.world.boss.AshenWyrm",
+		"com.civilcraft.world.boss.Benchmark",
 		"com.civilcraft.world.boss.GaleTyrant",
+		"com.civilcraft.world.boss.Highwater",
+		"com.civilcraft.world.boss.SecondSun",
 		"com.civilcraft.world.boss.StoneColossus",
+		"com.civilcraft.world.end.EndMobs",
 		"com.civilcraft.world.hunt.Quarry",
+		"com.civilcraft.world.miscopy.Miscopies",
+		"com.civilcraft.world.nemesis.Nemeses",
+		"com.civilcraft.world.nether.NetherMobs",
 		"com.civilcraft.world.rift.RiftMobs",
 		"com.civilcraft.world.tunnel.run.Keeper"
 	};
@@ -82,6 +90,8 @@ public final class SpawnCommand {
 	}
 
 	public static void init() {
+		// Before any chunk loads. A saved mob whose type is not defined yet would come back as a plain one, without its look, moves and drops.
+		ServerLifecycleEvents.SERVER_STARTING.register(server -> warmMobTypes());
 		CommandRegistrationCallback.EVENT.register((dispatcher, buildContext, selection) -> {
 			for (String alias : ALIASES) {
 				register(dispatcher, alias);
@@ -98,7 +108,8 @@ public final class SpawnCommand {
 		for (String name : MOB_CLASSES) {
 			try {
 				Class.forName(name, true, SpawnCommand.class.getClassLoader());
-			} catch (Throwable ignored) {
+			} catch (Throwable e) {
+				com.civilcraft.CivilCraft.LOGGER.warn("The mobs of {} are not available: {}", name, e.toString());
 				// Some modules may not be present in minimal unit test contexts; keep loading the rest.
 			}
 		}

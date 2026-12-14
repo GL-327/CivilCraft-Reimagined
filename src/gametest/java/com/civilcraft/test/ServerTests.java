@@ -4,6 +4,7 @@ import com.civilcraft.core.anticheat.OreVeil;
 import com.civilcraft.core.config.Config;
 import com.civilcraft.core.gui.MainMenu;
 import com.civilcraft.items.CustomItems;
+import com.civilcraft.mobs.MobType;
 import com.civilcraft.research.Research;
 import com.civilcraft.research.ResearchTree;
 import com.civilcraft.social.Teams;
@@ -50,6 +51,15 @@ public class ServerTests {
 	@GameTest
 	public void contentIsRegistered(GameTestHelper helper) {
 		helper.assertTrue(CustomItems.all().size() > 200, "Only " + CustomItems.all().size() + " custom items are registered");
+		helper.succeed();
+	}
+
+	/** A mob saved with its chunk finds its type again when the server starts, even if nothing of its kind has been used yet. */
+	@GameTest
+	public void everyMobTypeIsDefinedAtStart(GameTestHelper helper) {
+		for (String id : new String[] {"brine_crawler", "rift_stray", "ashback_boar", "stone_colossus", "second_sun", "end_gapwalker", "leveller"}) {
+			helper.assertTrue(MobType.byId(id) != null, "No mob type " + id + " among " + MobType.all().size());
+		}
 		helper.succeed();
 	}
 

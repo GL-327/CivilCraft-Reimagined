@@ -108,6 +108,8 @@ def n_22_ns(m):
     m.gem(3.4, 12.8, 1.0, 1.4, 'energy_white', glow=True)
     m.gem(12.4, 5.4, 0.8, 1.2, 'energy_white', glow=True)
     m.box(7, 21.2, 7, 9, 22.4, 9, 'silver')
+    # Drawn with the blade on +X. Held things have their head on -X, or it hangs behind the wielder.
+    m.mirror_x()
 
 
 @model('n_31_mn', grip=(8, 0))

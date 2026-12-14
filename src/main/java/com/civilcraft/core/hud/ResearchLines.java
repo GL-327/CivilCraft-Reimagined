@@ -29,7 +29,7 @@ public final class ResearchLines {
 			return lines;
 		}
 		int filled = state.branchTotal <= 0 ? 0 : (int) Math.round((double) BAR * state.branchDone / state.branchTotal);
-		lines.add(trim(state.branchColour + trim(state.branchTitle, MAX_WIDTH - BAR - 1) + " &a" + "|".repeat(filled) + "&8" + "|".repeat(BAR - filled), MAX_WIDTH));
+		lines.add(trim(state.branchColour + words(state.branchTitle, MAX_WIDTH - BAR - 1) + " &a" + "|".repeat(filled) + "&8" + "|".repeat(BAR - filled), MAX_WIDTH));
 		lines.add(trim((state.ready ? "&aReady &f" : "&7Next &f") + trim(state.nextName, 16), MAX_WIDTH));
 		List<String> missing = state.missing;
 		for (int i = 0; i < Math.min(NEEDS, missing.size()); i++) {
@@ -52,6 +52,15 @@ public final class ResearchLines {
 			count += code > 0 ? 0 : 1;
 		}
 		return count;
+	}
+
+	/** As many whole words of a plain title as fit, and only a title whose first word is too long is cut inside it. */
+	static String words(String title, int max) {
+		if (title.length() <= max) {
+			return title;
+		}
+		int end = title.lastIndexOf(' ', max);
+		return end > 0 ? title.substring(0, end) : trim(title, max);
 	}
 
 	/** Cuts a legacy-coded string to at most {@code max} visible characters, ending in a dot when something was cut. */
