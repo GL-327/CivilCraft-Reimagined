@@ -55,7 +55,7 @@ public class BenchmarkTest {
 			helper.assertTrue(hash(level, at, 60) != before, "The ground was put back before the linger time");
 			helper.runAfterDelay(ArenaFight.LINGER_TICKS + 60, () -> {
 				helper.assertTrue(hash(level, at, 60) == before, "The ground was not put back as it was");
-				helper.assertTrue(com.civilcraft.world.structure.Structures.sites().stream().noneMatch(site -> site.spec.equals(Benchmark.SPEC)), "The record was left behind");
+				helper.assertTrue(!siteAt(at), "The record was left behind");
 				helper.succeed();
 			});
 		});
@@ -148,9 +148,15 @@ public class BenchmarkTest {
 			String why = fight.launch();
 			helper.assertTrue(why != null && why.contains("water"), "The refusal was " + why);
 			helper.assertTrue(!BossFight.active().contains(fight), "A refused fight is running");
-			helper.assertTrue(com.civilcraft.world.structure.Structures.sites().stream().noneMatch(site -> site.spec.equals(Benchmark.SPEC)), "A refused fight left a site");
+			helper.assertTrue(!siteAt(at), "A refused fight left a site");
 			helper.succeed();
 		});
+	}
+
+	/** Whether an arena is on record in this test's own lane. The tests run side by side, so the others may have one standing. */
+	private static boolean siteAt(BlockPos at) {
+		return com.civilcraft.world.structure.Structures.sites().stream().anyMatch(site -> site.spec.equals(Benchmark.SPEC)
+			&& Math.abs(site.centreX() - at.getX()) < 100 && Math.abs(site.centreZ() - at.getZ()) < 100);
 	}
 
 	private static BlockPos away(int lane) {

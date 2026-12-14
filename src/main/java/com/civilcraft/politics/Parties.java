@@ -282,7 +282,8 @@ public final class Parties {
 		if (party.members.isEmpty()) {
 			dissolve(party, "it has no members left");
 		} else if (party.leader.equals(player)) {
-			party.leader = party.members.iterator().next();
+			UUID heir = Clerk.heir(members(party), player, now);
+			party.leader = heir != null ? heir : party.members.iterator().next();
 		}
 		Government.save();
 	}
@@ -339,10 +340,7 @@ public final class Parties {
 	 */
 	static void tick(long now) {
 		for (Party party : List.copyOf(Government.state().parties)) {
-			List<Clerk.Member> members = new ArrayList<>();
-			for (UUID id : party.members) {
-				members.add(new Clerk.Member(id, Citizens.playMs(id), Citizens.lastSeen(id)));
-			}
+			List<Clerk.Member> members = members(party);
 			if (Clerk.ghostParty(members, now)) {
 				dissolve(party, "nobody in it has been seen for " + Clerk.GHOST_PARTY_MS / DAY + " days");
 				continue;
@@ -363,6 +361,14 @@ public final class Parties {
 				dissolve(party, "it had fewer than " + MIN_MEMBERS + " members for 3 days");
 			}
 		}
+	}
+
+	private static List<Clerk.Member> members(Party party) {
+		List<Clerk.Member> members = new ArrayList<>();
+		for (UUID id : party.members) {
+			members.add(new Clerk.Member(id, Citizens.playMs(id), Citizens.lastSeen(id)));
+		}
+		return members;
 	}
 
 	private static void dissolve(Party party, String why) {

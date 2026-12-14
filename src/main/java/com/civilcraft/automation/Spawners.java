@@ -197,7 +197,8 @@ public final class Spawners {
 			if (!playerNear) {
 				continue;
 			}
-			AABB box = new AABB(p.x - 10, p.y - 5, p.z - 10, p.x + 11, p.y + 6, p.z + 11);
+			// Wide enough that mobs a player leads away from the spawner still count towards its cap.
+			AABB box = new AABB(p.x, p.y, p.z, p.x + 1, p.y + 1, p.z + 1).inflate(48);
 			int nearby = level.getEntitiesOfClass(Mob.class, box, m -> m.isAlive() && m.entityTags().contains("cc_spawner_" + p.id)).size();
 			if (nearby >= MAX_NEARBY_MOBS) {
 				continue;

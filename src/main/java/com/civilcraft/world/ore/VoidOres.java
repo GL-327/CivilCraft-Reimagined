@@ -27,6 +27,7 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.ChunkAccess;
+import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
@@ -156,6 +157,20 @@ public final class VoidOres {
 			}
 		}
 		marks.put(pos.getX(), pos.getY(), pos.getZ(), ore);
+	}
+
+	/** Called for every block change in a chunk in play: an ore that is blown up or otherwise replaced loses its note with it. */
+	public static void changed(LevelChunk chunk, BlockPos pos, BlockState old, BlockState now) {
+		if (old.getBlock() == now.getBlock() || !isSkin(old.getBlock())) {
+			return;
+		}
+		OreMarks marks = chunk.getAttached(MARKS);
+		if (marks != null) {
+			marks.remove(pos.getX(), pos.getY(), pos.getZ());
+			if (marks.isEmpty()) {
+				chunk.removeAttached(MARKS);
+			}
+		}
 	}
 
 	/** Takes the note away, for whatever reason the ore is gone. */

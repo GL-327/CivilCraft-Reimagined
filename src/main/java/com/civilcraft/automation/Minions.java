@@ -249,14 +249,35 @@ public final class Minions {
 			}
 		}
 		p.bankedXp += actions * kind.xpPerAction * (1 + (tier - 1) * 0.2);
-		p.lastCalcMs = nowMs;
+		p.lastCalcMs = actions >= cap - currentTotal ? nowMs
+			: carriedFrom(p.lastCalcMs, nowMs, p.fuelUntilMs, Math.round((effectiveSec - actions * (double) cycleSec) * 1000));
 		STORE.markDirty();
+	}
+
+	/**
+	 * Where the count starts next time, so that the {@code restMs} of work towards an unfinished cycle is not thrown away
+	 * whenever somebody looks. Time with fuel counts twice, so that stretch is gone back over at half length.
+	 */
+	static long carriedFrom(long lastMs, long nowMs, long fuelUntilMs, long restMs) {
+		long plain = Math.clamp(nowMs - fuelUntilMs, 0, nowMs - lastMs);
+		long back = restMs <= plain ? restMs : plain + (restMs - plain) / 2;
+		return nowMs - Math.clamp(back, 0, nowMs - lastMs);
 	}
 
 	private static void pickup(ServerPlayer player, Station station) {
 		Placed p = byId(station.get("minion"));
 		if (p != null) {
 			claimAll(player, p);
+			// What the pack had no room for lands at the player's feet. The record goes now, so it is the last chance.
+			p.stored.forEach((id, count) -> {
+				for (int left = count; left > 0;) {
+					ItemStack stack = CustomItems.resolve(id, 1);
+					stack.setCount(Math.min(left, stack.getMaxStackSize()));
+					left -= stack.getCount();
+					player.drop(stack, false, net.minecraft.util.Prediction.PREDICTED);
+				}
+			});
+			p.stored.clear();
 			STORE.get().minions.remove(p);
 			STORE.markDirty();
 			Kind kind = Kind.valueOf(p.kind);

@@ -2,6 +2,7 @@ package com.civilcraft.mixin.gather;
 
 import com.civilcraft.core.anticheat.OreVeil;
 import com.civilcraft.gather.PlacedBlocks;
+import com.civilcraft.world.ore.VoidOres;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.LevelChunk;
@@ -18,6 +19,7 @@ abstract class LevelChunkMixin {
 		BlockState old = cir.getReturnValue();
 		if (old != null) {
 			PlacedBlocks.changed((LevelChunk) (Object) this, pos, old, state);
+			VoidOres.changed((LevelChunk) (Object) this, pos, old, state);
 			OreVeil.changed((LevelChunk) (Object) this, pos, old, state);
 		}
 	}

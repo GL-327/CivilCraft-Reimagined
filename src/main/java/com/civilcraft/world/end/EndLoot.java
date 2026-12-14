@@ -38,7 +38,7 @@ final class EndLoot {
 
 	static void init() {
 		LootTableEvents.MODIFY.register((key, table, source, registries) -> {
-			if (!source.isBuiltin() || !key.identifier().getNamespace().equals("minecraft") || !key.identifier().getPath().equals("chests/end_city_treasure")) {
+			if (!End.enabled() || !source.isBuiltin() || !key.identifier().getNamespace().equals("minecraft") || !key.identifier().getPath().equals("chests/end_city_treasure")) {
 				return;
 			}
 			table.withPool(pool(3, new Line("hollow_shard", 3, 9, 4), new Line("anchor_bolt", 2, 5, 3), new Line("chorus_pith", 4, 10, 3),

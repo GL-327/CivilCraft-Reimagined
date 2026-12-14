@@ -1,0 +1,410 @@
+package com.civilcraft.test;
+
+import com.civilcraft.items.CustomItem;
+import com.civilcraft.items.CustomItems;
+import com.civilcraft.items.ItemKind;
+import com.civilcraft.mobs.MobType;
+import com.civilcraft.mobs.Mobs;
+import com.civilcraft.world.ore.VoidOre;
+import com.mojang.authlib.GameProfile;
+import com.mojang.blaze3d.platform.InputConstants;
+import io.netty.channel.embedded.EmbeddedChannel;
+import java.util.ArrayList;
+import java.util.EnumSet;
+import java.util.List;
+import java.util.Locale;
+import java.util.Set;
+import java.util.UUID;
+import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
+import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
+import net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext;
+import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
+import net.minecraft.client.CameraType;
+import net.minecraft.core.BlockPos;
+import net.minecraft.network.Connection;
+import net.minecraft.network.protocol.PacketFlow;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.server.network.CommonListenerCookie;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.boss.enderdragon.EnderDragon;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.Level;
+
+/**
+ * A picture of every newer feature, for a person to look at: the hub and its screens, held weapons in third person, mob looks,
+ * the designed Capitol, drift ground, void ore with the Laser Drill and the End. Each part is its own name, so a run can take one:
+ * {@code -Ptests=tour-ui,tour-holds,tour-mobs,tour-capitol,tour-drill,tour-drift,tour-end}.
+ */
+public class TourTest implements FabricClientGameTest {
+	private static final Set<ItemKind> HELD = EnumSet.of(ItemKind.SWORD, ItemKind.DAGGER, ItemKind.SPEAR, ItemKind.AXE, ItemKind.BOW,
+		ItemKind.STAFF, ItemKind.PICKAXE, ItemKind.TOOL_AXE, ItemKind.HOE, ItemKind.SHOVEL, ItemKind.FISHING_ROD);
+	/** Ground of the flat test world. */
+	private static final int FLOOR = -60;
+
+	@Override
+	public void runTest(ClientGameTestContext context) {
+		flat(context, "tour-ui", TourTest::ui);
+		flat(context, "tour-holds", TourTest::holds);
+		flat(context, "tour-mobs", TourTest::mobs);
+		flat(context, "tour-capitol", TourTest::capitol);
+		flat(context, "tour-drill", TourTest::drill);
+		natural(context, "tour-drift", TourTest::drift);
+		natural(context, "tour-end", TourTest::end);
+	}
+
+	private interface Part {
+		void run(ClientGameTestContext context, TestSingleplayerContext world, TestServerContext server);
+	}
+
+	private static void flat(ClientGameTestContext context, String name, Part part) {
+		if (!TestClient.selected(name)) return;
+		TestClient.quiet(context);
+		try (TestSingleplayerContext world = context.worldBuilder().adjustSettings(settings -> settings.setAllowCommands(true)).create()) {
+			go(context, world, part);
+		}
+	}
+
+	private static void natural(ClientGameTestContext context, String name, Part part) {
+		if (!TestClient.selected(name)) return;
+		TestClient.quiet(context);
+		try (TestSingleplayerContext world = context.worldBuilder().setUseConsistentSettings(false)
+			.adjustSettings(settings -> {
+				settings.setSeed("civilcraft-bot");
+				settings.setAllowCommands(true);
+			}).create()) {
+			go(context, world, part);
+		}
+	}
+
+	private static void go(ClientGameTestContext context, TestSingleplayerContext world, Part part) {
+		TestServerContext server = world.getServer();
+		world.getConnection().waitForChunksRender();
+		for (String rule : new String[] {"spawn_mobs false", "advance_time false", "advance_weather false"}) {
+			server.runCommand("gamerule " + rule);
+		}
+		server.runCommand("time set noon");
+		part.run(context, world, server);
+	}
+
+	// ------------------------------------------------------------------ screens, the sidebar and a name plate
+
+	private static void ui(ClientGameTestContext context, TestSingleplayerContext world, TestServerContext server) {
+		server.runCommand("gamemode survival @a");
+		server.runCommand("execute as @a at @s run cca capitol set");
+		server.runOnServer(s -> {
+			ServerPlayer player = s.getPlayerList().getPlayers().getFirst();
+			player.getInventory().setItem(0, CustomItems.stack("chorus_thorn", 1));
+			player.getInventory().setItem(1, CustomItems.stack("chime_blade", 1));
+			player.getInventory().setItem(2, CustomItems.stack("tunnel_device", 1));
+			player.getInventory().setItem(3, CustomItems.resolve("minecraft:oak_log", 32));
+		});
+		context.waitTicks(40);
+		context.takeScreenshot("tour-sidebar");
+		for (String command : new String[] {"cc", "shop", "compare", "upgrades", "mastery", "research", "r", "craft", "gov", "cc settings", "echest", "bag"}) {
+			screen(context, server, command, "tour-" + command.replace(' ', '-'));
+		}
+		server.runCommand("execute as @a run shop");
+		for (int slot : new int[] {10, 11, 12, 13, 19}) {
+			context.waitTicks(10);
+			click(context, slot);
+			context.takeScreenshot("tour-shop-click-" + slot);
+			context.getInput().pressKey(InputConstants.KEY_ESCAPE);
+			context.waitTicks(5);
+			server.runCommand("execute as @a run shop");
+		}
+		context.waitTicks(10);
+		context.getInput().pressKey(InputConstants.KEY_ESCAPE);
+		context.waitTicks(10);
+		context.getInput().pressKey(options -> options.keyInventory);
+		context.waitTicks(10);
+		context.takeScreenshot("tour-inventory");
+		hoverSlot(context, 8 + 8, 142 + 8);
+		context.takeScreenshot("tour-inventory-tooltip-locked");
+		context.getInput().pressKey(InputConstants.KEY_ESCAPE);
+		context.waitTicks(5);
+
+		server.runCommand("execute as @a at @s run tp @s 200 " + FLOOR + " 0 0 20");
+		context.waitTicks(20);
+		server.runCommand("setblock 200 " + (FLOOR) + " 3 crafting_table");
+		context.waitTicks(5);
+		context.getInput().lookAt(new BlockPos(200, FLOOR, 3));
+		context.waitTicks(3);
+		context.getInput().pressMouse(InputConstants.MOUSE_BUTTON_RIGHT);
+		context.waitTicks(10);
+		context.takeScreenshot("tour-crafting-table");
+		context.getInput().pressKey(InputConstants.KEY_ESCAPE);
+		context.waitTicks(5);
+
+		// A second player with a line to nowhere, for the plate other people see.
+		server.runOnServer(s -> {
+			CommonListenerCookie cookie = CommonListenerCookie.createInitial(new GameProfile(UUID.randomUUID(), "Neighbour"), false);
+			ServerPlayer other = new ServerPlayer(s, s.overworld(), cookie.gameProfile(), cookie.clientInformation());
+			Connection connection = new Connection(PacketFlow.SERVERBOUND);
+			new EmbeddedChannel(connection);
+			s.getPlayerList().placeNewPlayer(connection, other, cookie);
+			other.teleportTo(200.5, FLOOR, 60.5);
+		});
+		for (int distance : new int[] {4, 10, 20, 30}) {
+			server.runCommand("tp GametestPlayer 200.5 " + FLOOR + " " + (60.5 - distance) + " 0 0");
+			server.runOnServer(s -> s.getPlayerList().getPlayers().stream().filter(p -> !p.getGameProfile().name().equals("Neighbour"))
+				.forEach(p -> p.teleportTo(200.5, FLOOR, 60.5 - distance)));
+			context.waitTicks(30);
+			context.takeScreenshot("tour-plate-" + distance);
+		}
+		context.getInput().holdKeyFor(options -> options.keyPlayerList, 10);
+		server.runCommand("execute as @a[name=!Neighbour] run invsee Neighbour");
+		context.waitTicks(10);
+		context.takeScreenshot("tour-invsee");
+		context.getInput().pressKey(InputConstants.KEY_ESCAPE);
+		context.waitTicks(5);
+		server.runCommand("execute as @a[name=!Neighbour] run echest see Neighbour");
+		context.waitTicks(10);
+		context.takeScreenshot("tour-echest-see");
+		context.getInput().pressKey(InputConstants.KEY_ESCAPE);
+		context.waitTicks(5);
+	}
+
+	private static void screen(ClientGameTestContext context, TestServerContext server, String command, String name) {
+		server.runCommand("execute as @a run " + command);
+		context.waitTicks(12);
+		context.takeScreenshot(name);
+		context.getInput().pressKey(InputConstants.KEY_ESCAPE);
+		context.waitTicks(5);
+	}
+
+	/** Puts the pointer on a place in a 176 by 166 screen. */
+	private static void hoverSlot(ClientGameTestContext context, int x, int y) {
+		int[] at = context.computeOnClient(client -> new int[] {
+			(client.getWindow().getGuiScaledWidth() - 176) / 2 + x, (client.getWindow().getGuiScaledHeight() - 166) / 2 + y, client.getWindow().getGuiScale()});
+		context.getInput().setCursorPos(at[0] * at[2], at[1] * at[2]);
+		context.waitTicks(8);
+	}
+
+	private static void click(ClientGameTestContext context, int slot) {
+		context.runOnClient(client -> {
+			if (client.player.containerMenu.slots.size() > slot) {
+				client.gameMode.handleContainerInput(client.player.containerMenu.containerId, slot, 0,
+					net.minecraft.world.inventory.ContainerInput.PICKUP, client.player);
+			}
+		});
+		context.waitTicks(10);
+	}
+
+	// ------------------------------------------------------------------ every held weapon and tool in third person
+
+	private static void holds(ClientGameTestContext context, TestSingleplayerContext world, TestServerContext server) {
+		server.runCommand("gamemode creative @a");
+		server.runCommand("tp @a 0 " + FLOOR + " 0 0 0");
+		context.waitTicks(20);
+		context.runOnClient(client -> {
+			client.gui.hud.toggle();
+			client.options.setCameraType(CameraType.THIRD_PERSON_FRONT);
+			client.options.fov().set(40);
+		});
+		List<String> ids = new ArrayList<>();
+		for (CustomItem item : CustomItems.all()) {
+			if (HELD.contains(item.kind())) {
+				ids.add(item.id());
+			}
+		}
+		for (String id : ids) {
+			server.runOnServer(s -> s.getPlayerList().getPlayers().getFirst().setItemSlot(EquipmentSlot.MAINHAND, CustomItems.stack(id, 1)));
+			context.waitTicks(10);
+			context.takeScreenshot("hold-" + id);
+		}
+		context.runOnClient(client -> {
+			client.gui.hud.toggle();
+			client.options.setCameraType(CameraType.FIRST_PERSON);
+			client.options.fov().set(70);
+		});
+	}
+
+	// ------------------------------------------------------------------ every custom mob type
+
+	private static void mobs(ClientGameTestContext context, TestSingleplayerContext world, TestServerContext server) {
+		server.runCommand("gamemode creative @a");
+		server.runCommand("tp @a 0 " + FLOOR + " 0 0 5");
+		context.waitTicks(20);
+		List<String> ids = new ArrayList<>();
+		MobType.all().forEach(type -> ids.add(type.id()));
+		for (String id : ids) {
+			server.runOnServer(s -> {
+				ServerPlayer player = s.getPlayerList().getPlayers().getFirst();
+				Mob mob = Mobs.spawn(MobType.byId(id), player.level(), player.position().add(0, 0, 6));
+				mob.setNoAi(true);
+				mob.setYRot(160);
+				mob.setYHeadRot(160);
+				mob.setYBodyRot(160);
+			});
+			context.waitTicks(14);
+			context.takeScreenshot("mob-" + id);
+			server.runCommand("kill @e[type=!player]");
+			context.waitTicks(3);
+			server.runOnServer(s -> {
+				for (Entity entity : s.overworld().getAllEntities()) {
+					if (!(entity instanceof ServerPlayer)) {
+						entity.discard();
+					}
+				}
+			});
+		}
+	}
+
+	// ------------------------------------------------------------------ the designed Capitol
+
+	private static void capitol(ClientGameTestContext context, TestSingleplayerContext world, TestServerContext server) {
+		server.runCommand("gamemode spectator @a");
+		server.runCommand("tp @a 0 " + FLOOR + " 0 0 0");
+		context.waitTicks(20);
+		server.runCommand("execute as @a at @s run cca capitol set");
+		server.runCommand("execute as @a at @s run cca capitol build");
+		context.waitTicks(1200);
+		double[][] views = {{-70, 45, -70, -45, 30}, {0, 5, -62, 0, 0}, {0, 8, -30, 0, 5}, {0, 4, 0, 0, 0}, {0, 4, 0, 90, 0}, {0, 4, 0, 180, 0}, {0, 4, 0, -90, 0},
+			{60, 30, 60, 135, 30}, {0, 95, 0, 0, 90}};
+		for (int i = 0; i < views.length; i++) {
+			double[] v = views[i];
+			server.runCommand(String.format(Locale.ROOT, "tp @a %.1f %.1f %.1f %.1f %.1f", v[0], FLOOR + v[1], v[2], v[3], v[4]));
+			context.waitTicks(30);
+			world.getConnection().waitForChunksRender();
+			context.takeScreenshot("tour-capitol-" + i);
+		}
+	}
+
+	// ------------------------------------------------------------------ void ores and the Laser Drill
+
+	private static void drill(ClientGameTestContext context, TestSingleplayerContext world, TestServerContext server) {
+		server.runCommand("gamemode survival @a");
+		server.runCommand("tp @a 400 " + FLOOR + " 400 0 0");
+		context.waitTicks(30);
+		server.runCommand("fill 385 " + FLOOR + " 408 415 -50 425 stone");
+		server.runOnServer(s -> {
+			int x = 393;
+			for (VoidOre ore : VoidOre.values()) {
+				for (int up = 0; up < 2; up++) {
+					com.civilcraft.world.ore.OrePut.put(s.overworld(), new BlockPos(x, FLOOR + 1 + up, 408), ore);
+				}
+				// A second one in the drill's way, buried, so what it stores can be checked.
+				com.civilcraft.world.ore.OrePut.put(s.overworld(), new BlockPos(400, FLOOR + 1, 410 + ore.ordinal()), ore);
+				x += 2;
+			}
+		});
+		context.waitTicks(20);
+		context.takeScreenshot("tour-ores");
+		server.runOnServer(s -> {
+			ServerPlayer player = s.getPlayerList().getPlayers().getFirst();
+			player.getInventory().setItem(0, CustomItems.stack("laser_drill", 1));
+			player.getInventory().setItem(1, CustomItems.stack("hpebm_mk3", 1));
+			player.getInventory().setItem(2, CustomItems.resolve("minecraft:coal_block", 64));
+			player.getInventory().setSelectedSlot(0);
+		});
+		server.runCommand("tp @a 400.5 " + FLOOR + " 404.5 0 40");
+		context.waitTicks(20);
+		context.getInput().lookAt(new BlockPos(400, FLOOR - 1, 406));
+		context.waitTicks(3);
+		context.getInput().pressMouse(InputConstants.MOUSE_BUTTON_RIGHT);
+		context.waitTicks(20);
+		context.takeScreenshot("tour-drill-placed");
+		context.getInput().pressMouse(InputConstants.MOUSE_BUTTON_RIGHT);
+		context.waitTicks(15);
+		context.takeScreenshot("tour-drill-menu");
+		// The beam and the fuel by shift-click from the hotbar, then the switch.
+		for (int slot : new int[] {54 + 27 + 1, 54 + 27 + 2}) {
+			context.runOnClient(client -> client.gameMode.handleContainerInput(client.player.containerMenu.containerId, slot, 0,
+				net.minecraft.world.inventory.ContainerInput.QUICK_MOVE, client.player));
+			context.waitTicks(10);
+		}
+		context.takeScreenshot("tour-drill-loaded");
+		click(context, 15);
+		context.takeScreenshot("tour-drill-on");
+		context.getInput().pressKey(InputConstants.KEY_ESCAPE);
+		for (int shot = 0; shot < 3; shot++) {
+			context.waitTicks(100);
+			context.takeScreenshot("tour-drill-run-" + shot);
+		}
+		context.getInput().pressMouse(InputConstants.MOUSE_BUTTON_RIGHT);
+		context.waitTicks(15);
+		context.takeScreenshot("tour-drill-store");
+	}
+
+	// ------------------------------------------------------------------ drift ground
+
+	private static void drift(ClientGameTestContext context, TestSingleplayerContext world, TestServerContext server) {
+		server.runCommand("gamemode spectator @a");
+		for (int copy : new int[] {1, 30, 60, 100}) {
+			server.runCommand("execute as @a run cca copy " + copy);
+			context.waitTicks(60);
+			server.runCommand("execute as @a at @s run tp @s ~ ~50 ~-60 0 30");
+			context.waitTicks(80);
+			world.getConnection().waitForChunksRender();
+			context.takeScreenshot("tour-drift-copy-" + copy);
+			server.runCommand("execute as @a at @s run tp @s ~ ~-30 ~60 90 15");
+			context.waitTicks(60);
+			world.getConnection().waitForChunksRender();
+			context.takeScreenshot("tour-drift-copy-" + copy + "-low");
+		}
+		for (String biome : com.civilcraft.world.drift.DriftBiomes.NAMES) {
+			server.runCommand("execute as @a run cca copy 100");
+			context.waitTicks(10);
+			boolean[] found = new boolean[1];
+			server.runOnServer(s -> {
+				ServerPlayer player = s.getPlayerList().getPlayers().getFirst();
+				var at = player.level().findClosestBiome3d(holder -> holder.is(com.civilcraft.core.Ids.of(biome)), player.blockPosition(), 6400, 32, 64);
+				if (at != null) {
+					int y = player.level().getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING, at.getFirst().getX(), at.getFirst().getZ());
+					player.teleportTo(at.getFirst().getX(), y + 14, at.getFirst().getZ());
+					player.setXRot(25);
+					found[0] = true;
+				}
+			});
+			System.out.println("[tour] drift biome " + biome + (found[0] ? " found" : " NOT FOUND"));
+			context.waitTicks(80);
+			world.getConnection().waitForChunksRender();
+			context.takeScreenshot("tour-biome-" + biome);
+		}
+		for (int distance : new int[] {1000, 4000, 9000}) {
+			server.runCommand("execute in minecraft:overworld run tp @a " + distance + " 130 0 90 25");
+			context.waitTicks(100);
+			world.getConnection().waitForChunksRender();
+			context.takeScreenshot("tour-drift-main-" + distance);
+		}
+	}
+
+	// ------------------------------------------------------------------ the End and the dragon
+
+	private static void end(ClientGameTestContext context, TestSingleplayerContext world, TestServerContext server) {
+		server.runCommand("gamemode survival @a");
+		server.runCommand("effect give @a resistance infinite 4 true");
+		server.runCommand("effect give @a regeneration infinite 10 true");
+		server.runCommand("execute in minecraft:the_end run tp @a 0 75 30 180 -5");
+		context.waitTicks(100);
+		world.getConnection().waitForChunksRender();
+		float[] shares = {1f, 0.68f, 0.44f, 0.34f, 0.2f};
+		for (int i = 0; i < shares.length; i++) {
+			float share = shares[i];
+			server.runOnServer(s -> {
+				for (EnderDragon dragon : s.getLevel(Level.END).getDragons()) {
+					if (share < 1) {
+						dragon.setHealth(dragon.getMaxHealth() * share);
+					}
+					System.out.println("[tour] dragon at " + share + ": " + dragon.getHealth() + " of " + dragon.getMaxHealth());
+				}
+			});
+			context.waitTicks(30);
+			context.takeScreenshot("tour-dragon-" + i + "-a");
+			for (int shot = 0; shot < 4; shot++) {
+				context.waitTicks(45);
+				context.takeScreenshot("tour-dragon-" + i + "-" + (char) ('b' + shot));
+			}
+		}
+		server.runOnServer(s -> s.getLevel(Level.END).getDragons().forEach(dragon -> dragon.kill(s.getLevel(Level.END))));
+		context.waitTicks(260);
+		context.takeScreenshot("tour-dragon-dead");
+		for (int shot = 0; shot < 6; shot++) {
+			server.runCommand("execute as @a at @s in minecraft:the_end run spreadplayers 1200 0 0 200 false @s");
+			context.waitTicks(shot == 0 ? 200 : 120);
+			context.takeScreenshot("tour-end-outer-" + shot);
+		}
+	}
+}

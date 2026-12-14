@@ -106,7 +106,10 @@ final class Powers {
 		if (back > 0) {
 			account.transferTo(Treasury.national(), back, Reason.SETTLEMENT, "Grant vetoed");
 		}
-		s.grantWeek.remove("t:" + decision.key);
-		s.grantWeek.merge(TOTAL, -decision.amount, Long::sum);
+		if (decision.time >= s.grantWeek.getOrDefault(WINDOW, 0L)) {
+			s.grantWeek.remove("t:" + decision.key);
+			// Only what came back can be given again. A grant from the week before was never in this week's total.
+			s.grantWeek.merge(TOTAL, -back, (a, b) -> Math.max(0, a + b));
+		}
 	}
 }

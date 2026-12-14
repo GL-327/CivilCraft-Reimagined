@@ -297,6 +297,7 @@ public final class LaserDrills {
 				com.civilcraft.CivilCraft.LOGGER.error("Laser drill {} failed and is switched off", rec.id, e);
 				rec.on = false;
 				rec.stop = Stop.OFF.name();
+				STORE.markDirty();
 			}
 		}
 	}
@@ -325,7 +326,8 @@ public final class LaserDrills {
 		} else {
 			stop = bore(rec, level, owner, mark, station.facing, budget);
 		}
-		if (mark != null && !stop.running()) {
+		// A drill that found no power has already had this tick's charge in Power.step.
+		if (mark != null && !stop.running() && stop != Stop.NO_POWER) {
 			Power.idle(rec.power, mark);
 		}
 		if (!rec.stop.equals(stop.name())) {

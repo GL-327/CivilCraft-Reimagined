@@ -188,4 +188,18 @@ class PerksTest extends PoliticsFixture {
 		assertEquals(0, Treasury.account("settlement:mill").balance());
 		assertNull(Powers.grant(chair, "mill", 50_000, now));
 	}
+
+	/** Last week's grant was never part of this week's total, so taking it back must not open the cap any further. */
+	@Test
+	void vetoingLastWeeksGrantLeavesThisWeeksCapAlone() {
+		assertNull(Powers.grant(chair, "mill", 1_000, now));
+		pass(7 * DAY - 1_000);
+		assertNull(Powers.grant(chair, "dock", 50_000, now));
+		String late = Decisions.vetoable(now).get(0).id;
+		pass(2_000);
+		long cap = Treasury.national().balance() / 10;
+		assertNull(Powers.grant(chair, "mill", cap, now));
+		assertNull(Powers.veto(vice, late, now));
+		assertNotNull(Powers.grant(chair, "dock", 10_000, now));
+	}
 }

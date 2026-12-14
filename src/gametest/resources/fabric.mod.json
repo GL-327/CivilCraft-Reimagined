@@ -11,6 +11,7 @@
 		"fabric-gametest": [
 			"com.civilcraft.test.ServerTests",
 			"com.civilcraft.core.admin.AdminMenuTest",
+			"com.civilcraft.echest.EchestTest",
 			"com.civilcraft.research.HandInsTest",
 			"com.civilcraft.core.guide.GuideTest",
 			"com.civilcraft.world.structure.StructureSitesTest",
@@ -23,6 +24,7 @@
 		"fabric-client-gametest": [
 			"com.civilcraft.test.SmokeClientTest",
 			"com.civilcraft.test.UpdateTest",
+			"com.civilcraft.test.TourTest",
 			"com.civilcraft.test.ShaderProbeTest",
 			"com.civilcraft.test.VfxGalleryTest",
 			"com.civilcraft.test.LooksTest",

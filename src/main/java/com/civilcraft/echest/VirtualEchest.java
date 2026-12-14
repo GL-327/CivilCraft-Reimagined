@@ -126,8 +126,8 @@ public final class VirtualEchest {
 		private final int page;
 		private final UUID owner;
 		private final boolean own;
-		private final Live live;
-		private final SimpleContainer container;
+		private Live live;
+		private SimpleContainer container;
 		private boolean saved;
 		private boolean released;
 
@@ -137,9 +137,24 @@ public final class VirtualEchest {
 			this.page = page;
 			this.owner = owner;
 			this.own = owner.equals(viewer.getUUID());
-			this.live = acquire(owner, page);
-			this.container = live.container;
+			attach();
+		}
+
+		private void attach() {
+			live = acquire(owner, page);
+			container = live.container;
 			live.guis.add(this);
+		}
+
+		/** The back button of a question reopens this same window. By then the page is written and let go of, so it is taken up again. */
+		@Override
+		public boolean open() {
+			if (released) {
+				released = false;
+				saved = false;
+				attach();
+			}
+			return super.open();
 		}
 
 		/** Every slot below the page row is storage, so the panel is all slots. */

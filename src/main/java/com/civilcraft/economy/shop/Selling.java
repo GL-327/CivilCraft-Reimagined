@@ -228,6 +228,10 @@ public final class Selling {
 		}
 		try {
 			long expected = total(linesFor(uuid, counts(from, ready)));
+			if (expected <= 0) {
+				// Half of one coin rounds down to none. Nobody should lose an item for that.
+				return Sale.failed("The stores have had enough of that today. Sell a few at once or come back tomorrow.");
+			}
 			if (expected > Coins.MAX_BALANCE - Coins.purse(uuid)) {
 				return Sale.failed("Your purse cannot hold that much. Bank some coins first.");
 			}
