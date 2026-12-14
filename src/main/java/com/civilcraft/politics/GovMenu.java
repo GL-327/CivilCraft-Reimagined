@@ -68,6 +68,8 @@ final class GovMenu extends Menu {
 			powers.add(Icon.of(Items.FIREWORK_ROCKET).name("&6Festival Day").lore("&7+10% skill XP for 24 hours", "&7Costs &6" + Txt.num(Perks.FESTIVAL_COST) + " &7from the Treasury, once a term"));
 			uses.add(() -> Confirm.ask(player, "&8Festival Day", Icon.of(Items.FIREWORK_ROCKET).name("&6Call a Festival Day").lore("&7Costs " + Txt.num(Perks.FESTIVAL_COST)),
 				() -> Politics.tell(player, Perks.festival(me, Government.now()), "Festival Day has begun.")));
+			powers.add(Icon.of(Items.GOLD_INGOT).name("&6Settlement grants").lore("&7Give a settlement coins from the Treasury,", "&7once a week for each"));
+			uses.add(() -> new GrantMenu(player).open());
 		}
 		if (Government.isViceChair(me)) {
 			powers.add(Icon.of(Items.SHIELD).name("&6Veto").lore("&7Revert one Chair decision this term,", "&7within 24 hours of it"));

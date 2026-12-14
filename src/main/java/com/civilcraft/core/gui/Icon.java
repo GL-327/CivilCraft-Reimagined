@@ -50,6 +50,12 @@ public final class Icon {
 		return new Icon(() -> copy, false);
 	}
 
+	/** A menu button made from a prepared item, such as a head with a player's face. Only the name and lore you add are shown. */
+	public static Icon plain(ItemStack stack) {
+		ItemStack copy = stack.copy();
+		return new Icon(() -> copy, true);
+	}
+
 	/** A button drawn by the menu art: back, close, search and the rest of {@code tools/gui.py}. */
 	public static Icon gui(String art) {
 		Icon icon = new Icon(Items.PAPER::getDefaultInstance, true);

@@ -95,7 +95,9 @@ final class TownCommand {
 					if (type == null) {
 						throw failure("Unknown station.");
 					}
-					return done(context, TownBoard.place(player(context), own(player(context)), type));
+					int placed = done(context, TownBoard.place(player(context), own(player(context)), type));
+					Txt.send(player(context), "&aPlaced: &f" + com.civilcraft.core.text.Txt.of(type.name()).getString() + "&a.");
+					return placed;
 				})))
 			.then(Commands.literal("disband").executes(context -> {
 				Settlement settlement = own(player(context));

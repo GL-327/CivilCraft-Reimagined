@@ -176,20 +176,23 @@ public final class Minions {
 				Txt.actionBar(sp, "&cMinion cap reached (" + owned + "/" + cap + ")! Level up to unlock more slots.");
 				return InteractionResult.SUCCESS;
 			}
+			int tier = Carried.tier(sp.getMainHandItem(), MAX_TIER);
+			long fuel = Carried.fuelMs(sp.getMainHandItem());
 			sp.getMainHandItem().shrink(1);
 			Placed placed = new Placed();
 			placed.id = UUID.randomUUID().toString().substring(0, 8);
 			placed.owner = sp.getUUID();
 			placed.kind = kind.name();
-			placed.tier = 1;
+			placed.tier = tier;
 			placed.lastCalcMs = System.currentTimeMillis();
+			placed.fuelUntilMs = fuel > 0 ? placed.lastCalcMs + fuel : 0;
 			STORE.get().minions.add(placed);
 			STORE.markDirty();
 
 			Station st = Stations.place(stationType, sl, target, sp.getDirection().getOpposite(), sp.getUUID());
 			st.put("minion", placed.id);
 			Sfx.play(sl, Vec3.atCenterOf(target), SoundEvents.ANVIL.placeSound().orElseThrow().value(), 0.7f, 1.4f);
-			Txt.send(sp, "&aPlaced &f" + kind.name + " I &a(" + (owned + 1) + "/" + cap + ")! Right-click to collect items & " + kind.skill.displayName + " XP.");
+			Txt.send(sp, "&aPlaced &f" + kind.name + " " + Txt.roman(tier) + " &a(" + (owned + 1) + "/" + cap + ")! Right-click to collect items & " + kind.skill.displayName + " XP.");
 			return InteractionResult.SUCCESS;
 		});
 	}
@@ -281,7 +284,7 @@ public final class Minions {
 			STORE.get().minions.remove(p);
 			STORE.markDirty();
 			Kind kind = Kind.valueOf(p.kind);
-			ItemStack item = CustomItems.stack(kind.itemId, 1);
+			ItemStack item = Carried.item(kind.itemId, Math.clamp(p.tier, 1, MAX_TIER), p.fuelUntilMs - System.currentTimeMillis());
 			if (!player.getInventory().add(item)) {
 				player.drop(item, false, net.minecraft.util.Prediction.PREDICTED);
 			}

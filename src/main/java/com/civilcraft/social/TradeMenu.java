@@ -177,7 +177,7 @@ final class TradeMenu extends Menu {
 		if (player != null) {
 			stack.set(DataComponents.PROFILE, ResolvableProfile.createResolved(player.getGameProfile()));
 		}
-		return Icon.of(stack).name(name).lore(signed ? "&aSigned" : "&7Not signed yet");
+		return Icon.plain(stack).name(name).lore(signed ? "&aSigned" : "&7Not signed yet");
 	}
 
 	@Override

@@ -303,7 +303,8 @@ public final class StockMenus {
 			}
 			Trade quote = buy ? Stocks.quoteBuy(player.getUUID(), listing.symbol(), shares) : Stocks.quoteSell(player.getUUID(), listing.symbol(), shares);
 			if (quote.shares() == 0) {
-				Txt.send(player, buy ? "&cNothing to buy: " + (Stocks.dailyLeft(listing, true) == 0 ? "the broker has sold all it will today." : "you cannot afford it or hold the most allowed.")
+				Txt.send(player, buy ? "&cNothing to buy: " + (Stocks.dailyLeft(listing, true) == 0 ? "the broker has sold all it will today."
+					: com.civilcraft.economy.Coins.purse(player.getUUID()) <= 0 ? "your purse is empty." : "you cannot afford it or hold the most allowed.")
 					: "&cNothing to sell: " + (Stocks.held(player.getUUID(), listing.symbol()) == 0 ? "you hold none." : "the broker cannot buy more today."));
 				open();
 				return;

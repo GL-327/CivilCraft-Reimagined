@@ -12,6 +12,7 @@
 			"com.civilcraft.test.ServerTests",
 			"com.civilcraft.core.admin.AdminMenuTest",
 			"com.civilcraft.echest.EchestTest",
+			"com.civilcraft.automation.CarriedTest",
 			"com.civilcraft.research.HandInsTest",
 			"com.civilcraft.core.guide.GuideTest",
 			"com.civilcraft.world.structure.StructureSitesTest",
@@ -42,7 +43,8 @@
 			"com.civilcraft.test.HudTest",
 			"com.civilcraft.test.AnimsTest",
 			"com.civilcraft.test.PlayProgressTest",
-			"com.civilcraft.test.PlayFightsTest"
+			"com.civilcraft.test.PlayFightsTest",
+			"com.civilcraft.test.PlayTownTest"
 		]
 	},
 	"depends": {

@@ -37,7 +37,8 @@ final class PerkMenu extends PagedMenu<Perk> {
 		if (wait > 0) {
 			icon.lore("&8Can switch again in " + Txt.time(wait / 1000));
 		}
-		icon.lore(on ? "&eClick to switch off" : "&eClick to switch on", "&8" + Perks.active().size() + " of " + Perks.capacity() + " slots used");
+		icon.lore(on ? "&eClick to switch off" : Perks.active().size() < Perks.capacity() ? "&eClick to switch on" : "&7Every slot is in use",
+			"&8" + Perks.active().size() + " of " + Perks.capacity() + " slots used" + (Government.viceChair() != null ? ", one is the Vice Chair's" : ""));
 		return on ? icon.glint() : icon;
 	}
 

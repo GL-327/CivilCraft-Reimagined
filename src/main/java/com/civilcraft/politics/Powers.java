@@ -65,12 +65,17 @@ final class Powers {
 		}
 		week.put("t:" + settlementId, now);
 		week.put(TOTAL, granted + amount);
-		Decision decision = Decisions.add(Decision.Kind.GRANT, actor, "Grant of " + Txt.num(amount) + " to " + settlementId, now);
+		Decision decision = Decisions.add(Decision.Kind.GRANT, actor, "Grant of " + Txt.num(amount) + " to " + nameOf(settlementId), now);
 		decision.key = settlementId;
 		decision.amount = amount;
 		Government.save();
-		ActLog.announce("Budget transfer: " + Txt.num(amount) + " coins to outstation " + settlementId + ". Authorised: " + Citizens.name(actor) + ".");
+		ActLog.announce("Budget transfer: " + Txt.num(amount) + " coins to outstation " + nameOf(settlementId) + ". Authorised: " + Citizens.name(actor) + ".");
 		return null;
+	}
+
+	private static String nameOf(String settlementId) {
+		com.civilcraft.settlement.Settlement settlement = com.civilcraft.settlement.Settlements.byId(settlementId);
+		return settlement == null ? settlementId : settlement.name;
 	}
 
 	/** The Vice Chair reverts one Chair decision per term, within 24 hours of it. */

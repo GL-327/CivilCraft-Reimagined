@@ -8,7 +8,11 @@ import java.math.RoundingMode;
 import java.util.OptionalLong;
 import java.util.function.Consumer;
 import java.util.function.LongConsumer;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 
 /** Asks for a line of text with an anvil: type the name, then click the result. Closing the anvil cancels. */
 public final class TextInput {
@@ -19,6 +23,10 @@ public final class TextInput {
 		AnvilInputGui gui = new AnvilInputGui(player, false);
 		gui.setTitle(Txt.of(title)); // an anvil has no chest panel to keep
 		gui.setDefaultInputValue(initial);
+		// The same paper again as a menu button, or its tooltip says what kind of material it is.
+		ItemStack paper = Icon.of(Items.PAPER).stack();
+		paper.set(DataComponents.CUSTOM_NAME, Component.literal(initial).withStyle(style -> style.withItalic(false)));
+		gui.setSlot(0, paper);
 		gui.setSlot(2, new GuiElementBuilder(Icon.gui("confirm").name("&aConfirm").stack())
 			.setCallback((index, type, action, clicked) -> {
 				String text = gui.getInput().trim();

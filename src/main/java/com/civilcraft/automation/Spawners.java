@@ -152,6 +152,7 @@ public final class Spawners {
 				Txt.actionBar(sp, "&cSpawner cap reached (" + owned + "/" + MAX_PER_PLAYER + ")!");
 				return InteractionResult.SUCCESS;
 			}
+			int tier = Carried.tier(sp.getMainHandItem(), MAX_TIER);
 			sp.getMainHandItem().shrink(1);
 			Placed p = new Placed();
 			p.id = UUID.randomUUID().toString().substring(0, 8);
@@ -161,14 +162,14 @@ public final class Spawners {
 			p.x = target.getX();
 			p.y = target.getY();
 			p.z = target.getZ();
-			p.tier = 1;
+			p.tier = tier;
 			STORE.get().spawners.add(p);
 			STORE.markDirty();
 
 			Station st = Stations.place(stationType, sl, target, sp.getDirection().getOpposite(), sp.getUUID());
 			st.put("spawner", p.id);
 			Sfx.play(sl, Vec3.atCenterOf(target), SoundEvents.SPAWNER.placeSound().orElseThrow().value(), 0.8f, 1.0f);
-			Txt.send(sp, "&cPlaced &f" + kind.name + " I &c(" + (owned + 1) + "/" + MAX_PER_PLAYER + ")! Spawns Lv " + MOB_LEVEL[1] + " mobs for 60% Combat XP.");
+			Txt.send(sp, "&cPlaced &f" + kind.name + " " + Txt.roman(tier) + " &c(" + (owned + 1) + "/" + MAX_PER_PLAYER + ")! Spawns Lv " + MOB_LEVEL[tier] + " mobs for 60% Combat XP.");
 			return InteractionResult.SUCCESS;
 		});
 
@@ -233,7 +234,7 @@ public final class Spawners {
 			STORE.get().spawners.remove(p);
 			STORE.markDirty();
 			Kind kind = Kind.valueOf(p.kind);
-			ItemStack item = CustomItems.stack(kind.itemId, 1);
+			ItemStack item = Carried.item(kind.itemId, Math.clamp(p.tier, 1, MAX_TIER), 0);
 			if (!player.getInventory().add(item)) {
 				player.drop(item, false, net.minecraft.util.Prediction.PREDICTED);
 			}
