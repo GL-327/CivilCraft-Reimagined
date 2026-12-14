@@ -157,7 +157,7 @@ public final class Minimap {
 		ServerLevel level = player.level();
 		int px = player.getBlockX();
 		int pz = player.getBlockZ();
-		boolean recentered = forceTerrain || Math.abs(px - state.centerX) >= 16 || Math.abs(pz - state.centerZ) >= 16;
+		boolean recentered = forceTerrain || Math.abs((long) px - state.centerX) >= 16 || Math.abs((long) pz - state.centerZ) >= 16;
 		if (recentered) {
 			state.centerX = px;
 			state.centerZ = pz;

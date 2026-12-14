@@ -57,7 +57,7 @@ public final class Wyrmbreath {
 		}
 		Telegraph ground = Telegraph.cone(level, origin, flat, HALF_ANGLE * 2, RANGE, BURN_TICKS, ORANGE);
 		Tasks.Handle burn = Tasks.every(BURN_PERIOD, () -> {
-			if (!player.isAlive() && !player.isRemoved()) {
+			if (!player.isAlive() || player.isRemoved()) {
 				return;
 			}
 			for (LivingEntity enemy : Gear.nearby(level, origin, RANGE, Gear.enemies(player))) {
