@@ -18,6 +18,11 @@ import org.jspecify.annotations.Nullable;
  * may do what to whom live here, so they can be tested without a server.
  */
 public final class Settlement {
+	/** Everyone who holds this role. */
+	public List<UUID> holding(Role role) {
+		return members.entrySet().stream().filter(entry -> entry.getValue().role == role).map(Map.Entry::getKey).toList();
+	}
+
 	public static final class Member {
 		public Role role = Role.MEMBER;
 		public long joined;

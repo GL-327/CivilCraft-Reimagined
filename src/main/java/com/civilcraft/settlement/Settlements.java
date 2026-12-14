@@ -13,6 +13,7 @@ import com.civilcraft.economy.Treasury;
 import com.civilcraft.items.station.Sessions;
 import com.civilcraft.settlement.scan.Appeal;
 import com.civilcraft.settlement.scan.Cells;
+import com.civilcraft.politics.Succession;
 import com.civilcraft.world.station.Station;
 import com.civilcraft.world.station.Stations;
 import java.time.LocalDate;
@@ -447,7 +448,25 @@ public final class Settlements {
 		}
 	}
 
+	/** A Mayor nobody has seen for a month hands the settlement to a steward, or to a member when it has none. */
+	private static void succeed(Settlement settlement, long now) {
+		if (settlement.relocating) {
+			return;
+		}
+		UUID mayor = settlement.mayor();
+		UUID heir = Succession.heir(mayor, settlement.holding(Role.STEWARD), settlement.holding(Role.MEMBER), now);
+		if (heir == null) {
+			return;
+		}
+		settlement.members.get(mayor).role = Role.MEMBER;
+		settlement.members.get(heir).role = Role.MAYOR;
+		STORE.markDirty();
+		Tags.refreshAll();
+		tell(settlement, "&eThe Mayor has not been seen for a month. " + settlement.name + " has a new one: &f" + nameOf(heir) + "&e.");
+	}
+
 	static void runDay(Settlement settlement, long today) {
+		succeed(settlement, System.currentTimeMillis());
 		int tierBefore = settlement.tier;
 		Upkeep.Result result = Upkeep.runDay(settlement, today, System.currentTimeMillis());
 		STORE.markDirty();
