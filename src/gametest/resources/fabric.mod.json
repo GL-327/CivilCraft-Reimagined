@@ -41,7 +41,8 @@
 			"com.civilcraft.test.TunnelRunTest",
 			"com.civilcraft.test.HudTest",
 			"com.civilcraft.test.AnimsTest",
-			"com.civilcraft.test.PlayProgressTest"
+			"com.civilcraft.test.PlayProgressTest",
+			"com.civilcraft.test.PlayFightsTest"
 		]
 	},
 	"depends": {

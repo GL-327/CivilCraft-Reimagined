@@ -490,7 +490,7 @@ public abstract class BossFight {
 			return;
 		}
 		if (boss.isRemoved()) {
-			stop("&7" + type.name() + " slipped away.");
+			stop("&7" + called() + " slipped away.");
 			return;
 		}
 		runTimers();
@@ -499,7 +499,7 @@ public abstract class BossFight {
 			if (present.isEmpty()) {
 				absentTicks += REFRESH_TICKS;
 				if (absentTicks >= ABANDON_TICKS) {
-					stop("&7" + type.name() + " lost interest and sank back into the earth.");
+					stop("&7" + called() + " lost interest and sank back into the earth.");
 					return;
 				}
 			} else {
@@ -550,6 +550,11 @@ public abstract class BossFight {
 			}
 		}
 		dueBuffer.clear();
+	}
+
+	/** What people call this boss: the name it was given, or its type's when a phase is all that was added to that. */
+	private String called() {
+		return shown.startsWith(type.name()) ? type.name() : shown;
 	}
 
 	private void refreshParticipants() {
@@ -610,7 +615,7 @@ public abstract class BossFight {
 			enraged = true;
 			bar.setColor(BossEvent.BossBarColor.RED);
 			bar.setName(Txt.of("&4&l" + shown + " &c(Enraged)"));
-			tell("&4" + type.name() + " is enraged!");
+			tell("&4" + called() + " is enraged!");
 			Sfx.play(level, boss.position(), SoundEvents.ENDER_DRAGON_GROWL, 2f, 0.6f);
 		}
 	}
@@ -811,7 +816,7 @@ public abstract class BossFight {
 		Shockwave.ring(level, at, radius * 0.6, Shockwave.Options.DEFAULT);
 		Beam.sky(level, at, 80, 0xFFD24A);
 		Map<UUID, Double> shares = Damage.shares(boss);
-		tell("&6" + type.name() + " &7is down.");
+		tell("&6" + called() + " &7is down.");
 		shares.entrySet().stream().sorted(Map.Entry.<UUID, Double>comparingByValue().reversed()).limit(3).forEach(e -> {
 			ServerPlayer player = level.getServer().getPlayerList().getPlayer(e.getKey());
 			String name = player != null ? player.getGameProfile().name() : "?";

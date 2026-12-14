@@ -384,13 +384,14 @@ public final class Rift {
 	}
 
 	private void refreshBar() {
+		long limit = tier.minutes() * 60L;
 		String title = switch (phase) {
 			case OPEN -> "&5" + type.title + " Tunnel, depth " + Txt.roman(tier.number()) + " &7- step closer";
 			case WAVES -> "&5" + type.title + " Tunnel, depth " + Txt.roman(tier.number()) + " &7- wave " + wave + "/" + tier.waves();
-			default -> "&5" + type.guardian;
+			// The guardian has a bar of its own, so this one only says how long the tunnel stays open.
+			default -> "&5" + type.title + " Tunnel &7- closes in " + Txt.time(Math.max(0, limit - (Tasks.tick() - startedAt) / 20));
 		};
 		bar.setName(Txt.of(title));
-		long limit = tier.minutes() * 60L;
 		bar.setProgress((float) switch (phase) {
 			case OPEN -> 1;
 			case WAVES -> Math.clamp((double) wave / tier.waves(), 0, 1);
