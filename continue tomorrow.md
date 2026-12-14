@@ -1,61 +1,126 @@
 # Continue from here
 
-Last written 14 December 2026 at 02:40.
+Written 14 December 2026, after a full bug hunt through the mod.
 
-The list is the Discord batch from 13 December 23:15 to 14 December 01:13. Everything up to 03:05 is committed and pushed to `origin/port/26.4` (f9e3e6a). The owner's standing orders: commit and push after every update, and at 92% of the 5-hour usage window wait until just after it resets and then carry on. Nothing has been seen in the game: a live server was running from `run/server` the whole time, so every compile went to `build-alt/` through `bash tools/check.sh` and no client was started.
+## Short report
 
-## Built, compiles, unit tests pass
+The mod starts, runs and can be played from start to finish. The unit suite, the server game tests and the client smoke, menus and update runs all pass, and the pictures were looked at. Three more client tests play a new player's first days, a Chair and a Mayor, and every kind of boss fight. Everything is on `origin/port/26.4`.
 
-- `/r` for `/research`.
-- Research needs take any species of log, wood or planks (`research/Wood.java`). Hand-ins give back what went in.
-- Item gates (`items/gate/Gate.java`): an item a research node lists gives no stats, set bonus or abilities until the node is researched and the skill level is met. `Gate.skillLevelFor(tier)` gives 0, 6, 12, 18, 24, 30. Config `itemGates`.
-- Tooltips show the tier, the weapon type and what the item needs. One wrap width of 40 everywhere (`core/text/Wrap.java`).
-- Shop: no iron tools, no plain blocks, enchanted materials unlock once you have made or found one and the research is done, every unpriced item sells at a derived price that cannot pay for a loop (`economy/shop/DerivedPrices.java`), cleaner Market and shelf pages.
-- `/compare` (`/comp`, `/cmp`), `/upgrades`, `/invsee <player>`, `/echest see <player>`, `/echest vanilla <player>`, a real crafting table button in `/craft`.
-- Sidebar with research progress and no stats, 22 characters a line (`core/hud/ResearchLines.java`). One name plate per player that hides past 25 blocks (`mobs/PlayerPlates.java`). Brighter `/cc` hub and panels (`tools/gui.py`). Peg Brass rings when dropped (`items/DropChime.java`).
-- Gold foods heal by their own values (`stats/Fed.java`): enchanted golden apple 60%, golden apple 25%, golden carrot 15%.
-- Weapon types and mastery (`items/mastery/`): 12 types, 25 levels, +1% damage a level, `/mastery`, grinder cuts in `KillScore`. Config `weaponMastery`.
-- Government with no admin (`politics/Clerk.java`, `Schedule.java`, `Vacancies.java`): founding election, unopposed wins, clerk-filled seats, 14 day absence rule, party leader handover, jail defaults to the Capitol.
-- Copy Transit Device (`world/tunnel/device/`): late Exploration node `explore_3`, travel to any copy in an unlocked band, Return, a guard at each band edge. Config `tunnelDevice`. The old runs are untouched.
-- Drift (`world/drift/`, `mixin/world/Drift*Mixin.java`): one fault model by fidelity for the copies and for new chunks of the server world, nothing at 96 and up. Seven drift biomes under `data/civilcraft/worldgen/`. Config `mainWorldDrift`, and `copyTerrainFaults` now defaults to on.
-- Duplicate art: per-set stamps on armour, 14 new drop icons, 17 new models. `python tools/check_dupes.py` and `python tools/check_holds.py`. Sheets in `docs/art-sheets/`.
+**The worst of what was broken, now fixed**
 
-## Finished after 02:40 and pushed (approximate times in this file run about 20 minutes fast)
+- Cancelling an ender chest page unlock let a player copy items, or lose what they put in afterwards.
+- Picking up a full minion deleted whatever did not fit in the pack.
+- An upgraded minion or spawner came back as Tier I when it was picked up. Tier V costs 200,000 coins to reach.
+- `/town relocate` and then disband gave a second Cornerstone.
+- Buying shares with an empty purse pushed the price up for free.
+- One broken tick in a world boss fight stopped every later world boss until an admin stepped in.
+- Every fully drawn arrow counted about nine times for the bows that react to one.
+- Fourteen items healed a fifth of what their text says.
+- A custom mob saved with its chunk could come back as a plain one after a restart, without its look, moves or drops.
+- The tactical minimap went dead after a log out and `/minimap` handed out another.
 
-- Capitol as nine specs (`structures/capitol_*.json`, `world/capitol/CapitolSite.java`, `CapitolBuild.java`). `cca capitol build` places it, `cca capitol build classic` draws the old one. Overview: `structures/renders/capitol_site/overview.png`.
-- Mob looks (`mobs/look/`, `tools/mob_looks*.py`): 105 of 134 types. Config `mobLooks`.
-- Vanilla inventory and crafting table screens restyled, a model for the Copy Transit Device.
-- End update (`world/end/`, `items/content/EndGear.java`, design in `docs/end-update.md`). Config `endUpdate`. Left: a sound pass and the Voidwright's called platform.
-- Eight void ores on vanilla stand-in blocks (`world/ore/VoidOre.java`) and the laser drill (`automation/drill/`). Config `laserDrill`, `drillsPerPlayer`, `drillBlocksPerTick`.
+**Your backwards blade** is the Plate Cutter. In the right hand it was never wrong. In the left hand every weapon in the mod was turned outward and moved to the wrong side, because the game already mirrors the left hand and our models did it a second time. All of them are rebuilt. The night scythe (N-22-NS) really was backwards in both hands and is turned round.
 
-The owner's server on `run/server` stopped at 02:50, so `build/` and a game client were free again from then. Check the port again before relying on that.
+**What still needs your eyes** is listed at the end.
 
-## When the running work is done (owner's order at 03:00, before going to sleep)
+## Everything fixed
 
-"once this is all done start a new chat using opus 5.5 high. have it check through the entire mod using haiku 5.5 subagents and some sonnet subagents playtesting too to find any and all bugs and errors in the mod. this is because im going to sleep and i want all bugs fixed."
+Items and money
+- Ender chest page unlock, minion pickup, second Cornerstone, free share price pushes (above).
+- A sale past the daily cap that came to 0 coins took the item anyway. It is refused now.
+- A minion lost the cycle it was in whenever somebody opened it.
+- Shards in a sample case that did not divide by the team vanished at the end of a run. They are dealt out one by one.
+- A slayer contract paid nothing when its holder dropped out before the last blow. The pay waits on the board.
+- Picked up machines keep their tier, and minions keep their fuel.
+- Saplings from a felled tree were lost when the stump could not take them.
 
-At 03:20 the owner went to sleep with: "dont ask me anything and i give you full permission to do ANYTHING ... just do whatever you think is best for the sake of the mods quality". So decide open questions yourself, write each decision down here with its reason, and never stop to ask. That permission is for this mod and this repo. It does not cover joining or stopping the owner's live server, or anything outside the project.
+Fights and items
+- Full draws, the fourteen heals and the left hand holds (above).
+- Healing and helping items (Elsewhere Globe, Moult Bow, Kind Note, Whitebird, Bedside Lancet, Marshal's Command, the Colossus set, Sovereign's aura) also helped the player you were fighting.
+- Spare Frame's repeat kills could run through a whole crowd. The limit of two works.
+- Leviathan's Rise opened a whirlpool on everything it bit. The Bollard Maul launched what it was meant to hold. Replay and the Lancet wasted their charge on a target that had just died.
+- Anchor Pike, Anchor Maul and Chorus Thorn had no swing of their own.
+- `bossHealthMultiplier` did nothing for world bosses.
+- A Volatile Nemesis dies once before it dies, also when one hit takes it.
+- A mirror of the Riftwalker no longer strikes after it is broken.
 
-So: run the checks under "Before any of it is called done", then start a new session (Opus 5.5, effort high, fresh context, this checkout) with a brief built from this file. It must look at the game with its own eyes: client game tests write pictures and the session reads the PNGs. Rules it must be given: check port 25565 before every compile or run, use `tools/check.sh` while a server is up, one game client at a time with no agent beside it, at most three subagents, no commit or push unless the owner said so, and write what is left into this file if usage runs low.
+The world
+- Looks on magma cubes, goats and vexes floated above the body.
+- Custom mobs no longer burn in daylight. Some are props and stood there on fire.
+- The dragon's bar now shows its phase. It never did, because the game writes the dragon's own name over it.
+- Thinning showed Defense as -99. It stops at 0.
+- The sidebar called the End "Capitol" with 100% fidelity.
+- Void ore that was blown up left its note behind, so a block placed there paid out as ore.
+- Ring beacons in `/warp` landed one ring short.
+- The Transit Device pulled a player back if they had left a copy by `/warp` and logged in again.
+- Spawners counted only mobs within 10 blocks, so leading them away broke the cap.
+- The spent emitter of a Laser Drill charged at double speed.
+- End city chests ignored the `endUpdate` flag.
+- Growlamp gear and the Bloom combo ripened crops, and the Bilge Pump drained water, inside other people's claims.
 
-## Known problems
+Government and settlements
+- The Chair's settlement grants were finished in the code with no way to reach them. `/gov` has a page for them now, and the record names the settlement where it printed its id.
+- The Chair's Land tax did nothing. It is used now, and `settlementLandTaxPerTier` is gone from the config.
+- A vetoed grant from last week opened up this week's limit.
+- A party whose leader left went to the earliest member and now goes to the one who has played most.
+- A moved settlement kept the appeal of its old ground.
+- A chunk that unloaded while it was being scanned counted as dark and empty.
+- A won siege left its bar on the screen.
+- A second court case could shorten a sentence that was already running.
+- Coins a full purse could not take were lost with a dissolved settlement. They go to the Treasury.
+- When a team of two split up, the one left could start again at once and hand the whole research tree to new players.
 
-- Backwards held weapon from the owner's screenshot was not found. The check flags nothing on about 440 models. The item is a wide grey slab-like blade with a jagged far end, a yellow and a dark band by the guard and a blue gem at the hand. It pointed sideways across the body. Needs the item name or a third-person client picture of one item per motion class.
-- One server game test failed when the drift agent ran them: `benchmark_test_water_refuses_the_arena_and_nothing_starts` ("A refused fight left a site"). Not looked into. It may be the old flake or it may be new.
+Screens
+- An item kept saying what it needs after the research or level was reached. It is sent again right away.
+- The rift's own bar carried the guardian's name beside the guardian's bar. It counts down the time left.
+- A run's keeper and the device's guards fall under the name they fought under.
+- Small wrong words: the ender chest page to unlock, the perk slot kept for the Vice Chair, an empty purse at the exchange, "1 goods", a stray "UNCOMMON BLOCK" under heads in the trade screen and no answer after `/town place`.
+- Tooltips broke every line a second time and left single words under each. 26.4 wraps at about 28 letters unless it is told not to, and it is told now.
+- The fidelity line in the sidebar was cut before its number. Research branch names are cut at whole words.
+- The plates behind "Inventory" and "Crafting" are calmer, and "Site Market" is written out in the breadcrumb.
 
-## Open questions for the owner
+## Decisions made for you
 
-- "mobs from tunnels can be glowing": a bug report or permission for them to glow?
-- Where the old spawn build is, if it should replace the new Capitol design.
-- `docs/LORE.md` says copies match the original "hill for hill". Drift changes that and the line needs the owner's wording. Proposed names waiting for a yes: Copy Transit Device, node "Copy Transit", the seven drift biomes (Off-Tone Meadow, Overexposed Taiga, Misfiled Savanna, Repeat Rain Fen, Substituted Forest, Placeholder Plain, Underexposed Ground).
-- Drift on the server world only changes new chunks. Past about 3,000 blocks there will be cliffs where explored land meets new land.
-- Gate menus inside copies still let anyone walk down. Only the device is limited by the guard rule.
-- Staffs need Enchanting, because there is no magic skill. Vanilla gear and relics are not gated.
-- Torches, ladders, beds, saplings and seeds are still buyable. Enchanted materials on the Bazaar skip the research check.
-- `/invsee` and the echest views work on online players only. Settlement Mayors have no succession.
+- **Glowing mobs from tunnels**: read as a bug report. Nothing glows through walls and the test checks it.
+- **The old spawn build**: never found. The new Capitol design stays, and `/cca capitol build classic` still draws the old hall.
+- **"Hill for hill"**: the line stays and a proposed sentence behind it says the ground slips away from the tunnel. All new lore is in `docs/LORE.md` section 7, marked (Proposed), so you can strike any of it.
+- **Names** (Copy Transit Device, the seven drift biomes, the End names): kept as proposed.
+- **Run stops**: the lore said 31, 62, 93 and 124 and the game stops at 25, 50, 75 and 100. The game is right, since nothing past 100 opens. Noted in the lore as proposed.
+- **Cliffs where old land meets new**: left as they are. Smoothing them would change land people have already walked.
+- **Gates inside copies let anyone walk down**: kept. Walking is the slow way and the device is the shortcut that has to be earned.
+- **Staffs need Enchanting, vanilla gear and relics are not gated**: kept.
+- **Torches, ladders, beds, saplings and seeds stay buyable**: they are supplies, not progress.
+- **Enchanted materials on the Bazaar skip the research check**: kept. Another player did the research and made them.
+- **`/invsee` and the echest views need the player online**: kept.
+- **Mayors have a successor now**: after a month away a settlement passes to the steward who has played most, or to a member if it has no steward.
+- **Smelted goods have their own daily cap** beside their ore, and **one upkeep payment clears all unpaid days**. Both are how they were written, so they stay.
 
-## Before any of it is called done
+## What needs your eyes
 
-1. `bash tools/check.sh compileJava compileTestJava compileGametestJava test` for the whole unit suite.
-2. `bash tools/check.sh runGameTest` for the server game tests, and look into the Benchmark failure.
-3. With the server down and nothing else running: `tools\run-hidden.ps1 -Command ".\gradlew.bat --no-daemon --console=plain runClientGameTest -Ptests=smoke,menus,update"`, then look at the hub, the shop, the sidebar, a player plate, a held greatsword and hammer, the inventory screen, a drift biome and the new Capitol.
+1. **Strike or keep the proposed lore** in `docs/LORE.md` section 7.
+2. **The Plate Cutter in your own hands.** If it still looks wrong to you, say which hand and what you were doing. Held still it points forward in both.
+3. **Balance, which no test can judge**: healing items are five times what they were, because they now do what they say. Bows that react to a full draw are weaker, because they no longer fire nine times. The dragon has 400,000 health and the Second Sun 150,000.
+4. **A new player can buy almost nothing** before research opens the shelves. It is how the shops were designed, but the purse starts with 2,000 coins and nothing to spend them on.
+5. **More than one player at once.** Every test has one real player. Wars, court cases, impeachment, auctions with bids, a signed trade and a rift with a team were read and not played.
+
+## Not tested or not fixed
+
+- The minimap fix was not tried with a real log out, since the test game cannot rejoin.
+- The Understudy was fought to its second phase and not beaten.
+- The main island's Fold in the End was not seen. The other three hazards were.
+- At small windows the sidebar covers the end of long titles. At a normal window size it does not.
+- A Two-Shadow standing on the edge of the loaded world can lose its shadow.
+- Half of the last contractor's share is lost when they leave a run early and nobody is left. It reads like a penalty, so it stayed.
+- `defaultTraderCoins`, `listingFeeBps`, `minListingFee` and `salesTaxBps` in the market config are read by nothing. The auction house uses its own settings.
+- The End still has no sound pass, and the Voidwright's called platform has no model.
+
+## How to check it again
+
+With your server down:
+
+- `.\gradlew.bat --no-daemon test runGameTest` for the unit suite and the server game tests.
+- `tools\run-hidden.ps1 -Command ".\gradlew.bat --no-daemon --console=plain runClientGameTest -Ptests=smoke,menus,update"` for the client. Run it alone, with nothing else going on.
+- Pictures of everything new: `tour-ui`, `tour-holds`, `tour-rack`, `tour-mobs`, `tour-capitol`, `tour-drill`, `tour-drift`, `tour-biomes`, `tour-device` and `tour-end`.
+- Played through: `play-progress`, `play-town` and `play-fights`. Each prints a line with `BUG` in it for anything that is not as it should be.
+
+The pictures land in `build/run/clientGameTest/screenshots`.

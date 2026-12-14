@@ -96,6 +96,11 @@ public class PlayFightsTest implements FabricClientGameTest {
 			for (String boss : List.of("benchmark", "highwater", "second_sun")) {
 				step("boss " + boss, () -> arenaBoss(context, world, server, boss));
 			}
+			// The three arenas alone take four minutes, so a run can ask for just them: -Ptests=play-fights,arenas-only
+			if (TestClient.selected("arenas-only")) {
+				write();
+				return;
+			}
 			step("bounty", () -> bounty(context, world, server));
 			step("rift", () -> rift(context, world, server));
 			step("nemesis", () -> nemesis(context, world, server));
@@ -122,6 +127,7 @@ public class PlayFightsTest implements FabricClientGameTest {
 		boolean up = false;
 		int[] before = new int[1];
 		BlockPos[] site = new BlockPos[1];
+		java.util.Map<BlockPos, net.minecraft.world.level.block.state.BlockState> ground = new java.util.HashMap<>();
 		for (int attempt = 0; attempt < 4 && !up; attempt++) {
 			server.runCommand("gamemode creative @a");
 			server.runCommand("execute as @a at @s run spreadplayers ~" + (attempt == 0 ? 900 : 300) + " ~" + (attempt == 0 ? 0 : 700) + " 0 2 false @s");
@@ -132,6 +138,7 @@ public class PlayFightsTest implements FabricClientGameTest {
 			context.waitTicks(20);
 			site[0] = onServer(server, p -> p.blockPosition());
 			before[0] = onServer(server, p -> hash(p.level(), site[0]));
+			doGround(server, site, ground);
 			int mark = chatMark();
 			server.runOnServer(s -> s.getCommands().performPrefixedCommand(player(s).createCommandSourceStack(), "cca event boss " + id));
 			context.waitTicks(20);
@@ -167,9 +174,9 @@ public class PlayFightsTest implements FabricClientGameTest {
 		context.waitTicks(450);
 		context.takeScreenshot("p2-" + id + "-lingering");
 		context.waitTicks(450);
-		int after = onServer(server, p -> hash(p.level(), site[0]));
 		context.takeScreenshot("p2-" + id + "-after");
-		expect(after == before[0], id + ": the ground came back as it was (hash " + before[0] + " then " + after + ")");
+		String left = onServer(server, p -> changed(p.level(), site[0], ground));
+		expect(left == null, id + ": the ground came back as it was" + (left == null ? "" : ", but " + left));
 		server.runCommand("kill @e[type=item]");
 	}
 
@@ -937,6 +944,27 @@ public class PlayFightsTest implements FabricClientGameTest {
 	}
 
 	/** A hash of the blocks round {@code at}: 50 each way and from 12 under to 30 over. */
+	/** The pad the arena stands on, block for block, away from the wild ground round it where water runs and leaves fall by themselves. */
+	private static void doGround(TestServerContext server, BlockPos[] site, java.util.Map<BlockPos, net.minecraft.world.level.block.state.BlockState> into) {
+		server.runOnServer(s -> {
+			into.clear();
+			for (BlockPos pos : BlockPos.betweenClosed(site[0].offset(-32, -8, -32), site[0].offset(32, 24, 32))) {
+				into.put(pos.immutable(), player(s).level().getBlockState(pos));
+			}
+		});
+	}
+
+	/** How many blocks of the pad are not what they were, with the first few of them, or null when all are. */
+	private static String changed(ServerLevel level, BlockPos at, java.util.Map<BlockPos, net.minecraft.world.level.block.state.BlockState> was) {
+		List<String> odd = new java.util.ArrayList<>();
+		was.forEach((pos, state) -> {
+			if (level.getBlockState(pos) != state) {
+				odd.add(pos.subtract(at).toShortString() + " was " + state.getBlock().getName().getString() + " and is " + level.getBlockState(pos).getBlock().getName().getString());
+			}
+		});
+		return odd.isEmpty() ? null : odd.size() + " blocks are not: " + odd.subList(0, Math.min(8, odd.size()));
+	}
+
 	private static int hash(ServerLevel level, BlockPos at) {
 		int hash = 17;
 		BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
