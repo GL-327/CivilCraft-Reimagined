@@ -138,7 +138,9 @@ public final class BazaarMenu extends Menu {
 		for (int left = amount; left > 0; ) {
 			ItemStack stack = stack(product, Math.min(left, stack(product, 1).getMaxStackSize()));
 			left -= stack.getCount();
-			if (!player.getInventory().add(stack)) {
+			// add says yes when only part of a stack fitted, so what counts is whether anything is left.
+			player.getInventory().add(stack);
+			if (!stack.isEmpty()) {
 				player.drop(stack, false, Prediction.PREDICTED);
 			}
 		}

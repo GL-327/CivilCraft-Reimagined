@@ -35,7 +35,7 @@ final class GrantMenu extends PagedMenu<Settlement> {
 
 	@Override
 	protected String emptyText() {
-		return "No settlement has been founded yet";
+		return "&7No settlement has been founded yet";
 	}
 
 	@Override

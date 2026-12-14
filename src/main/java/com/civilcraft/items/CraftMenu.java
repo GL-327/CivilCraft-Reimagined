@@ -274,7 +274,9 @@ final class CraftMenu extends Menu {
 	}
 
 	private void giveOutput(ItemStack stack) {
-		if (!player.getInventory().add(stack)) {
+		// add says yes when only part of a stack fitted, so what counts is whether anything is left.
+		player.getInventory().add(stack);
+		if (!stack.isEmpty()) {
 			player.getInventory().placeItemBackInInventory(stack, Prediction.SERVER_ONLY);
 		}
 		player.getInventory().setChanged();

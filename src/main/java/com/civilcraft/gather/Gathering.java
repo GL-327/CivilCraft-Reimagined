@@ -141,7 +141,10 @@ public final class Gathering {
 
 	/** Puts the stack in the inventory, or on the ground at the player's feet when it does not fit. */
 	public static void give(ServerPlayer player, ItemStack stack) {
-		player.getInventory().add(stack);
+		// Some things arrive a moment after they were earned. A pack that has already been saved would swallow them.
+		if (!player.hasDisconnected() && !player.isRemoved()) {
+			player.getInventory().add(stack);
+		}
 		if (!stack.isEmpty()) {
 			player.spawnAtLocation(player.level(), stack);
 		}
