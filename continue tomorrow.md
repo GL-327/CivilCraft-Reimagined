@@ -20,15 +20,15 @@ The list is the Discord batch from 13 December 23:15 to 14 December 01:13. Every
 - Drift (`world/drift/`, `mixin/world/Drift*Mixin.java`): one fault model by fidelity for the copies and for new chunks of the server world, nothing at 96 and up. Seven drift biomes under `data/civilcraft/worldgen/`. Config `mainWorldDrift`, and `copyTerrainFaults` now defaults to on.
 - Duplicate art: per-set stamps on armour, 14 new drop icons, 17 new models. `python tools/check_dupes.py` and `python tools/check_holds.py`. Sheets in `docs/art-sheets/`.
 
-## Running at 02:40, check what they left
+## Finished after 02:40 and pushed (approximate times in this file run about 20 minutes fast)
 
-- Capitol design as specs (`structures/capitol*.json`, `world/capitol/`), old builder kept as `cca capitol build classic`.
-- Looks for custom mobs (`tools/mob_looks*.py`, `mobs/look/`). Config `mobLooks`.
-- Vanilla inventory and crafting table screens in the mod's style, and a model for the Copy Transit Device (`tools/gui.py`, `tools/models_transit.py`).
+- Capitol as nine specs (`structures/capitol_*.json`, `world/capitol/CapitolSite.java`, `CapitolBuild.java`). `cca capitol build` places it, `cca capitol build classic` draws the old one. Overview: `structures/renders/capitol_site/overview.png`.
+- Mob looks (`mobs/look/`, `tools/mob_looks*.py`): 105 of 134 types. Config `mobLooks`.
+- Vanilla inventory and crafting table screens restyled, a model for the Copy Transit Device.
+- End update (`world/end/`, `items/content/EndGear.java`, design in `docs/end-update.md`). Config `endUpdate`. Left: a sound pass and the Voidwright's called platform.
+- Eight void ores on vanilla stand-in blocks (`world/ore/VoidOre.java`) and the laser drill (`automation/drill/`). Config `laserDrill`, `drillsPerPlayer`, `drillBlocksPerTick`.
 
-- Custom ores and the laser drill (`world/ore/`, `automation/drill/`, `tools/ores.py`, `tools/models_drill.py`). Started 02:50.
-
-- End update (`world/end/`, `items/content/EndGear.java`, `tools/models_end.py`). Started 03:15. Its design and its own progress are in `docs/end-update.md`. It builds in stages (the place, the dragon fight, progression, art) and may stop between stages: read that file and carry on with a fresh agent if it did.
+The owner's server on `run/server` stopped at 02:50, so `build/` and a game client were free again from then. Check the port again before relying on that.
 
 ## When the running work is done (owner's order at 03:00, before going to sleep)
 

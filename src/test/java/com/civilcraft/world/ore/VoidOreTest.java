@@ -173,4 +173,14 @@ class VoidOreTest {
 		}
 		assertFalse(VoidOres.isSkin(Blocks.STONE));
 	}
+
+	@Test
+	void theWorldgenDataPointsAtTheRegisteredFeature() throws IOException {
+		Path root = Path.of("src/main/resources/data/civilcraft/worldgen");
+		String feature = Files.readString(root.resolve("feature/void_ores.json"));
+		String placed = Files.readString(root.resolve("placed_feature/void_ores.json"));
+		assertTrue(feature.contains("\"civilcraft:void_ores\""), "the feature names its type");
+		assertTrue(placed.contains("\"civilcraft:void_ores\""), "the placement names the feature");
+		assertTrue(Files.readString(Path.of("src/main/java/com/civilcraft/world/ore/VoidOreGen.java")).contains("Ids.of(\"void_ores\")"));
+	}
 }
