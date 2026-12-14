@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "A",
+    "B",
+    "C"
+  ],
+  "key": {
+    "A": "civilcraft:smoked_glass",
+    "B": "civilcraft:noon_brass",
+    "C": "civilcraft:dial_plate"
+  },
+  "result": {
+    "id": "civilcraft:hour_hand",
+    "count": 1
+  },
+  "show_notification": false
+}

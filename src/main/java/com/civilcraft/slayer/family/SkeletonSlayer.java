@@ -361,7 +361,7 @@ public final class SkeletonSlayer {
 				.block(CLOTH, 0.45, 1.95, 0, 0.85f, 1.2f, 0.07f);
 			flag.start();
 			onCleanup(flag::stop);
-			Sfx.play(level, at, SoundEvents.ANVIL_PLACE, 1.5f, 0.7f);
+			Sfx.play(level, at, SoundEvents.ANVIL.placeSound().orElseThrow().value(), 1.5f, 0.7f);
 			for (ServerPlayer player : present()) {
 				Txt.actionBar(player, "&6Break the war banner.");
 			}
@@ -392,7 +392,7 @@ public final class SkeletonSlayer {
 			if (rim != null) {
 				rim.cancel();
 			}
-			Sfx.play(level, banner.position(), SoundEvents.ANVIL_BREAK, 1.5f, 0.8f);
+			Sfx.play(level, banner.position(), SoundEvents.ANVIL.breakSound().orElseThrow().value(), 1.5f, 0.8f);
 			for (ServerPlayer player : present()) {
 				Txt.actionBar(player, "&aThe banner is down.");
 			}

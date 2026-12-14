@@ -42,7 +42,7 @@ final class TradeMenu extends Menu {
 	private boolean ending;
 
 	TradeMenu(ServerPlayer player, Trades.Live live, int side) {
-		super(player, "&8Trading with " + live.names[1 - side], 6);
+		super(player, "&8Trade with " + live.names[1 - side], 6);
 		this.live = live;
 		this.side = side;
 		// Every click in the player's own inventory comes to this menu instead of moving anything.
@@ -68,7 +68,7 @@ final class TradeMenu extends Menu {
 		int other = 1 - side;
 		fill(Icon.filler());
 		for (int row = 1; row <= 4; row++) {
-			set(row * 9 + 4, Icon.of(Items.STAINED_GLASS_PANE.black()).name("&r"));
+			set(row * 9 + 4, Icon.blank());
 		}
 		set(0, head(getPlayer(), "&fYou", deal.signed(side)));
 		ServerPlayer them = Tasks.server().getPlayerList().getPlayer(deal.player(other));
@@ -121,7 +121,7 @@ final class TradeMenu extends Menu {
 	}
 
 	private void drawSigns(Deal deal, int other) {
-		set(CALL_OFF, Icon.of(Items.BARRIER).name("&cCall it off").lore("&7Everything goes back to its owner."), () -> {
+		set(CALL_OFF, Icon.gui("cancel").name("&cCall it off").lore("&7Everything goes back to its owner."), () -> {
 			ServerPlayer player = getPlayer();
 			if (Trades.of(player.getUUID()) == live) {
 				Trades.cancel(player);

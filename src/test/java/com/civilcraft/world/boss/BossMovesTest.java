@@ -114,15 +114,84 @@ class BossMovesTest {
 	}
 
 	@Test
+	void benchmarkMovesMatchTheCatalog() {
+		// Level: three seconds from the glow to the jolt.
+		List<Row> rows = List.of(
+			new Row("Level", 60, 45, 16), new Row("Re-survey", 40, 0, 20),
+			new Row("Chain", 30, 40, 11), new Row("Levellers", 30, 0, 24));
+		checkSpecs(List.of(Benchmark.LEVEL, Benchmark.RESURVEY, Benchmark.CHAIN, Benchmark.LEVELLERS), rows);
+		checkMoves(new Benchmark(null, Vec3.ZERO, 8).moves(), rows);
+	}
+
+	@Test
+	void benchmarkBodyAndPhasesMatchTheCatalog() {
+		assertEquals(40, Benchmark.TYPE.profile().defense());
+		assertEquals(EntityTypes.IRON_GOLEM, Benchmark.TYPE.entityType());
+		assertEquals(40, Benchmark.RAW_PER_PERCENT);
+		assertEquals(List.of(0.75, 0.5, 0.25), List.of(Benchmark.QUARTER_PHASES[0], Benchmark.QUARTER_PHASES[1], Benchmark.QUARTER_PHASES[2]));
+		assertEquals(List.of("north_east_quarter", "south_west_quarter", "north_west_quarter"), List.of(Benchmark.CONDEMNED));
+		assertEquals(0.25, Benchmark.OFF_DATUM, 1e-9);
+		assertEquals(60, Benchmark.LEVEL.windupTicks(), "Level takes three seconds");
+	}
+
+	@Test
+	void highwaterMovesMatchTheCatalog() {
+		List<Row> rows = List.of(new Row("Breaker", 40, 45, 14), new Row("Undertow", 30, 25, 18), new Row("Tidewalkers", 40, 0, 28));
+		checkSpecs(List.of(Highwater.BREAKER, Highwater.UNDERTOW, Highwater.TIDEWALKERS), rows);
+		checkMoves(new Highwater(null, Vec3.ZERO, 8).moves(), rows);
+	}
+
+	@Test
+	void highwaterBodyAndTideMatchTheCatalog() {
+		assertEquals(30, Highwater.TYPE.profile().defense());
+		assertEquals(40, Highwater.RAW_PER_PERCENT);
+		assertEquals(0.1, Highwater.IN_WATER, 1e-9);
+		assertEquals(List.of(0.66, 0.33), List.of(Highwater.TIDE_PHASES[0], Highwater.TIDE_PHASES[1]));
+		assertEquals(List.of("quay", "shelf", "floor"), List.of(Highwater.TERRACES));
+		assertEquals(List.of("Highwater", "Highwater: the shelf", "Highwater: the floor"), List.of(Highwater.PHASE_NAMES));
+		assertEquals(List.of(Highwater.Mark.DRY, Highwater.Mark.FLOOR, Highwater.Mark.SHELF, Highwater.Mark.SPRING), List.of(Highwater.Mark.values()));
+	}
+
+	@Test
+	void oneBollardHoldsUpToFourFightersTwoUpToEightAndThreeBeyond() {
+		assertEquals(List.of(1, 1, 2, 2, 3, 3), List.of(Highwater.bollardsNeeded(1), Highwater.bollardsNeeded(4), Highwater.bollardsNeeded(5),
+			Highwater.bollardsNeeded(8), Highwater.bollardsNeeded(9), Highwater.bollardsNeeded(15)));
+	}
+
+	@Test
+	void secondSunMovesMatchTheCatalog() {
+		List<Row> rows = List.of(new Row("Flare", 40, 40, 16), new Row("Noon", 100, 50, 40), new Row("Rays", 40, 40, 12), new Row("Two-Shadows", 40, 0, 26));
+		checkSpecs(List.of(SecondSun.FLARE, SecondSun.NOON, SecondSun.RAYS, SecondSun.TWO_SHADOWS), rows);
+		checkMoves(new SecondSun(null, Vec3.ZERO, 8).moves(), rows);
+	}
+
+	@Test
+	void secondSunBodyAndPhasesMatchTheCatalog() {
+		assertEquals(30, SecondSun.TYPE.profile().defense());
+		assertEquals(40, SecondSun.RAW_PER_PERCENT);
+		assertEquals(0.25, SecondSun.ALOFT, 1e-9);
+		assertEquals(List.of(0.66, 0.33), List.of(SecondSun.SUN_PHASES[0], SecondSun.SUN_PHASES[1]));
+		// The shadow narrows from 60 to 40 to 30 degrees across.
+		assertEquals(List.of(60.0, 40.0, 30.0), List.of(SecondSun.WEDGE_HALF_DEGREES[0] * 2, SecondSun.WEDGE_HALF_DEGREES[1] * 2, SecondSun.WEDGE_HALF_DEGREES[2] * 2));
+		assertEquals(3, SecondSun.NOON_RADIUS);
+		assertEquals(List.of("The Second Sun", "The Second Sun: afternoon", "The Second Sun: last light"), List.of(SecondSun.PHASE_NAMES));
+		assertEquals(10, SecondSun.GLARE_MAX);
+	}
+
+	@Test
 	void everyBossIsTunedForItsMatchedGroup() {
 		assertEquals(StoneColossus.RAW_PER_PERCENT, GaleTyrant.RAW_PER_PERCENT);
+		assertEquals(StoneColossus.RAW_PER_PERCENT, Benchmark.RAW_PER_PERCENT);
+		assertEquals(StoneColossus.RAW_PER_PERCENT, Highwater.RAW_PER_PERCENT);
+		assertEquals(StoneColossus.RAW_PER_PERCENT, SecondSun.RAW_PER_PERCENT);
 		assertTrue(AshenWyrm.RAW_PER_PERCENT > GaleTyrant.RAW_PER_PERCENT);
 		// A basic hit is 10-14% of a matched player's HP; heavy attacks are 35-60%.
-		for (double basic : List.of(StoneColossus.BASIC_PERCENT, GaleTyrant.BASIC_PERCENT, AshenWyrm.BASIC_PERCENT)) {
+		for (double basic : List.of(StoneColossus.BASIC_PERCENT, GaleTyrant.BASIC_PERCENT, AshenWyrm.BASIC_PERCENT, Benchmark.BASIC_PERCENT,
+			Highwater.BASIC_PERCENT, SecondSun.BASIC_PERCENT)) {
 			assertTrue(basic >= 10 && basic <= 14);
 		}
 		for (MoveSpec spec : List.of(StoneColossus.HAMMERFALL, StoneColossus.BOULDER, StoneColossus.TREMOR, GaleTyrant.DIVE, GaleTyrant.FIELD,
-			AshenWyrm.BURROW, AshenWyrm.TAIL, AshenWyrm.METEORS)) {
+			AshenWyrm.BURROW, AshenWyrm.TAIL, AshenWyrm.METEORS, Benchmark.LEVEL, Benchmark.CHAIN, Highwater.BREAKER, SecondSun.FLARE, SecondSun.NOON, SecondSun.RAYS)) {
 			assertTrue(spec.percent() >= 35 && spec.percent() <= 60, spec.name());
 		}
 	}

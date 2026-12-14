@@ -270,3 +270,6 @@ Meshes, written `<shape>_<sprite>`, unit size 1 block at scale 1 and centred on 
 
 ## How alpha behaves
 Checked in the 26.3 client. A sprite with any partly transparent pixel is drawn on the blended item sheet: real alpha, ordinary blending (not additive), so soft glows work. A sprite whose pixels are only clear or solid is drawn cut out. The tint multiplies colour, never alpha, and displays have no opacity, so a fade is a darker tint (`FxMath.dim`) plus a shrink. A dark tint reads as smoke, not as glow, so make bright effects by shrinking and keep tints light. Flat quads lying near each other need 0.01 to 0.02 of height between them or they flicker.
+
+## Checks
+`python tools/check_holds.py` flags held models whose far end points behind or across the body in third person (`--view FILE names...` and `--view DIR all` draw side views, add `--first` for first person). `python tools/check_dupes.py` lists item textures that are identical, recolours of one silhouette, or borrowed by another item's model; `--sheet DIR` draws contact sheets. Each pattern gear set has its own stamp (`pattern_mats.py`), pressed into its icons and worn textures.

@@ -1,10 +1,11 @@
 package com.civilcraft.core.admin;
 
 import com.civilcraft.core.Perms;
+import com.civilcraft.mixin.CommandBoxAccessor;
 import com.mojang.brigadier.CommandDispatcher;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
-import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
+import net.minecraft.commands.suggestions.SuggestionContext;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 
@@ -37,7 +38,9 @@ public final class Admin {
 	}
 
 	/** The command tree as it is now. The game builds a new one when data packs are reloaded, so it is never kept. */
-	static CommandDispatcher<CommandSourceStack> dispatcher(ServerPlayer player) {
-		return player.level().getServer().getCommands().getDispatcher();
+	@SuppressWarnings("unchecked")
+	static CommandDispatcher<SuggestionContext> dispatcher(ServerPlayer player) {
+		Object box = player.level().getServer().getCommands().suggestionBox();
+		return (CommandDispatcher<SuggestionContext>) ((CommandBoxAccessor) box).civilcraft$dispatcher();
 	}
 }

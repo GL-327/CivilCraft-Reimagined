@@ -7,6 +7,8 @@ import com.civilcraft.stats.damage.Damage;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.food.FoodProperties;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 
 /**
  * There is no hunger. The food bar is held full with no saturation, which leaves vanilla's slow natural healing as the base
@@ -46,20 +48,47 @@ public final class Fed {
 		return Math.clamp(share, 0.01, 0.12);
 	}
 
+	/**
+	 * Share of max HP restored by eating this stack. Gold foods are worth far more than their nutrition says, because in
+	 * vanilla their worth is in their effects and those barely move a health pool this size.
+	 */
+	public static double foodHealShare(ItemStack stack, FoodProperties food) {
+		if (stack.is(Items.ENCHANTED_GOLDEN_APPLE)) {
+			return 0.60;
+		}
+		if (stack.is(Items.GOLDEN_APPLE)) {
+			return 0.25;
+		}
+		if (stack.is(Items.GOLDEN_CARROT)) {
+			return 0.15;
+		}
+		return foodHealShare(food);
+	}
+
+	/** The word a tooltip puts beside a heal of this share. */
+	public static String healWord(double share) {
+		return share >= 0.40 ? "strong heal" : share >= 0.15 ? "solid heal" : "light heal";
+	}
+
 	/** HP restored when {@code player} eats {@code food}, including Iron Stomach. */
 	public static double foodHealAmount(double maxHp, FoodProperties food, boolean ironStomach) {
-		double base = Math.max(2.0, maxHp * foodHealShare(food));
+		return healAmount(maxHp, foodHealShare(food), ironStomach);
+	}
+
+	/** HP restored by a food worth {@code share} of max HP, including Iron Stomach. */
+	public static double healAmount(double maxHp, double share, boolean ironStomach) {
+		double base = Math.max(2.0, maxHp * share);
 		return ironStomach ? base * (1 + Perk.IRON_STOMACH.value() / 100.0) : base;
 	}
 
 	/** Called when a player finishes eating food (replaces vanilla hunger/saturation gain). */
-	public static void onEatFood(ServerPlayer player, FoodProperties food) {
+	public static void onEatFood(ServerPlayer player, ItemStack stack, FoodProperties food) {
 		player.getFoodData().setFoodLevel(FULL);
 		player.getFoodData().setSaturation(0);
-		if (!player.isAlive() || !player.isHurt()) {
+		if (!player.isAlive() || player.getHealth() >= player.getMaxHealth()) {
 			return;
 		}
-		double heal = foodHealAmount(Vitals.maxHp(player), food, Perks.has(player, Perk.IRON_STOMACH));
+		double heal = healAmount(Vitals.maxHp(player), foodHealShare(stack, food), Perks.has(player, Perk.IRON_STOMACH));
 		Damage.heal(player, heal);
 	}
 

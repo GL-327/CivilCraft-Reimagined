@@ -1,6 +1,7 @@
 package com.civilcraft.items;
 
 import com.civilcraft.core.Tasks;
+import com.civilcraft.items.gate.Gate;
 import com.civilcraft.stats.PlayerStats;
 import com.civilcraft.stats.StatMap;
 import java.util.HashSet;
@@ -24,6 +25,7 @@ final class Equipment {
 	}
 
 	static void init() {
+		Gate.init();
 		PlayerStats.addSource(Equipment::contribute);
 		ServerEntityEvents.EQUIPMENT_CHANGE.register((entity, slot, previous, current) -> {
 			if (entity instanceof ServerPlayer player) {
@@ -35,7 +37,8 @@ final class Equipment {
 	}
 
 	static void contribute(ServerPlayer player, StatMap out) {
-		contribute(player::getItemBySlot, out);
+		// What the player may not use is left out here, so it adds no stats and counts towards no set.
+		contribute(Gate.usable(player), out);
 	}
 
 	static void contribute(Function<EquipmentSlot, ItemStack> worn, StatMap out) {
@@ -70,13 +73,13 @@ final class Equipment {
 
 	/** Runs the once-a-second hooks of the set bonuses the player has active. */
 	static void runSetPassives(ServerPlayer player) {
-		Function<EquipmentSlot, ItemStack> worn = player::getItemBySlot;
+		Function<EquipmentSlot, ItemStack> worn = Gate.usable(player);
 		for (int i = 1; i < SLOTS.length; i++) {
 			ArmorSet set = Sets.wornSet(worn, SLOTS[i]);
 			if (set == null || seenEarlier(worn, i, set)) {
 				continue;
 			}
-			int count = Sets.worn(player, set);
+			int count = Sets.state(worn, set).count();
 			for (ArmorSet.Bonus bonus : set.bonuses()) {
 				if (bonus.passive() != null && count >= bonus.pieces()) {
 					bonus.passive().accept(player);
@@ -96,6 +99,7 @@ final class Equipment {
 
 	private static void changed(ServerPlayer player, ItemStack previous, ItemStack current) {
 		PlayerStats.invalidate(player);
+		Gate.tellIfBlocked(player, current);
 		if (isSetPiece(previous) || isSetPiece(current)) {
 			// Tooltips show how many pieces the viewer wears, so the ones already in the inventory need sending again.
 			if (RESYNC.isEmpty()) {

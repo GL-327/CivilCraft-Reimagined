@@ -33,6 +33,12 @@ replay_*.log
 *.gguf
 *.gguf.part
 
+# structure tool output and caches
+/structures/renders/
+/structures/exports/
+__pycache__/
+.pytest_cache/
+
 # written by tests and dev runs
 /config/
 /logs/
@@ -44,3 +50,5 @@ replay_*.log
 # gemini round trips
 /tools/mica_gemini/refs/
 /tools/mica_gemini/kept/
+build-alt/
+build-alt.lock/

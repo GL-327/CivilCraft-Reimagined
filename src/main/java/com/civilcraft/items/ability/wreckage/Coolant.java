@@ -64,7 +64,7 @@ public final class Coolant {
 		// Wind-up: cold breath at the arrow's landing and a hiss along the line.
 		Fx.burst(level, Hue.chest(target), 1.2, Hue.FROST, 8, 12, "snowflake");
 		Fx.ring(level, target.position(), 1.8, Hue.FROST, 10, "ring_dotted");
-		Sfx.play(level, target.position(), SoundEvents.AMETHYST_CLUSTER_BREAK, 1.0f, 1.8f);
+		Sfx.play(level, target.position(), SoundEvents.AMETHYST_CLUSTER.breakSound().orElseThrow().value(), 1.0f, 1.8f);
 
 		// Strike: the lane freezes. A sheet of rime grows along it and everything in it locks.
 		Tasks.later(WIND, () -> {
@@ -74,7 +74,7 @@ public final class Coolant {
 				Gear.slow(enemy, SOLID_PERCENT, FREEZE + 10);
 				Fx.burst(level, Hue.chest(enemy), 0.9, Hue.FROST, 6, 20, "snowflake");
 			}
-			Sfx.play(level, to, SoundEvents.GLASS_BREAK, 0.6f, 1.9f);
+			Sfx.play(level, to, SoundEvents.GLASS.breakSound().orElseThrow().value(), 0.6f, 1.9f);
 
 			// Follow-through: the ice thickens and creaks while it holds.
 			Tasks.Handle creak = Tasks.every(8, () -> {
@@ -102,8 +102,8 @@ public final class Coolant {
 			Fx.shards(level, at, 0.8, Hue.WHITE, 5, 14);
 		}
 		Fx.impact(level, to, 0.9, Hue.FROST);
-		Sfx.play(level, to, SoundEvents.GLASS_BREAK, 1.4f, 0.6f);
-		Sfx.play(level, from.add(dir.scale(length * 0.5)), SoundEvents.AMETHYST_CLUSTER_BREAK, 1.4f, 0.7f);
+		Sfx.play(level, to, SoundEvents.GLASS.breakSound().orElseThrow().value(), 1.4f, 0.6f);
+		Sfx.play(level, from.add(dir.scale(length * 0.5)), SoundEvents.AMETHYST_CLUSTER.breakSound().orElseThrow().value(), 1.4f, 0.7f);
 		for (LivingEntity enemy : Gear.along(player, from, to, WIDTH)) {
 			Damage.deal(enemy, player, Hit.melee(base).ignoringIFrames().knockback(0.2));
 			Fx.impact(level, enemy.position(), 0.5, Hue.FROST);

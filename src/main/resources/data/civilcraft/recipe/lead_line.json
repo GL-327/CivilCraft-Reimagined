@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    " AB",
+    "C D",
+    " AD"
+  ],
+  "key": {
+    "A": "civilcraft:wrack_line",
+    "B": "civilcraft:harbour_rope",
+    "C": "civilcraft:slack_water",
+    "D": "minecraft:string"
+  },
+  "result": {
+    "id": "civilcraft:lead_line",
+    "count": 1
+  },
+  "show_notification": false
+}

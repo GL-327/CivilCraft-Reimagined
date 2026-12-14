@@ -229,7 +229,7 @@ final class GatherPerks {
 		}
 		TORCH_READY.put(player.getUUID(), now + (long) (Perk.POCKET_TORCH.value() * 20));
 		level.setBlock(spot, torch, 3);
-		level.playSound(null, spot, torch.getSoundType().getPlaceSound(), SoundSource.BLOCKS, 1f, 1f);
+		torch.getSounds(level).placeSound().ifPresent(sound -> level.playSound(null, spot, sound.value(), SoundSource.BLOCKS, 1f, 1f));
 		return true;
 	}
 }

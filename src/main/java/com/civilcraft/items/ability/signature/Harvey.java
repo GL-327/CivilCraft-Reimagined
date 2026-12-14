@@ -86,7 +86,7 @@ public final class Harvey {
 		scene.at(1 + FLIGHT_TICKS / 2, () -> scene.tween(stick, Xf.at(0, 0.7, 0).scale(1.6f).rotZ(1080), FLIGHT_TICKS / 2));
 		scene.at(FLIGHT_TICKS + 2, () -> {
 			scene.tween(stick, Xf.at(0, 0.9, 0).scale(1.8f).rotZ(45), 2);
-			Sfx.play(level, landing, SoundEvents.WOOD_PLACE, 1.4f, 0.8f);
+			Sfx.play(level, landing, SoundEvents.WOOD.placeSound().orElseThrow().value(), 1.4f, 0.8f);
 			Sfx.burst(level, landing.add(0, 0.2, 0), ParticleTypes.CRIT, 8, 0.2);
 			yank(player, scene, landing, stick);
 		});

@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "A",
+    "B",
+    "C"
+  ],
+  "key": {
+    "A": "civilcraft:survey_chain",
+    "B": "civilcraft:plumb_line",
+    "C": "civilcraft:peg_brass"
+  },
+  "result": {
+    "id": "civilcraft:plumb_bob",
+    "count": 1
+  },
+  "show_notification": false
+}

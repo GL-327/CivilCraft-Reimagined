@@ -5,14 +5,19 @@ import com.civilcraft.core.gui.Icon;
 import com.civilcraft.core.gui.MainMenu;
 import com.civilcraft.core.gui.Menu;
 import com.civilcraft.core.player.ProfileKey;
+import com.civilcraft.core.Tasks;
+import com.civilcraft.core.admin.see.SeeViews;
 import com.civilcraft.core.player.Profiles;
 import com.civilcraft.core.text.Txt;
 import com.civilcraft.economy.Coins;
 import com.civilcraft.economy.Reason;
 import com.civilcraft.economy.auction.StackCodec;
 import com.civilcraft.vfx.Sfx;
+import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
+import java.util.UUID;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.minecraft.commands.Commands;
 import net.minecraft.server.level.ServerPlayer;
@@ -40,10 +45,56 @@ public final class VirtualEchest {
 
 	private static final ProfileKey<Data> KEY = ProfileKey.of("virtual_echest", Data.class, Data::new);
 
+	/**
+	 * The pages somebody has open, by owner. A page is loaded into one container however many people look at it, so the
+	 * owner and an admin viewing the same page act on the same stacks and nothing can be copied between two views.
+	 */
+	private static final Map<UUID, Map<Integer, Live>> LIVE = new HashMap<>();
+
+	private static final class Live {
+		final SimpleContainer container = new SimpleContainer(PAGE_SLOTS);
+		final List<EchestGui> guis = new ArrayList<>();
+		boolean loaded;
+		int viewers;
+	}
+
 	private VirtualEchest() {
 	}
 
+	private static Live acquire(UUID owner, int page) {
+		Live live = LIVE.computeIfAbsent(owner, id -> new HashMap<>()).computeIfAbsent(page, p -> new Live());
+		live.viewers++;
+		return live;
+	}
+
+	/** Closes the windows of admins that are looking at this player's pages, for when the player logs out. */
+	public static void closeAdminViews(UUID owner) {
+		Map<Integer, Live> pages = LIVE.get(owner);
+		if (pages == null) {
+			return;
+		}
+		for (Live live : List.copyOf(pages.values())) {
+			for (EchestGui gui : List.copyOf(live.guis)) {
+				if (!gui.own) {
+					gui.close();
+				}
+			}
+		}
+	}
+
+	private static void release(UUID owner, int page) {
+		Map<Integer, Live> pages = LIVE.get(owner);
+		Live live = pages == null ? null : pages.get(page);
+		if (live != null && --live.viewers <= 0) {
+			pages.remove(page);
+			if (pages.isEmpty()) {
+				LIVE.remove(owner);
+			}
+		}
+	}
+
 	public static void init() {
+		SeeViews.init();
 		MainMenu.add(13, Icon.of(Items.ENDER_CHEST).name("&5Ender Chest &7(/echest)")
 			.lore("&7Multi-page personal vault accessible", "&7from anywhere! Up to 9 pages."), player -> open(player, 0));
 		CommandRegistrationCallback.EVENT.register((dispatcher, buildContext, selection) -> {
@@ -51,15 +102,20 @@ public final class VirtualEchest {
 				dispatcher.register(Commands.literal(cmd).executes(ctx -> {
 					open(ctx.getSource().getPlayerOrException(), 0);
 					return 1;
-				}));
+				}).then(SeeViews.echestSee()).then(SeeViews.vanillaSee()));
 			}
 		});
 	}
 
 	public static void open(ServerPlayer player, int page) {
-		Data data = Profiles.of(player).get(KEY);
+		openFor(player, player, page);
+	}
+
+	/** Shows {@code owner}'s pages to {@code viewer}, who edits the same stacks the owner does. Admin tools use this. */
+	public static void openFor(ServerPlayer viewer, ServerPlayer owner, int page) {
+		Data data = Profiles.of(owner.getUUID()).get(KEY);
 		int safePage = Math.clamp(page, 0, Math.max(0, data.unlockedPages - 1));
-		new EchestGui(player, safePage).open();
+		new EchestGui(viewer, owner.getUUID(), owner.getPlainTextName(), safePage).open();
 	}
 
 	public static long pageCost(int pageIndex) {
@@ -68,21 +124,36 @@ public final class VirtualEchest {
 
 	private static final class EchestGui extends Menu {
 		private final int page;
-		private final SimpleContainer container = new SimpleContainer(PAGE_SLOTS);
-		private boolean loaded;
+		private final UUID owner;
+		private final boolean own;
+		private final Live live;
+		private final SimpleContainer container;
 		private boolean saved;
+		private boolean released;
 
-		EchestGui(ServerPlayer player, int page) {
-			super(player, "&8Ender Chest - Page " + (page + 1) + "/" + MAX_PAGES, 6);
+		EchestGui(ServerPlayer viewer, UUID owner, String ownerName, int page) {
+			super(viewer, owner.equals(viewer.getUUID()) ? "&8Ender Chest - Page " + (page + 1) + "/" + MAX_PAGES
+				: "&8" + ownerName + " EC " + (page + 1) + "/" + MAX_PAGES, 6);
 			this.page = page;
+			this.owner = owner;
+			this.own = owner.equals(viewer.getUUID());
+			this.live = acquire(owner, page);
+			this.container = live.container;
+			live.guis.add(this);
+		}
+
+		/** Every slot below the page row is storage, so the panel is all slots. */
+		@Override
+		protected boolean framed() {
+			return false;
 		}
 
 		private void loadOnce() {
-			if (loaded) {
+			if (live.loaded) {
 				return;
 			}
-			loaded = true;
-			Data data = Profiles.of(player).get(KEY);
+			live.loaded = true;
+			Data data = Profiles.of(owner).get(KEY);
 			Map<Integer, String> stored = data.pages.get(page);
 			if (stored == null) {
 				return;
@@ -103,7 +174,7 @@ public final class VirtualEchest {
 				return;
 			}
 			saved = true;
-			Data data = Profiles.of(player).get(KEY);
+			Data data = Profiles.of(owner).get(KEY);
 			Map<Integer, String> out = new HashMap<>();
 			for (int i = 0; i < PAGE_SLOTS; i++) {
 				ItemStack stack = container.getItem(i);
@@ -116,13 +187,13 @@ public final class VirtualEchest {
 			} else {
 				data.pages.put(page, out);
 			}
-			Profiles.of(player).markDirty();
+			Profiles.of(owner).markDirty();
 		}
 
 		@Override
 		protected void draw() {
 			loadOnce();
-			Data data = Profiles.of(player).get(KEY);
+			Data data = Profiles.of(owner).get(KEY);
 			// Top row (0..8): Page selectors & unlock buttons
 			for (int i = 0; i < MAX_PAGES; i++) {
 				int idx = i;
@@ -138,10 +209,17 @@ public final class VirtualEchest {
 					set(i, icon, () -> {
 						if (idx != page) {
 							savePage();
-							VirtualEchest.open(player, idx);
+							if (own) {
+								VirtualEchest.open(player, idx);
+							} else {
+								ServerPlayer target = Tasks.server().getPlayerList().getPlayer(owner);
+								if (target != null) {
+									VirtualEchest.openFor(player, target, idx);
+								}
+							}
 						}
 					});
-				} else if (i == data.unlockedPages) {
+				} else if (i == data.unlockedPages && own) {
 					long cost = pageCost(i);
 					Icon icon = Icon.of(Items.GOLD_INGOT).name("&eUnlock Page " + (i + 1))
 						.lore("&7Adds 45 permanent Ender Chest slots.", "&7Cost: &6" + Txt.num(cost) + " coins", "", "&aClick to unlock");
@@ -168,13 +246,13 @@ public final class VirtualEchest {
 							});
 					});
 				} else {
-					set(i, Icon.of(Items.STAINED_GLASS_PANE.gray()).name("&8Page " + (i + 1) + " (Locked)")
-						.lore("&7Unlock Page " + data.unlockedPages + " first."));
+					set(i, Icon.gui("locked").name("&8Page " + (i + 1) + " (Locked)")
+						.lore(own ? "&7Unlock Page " + data.unlockedPages + " first." : "&7The owner has not unlocked it."));
 				}
 			}
 			// Rows 1..5 (slots 9..53): Real interactive storage slots
 			for (int i = 0; i < PAGE_SLOTS; i++) {
-				setSlot(9 + i, new Slot(container, i, 0, 0));
+				setSlot(9 + i, new Slot(container, i, 0, 0, Slot.Section.CONTAINER));
 			}
 		}
 
@@ -195,6 +273,11 @@ public final class VirtualEchest {
 		@Override
 		public void onRemoved() {
 			savePage();
+			if (!released) {
+				released = true;
+				live.guis.remove(this);
+				release(owner, page);
+			}
 			super.onRemoved();
 		}
 	}

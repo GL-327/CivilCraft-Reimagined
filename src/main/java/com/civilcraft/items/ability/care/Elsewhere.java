@@ -73,7 +73,7 @@ public final class Elsewhere {
 			Tasks.later(10, () -> {
 				Fx.dome(level, centre, RADIUS, weather.colour, TICKS);
 				Fx.circle(level, centre, RADIUS * 0.7, weather.colour, TICKS);
-				Sfx.play(level, centre, SoundEvents.AMETHYST_CLUSTER_BREAK, 1.4f, 0.7f);
+				Sfx.play(level, centre, SoundEvents.AMETHYST_CLUSTER.breakSound().orElseThrow().value(), 1.4f, 0.7f);
 			});
 		});
 

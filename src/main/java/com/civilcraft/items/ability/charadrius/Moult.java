@@ -65,7 +65,7 @@ public final class Moult {
 		// Strike: the feathers come down over the whole circle.
 		Tasks.later(6, () -> {
 			rain(level, pos);
-			Sfx.play(level, pos, SoundEvents.WOOL_PLACE, 1.4f, 0.8f);
+			Sfx.play(level, pos, SoundEvents.WOOL.placeSound().orElseThrow().value(), 1.4f, 0.8f);
 		});
 
 		// Aftermath: the field lies there and works until its feathers go dim.

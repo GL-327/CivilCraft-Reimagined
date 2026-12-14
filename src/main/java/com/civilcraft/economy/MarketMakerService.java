@@ -25,9 +25,6 @@ import com.civilcraft.economy.stocks.StockMenus;
 import com.civilcraft.politics.Perk;
 import com.civilcraft.politics.Perks;
 import com.civilcraft.world.station.NoticeBoard;
-import com.mojang.brigadier.arguments.DoubleArgumentType;
-import com.mojang.brigadier.arguments.IntegerArgumentType;
-import com.mojang.brigadier.arguments.StringArgumentType;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -45,6 +42,9 @@ import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents;
 import net.minecraft.commands.Commands;
+import net.minecraft.commands.arguments.DoubleArgument;
+import net.minecraft.commands.arguments.IntegerArgument;
+import net.minecraft.commands.arguments.StringArgument;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.BlockTags;
@@ -135,16 +135,16 @@ public final class MarketMakerService {
 		CommandRegistrationCallback.EVENT.register((dispatcher, context, selection) -> dispatcher.register(Commands.literal("cca")
 			.then(Commands.literal("market").requires(Perms.admin())
 				.then(Commands.literal("status").executes(c -> status(c.getSource())))
-				.then(Commands.literal("step").then(Commands.argument("n", IntegerArgumentType.integer(1, 5_000))
+				.then(Commands.literal("step").then(Commands.argument("n", IntegerArgument.integer(1, 5_000))
 					.executes(c -> {
-						step(IntegerArgumentType.getInteger(c, "n"));
+						step(IntegerArgument.getInteger(c, "n"));
 						c.getSource().sendSystemMessage(Component.literal("Stepped."));
 						return 1;
 					})))
-				.then(Commands.literal("shock").then(Commands.argument("target", StringArgumentType.word())
-					.then(Commands.argument("percent", DoubleArgumentType.doubleArg(-90, 500)).executes(c -> {
-						c.getSource().sendSystemMessage(Component.literal(shock(StringArgumentType.getString(c, "target"),
-							DoubleArgumentType.getDouble(c, "percent"))));
+				.then(Commands.literal("shock").then(Commands.argument("target", StringArgument.word())
+					.then(Commands.argument("percent", DoubleArgument.doubleArg(-90, 500)).executes(c -> {
+						c.getSource().sendSystemMessage(Component.literal(shock(StringArgument.getString(c, "target"),
+							DoubleArgument.getDouble(c, "percent"))));
 						return 1;
 					})))))));
 	}

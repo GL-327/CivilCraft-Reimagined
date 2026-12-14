@@ -91,7 +91,7 @@ public final class Collar {
 		Fx.beam(level, player.getEyePosition().add(player.getLookAngle().scale(1.2)).add(0, -0.3, 0), Hue.chest(enemy), Hue.RIM, WIND);
 		Fx.ring(level, enemy.position(), 2.2, Hue.HAZARD, 14, "ring_dotted");
 		Fx.orb(level, Hue.chest(enemy), 0.35, Hue.RIM, WIND);
-		Sfx.play(level, enemy.position(), SoundEvents.CHAIN_PLACE, 1.2f, 0.6f);
+		Sfx.play(level, enemy.position(), SoundEvents.CHAIN.placeSound().orElseThrow().value(), 1.2f, 0.6f);
 
 		// Strike: the collar shuts and is spread open. The enemy is cut and slowed.
 		Tasks.later(WIND, () -> {
@@ -164,7 +164,7 @@ public final class Collar {
 		Vec3 at = enemy.position();
 		Fx.ring(level, at, 2.0, Hue.STEEL, 14, "ring_cracked");
 		Fx.burst(level, Hue.chest(enemy), 1.2, Hue.STEEL, 8, 18, "shard");
-		Sfx.play(level, at, SoundEvents.GLASS_BREAK, 0.9f, 0.7f);
+		Sfx.play(level, at, SoundEvents.GLASS.breakSound().orElseThrow().value(), 0.9f, 0.7f);
 	}
 
 	/** The clamp on the enemy: a lit iris at its chest that breathes, and a hazard ring at its feet. */

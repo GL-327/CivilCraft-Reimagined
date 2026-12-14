@@ -160,7 +160,7 @@ final class RelicEffects {
 		ready[0] = Tasks.tick() + PEBBLE_COOLDOWN;
 		Damage.heal(wearer, amount * 0.1);
 		Burst.sphere(level, wearer.position().add(0, 1, 0), 1.0, Blocks.COBBLESTONE.defaultBlockState(), Burst.Options.DEFAULT);
-		Sfx.play(level, wearer.position(), SoundEvents.STONE_BREAK, 0.8f, 0.7f);
+		Sfx.play(level, wearer.position(), SoundEvents.STONE.breakSound().orElseThrow().value(), 0.8f, 0.7f);
 	}
 
 	private static void bell(ServerPlayer wearer, ServerLevel level) {

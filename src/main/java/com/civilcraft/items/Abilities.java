@@ -6,6 +6,7 @@ import com.civilcraft.core.Tester;
 import com.civilcraft.core.hud.ActionBar;
 import com.civilcraft.core.text.Txt;
 import com.civilcraft.drius.Drius;
+import com.civilcraft.items.gate.Gate;
 import com.civilcraft.items.pet.PetPerks;
 import com.civilcraft.items.reforge.ReforgeEffects;
 import com.civilcraft.stats.Mana;
@@ -119,8 +120,16 @@ public final class Abilities {
 			if (item == null || item.kind().slot() != slot) {
 				continue;
 			}
+			String held = Gate.why(player, stack);
 			for (Ability ability : item.abilities(item.isUpgraded(stack))) {
 				if (ability.trigger() == trigger) {
+					if (held != null) {
+						// Held back by research or skill: the ability stays quiet, and the player is told now and then.
+						if (trigger != Trigger.PASSIVE) {
+							Gate.tell(player, held);
+						}
+						continue;
+					}
 					fired |= attempt(player, new AbilityUse(player, stack, item, ability, trigger, context));
 				}
 			}

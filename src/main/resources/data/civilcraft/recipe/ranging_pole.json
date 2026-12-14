@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    " AB",
+    "CD ",
+    "D  "
+  ],
+  "key": {
+    "A": "civilcraft:survey_chain",
+    "B": "civilcraft:peg_brass",
+    "C": "civilcraft:plumb_line",
+    "D": "minecraft:stick"
+  },
+  "result": {
+    "id": "civilcraft:ranging_pole",
+    "count": 1
+  },
+  "show_notification": false
+}

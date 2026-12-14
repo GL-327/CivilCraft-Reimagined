@@ -108,7 +108,7 @@ final class TierMenu extends Menu {
 		String name = denial != null
 			? "&7Tier " + Txt.roman(tier.number()) + " &c(locked)"
 			: colour + "Tier " + Txt.roman(tier.number());
-		Icon icon = denial != null ? Icon.of(Items.IRON_BARS) : Icon.of(family.icon()).count(tier.number());
+		Icon icon = denial != null ? Icon.gui("locked") : Icon.of(family.icon()).count(tier.number());
 		icon.name(name).lore(lore);
 		return selected == tier.number() ? icon.glint() : icon;
 	}
@@ -133,7 +133,7 @@ final class TierMenu extends Menu {
 			set(ACTION, Icon.of(Items.PAPER).name("&7Pick a tier above").lore("&7Then sign it here."));
 		} else {
 			set(LEFT, signIcon(tier), () -> click(() -> sign(tier)));
-			set(RIGHT, Icon.of(Items.CONCRETE.red()).name("&cCancel"), () -> click(() -> {
+			set(RIGHT, Icon.gui("cancel").name("&cCancel"), () -> click(() -> {
 				selected = 0;
 				refresh();
 			}));
@@ -141,7 +141,7 @@ final class TierMenu extends Menu {
 	}
 
 	private Icon signIcon(SlayerTier tier) {
-		return Icon.of(Items.CONCRETE.lime()).name("&aSign and pay &e" + Txt.num(Quests.fee(tier)) + " coins").lore(
+		return Icon.gui("confirm").name("&aSign and pay &e" + Txt.num(Quests.fee(tier)) + " coins").lore(
 			SlayerText.colour(family) + family.designation() + " &7tier " + Txt.roman(tier.number()),
 			"&7Charge: &f" + Txt.num(tier.kills()) + " &7kills",
 			"&7Pay: &e" + Txt.num(tier.coins()) + " coins &7and &f" + Txt.num(tier.xp()) + " bounty XP",
@@ -152,9 +152,9 @@ final class TierMenu extends Menu {
 
 	private Icon dropIcon() {
 		if (armed()) {
-			return Icon.of(Items.CONCRETE.red()).name("&cClick again to drop it").lore("&7The fee stays spent.").glint();
+			return Icon.gui("cancel").name("&cClick again to drop it").lore("&7The fee stays spent.").glint();
 		}
-		return Icon.of(Items.BARRIER).name("&cDrop this contract").lore("&7The fee stays spent.", "", "&eClick twice to drop");
+		return Icon.gui("cancel").name("&cDrop this contract").lore("&7The fee stays spent.", "", "&eClick twice to drop");
 	}
 
 	private void pick(SlayerTier tier) {
@@ -201,7 +201,7 @@ final class TierMenu extends Menu {
 		dropArmedAt = -DROP_WINDOW - 1;
 		if (Quests.abandon(player)) {
 			Txt.send(player, "&7Contract dropped. The fee stays spent.");
-			Sfx.playTo(player, SoundEvents.BOOK_PAGE_TURN, 1f, 0.8f);
+			Sfx.playTo(player, SoundEvents.BOOK_PAGE_TURN.value(), 1f, 0.8f);
 		}
 		refresh();
 	}

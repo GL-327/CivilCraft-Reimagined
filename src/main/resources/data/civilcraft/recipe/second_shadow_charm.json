@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "ingredients": [
+    "civilcraft:noon_brass",
+    "civilcraft:second_shadow",
+    "civilcraft:dial_plate"
+  ],
+  "result": {
+    "id": "civilcraft:second_shadow_charm",
+    "count": 1
+  },
+  "show_notification": false
+}

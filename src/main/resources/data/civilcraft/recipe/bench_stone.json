@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "civilcraft:peg_brass",
+    "civilcraft:plumb_line",
+    "minecraft:stone"
+  ],
+  "result": {
+    "id": "civilcraft:bench_stone",
+    "count": 1
+  },
+  "show_notification": false
+}

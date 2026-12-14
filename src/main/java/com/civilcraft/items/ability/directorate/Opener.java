@@ -124,7 +124,7 @@ public final class Opener {
 			Fx.slash(level, chest, yaw, -35, 2.2, Dais.PAPER, 8, "slash_thin");
 			Fx.slash(level, chest, yaw, 80, 1.8, weak.colour, 8, "slash_thin");
 			Fx.bolt(level, Dais.chest(player), chest, Dais.PAPER, 6);
-			Sfx.play(level, chest, SoundEvents.ANVIL_PLACE, 0.6f, 2.0f);
+			Sfx.play(level, chest, SoundEvents.ANVIL.placeSound().orElseThrow().value(), 0.6f, 2.0f);
 			Damage.deal(enemy, player, Hit.trueDamage(Damage.meleeBase(player) * POINT).ignoringIFrames());
 			if (!enemy.isAlive()) {
 				return;

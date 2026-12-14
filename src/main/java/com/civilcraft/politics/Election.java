@@ -4,6 +4,7 @@ import static com.civilcraft.politics.Government.DAY;
 import static com.civilcraft.politics.Government.HOUR;
 
 import com.civilcraft.core.config.Config;
+import com.civilcraft.core.text.Txt;
 import com.civilcraft.economy.Reason;
 import com.civilcraft.economy.Treasury;
 import com.civilcraft.politics.State.Candidate;
@@ -13,11 +14,12 @@ import com.civilcraft.politics.State.Refund;
 import com.civilcraft.politics.State.Result;
 import com.civilcraft.politics.State.Tally;
 import java.util.ArrayList;
-import java.util.Comparator;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 import org.jspecify.annotations.Nullable;
 
@@ -45,33 +47,76 @@ final class Election {
 		return Math.max(0, Government.state().phaseEnd - now);
 	}
 
-	/** Brings the cycle up to date, one boundary at a time. */
+	/**
+	 * Brings the cycle up to date, one boundary at a time. After downtime a nomination or voting window that ran out
+	 * while the server was off is held open once for a short grace, so nobody loses a vote to a restart.
+	 */
 	static List<Transition> advance(long now) {
 		State s = Government.state();
-		ensureStarted(now);
 		List<Transition> done = new ArrayList<>();
-		while (now >= s.phaseEnd) {
-			done.add(transition(s.phaseEnd));
+		Transition first = ensureStarted(now);
+		if (first != null) {
+			done.add(first);
+		}
+		while (true) {
+			Schedule.Step step = Schedule.due(s.phase, s.phaseStart, s.phaseEnd, s.extendedFor, now);
+			if (step.kind() == Schedule.Kind.NONE) {
+				break;
+			}
+			if (step.kind() == Schedule.Kind.EXTEND) {
+				s.extendedFor = s.phaseStart;
+				s.phaseEnd = step.at();
+				Government.save();
+				ActLog.announce(s.phase.label + " ran out while the server was off. It stays open for " + Txt.time(Schedule.CATCHUP_GRACE_MS / 1000) + " more.");
+				break;
+			}
+			done.add(transition(step.at()));
 		}
 		return done;
+	}
+
+	/** The reminder text if one is due for the current phase and has not been sent, else null. It is marked sent, so a restart does not repeat it. */
+	static @Nullable String reminder(long now) {
+		State s = Government.state();
+		if (!Schedule.reminderDue(s.phase, s.phaseStart, s.phaseEnd, s.reminded, now)) {
+			return null;
+		}
+		s.reminded = Schedule.phaseId(s.phase, s.phaseStart);
+		Government.save();
+		String left = Txt.time(timeLeft(now) / 1000);
+		return switch (s.phase) {
+			case TERM -> "Nominations open in " + left + ". Standing for office needs " + Citizens.CANDIDATE_PLAY_MS / Government.HOUR + " hours played and "
+				+ Citizens.CANDIDATE_MEMBER_MS / DAY + " days as a member.";
+			case NOMINATION -> "Nominations close in " + left + ". " + candidates(Office.CHAIR).size() + " standing for Chair and " + candidates(Office.JUDGE).size()
+				+ " for Judge. File at the podium or in /gov.";
+			case VOTING -> "Voting closes in " + left + ". " + turnout() + " ballots cast so far. Vote with /vote.";
+		};
 	}
 
 	/** Admin stepping: moves forward through the phases, counting votes on the way, until {@code target} is current. */
 	static List<Transition> stepTo(Phase target, long now) {
 		State s = Government.state();
-		ensureStarted(now);
 		List<Transition> done = new ArrayList<>();
+		Transition first = ensureStarted(now);
+		if (first != null) {
+			done.add(first);
+		}
 		while (s.phase != target) {
 			done.add(transition(now));
 		}
 		return done;
 	}
 
-	private static void ensureStarted(long now) {
+	/** The very first call on a nation: with nobody in office a founding election opens at once, otherwise a term begins. */
+	private static @Nullable Transition ensureStarted(long now) {
 		State s = Government.state();
-		if (s.phaseEnd == 0) {
-			enter(Phase.TERM, now);
+		if (s.phaseEnd != 0) {
+			return null;
 		}
+		boolean seated = s.chair != null || s.vice != null || s.judge != null || s.dictator != null;
+		Phase first = Schedule.firstPhase(seated);
+		enter(first, now);
+		return first == Phase.TERM ? null : new Transition(first, null);
 	}
 
 	private static Transition transition(long at) {
@@ -101,7 +146,7 @@ final class Election {
 			case VOTING -> s.phaseEnd = at + voting;
 			case TERM -> {
 				s.termStart = at;
-				s.phaseEnd = at + Math.max(HOUR, config.electionCycleDays * DAY - nomination - voting);
+				s.phaseEnd = at + Schedule.termLength(config.electionCycleDays * DAY, nomination, voting, s.chair != null);
 			}
 		}
 		Government.save();
@@ -213,37 +258,69 @@ final class Election {
 		return Government.state().ballots.size();
 	}
 
-	private static OfficeResult count(Office office) {
+	/** Everyone the clerk may seat: players allowed to stand who were not removed lately and are not the Dictator. */
+	static List<Clerk.Member> pool(long now) {
+		State s = Government.state();
+		List<Clerk.Member> out = new ArrayList<>();
+		for (UUID id : s.citizens.keySet()) {
+			Long removed = s.removed.get(id);
+			boolean barred = removed != null && now - removed < REMOVED_BAR_MS;
+			if (!barred && !id.equals(s.dictator) && Citizens.canStand(id, now)) {
+				out.add(new Clerk.Member(id, Citizens.playMs(id), Citizens.lastSeen(id)));
+			}
+		}
+		return out;
+	}
+
+	private static Set<UUID> seated() {
+		State s = Government.state();
+		Set<UUID> out = new HashSet<>();
+		for (UUID id : new UUID[] {s.chair, s.vice, s.judge}) {
+			if (id != null) {
+				out.add(id);
+			}
+		}
+		return out;
+	}
+
+	/** Tallies one office and lets the clerk rank it. */
+	private static Clerk.Race race(Office office, boolean countBallots, long now) {
 		State s = Government.state();
 		Map<UUID, Integer> votes = new HashMap<>();
-		List<Candidate> ranked = new ArrayList<>(candidates(office));
-		for (Candidate candidate : ranked) {
-			votes.put(candidate.id, 0);
-		}
 		for (Map<Office, UUID> ballot : s.ballots.values()) {
 			UUID choice = ballot.get(office);
 			if (choice != null) {
-				votes.computeIfPresent(choice, (id, n) -> n + 1);
+				votes.merge(choice, 1, Integer::sum);
 			}
 		}
-		// Ties go to whoever has played longer, then to whoever filed first.
-		ranked.sort(Comparator.<Candidate>comparingInt(c -> -votes.get(c.id))
-			.thenComparingLong(c -> -Citizens.playMs(c.id))
-			.thenComparingLong(c -> c.filedAt));
+		List<Clerk.Entrant> entrants = new ArrayList<>();
+		for (Candidate candidate : candidates(office)) {
+			entrants.add(new Clerk.Entrant(candidate.id, votes.getOrDefault(candidate.id, 0), Citizens.playMs(candidate.id), candidate.filedAt, Citizens.lastSeen(candidate.id)));
+		}
+		return Clerk.run(entrants, countBallots, now);
+	}
+
+	private static OfficeResult report(Clerk.Race race) {
 		OfficeResult result = new OfficeResult();
-		for (Candidate candidate : ranked) {
+		for (Clerk.Entrant entrant : race.ranked()) {
 			Tally tally = new Tally();
-			tally.candidate = candidate.id;
-			tally.votes = votes.get(candidate.id);
+			tally.candidate = entrant.id();
+			tally.votes = entrant.votes();
 			result.tally.add(tally);
 		}
+		result.winner = race.winner();
+		result.note = race.how().note;
 		return result;
 	}
 
-	private static int total(OfficeResult result) {
-		return result.tally.stream().mapToInt(t -> t.votes).sum();
+	private static boolean present(@Nullable UUID id, long now) {
+		return id != null && !Clerk.away(Citizens.lastSeen(id), now);
 	}
 
+	/**
+	 * The count. Every office ends with a holder when anyone is able to hold it: the winner of the race, else the
+	 * sitting holder, else the Vice Chair for the Chair, else the longest-played active citizen. Nothing waits on an admin.
+	 */
 	private static Result resolve(long at) {
 		State s = Government.state();
 		Result result = new Result();
@@ -254,44 +331,91 @@ final class Election {
 		Impeachment.clear();
 		UUID previousChair = s.chair;
 		boolean wasActing = s.chairActing;
+		boolean ballots = Clerk.ballotsCount(Citizens.eligibleVoters(at));
+		List<Clerk.Member> pool = pool(at);
 
-		OfficeResult judge = count(Office.JUDGE);
-		if (!judge.tally.isEmpty() && total(judge) > 0) {
-			judge.winner = judge.tally.get(0).candidate;
-			assign(Office.JUDGE, judge.winner);
-			judge.note = "Elected.";
+		Clerk.Race chairRace = race(Office.CHAIR, ballots, at);
+		OfficeResult chair = report(chairRace);
+		UUID chairWinner = chairRace.winner();
+		if (chairWinner != null) {
+			assign(Office.CHAIR, chairWinner);
+			s.chairStreak = chairWinner.equals(previousChair) && !wasActing ? s.chairStreak + 1 : 1;
+			UUID runnerUp = chairRace.runnerUp();
+			if (runnerUp != null) {
+				assign(Office.VICE_CHAIR, runnerUp);
+			}
 		} else {
-			refundAll(Office.JUDGE);
-			judge.note = judge.tally.isEmpty() ? "No candidates. The sitting Judge stays." : "No votes cast. The sitting Judge stays.";
+			if (!candidates(Office.CHAIR).isEmpty()) {
+				refundAll(Office.CHAIR);
+			}
+			chair.note = keepChair(at, pool);
+		}
+		result.offices.put(Office.CHAIR, chair);
+
+		Clerk.Race judgeRace = race(Office.JUDGE, ballots, at);
+		OfficeResult judge = report(judgeRace);
+		if (judge.winner != null) {
+			assign(Office.JUDGE, judge.winner);
+		} else {
+			if (!candidates(Office.JUDGE).isEmpty()) {
+				refundAll(Office.JUDGE);
+			}
+			judge.note = keepJudge(at, pool);
 		}
 		result.offices.put(Office.JUDGE, judge);
 
-		OfficeResult chair = count(Office.CHAIR);
-		if (chair.tally.size() >= 2 && total(chair) > 0) {
-			chair.winner = chair.tally.get(0).candidate;
-			assign(Office.CHAIR, chair.winner);
-			assign(Office.VICE_CHAIR, chair.tally.get(1).candidate);
-			s.chairStreak = chair.winner.equals(previousChair) && !wasActing ? s.chairStreak + 1 : 1;
-			chair.note = "Elected.";
-		} else {
-			refundAll(Office.CHAIR);
-			if (s.chair != null) {
-				s.chairStreak++;
-				chair.note = "Fewer than two candidates. The sitting Chair serves another term.";
-			} else if (s.vice != null) {
-				s.chair = s.vice;
-				s.vice = null;
-				s.chairStreak = 1;
-				chair.note = "Fewer than two candidates. The Vice Chair takes the Chair.";
-			} else {
-				chair.note = "Fewer than two candidates. The Chair's office stays empty and the Treasury runs on defaults.";
+		if (!present(s.vice, at)) {
+			UUID vice = Clerk.appoint(pool, seated(), at);
+			if (vice != null) {
+				assign(Office.VICE_CHAIR, vice);
 			}
 		}
-		result.offices.put(Office.CHAIR, chair);
 		s.chairActing = false;
+		s.vacantSince.clear();
 		s.result = result;
 		Government.save();
 		return result;
+	}
+
+	/** Nobody stood for Chair, or every candidate was away: carry on with the sitting Chair, else the Vice Chair, else the clerk picks. */
+	private static String keepChair(long at, List<Clerk.Member> pool) {
+		State s = Government.state();
+		UUID other = Clerk.appoint(pool, s.chair == null ? Set.of() : Set.of(s.chair), at);
+		// Two terms in a row is the limit for someone who stood, so the clerk prefers a fresh face when one exists.
+		boolean termLimit = s.chairStreak >= 2 && other != null;
+		if (present(s.chair, at) && !termLimit) {
+			s.chairStreak++;
+			return "Nobody stood. The sitting Chair serves another term.";
+		}
+		if (present(s.vice, at)) {
+			s.chair = s.vice;
+			s.vice = null;
+			s.chairStreak = 1;
+			return "Nobody stood. The Vice Chair takes the Chair.";
+		}
+		if (other != null) {
+			assign(Office.CHAIR, other);
+			s.chairStreak = 1;
+			return "Nobody stood. The clerk appointed the longest-played active citizen.";
+		}
+		if (s.chair != null) {
+			s.chairStreak++;
+			return "Nobody stood and nobody else is eligible. The sitting Chair stays.";
+		}
+		return "Nobody stood and nobody is eligible yet. The Chair's seat stays empty and the Treasury runs on defaults.";
+	}
+
+	private static String keepJudge(long at, List<Clerk.Member> pool) {
+		State s = Government.state();
+		if (present(s.judge, at)) {
+			return "Nobody stood. The sitting Judge stays.";
+		}
+		UUID pick = Clerk.appoint(pool, seated(), at);
+		if (pick != null) {
+			assign(Office.JUDGE, pick);
+			return "Nobody stood. The clerk appointed the longest-played active citizen.";
+		}
+		return s.judge != null ? "Nobody stood and nobody else is eligible. The sitting Judge stays." : "Nobody stood and nobody is eligible yet. The Judge's seat stays empty.";
 	}
 
 	/** One office at a time: whoever takes a seat leaves any other they held. */

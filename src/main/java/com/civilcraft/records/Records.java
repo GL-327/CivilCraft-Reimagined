@@ -222,7 +222,7 @@ public final class Records {
 		}
 		Profiles.of(player).markDirty();
 		Assistant.say(player, "Ooh, paperwork. \"" + doc.title() + "\". I've put it in /records for you.");
-		player.connection.send(new ClientboundSoundPacket(Holder.direct(SoundEvents.UI_TOAST_IN), SoundSource.PLAYERS,
+		player.connection.send(new ClientboundSoundPacket(SoundEvents.UI_TOAST_IN, SoundSource.PLAYERS,
 			player.getX(), player.getY(), player.getZ(), 0.4F, 1.2F, player.getRandom().nextLong()));
 		return true;
 	}

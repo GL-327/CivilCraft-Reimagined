@@ -49,7 +49,20 @@ abstract class PoliticsFixture {
 		Parties.reset();
 		JsonStore.loadAll(dir);
 		Ledger.start(dir);
+		if (!foundingElection()) {
+			// Most tests are about an established nation: a term has just begun and nominations open in ten days.
+			State s = Government.state();
+			s.phase = Phase.TERM;
+			s.phaseStart = now;
+			s.termStart = now;
+			s.phaseEnd = now + 10 * DAY;
+		}
 		Election.advance(now);
+	}
+
+	/** True for tests about a brand new server, where nobody holds office and the first election opens at once. */
+	boolean foundingElection() {
+		return false;
 	}
 
 	@AfterEach

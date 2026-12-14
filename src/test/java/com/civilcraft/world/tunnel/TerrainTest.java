@@ -88,4 +88,27 @@ class TerrainTest {
 		assertEquals("air", column[20]);
 		assertEquals("stone", column[19]);
 	}
+
+	@Test
+	void stretchingUnderTheSkinKeepsTheTopLayersThin() {
+		String[] column = hill();
+		Terrain.reshapeUnderSkin(column, 23, 50, 0, 4, 0, false, KINDS);
+		assertEquals(50, Terrain.surface(column, KINDS));
+		assertEquals("grass", column[50]);
+		assertEquals(3, Arrays.stream(column).filter("dirt"::equals).count());
+		assertEquals("stone", column[46]);
+		assertEquals("air", column[51]);
+	}
+
+	@Test
+	void squeezingUnderTheSkinKeepsTheTopLayersToo() {
+		String[] column = hill();
+		Terrain.reshapeUnderSkin(column, 23, 12, 0, 4, 15, true, KINDS);
+		assertEquals(12, Terrain.surface(column, KINDS));
+		assertEquals("grass", column[12]);
+		assertEquals("dirt", column[9]);
+		assertEquals("stone", column[8]);
+		assertEquals("water", column[15]);
+		assertEquals("air", column[16]);
+	}
 }

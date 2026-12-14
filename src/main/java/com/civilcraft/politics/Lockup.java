@@ -55,6 +55,18 @@ final class Lockup {
 		}
 	}
 
+	/** With no holding area set by an admin, the middle of the Capitol serves, so a Judge can always jail someone. */
+	static void ensureHolding() {
+		State s = Government.state();
+		if (s.jail != null) {
+			return;
+		}
+		ServerLevel level = Tasks.server().overworld();
+		BlockPos centre = Capitol.center();
+		s.jail = new BlockPos(centre.getX(), level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, centre.getX(), centre.getZ()), centre.getZ());
+		Government.save();
+	}
+
 	/** A new sentence takes effect at once for an online player. */
 	static void jailNow(ServerPlayer player) {
 		State s = Government.state();

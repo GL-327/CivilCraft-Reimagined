@@ -202,7 +202,7 @@ final class RiftGuardian extends BossFight {
 			Vec3 from = fight.boss().position();
 			Vec3 direction = Kit.flat(target.position().subtract(from));
 			fight.face(from.add(direction));
-			fight.cue(SoundEvents.SAND_BREAK, 0.6f);
+			fight.cue(SoundEvents.SAND.breakSound().orElseThrow().value(), 0.6f);
 			Telegraph marker = Telegraph.cone(fight.level(), from, direction, 70, 8, windup, SAND);
 			fight.mark(marker, () -> {
 				for (int i = 0; i < 4; i++) {
@@ -220,7 +220,7 @@ final class RiftGuardian extends BossFight {
 		return spec.move((fight, target, windup) -> {
 			Mob boss = fight.boss();
 			Vec3 earlier = target.position();
-			fight.cue(SoundEvents.CHAIN_PLACE, 0.5f);
+			fight.cue(SoundEvents.CHAIN.placeSound().orElseThrow().value(), 0.5f);
 			Tether chain = Tether.link(boss, target, Tether.Options.CHAIN);
 			fight.onCleanup(chain::stop);
 			fight.after(windup, () -> {

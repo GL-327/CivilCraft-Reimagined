@@ -192,6 +192,17 @@ public final class Minimap {
 		return mc.getPackedId(MapColor.Brightness.byId(shade));
 	}
 
+	/** A spot another feature wants pinned in the overworld, such as a place with a cue on it. */
+	public record Marker(double x, double z, String label) {
+	}
+
+	private static final List<java.util.function.Supplier<List<Marker>>> MARKERS = new ArrayList<>();
+
+	/** Lets a feature put pins on the map next to the boss and the rifts. The supplier is asked every time the map is drawn. */
+	public static void addMarkers(java.util.function.Supplier<List<Marker>> source) {
+		MARKERS.add(source);
+	}
+
 	private static List<MapDecoration> buildPins(ServerPlayer player, ViewerState state) {
 		List<MapDecoration> pins = new ArrayList<>();
 		// Player arrow
@@ -214,6 +225,12 @@ public final class Minimap {
 			// Active Open Rifts
 			for (Rifts.MapMarker r : Rifts.activeMarkers()) {
 				pins.add(pin(MapDecorationTypes.PURPLE_BANNER, r.x() - state.centerX, r.z() - state.centerZ, r.label()));
+			}
+
+			for (java.util.function.Supplier<List<Marker>> source : MARKERS) {
+				for (Marker m : source.get()) {
+					pins.add(pin(MapDecorationTypes.TARGET_POINT, m.x() - state.centerX, m.z() - state.centerZ, m.label()));
+				}
 			}
 
 			// Settlements

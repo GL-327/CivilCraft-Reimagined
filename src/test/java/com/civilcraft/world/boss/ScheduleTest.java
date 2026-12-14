@@ -64,22 +64,22 @@ class ScheduleTest {
 	}
 
 	@Test
-	void eachBossComesRoundEveryThirtySixHoursOnAverage() {
+	void eachBossComesRoundOncePerRotation() {
 		long start = at(2026, 6, 1, 0, 0);
 		Schedule.Slot slot = bosses.firstAtOrAfter(start);
-		// Two slots a day for three bosses: a boss's turns are 31 and 41 hours apart, 36 on average.
-		long next = bosses.slot(slot.ordinal() + 3).start() - slot.start();
-		long after = bosses.slot(slot.ordinal() + 6).start() - bosses.slot(slot.ordinal() + 3).start();
-		assertEquals(72 * HOUR, next + after);
-		assertEquals(WorldBosses.rotation(slot.ordinal()).id(), WorldBosses.rotation(slot.ordinal() + 3).id());
+		int count = WorldBosses.ALL.size();
+		// Two slots a day: a boss's turns are a whole rotation of slots apart, and two of them make a day for every boss.
+		long next = bosses.slot(slot.ordinal() + count).start() - slot.start();
+		long after = bosses.slot(slot.ordinal() + 2L * count).start() - bosses.slot(slot.ordinal() + count).start();
+		assertEquals(count * 24 * HOUR, next + after);
+		assertEquals(WorldBosses.rotation(slot.ordinal()).id(), WorldBosses.rotation(slot.ordinal() + count).id());
 		assertNotEquals(WorldBosses.rotation(slot.ordinal()).id(), WorldBosses.rotation(slot.ordinal() + 1).id());
-		assertEquals(3, WorldBosses.ALL.size());
 		for (int i = 0; i < 12; i++) {
 			Set<String> ids = new HashSet<>();
-			for (int j = 0; j < 3; j++) {
+			for (int j = 0; j < count; j++) {
 				ids.add(WorldBosses.rotation(slot.ordinal() + i + j).id());
 			}
-			assertEquals(3, ids.size());
+			assertEquals(count, ids.size());
 		}
 	}
 

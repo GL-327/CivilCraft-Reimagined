@@ -21,8 +21,6 @@ import com.civilcraft.settlement.siege.Sieges;
 import com.civilcraft.world.rift.Rifts;
 import com.civilcraft.world.season.Seasons;
 import com.civilcraft.world.station.NoticeBoard;
-import com.mojang.brigadier.arguments.IntegerArgumentType;
-import com.mojang.brigadier.arguments.StringArgumentType;
 import java.util.UUID;
 import java.util.concurrent.ThreadLocalRandom;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
@@ -30,6 +28,9 @@ import net.fabricmc.fabric.api.entity.event.v1.ServerPlayerEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
+import net.minecraft.commands.arguments.IntegerArgument;
+import net.minecraft.commands.arguments.StringArgument;
+import net.minecraft.commands.suggestions.SuggestionProviders;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.Items;
@@ -83,16 +84,16 @@ public final class Crises {
 		});
 		CommandRegistrationCallback.EVENT.register((dispatcher, context, selection) -> dispatcher.register(Commands.literal("cca")
 			.then(Commands.literal("crisis").requires(Perms.admin())
-				.then(Commands.literal("start").then(Commands.argument("id", StringArgumentType.word())
-					.suggests((c, b) -> {
+				.then(Commands.literal("start").then(Commands.argument("id", StringArgument.word())
+					.suggests(SuggestionProviders.serverOnly((server, c, b) -> {
 						for (CrisisType type : CrisisType.values()) {
 							b.suggest(type.id());
 						}
 						return b.buildFuture();
-					})
-					.executes(c -> adminStart(c.getSource(), StringArgumentType.getString(c, "id")))))
-				.then(Commands.literal("respond").then(Commands.argument("index", IntegerArgumentType.integer(1, 3))
-					.executes(c -> adminRespond(c.getSource(), IntegerArgumentType.getInteger(c, "index")))))
+					}))
+					.executes(c -> adminStart(c.getSource(), StringArgument.getString(c, "id")))))
+				.then(Commands.literal("respond").then(Commands.argument("index", IntegerArgument.integer(1, 3))
+					.executes(c -> adminRespond(c.getSource(), IntegerArgument.getInteger(c, "index")))))
 				.then(Commands.literal("end").executes(c -> adminEnd(c.getSource())))
 				.then(Commands.literal("list").executes(c -> list(c.getSource()))))));
 	}

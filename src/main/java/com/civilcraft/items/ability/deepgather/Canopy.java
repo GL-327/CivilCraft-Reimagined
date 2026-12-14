@@ -119,7 +119,7 @@ public final class Canopy {
 		DisplayElement log = scene.add(Displays.block(state, Xf.identity().scale(0.9f).centered()));
 		scene.at(1, () -> scene.tween(log, Xf.at(to).rotZ(120).scale(0.3f).centered(), 8));
 		scene.start();
-		Sfx.play(level, from, SoundEvents.WOOD_BREAK, 0.5f, 1.0f + level.getRandom().nextFloat() * 0.5f);
+		Sfx.play(level, from, SoundEvents.WOOD.breakSound().orElseThrow().value(), 0.5f, 1.0f + level.getRandom().nextFloat() * 0.5f);
 	}
 
 	/** Ride the Line: a rope runs from the crown to you and the whole tree comes down it. */
@@ -146,7 +146,7 @@ public final class Canopy {
 		Tasks.later(8, () -> {
 			Fx.beam(level, crown, hand, Deep.AMBER, logs.size() + 14);
 			Fx.bolt(level, crown, hand, Deep.GREEN, 6);
-			Sfx.play(level, crown, SoundEvents.CHAIN_PLACE, 1.2f, 0.6f);
+			Sfx.play(level, crown, SoundEvents.CHAIN.placeSound().orElseThrow().value(), 1.2f, 0.6f);
 			// Follow-through: the logs come off one by one and slide down.
 			Chain.breakAll(player, AXE, logs, 1, true, s -> s.is(BlockTags.LOGS), pos -> ride(player, level, pos, level.getBlockState(pos)));
 		});
@@ -174,7 +174,7 @@ public final class Canopy {
 		Vec3 base = Vec3.atCenterOf(start);
 		// Wind-up: the spout goes in and a bead forms.
 		Fx.burst(level, base, 0.6, Deep.RESIN, 4, 12, "resin_drop");
-		Sfx.play(level, base, SoundEvents.HONEY_BLOCK_PLACE, 1f, 0.7f);
+		Sfx.play(level, base, SoundEvents.HONEY_BLOCK.placeSound().orElseThrow().value(), 1f, 0.7f);
 		// Strike: the resin runs up the trunk from the tap.
 		Tasks.later(6, () -> {
 			Fx.pillar(level, Vec3.atBottomCenterOf(start), 5.0, 0.5, Deep.RESIN, 18);

@@ -2,6 +2,7 @@ package com.civilcraft.politics;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -62,13 +63,12 @@ class ElectionTest extends PoliticsFixture {
 	}
 
 	@Test
-	void catchesUpInOrderAfterDowntime() {
+	void aBoundaryMissedInDowntimeFiresOnceAndTheNextPhaseGetsItsFullLength() {
 		pass(40 * DAY);
 		List<Election.Transition> done = Election.advance(now);
-		assertEquals(List.of(Phase.NOMINATION, Phase.VOTING, Phase.TERM, Phase.NOMINATION, Phase.VOTING, Phase.TERM, Phase.NOMINATION, Phase.VOTING),
-			done.stream().map(Election.Transition::entered).toList());
-		assertEquals(Phase.VOTING, Government.phase());
-		assertEquals(START + 42 * DAY, Government.state().phaseEnd);
+		assertEquals(List.of(Phase.NOMINATION), done.stream().map(Election.Transition::entered).toList());
+		assertEquals(Phase.NOMINATION, Government.phase());
+		assertEquals(48 * HOUR, Election.timeLeft(now));
 		assertTrue(Election.advance(now).isEmpty());
 	}
 
@@ -88,22 +88,43 @@ class ElectionTest extends PoliticsFixture {
 	}
 
 	@Test
-	void noCandidatesAndNoChairLeavesTheOfficeEmptyOrPromotesTheVice() {
+	void noCandidatesAndNoChairLetsTheClerkAppointTheLongestPlayed() {
 		UUID b = citizen("Bo");
+		UUID c = citizen("Cy");
+		playHours(c, 40);
 		nominationOpens();
 		votingOpens();
-		advanceToEnd();
-		assertNull(Government.chair());
+		List<Election.Transition> done = advanceToEnd();
+		assertEquals(c, Government.chair());
+		assertEquals(b, Government.judge());
+		assertTrue(done.get(0).result().offices.get(Office.CHAIR).note.contains("clerk"));
+	}
+
+	@Test
+	void theViceChairTakesTheChairBeforeTheClerkAppointsAnyoneToIt() {
+		UUID a = citizen("Ada");
+		UUID b = citizen("Bo");
+		playHours(a, 50);
 		seat(null, b, null);
 		nominationOpens();
 		votingOpens();
 		advanceToEnd();
 		assertEquals(b, Government.chair());
-		assertNull(Government.viceChair());
+		assertEquals(a, Government.judge());
 	}
 
 	@Test
-	void aSingleChairCandidateDoesNotWinAndGetsTheFeeBack() {
+	void aNationNobodyIsEligibleForKeepsAnEmptyChairAndRetriesSoon() {
+		newcomer("Ned");
+		nominationOpens();
+		votingOpens();
+		advanceToEnd();
+		assertNull(Government.chair());
+		assertEquals(Schedule.VACANT_TERM_MS, Election.timeLeft(now));
+	}
+
+	@Test
+	void aSingleChairCandidateWinsUnopposedAndKeepsTheirFee() {
 		UUID a = citizen("Ada");
 		UUID b = citizen("Bo");
 		UUID c = citizen("Cy");
@@ -113,12 +134,12 @@ class ElectionTest extends PoliticsFixture {
 		file(b, Office.CHAIR);
 		assertEquals(before - 10_000, Coins.purse(b));
 		votingOpens();
-		vote(c, Office.CHAIR, b);
-		advanceToEnd();
+		List<Election.Transition> done = advanceToEnd();
 		Election.payRefunds();
-		assertEquals(a, Government.chair());
-		assertEquals(before, Coins.purse(b));
-		assertTrue(Government.state().refunds.isEmpty());
+		assertEquals(b, Government.chair());
+		assertEquals(before - 10_000, Coins.purse(b));
+		assertEquals("Unopposed.", done.get(0).result().offices.get(Office.CHAIR).note);
+		assertNotNull(c);
 	}
 
 	@Test
@@ -140,15 +161,34 @@ class ElectionTest extends PoliticsFixture {
 	}
 
 	@Test
-	void zeroVotesDoNotElectAnybody() {
+	void zeroVotesFallBackToTheLongerPlayer() {
 		UUID a = citizen("Ada");
 		UUID b = citizen("Bo");
+		citizen("Cy");
+		playHours(b, 30);
 		nominationOpens();
 		file(a, Office.CHAIR);
 		file(b, Office.CHAIR);
 		votingOpens();
 		advanceToEnd();
-		assertNull(Government.chair());
+		assertEquals(b, Government.chair());
+		assertEquals(a, Government.viceChair());
+	}
+
+	@Test
+	void withTooFewVotersTheBallotsAreIgnoredAndPlaytimeDecides() {
+		UUID a = citizen("Ada");
+		UUID b = citizen("Bo");
+		playHours(b, 30);
+		nominationOpens();
+		file(a, Office.CHAIR);
+		file(b, Office.CHAIR);
+		votingOpens();
+		vote(a, Office.CHAIR, a);
+		vote(b, Office.CHAIR, a);
+		List<Election.Transition> done = advanceToEnd();
+		assertEquals(b, Government.chair());
+		assertTrue(done.get(0).result().offices.get(Office.CHAIR).note.contains("Too few voters"));
 	}
 
 	@Test
@@ -163,7 +203,7 @@ class ElectionTest extends PoliticsFixture {
 		vote(c, Office.CHAIR, a);
 		vote(b, Office.CHAIR, a);
 		everyone.remove(a);
-		Citizens.seen(a, now - 20 * DAY);
+		Citizens.seen(a, now - 5 * DAY);
 		advanceToEnd();
 		assertEquals(a, Government.chair());
 		pass(71 * HOUR);
@@ -260,13 +300,13 @@ class ElectionTest extends PoliticsFixture {
 		vote(d, Office.CHAIR, a);
 		advanceToEnd();
 		assertEquals(a, Government.chair());
-		assertNull(Government.judge());
+		assertNotEquals(a, Government.judge());
 	}
 
 	@Test
 	void adminSteppingMovesThroughEachPhaseAndCountsOnTheWay() {
 		assertEquals(List.of(Phase.NOMINATION), Election.stepTo(Phase.NOMINATION, now).stream().map(Election.Transition::entered).toList());
 		assertEquals(List.of(Phase.VOTING, Phase.TERM), Election.stepTo(Phase.TERM, now).stream().map(Election.Transition::entered).toList());
-		assertEquals(now + 10 * DAY, Government.state().phaseEnd);
+		assertEquals(now + Schedule.VACANT_TERM_MS, Government.state().phaseEnd);
 	}
 }

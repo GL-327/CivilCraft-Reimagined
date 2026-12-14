@@ -6,6 +6,7 @@ import com.civilcraft.items.ArmorSet;
 import com.civilcraft.items.CustomItem;
 import com.civilcraft.items.CustomItems;
 import com.civilcraft.items.Sets;
+import com.civilcraft.items.gate.Gate;
 import com.civilcraft.mobs.Mobs;
 import com.civilcraft.stats.damage.Damage;
 import com.civilcraft.stats.damage.Hit;
@@ -51,7 +52,10 @@ public final class Gear {
 	public static int weaponForm(ServerPlayer player, String itemId) {
 		ItemStack stack = player.getMainHandItem();
 		CustomItem item = CustomItems.of(stack);
-		return item == null || !item.id().equals(itemId) ? 0 : item.isUpgraded(stack) ? 2 : 1;
+		if (item == null || !item.id().equals(itemId) || Gate.blocked(player, stack)) {
+			return 0;
+		}
+		return item.isUpgraded(stack) ? 2 : 1;
 	}
 
 	/** The handler of a passive whose effect is wired to combat or bow events; the entry exists for the tooltip and the trigger. */

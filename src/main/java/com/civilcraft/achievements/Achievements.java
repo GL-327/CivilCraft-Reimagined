@@ -193,7 +193,7 @@ public final class Achievements {
 
 	private static final class AchievementMenu extends PagedMenu<Milestone> {
 		AchievementMenu(ServerPlayer player) {
-			super(player, "&8Sidequests & Permanent Stat Buffs");
+			super(player, "&8Sidequests");
 		}
 
 		@Override

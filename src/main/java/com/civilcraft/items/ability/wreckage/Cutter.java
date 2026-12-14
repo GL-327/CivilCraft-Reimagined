@@ -72,8 +72,8 @@ public final class Cutter {
 		// Wind-up: the torch strikes and the first sparks come off the wall.
 		Fx.orb(level, tip, 0.3, Hue.WHITE, WIND + 2);
 		Fx.burst(level, tip, 0.6, Hue.HAZARD, 8, 10, "weld_flash");
-		Sfx.play(level, start, SoundEvents.BLAZE_SHOOT, 1.0f, 0.5f);
-		Sfx.play(level, start, SoundEvents.ANVIL_PLACE, 0.8f, 1.8f);
+		Sfx.play(level, start, SoundEvents.BLAZE_SHOOT.value(), 1.0f, 0.5f);
+		Sfx.play(level, start, SoundEvents.ANVIL.placeSound().orElseThrow().value(), 0.8f, 1.8f);
 
 		// Strike: the line is cut, the door shows open and the wielder is through it.
 		Tasks.later(WIND, () -> {

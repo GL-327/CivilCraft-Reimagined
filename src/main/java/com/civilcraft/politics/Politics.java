@@ -2,6 +2,7 @@ package com.civilcraft.politics;
 
 import com.civilcraft.assistant.Assistant;
 import com.civilcraft.core.Tasks;
+import com.civilcraft.core.config.Config;
 import com.civilcraft.core.gui.Icon;
 import com.civilcraft.core.gui.MainMenu;
 import com.civilcraft.core.hud.Sidebar;
@@ -65,6 +66,7 @@ public final class Politics {
 		});
 		ServerLifecycleEvents.SERVER_STARTED.register(server -> {
 			Government.state().lastCitizenTick = 0;
+			Lockup.ensureHolding();
 			Titles.clearAll(server);
 			seconds = 0;
 			Tasks.every(20, Politics::tick);
@@ -108,6 +110,13 @@ public final class Politics {
 			Citizens.tick(online, now);
 		}
 		announce(Election.advance(now));
+		if (seconds % CITIZEN_TICK_SECONDS == 1) {
+			Vacancies.tick(now);
+		}
+		String reminder = Election.reminder(now);
+		if (reminder != null) {
+			ActLog.notice(reminder);
+		}
 		Election.payRefunds();
 		Impeachment.expire(now);
 		Polls.tick(now);
@@ -124,8 +133,14 @@ public final class Politics {
 	static void announce(List<Election.Transition> transitions) {
 		for (Election.Transition transition : transitions) {
 			switch (transition.entered()) {
-				case NOMINATION -> ActLog.announce("Site election cycle open. A Chair is required to sign the budget.");
-				case VOTING -> ActLog.announce("Nominations closed. Voting is open.");
+				case NOMINATION -> {
+					Config config = Config.get();
+					ActLog.announce("Site election cycle open. Nominations run for " + config.electionNominationHours + " hours. Standing needs "
+						+ Citizens.CANDIDATE_PLAY_MS / Government.HOUR + " hours played and " + Citizens.CANDIDATE_MEMBER_MS / Government.DAY + " days as a member. File in /gov: "
+						+ Txt.num(Election.CHAIR_FEE) + " coins for Chair, " + Txt.num(Election.JUDGE_FEE) + " for Judge.");
+				}
+				case VOTING -> ActLog.announce("Nominations closed. Voting is open for " + Config.get().electionVotingHours + " hours. Vote with /vote. You need "
+					+ Citizens.VOTER_PLAY_MS / Government.HOUR + " hours played and " + Citizens.VOTER_MEMBER_MS / Government.DAY + " days as a member.");
 				case TERM -> {
 					if (transition.result() == null) {
 						ActLog.announce("New term logged.");
@@ -151,7 +166,7 @@ public final class Politics {
 			if (outcome.winner == null) {
 				ActLog.announce(office.title + (parts.isEmpty() ? "" : " (" + String.join(", ", parts) + ")") + ": " + outcome.note);
 			} else {
-				ActLog.announce(Citizens.name(outcome.winner) + " is seated as " + office.title + "." + (office == Office.CHAIR ? " Budget authority transferred." : ""));
+				ActLog.announce(Citizens.name(outcome.winner) + " is seated as " + office.title + "." + (Clerk.How.ELECTED.note.equals(outcome.note) ? "" : " " + outcome.note) + (office == Office.CHAIR ? " Budget authority transferred." : ""));
 				ActLog.log(office.title + " count: " + String.join(", ", parts) + ".");
 			}
 		}
@@ -212,7 +227,15 @@ public final class Politics {
 
 		Sidebar.addLine(5, player -> {
 			if (!Government.electionRunning()) {
-				return null;
+				State s = Government.state();
+				if (s.dictator != null) {
+					return null;
+				}
+				if (s.chair == null) {
+					return Txt.of("&6Chair seat open &7next vote &f" + Txt.time(Election.timeLeft(Government.now()) / 1000));
+				}
+				long left = Election.timeLeft(Government.now());
+				return left <= Schedule.OPENING_REMINDER_MS ? Txt.of("&6Nominations in &f" + Txt.time(left / 1000)) : null;
 			}
 			return Txt.of("&6" + Government.phase().label + " &f" + Txt.time(Election.timeLeft(Government.now()) / 1000));
 		});

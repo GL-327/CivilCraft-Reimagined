@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "civilcraft:cracked_bell",
+    "civilcraft:wrack_line",
+    "civilcraft:slack_water"
+  ],
+  "result": {
+    "id": "civilcraft:tide_bell",
+    "count": 1
+  },
+  "show_notification": false
+}

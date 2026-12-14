@@ -16,7 +16,8 @@ import eu.pb4.sgui.api.gui.GuiLike;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
-import net.minecraft.commands.CommandSourceStack;
+import net.minecraft.commands.ServerPlayerSuggestionContext;
+import net.minecraft.commands.suggestions.SuggestionContext;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
@@ -46,41 +47,41 @@ final class Walk {
 	}
 
 	/** Opens the panel of a group, such as {@code cca coins}. */
-	static void open(ServerPlayer player, String line, CommandNode<CommandSourceStack> group, Icon heading) {
+	static void open(ServerPlayer player, String line, CommandNode<SuggestionContext> group, Icon heading) {
 		Walk walk = new Walk(player);
 		walk.home = walk.panel(line, group, walk.options(group), heading);
 		walk.home.open();
 	}
 
-	private CommandDispatcher<CommandSourceStack> dispatcher() {
+	private CommandDispatcher<SuggestionContext> dispatcher() {
 		return Admin.dispatcher(player);
 	}
 
 	/** Made afresh each time, so a player who stops being an admin stops seeing admin commands. */
-	private CommandSourceStack source() {
-		return player.createCommandSourceStack();
+	private SuggestionContext source() {
+		return new ServerPlayerSuggestionContext(player);
 	}
 
-	private List<CommandNode<CommandSourceStack>> options(CommandNode<CommandSourceStack> node) {
+	private List<CommandNode<SuggestionContext>> options(CommandNode<SuggestionContext> node) {
 		return Tree.options(node, source());
 	}
 
-	private Panel panel(String line, CommandNode<CommandSourceStack> node, List<CommandNode<CommandSourceStack>> options, Icon heading) {
+	private Panel panel(String line, CommandNode<SuggestionContext> node, List<CommandNode<SuggestionContext>> options, Icon heading) {
 		List<Board.Button> buttons = new ArrayList<>();
 		if (node.getCommand() != null) {
 			Icon run = Icon.of(Items.LEVER).name(options.isEmpty() ? "&aRun" : "&aRun now").lore("&8/" + Words.plain(line));
 			buttons.add(new Board.Button(run.lore("", options.isEmpty() ? "&eClick to run" : "&eClick to run it as it stands"), () -> finish(line)));
 		}
-		for (CommandNode<CommandSourceStack> option : options) {
+		for (CommandNode<SuggestionContext> option : options) {
 			buttons.add(new Board.Button(button(line, option), () -> take(line, option)));
 		}
 		return new Panel(player, line, heading, buttons);
 	}
 
 	/** The button for one thing that can follow the line, with the commands it leads to under it. */
-	private Icon button(String line, CommandNode<CommandSourceStack> option) {
+	private Icon button(String line, CommandNode<SuggestionContext> option) {
 		Icon icon;
-		if (option instanceof ArgumentCommandNode<CommandSourceStack, ?> argument) {
+		if (option instanceof ArgumentCommandNode<SuggestionContext, ?> argument) {
 			ArgKind kind = ArgKind.of(argument.getType());
 			boolean picked = kind == ArgKind.PLAYER || kind == ArgKind.BOOLEAN;
 			icon = Icon.of(kind.item()).name((picked ? "&eChoose " : "&eEnter ") + Words.plain(label(argument)));
@@ -102,13 +103,13 @@ final class Walk {
 	}
 
 	/** Whether a button is for a word that ends or removes something. Such a command is shown in full before it runs. */
-	private static boolean asks(CommandNode<CommandSourceStack> option) {
+	private static boolean asks(CommandNode<SuggestionContext> option) {
 		return !(option instanceof ArgumentCommandNode) && Verb.destructive(option.getName());
 	}
 
 	/** Goes on from the point the line has reached: runs it, asks for the one thing that can follow or shows the choices. */
-	private void visit(String line, CommandNode<CommandSourceStack> node) {
-		List<CommandNode<CommandSourceStack>> options = options(node);
+	private void visit(String line, CommandNode<SuggestionContext> node) {
+		List<CommandNode<SuggestionContext>> options = options(node);
 		boolean complete = node.getCommand() != null;
 		if (options.isEmpty() && complete) {
 			finish(line);
@@ -124,15 +125,15 @@ final class Walk {
 	}
 
 	/** Takes one of the things that can follow the line: a word is added as it is, a value is asked for. */
-	private void take(String line, CommandNode<CommandSourceStack> option) {
-		if (option instanceof ArgumentCommandNode<CommandSourceStack, ?> argument) {
+	private void take(String line, CommandNode<SuggestionContext> option) {
+		if (option instanceof ArgumentCommandNode<SuggestionContext, ?> argument) {
 			ask(line, argument);
 		} else {
 			visit(Tree.join(line, option.getName()), option);
 		}
 	}
 
-	private void ask(String line, ArgumentCommandNode<CommandSourceStack, ?> argument) {
+	private void ask(String line, ArgumentCommandNode<SuggestionContext, ?> argument) {
 		switch (ArgKind.of(argument.getType())) {
 			case PLAYER -> askPlayer(line, argument);
 			case BOOLEAN -> askBoolean(line, argument);
@@ -142,7 +143,7 @@ final class Walk {
 	}
 
 	/** The players online as heads. Typing is there for someone who is offline. */
-	private void askPlayer(String line, ArgumentCommandNode<CommandSourceStack, ?> argument) {
+	private void askPlayer(String line, ArgumentCommandNode<SuggestionContext, ?> argument) {
 		List<Picker.Choice> online = new ArrayList<>();
 		for (ServerPlayer other : player.level().getServer().getPlayerList().getPlayers()) {
 			String name = other.getGameProfile().name();
@@ -154,14 +155,14 @@ final class Walk {
 		show(picker(line, argument, online));
 	}
 
-	private void askBoolean(String line, ArgumentCommandNode<CommandSourceStack, ?> argument) {
+	private void askBoolean(String line, ArgumentCommandNode<SuggestionContext, ?> argument) {
 		show(new Board(player, "&8Choose " + Words.plain(argument.getName()), asking(line, argument), List.of(
 			new Board.Button(Icon.of(Items.DYE.lime()).name("&aTrue"), () -> enter(line, argument, "true", false)),
 			new Board.Button(Icon.of(Items.DYE.red()).name("&cFalse"), () -> enter(line, argument, "false", false)))));
 	}
 
 	/** What the command suggests for this value as a list. The text prompt comes at once when it suggests nothing. */
-	private void askText(String line, ArgumentCommandNode<CommandSourceStack, ?> argument) {
+	private void askText(String line, ArgumentCommandNode<SuggestionContext, ?> argument) {
 		List<Picker.Choice> offered = new ArrayList<>();
 		for (Suggestion suggestion : Tree.suggestions(dispatcher(), source(), line, argument)) {
 			Icon icon = Icon.of(Items.PAPER).name("&f" + Words.plain(suggestion.getText()));
@@ -177,24 +178,24 @@ final class Walk {
 		}
 	}
 
-	private Picker picker(String line, ArgumentCommandNode<CommandSourceStack, ?> argument, List<Picker.Choice> choices) {
+	private Picker picker(String line, ArgumentCommandNode<SuggestionContext, ?> argument, List<Picker.Choice> choices) {
 		return new Picker(player, "&8Choose " + Words.plain(argument.getName()), asking(line, argument), choices,
 			value -> enter(line, argument, value, false), () -> prompt(line, argument, "", false));
 	}
 
 	/** The heading of a screen that asks for a value: the value's name and where it goes in the command. */
-	private static Icon asking(String line, ArgumentCommandNode<CommandSourceStack, ?> argument) {
+	private static Icon asking(String line, ArgumentCommandNode<SuggestionContext, ?> argument) {
 		return Icon.of(Items.PAPER).name("&f" + Words.plain(label(argument))).lore("&8/" + Words.plain(Tree.join(line, argument.getUsageText())));
 	}
 
 	/** The name of a value, with its limits when it is a number: "tier (1 to 5)". */
-	private static String label(ArgumentCommandNode<CommandSourceStack, ?> argument) {
+	private static String label(ArgumentCommandNode<SuggestionContext, ?> argument) {
 		String range = ArgKind.range(argument.getType());
 		return range.isEmpty() ? argument.getName() : argument.getName() + " (" + range + ")";
 	}
 
 	/** The anvil. A title in red means the last value was turned down. Confirming an empty box goes back to the group. */
-	private void prompt(String line, ArgumentCommandNode<CommandSourceStack, ?> argument, String initial, boolean again) {
+	private void prompt(String line, ArgumentCommandNode<SuggestionContext, ?> argument, String initial, boolean again) {
 		TextInput.ask(player, (again ? "&4" : "&8") + Words.plain(label(argument)), initial, text -> {
 			if (text.isBlank()) {
 				home.show();
@@ -209,9 +210,9 @@ final class Walk {
 	 * turned down with Brigadier's own reason. A typed one is asked for again. One that was picked sends the player
 	 * back to the group.
 	 */
-	private void enter(String line, ArgumentCommandNode<CommandSourceStack, ?> argument, String value, boolean typed) {
+	private void enter(String line, ArgumentCommandNode<SuggestionContext, ?> argument, String value, boolean typed) {
 		String longer = Tree.join(line, Tree.fit(argument.getType(), value));
-		List<CommandNode<CommandSourceStack>> path;
+		List<CommandNode<SuggestionContext>> path;
 		try {
 			path = Tree.read(dispatcher(), source(), longer);
 		} catch (CommandSyntaxException refused) {

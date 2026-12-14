@@ -51,7 +51,7 @@ final class SkillPage extends Menu {
 		Icon icon;
 		if (chosen) {
 			lore.add("&aChosen (1 of 2 at Lv " + perk.level + ")");
-			icon = Icon.of(Items.CONCRETE.lime()).name("&a" + perk.name).glint();
+			icon = Icon.gui("ready").name("&a" + perk.name).glint();
 		} else if (open) {
 			lore.add("&eClick to choose &7(locks the other Lv " + perk.level + " choice)");
 			icon = Icon.of(Items.CONCRETE.yellow()).name("&e" + perk.name);
@@ -83,7 +83,7 @@ final class SkillPage extends Menu {
 			lore.add("&cLocked: you already chose &f" + current.name);
 			lore.add("&8You can only pick ONE Skill Tree Ability.");
 			lore.add("&8Respec &f" + current.skill.displayName + " &8to switch.");
-			return Icon.of(Items.DYE.gray()).name("&8★ " + ability.name).lore(lore);
+			return Icon.gui("locked").name("&8★ " + ability.name).lore(lore);
 		}
 		if (data.level(skill) < ability.unlockLevel) {
 			lore.add("&cUnlocks at " + skill.displayName + " level " + ability.unlockLevel);

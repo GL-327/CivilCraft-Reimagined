@@ -22,8 +22,6 @@ import com.civilcraft.stats.damage.DamageEvents;
 import com.civilcraft.world.boss.EventSites;
 import com.civilcraft.world.capitol.Capitol;
 import com.civilcraft.world.tunnel.Tunnel;
-import com.mojang.brigadier.arguments.IntegerArgumentType;
-import com.mojang.brigadier.arguments.StringArgumentType;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
@@ -33,6 +31,9 @@ import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.minecraft.commands.Commands;
+import net.minecraft.commands.arguments.IntegerArgument;
+import net.minecraft.commands.arguments.StringArgument;
+import net.minecraft.commands.suggestions.SuggestionProviders;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
@@ -149,17 +150,17 @@ public final class Rifts {
 			.then(Commands.literal("rift").requires(Perms.admin())
 				.then(Commands.literal("open")
 					.executes(c -> openCommand(c.getSource().getPlayerOrException(), null, 0))
-					.then(Commands.argument("type", StringArgumentType.word())
-						.suggests((c, b) -> {
+					.then(Commands.argument("type", StringArgument.word())
+						.suggests(SuggestionProviders.serverOnly((server, c, b) -> {
 							for (RiftType type : RiftType.values()) {
 								b.suggest(type.id);
 							}
 							return b.buildFuture();
-						})
-						.executes(c -> openCommand(c.getSource().getPlayerOrException(), StringArgumentType.getString(c, "type"), 0))
-						.then(Commands.argument("tier", IntegerArgumentType.integer(1, 5))
-							.executes(c -> openCommand(c.getSource().getPlayerOrException(), StringArgumentType.getString(c, "type"),
-								IntegerArgumentType.getInteger(c, "tier"))))))
+						}))
+						.executes(c -> openCommand(c.getSource().getPlayerOrException(), StringArgument.getString(c, "type"), 0))
+						.then(Commands.argument("tier", IntegerArgument.integer(1, 5))
+							.executes(c -> openCommand(c.getSource().getPlayerOrException(), StringArgument.getString(c, "type"),
+								IntegerArgument.getInteger(c, "tier"))))))
 				.then(Commands.literal("close").executes(c -> {
 					int count = ACTIVE.size();
 					for (Rift rift : List.copyOf(ACTIVE)) {

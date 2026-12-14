@@ -82,7 +82,7 @@ public final class Wheel {
 		// Wind-up: the head is torn off the haft with a heavy sweep.
 		Fx.slash(level, player.position().add(0, 1.1, 0), player.getYRot(), 0, 3.2, Hue.STEEL, WIND + 2, "slash_heavy");
 		Sfx.play(level, player.position(), SoundEvents.PLAYER_ATTACK_SWEEP, 1.2f, 0.6f);
-		Sfx.play(level, player.position(), SoundEvents.CHAIN_PLACE, 1.0f, 0.5f);
+		Sfx.play(level, player.position(), SoundEvents.CHAIN.placeSound().orElseThrow().value(), 1.0f, 0.5f);
 
 		Tasks.later(WIND, () -> {
 			if (player.isRemoved() || !player.isAlive()) {
@@ -144,7 +144,7 @@ public final class Wheel {
 	private static void turn(ServerLevel level, Vec3 at, boolean wall) {
 		Fx.ring(level, at, 1.8, Hue.HAZARD, 12, "ring_cracked");
 		Fx.burst(level, at, 1.2, Hue.HAZARD, 10, 14, "weld_flash");
-		Sfx.play(level, at, wall ? SoundEvents.ANVIL_LAND : SoundEvents.CHAIN_PLACE, 1.0f, wall ? 0.6f : 1.0f);
+		Sfx.play(level, at, wall ? SoundEvents.ANVIL_LAND : SoundEvents.CHAIN.placeSound().orElseThrow().value(), 1.0f, wall ? 0.6f : 1.0f);
 	}
 
 	/** Aftermath: the last stretch runs to the hand and the head is back on the haft. */
@@ -157,7 +157,7 @@ public final class Wheel {
 			if (!player.isRemoved()) {
 				Fx.burst(level, hand, 0.8, Hue.HAZARD, 6, 10, "weld_flash");
 				Fx.ring(level, player.position(), 1.6, Hue.STEEL, 10, "ring_clean");
-				Sfx.play(level, player.position(), SoundEvents.ANVIL_PLACE, 0.9f, 1.4f);
+				Sfx.play(level, player.position(), SoundEvents.ANVIL.placeSound().orElseThrow().value(), 0.9f, 1.4f);
 			}
 		});
 	}

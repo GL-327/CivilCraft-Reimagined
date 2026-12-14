@@ -13,9 +13,13 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Prediction;
+import net.minecraft.network.chat.Component;
 import net.minecraft.world.SimpleContainer;
+import net.minecraft.world.SimpleMenuProvider;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.inventory.ContainerInput;
+import net.minecraft.world.inventory.ContainerLevelAccess;
+import net.minecraft.world.inventory.CraftingMenu;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -58,12 +62,20 @@ final class CraftMenu extends Menu {
 			() -> com.civilcraft.research.ResearchMenu.open(player));
 		set(3, Icon.of(Items.EMERALD).name("&aCraftable Now").lore("&7Recipes you have materials for right now"), () -> ItemBrowser.openCraftable(player));
 		set(5, Icon.of(Items.KNOWLEDGE_BOOK).name("&eRecipes").lore("&7Browse everything you can craft"), () -> ItemBrowser.open(player, true, null));
-		set(7, Icon.of(Items.SPYGLASS).name("&bCheck Recipe (/cr)").lore("&7Click any item in your bag to see recipes"), () -> CheckRecipeMenu.open(player));
+		button(7, Icon.gui("search").name("&bCheck Recipe (/cr)").lore("&7Click any item in your bag to see recipes"), () -> CheckRecipeMenu.open(player));
+		button(34, Icon.of(Items.CRAFTING_TABLE).name("&6Game Crafting Screen").lore("&7Opens the ordinary 3x3 crafting screen", "&7of the game. No crafting table needed.",
+			"&7Anything in this grid comes back to you.", "", "&eClick to switch"), this::openGameScreen);
 		for (int i = 0; i < GRID.length; i++) {
-			setSlot(GRID[i], new Slot(grid, i, 0, 0));
+			setSlot(GRID[i], new Slot(grid, i, 0, 0, Slot.Section.CONTAINER));
 		}
 		updateResult();
-		fill(9, 35, Icon.of(Items.STAINED_GLASS_PANE.black()).name("&r"));
+		fill(9, 35, Icon.blank());
+	}
+
+	/** The game's own crafting screen, with no block behind it, so it stays open wherever the player stands. */
+	private void openGameScreen() {
+		player.openMenu(new SimpleMenuProvider((id, inventory, who) -> new CraftingMenu(id, inventory, ContainerLevelAccess.NULL),
+			Component.translatable("container.crafting")));
 	}
 
 	/** Always return true for GUI button slots so SGUI immediately broadcasts slot/cursor/inventory changes. */
@@ -119,7 +131,7 @@ final class CraftMenu extends Menu {
 			set(ARROW, Icon.of(Items.STAINED_GLASS_PANE.yellow()).name("&eAlmost there"));
 			set(RESULT, Icon.of(Items.STAINED_GLASS_PANE.yellow()).name("&eIncomplete Recipe").lore(hint));
 		} else {
-			set(ARROW, Icon.of(Items.STAINED_GLASS_PANE.gray()).name("&r"));
+			set(ARROW, Icon.blank());
 			set(RESULT, Icon.of(Items.STAINED_GLASS_PANE.gray()).name("&7No recipe").lore("&8Place ingredients in the grid"));
 		}
 	}

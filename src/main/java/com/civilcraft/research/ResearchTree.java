@@ -213,6 +213,13 @@ public final class ResearchTree {
 			35_000, Stat.SPEED, 16,
 			"Hermes Shoes, Stormwing, Farwalker, Galecrest, Odd Finds & mobility/exploration Pets"));
 
+		add(new ResearchNode("explore_3", "Copy Transit", ResearchBranch.EXPLORATION, 3, Items.RECOVERY_COMPASS,
+			"Read the copies like a map and carry a tunnel in your pocket, at the price of the guards that hold each band.",
+			List.of("explore_2", "combat_3"),
+			List.of(consume("echo_lattice", 2), consume("stuck_pixel", 8), consume("torn_facet", 8)),
+			400_000, Stat.SPEED, 10,
+			"The Copy Transit Device: come and go between the copies without a run"));
+
 		registerExplicitMappings();
 	}
 
@@ -344,6 +351,7 @@ public final class ResearchTree {
 
 		mapArmorSet("explore_2", "stormwing", "farwalker", "galecrest", "cinderscale");
 		map("explore_2", "hermes_shoes");
+		map("explore_3", "tunnel_device");
 	}
 
 	public static Collection<ResearchNode> all() {
@@ -371,6 +379,12 @@ public final class ResearchTree {
 	public static @Nullable ResearchNode nodeFor(Recipe recipe) {
 		String id = recipe.isUpgrade() && recipe.base() != null ? recipe.base() : recipe.result();
 		return nodeForItem(id);
+	}
+
+	/** The node that lists this item by name (a {@code map} call), or null. Unlike {@link #nodeForItem} it never guesses from kind or tier. */
+	public static @Nullable ResearchNode nodeListing(String itemId) {
+		String listed = ITEM_TO_NODE.get(CustomItems.canonical(itemId));
+		return listed == null ? null : NODES.get(listed);
 	}
 
 	public static @Nullable ResearchNode nodeForItem(String itemId) {

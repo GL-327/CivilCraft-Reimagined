@@ -188,7 +188,7 @@ public final class Minions {
 
 			Station st = Stations.place(stationType, sl, target, sp.getDirection().getOpposite(), sp.getUUID());
 			st.put("minion", placed.id);
-			Sfx.play(sl, Vec3.atCenterOf(target), SoundEvents.ANVIL_PLACE, 0.7f, 1.4f);
+			Sfx.play(sl, Vec3.atCenterOf(target), SoundEvents.ANVIL.placeSound().orElseThrow().value(), 0.7f, 1.4f);
 			Txt.send(sp, "&aPlaced &f" + kind.name + " I &a(" + (owned + 1) + "/" + cap + ")! Right-click to collect items & " + kind.skill.displayName + " XP.");
 			return InteractionResult.SUCCESS;
 		});

@@ -1,5 +1,6 @@
 package com.civilcraft.core.admin;
 
+import com.civilcraft.mixin.BrigadierWrapperAccessor;
 import com.mojang.brigadier.arguments.ArgumentType;
 import com.mojang.brigadier.arguments.BoolArgumentType;
 import com.mojang.brigadier.arguments.DoubleArgumentType;
@@ -7,8 +8,10 @@ import com.mojang.brigadier.arguments.FloatArgumentType;
 import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.arguments.LongArgumentType;
 import java.util.function.Supplier;
+import net.minecraft.commands.arguments.BrigadierWrapperArgument;
 import net.minecraft.commands.arguments.EntityArgument;
 import net.minecraft.commands.arguments.GameProfileArgument;
+import net.minecraft.commands.arguments.SerializableArgument;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
 
@@ -34,8 +37,16 @@ enum ArgKind {
 		return item.get();
 	}
 
+	/** What an argument is under the wrapper the game puts round it: the Brigadier type of a plain one, the game's own argument otherwise. */
+	static Object plain(ArgumentType<?> type) {
+		if (!(type instanceof SerializableArgument.BrigadierWrapper<?> wrapper)) {
+			return type;
+		}
+		return wrapper.argument() instanceof BrigadierWrapperArgument<?, ?> inner ? ((BrigadierWrapperAccessor) inner).civilcraft$original() : wrapper.argument();
+	}
+
 	static ArgKind of(ArgumentType<?> type) {
-		return switch (type) {
+		return switch (plain(type)) {
 			case EntityArgument _, GameProfileArgument _ -> PLAYER;
 			case IntegerArgumentType _, LongArgumentType _, FloatArgumentType _, DoubleArgumentType _ -> NUMBER;
 			case BoolArgumentType _ -> BOOLEAN;
@@ -45,7 +56,7 @@ enum ArgKind {
 
 	/** The limits of a number in words, such as "1 to 5" or "0 or more". Empty for a number without limits and for anything else. */
 	static String range(ArgumentType<?> type) {
-		return switch (type) {
+		return switch (plain(type)) {
 			case IntegerArgumentType t -> range(t.getMinimum() > Integer.MIN_VALUE, t.getMaximum() < Integer.MAX_VALUE,
 				Integer.toString(t.getMinimum()), Integer.toString(t.getMaximum()));
 			case LongArgumentType t -> range(t.getMinimum() > Long.MIN_VALUE, t.getMaximum() < Long.MAX_VALUE,

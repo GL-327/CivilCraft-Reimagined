@@ -32,6 +32,16 @@ public final class Config {
 	public long transferFee = 2_500;
 	public int tunnelWindowMinutes = 12;
 	public int tunnelAnnounceMinutes = 40;
+	/** Prebuilt structures that appear in the wild while people play. Off stops new ones; placed ones stay. */
+	public boolean structureSites = true;
+	/** Most structures standing in the overworld at once. */
+	public int structureSitesOverworld = 48;
+	/** Most structures standing in one open copy world at once. */
+	public int structureSitesPerCopy = 4;
+	/** Minutes between two new structures in the same world. */
+	public int structureCooldownMinutes = 25;
+	/** When a world is full, put back the oldest opened structure that nobody is near to make room. */
+	public boolean structureRecycle = false;
 	public int autosaveMinutes = 5;
 	public long startingPurse = 2_000;
 	public long payConfirmAbove = 10_000;
@@ -94,19 +104,27 @@ public final class Config {
 	public boolean beamsBreakBlocks = true;
 	/** Whether every player carries the menu compass in the ninth hotbar slot. A right click with it opens /cc. */
 	public boolean menuCompass = true;
+	/** Whether someone who joins for the first time has the hub opened for them with the three first steps marked. */
+	public boolean firstJoinGuide = true;
 	/** Whether autoclickers, nukers and the mining of someone who sees through stone are refused or reported to the admins online. */
 	public boolean antiCheat = true;
 	/** Whether ore with solid rock on every side is sent to clients as that rock, so an x-ray client has nothing to find. */
 	public boolean antiXray = true;
 	/** Whether holding Tab shows each player their stats above the list of players and what their next research needs below it. */
 	public boolean tabMenu = true;
+	/** Whether using a weapon raises the mastery of its type, which adds a little damage with that type. */
+	public boolean weaponMastery = true;
 	/** Whether mobs in the Nether are stronger than above ground and some of them are marked, with a move of their own. */
 	public boolean netherChallenge = true;
+	/** Whether custom mobs wear their own look: painted skins, head models and the shells that ride on them. Off leaves the vanilla look. */
+	public boolean mobLooks = true;
 	/** Whether heat builds on players in the Nether, and how fast against the usual: 0.5 is half as fast. */
 	public boolean netherHeat = true;
 	public double netherHeatRate = 1;
 	/** Whether the ground of the Nether strikes at the players on it: vents, embers, wails, spores and static. */
 	public boolean netherHazards = true;
+	/** Whether custom gear gives nothing, and its abilities stay quiet, until its research node is done and the skill level for its tier is reached. Admins and creative players are never held back. */
+	public boolean itemGates = true;
 	public double bossDamageMultiplier = 1;
 
 	public int auctionMaxListings = 14;
@@ -157,6 +175,8 @@ public final class Config {
 	public double miscopyScaleSpread = 0.6;
 	public double miscopyWatcherChance = 0.15;
 	public double miscopyFloaterChance = 0.25;
+	/** Chance that a freshly rolled wild hostile mob becomes one of the miscopied creatures, shared out between the kinds that fit the spot. */
+	public double miscopyMobChance = 0.06;
 	public int miscopyFloaterChunks = 5;
 	public int miscopyFloaterCapPerPlayer = 12;
 	/** Fallen contractors in the home world: one chunk in this many, only where fidelity is under the second number. */
@@ -249,7 +269,11 @@ public final class Config {
 	/** M.I.C.A and Drius are locked by default: off for every player, admins included, until one unlocks her with /mica <code>. False opens her to everyone. See Rest. */
 	public boolean assistantResting = true;
 	/** Whether the copies' ground is warped and worn with depth. Off, every copy is the original world's ground and only what lives there goes wrong. */
-	public boolean copyTerrainFaults = false;
+	public boolean copyTerrainFaults = true;
+	/** Whether newly made ground in the server world drifts as fidelity falls: untouched near the Capitol, wild far out. Ground already made never changes. */
+	public boolean mainWorldDrift = true;
+	/** Whether the Copy Transit Device works. Off, it stays a dormant item and the tunnel runs are the only way down. */
+	public boolean tunnelDevice = true;
 	/** The file level a player needs before the system lets them through to copy 101. */
 	public int heavenLevel = 40;
 	/** Whether she grows uneasy about her player deep in the copies or where fidelity is low, and now and then flickers. */

@@ -129,7 +129,7 @@ final class HuntMenu extends Menu {
 				set(BOARD_SLOTS[i], Icon.of(i == 0 ? Items.GOLD_INGOT : i < 3 ? Items.IRON_INGOT : Items.COPPER_INGOT).name("&e#" + row.rank + " &f" + row.name)
 					.lore("&7" + Txt.num(Math.round(row.points)) + " points", "&7" + reward(row.rank, row.points)).count(Math.max(1, Math.min(64, row.rank))));
 			} else {
-				set(BOARD_SLOTS[i], Icon.of(Items.STAINED_GLASS_PANE.gray()).name("&8#" + (i + 1)).lore(live ? "&7Unclaimed" : "&7No result"));
+				set(BOARD_SLOTS[i], Icon.gui("blank").name("&8#" + (i + 1)).lore(live ? "&7Unclaimed" : "&7No result"));
 			}
 		}
 		set(6, Icon.of(Items.PAPER).name(live ? "&6Standing now" : "&6Last hunt's board").lore("&7Top ten by points"));

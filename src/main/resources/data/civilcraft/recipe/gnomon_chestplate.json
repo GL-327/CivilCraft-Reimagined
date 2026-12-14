@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "ABA",
+    "AAA",
+    "AAC"
+  ],
+  "key": {
+    "A": "civilcraft:smoked_glass",
+    "B": "civilcraft:noon_brass",
+    "C": "civilcraft:dial_plate"
+  },
+  "result": {
+    "id": "civilcraft:gnomon_chestplate",
+    "count": 1
+  },
+  "show_notification": false
+}

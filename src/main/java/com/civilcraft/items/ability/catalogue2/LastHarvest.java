@@ -93,7 +93,7 @@ public final class LastHarvest {
 		Telegraph.circle(level, at, RADIUS, WINDUP, WHEAT);
 		Fx.ring(level, at, RADIUS, WHEAT, WINDUP + 4, "ring_dotted");
 		Gear.slash(player, WHEAT, 4.5, 200);
-		Sfx.play(level, at, SoundEvents.CROP_BREAK, 1.4f, 0.6f);
+		Sfx.play(level, at, SoundEvents.CROP_BREAK.value(), 1.4f, 0.6f);
 		Cat.later(player, WINDUP, () -> start(player, level, at));
 		return true;
 	}
@@ -122,7 +122,7 @@ public final class LastHarvest {
 		Cat.later(player, LASTS, () -> {
 			Fx.circle(level, at, RADIUS, FROST, 30);
 			Fx.burst(level, at.add(0, 0.8, 0), RADIUS * 0.9, FROST, 14, 20, "snowflake");
-			Sfx.play(level, at, SoundEvents.GLASS_BREAK, 1.0f, 0.6f);
+			Sfx.play(level, at, SoundEvents.GLASS.breakSound().orElseThrow().value(), 1.0f, 0.6f);
 			for (LivingEntity enemy : Cat.foes(player, at, RADIUS)) {
 				Gear.slow(enemy, 40, 60);
 			}
@@ -137,7 +137,7 @@ public final class LastHarvest {
 		Fx.impact(field.level, at, 0.9, WHEAT);
 		Fx.burst(field.level, at.add(0, 0.6, 0), BURST_RADIUS, STRAW, 12, 16, "chaff");
 		Fx.ring(field.level, at, BURST_RADIUS + 0.5, WHEAT, 12, "ring_dotted");
-		Sfx.play(field.level, at, SoundEvents.CROP_BREAK, 1.3f, 1.1f);
+		Sfx.play(field.level, at, SoundEvents.CROP_BREAK.value(), 1.3f, 1.1f);
 		Damage.area(field.level, at, BURST_RADIUS, field.owner, com.civilcraft.stats.damage.Hit.melee(field.base * BURST_HITS).knockback(0.2), Gear.enemies(field.owner));
 	}
 

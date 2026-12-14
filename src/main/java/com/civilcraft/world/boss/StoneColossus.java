@@ -284,7 +284,7 @@ final class StoneColossus extends WorldBossFight {
 	/** Six thralls crawl out of the arena rim. */
 	private Move pebbleSwarm() {
 		return Move.of(PEBBLES.name(), (fight, target, windup) -> {
-			fight.cue(SoundEvents.STONE_BREAK, 0.6f);
+			fight.cue(SoundEvents.STONE.breakSound().orElseThrow().value(), 0.6f);
 			for (int i = 0; i < THRALLS; i++) {
 				double angle = Math.PI * 2 * (i + level.getRandom().nextDouble() * 0.6) / THRALLS;
 				Vec3 spot = Kit.ground(level, centre.x + Math.cos(angle) * RIM, centre.z + Math.sin(angle) * RIM, centre.y);
@@ -308,8 +308,8 @@ final class StoneColossus extends WorldBossFight {
 		Arrays.fill(credited, false);
 		weakPoints.clear();
 		stun(SKIN_TICKS + AVALANCHE_WARNING_TICKS + 20);
-		Sfx.play(level, boss().position(), SoundEvents.STONE_BREAK, 2f, 0.4f);
-		Sfx.play(level, boss().position(), SoundEvents.ANVIL_PLACE, 2f, 0.5f);
+		Sfx.play(level, boss().position(), SoundEvents.STONE.breakSound().orElseThrow().value(), 2f, 0.4f);
+		Sfx.play(level, boss().position(), SoundEvents.ANVIL.placeSound().orElseThrow().value(), 2f, 0.5f);
 		skin = Body.on(boss())
 			.block(Blocks.POLISHED_DEEPSLATE.defaultBlockState(), 0, 7.4, 0, 5.8f, 6.4f, 3.8f)
 			.block(Blocks.POLISHED_DEEPSLATE.defaultBlockState(), 0, 10.6, 0.2, 3.2f, 3.0f, 3.2f);
@@ -366,7 +366,7 @@ final class StoneColossus extends WorldBossFight {
 			}
 			Vec3 at = prop.position().add(0, 1.2, 0);
 			level.sendParticles(ParticleTypes.EXPLOSION, at.x, at.y, at.z, 3, 0.3, 0.3, 0.3, 0);
-			Sfx.play(level, at, SoundEvents.AMETHYST_BLOCK_BREAK, 2f, 0.6f);
+			Sfx.play(level, at, SoundEvents.AMETHYST_BLOCK.breakSound().orElseThrow().value(), 2f, 0.6f);
 		}
 	}
 

@@ -10,6 +10,7 @@ import com.civilcraft.items.CustomItems;
 import com.civilcraft.items.Recipe;
 import com.civilcraft.items.Recipes;
 import com.civilcraft.items.Source;
+import com.civilcraft.mixin.CommandBoxAccessor;
 import com.civilcraft.mobs.Danger;
 import com.civilcraft.politics.PartyPerk;
 import com.civilcraft.politics.Perk;
@@ -223,7 +224,8 @@ final class KnowledgeBuilder {
 	}
 
 	private static void commands(MinecraftServer server, List<Fact> out) {
-		Set<String> real = server.getCommands().getDispatcher().getRoot().getChildren().stream().map(CommandNode::getName).collect(Collectors.toSet());
+		Object box = server.getCommands().suggestionBox();
+		Set<String> real = ((CommandBoxAccessor) box).civilcraft$dispatcher().getRoot().getChildren().stream().map(CommandNode::getName).collect(Collectors.toSet());
 		COMMANDS.forEach((name, about) -> {
 			if (real.contains(name)) {
 				out.add(fact("/" + name, "The /" + name + " command " + about.replace("{name}", Config.get().assistantName) + "."));

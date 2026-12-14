@@ -159,24 +159,42 @@ public final class Shop {
 				return new Raw(inner.id(), inner.units() * count);
 			}
 		}
-		return null;
+		// Items paid at a derived price each have a daily limit of their own, so a floor price cannot add up.
+		return explicitPrice(id) <= 0 && DerivedPrices.price(id) > 0 ? new Raw("derived:" + id, 1) : null;
+	}
+
+	/** The price somebody set: the catalog's, or a custom item's own. 0 when the item has none. */
+	private static long explicitPrice(String id) {
+		Entry entry = ShopCatalog.find(id);
+		if (entry != null && entry.sell() > 0) {
+			return entry.sell();
+		}
+		CustomItem custom = CustomItems.find(id);
+		return custom == null ? 0 : custom.sellPrice();
 	}
 
 	/**
-	 * What the shop pays per item: the catalog price, or a custom item's NPC sell price. 0 if it will not buy it. A custom
+	 * What the shop pays per item: the catalog price, or a custom item's NPC sell price, or for anything nobody priced a
+	 * derived one that is under every price it could be bought or made at ({@link DerivedPrices}). 0 if it will not buy it. A custom
 	 * item that store goods can make is paid at most half of what making it costs ({@link StoreCosts}), and a Bazaar
 	 * product at most one coin under its lowest ask, so buying in either place to sell here never pays.
 	 */
 	public static long sellPrice(String id) {
 		Entry entry = ShopCatalog.find(id);
-		if (entry != null) {
+		if (entry != null && entry.sell() > 0) {
 			return entry.sell();
 		}
 		CustomItem custom = CustomItems.find(id);
-		if (custom == null || custom.sellPrice() <= 0) {
+		long price = custom == null ? 0 : custom.sellPrice();
+		if (price > 0) {
+			price = Math.min(price, StoreCosts.ceiling(id));
+		} else {
+			// Nobody priced it: derive one that no buying, crafting or selling loop can turn into coins.
+			price = DerivedPrices.price(id);
+		}
+		if (price <= 0) {
 			return 0;
 		}
-		long price = Math.min(custom.sellPrice(), StoreCosts.ceiling(id));
 		long ask = lowestAsk.applyAsLong(id);
 		return ask > 0 ? Math.max(0, Math.min(price, ask - 1)) : price;
 	}
@@ -256,8 +274,12 @@ public final class Shop {
 	 * handed over after; anything that does not go in is refunded, so the player pays exactly for what arrived.
 	 */
 	static Bought buy(ServerPlayer player, Entry entry, int packs) {
-		if (!entry.sold() || !available(entry)) {
+		if (!entry.sold() || !available(entry) || ShopCatalog.isBlock(entry.id())) {
 			return new Bought(0, 0, "The stores do not sell that.");
+		}
+		String why = ItemDiscovery.lock(player, entry.id());
+		if (why != null) {
+			return new Bought(0, 0, why);
 		}
 		ItemStack template = CustomItems.resolve(entry.id(), 1);
 		int fit = room(player.getInventory(), Inventory.INVENTORY_SIZE, template) / entry.per();

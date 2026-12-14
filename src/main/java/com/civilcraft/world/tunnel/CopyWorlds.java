@@ -14,6 +14,8 @@ import com.civilcraft.vfx.Scene;
 import com.civilcraft.vfx.SceneVfx;
 import com.civilcraft.world.capitol.Capitol;
 import com.civilcraft.world.station.Dressing;
+import com.civilcraft.world.tunnel.device.Landing;
+import com.civilcraft.world.tunnel.device.Travel;
 import com.civilcraft.world.tunnel.run.Gateway;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -141,21 +143,31 @@ public final class CopyWorlds {
 			walked.deepest = copy;
 			Profiles.of(player).markDirty();
 		}
-		int x = open.gate.getX(), z = open.gate.getZ() + 4;
-		// An unloaded chunk reports the bottom of the world as its height, which would drop the player into the void.
-		level.getChunk(x >> 4, z >> 4);
-		int y = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z);
-		player.teleportTo(level, x + 0.5, y, z + 0.5, Set.of(), 180, 0, true);
+		// Never the void and never a run's standing copy: the spot is checked and a small floor is laid if there is none.
+		Vec3 at = Landing.inCopy(level, open.gate, 0, 4);
+		player.teleportTo(level, at.x, at.y, at.z, Set.of(), 180, 0, true);
 		Txt.actionBar(player, Depth.heaven(copy) ? "&dCopy 101 &7came from somewhere else" : "&7Copy " + copy + " &8| &7Fidelity &f" + Depth.fidelity(copy) + "%");
 	}
 
-	/** Back to the tunnel site in the server world. */
+	/**
+	 * Back to the server world: to the spot the transit device took the player from when it did, otherwise to the tunnel site at
+	 * the Capitol.
+	 */
 	public static void home(ServerPlayer player) {
+		if (!Travel.restore(player)) {
+			capitol(player);
+		}
+	}
+
+	/** To the tunnel site in the server world, on safe ground. */
+	public static void capitol(ServerPlayer player) {
 		ServerLevel overworld = Tasks.server().overworld();
 		BlockPos centre = Capitol.center();
-		overworld.getChunk(centre.getX() >> 4, centre.getZ() >> 4);
-		int y = overworld.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, centre.getX(), centre.getZ());
-		player.teleportTo(overworld, centre.getX() + 0.5, y, centre.getZ() + 0.5, Set.of(), player.getYRot(), 0, true);
+		BlockPos spot = Landing.near(overworld, centre.getX(), centre.getZ(), 8, pos -> true);
+		if (spot == null) {
+			spot = Landing.surface(overworld, centre.getX(), centre.getZ());
+		}
+		player.teleportTo(overworld, spot.getX() + 0.5, spot.getY(), spot.getZ() + 0.5, Set.of(), player.getYRot(), 0, true);
 	}
 
 	private static Open opened(int copy) {

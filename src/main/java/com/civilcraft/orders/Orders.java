@@ -119,12 +119,12 @@ public final class Orders {
 		}));
 		ServerLifecycleEvents.SERVER_STARTED.register(server -> Tasks.every(CHECK_TICKS, Orders::checkDay));
 		Sidebar.addLine(SIDEBAR_ORDER, Orders::sidebar);
-		MainMenu.add(HUB_ORDER, Icon.of(Items.MAP).name(COLOUR + "Daily Quests &7(/quests)").lore("&7Three daily skill-XP quests", "&7(Mining, Combat, Farming, Craft)"), OrdersMenu::open);
+		MainMenu.add(HUB_ORDER, Icon.of(Items.MAP).name(COLOUR + "Work Orders &7(/orders)").lore("&7Three daily skill-XP work orders", "&7(Mining, Combat, Farming, Craft)"), OrdersMenu::open);
 		// Capitol Quest NPCs standing inside the Capitol Quest Wing!
 		com.civilcraft.world.station.StationTypes.register(com.civilcraft.world.station.StationType.of("quest_master", "&eQuest Master")
 			.npc(net.minecraft.world.entity.npc.villager.VillagerProfession.CARTOGRAPHER)
-			.prompt("Daily Quests")
-			.dress((host, station) -> com.civilcraft.world.station.Dressing.label(host, 2.5, List.of(Txt.of("&e&lQuest Master"), Txt.of("&7Daily Skill Quests & Milestones"))))
+			.prompt("Work Orders")
+			.dress((host, station) -> com.civilcraft.world.station.Dressing.label(host, 2.5, List.of(Txt.of("&e&lQuest Master"), Txt.of("&7Daily Work Orders & Milestones"))))
 			.onUse((player, station) -> OrdersMenu.open(player)));
 		com.civilcraft.world.station.StationTypes.register(com.civilcraft.world.station.StationType.of("mining_foreman", "&7Mining Foreman")
 			.npc(net.minecraft.world.entity.npc.villager.VillagerProfession.TOOLSMITH)
@@ -139,6 +139,7 @@ public final class Orders {
 		CommandRegistrationCallback.EVENT.register((dispatcher, buildContext, selection) -> {
 			for (String cmd : new String[] {"orders", "quests", "quest", "daily", "dailies"}) {
 				dispatcher.register(Commands.literal(cmd).executes(context -> {
+					com.civilcraft.core.guide.Guide.used(context.getSource().getPlayerOrException(), "work orders");
 					OrdersMenu.open(context.getSource().getPlayerOrException());
 					return 1;
 				}));

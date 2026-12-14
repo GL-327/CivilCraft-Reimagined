@@ -146,6 +146,11 @@ public final class VanillaGear {
 		return stack.isEmpty() || CustomItems.of(stack) != null ? null : PROFILES.get(stack.getItem());
 	}
 
+	/** Every vanilla item that has a gear profile, for lists of gear. */
+	public static java.util.Collection<CustomItem> profiles() {
+		return java.util.Collections.unmodifiableCollection(PROFILES.values());
+	}
+
 	/** True for real vanilla stacks (never custom items, never empty, never menu icons built with plainTooltip). */
 	static boolean shouldStyleVanilla(ItemStack stack) {
 		if (stack.isEmpty() || CustomItems.of(stack) != null) {
@@ -302,8 +307,9 @@ public final class VanillaGear {
 		}
 		FoodProperties food = original.get(DataComponents.FOOD);
 		if (food != null) {
-			long pct = Math.max(1, Math.round(Fed.foodHealShare(food) * 100));
-			lines.add(com.civilcraft.core.text.Txt.of("&7Restores &a+" + pct + "% ❤ Health &8(light heal)"));
+			double share = Fed.foodHealShare(original, food);
+			long pct = Math.max(1, Math.round(share * 100));
+			lines.add(com.civilcraft.core.text.Txt.of("&7Restores &a+" + pct + "% ❤ Health &8(" + Fed.healWord(share) + ")"));
 			lines.add(Component.empty());
 		}
 		lines.add(rarity.paint(rarity.label() + " " + plainCategory(original), true));

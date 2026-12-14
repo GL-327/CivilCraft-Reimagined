@@ -219,7 +219,7 @@ public final class SpiderSlayer {
 
 		private void hit() {
 			hits++;
-			Sfx.play(level, spot, SoundEvents.WOOL_HIT, 1.5f, 0.8f);
+			Sfx.play(level, spot, SoundEvents.WOOL.hitSound().orElseThrow().value(), 1.5f, 0.8f);
 			level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, WOOL), spot.x, spot.y + 1, spot.z, 8, 0.4, 0.5, 0.4, 0.05);
 			if (hits >= needed) {
 				remove();
@@ -316,7 +316,7 @@ public final class SpiderSlayer {
 			Scene scene = Scene.at(level, at).budget(SceneVfx.Kind.COSMETIC, 1);
 			scene.add(Displays.block(Blocks.COBWEB.defaultBlockState(), Xf.at(0, 0, 0).scale(1.4f, 1.4f, 1.4f).pivot(0.5f, 0, 0.5f)));
 			scene.lifetime(ROOT_TICKS).start();
-			Sfx.play(level, at, SoundEvents.COBWEB_PLACE, 1.5f, 1f);
+			Sfx.play(level, at, SoundEvents.COBWEB.placeSound().orElseThrow().value(), 1.5f, 1f);
 		}
 
 		/** Three egg sacs swell around the arena; any left standing when they finish burst into cave spiders. */

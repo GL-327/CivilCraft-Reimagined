@@ -243,7 +243,7 @@ public final class ResearchPerks {
 			return false;
 		}
 		if (!affordable(player, perk)) {
-			Txt.actionBar(player, "&cYou need " + cost(player, perk) + " " + Research.displayItem(perk.costItem()) + "!");
+			Txt.actionBar(player, "&cYou need " + cost(player, perk) + " " + Research.needItem(perk.costItem()) + "!");
 			return false;
 		}
 		Research.consumeItems(player, perk.costItem(), cost(player, perk));

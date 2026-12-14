@@ -117,7 +117,7 @@ public final class Order {
 					Dais.flatOn(entity, "circle_ticks", Dais.GREEN, 0.5f, 2.0f, 6, HOLD, 0);
 				}
 			}
-			Sfx.play(level, origin, SoundEvents.ANVIL_PLACE, 1.0f, 0.5f);
+			Sfx.play(level, origin, SoundEvents.ANVIL.placeSound().orElseThrow().value(), 1.0f, 0.5f);
 			Fx.impact(level, origin.add(flat.scale(2.5)), 0.7, Dais.GOLD);
 			Tasks.Handle[] pin = new Tasks.Handle[1];
 			pin[0] = Tasks.every(2, () -> {

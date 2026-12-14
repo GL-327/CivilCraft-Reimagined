@@ -5,7 +5,6 @@ import com.civilcraft.core.config.Config;
 import com.civilcraft.core.player.Profiles;
 import com.civilcraft.core.text.Txt;
 import com.mojang.brigadier.CommandDispatcher;
-import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
@@ -14,11 +13,16 @@ import java.util.HashMap;
 import java.util.HexFormat;
 import java.util.Map;
 import java.util.UUID;
+import java.util.function.Predicate;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.fabricmc.fabric.api.entity.event.v1.ServerPlayerEvents;
+import net.fabricmc.fabric.api.permission.v1.PermissionContext;
+import net.fabricmc.fabric.api.permission.v1.PermissionContextOwner;
+import net.fabricmc.fabric.api.permission.v1.PermissionPredicates;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.arguments.EntityArgument;
+import net.minecraft.commands.arguments.StringArgument;
 import net.minecraft.server.level.ServerPlayer;
 
 /**
@@ -43,6 +47,15 @@ public final class Rest {
 	}
 
 	/** True when M.I.C.A is active for this player: server-wide when not resting, or unlocked for them with the code. */
+	/** For {@code .requires}: the console, and a player she is awake for. A command of hers is not offered to anyone else at all. */
+	public static <T extends PermissionContextOwner> Predicate<T> offered() {
+		return PermissionPredicates.custom(Rest::offered, true);
+	}
+
+	static boolean offered(PermissionContext context) {
+		return !(context.orElse(PermissionContext.ENTITY, null) instanceof ServerPlayer player) || awake(player);
+	}
+
 	public static boolean awake(ServerPlayer player) {
 		return !Config.get().assistantResting || Profiles.of(player).get(Assistant.DATA).unlocked;
 	}
@@ -73,14 +86,14 @@ public final class Rest {
 		dispatcher.register(Commands.literal(name)
 			.executes(context -> status(context.getSource()))
 			.then(Commands.literal("lock").executes(context -> set(context.getSource(), context.getSource().getPlayerOrException(), false)))
-			.then(Commands.argument("code", StringArgumentType.word())
-				.executes(context -> withCode(context.getSource(), StringArgumentType.getString(context, "code"), null, true))
+			.then(Commands.argument("code", StringArgument.word())
+				.executes(context -> withCode(context.getSource(), StringArgument.getString(context, "code"), null, true))
 				.then(Commands.argument("player", EntityArgument.player())
-					.executes(context -> withCode(context.getSource(), StringArgumentType.getString(context, "code"), EntityArgument.getPlayer(context, "player"), true))
+					.executes(context -> withCode(context.getSource(), StringArgument.getString(context, "code"), EntityArgument.getPlayer(context, "player"), true))
 					.then(Commands.literal("on")
-						.executes(context -> withCode(context.getSource(), StringArgumentType.getString(context, "code"), EntityArgument.getPlayer(context, "player"), true)))
+						.executes(context -> withCode(context.getSource(), StringArgument.getString(context, "code"), EntityArgument.getPlayer(context, "player"), true)))
 					.then(Commands.literal("off")
-						.executes(context -> withCode(context.getSource(), StringArgumentType.getString(context, "code"), EntityArgument.getPlayer(context, "player"), false))))));
+						.executes(context -> withCode(context.getSource(), StringArgument.getString(context, "code"), EntityArgument.getPlayer(context, "player"), false))))));
 	}
 
 	private static int status(CommandSourceStack source) {

@@ -190,7 +190,7 @@ public final class ReforgeAnvil {
 			Txt.actionBar(player, "&cThat cannot be reforged");
 		} else if (state.place(player.getUUID(), held, System.currentTimeMillis())) {
 			save(station, state);
-			Sfx.play(level(station), station.anchor(), SoundEvents.ANVIL_PLACE, 0.6f, 1.3f);
+			Sfx.play(level(station), station.anchor(), SoundEvents.ANVIL.placeSound().orElseThrow().value(), 0.6f, 1.3f);
 		}
 	}
 

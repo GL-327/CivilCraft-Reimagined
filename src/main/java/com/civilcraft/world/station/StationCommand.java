@@ -1,7 +1,6 @@
 package com.civilcraft.world.station;
 
 import com.civilcraft.core.Perms;
-import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
 import java.util.Comparator;
@@ -9,7 +8,9 @@ import java.util.List;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
-import net.minecraft.commands.SharedSuggestionProvider;
+import net.minecraft.commands.arguments.StringArgument;
+import net.minecraft.commands.suggestions.SuggestionContext;
+import net.minecraft.commands.suggestions.SuggestionProviders;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
@@ -29,9 +30,9 @@ final class StationCommand {
 		CommandRegistrationCallback.EVENT.register((dispatcher, context, selection) -> dispatcher.register(Commands.literal("cca")
 			.then(Commands.literal("station").requires(Perms.admin())
 				.then(Commands.literal("place")
-					.then(Commands.argument("type", StringArgumentType.word())
-						.suggests((c, builder) -> SharedSuggestionProvider.suggest(StationTypes.all().stream().map(StationType::id), builder))
-						.executes(c -> place(c.getSource(), StringArgumentType.getString(c, "type")))))
+					.then(Commands.argument("type", StringArgument.word())
+						.suggests(SuggestionProviders.serverOnly((server, c, builder) -> SuggestionContext.suggest(StationTypes.all().stream().map(StationType::id), builder)))
+						.executes(c -> place(c.getSource(), StringArgument.getString(c, "type")))))
 				.then(Commands.literal("remove").executes(c -> remove(c.getSource())))
 				.then(Commands.literal("list").executes(c -> list(c.getSource()))))));
 	}

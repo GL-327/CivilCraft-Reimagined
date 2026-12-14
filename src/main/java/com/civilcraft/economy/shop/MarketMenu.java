@@ -26,12 +26,22 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 
 /**
- * The single unified Market UI combining Site Stores (NPC buy/sell, discovery unlocks and 10x stack-unlocks)
- * and the Bazaar (live order books for materials, claims and open orders) in one screen.
+ * The Market: the site stores and the Bazaar on one screen, laid out on a grid so every row says what it is.
+ *
+ * <ul>
+ * <li>Top bar: purse, Supply Lines, the sell crate and recent sales side by side, and chip tweaks.</li>
+ * <li>Rows 1 and 2: the store shelves, five to a row. The label in the first column leads to every shelf at once.</li>
+ * <li>Rows 3 and 4: the Bazaar order books, five to a row. Its label leads to every material.</li>
+ * <li>Bottom bar: Back and Close in the corners, orders and claims between.</li>
+ * </ul>
  */
 public final class MarketMenu extends Menu {
+	/** The first column of the five-wide block that holds the shelves, and the one before it that holds the row label. */
+	private static final int FIRST = 2;
+	private static final int PER_ROW = 5;
+
 	private MarketMenu(ServerPlayer player) {
-		super(player, "&8Site Market (Shop & Bazaar)", 6);
+		super(player, "&8Site Market", 6);
 	}
 
 	public static void open(ServerPlayer player) {
@@ -40,65 +50,105 @@ public final class MarketMenu extends Menu {
 
 	@Override
 	protected void draw() {
-		// Row 0: Unified Market Header Controls
-		set(0, Icon.of(Items.GOLD_INGOT).name("&6Purse: &f" + Txt.num(Coins.purse(player.getUUID())))
-			.lore("&7Find or make one of a thing", "&7before the stores sell it to you.", "&7What they only buy, a Supply Line", "&7in the research tree opens."));
-		set(1, Icon.of(Items.SPYGLASS).name("&eSearch Store Goods").lore("&7Browse all NPC store items."), () -> new ShopMenu(player, null).open());
+		int opened = ItemDiscovery.stackUnlockedIds(player).size();
+		set(0, Icon.of(Items.GOLD_INGOT).name("&6Purse &f" + Txt.num(Coins.purse(player.getUUID())))
+			.lore("&7Coins you carry. Bank them to keep", "&7them safe when you fall."));
 		set(2, Icon.of(Items.CHEST).name("&6Supply Lines")
-			.lore("&7Research in the tree opens what the", "&7stores otherwise only buy: hand in", "&716 diamonds once and they sell them.",
-				"&7Opened so far: &f" + ItemDiscovery.stackUnlockedIds(player).size(), "", "&eClick to open the research"),
-			() -> ResearchPerks.open(player, ResearchPerk.Section.SUPPLY));
-		set(4, Icon.of(Items.HOPPER).name("&aSell Crate &7(/sell)")
-			.lore("&7Drop goods in a crate to sell at once,", "&7or use &f/sell hand &7and &f/sell all&7."),
-			() -> SellMenu.open(player));
-		set(6, Icon.of(Items.WRITABLE_BOOK).name("&eMy Bazaar Orders").lore("&7Open orders, claims and cancellations."),
+			.lore("&7Research opens what the stores otherwise", "&7only buy, such as 16 diamonds handed in once.",
+				"&7Opened so far: &f" + opened, "", "&eClick: buy what is open", "&eRight click: the research tree"),
+			click -> {
+				if (click.isRight) {
+					ResearchPerks.open(player, ResearchPerk.Section.SUPPLY);
+				} else {
+					new UnlockedStoreMenu(player).open();
+				}
+			});
+		set(4, Icon.of(Items.HOPPER).name("&aSell crate")
+			.lore("&7Drop goods in a crate and sell at once.", "&8Also /sell hand and /sell all"), () -> SellMenu.open(player));
+		set(6, Icon.of(Items.CLOCK).name("&eRecent sales")
+			.lore("&7Buy back what you just sold by mistake.", "&8Also /sell recent"), () -> RecentSalesMenu.open(player));
+		set(8, Icon.of(Items.REDSTONE_LAMP).name("&dChip tweaks").lore("&7Temporary stat buffs until you fall."), () -> new ChipMenu(player).open());
+
+		set(9, Icon.of(Items.BARREL).name("&6Site Stores")
+			.lore("&7Fixed prices, run by the MFLUX AI.", "&7Rows 1 and 2: one shelf for each trade.", "", "&eClick: search every shelf"),
+			() -> new ShopMenu(player, null).open());
+		Category[] shelves = Category.values();
+		for (int i = 0; i < shelves.length; i++) {
+			Category shelf = shelves[i];
+			set(slot(1, i), Icon.of(storeIcon(shelf)).name(shelf.title)
+				.lore(shelfLore(shelf)), () -> new ShopMenu(player, shelf).open());
+		}
+
+		set(27, Icon.of(Items.EMERALD).name("&6Bazaar")
+			.lore("&7Live order books: buy now, sell now", "&7or leave an order. Rows 3 and 4.", "", "&eClick: search every material"),
+			() -> BazaarMenu.openCategory(player, null));
+		Products.Category[] books = Products.Category.values();
+		for (int i = 0; i < books.length; i++) {
+			Products.Category book = books[i];
+			long count = Products.all().stream().filter(p -> p.category() == book).count();
+			set(slot(3, i), Icon.of(bazaarIcon(book)).name("&6" + book.label)
+				.lore("&7" + bazaarBlurb(book), "&7" + count + " materials", "", "&aClick to open"), () -> BazaarMenu.openCategory(player, book));
+		}
+
+		set(bottom(2), Icon.of(Items.WRITABLE_BOOK).name("&eMy Bazaar orders").lore("&7Open orders, claims and cancellations."),
 			() -> BazaarMenu.openOrders(player));
 		Bazaar.Claim claim = Bazaar.claim(player.getUUID());
-		Icon claimIcon = Icon.of(Items.CHEST_MINECART).name("&bClaim Bazaar Returns");
+		Icon claimIcon = Icon.of(Items.CHEST_MINECART).name("&bClaim Bazaar returns");
 		if (claim.isEmpty()) {
-			set(7, claimIcon.lore("&7Nothing waiting to claim."));
+			set(bottom(6), claimIcon.lore("&7Nothing waiting to claim."));
 		} else {
-			set(7, claimIcon.lore("&7Coins: &6" + Txt.num(claim.refund + claim.proceeds),
+			set(bottom(6), claimIcon.lore("&7Coins: &6" + Txt.num(claim.refund + claim.proceeds),
 				"&7Items: &f" + claim.items.values().stream().mapToInt(Integer::intValue).sum(), "", "&aClick to collect").glint(),
 				() -> {
 					BazaarMenu.collectClaims(player);
 					refresh();
 				});
 		}
-		set(8, Icon.of(Items.REDSTONE_LAMP).name("&dChip Tweaks").lore("&7Temporary stat buffs until death."), () -> new ChipMenu(player).open());
+	}
 
-		// Rows 1-2: NPC Supply Store Shelves (10 categories)
-		Category[] storeCats = Category.values();
-		int[] storeSlots = {10, 11, 12, 13, 14, 15, 16, 19, 20, 21};
-		for (int i = 0; i < storeCats.length && i < storeSlots.length; i++) {
-			Category cat = storeCats[i];
-			long total = ShopCatalog.in(cat).stream().filter(Shop::available).count();
-			long unlocked = ShopCatalog.in(cat).stream().filter(Shop::available)
-				.filter(e -> e.sold() && ItemDiscovery.canBuy(player, e.id())).count();
-			set(storeSlots[i], Icon.of(storeIcon(cat)).name(cat.title + " &8(Store)")
-				.lore("&7" + total + " goods &8| &a" + unlocked + " &7unlocked to buy", "", "&aClick to trade"),
-				() -> new ShopMenu(player, cat).open());
-		}
-		set(23, Icon.of(Items.BUNDLE).name("&6My Stack-Unlocked Goods")
-			.lore("&7Buy items you permanently unlocked", "&7by turning in a full stack.",
-				"&7Unlocked: &f" + ItemDiscovery.stackUnlockedIds(player).size(), "", "&aClick to buy"),
-			() -> new UnlockedStoreMenu(player).open());
-		set(25, Icon.of(Items.CLOCK).name("&7Recent Sales &7(/sell recent)")
-			.lore("&7Buy back items you just sold by mistake."), () -> RecentSalesMenu.open(player));
+	/** The slot of icon {@code index} in a section whose first row is {@code firstRow}: five to a row from the third column. */
+	static int slot(int firstRow, int index) {
+		return (firstRow + index / PER_ROW) * 9 + FIRST + index % PER_ROW;
+	}
 
-		// Rows 3-4: Bazaar Order Books (9 categories + Search All)
-		Products.Category[] bzCats = Products.Category.values();
-		int[] bzSlots = {28, 29, 30, 31, 32, 33, 34, 37, 38};
-		for (int i = 0; i < bzCats.length && i < bzSlots.length; i++) {
-			Products.Category cat = bzCats[i];
-			long count = Products.all().stream().filter(p -> p.category() == cat).count();
-			set(bzSlots[i], Icon.of(bazaarIcon(cat)).name("&6" + cat.label + " &8(Bazaar)")
-				.lore("&7" + count + " live order-book materials", "&8Buy instant, sell instant or place orders.", "", "&aClick to open"),
-				() -> BazaarMenu.openCategory(player, cat));
+	private List<String> shelfLore(Category shelf) {
+		List<ShopCatalog.Entry> goods = new ArrayList<>(ShopCatalog.in(shelf).stream().filter(Shop::available).toList());
+		for (ShopCatalog.Entry enchanted : ItemDiscovery.enchantedEntries()) {
+			if (enchanted.category() == shelf) {
+				goods.add(enchanted);
+			}
 		}
-		set(40, Icon.of(Items.EMERALD).name("&eAll Bazaar Materials")
-			.lore("&7Search all " + Products.all().size() + " Bazaar order books."),
-			() -> BazaarMenu.openCategory(player, null));
+		long open = goods.stream().filter(e -> e.sold() && ItemDiscovery.lock(player, e.id()) == null).count();
+		return List.of("&7" + storeBlurb(shelf), "&7" + goods.size() + " goods &8| &a" + open + " &7open to buy", "", "&aClick to trade");
+	}
+
+	private static String storeBlurb(Category shelf) {
+		return switch (shelf) {
+			case MINING -> "Ores, ingots and gems";
+			case FARMING -> "Crops, seeds and wool";
+			case FORAGING -> "Logs, saplings and sticks";
+			case FISHING -> "Fish and what the sea gives";
+			case MOB_DROPS -> "What mobs leave behind";
+			case BREWING -> "Dusts, rods and bottles";
+			case BUILDING -> "Clay, bricks and glass";
+			case FOOD -> "Cooked meals and raw meat";
+			case TOOLS -> "Tools and utility";
+			case STATIONS -> "Claim stones and stations";
+		};
+	}
+
+	private static String bazaarBlurb(Products.Category book) {
+		return switch (book) {
+			case MINING -> "Mined and compressed ores";
+			case FARMING -> "Crops and farm goods";
+			case FORAGING -> "Timber and forest goods";
+			case FISHING -> "Catches and sea finds";
+			case MOB -> "Mob drops";
+			case REFINED -> "Refined metals and gems";
+			case BOSS -> "Boss drops";
+			case SLAYER -> "Slayer drops";
+			case RIFT -> "Rift finds";
+		};
 	}
 
 	private static Item storeIcon(Category category) {
@@ -111,7 +161,7 @@ public final class MarketMenu extends Menu {
 			case BREWING -> Items.GLASS_BOTTLE;
 			case BUILDING -> Items.STONE_BRICKS;
 			case FOOD -> Items.BREAD;
-			case TOOLS -> Items.IRON_AXE;
+			case TOOLS -> Items.SHEARS;
 			case STATIONS -> Items.LODESTONE;
 		};
 	}
@@ -133,7 +183,7 @@ public final class MarketMenu extends Menu {
 	/** Buy menu for every item a Supply Line has opened for the player. */
 	static final class UnlockedStoreMenu extends PagedMenu<String> {
 		UnlockedStoreMenu(ServerPlayer player) {
-			super(player, "&8Goods your Supply Lines opened");
+			super(player, "&8Supply Line goods");
 		}
 
 		@Override
@@ -177,8 +227,8 @@ public final class MarketMenu extends Menu {
 		@Override
 		protected void draw() {
 			super.draw();
-			set(4, Icon.of(Items.GOLD_INGOT).name("&6Purse: &f" + Txt.num(Coins.purse(player.getUUID()))));
-			set(45, Icon.of(Items.ARROW).name("&7Back to Market"), () -> MarketMenu.open(player));
+			set(4, Icon.of(Items.GOLD_INGOT).name("&6Purse &f" + Txt.num(Coins.purse(player.getUUID()))));
+			button(bottom(0), Icon.gui("back").name("&eBack to Market"), () -> MarketMenu.open(player));
 		}
 	}
 }

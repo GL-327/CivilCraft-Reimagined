@@ -1,6 +1,7 @@
 package com.civilcraft.settlement;
 
 import com.civilcraft.core.Tasks;
+import com.civilcraft.core.text.DyeRgb;
 import com.civilcraft.core.text.Txt;
 import com.civilcraft.world.protect.Protection;
 import com.civilcraft.world.protect.Protection.Query;
@@ -69,7 +70,7 @@ final class ClaimRules {
 	/** The settlement name in its colour, as text for {@link Txt#of}. */
 	static String coloured(Settlement settlement) {
 		DyeColor dye = DyeColor.byName(settlement.color, DyeColor.WHITE);
-		return String.format("&#%06x%s", dye.getTextColor() & 0xFFFFFF, settlement.name);
+		return String.format("&#%06x%s", DyeRgb.text(dye) & 0xFFFFFF, settlement.name);
 	}
 
 	private static void watch() {

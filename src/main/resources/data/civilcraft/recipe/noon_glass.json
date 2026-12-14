@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "civilcraft:smoked_glass",
+    "civilcraft:second_shadow"
+  ],
+  "result": {
+    "id": "civilcraft:noon_glass",
+    "count": 1
+  },
+  "show_notification": false
+}

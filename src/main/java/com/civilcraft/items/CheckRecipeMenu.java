@@ -154,19 +154,19 @@ final class CheckRecipeMenu extends Menu {
 		} else {
 			drawEntry(list.get(index));
 		}
-		fill(9, 35, Icon.of(Items.STAINED_GLASS_PANE.black()).name("&r"));
+		fill(9, 35, Icon.blank());
 
 		// Row 4: quick-jump recipe thumbnail carousel
 		drawCarousel(list);
 
 		// Bottom row controls
 		if (list.size() > 1) {
-			set(bottom(2), Icon.of(Items.ARROW).name("&e◀ Previous Recipe &7(" + (index + 1) + "/" + list.size() + ")"), () -> step(-1));
-			set(bottom(6), Icon.of(Items.ARROW).name("&eNext Recipe ▶ &7(" + (index + 1) + "/" + list.size() + ")"), () -> step(1));
+			set(bottom(2), Icon.gui("prev").name("&e◀ Previous Recipe &7(" + (index + 1) + "/" + list.size() + ")"), () -> step(-1));
+			set(bottom(6), Icon.gui("next").name("&eNext Recipe ▶ &7(" + (index + 1) + "/" + list.size() + ")"), () -> step(1));
 		}
 		if (!list.isEmpty()) {
 			String label = usedTab ? "Browse All Uses (" + list.size() + ")" : "Browse All Recipes (" + list.size() + ")";
-			set(bottom(4), Icon.of(Items.SPYGLASS).name("&b" + label)
+			button(bottom(4), Icon.gui("search").name("&b" + label)
 				.lore("&7Open searchable list with category tabs", "&7(Modded, Crafting, Cooking, Smithing, Stonecutter)"), () ->
 				new AllRecipesList(player, inspected, usedTab, chosen -> {
 					this.index = chosen;
@@ -186,7 +186,7 @@ final class CheckRecipeMenu extends Menu {
 			"&a• &fPlacement: &7highlights &a★ exact slots &7where it goes",
 			"",
 			"&8Your inventory is safely locked while browsing."));
-		fill(9, 35, Icon.of(Items.STAINED_GLASS_PANE.black()).name("&r"));
+		fill(9, 35, Icon.blank());
 		set(bottom(4), Icon.of(Items.COMPASS).name("&7Tip: Quick Command").lore(
 			"&7Hold an item & run &f/cr &7to check it instantly,",
 			"&7or run &f/cr <item name> &7to look up anything!"));
@@ -208,7 +208,7 @@ final class CheckRecipeMenu extends Menu {
 		if (sell > 0) {
 			lines.add("&7Shop sell value: &6" + Txt.num(sell) + " coins");
 		}
-		set(INFO, Icon.of(Items.NAME_TAG).name("&eAbout " + inspected.displayName()).lore(lines));
+		set(INFO, Icon.gui("info").name("&eAbout " + inspected.displayName()).lore(lines));
 	}
 
 	private void drawEntry(RecipeLookup.Entry entry) {
@@ -298,7 +298,7 @@ final class CheckRecipeMenu extends Menu {
 		}
 		syncStrip();
 		if (stripOffset > 0) {
-			set(STRIP_LEFT, Icon.of(Items.ARROW).name("&e◀ Earlier Recipes"), () -> {
+			set(STRIP_LEFT, Icon.gui("prev").name("&e◀ Earlier Recipes"), () -> {
 				stripOffset = Math.max(0, stripOffset - STRIP_COUNT);
 				refresh();
 			});
@@ -328,7 +328,7 @@ final class CheckRecipeMenu extends Menu {
 			});
 		}
 		if (stripOffset + STRIP_COUNT < list.size()) {
-			set(STRIP_RIGHT, Icon.of(Items.ARROW).name("&eMore Recipes ▶"), () -> {
+			set(STRIP_RIGHT, Icon.gui("next").name("&eMore Recipes ▶"), () -> {
 				stripOffset = Math.min(list.size() - 1, stripOffset + STRIP_COUNT);
 				refresh();
 			});
@@ -376,7 +376,7 @@ final class CheckRecipeMenu extends Menu {
 		this.usedTab = next.craft().isEmpty() && !next.usedIn().isEmpty();
 		this.index = 0;
 		this.stripOffset = 0;
-		setTitle(Txt.of(titleFor(next)));
+		retitle(titleFor(next));
 		player.level().playSound(null, player.getX(), player.getY(), player.getZ(),
 			SoundEvents.UI_BUTTON_CLICK.value(), SoundSource.PLAYERS, 0.5f, 1.2f);
 		refresh();

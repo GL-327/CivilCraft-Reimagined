@@ -155,7 +155,7 @@ public final class LongThread {
 		Fx.impact(level, middle.position(), 1.5, THREAD);
 		Fx.ring(level, middle.position(), 3.4, GOLD, 14, "ring_dotted");
 		Shelf.flash(level, Shelf.chest(middle).add(0, 0.8, 0), "stitch_knot", GOLD, 2.2, 22);
-		Sfx.play(level, middle.position(), SoundEvents.ANVIL_PLACE, 0.8f, 1.8f);
+		Sfx.play(level, middle.position(), SoundEvents.ANVIL.placeSound().orElseThrow().value(), 0.8f, 1.8f);
 		for (LivingEntity enemy : all) {
 			Damage.deal(enemy, player, Shelf.hit(player, enemy == middle ? CENTRE_HITS : RING_HITS).knockback(0));
 			Cat.hold(enemy, 30);

@@ -62,7 +62,7 @@ public final class Depth {
 	}
 
 	public static double tierChance(double wear) {
-		return 0.03 + 0.32 * wear;
+		return 0.03 + 0.47 * wear;
 	}
 
 	public static int maxTier(double wear, int highest) {

@@ -65,7 +65,7 @@ public final class Bowknot {
 		// Wind-up: ribbon curls out of the arrow and wraps the target.
 		Fx.burst(level, Care.chest(target), 1.0, Care.PINK, 6, 14, "care_curl");
 		Fx.aura(target, Care.ROSE, 30, "care_curl");
-		Sfx.play(level, knot, SoundEvents.WOOL_PLACE, 1.4f, 1.3f);
+		Sfx.play(level, knot, SoundEvents.WOOL.placeSound().orElseThrow().value(), 1.4f, 1.3f);
 
 		// Strike: a knot drops to the ground with a lace circle round it.
 		Tasks.later(WIND, () -> {

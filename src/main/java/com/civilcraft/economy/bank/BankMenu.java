@@ -200,7 +200,7 @@ final class BankMenu extends Menu {
 			}));
 
 		boolean locked = lockLeft > 0;
-		set(24, Icon.of(locked ? Items.IRON_BARS : Items.DISPENSER)
+		set(24, (locked ? Icon.gui("locked") : Icon.of(Items.DISPENSER))
 			.name(locked ? "&cWithdraw Locked (" + CreditSystem.formatDuration(lockLeft) + ")" : "&eWithdraw to Purse")
 			.lore(locked
 				? new String[] {"&cYou cannot access coins for 6 hours after depositing.", "&7Time left: &f" + CreditSystem.formatDuration(lockLeft)}
@@ -221,7 +221,7 @@ final class BankMenu extends Menu {
 				});
 			}
 		});
-		set(25, Icon.of(locked ? Items.IRON_BARS : Items.HOPPER)
+		set(25, (locked ? Icon.gui("locked") : Icon.of(Items.HOPPER))
 			.name(locked ? "&cTransfer to Normal Bank (Locked)" : "&aMove All to Normal Bank")
 			.lore(locked
 				? new String[] {"&cUnlocks in " + CreditSystem.formatDuration(lockLeft) + "."}

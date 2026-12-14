@@ -44,7 +44,7 @@ class RewardsTest {
 
 	@Test
 	void everyBossStartsAtTheBaseHpAndScalesFromIt() {
-		for (var type : List.of(StoneColossus.TYPE, GaleTyrant.TYPE, AshenWyrm.TYPE)) {
+		for (var type : List.of(StoneColossus.TYPE, GaleTyrant.TYPE, AshenWyrm.TYPE, Benchmark.TYPE, Highwater.TYPE, SecondSun.TYPE)) {
 			assertEquals(150_000, type.profile().maxHp(), type.id());
 		}
 	}
@@ -164,6 +164,42 @@ class RewardsTest {
 			new Rewards.Rare("pet_cinder_drakeling", 0.015, 0),
 			new Rewards.Rare("enchant_book:ember_edge:4", 0.08, 0),
 			new Rewards.Rare("enchant_book:ember_edge:5", 0.02, 0)), table.rares());
+	}
+
+	@Test
+	void benchmarkTableMatchesTheCatalog() {
+		Rewards.Table table = Benchmark.TABLE;
+		assertEquals("datum_pin", table.trophy());
+		assertEquals(List.of(3, 2, 1), List.of(table.trophies()[0], table.trophies()[1], table.trophies()[2]));
+		assertEquals(List.of(40_000L, 25_000L, 10_000L), List.of(table.coins()[0], table.coins()[1], table.coins()[2]));
+		assertEquals(List.of(
+			new Rewards.Rare("theodolite", 0.06, 0),
+			new Rewards.Rare("gunters_chain", 0.04, 0),
+			new Rewards.Rare("chainman_helmet", 0.05, 0)), table.rares());
+	}
+
+	@Test
+	void highwaterTableMatchesTheCatalog() {
+		Rewards.Table table = Highwater.TABLE;
+		assertEquals("tide_glass", table.trophy());
+		assertEquals(List.of(3, 2, 1), List.of(table.trophies()[0], table.trophies()[1], table.trophies()[2]));
+		assertEquals(List.of(40_000L, 25_000L, 10_000L), List.of(table.coins()[0], table.coins()[1], table.coins()[2]));
+		assertEquals(List.of(
+			new Rewards.Rare("tide_table", 0.06, 0),
+			new Rewards.Rare("breaker_cutlass", 0.04, 0),
+			new Rewards.Rare("slackwater_chestplate", 0.05, 0)), table.rares());
+	}
+
+	@Test
+	void secondSunTableMatchesTheCatalog() {
+		Rewards.Table table = SecondSun.TABLE;
+		assertEquals("noon_brass", table.trophy());
+		assertEquals(List.of(3, 2, 1), List.of(table.trophies()[0], table.trophies()[1], table.trophies()[2]));
+		assertEquals(List.of(40_000L, 25_000L, 10_000L), List.of(table.coins()[0], table.coins()[1], table.coins()[2]));
+		assertEquals(List.of(
+			new Rewards.Rare("second_shadow_charm", 0.06, 0),
+			new Rewards.Rare("hour_hand", 0.04, 0),
+			new Rewards.Rare("gnomon_helmet", 0.05, 0)), table.rares());
 	}
 
 	@Test

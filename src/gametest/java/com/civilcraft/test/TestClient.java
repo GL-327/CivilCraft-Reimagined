@@ -21,6 +21,8 @@ public final class TestClient {
 
 	/** The framework only mutes music. Tests run while someone is using the machine, so mute everything and cap the frame rate. */
 	public static void quiet(ClientGameTestContext context) {
+		// The hub that opens for a first join would take the next click of whatever test is running.
+		com.civilcraft.core.guide.Guide.opensByItself(false);
 		context.runOnClient(client -> {
 			client.options.getSoundSourceOptionInstance(SoundSource.MASTER).set(0.0);
 			client.options.framerateLimit().set(30);

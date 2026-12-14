@@ -119,7 +119,7 @@ public final class ForageAbilities {
 		scene.at(1, () -> scene.tween(log, Xf.at(0, -0.4, 0).rotZ(lean).centered(), 10));
 		scene.at(12, () -> scene.tween(log, Xf.at(0, -0.4, 0).rotZ(lean).scale(0.05f).centered(), 4));
 		scene.start();
-		Sfx.play(level, Vec3.atCenterOf(pos), SoundEvents.WOOD_BREAK, 0.7f, 0.8f + level.getRandom().nextFloat() * 0.4f);
+		Sfx.play(level, Vec3.atCenterOf(pos), SoundEvents.WOOD.breakSound().orElseThrow().value(), 0.7f, 0.8f + level.getRandom().nextFloat() * 0.4f);
 	}
 
 	/** Natural leaves around a felled tree drop at once, and a sapling from them goes back into the stump. */
@@ -138,7 +138,7 @@ public final class ForageAbilities {
 		BlockState[] sapling = {null};
 		for (BlockPos pos : leaves) {
 			BlockState leaf = level.getBlockState(pos);
-			for (ItemStack drop : Block.getDrops(leaf, level, pos, null)) {
+			for (ItemStack drop : Block.getDrops(leaf, level, pos, null, null, ItemStack.EMPTY)) {
 				if (sapling[0] == null && Block.byItem(drop.getItem()) instanceof SaplingBlock plant) {
 					sapling[0] = plant.defaultBlockState();
 				} else {
@@ -148,7 +148,7 @@ public final class ForageAbilities {
 			level.destroyBlock(pos, false);
 		}
 		if (!leaves.isEmpty()) {
-			Sfx.play(level, Vec3.atCenterOf(stump).add(0, 3, 0), SoundEvents.AZALEA_LEAVES_BREAK, 1f, 0.8f);
+			Sfx.play(level, Vec3.atCenterOf(stump).add(0, 3, 0), SoundEvents.AZALEA_LEAVES.breakSound().orElseThrow().value(), 1f, 0.8f);
 			Sfx.burst(level, Vec3.atCenterOf(stump).add(0, 3, 0), ParticleTypes.FALLING_SPORE_BLOSSOM, 30, 0.2);
 		}
 		if (sapling[0] != null && level.getBlockState(stump).isAir() && sapling[0].canSurvive(level, stump)

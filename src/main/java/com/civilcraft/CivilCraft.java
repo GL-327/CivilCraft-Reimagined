@@ -16,6 +16,7 @@ import com.civilcraft.items.pet.PetFinds;
 import com.civilcraft.level.PlayerLevels;
 import com.civilcraft.mobs.Mobs;
 import com.civilcraft.mobs.Nameplates;
+import com.civilcraft.mobs.PlayerPlates;
 import com.civilcraft.mobs.SpawnCommand;
 import com.civilcraft.mobs.boss.BossFight;
 import com.civilcraft.orders.Orders;
@@ -64,6 +65,7 @@ public class CivilCraft implements ModInitializer {
 		Mobs.init();
 		SpawnCommand.init();
 		Nameplates.init();
+		PlayerPlates.init();
 		BossFight.init();
 		BarrowBrute.init();
 		CustomItems.init();
@@ -81,6 +83,7 @@ public class CivilCraft implements ModInitializer {
 		Skills.init();
 		Collecting.init();
 		Bestiary.init();
+		com.civilcraft.items.mastery.Mastery.init();
 		PlayerLevels.init();
 		Angler.init();
 		WorldEvents.init();
@@ -91,6 +94,7 @@ public class CivilCraft implements ModInitializer {
 		RareRolls.init();
 		Records.init();
 		Miscopy.init();
+		com.civilcraft.world.drift.DriftBiomes.init();
 		Drius.init();
 		// While Drius is listening M.I.C.A keeps quiet, and he can be spoken to.
 		Assistant.setDriusAvailable(Drius::active);
@@ -100,12 +104,16 @@ public class CivilCraft implements ModInitializer {
 		Trades.init();
 		Assistant.init();
 		Orders.init();
+		com.civilcraft.core.guide.Guide.init();
 		com.civilcraft.achievements.Achievements.init();
 		com.civilcraft.echest.VirtualEchest.init();
 		com.civilcraft.minimap.Minimap.init();
 		com.civilcraft.automation.Minions.init();
 		com.civilcraft.automation.Spawners.init();
 		com.civilcraft.world.nether.Nether.init();
+		// After Tunnel and Nether: their wild-roll hooks reset the profile, so these have to run last.
+		com.civilcraft.world.miscopy.Miscopies.init();
+		com.civilcraft.world.structure.Structures.init();
 		com.civilcraft.social.Teams.init();
 		ProfileView.init();
 		PetFinds.setBeeSeason(() -> Seasons.current() == Season.BLOOMTIDE);

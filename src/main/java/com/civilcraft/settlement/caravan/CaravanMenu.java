@@ -99,7 +99,7 @@ public final class CaravanMenu extends Menu {
 			"&7Walked &f" + Txt.num(Math.round(out.walked)) + " &7blocks",
 			"&7At &f" + (int) out.x + " " + (int) out.y + " " + (int) out.z,
 			"&8Use this board, or Morrow, with the llamas close by."));
-		set(31, Icon.of(Items.BARRIER).name("&cCall it off").lore("&7The goods go back to the stockpile."), () ->
+		set(31, Icon.gui("cancel").name("&cCall it off").lore("&7The goods go back to the stockpile."), () ->
 			Confirm.ask(player, "&4Call off the caravan?", Icon.of(Items.BARRIER).name("&cCall it off"), () -> {
 				Caravans.abandon(out);
 				open(player, settlement);

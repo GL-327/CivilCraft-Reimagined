@@ -5,6 +5,7 @@ import com.civilcraft.mobs.MobProfile;
 import com.civilcraft.mobs.MobTiers;
 import com.civilcraft.mobs.MobType;
 import com.civilcraft.mobs.Mobs;
+import com.civilcraft.mobs.Motes;
 import java.util.HashMap;
 import java.util.Map;
 import net.minecraft.server.level.ServerLevel;
@@ -19,7 +20,6 @@ import net.minecraft.world.entity.ai.goal.target.NearestAttackableTargetGoal;
 import net.minecraft.world.entity.monster.cubemob.Slime;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.Vec3;
-import net.minecraft.world.scores.TeamColor;
 
 /** Every mob a rift can field: the wave mobs of the six types, the guardians (one per type and tier) and the Crone's totem. */
 final class RiftMobs {
@@ -29,44 +29,44 @@ final class RiftMobs {
 	private static final double[] GUARDIAN_SCALE = {2.0, 2.5, 2.2, 2.5, 2.0, 2.0};
 
 	static {
-		wave("rift_stray", "Rime Stray", EntityTypes.STRAY, TeamColor.AQUA).equip(EquipmentSlot.MAINHAND, "minecraft:bow");
-		wave("rift_rimebound", "Rimebound", EntityTypes.ZOMBIE, TeamColor.AQUA).equip(EquipmentSlot.HEAD, "minecraft:chainmail_helmet");
-		wave("rift_polar_bear", "Frost Bear", EntityTypes.POLAR_BEAR, TeamColor.AQUA);
-		wave("rift_leafbound", "Leafbound", EntityTypes.ZOMBIE, TeamColor.GREEN).equip(EquipmentSlot.HEAD, "minecraft:leather_helmet")
+		wave("rift_stray", "Rime Stray", EntityTypes.STRAY, Motes.AQUA).equip(EquipmentSlot.MAINHAND, "minecraft:bow");
+		wave("rift_rimebound", "Rimebound", EntityTypes.ZOMBIE, Motes.AQUA).equip(EquipmentSlot.HEAD, "minecraft:chainmail_helmet");
+		wave("rift_polar_bear", "Frost Bear", EntityTypes.POLAR_BEAR, Motes.AQUA);
+		wave("rift_leafbound", "Leafbound", EntityTypes.ZOMBIE, Motes.GREEN).equip(EquipmentSlot.HEAD, "minecraft:leather_helmet")
 			.equip(EquipmentSlot.CHEST, "minecraft:leather_chestplate");
-		wave("rift_thorn_spider", "Thorn Spider", EntityTypes.SPIDER, TeamColor.GREEN);
-		wave("rift_wild_wolf", "Wild Wolf", EntityTypes.WOLF, TeamColor.GREEN).goal(2, mob -> new NearestAttackableTargetGoal<>(mob, Player.class, true));
-		wave("rift_sand_husk", "Sand Husk", EntityTypes.HUSK, TeamColor.YELLOW);
-		wave("rift_dune_archer", "Dune Archer", EntityTypes.SKELETON, TeamColor.YELLOW).equip(EquipmentSlot.MAINHAND, "minecraft:bow")
+		wave("rift_thorn_spider", "Thorn Spider", EntityTypes.SPIDER, Motes.GREEN);
+		wave("rift_wild_wolf", "Wild Wolf", EntityTypes.WOLF, Motes.GREEN).goal(2, mob -> new NearestAttackableTargetGoal<>(mob, Player.class, true));
+		wave("rift_sand_husk", "Sand Husk", EntityTypes.HUSK, Motes.YELLOW);
+		wave("rift_dune_archer", "Dune Archer", EntityTypes.SKELETON, Motes.YELLOW).equip(EquipmentSlot.MAINHAND, "minecraft:bow")
 			.equip(EquipmentSlot.HEAD, "minecraft:golden_helmet");
-		wave("rift_sand_vex", "Sand Vex", EntityTypes.VEX, TeamColor.YELLOW).equip(EquipmentSlot.MAINHAND, "minecraft:iron_sword");
-		wave("rift_trident_drowned", "Wrack Drowned", EntityTypes.DROWNED, TeamColor.DARK_AQUA).equip(EquipmentSlot.MAINHAND, "minecraft:trident");
-		wave("rift_tide_guardian", "Tide Guardian", EntityTypes.GUARDIAN, TeamColor.DARK_AQUA);
-		wave("rift_wrack_crab", "Wrack Crab", EntityTypes.SILVERFISH, TeamColor.DARK_AQUA).scale(1.5);
-		wave("rift_blaze", "Cinder Blaze", EntityTypes.BLAZE, TeamColor.GOLD);
-		wave("rift_magma_cube", "Cinder Cube", EntityTypes.MAGMA_CUBE, TeamColor.GOLD);
-		wave("rift_burning_husk", "Burning Husk", EntityTypes.HUSK, TeamColor.GOLD).every(20, mob -> {
+		wave("rift_sand_vex", "Sand Vex", EntityTypes.VEX, Motes.YELLOW).equip(EquipmentSlot.MAINHAND, "minecraft:iron_sword");
+		wave("rift_trident_drowned", "Wrack Drowned", EntityTypes.DROWNED, Motes.DARK_AQUA).equip(EquipmentSlot.MAINHAND, "minecraft:trident");
+		wave("rift_tide_guardian", "Tide Guardian", EntityTypes.GUARDIAN, Motes.DARK_AQUA);
+		wave("rift_wrack_crab", "Wrack Crab", EntityTypes.SILVERFISH, Motes.DARK_AQUA).scale(1.5);
+		wave("rift_blaze", "Cinder Blaze", EntityTypes.BLAZE, Motes.GOLD);
+		wave("rift_magma_cube", "Cinder Cube", EntityTypes.MAGMA_CUBE, Motes.GOLD);
+		wave("rift_burning_husk", "Burning Husk", EntityTypes.HUSK, Motes.GOLD).every(20, mob -> {
 			LivingEntity target = mob.getTarget();
 			if (target != null && target.distanceToSqr(mob) < 9) {
 				target.igniteForSeconds(3);
 			}
 		});
-		wave("rift_witch", "Fen Witch", EntityTypes.WITCH, TeamColor.GREEN);
-		wave("rift_bogged", "Fen Bogged", EntityTypes.BOGGED, TeamColor.GREEN).equip(EquipmentSlot.MAINHAND, "minecraft:bow");
-		wave("rift_mire_slime", "Mire Slime", EntityTypes.SLIME, TeamColor.GREEN);
+		wave("rift_witch", "Fen Witch", EntityTypes.WITCH, Motes.GREEN);
+		wave("rift_bogged", "Fen Bogged", EntityTypes.BOGGED, Motes.GREEN).equip(EquipmentSlot.MAINHAND, "minecraft:bow");
+		wave("rift_mire_slime", "Mire Slime", EntityTypes.SLIME, Motes.GREEN);
 		for (RiftType type : RiftType.values()) {
 			for (RiftTier tier : RiftTier.ALL) {
 				guardianType(type, tier);
 			}
 		}
-		MobType.define(TOTEM, EntityTypes.IRON_GOLEM).name("Curse Totem").scale(0.6).glow(TeamColor.DARK_PURPLE).family(Family.OTHER);
+		MobType.define(TOTEM, EntityTypes.IRON_GOLEM).name("Curse Totem").scale(0.6).motes(Motes.DARK_PURPLE).family(Family.OTHER);
 	}
 
 	private RiftMobs() {
 	}
 
-	private static MobType wave(String id, String name, EntityType<? extends Mob> entity, TeamColor glow) {
-		MobType type = MobType.define(id, entity).name(name).glow(glow);
+	private static MobType wave(String id, String name, EntityType<? extends Mob> entity, int motes) {
+		MobType type = MobType.define(id, entity).name(name).motes(motes);
 		TYPES.put(id, type);
 		return type;
 	}
@@ -80,7 +80,7 @@ final class RiftMobs {
 			case SCORCHLAND -> EntityTypes.BLAZE;
 			case GLOOMFEN -> EntityTypes.WITCH;
 		}).name(type.guardian).level(tier.mobLevel()).hp(tier.guardianHp()).damage(tier.raw(12)).scale(GUARDIAN_SCALE[type.ordinal()])
-			.glow(TeamColor.LIGHT_PURPLE);
+			.motes(Motes.LIGHT_PURPLE);
 		TYPES.put(def.id(), def);
 	}
 

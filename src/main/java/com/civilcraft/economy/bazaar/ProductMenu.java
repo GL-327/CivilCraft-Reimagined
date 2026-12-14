@@ -50,7 +50,7 @@ final class ProductMenu extends Menu {
 		set(2, Icon.of(Items.EMERALD).name("&aBuy orders").lore(depth(book.depth(true, 5), "No buy orders")));
 		set(6, Icon.of(Items.GOLD_INGOT).name("&6Sell offers").lore(depth(book.depth(false, 5), "Nothing for sale")));
 		chart();
-		fill(9, 35, Icon.of(Items.STAINED_GLASS_PANE.black()).name("&r"));
+		fill(9, 35, Icon.blank());
 		int[] row = Layout.row(4, PRESETS.length + 1);
 		for (int i = 0; i < PRESETS.length; i++) {
 			int amount = PRESETS[i];

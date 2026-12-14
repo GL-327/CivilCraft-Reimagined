@@ -145,10 +145,15 @@ final class Impeachment {
 		Government.save();
 	}
 
-	/** Takes the person out of whichever office they hold; a removed Chair is replaced by the Vice Chair until the term ends. */
+	/** Takes the person out of whichever office they hold and bars them from standing for 30 days. */
 	static void remove(UUID target, long now) {
+		Government.state().removed.put(target, now);
+		vacate(target);
+	}
+
+	/** Empties the seat without a bar. A removed Chair is replaced by the Vice Chair until the term ends. */
+	static void vacate(UUID target) {
 		State s = Government.state();
-		s.removed.put(target, now);
 		if (target.equals(s.chair)) {
 			s.chair = s.vice;
 			s.vice = null;

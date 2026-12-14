@@ -24,7 +24,7 @@ abstract class FoodPropertiesMixin {
 	private void civilcraft$healInsteadOfFeed(FoodData foodData, FoodProperties properties, Operation<Void> original,
 		Level level, LivingEntity user, ItemStack stack, Consumable consumable) {
 		if (user instanceof ServerPlayer player) {
-			Fed.onEatFood(player, properties);
+			Fed.onEatFood(player, stack, properties);
 		} else {
 			original.call(foodData, properties);
 		}

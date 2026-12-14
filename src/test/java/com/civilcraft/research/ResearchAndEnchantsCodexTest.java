@@ -49,7 +49,7 @@ class ResearchAndEnchantsCodexTest {
 
 	@Test
 	void researchTreeIsAValidAcyclicGraphWithValidItemRequirements() {
-		assertEquals(25, ResearchTree.all().size());
+		assertEquals(26, ResearchTree.all().size());
 		for (ResearchNode node : ResearchTree.all()) {
 			for (String parentId : node.parents()) {
 				assertNotNull(ResearchTree.get(parentId), node.id() + " references missing parent " + parentId);

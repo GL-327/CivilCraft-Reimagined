@@ -115,7 +115,7 @@ public final class Closer {
 				Fx.shards(level, point, SEAL * 0.8, Hue.STEEL, 10, 24);
 				Fx.ring(level, point, SEAL * 1.4, Hue.VIOLET, 18, "ring_cracked");
 				Sfx.play(level, point, SoundEvents.BEACON_DEACTIVATE, 1.2f, 0.6f);
-				Sfx.play(level, point, SoundEvents.GLASS_BREAK, 1.0f, 0.5f);
+				Sfx.play(level, point, SoundEvents.GLASS.breakSound().orElseThrow().value(), 1.0f, 0.5f);
 			});
 		});
 		return true;

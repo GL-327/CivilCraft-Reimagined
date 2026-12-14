@@ -5,13 +5,13 @@ import com.civilcraft.core.text.Txt;
 import com.civilcraft.settlement.Settlement;
 import com.civilcraft.settlement.Settlements;
 import com.mojang.brigadier.CommandDispatcher;
-import com.mojang.brigadier.arguments.IntegerArgumentType;
-import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
+import net.minecraft.commands.arguments.IntegerArgument;
+import net.minecraft.commands.arguments.StringArgument;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 
@@ -62,12 +62,12 @@ final class CaravanCommand {
 				say(context.getSource(), Caravans.all().size() + " caravans, " + Caravans.ambushesLastDay() + " ambushes in the last day, budget left " + Txt.num(Caravans.budgetLeft()));
 				return Caravans.all().size();
 			}))
-			.then(Commands.literal("start").then(Commands.argument("goods", IntegerArgumentType.integer(1, 80))
-				.executes(context -> start(context.getSource(), IntegerArgumentType.getInteger(context, "goods"), Caravan.FACTOR))
-				.then(Commands.argument("destination", StringArgumentType.greedyString()).executes(context -> {
-					String name = StringArgumentType.getString(context, "destination");
+			.then(Commands.literal("start").then(Commands.argument("goods", IntegerArgument.integer(1, 80))
+				.executes(context -> start(context.getSource(), IntegerArgument.getInteger(context, "goods"), Caravan.FACTOR))
+				.then(Commands.argument("destination", StringArgument.greedyString()).executes(context -> {
+					String name = StringArgument.getString(context, "destination");
 					Settlement target = Settlements.byName(name);
-					return start(context.getSource(), IntegerArgumentType.getInteger(context, "goods"), target == null ? Caravan.FACTOR : target.id);
+					return start(context.getSource(), IntegerArgument.getInteger(context, "goods"), target == null ? Caravan.FACTOR : target.id);
 				}))))));
 	}
 

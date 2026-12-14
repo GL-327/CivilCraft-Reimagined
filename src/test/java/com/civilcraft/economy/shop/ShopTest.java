@@ -123,14 +123,18 @@ class ShopTest {
 		ItemStack worn = new ItemStack(Items.IRON_PICKAXE);
 		worn.setDamageValue(5);
 		assertEquals(0, worn.getDamageValue());
-		assertEquals(Selling.NOT_BOUGHT, Selling.refusal(worn));
+		// The stores now take it at a derived price, but never a worn one.
+		assertNull(Selling.refusal(worn));
 
 		ItemStack full = new ItemStack(Items.SHULKER_BOX);
 		full.set(DataComponents.CONTAINER, ItemContainerContents.fromItems(List.of(new ItemStack(Items.DIAMOND, 64))));
 		assertTrue(Selling.refusal(full).startsWith("Empty"));
 
-		assertEquals(Selling.NOT_BOUGHT, Selling.refusal(new ItemStack(Items.DIAMOND_SWORD)));
-		assertEquals(Selling.NOT_BOUGHT, Selling.refusal(new ItemStack(Items.TORCH)));
+		// Nothing is left unbought for lack of a price, except what is never goods.
+		assertNull(Selling.refusal(new ItemStack(Items.DIAMOND_SWORD)));
+		assertNull(Selling.refusal(new ItemStack(Items.TORCH)));
+		assertEquals(Selling.NOT_BOUGHT, Selling.refusal(new ItemStack(Items.COMMAND_BLOCK)));
+		assertEquals(Selling.NOT_BOUGHT, Selling.refusal(new ItemStack(Items.ZOMBIE_SPAWN_EGG)));
 	}
 
 	@Test

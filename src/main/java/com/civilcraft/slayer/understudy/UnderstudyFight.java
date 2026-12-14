@@ -352,7 +352,7 @@ final class UnderstudyFight extends BossFight {
 	private Move tagVolley(double raw) {
 		return Move.of(TAGS.name(), (fight, target, windup) -> {
 			Mob body = fight.boss();
-			fight.cue(SoundEvents.CHAIN_PLACE, 1.2f);
+			fight.cue(SoundEvents.CHAIN.placeSound().orElseThrow().value(), 1.2f);
 			fight.face(target.position());
 			Kit.fan(fight, body.position(), target.position(), 5, 80, 20, 1.8, windup, UnderstudyFx.PAPER, raw, body.getBbHeight() * 0.6);
 		}).range(3, 22);
@@ -363,7 +363,7 @@ final class UnderstudyFight extends BossFight {
 		return Move.of(CROSS.name(), (fight, target, windup) -> {
 			Vec3 spot = Kit.ground(level, target.getX(), target.getZ(), target.getY());
 			Vec3 along = Kit.flat(spot.subtract(fight.boss().position()));
-			fight.cue(SoundEvents.CHAIN_PLACE, 0.8f);
+			fight.cue(SoundEvents.CHAIN.placeSound().orElseThrow().value(), 0.8f);
 			fight.face(spot);
 			for (Vec3 direction : List.of(along, Kit.rotate(along, Math.PI / 2))) {
 				Vec3 from = spot.subtract(direction.scale(11));

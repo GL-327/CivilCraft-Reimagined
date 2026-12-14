@@ -19,7 +19,6 @@ import com.civilcraft.stats.Stat;
 import com.civilcraft.vfx.Sfx;
 import com.civilcraft.world.rift.Rifts;
 import com.civilcraft.world.station.NoticeBoard;
-import com.mojang.brigadier.arguments.StringArgumentType;
 import java.time.Clock;
 import java.time.LocalDate;
 import java.util.ArrayList;
@@ -29,6 +28,8 @@ import java.util.concurrent.ThreadLocalRandom;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.minecraft.commands.Commands;
+import net.minecraft.commands.arguments.StringArgument;
+import net.minecraft.commands.suggestions.SuggestionProviders;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ColorParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
@@ -148,15 +149,15 @@ public final class Seasons {
 		});
 		CommandRegistrationCallback.EVENT.register((dispatcher, context, selection) -> dispatcher.register(Commands.literal("cca")
 			.then(Commands.literal("season").requires(Perms.admin())
-				.then(Commands.literal("set").then(Commands.argument("season", StringArgumentType.word())
-					.suggests((c, b) -> {
+				.then(Commands.literal("set").then(Commands.argument("season", StringArgument.word())
+					.suggests(SuggestionProviders.serverOnly((server, c, b) -> {
 						for (Season season : Season.values()) {
 							b.suggest(season.name().toLowerCase(Locale.ROOT));
 						}
 						return b.buildFuture();
-					})
+					}))
 					.executes(c -> {
-						String name = StringArgumentType.getString(c, "season").toUpperCase(Locale.ROOT);
+						String name = StringArgument.getString(c, "season").toUpperCase(Locale.ROOT);
 						Season season;
 						try {
 							season = Season.valueOf(name);

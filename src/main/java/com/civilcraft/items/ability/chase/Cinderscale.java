@@ -145,7 +145,7 @@ public final class Cinderscale {
 			Sfx.burst(level, at, ParticleTypes.FLAME, 5, 0.05 + d * 0.01);
 			Sfx.burst(level, at, ParticleTypes.SMOKE, 1, 0.02);
 		}
-		Sfx.play(level, origin, SoundEvents.BLAZE_SHOOT, 0.7f, 0.5f);
+		Sfx.play(level, origin, SoundEvents.BLAZE_SHOOT.value(), 0.7f, 0.5f);
 	}
 
 	private static Vec3 randomSpread(ServerLevel level, double spread) {

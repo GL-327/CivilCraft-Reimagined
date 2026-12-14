@@ -23,8 +23,6 @@ import com.civilcraft.world.station.NoticeBoard;
 import com.civilcraft.world.station.StationType;
 import com.civilcraft.world.station.StationTypes;
 import com.civilcraft.world.station.Stations;
-import com.mojang.brigadier.arguments.IntegerArgumentType;
-import com.mojang.brigadier.arguments.StringArgumentType;
 import java.time.LocalDate;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -38,6 +36,8 @@ import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.arguments.EntityArgument;
+import net.minecraft.commands.arguments.IntegerArgument;
+import net.minecraft.commands.arguments.StringArgument;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.npc.villager.VillagerProfession;
@@ -95,9 +95,9 @@ public final class Bank {
 					new BankMenu(c.getSource().getPlayerOrException(), 2).open();
 					return 1;
 				}))
-				.then(Commands.literal("deposit").then(Commands.argument("amount", StringArgumentType.word()).executes(c -> {
+				.then(Commands.literal("deposit").then(Commands.argument("amount", StringArgument.word()).executes(c -> {
 					ServerPlayer player = c.getSource().getPlayerOrException();
-					long amt = parseOrAll(StringArgumentType.getString(c, "amount"), Coins.purse(player.getUUID()));
+					long amt = parseOrAll(StringArgument.getString(c, "amount"), Coins.purse(player.getUUID()));
 					if (amt <= 0) {
 						c.getSource().sendFailure(Component.literal("Enter a positive amount such as 1500, 1.5k or all."));
 						return 0;
@@ -111,9 +111,9 @@ public final class Bank {
 					Txt.send(player, "&cNothing deposited: check your purse and your Normal Account limit (" + Txt.num(normalCap(player.getUUID())) + ").");
 					return 0;
 				})))
-				.then(Commands.literal("withdraw").then(Commands.argument("amount", StringArgumentType.word()).executes(c -> {
+				.then(Commands.literal("withdraw").then(Commands.argument("amount", StringArgument.word()).executes(c -> {
 					ServerPlayer player = c.getSource().getPlayerOrException();
-					long amt = parseOrAll(StringArgumentType.getString(c, "amount"), Coins.bank(player.getUUID()));
+					long amt = parseOrAll(StringArgument.getString(c, "amount"), Coins.bank(player.getUUID()));
 					if (amt <= 0 || !Coins.withdraw(player.getUUID(), amt)) {
 						Txt.send(player, "&cYour Normal Bank Account holds less than that.");
 						return 0;
@@ -121,23 +121,23 @@ public final class Bank {
 					Txt.send(player, "&aWithdrew &6" + Txt.num(amt) + " &afrom your Normal Bank Account.");
 					return 1;
 				})))
-				.then(Commands.literal("save").then(Commands.argument("amount", StringArgumentType.word()).executes(c -> {
+				.then(Commands.literal("save").then(Commands.argument("amount", StringArgument.word()).executes(c -> {
 					ServerPlayer player = c.getSource().getPlayerOrException();
-					long amt = parseOrAll(StringArgumentType.getString(c, "amount"), Coins.purse(player.getUUID()));
+					long amt = parseOrAll(StringArgument.getString(c, "amount"), Coins.purse(player.getUUID()));
 					var res = CreditSystem.depositSavings(player.getUUID(), amt, false);
 					Txt.send(player, (res.ok() ? "&a" : "&c") + res.message());
 					return res.ok() ? 1 : 0;
 				})))
-				.then(Commands.literal("unsave").then(Commands.argument("amount", StringArgumentType.word()).executes(c -> {
+				.then(Commands.literal("unsave").then(Commands.argument("amount", StringArgument.word()).executes(c -> {
 					ServerPlayer player = c.getSource().getPlayerOrException();
-					long amt = parseOrAll(StringArgumentType.getString(c, "amount"), Coins.savings(player.getUUID()));
+					long amt = parseOrAll(StringArgument.getString(c, "amount"), Coins.savings(player.getUUID()));
 					var res = CreditSystem.withdrawSavings(player.getUUID(), amt, false);
 					Txt.send(player, (res.ok() ? "&a" : "&c") + res.message());
 					return res.ok() ? 1 : 0;
 				})))
-				.then(Commands.literal("loan").then(Commands.argument("amount", StringArgumentType.word()).executes(c -> {
+				.then(Commands.literal("loan").then(Commands.argument("amount", StringArgument.word()).executes(c -> {
 					ServerPlayer player = c.getSource().getPlayerOrException();
-					var parsed = TextInput.parseAmount(StringArgumentType.getString(c, "amount"));
+					var parsed = TextInput.parseAmount(StringArgument.getString(c, "amount"));
 					if (parsed.isEmpty() || parsed.getAsLong() <= 0) {
 						c.getSource().sendFailure(Component.literal("Enter a positive loan amount such as 5000 or 25k."));
 						return 0;
@@ -151,15 +151,15 @@ public final class Bank {
 					}
 					return res.ok() ? 1 : 0;
 				})))
-				.then(Commands.literal("repay").then(Commands.argument("slot", IntegerArgumentType.integer(1, CreditSystem.MAX_LOANS))
-					.executes(c -> repayCommand(c.getSource().getPlayerOrException(), IntegerArgumentType.getInteger(c, "slot"), "all"))
-					.then(Commands.argument("amount", StringArgumentType.word())
-						.executes(c -> repayCommand(c.getSource().getPlayerOrException(), IntegerArgumentType.getInteger(c, "slot"),
-							StringArgumentType.getString(c, "amount")))))));
+				.then(Commands.literal("repay").then(Commands.argument("slot", IntegerArgument.integer(1, CreditSystem.MAX_LOANS))
+					.executes(c -> repayCommand(c.getSource().getPlayerOrException(), IntegerArgument.getInteger(c, "slot"), "all"))
+					.then(Commands.argument("amount", StringArgument.word())
+						.executes(c -> repayCommand(c.getSource().getPlayerOrException(), IntegerArgument.getInteger(c, "slot"),
+							StringArgument.getString(c, "amount")))))));
 
-			dispatcher.register(Commands.literal("withdraw").then(Commands.argument("amount", StringArgumentType.word()).executes(c -> {
+			dispatcher.register(Commands.literal("withdraw").then(Commands.argument("amount", StringArgument.word()).executes(c -> {
 				ServerPlayer player = c.getSource().getPlayerOrException();
-				var amount = TextInput.parseAmount(StringArgumentType.getString(c, "amount"));
+				var amount = TextInput.parseAmount(StringArgument.getString(c, "amount"));
 				if (amount.isEmpty() || amount.getAsLong() <= 0) {
 					c.getSource().sendFailure(Component.literal("Enter a whole amount such as 1500, 1.5k or 2m."));
 					return 0;
@@ -169,19 +169,19 @@ public final class Bank {
 
 			dispatcher.register(Commands.literal("cca").then(Commands.literal("credit").requires(Perms.admin())
 				.then(Commands.argument("player", EntityArgument.player())
-					.then(Commands.literal("set").then(Commands.argument("score", IntegerArgumentType.integer(CreditSystem.MIN_SCORE, CreditSystem.MAX_SCORE))
+					.then(Commands.literal("set").then(Commands.argument("score", IntegerArgument.integer(CreditSystem.MIN_SCORE, CreditSystem.MAX_SCORE))
 						.executes(c -> {
 							ServerPlayer target = EntityArgument.getPlayer(c, "player");
-							int want = IntegerArgumentType.getInteger(c, "score");
+							int want = IntegerArgument.getInteger(c, "score");
 							int cur = CreditSystem.score(target.getUUID());
 							CreditSystem.adjust(target.getUUID(), want - cur, "admin adjustment");
 							c.getSource().sendSuccess(() -> Txt.of("&7Set " + target.getPlainTextName() + "'s Credit Score to &f" + CreditSystem.score(target.getUUID()) + "&7."), true);
 							return 1;
 						})))
-					.then(Commands.literal("add").then(Commands.argument("delta", IntegerArgumentType.integer(-550, 550))
+					.then(Commands.literal("add").then(Commands.argument("delta", IntegerArgument.integer(-550, 550))
 						.executes(c -> {
 							ServerPlayer target = EntityArgument.getPlayer(c, "player");
-							int delta = IntegerArgumentType.getInteger(c, "delta");
+							int delta = IntegerArgument.getInteger(c, "delta");
 							int next = CreditSystem.adjust(target.getUUID(), delta, "admin adjustment");
 							c.getSource().sendSuccess(() -> Txt.of("&7Adjusted " + target.getPlainTextName() + "'s Credit Score to &f" + next + "&7."), true);
 							return 1;

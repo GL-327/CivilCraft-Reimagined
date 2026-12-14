@@ -79,10 +79,7 @@ class PackTest {
 	/** The real client decoders accept what we generate. */
 	@Test
 	void generatedJsonDecodesWithTheClientCodecs() {
-		net.minecraft.client.color.item.ItemTintSources.bootstrap();
-		net.minecraft.client.renderer.item.ItemModels.bootstrap();
-		net.minecraft.client.renderer.item.properties.conditional.ConditionalItemModelProperties.bootstrap();
-		net.minecraft.client.renderer.item.properties.numeric.RangeSelectItemModelProperties.bootstrap();
+		net.minecraft.client.core.registries.BuiltInClientRegistries.bootStrap();
 		for (Look look : new Look[] {Look.of(Items.IRON_SWORD).tint(0x4CAF50), Look.of(Items.BOW).tint(0x123456), Look.of(Items.FISHING_ROD).tint(0xABCDEF)}) {
 			var parsed = ClientItem.CODEC.parse(JsonOps.INSTANCE, JsonParser.parseString(Pack.itemDefinition(look)));
 			assertTrue(parsed.result().isPresent(), () -> parsed.error().map(error -> error.message()).orElse("") + " for " + look);
@@ -96,10 +93,7 @@ class PackTest {
 	/** A held model with a motion switches to its active model in the hands only, and the client decodes it. */
 	@Test
 	void heldMotionsSwitchModelsInTheHandsAndDecode() {
-		net.minecraft.client.color.item.ItemTintSources.bootstrap();
-		net.minecraft.client.renderer.item.ItemModels.bootstrap();
-		net.minecraft.client.renderer.item.properties.conditional.ConditionalItemModelProperties.bootstrap();
-		net.minecraft.client.renderer.item.properties.select.SelectItemModelProperties.bootstrap();
+		net.minecraft.client.core.registries.BuiltInClientRegistries.bootStrap();
 		if (net.minecraft.client.KeyMapping.get("key.attack") == null) {
 			new net.minecraft.client.KeyMapping("key.attack", com.mojang.blaze3d.platform.InputConstants.Type.MOUSE, 0,
 				net.minecraft.client.KeyMapping.Category.GAMEPLAY);

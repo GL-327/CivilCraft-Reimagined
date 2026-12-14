@@ -155,7 +155,12 @@ public final class Selling {
 	static Map<String, Integer> takeOut(Container from, List<Take> ready) {
 		Map<String, Integer> taken = new LinkedHashMap<>();
 		for (Take take : ready) {
-			ItemStack removed = from.removeItem(take.slot(), take.count());
+			// Read the real slot once more at the moment of taking, so nothing that changed since the check is taken.
+			ItemStack now = from.getItem(take.slot());
+			if (now.getItem() != take.item() || sellableId(now) == null) {
+				continue;
+			}
+			ItemStack removed = from.removeItem(take.slot(), Math.min(take.count(), now.getCount()));
 			String id = CustomItems.idOf(removed);
 			if (id != null) {
 				taken.merge(id, removed.getCount(), Math::addExact);

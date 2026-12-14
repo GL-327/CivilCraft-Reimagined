@@ -5,15 +5,16 @@ import com.civilcraft.core.gui.Icon;
 import com.civilcraft.core.gui.MainMenu;
 import com.civilcraft.core.text.Txt;
 import com.mojang.brigadier.CommandDispatcher;
-import com.mojang.brigadier.arguments.IntegerArgumentType;
-import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.exceptions.DynamicCommandExceptionType;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
-import net.minecraft.commands.SharedSuggestionProvider;
 import net.minecraft.commands.arguments.EntityArgument;
+import net.minecraft.commands.arguments.IntegerArgument;
+import net.minecraft.commands.arguments.StringArgument;
+import net.minecraft.commands.suggestions.SuggestionContext;
+import net.minecraft.commands.suggestions.SuggestionProviders;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Prediction;
@@ -34,18 +35,20 @@ final class ItemCommands {
 		MainMenu.add(22, Icon.of(Items.ENDER_CHEST).name("&6Item Catalog").lore("&7Every custom item"), player -> ItemBrowser.open(player, false, null));
 		MainMenu.add(23, Icon.of(Items.SPYGLASS).name("&bCheck Recipe (/cr)").lore("&7Click any item you hold to see", "&7its recipe & every recipe using it"), CheckRecipeMenu::open);
 		CommandRegistrationCallback.EVENT.register((dispatcher, buildContext, selection) -> register(dispatcher));
+		com.civilcraft.items.compare.Compare.init();
 	}
 
 	private static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
 		dispatcher.register(Commands.literal("craft").executes(context -> {
+			com.civilcraft.core.guide.Guide.used(context.getSource().getPlayerOrException(), "crafting");
 			CraftMenu.open(context.getSource().getPlayerOrException());
 			return 1;
 		}));
 		for (String alias : new String[] {"recipe", "recipes"}) {
 			dispatcher.register(Commands.literal(alias)
 				.executes(context -> browse(context.getSource(), true, null))
-				.then(Commands.argument("search", StringArgumentType.greedyString())
-					.executes(context -> browse(context.getSource(), true, StringArgumentType.getString(context, "search")))));
+				.then(Commands.argument("search", StringArgument.greedyString())
+					.executes(context -> browse(context.getSource(), true, StringArgument.getString(context, "search")))));
 		}
 		for (String alias : CHECK_RECIPE_ALIASES) {
 			dispatcher.register(Commands.literal(alias)
@@ -53,20 +56,20 @@ final class ItemCommands {
 					CheckRecipeMenu.open(context.getSource().getPlayerOrException());
 					return 1;
 				})
-				.then(Commands.argument("item", StringArgumentType.greedyString())
+				.then(Commands.argument("item", StringArgument.greedyString())
 					.executes(context -> CheckRecipeMenu.openQuery(context.getSource().getPlayerOrException(),
-						StringArgumentType.getString(context, "item")) ? 1 : 0)));
+						StringArgument.getString(context, "item")) ? 1 : 0)));
 		}
 		dispatcher.register(Commands.literal("customitems").executes(context -> browse(context.getSource(), false, null)));
 		dispatcher.register(Commands.literal("cca")
 			.then(Commands.literal("give").requires(Perms.admin())
 				.then(Commands.argument("player", EntityArgument.player())
-					.then(Commands.argument("item", StringArgumentType.word())
-						.suggests((context, builder) -> SharedSuggestionProvider.suggest(CustomItems.all().stream().map(CustomItem::id), builder))
-						.executes(context -> give(context.getSource(), EntityArgument.getPlayer(context, "player"), StringArgumentType.getString(context, "item"), 1))
-						.then(Commands.argument("count", IntegerArgumentType.integer(1, 2304))
+					.then(Commands.argument("item", StringArgument.word())
+						.suggests(SuggestionProviders.serverOnly((server, context, builder) -> SuggestionContext.suggest(CustomItems.all().stream().map(CustomItem::id), builder)))
+						.executes(context -> give(context.getSource(), EntityArgument.getPlayer(context, "player"), StringArgument.getString(context, "item"), 1))
+						.then(Commands.argument("count", IntegerArgument.integer(1, 2304))
 							.executes(context -> give(context.getSource(), EntityArgument.getPlayer(context, "player"),
-								StringArgumentType.getString(context, "item"), IntegerArgumentType.getInteger(context, "count"))))))));
+								StringArgument.getString(context, "item"), IntegerArgument.getInteger(context, "count"))))))));
 	}
 
 	private static int browse(CommandSourceStack source, boolean recipesOnly, String search) throws CommandSyntaxException {

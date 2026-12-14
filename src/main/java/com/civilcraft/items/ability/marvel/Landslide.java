@@ -44,7 +44,7 @@ public final class Landslide {
 			Erupt.spikes(level, origin.add(flat.scale(LENGTH * i / HEAPS)), 1.2 + 0.3 * i, 3 + i, Blocks.MOSSY_COBBLESTONE.defaultBlockState(), Erupt.Options.DEFAULT);
 		}
 		Sfx.play(level, origin, SoundEvents.ANVIL_LAND, 1.0f, 0.5f);
-		Sfx.play(level, end, SoundEvents.STONE_BREAK, 1.5f, 0.6f);
+		Sfx.play(level, end, SoundEvents.STONE.breakSound().orElseThrow().value(), 1.5f, 0.6f);
 		double base = Damage.meleeBase(player);
 		Vec3 lift = new Vec3(0, 0.5, 0);
 		for (LivingEntity enemy : Gear.along(player, origin.add(lift), end.add(lift), WIDTH)) {

@@ -22,8 +22,6 @@ import com.civilcraft.slayer.SlayerFamily;
 import com.civilcraft.slayer.Slayers;
 import com.civilcraft.world.miscopy.Miscopy;
 import com.civilcraft.world.tunnel.Tunnel;
-import com.mojang.brigadier.arguments.IntegerArgumentType;
-import com.mojang.brigadier.arguments.StringArgumentType;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -41,13 +39,19 @@ import java.util.concurrent.atomic.AtomicLong;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.fabricmc.fabric.api.entity.event.v1.ServerPlayerEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
+import net.fabricmc.fabric.api.permission.v1.PermissionContext;
+import net.fabricmc.fabric.api.permission.v1.PermissionPredicates;
 import net.minecraft.ChatFormatting;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
-import net.minecraft.commands.SharedSuggestionProvider;
+import net.minecraft.commands.arguments.IntegerArgument;
+import net.minecraft.commands.arguments.StringArgument;
+import net.minecraft.commands.suggestions.SuggestionContext;
+import net.minecraft.commands.suggestions.SuggestionProviders;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.server.permissions.PermissionLevel;
 import net.minecraft.world.item.ItemStack;
 
 /** {@code /ai <message>} talks to M.I.C.A, {@code /drius <message>} to Drius, {@code /ai tips on|off} switches the tips, {@code /ai forget} clears what she remembers of your talks, {@code /ai remember <text>}, {@code /ai notes} and {@code /ai forget <number|all>} keep, list and drop short notes, {@code /ai do <move>} asks her for one of her movements,{@code /ai body on|off|stay} says whether she may stand beside you, {@code /ai voice on|off} switches the sounds she makes as she speaks, {@code /ai ui on|off} switches the player's display, {@code /ai wake} and {@code /ai sleep} wake her and let her rest, {@code /ai turn} has her turn round, {@code /ai home} asks her the way to the nearest town or the Capitol, {@code /ai power} says how much charge she has, {@code /ai bond} shows how close the two of you are, {@code /ai look} opens her wardrobe, {@code /cca ai} is for admins (see {@link AiAdmin}). */
@@ -106,17 +110,17 @@ final class AiCommand {
 			Assistant.SAID.forget(who);
 		});
 		CommandRegistrationCallback.EVENT.register((dispatcher, buildContext, selection) -> {
-			dispatcher.register(Commands.literal("ai").requires(source -> {
+			dispatcher.register(Commands.literal("ai").requires(PermissionPredicates.custom(source -> {
 				// Locked she is not offered at all, except to a player who unlocked her with the code.
-				if (source.getPlayer() != null && !Rest.awake(source.getPlayer())) {
+				if (!Rest.offered(source)) {
 					return false;
 				}
 				// Anything typed to her counts as speaking to her, so a quiet M.I.C.A still answers it.
-				if (source.getPlayer() != null) {
-					Assistant.touched(source.getPlayer());
+				if (source.orElse(PermissionContext.ENTITY, null) instanceof ServerPlayer player) {
+					Assistant.touched(player);
 				}
 				return true;
-			})
+			}, true))
 				.executes(context -> {
 					Assistant.say(context.getSource().getPlayerOrException(), "Ask me anything. Try /ai how do bounties work.");
 					return 1;
@@ -126,14 +130,14 @@ final class AiCommand {
 					.then(Commands.literal("off").executes(context -> tips(context.getSource().getPlayerOrException(), false))))
 				.then(Commands.literal("forget").executes(context -> forget(context.getSource().getPlayerOrException()))
 					.then(Commands.literal("all").executes(context -> unnote(context.getSource().getPlayerOrException(), 0)))
-					.then(Commands.argument("number", IntegerArgumentType.integer(1, AssistantData.NOTES_KEPT))
-						.executes(context -> unnote(context.getSource().getPlayerOrException(), IntegerArgumentType.getInteger(context, "number")))))
-				.then(Commands.literal("remember").then(Commands.argument("note", StringArgumentType.greedyString())
-					.executes(context -> remember(context.getSource().getPlayerOrException(), StringArgumentType.getString(context, "note")))))
+					.then(Commands.argument("number", IntegerArgument.integer(1, AssistantData.NOTES_KEPT))
+						.executes(context -> unnote(context.getSource().getPlayerOrException(), IntegerArgument.getInteger(context, "number")))))
+				.then(Commands.literal("remember").then(Commands.argument("note", StringArgument.greedyString())
+					.executes(context -> remember(context.getSource().getPlayerOrException(), StringArgument.getString(context, "note")))))
 				.then(Commands.literal("notes").executes(context -> notes(context.getSource().getPlayerOrException())))
-				.then(Commands.literal("do").then(Commands.argument("move", StringArgumentType.word())
-					.suggests((context, builder) -> SharedSuggestionProvider.suggest(Moves.ALL.keySet(), builder))
-					.executes(context -> move(context.getSource().getPlayerOrException(), StringArgumentType.getString(context, "move")))))
+				.then(Commands.literal("do").then(Commands.argument("move", StringArgument.word())
+					.suggests(SuggestionProviders.serverOnly((server, context, builder) -> SuggestionContext.suggest(Moves.ALL.keySet(), builder)))
+					.executes(context -> move(context.getSource().getPlayerOrException(), StringArgument.getString(context, "move")))))
 				.then(Commands.literal("body")
 					.then(Commands.literal("on").executes(context -> body(context.getSource().getPlayerOrException(), Stage.ON)))
 					.then(Commands.literal("off").executes(context -> body(context.getSource().getPlayerOrException(), Stage.OFF)))
@@ -143,25 +147,25 @@ final class AiCommand {
 					Presence.open(context.getSource().getPlayerOrException());
 					return 1;
 				}))
-				.then(Commands.literal("size").then(Commands.argument("percent", IntegerArgumentType.integer(Presence.SMALLEST, Presence.BIGGEST))
-					.executes(context -> Presence.size(context.getSource().getPlayerOrException(), IntegerArgumentType.getInteger(context, "percent")))))
+				.then(Commands.literal("size").then(Commands.argument("percent", IntegerArgument.integer(Presence.SMALLEST, Presence.BIGGEST))
+					.executes(context -> Presence.size(context.getSource().getPlayerOrException(), IntegerArgument.getInteger(context, "percent")))))
 				.then(Commands.literal("ui")
 					.then(Commands.literal("on").executes(context -> ui(context.getSource().getPlayerOrException(), true)))
 					.then(Commands.literal("off").executes(context -> ui(context.getSource().getPlayerOrException(), false))))
 				.then(Commands.literal("name").executes(context -> rename(context.getSource().getPlayerOrException(), ""))
-					.then(Commands.argument("name", StringArgumentType.greedyString())
-						.executes(context -> rename(context.getSource().getPlayerOrException(), StringArgumentType.getString(context, "name")))))
+					.then(Commands.argument("name", StringArgument.greedyString())
+						.executes(context -> rename(context.getSource().getPlayerOrException(), StringArgument.getString(context, "name")))))
 				.then(Commands.literal("callme").executes(context -> callMe(context.getSource().getPlayerOrException(), ""))
-					.then(Commands.argument("name", StringArgumentType.greedyString())
-						.executes(context -> callMe(context.getSource().getPlayerOrException(), StringArgumentType.getString(context, "name")))))
+					.then(Commands.argument("name", StringArgument.greedyString())
+						.executes(context -> callMe(context.getSource().getPlayerOrException(), StringArgument.getString(context, "name")))))
 				.then(Commands.literal("speak").executes(context -> speakAs(context.getSource().getPlayerOrException(), null))
-					.then(Commands.argument("style", StringArgumentType.word())
-						.suggests((context, builder) -> {
+					.then(Commands.argument("style", StringArgument.word())
+						.suggests(SuggestionProviders.serverOnly((server, context, builder) -> {
 							List<String> styles = new ArrayList<>(Personality.names());
 							styles.add("reset");
-							return SharedSuggestionProvider.suggest(styles, builder);
-						})
-						.executes(context -> speakAs(context.getSource().getPlayerOrException(), StringArgumentType.getString(context, "style")))))
+							return SuggestionContext.suggest(styles, builder);
+						}))
+						.executes(context -> speakAs(context.getSource().getPlayerOrException(), StringArgument.getString(context, "style")))))
 				.then(Commands.literal("turn").executes(context -> turn(context.getSource().getPlayerOrException())))
 				.then(Commands.literal("home").executes(context -> WayHome.ask(context.getSource().getPlayerOrException())))
 				.then(Commands.literal("wake").executes(context -> wake(context.getSource().getPlayerOrException())))
@@ -176,26 +180,26 @@ final class AiCommand {
 						Wardrobe.open(context.getSource().getPlayerOrException());
 						return 1;
 					})
-					.then(Commands.literal("hair").then(Commands.argument("colour", StringArgumentType.greedyString())
-						.executes(context -> Wardrobe.colour(context.getSource().getPlayerOrException(), true, StringArgumentType.getString(context, "colour")))))
-					.then(Commands.literal("eyes").then(Commands.argument("colour", StringArgumentType.greedyString())
-						.executes(context -> Wardrobe.colour(context.getSource().getPlayerOrException(), false, StringArgumentType.getString(context, "colour"))))))
-				.then(Commands.argument("message", StringArgumentType.greedyString()).executes(context -> {
-					ask(context.getSource().getPlayerOrException(), Persona.MICA, StringArgumentType.getString(context, "message"));
+					.then(Commands.literal("hair").then(Commands.argument("colour", StringArgument.greedyString())
+						.executes(context -> Wardrobe.colour(context.getSource().getPlayerOrException(), true, StringArgument.getString(context, "colour")))))
+					.then(Commands.literal("eyes").then(Commands.argument("colour", StringArgument.greedyString())
+						.executes(context -> Wardrobe.colour(context.getSource().getPlayerOrException(), false, StringArgument.getString(context, "colour"))))))
+				.then(Commands.argument("message", StringArgument.greedyString()).executes(context -> {
+					ask(context.getSource().getPlayerOrException(), Persona.MICA, StringArgument.getString(context, "message"));
 					return 1;
 				})));
 			dispatcher.register(Commands.literal("drius")
-				.requires(source -> source.getPlayer() == null || Rest.awake(source.getPlayer()))
+				.requires(Rest.offered())
 				.executes(context -> {
 					ServerPlayer player = context.getSource().getPlayerOrException();
 					player.sendSystemMessage(Txt.of(Assistant.driusAvailable(player) ? Persona.DRIUS.prefix() + "State your query, wearer." : NOT_INSTALLED));
 					return 1;
 				})
-				.then(Commands.argument("message", StringArgumentType.greedyString()).executes(context -> {
-					ask(context.getSource().getPlayerOrException(), Persona.DRIUS, StringArgumentType.getString(context, "message"));
+				.then(Commands.argument("message", StringArgument.greedyString()).executes(context -> {
+					ask(context.getSource().getPlayerOrException(), Persona.DRIUS, StringArgument.getString(context, "message"));
 					return 1;
 				})));
-			dispatcher.register(Commands.literal("cca").then(Commands.literal("ai").requires(Perms.admin().and(source -> source.getPlayer() == null || Rest.awake(source.getPlayer())))
+			dispatcher.register(Commands.literal("cca").then(Commands.literal("ai").requires(PermissionPredicates.custom(source -> source.permissionLevel().isEqualOrHigherThan(PermissionLevel.GAMEMASTERS) && Rest.offered(source), false))
 				.then(Commands.literal("status").executes(context -> status(context.getSource())))
 				.then(AiAdmin.wardrobe())
 				.then(AiAdmin.dress())
@@ -204,8 +208,8 @@ final class AiCommand {
 				.then(AiAdmin.skirtLift())
 				.then(AiAdmin.persona())
 				.then(Jailbreak.admin())
-				.then(Commands.literal("test").then(Commands.argument("text", StringArgumentType.greedyString())
-					.executes(context -> test(context.getSource(), StringArgumentType.getString(context, "text")))))));
+				.then(Commands.literal("test").then(Commands.argument("text", StringArgument.greedyString())
+					.executes(context -> test(context.getSource(), StringArgument.getString(context, "text")))))));
 		});
 	}
 

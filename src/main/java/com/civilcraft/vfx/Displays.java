@@ -1,5 +1,6 @@
 package com.civilcraft.vfx;
 
+import com.civilcraft.core.text.DyeRgb;
 import com.mojang.math.Transformation;
 import eu.pb4.polymer.virtualentity.api.elements.BlockDisplayElement;
 import eu.pb4.polymer.virtualentity.api.elements.DisplayElement;
@@ -133,7 +134,7 @@ public final class Displays {
 		int best = 0;
 		long bestDist = Long.MAX_VALUE;
 		for (int i = 0; i < dyes.length; i++) {
-			int c = dyes[i].getTextureDiffuseColor();
+			int c = DyeRgb.diffuse(dyes[i]);
 			long dr = ((rgb >> 16) & 255) - ((c >> 16) & 255);
 			long dg = ((rgb >> 8) & 255) - ((c >> 8) & 255);
 			long db = (rgb & 255) - (c & 255);

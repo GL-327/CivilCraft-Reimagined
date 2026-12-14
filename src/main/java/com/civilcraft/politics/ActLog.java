@@ -23,6 +23,11 @@ public final class ActLog {
 		broadcaster.accept(text);
 	}
 
+	/** Tells the server without writing to the record: for reminders that would only crowd it out. */
+	public static void notice(String text) {
+		broadcaster.accept(text);
+	}
+
 	public static void log(String text) {
 		State s = Government.state();
 		Entry entry = new Entry();

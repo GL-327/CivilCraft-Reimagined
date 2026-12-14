@@ -93,7 +93,7 @@ final class PartyMenu extends Menu {
 		set(16, Icon.of(Items.ENCHANTED_BOOK).name("&6Party perk").lore(party.perk == null ? "&7None chosen" : "&f" + party.perk.label + " &7: " + party.perk.description,
 			"&7Upkeep &6" + Txt.num(PartyPerk.UPKEEP) + " &7a day from the fund", "&7Doubled while a member is Chair", leader ? "&eClick to choose" : "&7The leader chooses"),
 			() -> new PerkPick(player).open());
-		set(22, Icon.of(Items.BARRIER).name("&cLeave the party").lore("&7You cannot join another for 3 days"),
+		set(22, Icon.gui("cancel").name("&cLeave the party").lore("&7You cannot join another for 3 days"),
 			() -> Confirm.ask(player, "&8Leave " + party.name, Icon.of(Items.BARRIER).name("&cLeave " + party.name), () -> {
 				Politics.tell(player, Parties.leave(me, Government.now()), "You left the party.");
 				open();
@@ -158,8 +158,8 @@ final class PartyMenu extends Menu {
 				.filter(p -> p != player && p.distanceToSqr(player) <= FOUNDER_RANGE * FOUNDER_RANGE && Parties.of(p.getUUID()) == null)
 				.map(p -> (ServerPlayer) p).toList();
 			Set<UUID> picked = new LinkedHashSet<>();
-			PlayerPicker.select(player, "&8Two founders within " + (int) FOUNDER_RANGE + " blocks", nearby, picked,
-				Icon.of(Items.CONCRETE.lime()).name("&aSend the request").lore("&7Both must accept within 2 minutes"), () -> {
+			PlayerPicker.select(player, "&8Founders within " + (int) FOUNDER_RANGE + " blocks", nearby, picked,
+				Icon.gui("confirm").name("&aSend the request").lore("&7Both must accept within 2 minutes"), () -> {
 					String problem = Parties.startFounding(player.getUUID(), name, colour, picked, Government.now());
 					if (!Politics.tell(player, problem, "Request sent. The party is registered once both accept.")) {
 						return;

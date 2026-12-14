@@ -1,6 +1,6 @@
 # CivilCraft Reimagined
 
-A server-side Fabric mod for Minecraft 26.3: an economy, a government and RPG progression for one small survival server (30–40 players, normal terrain). Vanilla clients join with no mods; the server sends a resource pack.
+A server-side Fabric mod for Minecraft 26.4: an economy, a government and RPG progression for one small survival server (30–40 players, normal terrain). Vanilla clients join with no mods; the server sends a resource pack.
 
 ## Setting
 
@@ -56,7 +56,7 @@ Nothing a player types can make either of them give items or run commands. They 
 ## Requirements
 
 - Java 25
-- Fabric Loader 0.20.1+ and Fabric API for 26.3
+- Fabric Loader 0.20.1+ and Fabric API for 26.4
 - Polymer and sgui are bundled in the jar
 
 ## Installing on a server

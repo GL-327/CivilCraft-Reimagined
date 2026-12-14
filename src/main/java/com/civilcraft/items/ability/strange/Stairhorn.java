@@ -119,7 +119,7 @@ public final class Stairhorn {
 			Fx.ring(level, at, NEAR, Strange.ICE, 16, "ring_cracked");
 			Fx.shards(level, at, 1.8, Strange.ICE, 12, 16);
 			Fx.burst(level, at.add(0, 1, 0), 2.2, Strange.TEAL, 8, 18, "frame_corners");
-			Sfx.play(level, at, SoundEvents.GLASS_BREAK, 1.4f, 0.8f);
+			Sfx.play(level, at, SoundEvents.GLASS.breakSound().orElseThrow().value(), 1.4f, 0.8f);
 		});
 		return true;
 	}

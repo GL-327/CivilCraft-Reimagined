@@ -1,6 +1,8 @@
 package com.civilcraft.items;
 
 import com.civilcraft.core.text.Txt;
+import com.civilcraft.core.text.Wrap;
+import com.civilcraft.items.gate.Gate;
 import com.civilcraft.stats.Stat;
 import com.civilcraft.stats.StatMap;
 import com.civilcraft.stats.damage.CombatMath;
@@ -75,7 +77,7 @@ public final class Tooltips {
 
 	/** Everything below the name, for a viewer who may be null (then no set pieces count as worn). */
 	public static List<Component> lines(ItemStack stack, @Nullable ServerPlayer viewer) {
-		return lines(stack, viewer, viewer == null ? slot -> ItemStack.EMPTY : viewer::getItemBySlot);
+		return lines(stack, viewer, viewer == null ? slot -> ItemStack.EMPTY : Gate.usable(viewer));
 	}
 
 	static List<Component> lines(ItemStack stack, @Nullable ServerPlayer viewer, Function<EquipmentSlot, ItemStack> worn) {
@@ -95,7 +97,10 @@ public final class Tooltips {
 				out.add(Txt.of("&dAccessory Bag (/bag): &7Right-click to open, Sneak+Right-click to equip."));
 			}
 		}));
-		sections.add(new Entry(FOOTER, (s, i, v, out) -> out.add(i.rarity(upgraded).paint(i.rarity(upgraded).label() + " " + i.kind().footer(), true))));
+		sections.add(new Entry(FOOTER, (s, i, v, out) -> {
+			Gate.lines(i, v).forEach(line -> out.add(Txt.of(line)));
+			out.add(i.rarity(upgraded).paint(i.rarity(upgraded).label() + " " + i.kind().footer(), true));
+		}));
 		sections.add(new Entry(TAG, (s, i, v, out) -> {
 			String tag = ItemTags.line(i, upgraded);
 			if (tag != null) {

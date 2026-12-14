@@ -310,8 +310,7 @@ public final class FastTravel {
 					}
 				});
 			} else {
-				set(12, Icon.of(Items.DYE.gray()).name("&7Settlement Warp")
-					.lore("&8Join or found a settlement (/claim)", "&8to unlock a free town warp."));
+				locked(12, "Settlement Warp", "&8Join or found a settlement (/claim)", "&8to unlock a free town warp.");
 			}
 
 			var respawn = player.getRespawnConfig();
@@ -353,7 +352,7 @@ public final class FastTravel {
 						warp(player, ow, tx + 0.5, ty, tz + 0.5, "&a" + ring.name());
 					});
 				} else {
-					set(ringSlots[i], Icon.of(Items.BARRIER).name("&8" + ring.name() + " (Locked)")
+					set(ringSlots[i], Icon.gui("locked").name("&8" + ring.name() + " (Locked)")
 						.lore("&7Travel into &f" + ring.name() + " &7once on foot", "&7to unlock this fast travel beacon."));
 				}
 			}

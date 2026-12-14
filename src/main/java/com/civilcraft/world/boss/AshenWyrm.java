@@ -413,7 +413,7 @@ final class AshenWyrm extends WorldBossFight {
 							Vec3 end = from.add(Kit.rotate(direction, Math.toRadians(ray * 14)).scale(BREATH_RANGE)).add(0, 0.5, 0);
 							Sfx.line(level, mouth, end, ParticleTypes.FLAME, 1.0);
 						}
-						Sfx.play(level, from, SoundEvents.BLAZE_SHOOT, 2f, 0.6f);
+						Sfx.play(level, from, SoundEvents.BLAZE_SHOOT.value(), 2f, 0.6f);
 					});
 				}
 			});

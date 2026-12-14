@@ -34,7 +34,7 @@ final class StoresMenu extends Menu {
 			set(i < 5 ? first[i] : second[i - 5], shelf(category), () -> new ShopMenu(player, category).open());
 		}
 		int[] actions = Layout.row(3, 4);
-		set(actions[0], Icon.of(Items.SPYGLASS).name("&eEvery shelf").lore("&7All goods in one list,", "&7with search."), () -> new ShopMenu(player, null).open());
+		button(actions[0], Icon.gui("search").name("&eEvery shelf").lore("&7All goods in one list,", "&7with search."), () -> new ShopMenu(player, null).open());
 		set(actions[1], Icon.of(Items.HOPPER).name("&aHand in goods").lore("&7Put goods in a crate", "&7and sell them in one go.", "&8Also /sell"), () -> SellMenu.open(player));
 		set(actions[2], Icon.of(Items.CLOCK).name("&eRecent sales").lore("&7Take back something you sold", "&7for what you were paid.", "&8Also /sell recent"), () -> RecentSalesMenu.open(player));
 		set(actions[3], Icon.of(Items.REDSTONE_LAMP).name("&dChip tweaks").lore("&7Small changes to your chip", "&7that last until you fall."), () -> new ChipMenu(player).open());

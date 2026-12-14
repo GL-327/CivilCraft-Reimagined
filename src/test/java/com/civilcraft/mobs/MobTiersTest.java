@@ -1,8 +1,6 @@
 package com.civilcraft.mobs;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.List;
@@ -34,12 +32,12 @@ class MobTiersTest {
 	}
 
 	@Test
-	void glowStartsAtWarlord() {
+	void motesStartAtWarlord() {
 		for (int t = 0; t < 6; t++) {
-			assertNull(MobTiers.tier(t).glow());
+			assertEquals(-1, MobTiers.tier(t).motes());
 		}
 		for (int t = 6; t <= MobTiers.MAX; t++) {
-			assertNotNull(MobTiers.tier(t).glow());
+			assertTrue(MobTiers.tier(t).motes() >= 0);
 		}
 	}
 

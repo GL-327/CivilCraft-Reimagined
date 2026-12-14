@@ -16,7 +16,6 @@ import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.attributes.DefaultAttributes;
 import net.minecraft.world.entity.ai.goal.Goal;
-import net.minecraft.world.scores.TeamColor;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -50,7 +49,7 @@ public final class MobType {
 	private double speed = 1;
 	private double scale = 1;
 	private final Map<EquipmentSlot, String> equipment = new EnumMap<>(EquipmentSlot.class);
-	private @Nullable TeamColor glow;
+	private int motes = -1;
 	private Loot drops = Loot.EMPTY;
 	private int xp;
 	private final List<TickHook> ticks = new ArrayList<>();
@@ -129,8 +128,12 @@ public final class MobType {
 		return this;
 	}
 
-	public MobType glow(TeamColor colour) {
-		this.glow = colour;
+	/**
+	 * A few specks in this colour (see {@link Motes}) drift off the mob, so it reads as out of the ordinary.
+	 * Unlike an outline they stop at a wall.
+	 */
+	public MobType motes(int rgb) {
+		this.motes = rgb;
 		return this;
 	}
 
@@ -213,8 +216,9 @@ public final class MobType {
 		return Collections.unmodifiableMap(equipment);
 	}
 
-	public @Nullable TeamColor glow() {
-		return glow;
+	/** The colour of its motes, or -1 for none. */
+	public int motes() {
+		return motes;
 	}
 
 	public Loot drops() {

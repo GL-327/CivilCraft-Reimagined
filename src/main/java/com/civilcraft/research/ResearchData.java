@@ -1,6 +1,8 @@
 package com.civilcraft.research;
 
+import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
+import java.util.Map;
 import java.util.Set;
 
 /** Per-player unlocked Research Tree nodes, saved inside the player profile. */
@@ -8,4 +10,6 @@ public final class ResearchData {
 	public Set<String> unlocked = new LinkedHashSet<>();
 	/** The Supply Lines and Conditioning nodes ({@link ResearchPerks}) this player has. */
 	public Set<String> perks = new LinkedHashSet<>();
+	/** What this player has handed in towards a need and not yet used: "node|item" to a count. See {@link HandIns}. */
+	public Map<String, Integer> handedIn = new LinkedHashMap<>();
 }

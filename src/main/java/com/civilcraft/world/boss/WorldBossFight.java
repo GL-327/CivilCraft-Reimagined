@@ -92,6 +92,12 @@ public abstract class WorldBossFight extends BossFight {
 		});
 	}
 
+	/** Starts the fight. A boss that needs something first answers with one plain line when it cannot, and nothing has started. */
+	public @Nullable String launch() {
+		start();
+		return null;
+	}
+
 	/** Puts the boss's body displays on it, once it has spawned. */
 	protected abstract void dress();
 

@@ -4,7 +4,7 @@ The weapons and tools are 3D models (tools/models_pattern.py). The darkest iron 
 import colorsys
 
 from flat import icon
-from pattern_mats import MATS, block, vanilla
+from pattern_mats import MATS, STAMP, accent, block, vanilla
 
 PIECES = ('helmet', 'chestplate', 'leggings', 'boots')
 METAL = 'ABCDEF'
@@ -52,10 +52,67 @@ def _metal(name):
 
 TEMPLATES = {piece: _template(piece) for piece in PIECES}
 
+
+def _pieces(rows):
+    """The separate drawn parts of an icon (a pair of boots is two), as lists of (x, y)."""
+    seen, parts = set(), []
+    for y0, row in enumerate(rows):
+        for x0, char in enumerate(row):
+            if char == '.' or (x0, y0) in seen:
+                continue
+            todo, part = [(x0, y0)], []
+            seen.add((x0, y0))
+            while todo:
+                x, y = todo.pop()
+                part.append((x, y))
+                for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+                    a, b = x + dx, y + dy
+                    if 0 <= a < 16 and 0 <= b < 16 and rows[b][a] != '.' and (a, b) not in seen:
+                        seen.add((a, b))
+                        todo.append((a, b))
+            parts.append(part)
+    return [part for part in parts if len(part) > 12]
+
+
+def _stamped(rows, name):
+    """The set's stamp pressed into the metal at the middle of each part, a glyph on one set and its negative on the next, in an accent colour that stands off the metal."""
+    glyph, negative = STAMP[name]
+    glyph = glyph.split('|')
+    out = [list(row) for row in rows]
+    for part in _pieces(rows):
+        cx = round(sum(p[0] for p in part) / len(part))
+        cy = round(sum(p[1] for p in part) / len(part))
+        for gy in range(7):
+            for gx in range(7):
+                # The 5 by 5 glyph stretched to 7 by 7, so a stamp covers most of a chestplate.
+                cell = glyph[gy * 5 // 7][gx * 5 // 7]
+                x, y = cx + gx - 3, cy + gy - 3
+                if (cell == '#') != negative and 0 <= x < 16 and 0 <= y < 16 and rows[y][x] in 'ABCDE':
+                    out[y][x] = 'S'
+    return [''.join(row) for row in out]
+
+
+def _grained(rows, grid):
+    """The piece with the material's own block grain pressed into its metal: each metal pixel moves up or down the ramp by how
+    bright the block is at that spot, so bone shows streaks, hay straw and quartz a faint cloud, and no two sets share a drawing."""
+    out = []
+    for y, row in enumerate(rows):
+        line = ''
+        for x, char in enumerate(row):
+            if char in 'ABCDE':
+                line += METAL[max(0, min(4, 'ABCDE'.index(char) + grid[y][x] - 2))]
+            else:
+                line += char
+        out.append(line)
+    return out
+
+
 for _name in MATS:
     _metal_tones = ','.join(_metal(_name))
+    _grid = block(_name)[1]
     for _piece, (_rows, _woods) in TEMPLATES.items():
-        _spec = METAL + '=' + _metal_tones
+        _rows = _stamped(_grained(_rows, _grid), _name)
+        _spec = METAL + '=' + _metal_tones + ' S=' + accent(_name)
         if _woods:
             _spec += ' ' + WOOD[:len(_woods)] + '=' + ','.join(_woods)
         icon(_name + '_' + _piece, _spec, _rows)

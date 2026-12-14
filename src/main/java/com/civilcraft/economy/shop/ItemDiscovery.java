@@ -13,8 +13,11 @@ import com.civilcraft.gather.Gathering;
 import com.civilcraft.items.Crafted;
 import com.civilcraft.items.CustomItem;
 import com.civilcraft.items.CustomItems;
-import com.civilcraft.items.Source;
+import com.civilcraft.items.Recipe;
+import com.civilcraft.items.Recipes;
 import com.civilcraft.mobs.Loot;
+import com.civilcraft.research.ResearchPerk;
+import com.civilcraft.research.ResearchPerks;
 import com.civilcraft.vfx.Sfx;
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -106,6 +109,66 @@ public final class ItemDiscovery {
 	/** True when the player has made or found at least 1 of this item (or it is exempt, like the Cornerstone). */
 	public static boolean canBuy(ServerPlayer player, String id) {
 		return isDiscovered(player, id) || isStackUnlocked(player, id);
+	}
+
+	/** True for the mod's enchanted (compressed) materials, the bulk goods the shop opens up one player at a time. */
+	public static boolean isEnchanted(String id) {
+		return id.startsWith("enchanted_") && CustomItems.find(id) != null;
+	}
+
+	/**
+	 * Why this player cannot buy the item from the stores right now, or null when they can. Blocks are never sold. An
+	 * enchanted material needs one made or found by this player and, where the research tree has a node for it, that node
+	 * done (the tree is shared by team). Anything else needs one made or found, or its Supply Line. The menus read this
+	 * to say why a shelf is locked and {@link Shop#buy} asks it again, so a click that skips the menu gets nowhere.
+	 */
+	public static @Nullable String lock(ServerPlayer player, String id) {
+		if (ShopCatalog.isBlock(id)) {
+			return "The stores do not sell blocks.";
+		}
+		String name = Selling.name(id);
+		if (isEnchanted(id)) {
+			if (!isDiscovered(player, id)) {
+				return "Make or find 1 " + name + " first.";
+			}
+			ResearchPerk node = ResearchPerks.supplyFor(id);
+			return node == null || ResearchPerks.owned(player, node) ? null : "Research " + node.name() + " first.";
+		}
+		return canBuy(player, id) ? null : "Make or find 1 " + name + " first to unlock buying it!";
+	}
+
+	/** One shelf row for every enchanted material, priced as a Supply Line good, in the shelf of the raw goods it is made from. */
+	public static List<Entry> enchantedEntries() {
+		List<Entry> entries = new ArrayList<>();
+		for (CustomItem item : CustomItems.all()) {
+			String id = item.id();
+			if (isEnchanted(id) && Shop.sellPrice(id) > 0) {
+				entries.add(new Entry(shelfOf(id), id, Shop.sellPrice(id), stackUnlockBuyPrice(id), 1));
+			}
+		}
+		return entries;
+	}
+
+	private static ShopCatalog.Category shelfOf(String id) {
+		for (Recipe recipe : Recipes.byResult(id)) {
+			for (Recipe.Ingredient ingredient : recipe.ingredients()) {
+				Entry raw = ShopCatalog.find(ingredient.id());
+				if (raw != null) {
+					return raw.category();
+				}
+			}
+		}
+		return ShopCatalog.Category.BUILDING;
+	}
+
+	/** Buys enchanted material at its Supply Line price, once {@link #lock} lets this player. */
+	public static Shop.Bought buyEnchanted(ServerPlayer player, String id, int count) {
+		String why = lock(player, id);
+		long unit = isEnchanted(id) ? stackUnlockBuyPrice(id) : 0;
+		if (why != null || unit <= 0) {
+			return new Shop.Bought(0, 0, why != null ? why : "The stores do not sell that.");
+		}
+		return Shop.buy(player, new Entry(shelfOf(id), id, Shop.sellPrice(id), unit, 1), count);
 	}
 
 	public static boolean isStackUnlocked(ServerPlayer player, String id) {

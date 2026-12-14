@@ -85,7 +85,7 @@ public final class Stamp {
 		Fx.burst(level, at, 1.4, Dais.RED, 12, 18, "shard");
 		Fx.ring(level, attacker.position(), 2.6, Dais.RED, 14, "ring_cracked");
 		Fx.slash(level, at, attacker.getYRot(), 0, 2.4, Dais.PAPER, 8, "slash_cross");
-		Sfx.play(level, at, SoundEvents.ANVIL_PLACE, 0.8f, 1.9f);
+		Sfx.play(level, at, SoundEvents.ANVIL.placeSound().orElseThrow().value(), 0.8f, 1.9f);
 		ServerPlayer owner = Tasks.server().getPlayerList().getPlayer(mark.owner());
 		if (owner != null && attacker.isAlive()) {
 			double cap = MOST_RETURN * Damage.meleeBase(owner);

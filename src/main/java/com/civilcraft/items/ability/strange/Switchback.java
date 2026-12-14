@@ -73,7 +73,7 @@ public final class Switchback {
 		net.at(THROW + 1, () -> net.tween(cloth, Xf.at(mid.subtract(tip).add(0, 0.15, 0)).rotY(260).rotX(90).scale(spread), 6));
 		net.at(THROW + 8 + TANGLE - 12, () -> net.tween(cloth, Xf.at(mid.subtract(tip).add(0, 0.15, 0)).rotY(300).rotX(90).scale(spread * 0.55f), 12));
 		net.lifetime(THROW + 8 + TANGLE + 2).start();
-		Sfx.play(level, tip, SoundEvents.WOOL_PLACE, 1.2f, 0.6f);
+		Sfx.play(level, tip, SoundEvents.WOOL.placeSound().orElseThrow().value(), 1.2f, 0.6f);
 		Fx.beam(level, tip, mid.add(0, 1, 0), Strange.BONE, 6);
 
 		// Strike: they land in each other's places.
@@ -120,7 +120,7 @@ public final class Switchback {
 				Damage.deal(b, player, Hit.ability(base * TUG, 0).ignoringIFrames());
 			}
 			Fx.burst(level, a.position().add(b.position()).scale(0.5).add(0, 1, 0), 0.7, Strange.AMBER, 3, 10, "net_knot");
-			Sfx.play(level, a.position(), SoundEvents.WOOL_HIT, 0.8f, 0.8f);
+			Sfx.play(level, a.position(), SoundEvents.WOOL.hitSound().orElseThrow().value(), 0.8f, 0.8f);
 		});
 
 		// Aftermath: the net closes and the two are dragged together.
@@ -142,7 +142,7 @@ public final class Switchback {
 			Fx.impact(level, at, 0.9, Strange.AMBER);
 			Fx.ring(level, at, 2.4, Strange.BONE, 14, "net_knot");
 			Fx.burst(level, at.add(0, 1, 0), 1.6, Strange.BONE, 8, 18, "net_knot");
-			Sfx.play(level, at, SoundEvents.CHAIN_BREAK, 1.2f, 0.8f);
+			Sfx.play(level, at, SoundEvents.CHAIN.breakSound().orElseThrow().value(), 1.2f, 0.8f);
 		});
 		return true;
 	}

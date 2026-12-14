@@ -1,6 +1,7 @@
 package com.civilcraft.world.capitol;
 
 import com.civilcraft.core.Perms;
+import com.civilcraft.world.station.Station;
 import com.civilcraft.world.station.StationType;
 import com.civilcraft.world.station.StationTypes;
 import com.civilcraft.world.station.Stations;
@@ -54,6 +55,9 @@ final class CapitolCommand {
 	}
 
 	/** Builds the Capitol Hall if not yet built, then places any remaining admin stations. */
+	/** How far from its ring position the kit will look for ground a station can stand on. */
+	private static final int NUDGE = 3;
+
 	private static int kit(CommandSourceStack source) {
 		ServerLevel level = source.getServer().overworld();
 		if (!Capitol.isBuilt()) {
@@ -85,9 +89,41 @@ final class CapitolCommand {
 		return placed;
 	}
 
-	/** The spot on the ground at the ring position if a station fits there, else null. */
+	/**
+	 * The spot on the ground at the ring position if a station fits there. When a tree, a wall or water is in the way
+	 * it is the nearest spot within {@value #NUDGE} blocks where one fits and no other station stands, else null.
+	 */
 	private static @Nullable BlockPos standable(ServerLevel level, CapitolRing.Spot spot, StationType type) {
-		BlockPos pos = new BlockPos(spot.x(), level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, spot.x(), spot.z()), spot.z());
+		BlockPos best = null;
+		int bestDistance = Integer.MAX_VALUE;
+		for (int dx = -NUDGE; dx <= NUDGE; dx++) {
+			for (int dz = -NUDGE; dz <= NUDGE; dz++) {
+				int distance = dx * dx + dz * dz;
+				if (distance >= bestDistance) {
+					continue;
+				}
+				BlockPos at = standableAt(level, spot.x() + dx, spot.z() + dz, type);
+				if (at != null && (distance == 0 || clearOfStations(level, at))) {
+					best = at;
+					bestDistance = distance;
+				}
+			}
+		}
+		return best;
+	}
+
+	private static boolean clearOfStations(ServerLevel level, BlockPos at) {
+		for (Station station : Stations.all()) {
+			if (station.dimension == level.dimension() && Math.abs(station.pos.getX() - at.getX()) < 2
+				&& Math.abs(station.pos.getZ() - at.getZ()) < 2 && Math.abs(station.pos.getY() - at.getY()) < 3) {
+				return false;
+			}
+		}
+		return true;
+	}
+
+	private static @Nullable BlockPos standableAt(ServerLevel level, int x, int z, StationType type) {
+		BlockPos pos = new BlockPos(x, level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z), z);
 		BlockPos below = pos.below();
 		if (!level.getBlockState(below).isFaceSturdy(level, below, Direction.UP) || !level.getFluidState(below).isEmpty()) {
 			return null;

@@ -90,7 +90,7 @@ public final class Frames {
 		Fx.ring(level, player.position(), 2.8, Dais.GOLD, 14, "ring_double");
 		Fx.burst(level, Dais.chest(player), 1.2, Dais.RED, 8, 16, "shard");
 		Fx.slash(level, Dais.chest(player), player.getYRot(), 0, 2.0, Dais.GOLD, 8, "slash_cross");
-		Sfx.play(level, player.position(), SoundEvents.ANVIL_PLACE, 0.8f, 1.6f);
+		Sfx.play(level, player.position(), SoundEvents.ANVIL.placeSound().orElseThrow().value(), 0.8f, 1.6f);
 		Dais.tell(player, "&7Signed off");
 	}
 

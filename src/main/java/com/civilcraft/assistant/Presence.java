@@ -109,7 +109,7 @@ final class Presence extends Menu {
 				data.chatty = !data.chatty;
 				changed();
 			});
-		set(BACK, Icon.of(Items.ARROW).name("&fBack to her wardrobe"), () -> Wardrobe.open(player));
+		button(BACK, Icon.gui("back").name("&fBack to her wardrobe"), () -> Wardrobe.open(player));
 		fill(Icon.filler());
 	}
 

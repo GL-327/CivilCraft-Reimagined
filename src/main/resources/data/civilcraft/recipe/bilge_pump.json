@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "ABC",
+    "CDC",
+    "EC "
+  ],
+  "key": {
+    "A": "civilcraft:harbour_rope",
+    "B": "civilcraft:cracked_bell",
+    "C": "civilcraft:slack_water",
+    "D": "civilcraft:wrack_line",
+    "E": "minecraft:stick"
+  },
+  "result": {
+    "id": "civilcraft:bilge_pump",
+    "count": 1
+  },
+  "show_notification": false
+}

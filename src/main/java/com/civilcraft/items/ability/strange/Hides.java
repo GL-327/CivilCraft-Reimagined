@@ -68,7 +68,7 @@ public final class Hides {
 			Strange.tell(player, "Pattern: " + NAMES[phase]);
 			Fx.afterimage(player, TINT[phase], 16);
 			Fx.burst(level, Strange.chest(player), 1.1, TINT[phase], 6, 16, "claw_marks");
-			Sfx.play(level, player.position(), SoundEvents.WOOL_PLACE, 0.8f, 0.7f + 0.2f * phase);
+			Sfx.play(level, player.position(), SoundEvents.WOOL.placeSound().orElseThrow().value(), 0.8f, 0.7f + 0.2f * phase);
 		}
 	}
 

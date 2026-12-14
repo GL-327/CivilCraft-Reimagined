@@ -22,7 +22,6 @@ import com.civilcraft.world.station.Station;
 import com.civilcraft.world.station.StationType;
 import com.civilcraft.world.station.StationTypes;
 import com.civilcraft.world.station.Stations;
-import com.mojang.brigadier.arguments.StringArgumentType;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
@@ -31,6 +30,7 @@ import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
+import net.minecraft.commands.arguments.StringArgument;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.Registries;
@@ -77,8 +77,8 @@ final class UndergroundStage implements Underground.Listener {
 					BidMenu.open(c.getSource().getPlayerOrException());
 					return 1;
 				})
-				.then(Commands.argument("amount", StringArgumentType.word()).executes(c -> {
-					OptionalLong amount = TextInput.parseAmount(StringArgumentType.getString(c, "amount"));
+				.then(Commands.argument("amount", StringArgument.word()).executes(c -> {
+					OptionalLong amount = TextInput.parseAmount(StringArgument.getString(c, "amount"));
 					if (amount.isEmpty()) {
 						c.getSource().sendFailure(Component.literal("Enter a whole amount such as 1500, 1.5k or 2m."));
 						return 0;

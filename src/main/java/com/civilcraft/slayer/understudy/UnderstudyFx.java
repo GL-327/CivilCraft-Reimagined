@@ -110,7 +110,7 @@ final class UnderstudyFx {
 		Fx.bolt(level, boss.position().add(-1.2, 0.3, 0), boss.position().add(1.2, BODY, 0.4), SLIT, 8);
 		Fx.bolt(level, boss.position().add(1.2, 0.3, -0.4), boss.position().add(-1.2, BODY, 0), SLIT, 8);
 		play(SoundEvents.ANVIL_LAND, 1f, 1.5f);
-		play(SoundEvents.GLASS_BREAK, 1.2f, 0.8f);
+		play(SoundEvents.GLASS.breakSound().orElseThrow().value(), 1.2f, 0.8f);
 	}
 
 	/** The lesson lands: a pillar of light in the colour of the kind, a burst that suits it and a ring across the floor. */

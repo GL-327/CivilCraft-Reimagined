@@ -58,10 +58,10 @@ public final class PlayerPicker extends PagedMenu<ServerPlayer> {
 	protected void draw() {
 		super.draw();
 		if (onBack != null) {
-			set(45, Icon.of(Items.ARROW).name("&7Back"), onBack);
+			button(45, Icon.gui("back").name("&7Back"), onBack);
 		}
 		if (options.isEmpty()) {
-			set(22, Icon.of(Items.BARRIER).name("&7No eligible players online").lore("&8Players who are online and not in a", "&8settlement will appear here."));
+			locked(22, "No eligible players online", "&8Players who are online and not in a", "&8settlement will appear here.");
 		}
 	}
 }

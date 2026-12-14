@@ -250,7 +250,7 @@ public final class StockMenus {
 			List<NewsItem> news = market.news.stream().filter(n -> n.symbol.equals(listing.symbol())).toList();
 			set(6, Icon.of(Items.PAPER).name("&eLatest news").lore(news.isEmpty() ? "&7Nothing lately" : "&f" + news.get(news.size() - 1).headline));
 			chart(market.history(listing.symbol()));
-			fill(9, 35, Icon.of(Items.STAINED_GLASS_PANE.black()).name("&r"));
+			fill(9, 35, Icon.blank());
 			int[] row = Layout.row(4, PRESETS.length + 1);
 			for (int i = 0; i < PRESETS.length; i++) {
 				int amount = PRESETS[i];

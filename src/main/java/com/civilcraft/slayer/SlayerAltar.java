@@ -95,7 +95,7 @@ final class SlayerAltar {
 		int colour = family.colour();
 		Burst.sphere(level, top.add(0, 0.4, 0), 1.2, Displays.concrete(colour), Burst.Options.DEFAULT);
 		Sfx.helix(level, station.anchor(), 0.6, 3, 2, new DustParticleOptions(colour, 1.6f), 40);
-		Sfx.play(level, top, SoundEvents.BLAZE_SHOOT, 1.5f, 0.6f);
+		Sfx.play(level, top, SoundEvents.BLAZE_SHOOT.value(), 1.5f, 0.6f);
 		Sfx.play(level, top, SoundEvents.BEACON_POWER_SELECT, 1.5f, 1.2f);
 		Beam thread = Beam.sustain(level, top, chest(player), new Beam.Options(colour, 0.1f, 0, true));
 		thread.scene().every(2, () -> thread.aim(top, chest(player)));

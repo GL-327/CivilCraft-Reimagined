@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "civilcraft:peg_brass",
+    "civilcraft:plumb_line"
+  ],
+  "result": {
+    "id": "civilcraft:survey_chain",
+    "count": 1
+  },
+  "show_notification": false
+}

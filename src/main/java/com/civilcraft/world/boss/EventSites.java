@@ -110,7 +110,7 @@ public final class EventSites {
 
 	/** The biome noise at the surface, straight from the generator: no chunk is loaded to answer. */
 	private static Holder<Biome> biomeAt(ServerLevel level, Spot spot) {
-		return level.getUncachedNoiseBiome(spot.x() >> 2, level.getSeaLevel() >> 2, spot.z() >> 2);
+		return level.getUncachedBiome(spot.x(), level.getSeaLevel(), spot.z());
 	}
 
 	/**

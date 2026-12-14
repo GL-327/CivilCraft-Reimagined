@@ -1,13 +1,13 @@
 package com.civilcraft.world.tunnel;
 
 import com.civilcraft.core.Perms;
-import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import java.util.List;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
+import net.minecraft.commands.arguments.IntegerArgument;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -32,9 +32,9 @@ final class TunnelCommand {
 	}
 
 	private static LiteralArgumentBuilder<CommandSourceStack> copy() {
-		return Commands.literal("copy").then(Commands.argument("copy", IntegerArgumentType.integer(1, Depth.HEAVEN)).executes(c -> {
+		return Commands.literal("copy").then(Commands.argument("copy", IntegerArgument.integer(1, Depth.HEAVEN)).executes(c -> {
 			ServerPlayer player = c.getSource().getPlayerOrException();
-			int copy = IntegerArgumentType.getInteger(c, "copy");
+			int copy = IntegerArgument.getInteger(c, "copy");
 			CopyWorlds.send(player, copy, true);
 			c.getSource().sendSuccess(() -> Component.literal(Depth.heaven(copy) ? "Copy 101." : "Copy " + copy + ", fidelity " + Depth.fidelity(copy) + "%."), false);
 			return 1;

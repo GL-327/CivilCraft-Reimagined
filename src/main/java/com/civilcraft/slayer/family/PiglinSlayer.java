@@ -323,7 +323,7 @@ public final class PiglinSlayer {
 					if (!counted[i]) {
 						counted[i] = true;
 						stun(CHEST_STUN_TICKS);
-						Sfx.play(level, chests.get(i).position(), SoundEvents.ANVIL_BREAK, 1.5f, 0.8f);
+						Sfx.play(level, chests.get(i).position(), SoundEvents.ANVIL.breakSound().orElseThrow().value(), 1.5f, 0.8f);
 					}
 				}
 			}

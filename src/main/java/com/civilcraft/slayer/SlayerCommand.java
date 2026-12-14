@@ -3,8 +3,6 @@ package com.civilcraft.slayer;
 import com.civilcraft.core.Perms;
 import com.civilcraft.slayer.understudy.Understudy;
 import com.civilcraft.core.player.Profiles;
-import com.mojang.brigadier.arguments.IntegerArgumentType;
-import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
@@ -14,8 +12,11 @@ import java.util.concurrent.CompletableFuture;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
-import net.minecraft.commands.SharedSuggestionProvider;
 import net.minecraft.commands.arguments.EntityArgument;
+import net.minecraft.commands.arguments.IntegerArgument;
+import net.minecraft.commands.arguments.StringArgument;
+import net.minecraft.commands.suggestions.SuggestionContext;
+import net.minecraft.commands.suggestions.SuggestionProviders;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 
@@ -33,8 +34,8 @@ final class SlayerCommand {
 			dispatcher.register(Commands.literal("cca")
 				.then(Commands.literal("bounty").requires(Perms.admin())
 					.then(Commands.literal("spawn")
-						.then(Commands.argument("family", StringArgumentType.word()).suggests((c, b) -> families(b))
-							.then(Commands.argument("tier", IntegerArgumentType.integer(1, 2)).executes(SlayerCommand::spawn))))
+						.then(Commands.argument("family", StringArgument.word()).suggests(SuggestionProviders.serverOnly((server, c, b) -> families(b)))
+							.then(Commands.argument("tier", IntegerArgument.integer(1, 2)).executes(SlayerCommand::spawn))))
 					.then(Commands.literal("understudy").executes(c -> {
 						Understudy.spawn(c.getSource().getPlayerOrException());
 						return 1;
@@ -42,8 +43,8 @@ final class SlayerCommand {
 					.then(Commands.literal("charge").executes(SlayerCommand::charge))
 					.then(Commands.literal("level")
 						.then(Commands.argument("player", EntityArgument.player())
-							.then(Commands.argument("family", StringArgumentType.word()).suggests((c, b) -> families(b))
-								.then(Commands.argument("level", IntegerArgumentType.integer(0, Levels.MAX)).executes(SlayerCommand::level)))))));
+							.then(Commands.argument("family", StringArgument.word()).suggests(SuggestionProviders.serverOnly((server, c, b) -> families(b)))
+								.then(Commands.argument("level", IntegerArgument.integer(0, Levels.MAX)).executes(SlayerCommand::level)))))));
 		});
 	}
 
@@ -53,11 +54,11 @@ final class SlayerCommand {
 	}
 
 	private static CompletableFuture<Suggestions> families(SuggestionsBuilder builder) {
-		return SharedSuggestionProvider.suggest(Slayers.families().stream().map(SlayerFamily::id).toList(), builder);
+		return SuggestionContext.suggest(Slayers.families().stream().map(SlayerFamily::id).toList(), builder);
 	}
 
 	private static SlayerFamily family(CommandContext<CommandSourceStack> c) throws CommandSyntaxException {
-		SlayerFamily family = Slayers.family(StringArgumentType.getString(c, "family"));
+		SlayerFamily family = Slayers.family(StringArgument.getString(c, "family"));
 		if (family == null) {
 			throw new SimpleCommandExceptionType(Component.literal("No such bounty family.")).create();
 		}
@@ -67,7 +68,7 @@ final class SlayerCommand {
 	private static int spawn(CommandContext<CommandSourceStack> c) throws CommandSyntaxException {
 		ServerPlayer player = c.getSource().getPlayerOrException();
 		SlayerFamily family = family(c);
-		SlayerTier tier = family.tier(IntegerArgumentType.getInteger(c, "tier"));
+		SlayerTier tier = family.tier(IntegerArgument.getInteger(c, "tier"));
 		if (tier == null) {
 			throw new SimpleCommandExceptionType(Component.literal(family.name() + " has no such tier.")).create();
 		}
@@ -87,7 +88,7 @@ final class SlayerCommand {
 	private static int level(CommandContext<CommandSourceStack> c) throws CommandSyntaxException {
 		ServerPlayer target = EntityArgument.getPlayer(c, "player");
 		SlayerFamily family = family(c);
-		int level = IntegerArgumentType.getInteger(c, "level");
+		int level = IntegerArgument.getInteger(c, "level");
 		Slayers.setLevel(target.getUUID(), family, level);
 		Profiles.of(target).markDirty();
 		c.getSource().sendSuccess(() -> Component.literal(target.getPlainTextName() + " is now " + family.name() + " bounty level " + level + "."), true);

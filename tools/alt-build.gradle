@@ -1,0 +1,4 @@
+// Sends build output to build-alt so a server or client running from build/ keeps its classes.
+allprojects {
+    layout.buildDirectory = rootProject.file('build-alt')
+}

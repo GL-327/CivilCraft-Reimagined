@@ -30,10 +30,9 @@ final class RelicCurator {
 			set(11, Icon.of(Items.ECHO_SHARD).name("&dYour bag: " + slots + " slots")
 				.lore("&7Collection tiers: &f" + (tiers == Integer.MAX_VALUE ? "all" : Txt.num(tiers)), "&7Best bounty level: &f" + slayer));
 			if (next == null) {
-				set(15, Icon.of(Items.STAINED_GLASS_PANE.lime()).name("&aYour bag is full size"));
+				set(15, Icon.gui("ready").name("&aYour bag is full size"));
 			} else if (!Slots.unlocked(next, tiers, slayer)) {
-				set(15, Icon.of(Items.STAINED_GLASS_PANE.red()).name("&c" + next.slots() + " slots: not yet")
-					.lore(needs(next)));
+				set(15, Icon.gui("locked").name("&c" + next.slots() + " slots: not yet").lore(needs(next)));
 			} else {
 				set(15, Icon.of(Items.EMERALD).name("&a" + next.slots() + " slots for &6" + Txt.num(next.cost())).lore(needs(next), "&eClick to buy"),
 					() -> Confirm.ask(player, "&8Buy " + next.slots() + " slots", Icon.of(Items.ECHO_SHARD).name("&dBag of " + next.slots())

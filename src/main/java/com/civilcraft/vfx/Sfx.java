@@ -81,7 +81,7 @@ public final class Sfx {
 		play(level, pos, SoundEvents.GENERIC_EXPLODE.value(), vol, 0.6f);
 		play(level, pos, SoundEvents.ANVIL_LAND, vol * 0.6f, 0.5f);
 		Scene timer = Scene.at(level, pos);
-		timer.at(2, () -> play(level, pos, SoundEvents.STONE_BREAK, vol, 0.7f));
+		timer.at(2, () -> play(level, pos, SoundEvents.STONE.breakSound().orElseThrow().value(), vol, 0.7f));
 		timer.lifetime(3).start();
 	}
 }

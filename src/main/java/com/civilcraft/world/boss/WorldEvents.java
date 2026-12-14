@@ -13,7 +13,6 @@ import com.civilcraft.mobs.boss.BossFight;
 import com.civilcraft.vfx.Beam;
 import com.civilcraft.world.hunt.Hunt;
 import com.civilcraft.world.station.NoticeBoard;
-import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
@@ -28,7 +27,9 @@ import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
-import net.minecraft.commands.SharedSuggestionProvider;
+import net.minecraft.commands.arguments.StringArgument;
+import net.minecraft.commands.suggestions.SuggestionContext;
+import net.minecraft.commands.suggestions.SuggestionProviders;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerBossEvent;
@@ -118,8 +119,8 @@ public final class WorldEvents {
 		CommandRegistrationCallback.EVENT.register((dispatcher, context, selection) -> dispatcher.register(Commands.literal("cca")
 			.then(Commands.literal("event").requires(Perms.admin())
 				.then(Commands.literal("boss")
-					.then(Commands.argument("id", StringArgumentType.word())
-						.suggests((c, b) -> SharedSuggestionProvider.suggest(WorldBosses.ALL.stream().map(WorldBosses.Def::id).toList(), b))
+					.then(Commands.argument("id", StringArgument.word())
+						.suggests(SuggestionProviders.serverOnly((server, c, b) -> SuggestionContext.suggest(WorldBosses.ALL.stream().map(WorldBosses.Def::id).toList(), b)))
 						.executes(WorldEvents::adminBoss)))
 				.then(Commands.literal("hunt").executes(c -> {
 					ServerPlayer player = c.getSource().getPlayerOrException();
@@ -255,8 +256,14 @@ public final class WorldEvents {
 		if (ground != null) {
 			int near = playersNear(level, ground);
 			if (near > 0) {
-				fight = def.factory().create(level, ground, near);
-				fight.start();
+				WorldBossFight raised = def.factory().create(level, ground, near);
+				String why = raised.launch();
+				if (why != null) {
+					Txt.broadcast("&7" + def.name() + " cannot rise there. " + why);
+					end(state, def.name(), "skipped");
+					return;
+				}
+				fight = raised;
 				active.fighting = true;
 				STORE.markDirty();
 				BAR.removeAllPlayers();
@@ -265,6 +272,7 @@ public final class WorldEvents {
 					beacon = null;
 				}
 				Txt.broadcast("&c&l" + def.name() + " has risen. &7" + near + " fighters at the beacon");
+				com.civilcraft.core.guide.Cues.nearby(level, ground, 400, def.name(), 60);
 				return;
 			}
 		}
@@ -377,7 +385,7 @@ public final class WorldEvents {
 	// Admin.
 
 	private static int adminBoss(CommandContext<CommandSourceStack> c) throws CommandSyntaxException {
-		WorldBosses.Def def = WorldBosses.byId(StringArgumentType.getString(c, "id"));
+		WorldBosses.Def def = WorldBosses.byId(StringArgument.getString(c, "id"));
 		if (def == null) {
 			throw new SimpleCommandExceptionType(Component.literal("No such boss. Try " + WorldBosses.ALL.stream().map(WorldBosses.Def::id).toList())).create();
 		}
@@ -386,7 +394,10 @@ public final class WorldEvents {
 		Vec3 ahead = player.position().add(player.getLookAngle().multiply(1, 0, 1).normalize().scale(10));
 		Vec3 ground = EventSites.ground(level, (int) Math.floor(ahead.x), (int) Math.floor(ahead.z));
 		Vec3 spot = ground != null && Math.abs(ground.y - player.getY()) < 8 ? ground : player.position();
-		def.factory().create(level, spot, Math.max(1, playersNear(level, spot))).start();
+		String why = def.factory().create(level, spot, Math.max(1, playersNear(level, spot))).launch();
+		if (why != null) {
+			throw new SimpleCommandExceptionType(Component.literal(def.name() + " cannot rise there. " + why)).create();
+		}
 		c.getSource().sendSuccess(() -> Component.literal(def.name() + " rises."), true);
 		return 1;
 	}

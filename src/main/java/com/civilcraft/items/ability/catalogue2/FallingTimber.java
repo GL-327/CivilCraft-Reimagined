@@ -58,7 +58,7 @@ public final class FallingTimber {
 		Fx.pillar(level, at, 7, 0.9, LEAF, WINDUP + 2);
 		Fx.comet(level, at, 14, WOOD, WINDUP);
 		Fx.aura(player, LEAF, WINDUP + 6, "fleck");
-		Sfx.play(level, player.position(), SoundEvents.WOOD_BREAK, 1.3f, 0.5f);
+		Sfx.play(level, player.position(), SoundEvents.WOOD.breakSound().orElseThrow().value(), 1.3f, 0.5f);
 		Cat.later(player, WINDUP, () -> {
 			if (!target.isAlive()) {
 				Fx.burst(level, at, 2.5, LEAF, 8, 14, "fleck");
@@ -96,7 +96,7 @@ public final class FallingTimber {
 			Fx.beam(level, Shelf.chest(from), Shelf.chest(next), WOOD, 6);
 			Fx.burst(level, Shelf.chest(next), 1.2, PALE, 6, 12, "shard");
 			Fx.slash(level, Shelf.chest(next), Cat.yawOf(Shelf.chest(next).subtract(Shelf.chest(from))), 20 * number, 3.0, LEAF, 8, "slash_jagged");
-			Sfx.play(level, next.position(), SoundEvents.WOOD_HIT, 1.2f, 0.7f + 0.1f * number);
+			Sfx.play(level, next.position(), SoundEvents.WOOD.hitSound().orElseThrow().value(), 1.2f, 0.7f + 0.1f * number);
 			Damage.deal(next, player, Shelf.hit(player, hopHits(number)).knockback(0.1));
 			hop(player, level, next, seen, number + 1);
 		});
@@ -107,7 +107,7 @@ public final class FallingTimber {
 		Fx.impact(level, at, 2.2, LEAF);
 		Fx.ring(level, at, SLAM_RADIUS + 1.5, WOOD, 16, "ring_cracked");
 		Fx.burst(level, at.add(0, 1, 0), 3.0, LEAF, 14, 18, "fleck");
-		Sfx.play(level, at, SoundEvents.WOOD_BREAK, 1.6f, 0.5f);
+		Sfx.play(level, at, SoundEvents.WOOD.breakSound().orElseThrow().value(), 1.6f, 0.5f);
 		for (LivingEntity enemy : Damage.area(level, at, SLAM_RADIUS, player, Shelf.hit(player, SLAM_HITS).knockback(0.4), Gear.enemies(player))) {
 			Cat.hold(enemy, 20);
 		}

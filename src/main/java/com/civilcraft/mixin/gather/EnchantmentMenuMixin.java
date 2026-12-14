@@ -73,7 +73,7 @@ abstract class EnchantmentMenuMixin {
 	}
 
 	@Inject(method = "getEnchantmentList", at = @At("RETURN"), cancellable = true)
-	private void civilcraft$overMax(RegistryAccess registries, ItemStack stack, int slot, int cost, CallbackInfoReturnable<List<EnchantmentInstance>> cir) {
+	private void civilcraft$overMax(net.minecraft.core.HolderGetter.Provider registries, ItemStack stack, int slot, int cost, CallbackInfoReturnable<List<EnchantmentInstance>> cir) {
 		if (cost > LevelCaps.VANILLA_COST && !stack.is(Items.BOOK)) {
 			cir.setReturnValue(LevelCaps.raise(cir.getReturnValue(), cost, (long) enchantmentSeed.get() + slot));
 		}

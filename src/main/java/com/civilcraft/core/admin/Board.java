@@ -61,10 +61,10 @@ class Board extends Menu {
 		}
 		// More buttons than one screen holds: the bottom bar turns the page.
 		if (page > 0) {
-			set(bottom(2), Icon.of(Items.ARROW).name("&ePrevious page"), () -> turn(-1));
+			set(bottom(2), Icon.gui("prev").name("&ePrevious page"), () -> turn(-1));
 		}
 		if (from + PAGE < buttons.size()) {
-			set(bottom(6), Icon.of(Items.ARROW).name("&eNext page"), () -> turn(1));
+			set(bottom(6), Icon.gui("next").name("&eNext page"), () -> turn(1));
 		}
 	}
 

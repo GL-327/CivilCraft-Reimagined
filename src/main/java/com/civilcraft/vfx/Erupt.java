@@ -71,7 +71,7 @@ public final class Erupt {
 			end = Math.max(end, delay + options.hold() + 11);
 		}
 		if (!spikes.isEmpty()) {
-			Sfx.play(level, center, SoundEvents.STONE_BREAK, 1.2f, 0.6f);
+			Sfx.play(level, center, SoundEvents.STONE.breakSound().orElseThrow().value(), 1.2f, 0.6f);
 			scene.at(1, () -> Sfx.play(level, center, SoundEvents.GENERIC_EXPLODE.value(), 0.8f, 0.7f));
 			scene.at(1 + options.stagger() / 2, () -> Sfx.play(level, center, SoundEvents.POINTED_DRIPSTONE_LAND, 1.2f, 0.6f));
 		}

@@ -86,7 +86,7 @@ public final class StandIn {
 			});
 		}
 		Fx.burst(level, plush.pos.add(0, 1, 0), 0.9, Care.CREAM, 6, 16, "smoke_puff");
-		Sfx.play(level, plush.pos, SoundEvents.WOOL_BREAK, 1.2f, 0.7f);
+		Sfx.play(level, plush.pos, SoundEvents.WOOL.breakSound().orElseThrow().value(), 1.2f, 0.7f);
 		if (attacker != null && attacker.isAlive() && Gear.enemies(player).test(attacker)) {
 			Damage.knockback(attacker, plush.pos, 1.2);
 			Damage.deal(attacker, player, Hit.ability(Damage.meleeBase(player) * THUMP, 0).ignoringIFrames());
@@ -132,7 +132,7 @@ public final class StandIn {
 		// Wind-up: stuffing swirls up from the ground in a ring of lace.
 		Fx.ring(level, pos, 2.6, Care.CREAM, 20, "care_lace");
 		Fx.burst(level, pos.add(0, 0.4, 0), 1.0, Care.CREAM, 10, 18, "smoke_puff");
-		Sfx.play(level, pos, SoundEvents.WOOL_PLACE, 1.4f, 0.6f);
+		Sfx.play(level, pos, SoundEvents.WOOL.placeSound().orElseThrow().value(), 1.4f, 0.6f);
 
 		// Strike: a column of stuffing rises beside you, tied with a knot, and plants itself.
 		Scene scene = Scene.at(level, pos).budget(SceneVfx.Kind.COSMETIC, 3);

@@ -8,6 +8,7 @@ import com.civilcraft.economy.Reason;
 import com.civilcraft.level.PlayerLevels;
 import com.civilcraft.mixin.MobAccessor;
 import com.civilcraft.stats.Vitals;
+import com.civilcraft.mobs.look.MobLook;
 import com.civilcraft.stats.damage.CombatMath;
 import com.civilcraft.stats.damage.Damage;
 import com.civilcraft.stats.damage.DamageEvents;
@@ -18,9 +19,9 @@ import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
-import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
+import java.util.WeakHashMap;
 import java.util.concurrent.ThreadLocalRandom;
 import java.util.function.BiConsumer;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
@@ -33,6 +34,7 @@ import net.fabricmc.fabric.api.event.player.UseEntityCallback;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.Holder;
 import net.minecraft.core.component.DataComponents;
+import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
@@ -61,7 +63,6 @@ import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.scores.PlayerTeam;
 import net.minecraft.world.scores.Scoreboard;
-import net.minecraft.world.scores.TeamColor;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -92,7 +93,9 @@ public final class Mobs {
 		builder -> builder.persistent(Codec.STRING).copyOnDeath());
 
 	private static final Identifier SPEED_ID = Ids.of("mob_speed");
-	private static final String GLOW_TEAM = "cc_glow_";
+	/** Teams an older build put outlined mobs in. Nothing joins them now and they are dropped when the server starts. */
+	private static final String OLD_GLOW_TEAM = "cc_glow_";
+	private static final int MOTE_PERIOD = 10;
 	private static final String TAG = "civilcraft";
 
 	private static final Set<String> ACTIVE_OWNERS = new HashSet<>();
@@ -100,6 +103,8 @@ public final class Mobs {
 	private static final Map<String, List<Mob>> TRANSIENT = new HashMap<>();
 	private static final Map<Mob, MobType> TICKING = new HashMap<>();
 	private static final List<Mob> TICK_BUFFER = new ArrayList<>();
+	/** Mobs that shed a few coloured motes so they read as out of the ordinary, and the colour of each. Weak, so a mob that is never added is not kept. */
+	private static final Map<Mob, Integer> MOTES = new WeakHashMap<>();
 	private static final Set<String> MISSING_EQUIPMENT = new HashSet<>();
 	private static long session;
 
@@ -112,8 +117,13 @@ public final class Mobs {
 			ACTIVE_OWNERS.clear();
 			TRANSIENT.clear();
 			TICKING.clear();
+			MOTES.clear();
+			MobLook.reset();
 		});
-		ServerLifecycleEvents.SERVER_STARTED.register(server -> Loot.reportUnresolved());
+		ServerLifecycleEvents.SERVER_STARTED.register(server -> {
+			Loot.reportUnresolved();
+			dropOldGlowTeams(server.getScoreboard());
+		});
 		ServerLifecycleEvents.SERVER_STOPPING.register(server -> {
 			for (String owner : new ArrayList<>(TRANSIENT.keySet())) {
 				endOwner(owner);
@@ -125,19 +135,15 @@ public final class Mobs {
 		ServerTickEvents.END_SERVER_TICK.register(server -> runTickHooks());
 		ServerLivingEntityEvents.AFTER_DEATH.register(Mobs::onDeath);
 		UseEntityCallback.EVENT.register(Mobs::onUseNameTag);
-		// A tiered zombie that drowns stays tiered; the new mob was already loaded, so its health and glow are set here.
+		// A tiered zombie that drowns stays tiered; the new mob was already loaded, so its health and motes are set here.
 		ServerLivingEntityEvents.MOB_CONVERSION.register((previous, converted, params) -> {
 			String tag = previous.getAttached(TAG_NAME);
 			if (tag != null) {
 				converted.setAttached(TAG_NAME, tag);
 			}
 			MobProfile profile = previous.getAttached(PROFILE);
-			if (profile != null && converted.level() instanceof ServerLevel level) {
+			if (profile != null) {
 				apply(converted, profile, null);
-				TeamColor glow = glowOf(profile);
-				if (glow != null) {
-					joinGlowTeam(level.getScoreboard(), converted, glow);
-				}
 			}
 		});
 	}
@@ -361,7 +367,7 @@ public final class Mobs {
 		return 1.0;
 	}
 
-	/** Gives a mob a profile: health, speed, name plate and glow. Health is refilled. */
+	/** Gives a mob a profile: health, speed, name plate and motes. Health is refilled. */
 	public static void apply(Mob mob, MobProfile profile, @Nullable MobType type) {
 		mob.setAttached(PROFILE, profile);
 		// A higher vanilla max only buys float precision and keeps vanilla heals small; HP is a ratio either way.
@@ -372,7 +378,9 @@ public final class Mobs {
 		if (movement != null && speed != 1) {
 			movement.addOrReplacePermanentModifier(new AttributeModifier(SPEED_ID, speed - 1, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
 		}
-		mob.setGlowingTag(glowOf(profile) != null);
+		// No custom mob is outlined, because an outline shows through walls. Motes mark the ones worth marking.
+		mob.setGlowingTag(false);
+		trackMotes(mob, profile);
 		mob.setCustomNameVisible(false);
 		refreshName(mob);
 	}
@@ -501,6 +509,8 @@ public final class Mobs {
 			mob.setCustomNameVisible(false);
 			refreshName(mob);
 		}
+		// An older build saved some mobs with an outline. It is taken off as they load.
+		mob.setGlowingTag(false);
 		MobType type = MobType.byId(profile.typeId());
 		if (type != null) {
 			for (MobType.GoalHook hook : type.goals()) {
@@ -510,10 +520,8 @@ public final class Mobs {
 				TICKING.put(mob, type);
 			}
 		}
-		TeamColor glow = glowOf(profile);
-		if (glow != null) {
-			joinGlowTeam(level.getScoreboard(), mob, glow);
-		}
+		trackMotes(mob, profile);
+		MobLook.dress(mob, type);
 	}
 
 	private static void onUnload(Entity entity, ServerLevel level) {
@@ -521,6 +529,7 @@ public final class Mobs {
 			return;
 		}
 		TICKING.remove(mob);
+		MobLook.release(mob);
 		Owner owner = mob.getAttached(OWNER);
 		if (owner != null) {
 			List<Mob> mobs = TRANSIENT.get(owner.key());
@@ -528,12 +537,7 @@ public final class Mobs {
 				mobs.remove(mob);
 			}
 		}
-		// Team entries are saved with the scoreboard; leaving on unload keeps them bounded to loaded mobs.
-		Scoreboard scoreboard = level.getScoreboard();
-		PlayerTeam team = scoreboard.getPlayersTeam(mob.getScoreboardName());
-		if (team != null && team.getName().startsWith(GLOW_TEAM)) {
-			scoreboard.removePlayerFromTeam(mob.getScoreboardName(), team);
-		}
+		MOTES.remove(mob);
 	}
 
 	/** Runs after a wild mob has rolled its level and tier on loading, so an event can raise the tier or add company. */
@@ -597,7 +601,24 @@ public final class Mobs {
 		return SpawnLevel.target(near);
 	}
 
+	/** A few specks in each marked mob's colour, sent to whoever is near. Unlike an outline they stop at a wall. */
+	private static void shedMotes() {
+		for (Map.Entry<Mob, Integer> entry : MOTES.entrySet()) {
+			Mob mob = entry.getKey();
+			// A mob that was given a profile and never added to a world has not ticked.
+			if (mob.tickCount == 0 || mob.tickCount % MOTE_PERIOD != 0 || !mob.isAlive() || mob.isInvisible()
+				|| !(mob.level() instanceof ServerLevel level)) {
+				continue;
+			}
+			double spread = mob.getBbWidth() * 0.35;
+			double height = mob.getBbHeight();
+			level.sendParticles(new DustParticleOptions(entry.getValue(), 0.9f), mob.getX(), mob.getY() + height * 0.6, mob.getZ(),
+				2, spread, height * 0.3, spread, 0);
+		}
+	}
+
 	private static void runTickHooks() {
+		shedMotes();
 		if (TICKING.isEmpty()) {
 			return;
 		}
@@ -660,23 +681,29 @@ public final class Mobs {
 		}
 	}
 
-	private static @Nullable TeamColor glowOf(MobProfile profile) {
+	/** The colour of the motes this mob sheds, or -1 for none: its type's, else its tier's from Warlord up. */
+	public static int motesOf(MobProfile profile) {
 		MobType type = MobType.byId(profile.typeId());
-		if (type != null && type.glow() != null) {
-			return type.glow();
+		if (type != null && type.motes() >= 0) {
+			return type.motes();
 		}
-		return MobTiers.tier(profile.tier()).glow();
+		return MobTiers.tier(profile.tier()).motes();
 	}
 
-	private static void joinGlowTeam(Scoreboard scoreboard, Mob mob, TeamColor colour) {
-		String name = GLOW_TEAM + colour.getSerializedName();
-		PlayerTeam team = scoreboard.getPlayerTeam(name);
-		if (team == null) {
-			team = scoreboard.addPlayerTeam(name);
-			team.setColor(Optional.of(colour));
+	private static void trackMotes(Mob mob, MobProfile profile) {
+		int colour = motesOf(profile);
+		if (colour >= 0) {
+			MOTES.put(mob, colour);
+		} else {
+			MOTES.remove(mob);
 		}
-		if (scoreboard.getPlayersTeam(mob.getScoreboardName()) != team) {
-			scoreboard.addPlayerToTeam(mob.getScoreboardName(), team);
+	}
+
+	private static void dropOldGlowTeams(Scoreboard scoreboard) {
+		for (PlayerTeam team : List.copyOf(scoreboard.getPlayerTeams())) {
+			if (team.getName().startsWith(OLD_GLOW_TEAM)) {
+				scoreboard.removePlayerTeam(team);
+			}
 		}
 	}
 

@@ -9,7 +9,6 @@ import com.civilcraft.core.text.Txt;
 import com.civilcraft.items.ItemKind;
 import com.civilcraft.items.enchant.Enchant.Origin;
 import com.mojang.brigadier.CommandDispatcher;
-import com.mojang.brigadier.arguments.StringArgumentType;
 import eu.pb4.sgui.api.ClickType;
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -21,6 +20,7 @@ import java.util.stream.Collectors;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
+import net.minecraft.commands.arguments.StringArgument;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -73,7 +73,7 @@ public final class CustomEnchantsMenu extends PagedMenu<Enchant> {
 	private boolean heldItemOnly;
 
 	private CustomEnchantsMenu(ServerPlayer player, @Nullable String initialSearch) {
-		super(player, "&8Enchantment Codex &7(/ce)");
+		super(player, "&8Enchantment Codex");
 		if (initialSearch != null && !initialSearch.isBlank()) {
 			setSearch(initialSearch.trim());
 		}
@@ -93,9 +93,9 @@ public final class CustomEnchantsMenu extends PagedMenu<Enchant> {
 					open(ctx.getSource().getPlayerOrException());
 					return 1;
 				})
-				.then(Commands.argument("search", StringArgumentType.greedyString())
+				.then(Commands.argument("search", StringArgument.greedyString())
 					.executes(ctx -> {
-						openSearch(ctx.getSource().getPlayerOrException(), StringArgumentType.getString(ctx, "search"));
+						openSearch(ctx.getSource().getPlayerOrException(), StringArgument.getString(ctx, "search"));
 						return 1;
 					})));
 		}
@@ -250,7 +250,7 @@ public final class CustomEnchantsMenu extends PagedMenu<Enchant> {
 		Set<ItemKind> heldKinds = held.isEmpty() ? Set.of() : StackEnchants.kinds(held);
 		Icon heldIcon;
 		if (held.isEmpty() || heldKinds.isEmpty()) {
-			heldIcon = Icon.of(Items.BARRIER).name("&7Held-Item Filter: &cNo Gear Held")
+			heldIcon = Icon.gui("filter").name("&7Held-Item Filter: &cNo Gear Held")
 				.lore("&7Hold any weapon, armor or tool in your main hand", "&7then click to filter enchants that fit it!");
 		} else {
 			heldIcon = Icon.of(held.copyWithCount(1))
@@ -287,7 +287,7 @@ public final class CustomEnchantsMenu extends PagedMenu<Enchant> {
 			"&8Tip: Base-game items never lose durability!"));
 
 		if (initialQuery != null) {
-			set(bottom(1), Icon.of(Items.DYE.red()).name("&cClear Command Search: &f" + initialQuery)
+			set(bottom(1), Icon.gui("cancel").name("&cClear Command Search: &f" + initialQuery)
 				.lore("&7Click to show all enchantments"), () -> {
 				initialQuery = null;
 				firstPage();
@@ -449,25 +449,6 @@ public final class CustomEnchantsMenu extends PagedMenu<Enchant> {
 		};
 	}
 
-	private static List<String> wrap(String text, int maxLen) {
-		List<String> out = new ArrayList<>();
-		StringBuilder cur = new StringBuilder();
-		for (String word : text.split(" ")) {
-			if (!cur.isEmpty() && cur.length() + 1 + word.length() > maxLen) {
-				out.add(cur.toString());
-				cur.setLength(0);
-			}
-			if (!cur.isEmpty()) {
-				cur.append(' ');
-			}
-			cur.append(word);
-		}
-		if (!cur.isEmpty()) {
-			out.add(cur.toString());
-		}
-		return out;
-	}
-
 	// ================================= LEVEL-BY-LEVEL DETAIL VIEW =================================
 	private static final class EnchantDetailMenu extends Menu {
 		private final Enchant enchant;
@@ -512,7 +493,7 @@ public final class CustomEnchantsMenu extends PagedMenu<Enchant> {
 				boolean isHeldLvl = lvl == heldLevel;
 				long price = enchant.price(lvl);
 				List<String> lLore = new ArrayList<>();
-				for (String line : wrap(describe(enchant, lvl), 38)) {
+				for (String line : com.civilcraft.core.text.Wrap.lines(describe(enchant, lvl))) {
 					lLore.add("&f" + line);
 				}
 				lLore.add("");
@@ -560,7 +541,7 @@ public final class CustomEnchantsMenu extends PagedMenu<Enchant> {
 			set(31, Icon.of(Items.CHEST).name("&eHow to Obtain").lore(obtainLore));
 
 			if (enchant.conflicts().isEmpty()) {
-				set(33, Icon.of(Items.DYE.lime()).name("&aNo Conflicts").lore("&7Combines freely with all other enchants!"));
+				set(33, Icon.gui("ready").name("&aNo Conflicts").lore("&7Combines freely with all other enchants!"));
 			} else {
 				List<String> cLore = new ArrayList<>();
 				cLore.add("&7Cannot be combined with:");

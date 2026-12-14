@@ -213,7 +213,7 @@ public final class RunicAltar {
 		switch (state.add(held, System.currentTimeMillis())) {
 			case PLACED -> {
 				save(station, state);
-				Sfx.play(level(station), station.anchor(), SoundEvents.AMETHYST_BLOCK_PLACE, 1f, 1.1f);
+				Sfx.play(level(station), station.anchor(), SoundEvents.AMETHYST_BLOCK.placeSound().orElseThrow().value(), 1f, 1.1f);
 				if (state.ready()) {
 					complete(player, station, state);
 				}

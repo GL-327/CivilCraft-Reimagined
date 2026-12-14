@@ -50,7 +50,7 @@ public final class Burrow {
 		Telegraph.line(level, from, to, 2.4, WINDUP, ROCK);
 		Fx.crack(level, from, 2.6, ROCK, WINDUP + 16);
 		Fx.circle(level, from, 1.8, AMBER, WINDUP + 4);
-		Sfx.play(level, from, SoundEvents.GRAVEL_BREAK, 1.4f, 0.5f);
+		Sfx.play(level, from, SoundEvents.GRAVEL.breakSound().orElseThrow().value(), 1.4f, 0.5f);
 		Cat.later(player, WINDUP, () -> run(player, level, from, flat));
 		return true;
 	}
@@ -116,7 +116,7 @@ public final class Burrow {
 				Vec3 spot = from.add(span.scale(i / 4.0));
 				Fx.burst(level, spot.add(0, 0.4, 0), 1.6, ROCK, 6, 14, "smoke_puff");
 			}
-			Sfx.play(level, from.add(span.scale(0.5)), SoundEvents.GRAVEL_FALL, 1.5f, 0.5f);
+			Sfx.play(level, from.add(span.scale(0.5)), SoundEvents.GRAVEL.fallSound().orElseThrow().value(), 1.5f, 0.5f);
 		});
 	}
 }

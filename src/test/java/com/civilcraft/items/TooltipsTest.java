@@ -81,6 +81,7 @@ class TooltipsTest {
 			"",
 			"A flavour line.",
 			"",
+			"Tier 0 | Longsword",
 			"EPIC SWORD"), lines);
 	}
 

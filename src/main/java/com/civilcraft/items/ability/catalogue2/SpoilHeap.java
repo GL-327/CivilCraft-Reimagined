@@ -54,7 +54,7 @@ public final class SpoilHeap {
 		// Wind-up: the ground heaves in a ring and the heap starts to climb out of it.
 		Telegraph.ring(level, centre, RADIUS - 1.0, RADIUS + 1.0, WINDUP, EARTH);
 		Fx.crack(level, centre, RADIUS + 1.5, EARTH, WINDUP + 14);
-		Sfx.play(level, centre, SoundEvents.GRAVEL_BREAK, 1.5f, 0.5f);
+		Sfx.play(level, centre, SoundEvents.GRAVEL.breakSound().orElseThrow().value(), 1.5f, 0.5f);
 		Cat.later(player, WINDUP, () -> stand(player, level, centre));
 		return true;
 	}
@@ -91,7 +91,7 @@ public final class SpoilHeap {
 		wall.lifetime(LASTS).start();
 		Fx.impact(level, centre, 1.6, EARTH);
 		Fx.ring(level, centre, RADIUS + 1.5, DUST, 14, "ring_cracked");
-		Sfx.play(level, centre, SoundEvents.GRAVEL_BREAK, 1.6f, 0.4f);
+		Sfx.play(level, centre, SoundEvents.GRAVEL.breakSound().orElseThrow().value(), 1.6f, 0.4f);
 		for (LivingEntity enemy : Cat.foes(player, centre, RADIUS - 0.4)) {
 			Damage.deal(enemy, player, Shelf.hit(player, THROW_HITS).knockback(0));
 			Shelf.shove(enemy, outward(enemy, centre, 1.2, 0.35));
@@ -125,7 +125,7 @@ public final class SpoilHeap {
 		Cat.later(player, LASTS, () -> {
 			Fx.burst(level, centre.add(0, 0.8, 0), RADIUS + 1, DUST, 16, 18, "smoke_puff");
 			Fx.ring(level, centre, RADIUS + 2.5, EARTH, 16, "ring_double");
-			Sfx.play(level, centre, SoundEvents.GRAVEL_FALL, 1.5f, 0.5f);
+			Sfx.play(level, centre, SoundEvents.GRAVEL.fallSound().orElseThrow().value(), 1.5f, 0.5f);
 			for (LivingEntity enemy : Cat.foes(player, centre, RADIUS + 2.0)) {
 				Damage.deal(enemy, player, Shelf.hit(player, SLUMP_HITS).knockback(0.3));
 			}

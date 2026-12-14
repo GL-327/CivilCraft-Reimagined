@@ -77,6 +77,12 @@ processResources {
 	filesMatching('fabric.mod.json') {
 		expand 'version': version
 	}
+
+	// The structure specs are built by the tool in structures/ and placed by world.structure at run time.
+	from('structures') {
+		include '*.json'
+		into 'data/civilcraft/structure_specs'
+	}
 }
 
 tasks.withType(JavaCompile).configureEach {

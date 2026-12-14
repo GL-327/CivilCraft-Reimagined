@@ -20,7 +20,7 @@ final class PerkMenu extends Menu {
 	private ResearchBranch branch;
 
 	PerkMenu(ServerPlayer player, Section section, ResearchBranch branch) {
-		super(player, "&8Research: " + section.title, 6);
+		super(player, "&8" + section.title, 6);
 		this.section = section;
 		this.branch = branch;
 	}
@@ -88,7 +88,7 @@ final class PerkMenu extends Menu {
 		}
 		if (!ResearchPerks.reachable(player, perk)) {
 			ResearchPerk parent = ResearchPerks.get(perk.parent());
-			return Icon.of(Items.DYE.gray()).name("&8" + perk.name())
+			return Icon.gui("locked").name("&8" + perk.name())
 				.lore("&8" + effect, "", "&cResearch " + (parent == null ? "the node before it" : parent.name()) + " first");
 		}
 		int have = Research.countItem(player, perk.costItem());
@@ -97,7 +97,7 @@ final class PerkMenu extends Menu {
 		return Icon.of(perk.icon()).count(Math.min(64, cost)).name("&e" + perk.name()).lore(
 			"&7" + effect,
 			"",
-			"&7Cost: " + (enough ? "&a" : "&c") + cost + " " + Research.displayItem(perk.costItem()) + " &8(you have " + have + ")",
+			"&7Cost: " + (enough ? "&a" : "&c") + cost + " " + Research.needItem(perk.costItem()) + " &8(you have " + have + ")",
 			"",
 			enough ? "&eClick to research" : "&cYou need " + (cost - have) + " more");
 	}

@@ -333,9 +333,28 @@ public final class Parties {
 		Government.save();
 	}
 
-	/** A party under three members for three days is dissolved and its fund goes to the Treasury. */
+	/**
+	 * A party under three members for three days is dissolved and its fund goes to the Treasury. A leader who has left
+	 * hands the lead to the longest-played active member; a party nobody has visited for 45 days is dissolved.
+	 */
 	static void tick(long now) {
 		for (Party party : List.copyOf(Government.state().parties)) {
+			List<Clerk.Member> members = new ArrayList<>();
+			for (UUID id : party.members) {
+				members.add(new Clerk.Member(id, Citizens.playMs(id), Citizens.lastSeen(id)));
+			}
+			if (Clerk.ghostParty(members, now)) {
+				dissolve(party, "nobody in it has been seen for " + Clerk.GHOST_PARTY_MS / DAY + " days");
+				continue;
+			}
+			if (Clerk.left(Citizens.lastSeen(party.leader), now)) {
+				UUID heir = Clerk.heir(members, party.leader, now);
+				if (heir != null) {
+					party.leader = heir;
+					Government.save();
+					ActLog.announce("The " + party.name + " party has a new leader: " + Citizens.name(heir) + ". The old leader has been away for " + Clerk.LEFT_MS / DAY + " days.");
+				}
+			}
 			if (party.members.size() >= MIN_MEMBERS) {
 				party.belowSince = 0;
 			} else if (party.belowSince == 0) {

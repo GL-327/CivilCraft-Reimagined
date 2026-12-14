@@ -2,29 +2,27 @@ package com.civilcraft.mobs;
 
 import java.util.List;
 import java.util.stream.IntStream;
-import net.minecraft.world.scores.TeamColor;
-import org.jspecify.annotations.Nullable;
 
 /** The ten mob tiers and how a wild mob's level scales it. Tier 0 is an ordinary mob. */
 public final class MobTiers {
-	/** {@code colour} is a {@code Txt} colour code for the name plate; {@code glow} the outline from Warlord up. */
-	public record Tier(String name, double hp, double damage, double speed, String colour, @Nullable TeamColor glow) {
+	/** {@code colour} is a {@code Txt} colour code for the name plate; {@code motes} the colour of the specks it sheds from Warlord up, or -1. */
+	public record Tier(String name, double hp, double damage, double speed, String colour, int motes) {
 	}
 
-	public static final Tier NONE = new Tier("", 1, 1, 1, "&f", null);
+	public static final Tier NONE = new Tier("", 1, 1, 1, "&f", -1);
 
 	private static final List<Tier> TIERS = List.of(
 		NONE,
-		new Tier("Enhanced", 1.5, 1.3, 1.0, "&a", null),
-		new Tier("Hardened", 2.5, 1.65, 1.0, "&2", null),
-		new Tier("Vicious", 4, 2.1, 1.0, "&e", null),
-		new Tier("Elite", 6, 2.6, 1.0, "&6", null),
-		new Tier("Champion", 9, 3.3, 1.08, "&c", null),
-		new Tier("Warlord", 14, 4.2, 1.1, "&4", TeamColor.RED),
-		new Tier("Mythic", 22, 5.6, 1.12, "&d", TeamColor.LIGHT_PURPLE),
-		new Tier("Ancient", 35, 7.5, 1.15, "&6&l", TeamColor.GOLD),
-		new Tier("Primordial", 55, 10.0, 1.18, "&3&l", TeamColor.DARK_AQUA),
-		new Tier("Eternal", 90, 13.0, 1.2, "&5&l", TeamColor.DARK_PURPLE));
+		new Tier("Enhanced", 1.5, 1.3, 1.0, "&a", -1),
+		new Tier("Hardened", 2.5, 1.65, 1.0, "&2", -1),
+		new Tier("Vicious", 4, 2.1, 1.0, "&e", -1),
+		new Tier("Elite", 6, 2.6, 1.0, "&6", -1),
+		new Tier("Champion", 9, 3.3, 1.08, "&c", -1),
+		new Tier("Warlord", 14, 4.2, 1.1, "&4", Motes.DARK_RED),
+		new Tier("Mythic", 22, 5.6, 1.12, "&d", Motes.LIGHT_PURPLE),
+		new Tier("Ancient", 35, 7.5, 1.15, "&6&l", Motes.GOLD),
+		new Tier("Primordial", 55, 10.0, 1.18, "&3&l", Motes.DARK_AQUA),
+		new Tier("Eternal", 90, 13.0, 1.2, "&5&l", Motes.DARK_PURPLE));
 
 	public static final int MAX = TIERS.size() - 1;
 

@@ -82,16 +82,16 @@ public abstract class PagedMenu<T> extends Menu {
 		}
 		drawTabs(tabs);
 		if (searchable()) {
-			set(SEARCH, Icon.of(Items.SPYGLASS).name("&eSearch")
+			set(SEARCH, Icon.gui("search").name("&eSearch")
 				.lore(query == null ? "&7Click to type a search" : "&7Showing: &f" + query, "&8Right click to clear"), this::searchClicked);
 		}
 		if (page > 0) {
-			set(bottom(2), Icon.of(Items.ARROW).name("&ePrevious page"), () -> turn(-1));
+			set(bottom(2), Icon.gui("prev").name("&ePrevious page"), () -> turn(-1));
 		}
 		set(bottom(4), Icon.of(Items.PAPER).name("&fPage " + (page + 1) + " of " + pages)
 			.lore("&7" + shown.size() + (shown.size() == 1 ? " entry" : " entries")).count(Math.min(page + 1, 64)));
 		if (page < pages - 1) {
-			set(bottom(6), Icon.of(Items.ARROW).name("&eNext page"), () -> turn(1));
+			set(bottom(6), Icon.gui("next").name("&eNext page"), () -> turn(1));
 		}
 	}
 

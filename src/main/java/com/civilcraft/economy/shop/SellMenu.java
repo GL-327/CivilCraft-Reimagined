@@ -144,7 +144,7 @@ final class SellMenu extends Menu {
 	/** A crate slot only takes what the stores would buy. */
 	private static final class CrateSlot extends Slot {
 		CrateSlot(Container container, int index) {
-			super(container, index, 0, 0);
+			super(container, index, 0, 0, Slot.Section.CONTAINER);
 		}
 
 		@Override

@@ -91,10 +91,14 @@ class ShopPricesTest {
 
 	@Test
 	void theStoresPayHalfAtMostForWhatTheirGoodsMake() {
-		// The flint knife lists 100 coins but is made from gravel, logs and string the stores sell.
-		Double knife = StoreCosts.cost("flint_knife");
-		assertTrue(knife != null && CustomItems.get("flint_knife").sellPrice() >= knife);
-		assertEquals((long) Math.floor(knife / 2), Shop.sellPrice("flint_knife"));
+		// Plain blocks are no longer sold, so what is made from store goods is a short list. Any item on it that lists a
+		// price above its cost is held to half the cost.
+		for (CustomItem item : CustomItems.all()) {
+			Double cost = StoreCosts.cost(item.id());
+			if (cost != null && item.sellPrice() >= cost) {
+				assertEquals((long) Math.floor(cost / 2), Shop.sellPrice(item.id()), item.id());
+			}
+		}
 	}
 
 	@Test

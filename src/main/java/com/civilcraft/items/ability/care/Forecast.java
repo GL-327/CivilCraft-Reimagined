@@ -123,7 +123,7 @@ public final class Forecast {
 		// Wind-up: a card flips up in front of you and shows a lace border.
 		Fx.orb(level, player.getEyePosition().add(player.getLookAngle().scale(1.4)), 0.6, Care.CREAM, 16);
 		Fx.burst(level, Care.chest(player), 1.0, Care.GOLD, 8, 16, "star4");
-		Sfx.play(level, player.position(), SoundEvents.BOOK_PAGE_TURN, 1.2f, 1.2f);
+		Sfx.play(level, player.position(), SoundEvents.BOOK_PAGE_TURN.value(), 1.2f, 1.2f);
 
 		// Strike: it reads the room and marks what will come for you.
 		Tasks.later(8, () -> {

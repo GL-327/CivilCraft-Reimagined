@@ -141,13 +141,12 @@ final class RealItems {
 					AttributeModifier.Operation.ADD_VALUE), EquipmentSlotGroup.MAINHAND)
 				.build());
 		}
-		HolderGetter<Block> blocks = BuiltInRegistries.acquireBootstrapRegistrationLookup(BuiltInRegistries.BLOCK);
 		// Custom gear has no durability, so the damage a tool or weapon takes per use is zero everywhere below.
 		float speed = 6 + def.tier();
 		switch (kind) {
-			case SWORD, DAGGER -> properties.component(DataComponents.TOOL, swordRules(blocks)).component(DataComponents.WEAPON, new Weapon(0, 0));
+			case SWORD, DAGGER -> properties.delayedComponent(DataComponents.TOOL, RealItems::swordRules).component(DataComponents.WEAPON, new Weapon(0, 0));
 			case SPEAR -> {
-				properties.component(DataComponents.TOOL, swordRules(blocks))
+				properties.delayedComponent(DataComponents.TOOL, RealItems::swordRules)
 					.component(DataComponents.WEAPON, new Weapon(0, 0))
 					.delayedHolderComponent(DataComponents.DAMAGE_TYPE, DamageTypes.SPEAR)
 					.component(DataComponents.PIERCING_WEAPON, new PiercingWeapon(true, false,
@@ -169,14 +168,14 @@ final class RealItems {
 						Optional.of(SoundEvents.SPEAR_USE), Optional.of(SoundEvents.SPEAR_HIT)));
 				}
 			}
-			case AXE -> properties.component(DataComponents.TOOL, toolRules(blocks, BlockTags.MINEABLE_WITH_AXE, speed))
+			case AXE -> properties.delayedComponent(DataComponents.TOOL, blocks -> toolRules(blocks, BlockTags.MINEABLE_WITH_AXE, speed))
 				.component(DataComponents.WEAPON, new Weapon(0, WEAPON_BLOCK_DISABLE_SECONDS));
-			case PICKAXE -> properties.component(DataComponents.TOOL, toolRules(blocks, BlockTags.MINEABLE_WITH_PICKAXE, speed));
-			case TOOL_AXE -> properties.component(DataComponents.TOOL, toolRules(blocks, BlockTags.MINEABLE_WITH_AXE, speed))
+			case PICKAXE -> properties.delayedComponent(DataComponents.TOOL, blocks -> toolRules(blocks, BlockTags.MINEABLE_WITH_PICKAXE, speed));
+			case TOOL_AXE -> properties.delayedComponent(DataComponents.TOOL, blocks -> toolRules(blocks, BlockTags.MINEABLE_WITH_AXE, speed))
 				.delayedComponent(DataComponents.BLOCK_TRANSFORMER, context -> context.getOrThrow(BlockTransformers.AXE));
-			case HOE -> properties.component(DataComponents.TOOL, toolRules(blocks, BlockTags.MINEABLE_WITH_HOE, speed))
+			case HOE -> properties.delayedComponent(DataComponents.TOOL, blocks -> toolRules(blocks, BlockTags.MINEABLE_WITH_HOE, speed))
 				.delayedComponent(DataComponents.BLOCK_TRANSFORMER, context -> context.getOrThrow(BlockTransformers.HOE));
-			case SHOVEL -> properties.component(DataComponents.TOOL, toolRules(blocks, BlockTags.MINEABLE_WITH_SHOVEL, speed))
+			case SHOVEL -> properties.delayedComponent(DataComponents.TOOL, blocks -> toolRules(blocks, BlockTags.MINEABLE_WITH_SHOVEL, speed))
 				.delayedComponent(DataComponents.BLOCK_TRANSFORMER, context -> context.getOrThrow(BlockTransformers.SHOVEL));
 			case HELMET, CHESTPLATE, LEGGINGS, BOOTS -> {
 				// A helmet worn as a model (its own, or its set's head) has no worn asset: the client then draws the model on the wearer's head.
@@ -207,7 +206,7 @@ final class RealItems {
 
 	// The same call vanilla makes for its swords.
 	@SuppressWarnings("deprecation")
-	private static Tool swordRules(HolderGetter<Block> blocks) {
+	private static Tool swordRules(HolderGetter.Provider blocks) {
 		return new Tool(List.of(
 			Tool.Rule.minesAndDrops(HolderSet.direct(Blocks.COBWEB.builtInRegistryHolder()), 15.0F),
 			Tool.Rule.overrideSpeed(blocks.getOrThrow(BlockTags.SWORD_INSTANTLY_MINES), Float.MAX_VALUE),
@@ -215,7 +214,7 @@ final class RealItems {
 	}
 
 	/** Mines and drops everything the tool type can, whatever the block's vanilla tier, so no tier tags get in the way. */
-	private static Tool toolRules(HolderGetter<Block> blocks, TagKey<Block> mineable, float speed) {
+	private static Tool toolRules(HolderGetter.Provider blocks, TagKey<Block> mineable, float speed) {
 		return new Tool(List.of(Tool.Rule.minesAndDrops(blocks.getOrThrow(mineable), speed)), 1.0F, 0, true);
 	}
 }

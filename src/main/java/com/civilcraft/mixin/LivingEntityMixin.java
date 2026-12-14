@@ -7,6 +7,7 @@ import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.llamalad7.mixinextras.sugar.Local;
 import com.llamalad7.mixinextras.sugar.Share;
 import com.llamalad7.mixinextras.sugar.ref.LocalRef;
+import java.util.Optional;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.world.damagesource.DamageSource;
@@ -45,11 +46,11 @@ abstract class LivingEntityMixin {
 
 	/** Ability and boss hits are dodged, not blocked: a raised shield would make every telegraph pointless. */
 	@WrapOperation(method = "hurtServer",
-		at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/LivingEntity;applyItemBlocking(Lnet/minecraft/server/level/ServerLevel;Lnet/minecraft/world/damagesource/DamageSource;F)F"))
-	private float civilcraft$shield(LivingEntity self, ServerLevel level, DamageSource source, float damage, Operation<Float> original,
+		at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/LivingEntity;applyItemBlocking(Lnet/minecraft/server/level/ServerLevel;Lnet/minecraft/world/damagesource/DamageSource;F)Ljava/util/Optional;"))
+	private Optional<Float> civilcraft$shield(LivingEntity self, ServerLevel level, DamageSource source, float damage, Operation<Optional<Float>> original,
 		@Share("hit") LocalRef<Damage.Resolved> hit) {
 		Damage.Resolved resolved = hit.get();
-		return resolved != null && resolved.direct() ? 0 : original.call(self, level, source, damage);
+		return resolved != null && resolved.direct() ? Optional.empty() : original.call(self, level, source, damage);
 	}
 
 	/** Both calls: the full hit and the "harder hit inside the invulnerability window" top-up. */

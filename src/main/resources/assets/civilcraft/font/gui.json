@@ -1,0 +1,146 @@
+{
+	"providers": [
+		{
+			"type": "space",
+			"advances": {
+				"\uf210": 1,
+				"\uf220": -1,
+				"\uf211": 2,
+				"\uf221": -2,
+				"\uf212": 4,
+				"\uf222": -4,
+				"\uf213": 8,
+				"\uf223": -8,
+				"\uf214": 16,
+				"\uf224": -16,
+				"\uf215": 32,
+				"\uf225": -32,
+				"\uf216": 64,
+				"\uf226": -64,
+				"\uf217": 128,
+				"\uf227": -128,
+				"\uf218": 256,
+				"\uf228": -256,
+				"\uf219": 512,
+				"\uf229": -512
+			}
+		},
+		{
+			"type": "bitmap",
+			"file": "civilcraft:gui/panel_1.png",
+			"ascent": 13,
+			"height": 132,
+			"chars": [
+				"\ue901"
+			]
+		},
+		{
+			"type": "bitmap",
+			"file": "civilcraft:gui/plain_1.png",
+			"ascent": 13,
+			"height": 132,
+			"chars": [
+				"\ue911"
+			]
+		},
+		{
+			"type": "bitmap",
+			"file": "civilcraft:gui/panel_2.png",
+			"ascent": 13,
+			"height": 150,
+			"chars": [
+				"\ue902"
+			]
+		},
+		{
+			"type": "bitmap",
+			"file": "civilcraft:gui/plain_2.png",
+			"ascent": 13,
+			"height": 150,
+			"chars": [
+				"\ue912"
+			]
+		},
+		{
+			"type": "bitmap",
+			"file": "civilcraft:gui/panel_3.png",
+			"ascent": 13,
+			"height": 168,
+			"chars": [
+				"\ue903"
+			]
+		},
+		{
+			"type": "bitmap",
+			"file": "civilcraft:gui/plain_3.png",
+			"ascent": 13,
+			"height": 168,
+			"chars": [
+				"\ue913"
+			]
+		},
+		{
+			"type": "bitmap",
+			"file": "civilcraft:gui/panel_4.png",
+			"ascent": 13,
+			"height": 186,
+			"chars": [
+				"\ue904"
+			]
+		},
+		{
+			"type": "bitmap",
+			"file": "civilcraft:gui/plain_4.png",
+			"ascent": 13,
+			"height": 186,
+			"chars": [
+				"\ue914"
+			]
+		},
+		{
+			"type": "bitmap",
+			"file": "civilcraft:gui/panel_5.png",
+			"ascent": 13,
+			"height": 204,
+			"chars": [
+				"\ue905"
+			]
+		},
+		{
+			"type": "bitmap",
+			"file": "civilcraft:gui/plain_5.png",
+			"ascent": 13,
+			"height": 204,
+			"chars": [
+				"\ue915"
+			]
+		},
+		{
+			"type": "bitmap",
+			"file": "civilcraft:gui/panel_6.png",
+			"ascent": 13,
+			"height": 222,
+			"chars": [
+				"\ue906"
+			]
+		},
+		{
+			"type": "bitmap",
+			"file": "civilcraft:gui/plain_6.png",
+			"ascent": 13,
+			"height": 222,
+			"chars": [
+				"\ue916"
+			]
+		},
+		{
+			"type": "bitmap",
+			"file": "civilcraft:gui/hub.png",
+			"ascent": 13,
+			"height": 222,
+			"chars": [
+				"\ue920"
+			]
+		}
+	]
+}

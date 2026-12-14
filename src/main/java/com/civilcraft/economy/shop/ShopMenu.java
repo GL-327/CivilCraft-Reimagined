@@ -2,7 +2,8 @@ package com.civilcraft.economy.shop;
 
 import com.civilcraft.core.config.Config;
 import com.civilcraft.core.gui.Icon;
-import com.civilcraft.core.gui.PagedMenu;
+import com.civilcraft.core.gui.Menu;
+import com.civilcraft.core.gui.TextInput;
 import com.civilcraft.core.text.Txt;
 import com.civilcraft.research.ResearchPerk;
 import com.civilcraft.research.ResearchPerks;
@@ -15,6 +16,8 @@ import com.civilcraft.vfx.Sfx;
 import eu.pb4.sgui.api.ClickType;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
+import java.util.function.Predicate;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.entity.player.Inventory;
@@ -24,78 +27,82 @@ import org.jspecify.annotations.Nullable;
 /**
  * One shelf of the stores, or every shelf when the category is null. Left click buys, right click sells, shift does a
  * stack and Q sells every one you carry. Selling here takes plain stacks from anywhere in the inventory.
+ *
+ * <p>The goods sit in a block seven wide and four deep with an empty column either side. The top bar holds the filter,
+ * the crate, the purse once, the chip and Search; the bottom bar holds Back and Close in the corners with the page
+ * arrows beside them. Plain blocks are only bought here. What the shelf sells is the basics and the enchanted
+ * materials, which show as locked until this player has made one and done the research for it.
  */
-final class ShopMenu extends PagedMenu<Entry> {
+final class ShopMenu extends Menu {
+	private static final int WIDE = 7;
+	private static final int DEEP = 4;
+	private static final int PAGE = WIDE * DEEP;
+	private static final List<String> FILTERS = List.of("Everything", "For sale", "Bought here");
+	private static final List<Predicate<Entry>> FILTER_TESTS = List.of(entry -> true, Entry::sold, Entry::bought);
+
 	private final @Nullable Category category;
 	private int lastClick = -100;
+	private int page;
+	private int filter;
+	private @Nullable String query;
 
 	ShopMenu(ServerPlayer player, @Nullable Category category) {
-		super(player, "&8" + (category == null ? "Site Stores" : category.label));
+		super(player, "&8" + (category == null ? "Site Stores" : category.label), 6);
 		this.category = category;
 		autoRefresh(40);
 	}
 
-	@Override
-	protected List<Entry> entries() {
-		return (category == null ? ShopCatalog.all() : ShopCatalog.in(category)).stream().filter(Shop::available).toList();
+	/** The slot of the {@code index}th good on a page: the block sits in columns 1 to 7 of rows 1 to 4. */
+	static int slotOf(int index) {
+		return (1 + index / WIDE) * 9 + 1 + index % WIDE;
 	}
 
-	@Override
-	protected boolean searchable() {
-		return true;
+	private List<Entry> entries() {
+		List<Entry> all = new ArrayList<>(category == null ? ShopCatalog.all() : ShopCatalog.in(category));
+		for (Entry enchanted : ItemDiscovery.enchantedEntries()) {
+			if (category == null || enchanted.category() == category) {
+				all.add(enchanted);
+			}
+		}
+		return all.stream().filter(Shop::available).filter(FILTER_TESTS.get(filter))
+			.filter(entry -> query == null || Selling.name(entry.id()).toLowerCase(Locale.ROOT).contains(query.toLowerCase(Locale.ROOT))).toList();
 	}
 
-	@Override
-	protected String searchText(Entry entry) {
-		return Selling.name(entry.id());
-	}
-
-	@Override
-	protected List<Tab<Entry>> tabs() {
-		return List.of(new Tab<>(Icon.of(Items.BOOK).name("&fEverything"), entry -> true),
-			new Tab<>(Icon.of(Items.GOLD_NUGGET).name("&fFor sale"), Entry::sold),
-			new Tab<>(Icon.of(Items.HOPPER).name("&fBought here"), Entry::bought));
-	}
-
-	@Override
-	protected int tabSlots() {
-		// One button that steps through the tabs, so the top bar keeps room for the purse and the buttons.
-		return 1;
-	}
-
-	@Override
-	protected Icon icon(Entry entry) {
+	private Icon icon(Entry entry) {
 		List<String> lore = new ArrayList<>();
 		if (category == null) {
 			lore.add("&8" + entry.category().label);
 		}
-		boolean discovered = ItemDiscovery.canBuy(player, entry.id());
-		boolean stackUnlocked = ItemDiscovery.isStackUnlocked(player, entry.id());
-		boolean canBuyEntry = entry.sold() || stackUnlocked;
+		String id = entry.id();
+		boolean enchanted = ItemDiscovery.isEnchanted(id);
+		boolean stackUnlocked = ItemDiscovery.isStackUnlocked(player, id);
+		String lock = entry.sold() || stackUnlocked ? ItemDiscovery.lock(player, id) : null;
+		boolean open = (entry.sold() || stackUnlocked) && lock == null;
 		long buyUnit = entry.sold() ? Shop.buyCost(entry.buy(), 1, Shop.buyPermille())
-			: stackUnlocked ? Shop.buyCost(ItemDiscovery.stackUnlockBuyPrice(entry.id()), 1, Shop.buyPermille()) : 0;
-		if (canBuyEntry && discovered) {
+			: stackUnlocked ? Shop.buyCost(ItemDiscovery.stackUnlockBuyPrice(id), 1, Shop.buyPermille()) : 0;
+		if (open) {
 			lore.add("&7Buy " + (entry.sold() && entry.per() > 1 ? "&fx" + entry.per() + " " : "") + "&6" + Txt.num(buyUnit)
 				+ (entry.sold() && entry.per() > 1 ? "" : " &8each") + (stackUnlocked && !entry.sold() ? " &a(supply line)" : ""));
-		} else if (entry.sold()) {
-			lore.add("&cLocked: Make or find 1 first to buy!");
-			lore.add("&8(Base price: " + Txt.num(buyUnit) + " coins)");
-		} else if (ResearchPerks.supplyFor(entry.id()) != null) {
+		} else if (entry.sold() || stackUnlocked) {
+			lore.add("&cLocked");
+			lore.add("&7" + lock);
+			lore.add("&8Price when open: " + Txt.num(buyUnit) + " coins");
+		} else if (ResearchPerks.supplyFor(id) != null) {
 			lore.add("&8Not sold yet");
-			lore.add("&7Research &f" + ResearchPerks.supplyFor(entry.id()).name() + " &7to buy it here");
-			lore.add("&7for &6" + Txt.num(ItemDiscovery.stackUnlockBuyPrice(entry.id())) + " &8each");
+			lore.add("&7Research &f" + ResearchPerks.supplyFor(id).name() + " &7to buy it here");
+			lore.add("&7for &6" + Txt.num(ItemDiscovery.stackUnlockBuyPrice(id)) + " &8each");
 		} else {
 			lore.add("&8Not for sale");
 		}
-		long unit = Shop.sellPrice(entry.id());
+		long unit = Shop.sellPrice(id);
 		if (unit > 0) {
 			lore.add("&7Sells for &6" + Txt.num(unit) + " &8each, less " + Taxes.Kind.SHOP_SELL.format(Taxes.rate(Taxes.Kind.SHOP_SELL)) + " tax");
-			Shop.Raw raw = Shop.raw(entry.id());
+			Shop.Raw raw = Shop.raw(id);
 			if (raw != null) {
 				lore.add("&8Sold today " + Txt.num(Shop.soldToday(player.getUUID(), raw.id())) + "/" + Txt.num(Config.get().shopDailyCap)
 					+ ", then " + Config.get().shopOverCapPercent + "%");
 			}
-			int carried = carried(entry.id());
+			int carried = carried(id);
 			if (carried > 0) {
 				lore.add("&7You carry &f" + Txt.num(carried));
 			}
@@ -103,20 +110,22 @@ final class ShopMenu extends PagedMenu<Entry> {
 			lore.add("&8Not bought");
 		}
 		lore.add("");
-		if (canBuyEntry && discovered) {
+		if (open) {
 			lore.add("&eClick: buy " + (entry.sold() && entry.per() > 1 ? "x" + entry.per() : "1") + " &8| &eShift: a stack");
-		} else if (!entry.sold() && ResearchPerks.supplyFor(entry.id()) != null) {
+		} else if (!entry.sold() && !stackUnlocked && ResearchPerks.supplyFor(id) != null) {
 			lore.add("&eClick: open its Supply Line in the research tree");
 		}
 		if (unit > 0) {
 			lore.add("&eRight click: sell 1 &8| &eShift: a stack");
 			lore.add("&eQ: sell every one you carry");
 		}
-		return Icon.of(CustomItems.resolve(entry.id(), 1)).lore(lore);
+		if (enchanted && lock != null) {
+			return Icon.gui("locked").name("&7" + Selling.name(id)).lore(lore);
+		}
+		return Icon.of(CustomItems.resolve(id, 1)).lore(lore);
 	}
 
-	@Override
-	protected void clicked(Entry entry, ClickType click) {
+	private void clicked(Entry entry, ClickType click) {
 		// Two clicks in the same instant are one click; a double click also sends a pick-all that is ignored here.
 		if (player.tickCount - lastClick < 2) {
 			return;
@@ -136,27 +145,71 @@ final class ShopMenu extends PagedMenu<Entry> {
 
 	@Override
 	protected void draw() {
-		super.draw();
-		set(2, Icon.of(Items.REDSTONE_LAMP).name("&dChip tweaks").lore("&7Small changes to your chip", "&7that last until you fall."), () -> new ChipMenu(player).open());
+		List<Entry> shown = entries();
+		int pages = Math.max(1, (shown.size() + PAGE - 1) / PAGE);
+		page = Math.min(page, pages - 1);
+		for (int i = 0; i < PAGE && page * PAGE + i < shown.size(); i++) {
+			Entry entry = shown.get(page * PAGE + i);
+			set(slotOf(i), icon(entry), click -> clicked(entry, click));
+		}
+		if (shown.isEmpty()) {
+			set(22, Icon.of(Items.COBWEB).name(query == null ? "&7Nothing here" : "&7Nothing matches &f" + query));
+		}
+		// Top bar: filter, crate, purse, chip, search. The purse is shown here and nowhere else.
+		cycle(0, Icon.of(Items.BOOK), "Showing", FILTERS, filter, index -> {
+			filter = index;
+			page = 0;
+			refresh();
+		});
+		set(2, Icon.of(Items.HOPPER).name("&aHand in goods").lore("&7Put goods in a crate", "&7and sell them in one go.", "&8Also /sell"), () -> SellMenu.open(player));
 		set(4, Icon.of(Items.GOLD_INGOT).name("&6Purse &f" + Txt.num(Coins.purse(player.getUUID()))));
-		set(6, Icon.of(Items.HOPPER).name("&aHand in goods").lore("&7Put goods in a crate", "&7and sell them in one go.", "&8Also /sell"), () -> SellMenu.open(player));
-		set(45, Icon.of(Items.ARROW).name("&7Back to Market"), () -> MarketMenu.open(player));
+		set(6, Icon.of(Items.REDSTONE_LAMP).name("&dChip tweaks").lore("&7Small changes to your chip", "&7that last until you fall."), () -> new ChipMenu(player).open());
+		set(8, Icon.gui("search").name("&eSearch")
+			.lore(query == null ? "&7Click to type a search" : "&7Showing: &f" + query, "&8Right click to clear"), this::searchClicked);
+		// Bottom bar: Back and Close in the corners, the page arrows next to them.
+		button(bottom(0), Icon.gui("back").name("&eBack to Market"), () -> MarketMenu.open(player));
+		if (page > 0) {
+			set(bottom(1), Icon.gui("prev").name("&ePrevious page"), () -> turn(-1));
+		}
+		set(bottom(4), Icon.of(Items.PAPER).name("&fPage " + (page + 1) + " of " + pages)
+			.lore("&7" + shown.size() + (shown.size() == 1 ? " good" : " goods")).count(Math.min(page + 1, 64)));
+		if (page < pages - 1) {
+			set(bottom(7), Icon.gui("next").name("&eNext page"), () -> turn(1));
+		}
+	}
+
+	private void searchClicked(ClickType click) {
+		if (click.isRight) {
+			query = null;
+			page = 0;
+			refresh();
+			return;
+		}
+		TextInput.ask(player, "&8Search", query == null ? "" : query, text -> {
+			query = text.isBlank() ? null : text;
+			page = 0;
+			open();
+		});
+	}
+
+	private void turn(int delta) {
+		page += delta;
+		refresh();
 	}
 
 	private void buy(Entry entry, boolean stack) {
+		String id = entry.id();
+		if (ItemDiscovery.isEnchanted(id)) {
+			bought(id, ItemDiscovery.buyEnchanted(player, id, stack ? CustomItems.resolve(id, 1).getMaxStackSize() : 1), 1);
+			return;
+		}
 		if (!entry.sold()) {
-			if (ItemDiscovery.isStackUnlocked(player, entry.id())) {
-				int count = stack ? CustomItems.resolve(entry.id(), 1).getMaxStackSize() : 1;
-				Shop.Bought bought = ItemDiscovery.buyStackUnlocked(player, entry.id(), count);
-				if (bought.error() != null) {
-					Selling.fail(player, bought.error());
-					return;
-				}
-				Txt.send(player, "&aBought &f" + Txt.num(bought.items()) + " " + Selling.name(entry.id()) + " &afor &6" + Txt.num(bought.paid()) + "&a.");
-				Sfx.playTo(player, SoundEvents.ITEM_PICKUP, 0.6f, 1.2f);
+			if (ItemDiscovery.isStackUnlocked(player, id)) {
+				int count = stack ? CustomItems.resolve(id, 1).getMaxStackSize() : 1;
+				bought(id, ItemDiscovery.buyStackUnlocked(player, id, count), 1);
 				return;
 			}
-			ResearchPerk line = ResearchPerks.supplyFor(entry.id());
+			ResearchPerk line = ResearchPerks.supplyFor(id);
 			if (line != null) {
 				ResearchPerks.open(player, line);
 				return;
@@ -164,18 +217,17 @@ final class ShopMenu extends PagedMenu<Entry> {
 			Selling.fail(player, "The stores do not sell that.");
 			return;
 		}
-		if (!ItemDiscovery.canBuy(player, entry.id())) {
-			Selling.fail(player, "Make or find 1 " + Selling.name(entry.id()) + " first to unlock buying it!");
-			return;
-		}
-		int packs = stack ? Math.max(1, CustomItems.resolve(entry.id(), 1).getMaxStackSize() / entry.per()) : 1;
-		Shop.Bought bought = Shop.buy(player, entry, packs);
+		int packs = stack ? Math.max(1, CustomItems.resolve(id, 1).getMaxStackSize() / entry.per()) : 1;
+		bought(id, Shop.buy(player, entry, packs), packs * entry.per());
+	}
+
+	private void bought(String id, Shop.Bought bought, int wanted) {
 		if (bought.error() != null) {
 			Selling.fail(player, bought.error());
 			return;
 		}
-		Txt.send(player, "&aBought &f" + Txt.num(bought.items()) + " " + Selling.name(entry.id()) + " &afor &6" + Txt.num(bought.paid()) + "&a."
-			+ (bought.items() < packs * entry.per() ? " &8Only that much fit in your pack." : ""));
+		Txt.send(player, "&aBought &f" + Txt.num(bought.items()) + " " + Selling.name(id) + " &afor &6" + Txt.num(bought.paid()) + "&a."
+			+ (bought.items() < wanted ? " &8Only that much fit in your pack." : ""));
 		Sfx.playTo(player, SoundEvents.ITEM_PICKUP, 0.6f, 1.2f);
 	}
 

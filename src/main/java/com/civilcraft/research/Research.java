@@ -6,6 +6,7 @@ import com.civilcraft.core.Tester;
 import com.civilcraft.core.gui.Icon;
 import com.civilcraft.core.gui.Lore;
 import com.civilcraft.core.gui.MainMenu;
+import com.civilcraft.core.hud.ResearchLines;
 import com.civilcraft.core.hud.Sidebar;
 import com.civilcraft.core.hud.TabMenu;
 import com.civilcraft.core.player.ProfileKey;
@@ -22,7 +23,6 @@ import com.civilcraft.skills.Skills;
 import com.civilcraft.stats.PlayerStats;
 import com.civilcraft.stats.StatMap;
 import com.mojang.brigadier.CommandDispatcher;
-import com.mojang.brigadier.arguments.StringArgumentType;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.LinkedHashSet;
@@ -36,8 +36,10 @@ import net.fabricmc.fabric.api.entity.event.v1.ServerPlayerEvents;
 import com.civilcraft.vfx.Sfx;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
-import net.minecraft.commands.SharedSuggestionProvider;
 import net.minecraft.commands.arguments.EntityArgument;
+import net.minecraft.commands.arguments.StringArgument;
+import net.minecraft.commands.suggestions.SuggestionContext;
+import net.minecraft.commands.suggestions.SuggestionProviders;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
@@ -50,7 +52,7 @@ import org.jspecify.annotations.Nullable;
 /**
  * The Neural Schematic Research Tree engine: tracks per-player unlocked nodes, gates custom recipes through
  * {@link Gates}, grants permanent Research Mastery stat bonuses, syncs the vanilla recipe book on unlock
- * and provides {@code /research} ({@code /rt}, {@code /tech}) and {@code /cca research}.
+ * and provides {@code /research} ({@code /r}, {@code /rt}, {@code /tech}) and {@code /cca research}.
  */
 public final class Research {
 	static final ProfileKey<ResearchData> DATA = ProfileKey.of("research", ResearchData.class, ResearchData::new);
@@ -99,6 +101,8 @@ public final class Research {
 					TableCrafting.syncRecipeBook(online);
 					ResearchPerks.syncShop(online);
 					PlayerStats.invalidate(online);
+					// A teammate may have researched a node this player was handing in towards.
+					HandIns.settle(online);
 				}
 			}
 		}
@@ -125,11 +129,15 @@ public final class Research {
 		PlayerStats.addSource(Research::contributeStats);
 		Skills.addXpFactor(ResearchPerks::xpFactor);
 		ServerPlayerEvents.JOIN.register(ResearchPerks::syncShop);
+		ServerPlayerEvents.JOIN.register(HandIns::settle);
 		Sidebar.addGap(29);
-		Sidebar.addLine(30, Research::sidebar);
-		for (int i = 0; i < SIDEBAR_NEEDS; i++) {
+		for (int i = 0; i < SIDEBAR_LINES; i++) {
 			int index = i;
-			Sidebar.addDetail(30, player -> sidebarNeed(player, index));
+			if (i == 0) {
+				Sidebar.addLine(30, player -> sidebarLine(player, index));
+			} else {
+				Sidebar.addDetail(30, player -> sidebarLine(player, index));
+			}
 		}
 		TabMenu.addFooter(10, Research::tabLines);
 		MainMenu.addSummary(player -> {
@@ -199,7 +207,7 @@ public final class Research {
 		return "Requires Research: " + node.branch().title + " -> " + node.name() + " (/research)";
 	}
 
-	private static final int SIDEBAR_NEEDS = 4;
+	private static final int SIDEBAR_LINES = 5;
 	private static final int TAB_NODES = 3;
 
 	/** What a node asks for, a line each and ticked when the player has it: earlier nodes not yet done, what it uses up or scans and its coins. */
@@ -213,13 +221,12 @@ public final class Research {
 		}
 		for (ResearchNode.Req req : node.requirements()) {
 			int need = need(player, req);
-			int have = countItem(player, req.itemId());
-			String label = displayItem(req.itemId());
+			int have = have(player, node, req);
+			String label = needItem(req.itemId());
 			if (req.altItemId() != null) {
-				have = Math.max(have, countItem(player, req.altItemId()));
-				label = label + " &7or &f" + displayItem(req.altItemId());
+				label = label + " &7or &f" + needItem(req.altItemId());
 			}
-			lines.add(Lore.need(reqMet(player, req), Math.min(have, need) + "&7/" + need + " &f" + label + (req.scanned() ? " &8(kept)" : "")));
+			lines.add(Lore.need(reqMet(player, node, req), Math.min(have, need) + "&7/" + need + " &f" + label + (req.scanned() ? " &8(kept)" : "")));
 		}
 		if (node.coins() > 0) {
 			lines.add(Lore.need(Coins.purse(player.getUUID()) >= coins(player, node), "&6" + Txt.num(coins(player, node)) + " coins"));
@@ -240,30 +247,6 @@ public final class Research {
 			}
 		}
 		return next;
-	}
-
-	/** One of the things the next node still lacks, for the lines under the sidebar's research line. The last line says how many more there are. */
-	private static @Nullable Component sidebarNeed(ServerPlayer player, int index) {
-		if (!Sidebar.showsResearch(player)) {
-			return null;
-		}
-		ResearchNode next = recommended(player);
-		if (next == null || canResearch(player, next)) {
-			return null;
-		}
-		List<String> missing = new ArrayList<>();
-		for (String line : needs(player, next)) {
-			if (line.startsWith(Lore.MISSING)) {
-				missing.add(line);
-			}
-		}
-		if (index >= missing.size()) {
-			return null;
-		}
-		if (index == SIDEBAR_NEEDS - 1 && missing.size() > SIDEBAR_NEEDS) {
-			return Txt.of(" &8and " + (missing.size() - index) + " more");
-		}
-		return Txt.of(" " + missing.get(index));
 	}
 
 	/** Below the list of players: the nodes that are next and all that each asks for, two requirements to a line. */
@@ -297,7 +280,7 @@ public final class Research {
 		int total = 0;
 		for (ResearchNode.Req req : node.requirements()) {
 			total++;
-			met += reqMet(player, req) ? 1 : 0;
+			met += reqMet(player, node, req) ? 1 : 0;
 		}
 		if (node.coins() > 0) {
 			total++;
@@ -306,21 +289,39 @@ public final class Research {
 		return new int[] {met, total};
 	}
 
-	/** The sidebar's research line: the next node and how much of what it needs the player has. Nothing once the tree is done. */
-	private static @Nullable Component sidebar(ServerPlayer player) {
+	/** One line of the sidebar's research block: the tree's progress, the branch being worked, the next node and what it still lacks. */
+	private static @Nullable Component sidebarLine(ServerPlayer player, int index) {
 		if (!Sidebar.showsResearch(player)) {
 			return null;
 		}
 		ResearchNode next = recommended(player);
+		int done = 0;
+		for (ResearchNode node : ResearchTree.all()) {
+			done += unlocked(player, node.id()) ? 1 : 0;
+		}
+		List<String> lines;
 		if (next == null) {
-			return null;
+			lines = ResearchLines.render(new ResearchLines.State(done, ResearchTree.all().size(), "", "", 0, 0, null, false, List.of()));
+		} else {
+			int inBranch = 0;
+			int doneInBranch = 0;
+			for (ResearchNode node : ResearchTree.byBranch(next.branch())) {
+				inBranch++;
+				doneInBranch += unlocked(player, node.id()) ? 1 : 0;
+			}
+			boolean ready = canResearch(player, next);
+			List<String> missing = new ArrayList<>();
+			if (!ready) {
+				for (String line : needs(player, next)) {
+					if (line.startsWith(Lore.MISSING)) {
+						missing.add(line);
+					}
+				}
+			}
+			lines = ResearchLines.render(new ResearchLines.State(done, ResearchTree.all().size(), next.branch().title, next.branch().color, doneInBranch,
+				inBranch, next.name(), ready, missing));
 		}
-		String name = next.name().length() > 16 ? next.name().substring(0, 15).trim() + "." : next.name();
-		if (canResearch(player, next)) {
-			return Txt.of("&bResearch &aready &f" + name);
-		}
-		int[] progress = progress(player, next);
-		return Txt.of("&bResearch &f" + progress[0] + "&7/&f" + progress[1] + " &7" + name);
+		return index < lines.size() ? Txt.of(lines.get(index)) : null;
 	}
 
 	/** Permanent Mastery stats accumulated from all unlocked Research nodes. */
@@ -342,24 +343,25 @@ public final class Research {
 
 	/** Counts how many of {@code itemId} the player carries across their main inventory and worn equipment. */
 	public static int countItem(ServerPlayer player, String itemId) {
-		String target = CustomItems.canonical(itemId);
 		int total = 0;
 		Inventory inv = player.getInventory();
 		for (int i = 0; i < inv.getContainerSize(); i++) {
 			ItemStack stack = inv.getItem(i);
-			if (!stack.isEmpty() && CustomItems.idOf(stack).equals(target)) {
+			if (!stack.isEmpty() && Wood.matches(itemId, stack)) {
 				total += stack.getCount();
 			}
 		}
 		return total;
 	}
 
-	public static boolean reqMet(ServerPlayer player, ResearchNode.Req req) {
-		int need = need(player, req);
-		if (countItem(player, req.itemId()) >= need) {
-			return true;
-		}
-		return req.altItemId() != null && countItem(player, req.altItemId()) >= need;
+	/** How many of a need a player has between what they handed in ahead of time and what they carry. */
+	public static int have(ServerPlayer player, ResearchNode node, ResearchNode.Req req) {
+		int have = HandIns.onFile(player, node, req) + countItem(player, req.itemId());
+		return req.altItemId() == null ? have : Math.max(have, countItem(player, req.altItemId()));
+	}
+
+	public static boolean reqMet(ServerPlayer player, ResearchNode node, ResearchNode.Req req) {
+		return have(player, node, req) >= need(player, req);
 	}
 
 	public static boolean canResearch(ServerPlayer player, ResearchNode node) {
@@ -370,7 +372,7 @@ public final class Research {
 			return false;
 		}
 		for (ResearchNode.Req req : node.requirements()) {
-			if (!reqMet(player, req)) {
+			if (!reqMet(player, node, req)) {
 				return false;
 			}
 		}
@@ -392,9 +394,9 @@ public final class Research {
 			return false;
 		}
 		for (ResearchNode.Req req : node.requirements()) {
-			if (!reqMet(player, req)) {
-				Txt.actionBar(player, "&cMissing " + displayItem(req.itemId())
-					+ (req.altItemId() != null ? " or " + displayItem(req.altItemId()) : "") + "!");
+			if (!reqMet(player, node, req)) {
+				Txt.actionBar(player, "&cMissing " + needItem(req.itemId())
+					+ (req.altItemId() != null ? " or " + needItem(req.altItemId()) : "") + "!");
 				return false;
 			}
 		}
@@ -408,18 +410,23 @@ public final class Research {
 				continue;
 			}
 			int need = need(player, req);
-			String pick = countItem(player, req.itemId()) >= need ? req.itemId() : req.altItemId();
-			if (pick != null) {
-				consumeItems(player, pick, need);
+			if (HandIns.onFile(player, node, req) + countItem(player, req.itemId()) >= need) {
+				// What was handed in ahead of time is used first and the pack makes up the rest.
+				consumeItems(player, req.itemId(), need - HandIns.spend(player, node, req, need));
+			} else if (req.altItemId() != null) {
+				consumeItems(player, req.altItemId(), need);
 			}
 		}
 		data(player).unlocked.add(node.id());
 		Profiles.of(player).markDirty();
+		PlayerStats.invalidate(player);
 		TableCrafting.syncRecipeBook(player);
 		share(player);
+		// Anything still on file for this node was not needed, so it goes back.
+		HandIns.settle(player);
 		List<CustomItem> newlyUnlocked = ResearchTree.unlocksFor(node.id());
 
-		Sfx.playTo(player, SoundEvents.UI_TOAST_CHALLENGE_COMPLETE, 0.85f, 1.15f);
+		Sfx.playTo(player, SoundEvents.UI_TOAST_CHALLENGE_COMPLETE.value(), 0.85f, 1.15f);
 		Txt.send(player, "");
 		Txt.send(player, "&b&lRESEARCH COMPLETE! " + node.branch().color + "&l" + node.name()
 			+ " &8[" + node.branch().title + "]");
@@ -433,12 +440,11 @@ public final class Research {
 	}
 
 	static void consumeItems(ServerPlayer player, String itemId, int amount) {
-		String target = CustomItems.canonical(itemId);
 		int left = amount;
 		Inventory inv = player.getInventory();
 		for (int i = 0; i < inv.getContainerSize() && left > 0; i++) {
 			ItemStack stack = inv.getItem(i);
-			if (!stack.isEmpty() && CustomItems.idOf(stack).equals(target)) {
+			if (!stack.isEmpty() && Wood.matches(itemId, stack)) {
 				int take = Math.min(left, stack.getCount());
 				stack.shrink(take);
 				left -= take;
@@ -473,6 +479,12 @@ public final class Research {
 		return ready;
 	}
 
+	/** What a need is called: "Any log" for a wood need, otherwise the item's name. */
+	public static String needItem(String itemId) {
+		String any = Wood.label(itemId);
+		return any != null ? any : displayItem(itemId);
+	}
+
 	public static String displayItem(String itemId) {
 		CustomItem ci = CustomItems.find(itemId);
 		if (ci != null) {
@@ -487,8 +499,9 @@ public final class Research {
 	}
 
 	private static void registerCommands(CommandDispatcher<CommandSourceStack> dispatcher) {
-		for (String alias : new String[] {"research", "rt", "tech"}) {
+		for (String alias : new String[] {"research", "r", "rt", "tech"}) {
 			dispatcher.register(Commands.literal(alias).executes(ctx -> {
+				com.civilcraft.core.guide.Guide.used(ctx.getSource().getPlayerOrException(), "research tree");
 				ResearchMenu.open(ctx.getSource().getPlayerOrException());
 				return 1;
 			}));
@@ -497,15 +510,15 @@ public final class Research {
 			.then(Commands.literal("research")
 				.then(Commands.literal("unlock")
 					.then(Commands.argument("player", EntityArgument.player())
-						.then(Commands.argument("node", StringArgumentType.word())
-							.suggests((ctx, builder) -> {
+						.then(Commands.argument("node", StringArgument.word())
+							.suggests(SuggestionProviders.serverOnly((server, ctx, builder) -> {
 								List<String> ids = new java.util.ArrayList<>();
 								ids.add("all");
 								ResearchTree.all().forEach(n -> ids.add(n.id()));
-								return SharedSuggestionProvider.suggest(ids, builder);
-							})
+								return SuggestionContext.suggest(ids, builder);
+							}))
 							.executes(ctx -> adminUnlock(ctx.getSource(), EntityArgument.getPlayer(ctx, "player"),
-								StringArgumentType.getString(ctx, "node"))))))
+								StringArgument.getString(ctx, "node"))))))
 				.then(Commands.literal("reset")
 					.then(Commands.argument("player", EntityArgument.player())
 						.executes(ctx -> adminReset(ctx.getSource(), EntityArgument.getPlayer(ctx, "player")))))));

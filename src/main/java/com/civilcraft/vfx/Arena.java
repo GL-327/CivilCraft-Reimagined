@@ -79,7 +79,7 @@ public final class Arena {
 				level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, options.pillar()), p.base().x, p.base().y + 0.2, p.base().z, 6, 0.4, 0.1, 0.4, 0.05);
 			});
 		}
-		scene.at(1, () -> Sfx.play(level, center, SoundEvents.STONE_BREAK, 1.5f, 0.5f));
+		scene.at(1, () -> Sfx.play(level, center, SoundEvents.STONE.breakSound().orElseThrow().value(), 1.5f, 0.5f));
 		for (int i = 0; i < arena.glyphs.size(); i++) {
 			Part g = arena.glyphs.get(i);
 			scene.at(8 + i / 2, () -> scene.tween(g.element(), g.full(), 5));

@@ -4,7 +4,9 @@
 	"compatibilityLevel": "JAVA_25",
 	"mixins": [
 		"AbstractCraftingMenuMixin",
+		"BrigadierWrapperAccessor",
 		"ChunkPacketDataMixin",
+		"CommandBoxAccessor",
 		"CraftingTableMixin",
 		"EnderManMixin",
 		"EntityAccessor",
@@ -22,6 +24,8 @@
 		"ServerPlayerMixin",
 		"world.CropBlockMixin",
 		"world.DispenserBlockMixin",
+		"world.DriftBiomeListMixin",
+		"world.DriftChunkStepsMixin",
 		"world.FireBlockMixin",
 		"world.FlowingFluidMixin",
 		"world.FurnitureDamageMixin",

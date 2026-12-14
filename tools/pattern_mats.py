@@ -93,3 +93,58 @@ def block(name):
         for i in members:
             index[i] = g
     return out, [index[y * 16:(y + 1) * 16] for y in range(16)]
+
+
+# Set stamps: every set has its own mark (a glyph or its negative in an accent colour) pressed into its icons and its worn
+# textures, so two sets of a like colour never share a drawing.
+GLYPHS = (
+    '..#..|..#..|#####|..#..|..#..', '.###.|#...#|#...#|#...#|.###.', '##...|###..|.###.|..###|...##', '#...#|.#.#.|..#..|#...#|.#.#.',
+    '#####|.....|#####|.....|#####', '#.#.#|#.#.#|#.#.#|#.#.#|#.#.#', '#.#.#|.#.#.|#.#.#|.#.#.|#.#.#', '..#..|.#.#.|#...#|.#.#.|..#..',
+    '#####|#...#|#.#.#|#...#|#####', '#.#.#|.###.|#####|.###.|#.#.#', '##...|.##..|..##.|...##|....#', '..#..|.###.|#####|.....|.....',
+    '#...#|.#.#.|..#..|.#.#.|#...#',
+)
+
+
+def lightness(name):
+    r, g, b = (int(MATS[name][i:i + 2], 16) for i in (0, 2, 4))
+    return 0.3 * r + 0.59 * g + 0.11 * b
+
+
+# Each set gets its own stamp: sets of a like colour are given stamps that differ over most of the box.
+def _cells(glyph, negative):
+    """The stamp as a set of (x, y) in its 7 by 7 box: the 5 by 5 glyph stretched, or everything in the box it leaves out."""
+    rows = glyph.split('|')
+    return {(x, y) for y in range(7) for x in range(7) if (rows[y * 5 // 7][x * 5 // 7] == '#') != negative}
+
+
+def _assign():
+    """A glyph and a polarity for every set. Sets are taken in order of colour and each one gets the choice that differs most
+    from the stamps already given to sets of a like colour, so two near twins never end up with similar stamps."""
+    base = {n: [int(MATS[n][i:i + 2], 16) for i in (0, 2, 4)] for n in MATS}
+    chosen = {}
+    for name in sorted(MATS, key=lambda n: (lightness(n), n)):
+        near = [m for m in chosen if sum((a - b) ** 2 for a, b in zip(base[name], base[m])) < 110 ** 2]
+        best = None
+        for g, glyph in enumerate(GLYPHS):
+            for negative in (False, True):
+                mine = _cells(glyph, negative)
+                score = min([len(mine ^ _cells(*chosen[m])) for m in near] or [99])
+                if best is None or score > best[0]:
+                    best = (score, glyph, negative)
+        chosen[name] = (best[1], best[2])
+    return chosen
+
+
+STAMP = _assign()
+
+
+def accent(name):
+    """The stamp colour as hex: the set's base colour pulled well away from its metal, toward white on dark sets and black on light ones."""
+    base = [int(MATS[name][i:i + 2], 16) for i in (0, 2, 4)]
+    toward = 255 if lightness(name) < 120 else 0
+    return '%02X%02X%02X' % tuple(round(c + (toward - c) * 0.62) for c in base)
+
+
+def stamp_cells(name):
+    """The (x, y) cells, in a 7 by 7 box, of a set's stamp."""
+    return sorted(_cells(*STAMP[name]))

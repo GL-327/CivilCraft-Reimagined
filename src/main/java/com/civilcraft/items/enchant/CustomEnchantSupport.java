@@ -8,7 +8,6 @@ import com.civilcraft.items.CustomItems;
 import com.civilcraft.items.ItemData;
 import com.civilcraft.items.ItemKind;
 import com.mojang.brigadier.CommandDispatcher;
-import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.builder.RequiredArgumentBuilder;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
@@ -22,6 +21,7 @@ import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.arguments.EntityArgument;
+import net.minecraft.commands.arguments.IntegerArgument;
 import net.minecraft.core.Holder;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
@@ -119,9 +119,9 @@ public final class CustomEnchantSupport {
 			for (String literal : new String[] {"civilcraft:" + enchant.id(), enchant.id()}) {
 				targets.then(Commands.literal(literal)
 					.executes(ctx -> applyCustom(ctx.getSource(), EntityArgument.getEntities(ctx, "targets"), enchant, 1))
-					.then(Commands.argument("level", IntegerArgumentType.integer(0))
+					.then(Commands.argument("level", IntegerArgument.integer(0))
 						.executes(ctx -> applyCustom(ctx.getSource(), EntityArgument.getEntities(ctx, "targets"), enchant,
-							IntegerArgumentType.getInteger(ctx, "level")))));
+							IntegerArgument.getInteger(ctx, "level")))));
 			}
 		}
 		LiteralArgumentBuilder<CommandSourceStack> root = Commands.literal("enchant")

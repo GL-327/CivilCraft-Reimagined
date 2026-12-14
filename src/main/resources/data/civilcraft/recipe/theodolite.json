@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "ingredients": [
+    "civilcraft:datum_pin",
+    "civilcraft:survey_chain",
+    "civilcraft:peg_brass"
+  ],
+  "result": {
+    "id": "civilcraft:theodolite",
+    "count": 1
+  },
+  "show_notification": false
+}

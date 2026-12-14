@@ -115,7 +115,7 @@ public final class Moves {
 					Vec3 ray = rotate(direction, half * i / 2).scale(length);
 					Sfx.line(fight.level(), mouth, from.add(ray).add(0, 0.5, 0), ParticleTypes.FLAME, 0.6);
 				}
-				Sfx.play(fight.level(), from, SoundEvents.BLAZE_SHOOT, 2f, 0.6f);
+				Sfx.play(fight.level(), from, SoundEvents.BLAZE_SHOOT.value(), 2f, 0.6f);
 			});
 		}).range(0, length).cooldown(10).windup(1.2);
 	}
@@ -235,7 +235,7 @@ public final class Moves {
 	public static Move tether(String name, double range, double damage, double pull, Tether.Options style) {
 		return Move.of(name, (fight, target, windup) -> {
 			Mob boss = fight.boss();
-			fight.cue(SoundEvents.CHAIN_PLACE, 0.6f);
+			fight.cue(SoundEvents.CHAIN.placeSound().orElseThrow().value(), 0.6f);
 			Tether chain = Tether.link(boss, target, style);
 			fight.onCleanup(chain::stop);
 			fight.after(windup, () -> {
@@ -243,7 +243,7 @@ public final class Moves {
 				if (!target.isAlive() || target.distanceTo(boss) > range || !boss.hasLineOfSight(target)) {
 					return;
 				}
-				Sfx.play(fight.level(), target.position(), SoundEvents.CHAIN_PLACE, 2f, 1.4f);
+				Sfx.play(fight.level(), target.position(), SoundEvents.CHAIN.placeSound().orElseThrow().value(), 2f, 1.4f);
 				if (Damage.deal(target, boss, Hit.mob(fight.damage(damage)).knockback(0))) {
 					Vec3 toward = boss.position().subtract(target.position());
 					target.setDeltaMovement(flat(toward).scale(pull).add(0, 0.4, 0));

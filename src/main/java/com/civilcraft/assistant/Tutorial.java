@@ -9,13 +9,14 @@ import com.civilcraft.economy.Coins;
 import com.civilcraft.economy.Reason;
 import com.civilcraft.economy.bank.Bank;
 import com.civilcraft.economy.bank.CreditSystem;
-import com.mojang.brigadier.arguments.StringArgumentType;
 import java.util.List;
 import java.util.Locale;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.fabricmc.fabric.api.entity.event.v1.ServerPlayerEvents;
 import net.minecraft.commands.Commands;
-import net.minecraft.commands.SharedSuggestionProvider;
+import net.minecraft.commands.arguments.StringArgument;
+import net.minecraft.commands.suggestions.SuggestionContext;
+import net.minecraft.commands.suggestions.SuggestionProviders;
 import net.minecraft.network.chat.ClickEvent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.HoverEvent;
@@ -85,15 +86,15 @@ public final class Tutorial {
 				}
 			});
 		CommandRegistrationCallback.EVENT.register((dispatcher, buildContext, selection) ->
-			dispatcher.register(Commands.literal("tutorial").requires(source -> source.getPlayer() == null || Rest.awake(source.getPlayer()))
+			dispatcher.register(Commands.literal("tutorial").requires(Rest.offered())
 				.executes(context -> startOrShow(context.getSource().getPlayerOrException(), false))
 				.then(Commands.literal("next").executes(context -> next(context.getSource().getPlayerOrException())))
 				.then(Commands.literal("back").executes(context -> back(context.getSource().getPlayerOrException())))
 				.then(Commands.literal("skip").executes(context -> skip(context.getSource().getPlayerOrException())))
 				.then(Commands.literal("replay").executes(context -> startOrShow(context.getSource().getPlayerOrException(), true)))
-				.then(Commands.literal("ask").then(Commands.argument("topic", StringArgumentType.word())
-					.suggests((context, builder) -> SharedSuggestionProvider.suggest(LESSONS.stream().map(Lesson::askId), builder))
-					.executes(context -> askTopic(context.getSource().getPlayerOrException(), StringArgumentType.getString(context, "topic")))))));
+				.then(Commands.literal("ask").then(Commands.argument("topic", StringArgument.word())
+					.suggests(SuggestionProviders.serverOnly((server, context, builder) -> SuggestionContext.suggest(LESSONS.stream().map(Lesson::askId), builder)))
+					.executes(context -> askTopic(context.getSource().getPlayerOrException(), StringArgument.getString(context, "topic")))))));
 	}
 
 	private static AssistantData data(ServerPlayer player) {

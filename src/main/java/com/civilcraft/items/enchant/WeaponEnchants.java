@@ -167,7 +167,7 @@ final class WeaponEnchants {
 		if (++hits[0] % 6 == 0) {
 			Vec3 at = victim.position();
 			Erupt.spikes(level, at, 1.8, 6, Blocks.PACKED_ICE.defaultBlockState(), Erupt.Options.DEFAULT);
-			Sfx.play(level, at, SoundEvents.GLASS_BREAK, 0.8f, 0.8f);
+			Sfx.play(level, at, SoundEvents.GLASS.breakSound().orElseThrow().value(), 0.8f, 0.8f);
 			Damage.area(level, at, 2, player, Hit.trueDamage(amount * enchant.extra(lvl) / 100).ignoringIFrames().style(DamageNumbers.Style.FROST),
 				e -> !(e instanceof Player));
 		}

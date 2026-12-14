@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "ingredients": [
+    "civilcraft:tide_glass",
+    "civilcraft:harbour_rope",
+    "civilcraft:slack_water"
+  ],
+  "result": {
+    "id": "civilcraft:tide_table",
+    "count": 1
+  },
+  "show_notification": false
+}

@@ -18,6 +18,7 @@ import com.civilcraft.mobs.MobProfile;
 import com.civilcraft.mobs.MobTiers;
 import com.civilcraft.mobs.MobType;
 import com.civilcraft.mobs.Mobs;
+import com.civilcraft.mobs.Motes;
 import com.civilcraft.records.Records;
 import com.civilcraft.skills.Skill;
 import com.civilcraft.skills.Skills;
@@ -36,7 +37,6 @@ import com.civilcraft.world.boss.EventSites;
 import com.civilcraft.world.capitol.Capitol;
 import com.civilcraft.world.hunt.Hunt;
 import com.civilcraft.settlement.Settlements;
-import com.mojang.brigadier.arguments.StringArgumentType;
 import java.util.ArrayList;
 import java.util.EnumSet;
 import java.util.HashMap;
@@ -419,16 +419,15 @@ public final class Nemeses {
 		String id = PREFIX + grudge.id;
 		MobType type = MobType.byId(id);
 		if (type == null) {
-			type = MobType.define(id, mobType);
+			// Hooks are added once. A grudge is built again every time it comes back, and the type is kept.
+			type = MobType.define(id, mobType).every(10, Nemeses::traitTick).motes(Motes.DARK_RED);
 		}
 		boolean fast = grudge.traits.contains(Trait.OPPORTUNIST.name());
 		type.name(grudge.name).family(Family.valueOf(grudge.family)).level(grudge.level).hp(grudge.baseHp * hpMultiplier(grudge.rank))
-			.damage(grudge.baseDamage * damageMultiplier(grudge.rank) / MobTiers.tier(grudge.tier).damage()).speed(fast ? 1.3 : 1)
-			.every(10, Nemeses::traitTick);
+			.damage(grudge.baseDamage * damageMultiplier(grudge.rank) / MobTiers.tier(grudge.tier).damage()).speed(fast ? 1.3 : 1);
 		Mob mob = Mobs.spawn(type, level, at, "nemesis:" + grudge.id);
 		Mobs.apply(mob, new MobProfile(id, Family.valueOf(grudge.family), grudge.level, grudge.tier, grudge.baseHp * hpMultiplier(grudge.rank),
 			grudge.baseDamage * damageMultiplier(grudge.rank) / MobTiers.tier(grudge.tier).damage(), 0), type);
-		mob.setGlowingTag(true);
 		if (grudge.traits.contains(Trait.RIPTIDE.name())) {
 			var swim = mob.getAttribute(Attributes.WATER_MOVEMENT_EFFICIENCY);
 			if (swim != null) {

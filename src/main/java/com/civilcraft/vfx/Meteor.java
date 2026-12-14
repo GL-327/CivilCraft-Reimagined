@@ -49,7 +49,7 @@ public final class Meteor {
 			for (int i = 0; i < TAIL; i++) {
 				scene.tween(flame[i], flamePose(Vec3.ZERO, back, size, tail, i).move(0, size / 2, 0), fall);
 			}
-			Sfx.play(level, target.add(start.scale(0.5)), SoundEvents.BLAZE_SHOOT, 2f, 0.5f);
+			Sfx.play(level, target.add(start.scale(0.5)), SoundEvents.BLAZE_SHOOT.value(), 2f, 0.5f);
 			Sfx.play(level, target.add(start.scale(0.5)), SoundEvents.FIRECHARGE_USE, 2f, 0.6f);
 		});
 		scene.every(2, () -> {

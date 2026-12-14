@@ -56,7 +56,7 @@ final class StationsMenu extends Menu {
 			if (unlocked && !placed) {
 				lines.add("&7Aim at the ground, then click.");
 			}
-			set(slots[i], Icon.of(unlocked ? Items.LECTERN : Items.BARRIER).name(type.name()).lore(lines), () -> {
+			set(slots[i], (unlocked ? Icon.of(Items.LECTERN) : Icon.gui("locked")).name(type.name()).lore(lines), () -> {
 				if (unlocked && !placed) {
 					close();
 					String problem = TownBoard.place(player, settlement, type);

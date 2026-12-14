@@ -150,7 +150,7 @@ public final class MiningAbilities {
 			return false;
 		}
 		Lodes.reveal(player, ores, LODE_TICKS, 0xFFD24A, LODE_FORTUNE);
-		Sfx.play(level, player.position(), SoundEvents.AMETHYST_CLUSTER_BREAK, 1f, 0.6f);
+		Sfx.play(level, player.position(), SoundEvents.AMETHYST_CLUSTER.breakSound().orElseThrow().value(), 1f, 0.6f);
 		Sfx.circle(level, player.position().add(0, 0.2, 0), 3, ParticleTypes.END_ROD, 24);
 		tether(player, level, ores, family);
 		return true;

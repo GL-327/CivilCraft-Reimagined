@@ -98,7 +98,7 @@ final class TownMenu extends Menu {
 				set(works[work++], Icon.of(Items.LLAMA_SPAWN_EGG).name("&eCaravan").lore("&7Send Trade Goods to market by llama train.", "", "&aClick to open"),
 					() -> CaravanMenu.open(player, settlement));
 			} else {
-				set(works[work++], Icon.of(Items.BARRIER).name("&7Caravan").lore("&8Unlocks at Hamlet."));
+				locked(works[work++], "Caravan", "&8Unlocks at Hamlet.");
 			}
 		}
 		set(works[work], Icon.of(Items.NETHERITE_SWORD).name("&cWar").lore(warLore()), () -> WarMenu.open(player, settlement));
@@ -158,7 +158,7 @@ final class TownMenu extends Menu {
 		int[] slots = Layout.row(2, Settlements.invited(settlement, player.getUUID()) ? 2 : 1);
 		set(slots[0], Icon.of(Items.NETHERITE_SWORD).name("&cWar").lore(warLore()), () -> WarMenu.open(player, settlement));
 		if (Settlements.invited(settlement, player.getUUID())) {
-			set(slots[1], Icon.of(Items.DYE.lime()).name("&aJoin " + settlement.name).lore("&7You have been invited."), () -> {
+			set(slots[1], Icon.gui("confirm").name("&aJoin " + settlement.name).lore("&7You have been invited."), () -> {
 				String problem = TownActions.join(settlement, player);
 				if (problem != null) {
 					Txt.send(player, "&c" + problem);

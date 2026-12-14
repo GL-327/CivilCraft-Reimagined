@@ -174,7 +174,7 @@ public final class EnchantingLectern {
 			Txt.actionBar(player, "&cThat cannot be enchanted");
 		} else if (state.place(player.getUUID(), held, System.currentTimeMillis())) {
 			save(station, state);
-			Sfx.play(level(station), station.anchor(), SoundEvents.BOOK_PAGE_TURN, 0.8f, 1.1f);
+			Sfx.play(level(station), station.anchor(), SoundEvents.BOOK_PAGE_TURN.value(), 0.8f, 1.1f);
 		}
 	}
 

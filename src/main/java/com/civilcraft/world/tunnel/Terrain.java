@@ -2,9 +2,9 @@ package com.civilcraft.world.tunnel;
 
 import java.util.Objects;
 
-/** Passes over one column of a copy's ground, bottom first. They know nothing of chunks, so they can be tested on their own. */
-final class Terrain {
-	interface Kinds<T> {
+/** Passes over one column of ground, bottom first. They know nothing of chunks, so they can be tested on their own. */
+public final class Terrain {
+	public interface Kinds<T> {
 		boolean solid(T block);
 
 		boolean water(T block);
@@ -18,7 +18,7 @@ final class Terrain {
 	}
 
 	/** The highest solid block, or -1 for an empty column. */
-	static <T> int surface(T[] column, Kinds<T> kinds) {
+	public static <T> int surface(T[] column, Kinds<T> kinds) {
 		for (int y = column.length - 1; y >= 0; y--) {
 			if (kinds.solid(column[y])) {
 				return y;
@@ -32,7 +32,7 @@ final class Terrain {
 	 * stretched or squeezed to fit and only the new surface keeps the surface block. Above it is water up to
 	 * {@code waterTop} when {@code wet}, otherwise air.
 	 */
-	static <T> void reshape(T[] column, int from, int to, int keep, int waterTop, boolean wet, Kinds<T> kinds) {
+	public static <T> void reshape(T[] column, int from, int to, int keep, int waterTop, boolean wet, Kinds<T> kinds) {
 		int n = column.length;
 		keep = Math.clamp(keep, 0, n - 3);
 		if (from <= keep) {
@@ -57,7 +57,7 @@ final class Terrain {
 	}
 
 	/** A missing layer: solid blocks from {@code bottom} up are taken out, always leaving a crust of eight under the surface. */
-	static <T> void gap(T[] column, int bottom, int thickness, int surface, Kinds<T> kinds) {
+	public static <T> void gap(T[] column, int bottom, int thickness, int surface, Kinds<T> kinds) {
 		int top = Math.min(bottom + thickness, surface - 8);
 		for (int y = Math.max(1, bottom); y < top; y++) {
 			if (kinds.solid(column[y])) {
@@ -67,7 +67,7 @@ final class Terrain {
 	}
 
 	/** The top {@code thickness} blocks of ground come loose and hang {@code lift} blocks higher, leaving a hole behind. */
-	static <T> void lift(T[] column, int surface, int thickness, int lift, Kinds<T> kinds) {
+	public static <T> void lift(T[] column, int surface, int thickness, int lift, Kinds<T> kinds) {
 		int n = column.length;
 		if (surface < 1 || lift <= 0) {
 			return;
@@ -81,5 +81,30 @@ final class Terrain {
 		for (int y = bottom; y <= surface && y < bottom + lift; y++) {
 			column[y] = kinds.air();
 		}
+	}
+
+	/**
+	 * As {@link #reshape}, but the top {@code skin} blocks of ground (grass, dirt, sand) keep their thickness and only the
+	 * rock under them is stretched, so a hill made far taller is still green on top and stone inside.
+	 */
+	public static <T> void reshapeUnderSkin(T[] column, int from, int to, int keep, int skin, int waterTop, boolean wet, Kinds<T> kinds) {
+		int n = column.length;
+		skin = Math.clamp(skin, 0, Math.max(0, from - keep - 1));
+		to = Math.clamp(to, keep + 1 + skin, n - 2);
+		if (skin == 0 || from <= keep) {
+			reshape(column, from, to, keep, waterTop, wet, kinds);
+			return;
+		}
+		T[] top = java.util.Arrays.copyOfRange(column, from - skin + 1, from + 1);
+		reshape(column, from - skin, to - skin, keep, waterTop, wet, kinds);
+		System.arraycopy(top, 0, column, to - skin + 1, skin);
+		for (int y = to + 1; y < n; y++) {
+			column[y] = wet && y <= waterTop ? kinds.water() : kinds.air();
+		}
+	}
+
+	/** Every block in the column becomes air, bedrock and all: a hole through to the void. */
+	public static <T> void clear(T[] column, Kinds<T> kinds) {
+		java.util.Arrays.fill(column, kinds.air());
 	}
 }

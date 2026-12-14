@@ -88,7 +88,7 @@ public final class Perks {
 		}
 		Fx.impact(level, victim.position(), 0.6, Dais.RED);
 		Fx.ring(level, victim.position(), 2.0, Dais.GOLD, 12, "ring_double");
-		Sfx.play(level, victim.position(), SoundEvents.ANVIL_PLACE, 0.7f, 1.7f);
+		Sfx.play(level, victim.position(), SoundEvents.ANVIL.placeSound().orElseThrow().value(), 0.7f, 1.7f);
 	}
 
 	/** Red Tape: whatever hits you is wound in tape and slowed. */

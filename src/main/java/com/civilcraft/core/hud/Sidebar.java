@@ -21,6 +21,8 @@ import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.MutableComponent;
+import net.minecraft.network.chat.Style;
 import net.minecraft.network.chat.numbers.BlankFormat;
 import net.minecraft.network.protocol.game.ClientboundResetScorePacket;
 import net.minecraft.network.protocol.game.ClientboundSetDisplayObjectivePacket;
@@ -160,6 +162,24 @@ public final class Sidebar {
 		return keep;
 	}
 
+	/** Cuts a line to at most {@code max} visible characters, keeping its colours and ending in a dot when something was cut. */
+	static Component clip(Component text, int max) {
+		if (text.getString().length() <= max) {
+			return text;
+		}
+		MutableComponent out = Component.empty();
+		int[] room = {max - 1};
+		text.visit((style, piece) -> {
+			if (room[0] > 0 && !piece.isEmpty()) {
+				String part = piece.length() > room[0] ? piece.substring(0, room[0]) : piece;
+				out.append(Component.literal(part).withStyle(style));
+				room[0] -= part.length();
+			}
+			return Optional.empty();
+		}, true, Style.EMPTY);
+		return out.append(Component.literal("."));
+	}
+
 	private static void refresh() {
 		for (ServerPlayer player : Tasks.server().getPlayerList().getPlayers()) {
 			update(player);
@@ -199,7 +219,7 @@ public final class Sidebar {
 		boolean[] keep = fit(kinds, present, MAX_LINES);
 		for (int rank = 0; rank < LINES.size(); rank++) {
 			Line line = LINES.get(rank);
-			Component text = keep[rank] ? texts[rank] : null;
+			Component text = keep[rank] ? clip(texts[rank], ResearchLines.MAX_WIDTH) : null;
 			Sent before = shown.get(line.id);
 			if (text == null) {
 				if (before != null) {

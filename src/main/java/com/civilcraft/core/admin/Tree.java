@@ -130,7 +130,7 @@ final class Tree {
 	 * holds a space or a sign and has none yet. Typed bare, "Iron Hold" would be read as two values.
 	 */
 	static String fit(ArgumentType<?> type, String value) {
-		boolean quotable = type instanceof StringArgumentType string && string.getType() == StringArgumentType.StringType.QUOTABLE_PHRASE;
+		boolean quotable = ArgKind.plain(type) instanceof StringArgumentType string && string.getType() == StringArgumentType.StringType.QUOTABLE_PHRASE;
 		boolean quoted = value.startsWith("\"") || value.startsWith("'");
 		return quotable && !quoted ? StringArgumentType.escapeIfRequired(value) : value;
 	}

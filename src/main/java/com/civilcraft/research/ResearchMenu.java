@@ -11,17 +11,23 @@ import com.civilcraft.items.CustomItems;
 import com.civilcraft.items.ItemBrowser;
 import com.civilcraft.stats.Stat;
 import com.civilcraft.stats.StatMap;
+import com.civilcraft.vfx.Sfx;
 import eu.pb4.sgui.api.ClickType;
+import eu.pb4.sgui.api.elements.GuiElement;
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.world.inventory.ContainerInput;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import org.jspecify.annotations.Nullable;
 
 /**
- * The Neural Schematic Matrix GUI ({@code /research}, {@code /rt}, {@code /tech}).
+ * The Neural Schematic Matrix GUI ({@code /research}, {@code /r}, {@code /rt}, {@code /tech}).
  * Three interconnected views:
  * 1) Nexus Overview: live lit Foundation Spine circuit splitting into 6 color-coded Specialization Branches.
  * 2) Branch Schematic Graph: horizontal 4-tier conduit graph with live clickable recipe previews underneath.
@@ -32,6 +38,7 @@ public final class ResearchMenu {
 	}
 
 	public static void open(ServerPlayer player) {
+		HandIns.settle(player);
 		new NexusView(player).open();
 	}
 
@@ -80,7 +87,7 @@ public final class ResearchMenu {
 		boolean ready = Research.canResearch(player, node);
 		boolean avail = Research.parentsMet(player, node);
 		String prefix = done ? "&a" : ready ? "&e" : avail ? node.branch().color : "&7";
-		Icon icon = Icon.of(done || avail ? node.icon() : Items.DYE.gray())
+		Icon icon = (done || avail ? Icon.of(node.icon()) : Icon.gui("locked"))
 			.name(prefix + (selected ? "\u00BB " : "") + node.name() + " &8tier " + node.tier());
 		if (done || ready || selected) {
 			icon.glint();
@@ -103,7 +110,7 @@ public final class ResearchMenu {
 				}
 			}
 			for (ResearchNode.Req req : node.requirements()) {
-				lore.add(reqLine(player, req));
+				lore.add(reqLine(player, node, req));
 			}
 			if (node.coins() > 0) {
 				lore.add(Lore.need(Coins.purse(player.getUUID()) >= Research.coins(player, node), "&6" + Txt.num(Research.coins(player, node)) + " coins"));
@@ -123,21 +130,20 @@ public final class ResearchMenu {
 	}
 
 	/** One requirement: how many of how many, what, and whether it is kept or used up. */
-	private static String reqLine(ServerPlayer player, ResearchNode.Req req) {
-		boolean ok = Research.reqMet(player, req);
+	private static String reqLine(ServerPlayer player, ResearchNode node, ResearchNode.Req req) {
+		boolean ok = Research.reqMet(player, node, req);
 		int need = Research.need(player, req);
-		int have = Research.countItem(player, req.itemId());
-		String label = Research.displayItem(req.itemId());
+		int have = Research.have(player, node, req);
+		String label = Research.needItem(req.itemId());
 		if (req.altItemId() != null) {
-			have = Math.max(have, Research.countItem(player, req.altItemId()));
-			label = label + " &7or &f" + Research.displayItem(req.altItemId());
+			label = label + " &7or &f" + Research.needItem(req.altItemId());
 		}
 		return Lore.need(ok, Math.min(have, need) + "&7/" + need + " &f" + label + (req.scanned() ? " &8(kept)" : ""));
 	}
 	// ================================= VIEW 1: NEXUS OVERVIEW =================================
 	private static final class NexusView extends Menu {
 		NexusView(ServerPlayer player) {
-			super(player, "&8Neural Schematic Matrix &7(/research)", 6);
+			super(player, "&8Research", 6);
 		}
 
 		@Override
@@ -206,9 +212,7 @@ public final class ResearchMenu {
 			set(6, Icon.of(Items.KNOWLEDGE_BOOK).name("&eBrowse recipes").lore("&7Every item and how it is made"),
 				() -> ItemBrowser.open(player, true, null));
 
-			Icon star = Icon.of(readyCount > 0 ? Items.NETHER_STAR : Items.DYE.gray())
-				.name(readyCount > 0 ? "&a" + readyCount + " ready to research" : "&7Nothing ready yet")
-				.lore(readyCount > 0 ? "&eClick to go to one" : "&7Gather what the next node needs.");
+			Icon star = Icon.of(Items.NETHER_STAR).name("&a" + readyCount + " ready to research").lore("&eClick to go to one");
 			if (readyCount > 0) {
 				star.glint();
 				set(8, star, () -> {
@@ -218,7 +222,7 @@ public final class ResearchMenu {
 					}
 				});
 			} else {
-				set(8, star);
+				locked(8, "Nothing ready yet", "&7Gather what the next node needs.");
 			}
 			// Row 1: The Shared Foundation Spine Circuit (Slots 10, 12, 14, 16 with glowing links at 11, 13, 15)
 			List<ResearchNode> trunk = ResearchTree.byBranch(ResearchBranch.TRUNK);
@@ -294,11 +298,10 @@ public final class ResearchMenu {
 				set(section == ResearchPerk.Section.SUPPLY ? 41 : 43, Icon.of(section.icon).name(section.color + section.title).lore(lore),
 					() -> PerkMenu.open(player, section));
 			}
-			// Background canvas fill (top/bottom dark gray, center black schematic board)
+			// The panel is the schematic board
 			for (int s = 0; s < 54; s++) {
 				if (getGuiElement(s) == null) {
-					boolean edge = s < 9 || s >= 45;
-					set(s, Icon.of(edge ? Items.STAINED_GLASS_PANE.gray() : Items.STAINED_GLASS_PANE.black()).name("&r"));
+					set(s, Icon.blank());
 				}
 			}
 		}
@@ -316,7 +319,7 @@ public final class ResearchMenu {
 					ready++;
 				}
 			}
-			Icon icon = Icon.of(splitOpen ? branch.icon : Items.IRON_BARS).name(branch.color + branch.title);
+			Icon icon = (splitOpen ? Icon.of(branch.icon) : Icon.gui("locked")).name(branch.color + branch.title);
 			if (ready > 0 || (done == nodes.size() && done > 0)) {
 				icon.glint();
 			}
@@ -346,7 +349,7 @@ public final class ResearchMenu {
 		private String selectedNodeId;
 
 		BranchView(ServerPlayer player, ResearchBranch branch, @Nullable String focusNodeId) {
-			super(player, "&8Research: " + branch.color + branch.title, 6);
+			super(player, "&8" + branch.color + branch.title, 6);
 			this.branch = branch;
 			List<ResearchNode> nodes = ResearchTree.byBranch(branch);
 			this.selectedNodeId = focusNodeId != null ? focusNodeId : pickDefault(nodes);
@@ -462,25 +465,42 @@ public final class ResearchMenu {
 			}
 
 			// Row 5: Footer
-			set(bottom(0), Icon.of(Items.ARROW).name("&eBack to the tree"), () -> ResearchMenu.open(player));
+			button(bottom(0), Icon.gui("back").name("&eBack to the tree"), () -> ResearchMenu.open(player));
 			closeButton(bottom(8));
 
 			for (int s = 0; s < 54; s++) {
 				if (getGuiElement(s) == null) {
-					boolean edge = s < 9 || s >= 45;
-					set(s, Icon.of(edge ? Items.STAINED_GLASS_PANE.gray() : Items.STAINED_GLASS_PANE.black()).name("&r"));
+					set(s, Icon.blank());
 				}
 			}
 		}
 	}
 
 	// ================================= VIEW 3: NODE BLUEPRINT CONSOLE =================================
+	/**
+	 * One node, with a column for each thing it needs. Reading down a column: what it asks for, what has been handed
+	 * in towards it ahead of time, and the tray of what is set to go in next. The tray is only a plan. Nothing leaves
+	 * the pack until it is confirmed, and it shows the stacks it will take first.
+	 */
 	private static final class NodeConsole extends Menu {
+		private static final int COLUMNS = 5;
+		private static final int NEEDS = 10;
+		private static final int ON_FILE = 19;
+		private static final int TRAY = 28;
+		private static final int RESEARCH = 16;
+		private static final int CONFIRM = 34;
+
 		private final ResearchNode node;
+		/** Pack slot to how many of its stack are set to go. See {@link HandIns#commit}. */
+		private final Map<Integer, Integer> tray = new LinkedHashMap<>();
 
 		NodeConsole(ServerPlayer player, ResearchNode node) {
-			super(player, "&8Schematic: " + node.branch().color + node.name(), 5);
+			super(player, "&8" + node.branch().color + node.name(), 5);
 			this.node = node;
+			// A click on the pack offers that stack to the tray. The click itself never moves it.
+			setLockPlayerInventory(true);
+			// The pack can change under an open screen, so what is shown is checked again every second.
+			autoRefresh(20);
 		}
 
 		@Override
@@ -489,104 +509,70 @@ public final class ResearchMenu {
 		}
 
 		@Override
+		public void onOpen() {
+			HandIns.settle(player);
+			super.onOpen();
+		}
+
+		@Override
 		protected void draw() {
 			boolean done = Research.unlocked(player, node.id());
 			boolean parentsOk = Research.parentsMet(player, node);
 			boolean ready = Research.canResearch(player, node);
+			if (done) {
+				tray.clear();
+			} else {
+				HandIns.prune(player, node, tray);
+			}
 
-			// Top center: Schematic header
 			set(4, nodeIcon(player, node, true));
+			set(NEEDS - 1, Icon.of(Items.PAPER).name("&fWhat it needs").lore("&7Click one to see how it is made."));
 
-			// Left/Center (Slots 19, 20, 21, 22): Live Requirement Checklist as clickable item stacks!
-			int slot = 19;
+			int column = 0;
+			boolean takesHandIns = false;
 			for (String pId : node.parents()) {
 				ResearchNode parent = ResearchTree.get(pId);
-				if (parent != null && slot <= 22) {
+				if (parent != null && column < COLUMNS - 1) {
 					boolean ok = Research.unlocked(player, parent.id());
 					Icon pIcon = Icon.of(ok ? Items.CONCRETE.lime() : Items.CONCRETE.red())
 						.name(Lore.need(ok, parent.name()))
 						.lore(ok ? "&7Researched" : "&7Has to be researched first", "", "&eClick to go to it");
-					set(slot++, pIcon, () -> openNode(player, parent));
+					set(NEEDS + column++, pIcon, () -> openNode(player, parent));
 				}
 			}
 			for (ResearchNode.Req req : node.requirements()) {
-				if (slot > 23) {
+				if (column >= COLUMNS) {
 					break;
 				}
-				boolean ok = Research.reqMet(player, req);
-				int have = Research.countItem(player, req.itemId());
-				String display = Research.displayItem(req.itemId());
-				String inspectId = req.itemId();
-				if (req.altItemId() != null) {
-					int altHave = Research.countItem(player, req.altItemId());
-					if (altHave > have) {
-						have = altHave;
-						inspectId = req.altItemId();
-					}
-					display = display + " &7or &f" + Research.displayItem(req.altItemId());
+				drawNeed(NEEDS + column, req);
+				if (HandIns.takes(req) && !done) {
+					takesHandIns = true;
+					drawOnFile(ON_FILE + column, req);
+					drawTray(TRAY + column, req);
 				}
-				ItemStack stack = CustomItems.resolve(inspectId, Math.min(Research.need(player, req), 64));
-				List<String> lore = new ArrayList<>();
-				lore.add(Lore.need(ok, have + "&7/" + Research.need(player, req) + " &7in your pack"));
-				lore.add(req.scanned()
-					? "&bKept: it is only checked and stays with you"
-					: "&7Used up when you research this");
-				if (CustomItems.find(req.itemId()) != null) {
-					lore.add("");
-					lore.add("&eClick to see how it is made");
-				}
-				String clickId = req.itemId();
-				set(slot++, Icon.of(stack).name((ok ? "&a" : "&c") + display).lore(lore), () -> {
-					if (CustomItems.find(clickId) != null) {
-						ItemBrowser.openItem(player, clickId);
-					}
-				});
+				column++;
 			}
-			if (node.coins() > 0 && slot <= 23) {
+			if (node.coins() > 0 && column < COLUMNS) {
 				long purse = Coins.purse(player.getUUID());
 				boolean ok = purse >= Research.coins(player, node);
-				set(slot, Icon.of(Items.GOLD_INGOT).name(Lore.need(ok, "&6" + Txt.num(Research.coins(player, node)) + " coins"))
+				set(NEEDS + column, Icon.of(Items.GOLD_INGOT).name(Lore.need(ok, "&6" + Txt.num(Research.coins(player, node)) + " coins"))
 					.lore("&7Your purse: &6" + Txt.num(purse), "&7Used up when you research this"));
 			}
-
-			// Right (Slot 25): Big RESEARCH / UNLOCK ACTION BUTTON
-			if (done) {
-				set(25, Icon.of(Items.CONCRETE.lime()).name("&aResearched").glint().lore(
-					Lore.field("Gives", "&a+" + Research.formatNumber(node.bonusAmount()) + " " + node.bonusStat().displayName()),
-					"&7Its recipes are in your book."));
-			} else if (!parentsOk) {
-				String firstMissing = node.parents().stream().filter(p -> !Research.unlocked(player, p)).findFirst().orElse(null);
-				ResearchNode missingParent = firstMissing == null ? null : ResearchTree.get(firstMissing);
-				set(25, Icon.of(Items.BARRIER).name("&cLocked").lore(
-					"&7Research this first:",
-					missingParent != null ? "&f" + missingParent.name() : "&7An earlier node",
-					"",
-					"&eClick to go to it"), () -> {
-					if (missingParent != null) {
-						openNode(player, missingParent);
-					}
-				});
-			} else if (ready) {
-				set(25, Icon.of(Items.EMERALD_BLOCK).name("&aResearch " + node.name()).glint().lore(
-					"&7You have everything it needs.",
-					"",
-					Lore.field("Gives", "&a+" + Research.formatNumber(node.bonusAmount()) + " " + node.bonusStat().displayName() + " &8for good"),
-					Lore.field("Opens", "&f" + ResearchTree.unlocksFor(node.id()).size() + " recipes"),
-					"",
-					"&eClick to research"), () -> {
-					if (Research.unlock(player, node)) {
-						refresh();
-					}
-				});
-			} else {
-				int[] inHand = Research.progress(player, node);
-				set(25, Icon.of(Items.GOLD_BLOCK).name("&eNot ready yet").lore(
-					"&f" + inHand[0] + " &7of " + inHand[1] + " in hand",
-					"&7The red ones on the left are missing.",
-					"&7Click one to see how it is made."));
+			if (takesHandIns) {
+				set(ON_FILE - 1, Icon.of(Items.CHEST).name("&bOn file").lore(
+					"&7What you handed in ahead of time.",
+					"&7It is yours until this is researched",
+					"&7and you can take it back."));
+				set(TRAY - 1, Icon.of(Items.HOPPER).name("&eTray").lore(
+					"&7What is set to go in next.",
+					"&7Click a stack in your pack to add it.",
+					"&7Shift click to add all of that item.",
+					"&7Nothing leaves your pack until you confirm."));
+				drawConfirm();
 			}
-			// Row 4: Footer + View All Unlocks
-			set(bottom(0), Icon.of(Items.ARROW).name("&eBack to " + node.branch().title),
+			drawResearch(done, parentsOk, ready);
+
+			button(bottom(0), Icon.gui("back").name("&eBack to " + node.branch().title),
 				() -> openBranch(player, node.branch(), node.id()));
 			int unlockCount = ResearchTree.unlocksFor(node.id()).size();
 			set(bottom(4), Icon.of(Items.KNOWLEDGE_BOOK).name("&bAll " + unlockCount + " recipes it opens")
@@ -599,9 +585,224 @@ public final class ResearchMenu {
 			for (int s = 0; s < 45; s++) {
 				if (getGuiElement(s) == null) {
 					boolean edge = s < 9 || s >= 36;
-					set(s, Icon.of(edge ? accent : Items.STAINED_GLASS_PANE.black()).name("&r"));
+					set(s, edge ? Icon.of(accent).name("&r") : Icon.blank());
 				}
 			}
+		}
+
+		/** Top of a column: the item, how much of it there is against how much is asked, and whether it is kept. */
+		private void drawNeed(int slot, ResearchNode.Req req) {
+			boolean ok = Research.reqMet(player, node, req);
+			int need = Research.need(player, req);
+			int onFile = HandIns.onFile(player, node, req);
+			int carried = Research.countItem(player, req.itemId());
+			String display = Research.needItem(req.itemId());
+			String inspectId = req.itemId();
+			if (req.altItemId() != null) {
+				int altCarried = Research.countItem(player, req.altItemId());
+				if (altCarried > carried) {
+					carried = altCarried;
+					inspectId = req.altItemId();
+				}
+				display = display + " &7or &f" + Research.needItem(req.altItemId());
+			}
+			List<String> lore = new ArrayList<>();
+			lore.add(Lore.need(ok, Math.min(onFile + carried, need) + "&7/" + need));
+			if (onFile > 0) {
+				lore.add("&8On file  &f" + onFile);
+			}
+			lore.add("&8In your pack  &f" + carried);
+			lore.add(req.scanned()
+				? "&bKept: it is only checked and stays with you"
+				: "&7Used up when you research this");
+			if (CustomItems.find(req.itemId()) != null) {
+				lore.add("");
+				lore.add("&eClick to see how it is made");
+			}
+			String clickId = req.itemId();
+			set(slot, Icon.of(stackOf(inspectId, need)).name((ok ? "&a" : "&c") + display).lore(lore), () -> {
+				if (CustomItems.find(clickId) != null) {
+					ItemBrowser.openItem(player, clickId);
+				}
+			});
+		}
+
+		/** Middle of a column: what has been handed in towards this need. A click gives it back. */
+		private void drawOnFile(int slot, ResearchNode.Req req) {
+			int onFile = HandIns.onFile(player, node, req);
+			String display = Research.needItem(req.itemId());
+			if (onFile <= 0) {
+				set(slot, Icon.of(Items.STAINED_GLASS_PANE.gray()).name("&7Nothing on file").lore(
+					"&7Hand &f" + display + " &7in ahead of time",
+					"&7and it waits here for this node."));
+				return;
+			}
+			set(slot, Icon.of(stackOf(req.itemId(), onFile)).name("&bOn file: &f" + onFile + "&7/" + Research.need(player, req) + " &f" + display).lore(
+				"&7Handed in ahead of time and still yours.",
+				"",
+				"&eClick to take it back"), () -> {
+				int back = HandIns.takeBack(player, node, req);
+				if (back > 0) {
+					Sfx.playTo(player, SoundEvents.ITEM_PICKUP, 0.6f, 0.9f);
+					Txt.actionBar(player, "&7Took back &f" + back + " " + display + (back < onFile ? "&7. No room for the rest." : "&7."));
+				} else {
+					Txt.actionBar(player, "&cNo room in your pack.");
+				}
+				refresh();
+			});
+		}
+
+		/** Bottom of a column: how many of this need are set to go in, shown as the stack that will be taken. */
+		private void drawTray(int slot, ResearchNode.Req req) {
+			String display = Research.needItem(req.itemId());
+			int staged = HandIns.staged(player, node, req, tray);
+			int owed = HandIns.owed(player, node, req);
+			int carried = 0;
+			int stagedSlots = 0;
+			for (int pack = 0; pack < HandIns.PACK_SLOTS; pack++) {
+				if (HandIns.needFor(player, node, pack) == req) {
+					carried += player.getInventory().getItem(pack).getCount();
+					stagedSlots += tray.containsKey(pack) ? 1 : 0;
+				}
+			}
+			Icon icon;
+			if (staged > 0) {
+				icon = Icon.of(stackOf(req.itemId(), staged)).glint().name("&aGoing in: &f" + staged + " " + display).lore(
+					"&7From &f" + stagedSlots + " &7pack " + (stagedSlots == 1 ? "slot" : "slots") + ". Still in your pack until you confirm.",
+					"",
+					"&eClick: add a stack",
+					"&eShift click: add all you carry",
+					"&eRight click: take it off the tray");
+			} else if (owed <= 0) {
+				icon = Icon.of(Items.STAINED_GLASS_PANE.lime()).name("&aCovered").lore("&7Nothing more to hand in for " + display + ".");
+			} else if (carried <= 0) {
+				icon = Icon.of(Items.STAINED_GLASS_PANE.gray()).name("&7Nothing to hand in").lore(
+					"&7You carry no " + display + " that can go in.",
+					"&7Only an item as it was issued or found",
+					"&7can be handed in.");
+			} else {
+				icon = Icon.of(Items.STAINED_GLASS_PANE.yellow()).name("&eHand in " + display).lore(
+					"&8In your pack  &f" + carried,
+					"&8Still needed  &f" + owed,
+					"",
+					"&eClick: put a stack on the tray",
+					"&eShift click: put all of it on the tray",
+					"&7Or click a stack in your pack below.");
+			}
+			set(slot, icon, click -> {
+				if (click.isRight) {
+					tray.keySet().removeIf(pack -> HandIns.needFor(player, node, pack) == req);
+				} else if (HandIns.stage(player, node, req, click.shift ? HandIns.Reach.ALL : HandIns.Reach.STACK, -1, tray) == 0) {
+					Txt.actionBar(player, owed - staged <= 0 ? "&7That need is already covered." : "&7You carry no more " + display + " that can be handed in.");
+				}
+				refresh();
+			});
+		}
+
+		/** The one place anything leaves the pack: it lists what the tray will take and takes it on a click. */
+		private void drawConfirm() {
+			List<String> lore = new ArrayList<>();
+			int total = 0;
+			for (ResearchNode.Req req : node.requirements()) {
+				int staged = HandIns.takes(req) ? HandIns.staged(player, node, req, tray) : 0;
+				if (staged > 0) {
+					lore.add("&f" + staged + " &7" + Research.needItem(req.itemId()));
+					total += staged;
+				}
+			}
+			if (total == 0) {
+				locked(CONFIRM, "The tray is empty",
+					"&7Put items on the tray first.",
+					"&7What it will take is listed here",
+					"&7before anything leaves your pack.");
+				return;
+			}
+			lore.add(0, "&7This will leave your pack:");
+			lore.add("");
+			lore.add("&7It goes on file for this node. You can");
+			lore.add("&7take it back until it is researched.");
+			lore.add("");
+			lore.add("&eClick: hand it in");
+			lore.add("&eRight click: empty the tray");
+			set(CONFIRM, Icon.gui("confirm").glint().name("&aHand in &f" + total + (total == 1 ? " item" : " items")).lore(lore), click -> {
+				if (click.isRight) {
+					tray.clear();
+				} else {
+					int moved = HandIns.commit(player, node, tray);
+					if (moved > 0) {
+						Sfx.playTo(player, SoundEvents.ITEM_PICKUP, 0.8f, 1.3f);
+						Txt.actionBar(player, "&aHanded in &f" + moved + (moved == 1 ? " item" : " items") + "&a.");
+					} else {
+						Txt.actionBar(player, "&cNothing on the tray could be handed in.");
+					}
+				}
+				refresh();
+			});
+		}
+
+		private void drawResearch(boolean done, boolean parentsOk, boolean ready) {
+			if (done) {
+				set(RESEARCH, Icon.of(Items.CONCRETE.lime()).name("&aResearched").glint().lore(
+					Lore.field("Gives", "&a+" + Research.formatNumber(node.bonusAmount()) + " " + node.bonusStat().displayName()),
+					"&7Its recipes are in your book."));
+			} else if (!parentsOk) {
+				String firstMissing = node.parents().stream().filter(p -> !Research.unlocked(player, p)).findFirst().orElse(null);
+				ResearchNode missingParent = firstMissing == null ? null : ResearchTree.get(firstMissing);
+				set(RESEARCH, Icon.gui("locked").name("&cLocked").lore(
+					"&7Research this first:",
+					missingParent != null ? "&f" + missingParent.name() : "&7An earlier node",
+					"",
+					"&eClick to go to it"), () -> {
+					if (missingParent != null) {
+						openNode(player, missingParent);
+					}
+				});
+			} else if (ready) {
+				set(RESEARCH, Icon.of(Items.EMERALD_BLOCK).name("&aResearch " + node.name()).glint().lore(
+					"&7You have everything it needs.",
+					"&7What is on file is used first.",
+					"",
+					Lore.field("Gives", "&a+" + Research.formatNumber(node.bonusAmount()) + " " + node.bonusStat().displayName() + " &8for good"),
+					Lore.field("Opens", "&f" + ResearchTree.unlocksFor(node.id()).size() + " recipes"),
+					"",
+					"&eClick to research"), () -> {
+					if (Research.unlock(player, node)) {
+						refresh();
+					}
+				});
+			} else {
+				int[] inHand = Research.progress(player, node);
+				set(RESEARCH, Icon.of(Items.GOLD_BLOCK).name("&eNot ready yet").lore(
+					"&f" + inHand[0] + " &7of " + inHand[1] + " covered",
+					"&7The red ones are still short.",
+					"&7Click one to see how it is made."));
+			}
+		}
+
+		/** A click on the pack: that stack goes on the tray or comes off it, and a shift click adds every stack of the item. */
+		@Override
+		public boolean onClick(int index, ClickType type, ContainerInput action, @Nullable GuiElement element) {
+			int relative = index - getVirtualSize();
+			if (relative >= 0 && relative < HandIns.PACK_SLOTS && !Research.unlocked(player, node.id())) {
+				// Past the chest the main rows come first, then the hotbar.
+				int pack = relative < 27 ? relative + 9 : relative - 27;
+				ResearchNode.Req req = HandIns.needFor(player, node, pack);
+				String refusal = HandIns.refusal(player, node, pack, tray);
+				if (req != null && tray.containsKey(pack) && !type.shift) {
+					tray.remove(pack);
+				} else if (req != null && refusal == null) {
+					HandIns.stage(player, node, req, type.shift ? HandIns.Reach.ALL : HandIns.Reach.SLOT, pack, tray);
+				} else if (refusal != null) {
+					Txt.actionBar(player, refusal);
+				}
+				refresh();
+			}
+			return super.onClick(index, type, action, element);
+		}
+
+		/** A stack for show: the item with a count as near the real one as a stack can hold. */
+		private static ItemStack stackOf(String itemId, int count) {
+			return CustomItems.resolve(itemId, Math.clamp(count, 1, CustomItems.resolve(itemId, 1).getMaxStackSize()));
 		}
 	}
 

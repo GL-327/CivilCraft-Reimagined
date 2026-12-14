@@ -6,8 +6,6 @@ import com.civilcraft.core.text.Txt;
 import com.civilcraft.world.station.StationType;
 import com.civilcraft.world.station.StationTypes;
 import com.mojang.brigadier.CommandDispatcher;
-import com.mojang.brigadier.arguments.IntegerArgumentType;
-import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
@@ -17,7 +15,10 @@ import java.util.UUID;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
-import net.minecraft.commands.SharedSuggestionProvider;
+import net.minecraft.commands.arguments.IntegerArgument;
+import net.minecraft.commands.arguments.StringArgument;
+import net.minecraft.commands.suggestions.SuggestionContext;
+import net.minecraft.commands.suggestions.SuggestionProviders;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 
@@ -65,13 +66,13 @@ final class TownCommand {
 				return 1;
 			})
 			.then(Commands.literal("info").executes(context -> info(context.getSource().getPlayerOrException(), own(context.getSource().getPlayerOrException())))
-				.then(Commands.argument("name", StringArgumentType.greedyString()).suggests(settlementNames())
-					.executes(context -> info(context.getSource().getPlayerOrException(), named(StringArgumentType.getString(context, "name"))))))
-			.then(Commands.literal("invite").then(Commands.argument("player", StringArgumentType.word())
-				.suggests((context, builder) -> SharedSuggestionProvider.suggest(context.getSource().getServer().getPlayerList().getPlayerNamesArray(), builder))
-				.executes(context -> done(context, TownActions.invite(own(player(context)), player(context), StringArgumentType.getString(context, "player"))))))
-			.then(Commands.literal("join").then(Commands.argument("name", StringArgumentType.greedyString()).suggests(settlementNames())
-				.executes(context -> done(context, TownActions.join(named(StringArgumentType.getString(context, "name")), player(context))))))
+				.then(Commands.argument("name", StringArgument.greedyString()).suggests(settlementNames())
+					.executes(context -> info(context.getSource().getPlayerOrException(), named(StringArgument.getString(context, "name"))))))
+			.then(Commands.literal("invite").then(Commands.argument("player", StringArgument.word())
+				.suggests(SuggestionProviders.serverOnly((server, context, builder) -> SuggestionContext.suggest(server.getPlayerList().getPlayerNamesArray(), builder)))
+				.executes(context -> done(context, TownActions.invite(own(player(context)), player(context), StringArgument.getString(context, "player"))))))
+			.then(Commands.literal("join").then(Commands.argument("name", StringArgument.greedyString()).suggests(settlementNames())
+				.executes(context -> done(context, TownActions.join(named(StringArgument.getString(context, "name")), player(context))))))
 			.then(Commands.literal("leave").executes(context -> done(context, TownActions.leave(own(player(context)), player(context)))))
 			.then(Commands.literal("kick").then(member((context, target) -> TownActions.kick(own(player(context)), player(context), target))))
 			.then(Commands.literal("promote").then(member((context, target) -> TownActions.setSteward(own(player(context)), player(context), target, true))))
@@ -84,13 +85,13 @@ final class TownCommand {
 				return 1;
 			}))
 			.then(Commands.literal("relocate").executes(context -> done(context, Settlements.beginRelocate(own(player(context)), player(context)))))
-			.then(Commands.literal("rename").then(Commands.argument("name", StringArgumentType.greedyString())
-				.executes(context -> done(context, Settlements.rename(own(player(context)), player(context), StringArgumentType.getString(context, "name"))))))
-			.then(Commands.literal("place").then(Commands.argument("station", StringArgumentType.word())
-				.suggests((context, builder) -> SharedSuggestionProvider.suggest(StationTypes.all().stream()
-					.filter(StationType::settlementsMayPlace).map(StationType::id), builder))
+			.then(Commands.literal("rename").then(Commands.argument("name", StringArgument.greedyString())
+				.executes(context -> done(context, Settlements.rename(own(player(context)), player(context), StringArgument.getString(context, "name"))))))
+			.then(Commands.literal("place").then(Commands.argument("station", StringArgument.word())
+				.suggests(SuggestionProviders.serverOnly((server, context, builder) -> SuggestionContext.suggest(StationTypes.all().stream()
+					.filter(StationType::settlementsMayPlace).map(StationType::id), builder)))
 				.executes(context -> {
-					StationType type = StationTypes.get(StringArgumentType.getString(context, "station"));
+					StationType type = StationTypes.get(StringArgument.getString(context, "station"));
 					if (type == null) {
 						throw failure("Unknown station.");
 					}
@@ -133,10 +134,10 @@ final class TownCommand {
 					Settlements.dissolve(settlement, null, 0, "was deleted by an admin.");
 					say(context, "Deleted.");
 				}))
-				.then(Commands.literal("settier").then(Commands.argument("name", StringArgumentType.string()).suggests(settlementNames())
-					.then(Commands.argument("tier", IntegerArgumentType.integer(1, Tiers.MAX)).executes(context -> {
-						Settlement settlement = named(StringArgumentType.getString(context, "name"));
-						settlement.tier = IntegerArgumentType.getInteger(context, "tier");
+				.then(Commands.literal("settier").then(Commands.argument("name", StringArgument.string()).suggests(settlementNames())
+					.then(Commands.argument("tier", IntegerArgument.integer(1, Tiers.MAX)).executes(context -> {
+						Settlement settlement = named(StringArgument.getString(context, "name"));
+						settlement.tier = IntegerArgument.getInteger(context, "tier");
 						settlement.failedScans = 0;
 						Scanner.tierChanged(settlement);
 						say(context, settlement.name + " is now " + settlement.tierInfo().name() + ".");
@@ -145,8 +146,8 @@ final class TownCommand {
 	}
 
 	private static LiteralArgumentBuilder<CommandSourceStack> adminCommand(String literal, AdminAction action) {
-		return Commands.literal(literal).then(Commands.argument("name", StringArgumentType.greedyString()).suggests(settlementNames()).executes(context -> {
-			action.run(context, named(StringArgumentType.getString(context, "name")));
+		return Commands.literal(literal).then(Commands.argument("name", StringArgument.greedyString()).suggests(settlementNames()).executes(context -> {
+			action.run(context, named(StringArgument.getString(context, "name")));
 			return 1;
 		}));
 	}
@@ -164,13 +165,15 @@ final class TownCommand {
 	}
 
 	private static com.mojang.brigadier.builder.RequiredArgumentBuilder<CommandSourceStack, String> member(MemberAction action) {
-		return Commands.argument("member", StringArgumentType.word())
-			.suggests((context, builder) -> SharedSuggestionProvider.suggest(
-				Settlements.of(context.getSource().getPlayerOrException().getUUID()) == null ? java.util.List.<String>of()
-					: Settlements.of(context.getSource().getPlayerOrException().getUUID()).members.keySet().stream().map(Settlements::nameOf).toList(), builder))
+		return Commands.argument("member", StringArgument.word())
+			.suggests(SuggestionProviders.serverOnly((server, context, builder) -> {
+				Settlement mine = context.getSource().entity() == null ? null : Settlements.of(context.getSource().entity().getUUID());
+				return SuggestionContext.suggest(mine == null ? java.util.List.<String>of()
+					: mine.members.keySet().stream().map(Settlements::nameOf).toList(), builder);
+			}))
 			.executes(context -> {
 				Settlement settlement = own(player(context));
-				String name = StringArgumentType.getString(context, "member");
+				String name = StringArgument.getString(context, "member");
 				UUID target = settlement.members.keySet().stream().filter(id -> Settlements.nameOf(id).equalsIgnoreCase(name)).findFirst()
 					.orElseThrow(() -> failure(name + " is not a member."));
 				return done(context, action.run(context, target));
@@ -178,8 +181,8 @@ final class TownCommand {
 	}
 
 	private static com.mojang.brigadier.builder.RequiredArgumentBuilder<CommandSourceStack, String> amount(AmountAction action) {
-		return Commands.argument("amount", StringArgumentType.word()).executes(context -> {
-			var parsed = TextInput.parseAmount(StringArgumentType.getString(context, "amount"));
+		return Commands.argument("amount", StringArgument.word()).executes(context -> {
+			var parsed = TextInput.parseAmount(StringArgument.getString(context, "amount"));
 			if (parsed.isEmpty()) {
 				throw failure("Enter an amount like 1500, 1.5k or 2m.");
 			}
@@ -188,7 +191,7 @@ final class TownCommand {
 	}
 
 	private static com.mojang.brigadier.suggestion.SuggestionProvider<CommandSourceStack> settlementNames() {
-		return (context, builder) -> SharedSuggestionProvider.suggest(Settlements.all().stream().map(s -> s.name).toList(), builder);
+		return SuggestionProviders.serverOnly((server, context, builder) -> SuggestionContext.suggest(Settlements.all().stream().map(s -> s.name).toList(), builder));
 	}
 
 	private static int info(ServerPlayer player, Settlement settlement) {

@@ -645,7 +645,7 @@ public abstract class BossFight {
 		boss.teleportTo(centre.x, centre.y - depth() * (1 - t), centre.z);
 		if (age % 4 == 0) {
 			level.sendParticles(ParticleTypes.POOF, centre.x, centre.y + 0.2, centre.z, 8, boss.getBbWidth() / 2, 0.1, boss.getBbWidth() / 2, 0.02);
-			Sfx.play(level, centre, SoundEvents.GRAVEL_BREAK, 1.5f, 0.6f);
+			Sfx.play(level, centre, SoundEvents.GRAVEL.breakSound().orElseThrow().value(), 1.5f, 0.6f);
 		}
 		if (age >= emergeTicks) {
 			boss.noPhysics = false;
@@ -801,7 +801,7 @@ public abstract class BossFight {
 	private void defeat() {
 		Vec3 at = boss.position();
 		Sfx.impactStack(level, at, 2);
-		Sfx.play(level, at, SoundEvents.UI_TOAST_CHALLENGE_COMPLETE, 1.5f, 1f);
+		Sfx.play(level, at, SoundEvents.UI_TOAST_CHALLENGE_COMPLETE.value(), 1.5f, 1f);
 		Shockwave.ring(level, at, radius * 0.6, Shockwave.Options.DEFAULT);
 		Beam.sky(level, at, 80, 0xFFD24A);
 		Map<UUID, Double> shares = Damage.shares(boss);

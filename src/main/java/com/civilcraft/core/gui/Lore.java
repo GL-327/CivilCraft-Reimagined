@@ -1,5 +1,6 @@
 package com.civilcraft.core.gui;
 
+import com.civilcraft.core.text.Wrap;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -8,8 +9,8 @@ import java.util.List;
  * body, a small grey label in front of a value and the mark of what is done or missing in front of a requirement.
  */
 public final class Lore {
-	/** The longest line of body text. Longer and a tooltip runs off the side of a small window. */
-	public static final int WIDTH = 34;
+	/** The longest line of body text: the one width every description in the mod wraps at. */
+	public static final int WIDTH = Wrap.WIDTH;
 	public static final String DONE = "&a\u2714 ";
 	public static final String MISSING = "&c\u2718 ";
 	public static final String DOT = "\u25CF ";
@@ -23,22 +24,8 @@ public final class Lore {
 	}
 
 	public static List<String> wrap(String colour, String text, int width) {
-		List<String> lines = new ArrayList<>();
-		StringBuilder line = new StringBuilder();
-		for (String word : text.strip().split("\\s+")) {
-			if (line.length() > 0 && line.length() + 1 + word.length() > width) {
-				lines.add(colour + line);
-				line.setLength(0);
-			}
-			if (line.length() > 0) {
-				line.append(' ');
-			}
-			line.append(word);
-		}
-		if (line.length() > 0) {
-			lines.add(colour + line);
-		}
-		return lines;
+		String body = text.strip().replaceAll("\\s+", " ");
+		return body.isEmpty() ? new ArrayList<>() : new ArrayList<>(Wrap.lines(colour + body, width));
 	}
 
 	/** At most {@code most} lines of wrapped text. The last one ends in three dots when there was more. */

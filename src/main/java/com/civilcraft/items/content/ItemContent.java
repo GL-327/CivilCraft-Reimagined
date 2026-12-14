@@ -4,6 +4,7 @@ import com.civilcraft.items.Recipes;
 import com.civilcraft.items.enchant.EnchantBooks;
 import com.civilcraft.items.pet.Pets;
 import com.civilcraft.items.relic.Relics;
+import com.civilcraft.world.tunnel.device.TunnelDevice;
 
 /** Every content table, in the order they register. Add a line here for each new theme file. */
 public final class ItemContent {
@@ -41,6 +42,7 @@ public final class ItemContent {
 		CatalogueN.register();
 		CatalogueTwo.register();
 		DeepCopyGear.register();
+		TunnelDevice.register();
 		SettlementItems.register();
 		EconomyItems.register();
 		MicaHardware.register();
@@ -58,6 +60,9 @@ public final class ItemContent {
 		GroundworkGear.register();
 		WildDropGear.register();
 		NetherGear.register();
+		SurveyGear.register();
+		TideGear.register();
+		SunGear.register();
 		MaterialGear.register();
 		Recipes.shapeGear();
 	}

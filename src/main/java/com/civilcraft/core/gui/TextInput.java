@@ -9,7 +9,6 @@ import java.util.OptionalLong;
 import java.util.function.Consumer;
 import java.util.function.LongConsumer;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.item.Items;
 
 /** Asks for a line of text with an anvil: type the name, then click the result. Closing the anvil cancels. */
 public final class TextInput {
@@ -18,10 +17,9 @@ public final class TextInput {
 
 	public static void ask(ServerPlayer player, String title, String initial, Consumer<String> onText) {
 		AnvilInputGui gui = new AnvilInputGui(player, false);
-		gui.setTitle(Txt.of(title));
+		gui.setTitle(Txt.of(title)); // an anvil has no chest panel to keep
 		gui.setDefaultInputValue(initial);
-		gui.setSlot(2, new GuiElementBuilder(Items.DYE.lime())
-			.setName(Txt.of("&aConfirm"))
+		gui.setSlot(2, new GuiElementBuilder(Icon.gui("confirm").name("&aConfirm").stack())
 			.setCallback((index, type, action, clicked) -> {
 				String text = gui.getInput().trim();
 				gui.close();

@@ -15,8 +15,6 @@ import com.civilcraft.economy.bank.Bank;
 import com.civilcraft.economy.bank.CreditSystem;
 import com.civilcraft.economy.shop.Shop;
 import com.mojang.brigadier.CommandDispatcher;
-import com.mojang.brigadier.arguments.IntegerArgumentType;
-import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
@@ -36,6 +34,8 @@ import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.arguments.GameProfileArgument;
+import net.minecraft.commands.arguments.IntegerArgument;
+import net.minecraft.commands.arguments.StringArgument;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.players.NameAndId;
@@ -97,7 +97,7 @@ public final class Economy {
 		dispatcher.register(Commands.literal("baltop").executes(context -> baltop(context.getSource())));
 		dispatcher.register(Commands.literal("pay")
 			.then(Commands.argument("player", GameProfileArgument.gameProfile())
-				.then(Commands.argument("amount", StringArgumentType.word())
+				.then(Commands.argument("amount", StringArgument.word())
 					.executes(context -> pay(context.getSource().getPlayerOrException(), target(context), amount(context))))));
 
 		dispatcher.register(Commands.literal("cca")
@@ -108,15 +108,15 @@ public final class Economy {
 			.then(Commands.literal("ledger").requires(Perms.admin())
 				.then(Commands.argument("player", GameProfileArgument.gameProfile())
 					.executes(context -> ledger(context.getSource(), target(context), 1))
-					.then(Commands.argument("page", IntegerArgumentType.integer(1))
-						.executes(context -> ledger(context.getSource(), target(context), IntegerArgumentType.getInteger(context, "page"))))))
+					.then(Commands.argument("page", IntegerArgument.integer(1))
+						.executes(context -> ledger(context.getSource(), target(context), IntegerArgument.getInteger(context, "page"))))))
 			.then(Commands.literal("economy").requires(Perms.admin()).executes(context -> economy(context.getSource()))));
 	}
 
 	private static LiteralArgumentBuilder<CommandSourceStack> adjust(String action) {
 		return Commands.literal(action)
 			.then(Commands.argument("player", GameProfileArgument.gameProfile())
-				.then(Commands.argument("amount", StringArgumentType.word())
+				.then(Commands.argument("amount", StringArgument.word())
 					.executes(context -> adjust(context.getSource(), action, target(context), amount(context)))));
 	}
 
@@ -270,7 +270,7 @@ public final class Economy {
 	}
 
 	private static long amount(CommandContext<CommandSourceStack> context) throws CommandSyntaxException {
-		OptionalLong amount = TextInput.parseAmount(StringArgumentType.getString(context, "amount"));
+		OptionalLong amount = TextInput.parseAmount(StringArgument.getString(context, "amount"));
 		if (amount.isEmpty()) {
 			throw BAD_AMOUNT.create();
 		}

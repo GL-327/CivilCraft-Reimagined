@@ -88,6 +88,12 @@ final class Citizens {
 		return citizen == null ? Long.MAX_VALUE : Math.max(0, now - citizen.lastSeen);
 	}
 
+	/** When the player was last on, or 0 for someone never seen. */
+	static long lastSeen(UUID id) {
+		Citizen citizen = Government.state().citizens.get(id);
+		return citizen == null ? 0 : citizen.lastSeen;
+	}
+
 	static boolean canStand(UUID id, long now) {
 		Citizen citizen = Government.state().citizens.get(id);
 		return citizen != null && citizen.playMs >= CANDIDATE_PLAY_MS && now - citizen.firstSeen >= CANDIDATE_MEMBER_MS;

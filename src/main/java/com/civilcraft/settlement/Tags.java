@@ -1,7 +1,9 @@
 package com.civilcraft.settlement;
 
 import com.civilcraft.core.Tasks;
+import com.civilcraft.core.text.DyeRgb;
 import com.civilcraft.core.text.Txt;
+import com.civilcraft.mobs.PlayerPlates;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.DyeColor;
@@ -36,7 +38,7 @@ final class Tags {
 	static void refresh(ServerPlayer player) {
 		Scoreboard board = Tasks.server().getScoreboard();
 		PlayerTeam current = board.getPlayersTeam(player.getScoreboardName());
-		if (current != null && !current.getName().startsWith(TEAM_PREFIX)) {
+		if (current != null && !current.getName().startsWith(TEAM_PREFIX) && !current.getName().equals(PlayerPlates.TEAM)) {
 			return;
 		}
 		Settlement settlement = Settlements.of(player.getUUID());
@@ -51,7 +53,7 @@ final class Tags {
 		if (team == null) {
 			team = board.addPlayerTeam(wanted);
 		}
-		team.setPlayerPrefix(Txt.of(String.format("&#%06x[%s] &r", DyeColor.byName(settlement.color, DyeColor.WHITE).getTextColor() & 0xFFFFFF, tag(settlement))));
+		team.setPlayerPrefix(Txt.of(String.format("&#%06x[%s] &r", DyeRgb.text(DyeColor.byName(settlement.color, DyeColor.WHITE)) & 0xFFFFFF, tag(settlement))));
 		if (current == null || !current.getName().equals(wanted)) {
 			board.addPlayerToTeam(player.getScoreboardName(), team);
 		}

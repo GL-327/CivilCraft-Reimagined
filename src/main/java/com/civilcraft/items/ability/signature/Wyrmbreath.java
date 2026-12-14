@@ -49,7 +49,7 @@ public final class Wyrmbreath {
 		Vec3 flat = new Vec3(look.x, 0, look.z).normalize();
 		Gear.slash(player, ORANGE, 5.5, 120);
 		Erupt.spikes(level, origin.add(flat.scale(3.5)), 2.5, 9, Blocks.MAGMA_BLOCK.defaultBlockState(), Erupt.Options.DEFAULT);
-		Sfx.play(level, origin, SoundEvents.BLAZE_SHOOT, 1.2f, 0.6f);
+		Sfx.play(level, origin, SoundEvents.BLAZE_SHOOT.value(), 1.2f, 0.6f);
 		Sfx.play(level, origin, SoundEvents.DRAGON_FIREBALL_EXPLODE, 0.8f, 1.2f);
 		double hit = Damage.meleeBase(player) * HIT;
 		for (LivingEntity enemy : Gear.coneHit(player, RANGE, HALF_ANGLE, HIT, 0.8, null)) {

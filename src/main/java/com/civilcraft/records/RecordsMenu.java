@@ -52,7 +52,7 @@ public final class RecordsMenu extends PagedMenu<Doc> {
 	@Override
 	protected Icon icon(Doc doc) {
 		if (!found().contains(doc.id())) {
-			return Icon.of(Items.DYE.gray()).name("&7Not recovered");
+			return Icon.gui("locked").name("&7Not recovered");
 		}
 		return Icon.of(doc.kind().icon).name("&f" + doc.title()).lore("&8" + doc.kind().label, "", "&eClick to read");
 	}

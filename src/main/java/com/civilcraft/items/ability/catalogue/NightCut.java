@@ -47,7 +47,7 @@ public final class NightCut {
 		Telegraph.line(level, from, to, HALF_WIDTH * 2, WINDUP, DARK);
 		Gear.slash(player, NIGHT, 4.5, 150);
 		Fx.circle(level, player.position(), 2.2, NIGHT, WINDUP + 4);
-		Sfx.play(level, player.position(), SoundEvents.AMETHYST_CLUSTER_BREAK, 1.0f, 0.5f);
+		Sfx.play(level, player.position(), SoundEvents.AMETHYST_CLUSTER.breakSound().orElseThrow().value(), 1.0f, 0.5f);
 		Cat.later(player, WINDUP, () -> strike(player, level, from, to, flat));
 		return true;
 	}

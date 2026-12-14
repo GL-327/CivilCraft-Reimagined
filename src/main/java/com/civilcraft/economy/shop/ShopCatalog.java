@@ -2,9 +2,11 @@ package com.civilcraft.economy.shop;
 
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Set;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -13,7 +15,8 @@ import org.jspecify.annotations.Nullable;
  * <p>The rules every row keeps, checked by the price tests: the stores sell only a short list of basics, and always for
  * at least four times what they pay for the same item. What they pay for anything made from bought goods is below
  * what those goods cost, so no craft, smelt or block break turns a purchase into a profit. A compressed block pays
- * exactly what its parts pay, and an enchanted material pays what its 160 raw items pay.
+ * exactly what its parts pay, and an enchanted material pays what its 160 raw items pay. Plain blocks are only ever
+ * bought. The enchanted materials are the bulk goods, and the shop opens them one player at a time ({@link ItemDiscovery}).
  */
 public final class ShopCatalog {
 	public enum Category {
@@ -61,13 +64,15 @@ public final class ShopCatalog {
 	private static final Map<String, Entry> BY_ID = new HashMap<>();
 	/** Blocks that are only their parts pressed together: they count toward the parts' daily limit. */
 	private static final Map<String, Shop.Raw> PACKED = new HashMap<>();
+	/** Plain building blocks. The stores take them but never hand one over, whatever else says they could. */
+	private static final Set<String> BLOCKS = new HashSet<>();
 
 	static {
 		Category c = Category.MINING;
-		both(c, "cobblestone", 2, 8);
+		block(c, "cobblestone", 2);
 		// Stone breaks into cobblestone, so it never costs less than cobblestone does.
-		both(c, "stone", 2, 10);
-		both(c, "deepslate", 1, 4);
+		block(c, "stone", 2);
+		block(c, "deepslate", 1);
 		bought(c, "cobbled_deepslate", 1);
 		for (String rock : new String[] {"andesite", "diorite", "granite", "tuff", "calcite", "netherrack", "blackstone", "basalt"}) {
 			bought(c, rock, 1);
@@ -125,7 +130,7 @@ public final class ShopCatalog {
 		both(c, "egg", 3, 12);
 		both(c, "feather", 4, 16);
 		both(c, "leather", 8, 32);
-		both(c, "white_wool", 4, 16);
+		block(c, "white_wool", 4);
 		for (String colour : COLOURS) {
 			if (!colour.equals("white")) {
 				bought(c, colour + "_wool", 4);
@@ -134,10 +139,10 @@ public final class ShopCatalog {
 
 		c = Category.FORAGING;
 		for (String wood : new String[] {"oak", "birch", "spruce", "acacia"}) {
-			both(c, wood + "_log", 8, 32);
+			block(c, wood + "_log", 8);
 		}
 		for (String wood : new String[] {"dark_oak", "jungle", "cherry", "mangrove"}) {
-			both(c, wood + "_log", 9, 36);
+			block(c, wood + "_log", 9);
 		}
 		bought(c, "pale_oak_log", 9);
 		for (String wood : new String[] {"oak", "birch", "spruce", "acacia", "dark_oak", "jungle", "cherry", "mangrove", "pale_oak"}) {
@@ -191,19 +196,19 @@ public final class ShopCatalog {
 		sold(c, "glass_bottle", 4);
 
 		c = Category.BUILDING;
-		both(c, "dirt", 1, 4);
-		both(c, "sand", 1, 4);
+		block(c, "dirt", 1);
+		block(c, "sand", 1);
 		bought(c, "red_sand", 1);
-		both(c, "gravel", 1, 4);
-		both(c, "glass", 2, 8);
-		both(c, "stone_bricks", 1, 6);
-		both(c, "smooth_stone", 1, 6);
+		block(c, "gravel", 1);
+		block(c, "glass", 2);
+		block(c, "stone_bricks", 1);
+		block(c, "smooth_stone", 1);
 		bought(c, "clay_ball", 2);
 		packed(c, "clay", "clay_ball", 4);
 		bought(c, "brick", 2);
 		packed(c, "bricks", "brick", 4);
 		bought(c, "soul_sand", 2);
-		both(c, "terracotta", 2, 8);
+		block(c, "terracotta", 2);
 		for (String colour : COLOURS) {
 			bought(c, colour + "_terracotta", 2);
 		}
@@ -229,9 +234,6 @@ public final class ShopCatalog {
 		bought(c, "golden_carrot", 10);
 
 		c = Category.TOOLS;
-		for (String tool : new String[] {"pickaxe", "axe", "shovel", "hoe"}) {
-			sold(c, "iron_" + tool, 300);
-		}
 		sold(c, "shears", 80);
 		sold(c, "flint_and_steel", 60);
 		sold(c, "bucket", 120);
@@ -259,6 +261,11 @@ public final class ShopCatalog {
 		return ALL.stream().filter(entry -> entry.category() == category).toList();
 	}
 
+	/** True for the plain blocks the stores buy but never sell. */
+	public static boolean isBlock(String id) {
+		return BLOCKS.contains(id);
+	}
+
 	public static @Nullable Entry find(String id) {
 		return BY_ID.get(id);
 	}
@@ -282,6 +289,12 @@ public final class ShopCatalog {
 		put(new Entry(category, "minecraft:" + vanilla, sell, buy, 1));
 	}
 
+	/** A plain block: the stores buy it and never sell it. Enchanted materials are the way to buy bulk. */
+	private static void block(Category category, String vanilla, long sell) {
+		bought(category, vanilla, sell);
+		BLOCKS.add("minecraft:" + vanilla);
+	}
+
 	/** The stores buy it but do not sell it. */
 	private static void bought(Category category, String vanilla, long sell) {
 		put(new Entry(category, "minecraft:" + vanilla, sell, 0, 1));
@@ -297,6 +310,7 @@ public final class ShopCatalog {
 		Entry inner = BY_ID.get("minecraft:" + part);
 		bought(category, block, inner.sell() * parts);
 		PACKED.put("minecraft:" + block, new Shop.Raw(inner.id(), parts));
+		BLOCKS.add("minecraft:" + block);
 	}
 
 	private static void put(Entry entry) {

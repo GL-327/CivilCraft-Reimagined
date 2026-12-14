@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "civilcraft:wrack_line",
+    "civilcraft:slack_water"
+  ],
+  "result": {
+    "id": "civilcraft:harbour_rope",
+    "count": 1
+  },
+  "show_notification": false
+}

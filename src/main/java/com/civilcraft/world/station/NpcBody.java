@@ -91,7 +91,7 @@ final class NpcBody extends SimpleEntityElement {
 			double dz = nearest.getZ() - feet.z;
 			double dy = nearest.getEyeY() - (feet.y + EYE_HEIGHT);
 			float toPlayer = (float) (Mth.atan2(-dx, dz) * Mth.RAD_TO_DEG);
-			yaw = facing + Mth.clamp(Mth.wrapDegrees(toPlayer - facing), -MAX_HEAD_TURN, MAX_HEAD_TURN);
+			yaw = facing + Math.clamp(Mth.wrapDegrees(toPlayer - facing), -MAX_HEAD_TURN, MAX_HEAD_TURN);
 			pitch = (float) -(Mth.atan2(dy, Math.sqrt(dx * dx + dz * dz)) * Mth.RAD_TO_DEG);
 		}
 		if (Math.abs(Mth.wrapDegrees(yaw - headYaw)) > LOOK_STEP) {

@@ -10,10 +10,19 @@
 		],
 		"fabric-gametest": [
 			"com.civilcraft.test.ServerTests",
-			"com.civilcraft.core.admin.AdminMenuTest"
+			"com.civilcraft.core.admin.AdminMenuTest",
+			"com.civilcraft.research.HandInsTest",
+			"com.civilcraft.core.guide.GuideTest",
+			"com.civilcraft.world.structure.StructureSitesTest",
+			"com.civilcraft.world.miscopy.MiscopiesTest",
+			"com.civilcraft.world.tunnel.DriftWorldsTest",
+			"com.civilcraft.world.boss.BenchmarkTest",
+			"com.civilcraft.world.boss.HighwaterTest",
+			"com.civilcraft.world.boss.SecondSunTest"
 		],
 		"fabric-client-gametest": [
 			"com.civilcraft.test.SmokeClientTest",
+			"com.civilcraft.test.UpdateTest",
 			"com.civilcraft.test.ShaderProbeTest",
 			"com.civilcraft.test.VfxGalleryTest",
 			"com.civilcraft.test.LooksTest",

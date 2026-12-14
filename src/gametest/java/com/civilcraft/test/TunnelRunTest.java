@@ -244,7 +244,7 @@ public class TunnelRunTest implements FabricClientGameTest {
 
 	private static boolean inCopy(net.minecraft.server.MinecraftServer server, int depth) {
 		ServerPlayer player = server.getPlayerList().getPlayers().getFirst();
-		return player.level().dimension().identifier().getPath().equals("copy_" + depth) && Copies.active().stream().anyMatch(copy -> copy.depth() == depth && copy.isReady());
+		return player.level().dimension().identifier().getPath().equals("copy_" + Depth.runStop(depth)) && Copies.active().stream().anyMatch(copy -> copy.depth() == depth && copy.isReady());
 	}
 
 	private static List<Entity> doubles(net.minecraft.server.MinecraftServer server, int depth) {
@@ -264,7 +264,7 @@ public class TunnelRunTest implements FabricClientGameTest {
 	private static void stand(ClientGameTestContext context, TestServerContext server, int depth, Vec3 at, Vec3 tunnel, float pitch) {
 		Vec3 spot = server.computeOnServer(s -> top(depth, at.x, at.z));
 		double yaw = Math.toDegrees(Math.atan2(-(tunnel.x - at.x), tunnel.z - at.z));
-		server.runCommand("execute in civilcraft:copy_" + depth + " run tp @a " + spot.x + " " + spot.y + " " + spot.z + " " + yaw + " " + pitch);
+		server.runCommand("execute in civilcraft:copy_" + Depth.runStop(depth) + " run tp @a " + spot.x + " " + spot.y + " " + spot.z + " " + yaw + " " + pitch);
 		context.waitTicks(25);
 		active.getConnection().waitForChunksRender();
 	}
@@ -276,7 +276,7 @@ public class TunnelRunTest implements FabricClientGameTest {
 		for (double distance : new double[] {3, 2, 4, 2.5}) {
 			Vec3 spot = server.computeOnServer(s -> top(depth, tunnel.x - back.x * distance, tunnel.z - back.z * distance));
 			double yaw = Math.toDegrees(Math.atan2(-(tunnel.x - spot.x), tunnel.z - spot.z));
-			server.runCommand("execute in civilcraft:copy_" + depth + " run tp @a " + spot.x + " " + spot.y + " " + spot.z + " " + yaw + " 0");
+			server.runCommand("execute in civilcraft:copy_" + Depth.runStop(depth) + " run tp @a " + spot.x + " " + spot.y + " " + spot.z + " " + yaw + " 0");
 			context.waitTicks(20);
 			BlockPos aim = BlockPos.containing(tunnel.x, tunnel.y + 1, tunnel.z);
 			context.getInput().lookAt(aim);
@@ -287,7 +287,20 @@ public class TunnelRunTest implements FabricClientGameTest {
 			context.waitTicks(10);
 			if (context.computeOnClient(client -> client.gui.screen() instanceof AbstractContainerScreen<?>)) return;
 		}
-		throw new AssertionError("The tunnel opened no menu");
+		// Say what was there, so a failure can be read from the log alone.
+		String seen = server.computeOnServer(s -> {
+			ServerPlayer player = s.getPlayerList().getPlayers().getFirst();
+			StringBuilder out = new StringBuilder("player " + player.position() + ", tunnel prop " + tunnel + ", near it:");
+			for (Entity entity : player.level().getAllEntities()) {
+				if (entity != player && entity.position().distanceTo(tunnel) < 6) {
+					out.append(' ').append(entity.getType().toShortString()).append('@').append(entity.position());
+				}
+			}
+			return out.toString();
+		});
+		String aimed = context.computeOnClient(client -> String.valueOf(client.hitResult == null ? null : client.hitResult.getType() + " " + client.hitResult.getLocation()));
+		context.takeScreenshot("run-tunnel-no-menu");
+		throw new AssertionError("The tunnel opened no menu: " + seen + ", aiming at " + aimed);
 	}
 
 	private static void clickSlot(ClientGameTestContext context, int slot) {

@@ -104,6 +104,6 @@ public final class Sentry {
 		Damage.deal(target, owner, Hit.ranged(base * SHOT).ignoringIFrames());
 		Fx.beam(level, head, at, AMBER, 3);
 		Fx.burst(level, head, 0.4, AMBER, 3, 4, "spark");
-		Sfx.play(level, head, SoundEvents.DISPENSER_LAUNCH, 0.5f, 1.8f);
+		Sfx.play(level, head, SoundEvents.DISPENSER_LAUNCH.value(), 0.5f, 1.8f);
 	}
 }

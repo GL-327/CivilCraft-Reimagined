@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "A",
+    "B",
+    "C"
+  ],
+  "key": {
+    "A": "civilcraft:plumb_line",
+    "B": "civilcraft:datum_pin",
+    "C": "civilcraft:survey_chain"
+  },
+  "result": {
+    "id": "civilcraft:gunters_chain",
+    "count": 1
+  },
+  "show_notification": false
+}

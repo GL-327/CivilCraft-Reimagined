@@ -32,6 +32,7 @@ final class StoreCosts {
 
 	private static Map<String, Double> cached = Map.of();
 	private static Map<String, Make> via = Map.of();
+	private static Map<String, List<Make>> byOut = Map.of();
 	private static int cachedRecipes = -1;
 	private static int cachedItems = -1;
 
@@ -121,6 +122,38 @@ final class StoreCosts {
 		make("glass_bottle", 3, "glass", 3);
 		make("torch", 4, "coal", 1, "stick", 1);
 		make("torch", 4, "charcoal", 1, "stick", 1);
+		// Crafts that give more pieces than they take, which is where a flat floor price could turn into a loop.
+		make("glass_pane", 16, "glass", 6);
+		make("iron_bars", 16, "iron_ingot", 6);
+		make("rail", 16, "iron_ingot", 6, "stick", 1);
+		make("ladder", 3, "stick", 7);
+		for (String wood : new String[] {"oak", "birch", "spruce", "acacia", "dark_oak", "jungle", "cherry", "mangrove", "pale_oak"}) {
+			make(wood + "_slab", 6, wood + "_planks", 3);
+			make(wood + "_stairs", 4, wood + "_planks", 6);
+			make(wood + "_fence", 3, wood + "_planks", 4, "stick", 2);
+			make(wood + "_button", 1, wood + "_planks", 1);
+			make(wood + "_pressure_plate", 1, wood + "_planks", 2);
+			make(wood + "_trapdoor", 2, wood + "_planks", 6);
+			make(wood + "_door", 3, wood + "_planks", 6);
+			make(wood + "_sign", 3, wood + "_planks", 6, "stick", 1);
+		}
+		for (String rock : new String[] {"cobblestone", "andesite", "diorite", "granite", "cobbled_deepslate", "blackstone", "tuff"}) {
+			make(rock + "_slab", 6, rock, 3);
+			make(rock + "_stairs", 4, rock, 6);
+			make(rock + "_wall", 6, rock, 6);
+		}
+		make("stone_slab", 6, "stone", 3);
+		make("stone_stairs", 4, "stone", 6);
+		make("smooth_stone_slab", 6, "smooth_stone", 3);
+		make("stone_brick_slab", 6, "stone_bricks", 3);
+		make("stone_brick_stairs", 4, "stone_bricks", 6);
+		make("stone_brick_wall", 6, "stone_bricks", 6);
+		make("brick_slab", 6, "bricks", 3);
+		make("brick_stairs", 4, "bricks", 6);
+		make("brick_wall", 6, "bricks", 6);
+		make("stone_button", 1, "stone", 1);
+		make("stone_pressure_plate", 1, "stone", 2);
+		make("bone_block", 1, "bone_meal", 9);
 	}
 
 	private StoreCosts() {
@@ -164,12 +197,24 @@ final class StoreCosts {
 		int items = CustomItems.all().size();
 		if (recipes != cachedRecipes || items != cachedItems) {
 			Map<String, Make> how = new HashMap<>();
-			cached = walk(all(), how);
+			List<Make> everything = all();
+			cached = walk(everything, how);
+			Map<String, List<Make>> index = new HashMap<>();
+			for (Make make : everything) {
+				index.computeIfAbsent(make.out(), key -> new ArrayList<>()).add(make);
+			}
+			byOut = index;
 			via = how;
 			cachedRecipes = recipes;
 			cachedItems = items;
 		}
 		return cached;
+	}
+
+	/** Every way to make an item, vanilla and the mod's own. */
+	static synchronized List<Make> makes(String out) {
+		cheapest();
+		return byOut.getOrDefault(out, List.of());
 	}
 
 	/** The make behind an item's least cost, or null when it is cheapest to buy or cannot be had. */

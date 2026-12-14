@@ -1,12 +1,15 @@
 package com.civilcraft.core.gui;
 
+import com.civilcraft.core.Ids;
 import com.civilcraft.core.text.Txt;
+import java.util.LinkedHashSet;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Supplier;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -22,6 +25,14 @@ public final class Icon {
 	private final List<Component> lore = new ArrayList<>();
 	private boolean glint;
 	private int count = -1;
+	/** A model of the menu art in place of the item's own. See {@code tools/gui.py}. */
+	private Identifier model;
+	/** Shows nothing when the pointer is on it. */
+	private boolean silent;
+	/** The frame every menu button's tooltip is drawn in. */
+	private static final Identifier TOOLTIP = Ids.of("panel");
+	/** The game's own tooltip settings with the whole tooltip switched off. */
+	private static final TooltipDisplay HIDDEN = new TooltipDisplay(TooltipDisplay.DEFAULT.splitLines(), true, new LinkedHashSet<>());
 
 	private Icon(Supplier<ItemStack> base, boolean plainTooltip) {
 		this.base = base;
@@ -39,14 +50,28 @@ public final class Icon {
 		return new Icon(() -> copy, false);
 	}
 
-	/** The gray pane of the top and bottom bars. */
-	public static Icon filler() {
-		return of(Items.STAINED_GLASS_PANE.gray()).name("&r");
+	/** A button drawn by the menu art: back, close, search and the rest of {@code tools/gui.py}. */
+	public static Icon gui(String art) {
+		Icon icon = new Icon(Items.PAPER::getDefaultInstance, true);
+		icon.model = Ids.of("gui/" + art);
+		return icon;
 	}
 
-	/** The light gray pane that sits between two icons. */
+	/** Nothing to see and nothing to read: the panel behind the menu shows through. It still stops a click reaching the slot. */
+	public static Icon blank() {
+		Icon icon = gui("blank").name("&r");
+		icon.silent = true;
+		return icon;
+	}
+
+	/** An empty place in a tool bar. The panel draws the bar, so this is blank. */
+	public static Icon filler() {
+		return blank();
+	}
+
+	/** An empty place between two icons. The panel draws the slot, so this is blank. */
 	public static Icon spacer() {
-		return of(Items.STAINED_GLASS_PANE.lightGray()).name("&r");
+		return blank();
 	}
 
 	/** The same icon again, so one can be changed without the other. */
@@ -56,7 +81,22 @@ public final class Icon {
 		copy.lore.addAll(lore);
 		copy.glint = glint;
 		copy.count = count;
+		copy.model = model;
+		copy.silent = silent;
 		return copy;
+	}
+
+	/** The same name, lore and glint on another item. */
+	public Icon withItem(Item item) {
+		return new Icon(item::getDefaultInstance, true).like(this);
+	}
+
+	private Icon like(Icon other) {
+		name = other.name;
+		lore.addAll(other.lore);
+		glint = other.glint;
+		count = other.count;
+		return this;
 	}
 
 	/** The name without colours, for searching and for lists. */
@@ -105,7 +145,13 @@ public final class Icon {
 		if (glint) {
 			stack.set(DataComponents.ENCHANTMENT_GLINT_OVERRIDE, true);
 		}
-		if (plainTooltip) {
+		if (model != null) {
+			stack.set(DataComponents.ITEM_MODEL, model);
+		}
+		if (silent) {
+			stack.set(DataComponents.TOOLTIP_DISPLAY, HIDDEN);
+		} else if (plainTooltip) {
+			stack.set(DataComponents.TOOLTIP_STYLE, TOOLTIP);
 			TooltipDisplay display = TooltipDisplay.DEFAULT;
 			for (var component : stack.getComponents()) {
 				DataComponentType<?> type = component.type();

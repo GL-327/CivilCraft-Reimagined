@@ -1,0 +1,1809 @@
+{
+"name": "survey_station",
+"note": "LORE: the deep gathering row, the survey desk and its kit. A survey party set a mast, a hut and a ring of pegs round a benchmark stone to fix the copy against the original; the pegs still hold the datum. PURPOSE: a small safe stop in the copies with a view from the mast, a desk with survey notes and a strongbox. ROUTES: plank path from the east into the peg ring, a staircase of blocks up to the mast, hut door facing the ring. SCALE: 17x12x13, mast 12 high, hut 6x6 with 4x4 interior.",
+"size": [
+17,
+12,
+13
+],
+"palette": {
+"b": "minecraft:stone_bricks",
+"m": "minecraft:mossy_stone_bricks",
+"c": "minecraft:cracked_stone_bricks",
+"bs": "minecraft:stone_brick_slab[type=bottom]",
+"bw": "minecraft:stone_brick_wall",
+"pl": "minecraft:birch_planks",
+"lg": "minecraft:stripped_birch_log[axis=y]",
+"sE": "minecraft:birch_stairs[facing=east]",
+"rE": "minecraft:stone_brick_stairs[facing=east]",
+"rW": "minecraft:stone_brick_stairs[facing=west]",
+"ps": "minecraft:birch_slab[type=bottom]",
+"fe": "minecraft:birch_fence",
+"gl": "minecraft:glass_pane",
+"la": "minecraft:lantern[hanging=false]",
+"lh": "minecraft:lantern[hanging=true]",
+"mo": "minecraft:moss_block"
+},
+"ops": [
+{
+"op": "fill",
+"box": [
+0,
+0,
+9,
+1,
+0,
+9
+],
+"block": "b"
+},
+{
+"op": "fill",
+"box": [
+1,
+0,
+7,
+2,
+0,
+7
+],
+"block": "b"
+},
+{
+"op": "set",
+"pos": [
+1,
+0,
+8
+],
+"block": "b"
+},
+{
+"op": "fill",
+"box": [
+1,
+0,
+10,
+1,
+0,
+12
+],
+"block": "b"
+},
+{
+"op": "fill",
+"box": [
+4,
+0,
+12,
+5,
+0,
+12
+],
+"block": "b"
+},
+{
+"op": "set",
+"pos": [
+5,
+0,
+7
+],
+"block": "b"
+},
+{
+"op": "set",
+"pos": [
+6,
+0,
+11
+],
+"block": "b"
+},
+{
+"op": "set",
+"pos": [
+11,
+0,
+2
+],
+"block": "b"
+},
+{
+"op": "set",
+"pos": [
+0,
+1,
+9
+],
+"block": "b"
+},
+{
+"op": "set",
+"pos": [
+1,
+1,
+8
+],
+"block": "b"
+},
+{
+"op": "fill",
+"box": [
+1,
+1,
+11,
+1,
+1,
+12
+],
+"block": "b"
+},
+{
+"op": "set",
+"pos": [
+2,
+1,
+7
+],
+"block": "b"
+},
+{
+"op": "set",
+"pos": [
+3,
+1,
+12
+],
+"block": "b"
+},
+{
+"op": "set",
+"pos": [
+4,
+1,
+7
+],
+"block": "b"
+},
+{
+"op": "fill",
+"box": [
+6,
+1,
+11,
+6,
+1,
+12
+],
+"block": "b"
+},
+{
+"op": "set",
+"pos": [
+0,
+2,
+9
+],
+"block": "b"
+},
+{
+"op": "set",
+"pos": [
+1,
+2,
+8
+],
+"block": "b"
+},
+{
+"op": "set",
+"pos": [
+1,
+2,
+11
+],
+"block": "b"
+},
+{
+"op": "set",
+"pos": [
+2,
+2,
+7
+],
+"block": "b"
+},
+{
+"op": "fill",
+"box": [
+2,
+2,
+12,
+3,
+2,
+12
+],
+"block": "b"
+},
+{
+"op": "set",
+"pos": [
+5,
+2,
+7
+],
+"block": "b"
+},
+{
+"op": "set",
+"pos": [
+5,
+2,
+12
+],
+"block": "b"
+},
+{
+"op": "set",
+"pos": [
+6,
+2,
+8
+],
+"block": "b"
+},
+{
+"op": "set",
+"pos": [
+6,
+2,
+11
+],
+"block": "b"
+},
+{
+"op": "set",
+"pos": [
+0,
+4,
+9
+],
+"block": "b"
+},
+{
+"op": "set",
+"pos": [
+0,
+6,
+9
+],
+"block": "b"
+},
+{
+"op": "fill",
+"box": [
+2,
+0,
+12,
+3,
+0,
+12
+],
+"block": "m"
+},
+{
+"op": "set",
+"pos": [
+3,
+0,
+7
+],
+"block": "m"
+},
+{
+"op": "fill",
+"box": [
+6,
+0,
+7,
+6,
+0,
+8
+],
+"block": "m"
+},
+{
+"op": "set",
+"pos": [
+6,
+0,
+12
+],
+"block": "m"
+},
+{
+"op": "set",
+"pos": [
+11,
+0,
+6
+],
+"block": "m"
+},
+{
+"op": "set",
+"pos": [
+1,
+1,
+7
+],
+"block": "m"
+},
+{
+"op": "set",
+"pos": [
+2,
+1,
+12
+],
+"block": "m"
+},
+{
+"op": "set",
+"pos": [
+3,
+1,
+7
+],
+"block": "m"
+},
+{
+"op": "set",
+"pos": [
+5,
+1,
+12
+],
+"block": "m"
+},
+{
+"op": "set",
+"pos": [
+6,
+1,
+8
+],
+"block": "m"
+},
+{
+"op": "set",
+"pos": [
+4,
+2,
+12
+],
+"block": "m"
+},
+{
+"op": "set",
+"pos": [
+0,
+3,
+9
+],
+"block": "m"
+},
+{
+"op": "set",
+"pos": [
+4,
+0,
+7
+],
+"block": "c"
+},
+{
+"op": "fill",
+"box": [
+1,
+1,
+9,
+1,
+1,
+10
+],
+"block": "c"
+},
+{
+"op": "set",
+"pos": [
+4,
+1,
+12
+],
+"block": "c"
+},
+{
+"op": "fill",
+"box": [
+5,
+1,
+7,
+6,
+1,
+7
+],
+"block": "c"
+},
+{
+"op": "set",
+"pos": [
+0,
+5,
+9
+],
+"block": "c"
+},
+{
+"op": "set",
+"pos": [
+11,
+1,
+6
+],
+"block": "bs"
+},
+{
+"op": "fill",
+"box": [
+3,
+6,
+7,
+4,
+6,
+12
+],
+"block": "bs"
+},
+{
+"op": "set",
+"pos": [
+0,
+7,
+9
+],
+"block": "bs"
+},
+{
+"op": "set",
+"pos": [
+2,
+0,
+11
+],
+"block": "bw"
+},
+{
+"op": "set",
+"pos": [
+9,
+0,
+2
+],
+"block": "bw"
+},
+{
+"op": "set",
+"pos": [
+11,
+0,
+10
+],
+"block": "bw"
+},
+{
+"op": "set",
+"pos": [
+13,
+0,
+1
+],
+"block": "bw"
+},
+{
+"op": "set",
+"pos": [
+13,
+0,
+3
+],
+"block": "bw"
+},
+{
+"op": "set",
+"pos": [
+13,
+0,
+10
+],
+"block": "bw"
+},
+{
+"op": "set",
+"pos": [
+14,
+0,
+9
+],
+"block": "bw"
+},
+{
+"op": "set",
+"pos": [
+15,
+0,
+1
+],
+"block": "bw"
+},
+{
+"op": "set",
+"pos": [
+15,
+0,
+3
+],
+"block": "bw"
+},
+{
+"op": "set",
+"pos": [
+15,
+0,
+5
+],
+"block": "bw"
+},
+{
+"op": "set",
+"pos": [
+15,
+0,
+7
+],
+"block": "bw"
+},
+{
+"op": "set",
+"pos": [
+13,
+1,
+1
+],
+"block": "bw"
+},
+{
+"op": "set",
+"pos": [
+13,
+1,
+3
+],
+"block": "bw"
+},
+{
+"op": "set",
+"pos": [
+15,
+1,
+1
+],
+"block": "bw"
+},
+{
+"op": "set",
+"pos": [
+15,
+1,
+3
+],
+"block": "bw"
+},
+{
+"op": "set",
+"pos": [
+15,
+1,
+5
+],
+"block": "bw"
+},
+{
+"op": "set",
+"pos": [
+15,
+1,
+7
+],
+"block": "bw"
+},
+{
+"op": "fill",
+"box": [
+2,
+0,
+8,
+4,
+0,
+8
+],
+"block": "pl"
+},
+{
+"op": "set",
+"pos": [
+1,
+3,
+8
+],
+"block": "pl"
+},
+{
+"op": "set",
+"pos": [
+1,
+3,
+11
+],
+"block": "pl"
+},
+{
+"op": "set",
+"pos": [
+2,
+3,
+7
+],
+"block": "pl"
+},
+{
+"op": "set",
+"pos": [
+2,
+3,
+12
+],
+"block": "pl"
+},
+{
+"op": "fill",
+"box": [
+4,
+3,
+7,
+5,
+3,
+7
+],
+"block": "pl"
+},
+{
+"op": "set",
+"pos": [
+5,
+3,
+12
+],
+"block": "pl"
+},
+{
+"op": "fill",
+"box": [
+6,
+3,
+8,
+6,
+3,
+11
+],
+"block": "pl"
+},
+{
+"op": "fill",
+"box": [
+2,
+4,
+7,
+5,
+4,
+12
+],
+"block": "pl"
+},
+{
+"op": "fill",
+"box": [
+3,
+5,
+7,
+4,
+5,
+12
+],
+"block": "pl"
+},
+{
+"op": "set",
+"pos": [
+1,
+2,
+7
+],
+"block": "lg"
+},
+{
+"op": "set",
+"pos": [
+1,
+2,
+12
+],
+"block": "lg"
+},
+{
+"op": "set",
+"pos": [
+6,
+2,
+7
+],
+"block": "lg"
+},
+{
+"op": "set",
+"pos": [
+6,
+2,
+12
+],
+"block": "lg"
+},
+{
+"op": "set",
+"pos": [
+13,
+2,
+1
+],
+"block": "lg"
+},
+{
+"op": "set",
+"pos": [
+13,
+2,
+3
+],
+"block": "lg"
+},
+{
+"op": "set",
+"pos": [
+15,
+2,
+1
+],
+"block": "lg"
+},
+{
+"op": "set",
+"pos": [
+15,
+2,
+3
+],
+"block": "lg"
+},
+{
+"op": "set",
+"pos": [
+1,
+3,
+7
+],
+"block": "lg"
+},
+{
+"op": "set",
+"pos": [
+1,
+3,
+12
+],
+"block": "lg"
+},
+{
+"op": "set",
+"pos": [
+6,
+3,
+7
+],
+"block": "lg"
+},
+{
+"op": "set",
+"pos": [
+6,
+3,
+12
+],
+"block": "lg"
+},
+{
+"op": "set",
+"pos": [
+13,
+3,
+1
+],
+"block": "lg"
+},
+{
+"op": "set",
+"pos": [
+13,
+3,
+3
+],
+"block": "lg"
+},
+{
+"op": "set",
+"pos": [
+15,
+3,
+1
+],
+"block": "lg"
+},
+{
+"op": "set",
+"pos": [
+15,
+3,
+3
+],
+"block": "lg"
+},
+{
+"op": "set",
+"pos": [
+13,
+4,
+1
+],
+"block": "lg"
+},
+{
+"op": "set",
+"pos": [
+13,
+4,
+3
+],
+"block": "lg"
+},
+{
+"op": "set",
+"pos": [
+15,
+4,
+1
+],
+"block": "lg"
+},
+{
+"op": "set",
+"pos": [
+15,
+4,
+3
+],
+"block": "lg"
+},
+{
+"op": "set",
+"pos": [
+13,
+5,
+1
+],
+"block": "lg"
+},
+{
+"op": "set",
+"pos": [
+13,
+5,
+3
+],
+"block": "lg"
+},
+{
+"op": "set",
+"pos": [
+15,
+5,
+1
+],
+"block": "lg"
+},
+{
+"op": "set",
+"pos": [
+15,
+5,
+3
+],
+"block": "lg"
+},
+{
+"op": "set",
+"pos": [
+13,
+6,
+1
+],
+"block": "lg"
+},
+{
+"op": "set",
+"pos": [
+13,
+6,
+3
+],
+"block": "lg"
+},
+{
+"op": "set",
+"pos": [
+15,
+6,
+1
+],
+"block": "lg"
+},
+{
+"op": "set",
+"pos": [
+15,
+6,
+3
+],
+"block": "lg"
+},
+{
+"op": "set",
+"pos": [
+13,
+7,
+1
+],
+"block": "lg"
+},
+{
+"op": "set",
+"pos": [
+13,
+7,
+3
+],
+"block": "lg"
+},
+{
+"op": "set",
+"pos": [
+15,
+7,
+1
+],
+"block": "lg"
+},
+{
+"op": "set",
+"pos": [
+15,
+7,
+3
+],
+"block": "lg"
+},
+{
+"op": "set",
+"pos": [
+13,
+8,
+1
+],
+"block": "lg"
+},
+{
+"op": "set",
+"pos": [
+13,
+8,
+3
+],
+"block": "lg"
+},
+{
+"op": "set",
+"pos": [
+15,
+8,
+1
+],
+"block": "lg"
+},
+{
+"op": "set",
+"pos": [
+15,
+8,
+3
+],
+"block": "lg"
+},
+{
+"op": "set",
+"pos": [
+7,
+1,
+4
+],
+"block": "sE"
+},
+{
+"op": "set",
+"pos": [
+8,
+2,
+4
+],
+"block": "sE"
+},
+{
+"op": "set",
+"pos": [
+9,
+3,
+4
+],
+"block": "sE"
+},
+{
+"op": "set",
+"pos": [
+10,
+4,
+4
+],
+"block": "sE"
+},
+{
+"op": "set",
+"pos": [
+11,
+5,
+4
+],
+"block": "sE"
+},
+{
+"op": "set",
+"pos": [
+12,
+6,
+4
+],
+"block": "sE"
+},
+{
+"op": "set",
+"pos": [
+13,
+7,
+4
+],
+"block": "sE"
+},
+{
+"op": "set",
+"pos": [
+14,
+8,
+4
+],
+"block": "sE"
+},
+{
+"op": "fill",
+"box": [
+1,
+4,
+7,
+1,
+4,
+12
+],
+"block": "rE"
+},
+{
+"op": "fill",
+"box": [
+2,
+5,
+7,
+2,
+5,
+12
+],
+"block": "rE"
+},
+{
+"op": "fill",
+"box": [
+6,
+4,
+7,
+6,
+4,
+12
+],
+"block": "rW"
+},
+{
+"op": "fill",
+"box": [
+5,
+5,
+7,
+5,
+5,
+12
+],
+"block": "rW"
+},
+{
+"op": "set",
+"pos": [
+5,
+0,
+11
+],
+"block": "ps"
+},
+{
+"op": "fill",
+"box": [
+7,
+0,
+9,
+8,
+0,
+9
+],
+"block": "ps"
+},
+{
+"op": "set",
+"pos": [
+9,
+0,
+8
+],
+"block": "ps"
+},
+{
+"op": "fill",
+"box": [
+14,
+0,
+6,
+16,
+0,
+6
+],
+"block": "ps"
+},
+{
+"op": "fill",
+"box": [
+13,
+9,
+1,
+15,
+9,
+3
+],
+"block": "ps"
+},
+{
+"op": "fill",
+"box": [
+7,
+0,
+5,
+7,
+0,
+6
+],
+"block": "fe"
+},
+{
+"op": "fill",
+"box": [
+8,
+0,
+3,
+8,
+0,
+4
+],
+"block": "fe"
+},
+{
+"op": "fill",
+"box": [
+9,
+0,
+4,
+14,
+0,
+4
+],
+"block": "fe"
+},
+{
+"op": "set",
+"pos": [
+9,
+0,
+10
+],
+"block": "fe"
+},
+{
+"op": "set",
+"pos": [
+13,
+0,
+2
+],
+"block": "fe"
+},
+{
+"op": "set",
+"pos": [
+14,
+0,
+3
+],
+"block": "fe"
+},
+{
+"op": "fill",
+"box": [
+7,
+1,
+5,
+7,
+1,
+6
+],
+"block": "fe"
+},
+{
+"op": "fill",
+"box": [
+8,
+1,
+3,
+8,
+1,
+4
+],
+"block": "fe"
+},
+{
+"op": "fill",
+"box": [
+9,
+1,
+4,
+14,
+1,
+4
+],
+"block": "fe"
+},
+{
+"op": "set",
+"pos": [
+9,
+1,
+10
+],
+"block": "fe"
+},
+{
+"op": "set",
+"pos": [
+13,
+1,
+2
+],
+"block": "fe"
+},
+{
+"op": "set",
+"pos": [
+14,
+1,
+3
+],
+"block": "fe"
+},
+{
+"op": "set",
+"pos": [
+15,
+1,
+6
+],
+"block": "fe"
+},
+{
+"op": "set",
+"pos": [
+7,
+2,
+5
+],
+"block": "fe"
+},
+{
+"op": "fill",
+"box": [
+9,
+2,
+4,
+14,
+2,
+4
+],
+"block": "fe"
+},
+{
+"op": "set",
+"pos": [
+13,
+2,
+2
+],
+"block": "fe"
+},
+{
+"op": "set",
+"pos": [
+14,
+2,
+1
+],
+"block": "fe"
+},
+{
+"op": "set",
+"pos": [
+14,
+2,
+3
+],
+"block": "fe"
+},
+{
+"op": "set",
+"pos": [
+15,
+2,
+2
+],
+"block": "fe"
+},
+{
+"op": "set",
+"pos": [
+15,
+2,
+6
+],
+"block": "fe"
+},
+{
+"op": "fill",
+"box": [
+10,
+3,
+4,
+14,
+3,
+4
+],
+"block": "fe"
+},
+{
+"op": "fill",
+"box": [
+11,
+4,
+4,
+14,
+4,
+4
+],
+"block": "fe"
+},
+{
+"op": "fill",
+"box": [
+12,
+5,
+4,
+14,
+5,
+4
+],
+"block": "fe"
+},
+{
+"op": "set",
+"pos": [
+13,
+5,
+2
+],
+"block": "fe"
+},
+{
+"op": "set",
+"pos": [
+14,
+5,
+1
+],
+"block": "fe"
+},
+{
+"op": "set",
+"pos": [
+14,
+5,
+3
+],
+"block": "fe"
+},
+{
+"op": "set",
+"pos": [
+15,
+5,
+2
+],
+"block": "fe"
+},
+{
+"op": "fill",
+"box": [
+13,
+6,
+4,
+14,
+6,
+4
+],
+"block": "fe"
+},
+{
+"op": "set",
+"pos": [
+14,
+7,
+4
+],
+"block": "fe"
+},
+{
+"op": "set",
+"pos": [
+13,
+10,
+1
+],
+"block": "fe"
+},
+{
+"op": "set",
+"pos": [
+13,
+10,
+3
+],
+"block": "fe"
+},
+{
+"op": "set",
+"pos": [
+14,
+10,
+2
+],
+"block": "fe"
+},
+{
+"op": "set",
+"pos": [
+15,
+10,
+1
+],
+"block": "fe"
+},
+{
+"op": "set",
+"pos": [
+14,
+11,
+2
+],
+"block": "fe"
+},
+{
+"op": "fill",
+"box": [
+1,
+2,
+9,
+1,
+2,
+10
+],
+"block": "gl"
+},
+{
+"op": "fill",
+"box": [
+3,
+2,
+7,
+4,
+2,
+7
+],
+"block": "gl"
+},
+{
+"op": "fill",
+"box": [
+1,
+3,
+9,
+1,
+3,
+10
+],
+"block": "gl"
+},
+{
+"op": "set",
+"pos": [
+3,
+3,
+7
+],
+"block": "gl"
+},
+{
+"op": "fill",
+"box": [
+3,
+3,
+12,
+4,
+3,
+12
+],
+"block": "gl"
+},
+{
+"op": "set",
+"pos": [
+9,
+1,
+2
+],
+"block": "la"
+},
+{
+"op": "set",
+"pos": [
+14,
+1,
+9
+],
+"block": "la"
+},
+{
+"op": "set",
+"pos": [
+9,
+2,
+10
+],
+"block": "la"
+},
+{
+"op": "set",
+"pos": [
+14,
+3,
+3
+],
+"block": "la"
+},
+{
+"op": "set",
+"pos": [
+4,
+3,
+10
+],
+"block": "lh"
+},
+{
+"op": "set",
+"pos": [
+8,
+0,
+5
+],
+"block": "mo"
+},
+{
+"op": "fill",
+"box": [
+9,
+0,
+6,
+10,
+0,
+7
+],
+"block": "mo"
+},
+{
+"op": "set",
+"pos": [
+10,
+0,
+3
+],
+"block": "mo"
+},
+{
+"op": "fill",
+"box": [
+10,
+0,
+5,
+14,
+0,
+5
+],
+"block": "mo"
+},
+{
+"op": "fill",
+"box": [
+11,
+0,
+7,
+13,
+0,
+7
+],
+"block": "mo"
+},
+{
+"op": "set",
+"pos": [
+11,
+0,
+8
+],
+"block": "mo"
+},
+{
+"op": "fill",
+"box": [
+12,
+0,
+6,
+13,
+0,
+6
+],
+"block": "mo"
+}
+],
+"entrances": [
+[
+16,
+1,
+6
+],
+[
+10,
+0,
+12
+]
+],
+"zones": {
+"hut": {
+"box": [
+2,
+0,
+8,
+5,
+3,
+11
+],
+"lit": true
+},
+"ring": {
+"box": [
+9,
+0,
+4,
+13,
+2,
+8
+],
+"lit": true
+}
+},
+"loot": [
+{
+"pos": [
+3,
+1,
+8
+],
+"kind": "chest",
+"facing": "south",
+"table": "survey_desk"
+},
+{
+"pos": [
+2,
+1,
+11
+],
+"kind": "chest",
+"facing": "east",
+"table": "survey_strongbox"
+}
+]
+}

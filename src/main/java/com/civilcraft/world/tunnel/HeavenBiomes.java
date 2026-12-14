@@ -10,10 +10,10 @@ import net.minecraft.core.HolderGetter;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.level.biome.Biome;
-import net.minecraft.world.level.biome.BiomeResolver;
 import net.minecraft.world.level.biome.BiomeSource;
 import net.minecraft.world.level.biome.Climate;
 import net.minecraft.world.level.biome.MultiNoiseBiomeSource;
+import net.minecraft.world.level.biome.NoiseBiomeResolver;
 
 /**
  * Copy 101's biomes: the original world's layout, each biome swapped for its twin under {@code civilcraft:heaven/} (written by
@@ -43,8 +43,8 @@ final class HeavenBiomes extends BiomeSource {
 	}
 
 	@Override
-	public BiomeResolver createResolver(Climate.Sampler sampler) {
-		BiomeResolver resolver = original.createResolver(sampler);
+	public NoiseBiomeResolver createResolver(Climate.Sampler sampler) {
+		NoiseBiomeResolver resolver = original.createResolver(sampler);
 		return (x, y, z) -> twin(resolver.getNoiseBiome(x, y, z));
 	}
 

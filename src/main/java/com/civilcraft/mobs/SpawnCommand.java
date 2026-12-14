@@ -4,9 +4,6 @@ import com.civilcraft.core.Perms;
 import com.civilcraft.core.text.Txt;
 import com.civilcraft.world.boss.WorldBosses;
 import com.mojang.brigadier.CommandDispatcher;
-import com.mojang.brigadier.arguments.DoubleArgumentType;
-import com.mojang.brigadier.arguments.IntegerArgumentType;
-import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.exceptions.DynamicCommandExceptionType;
@@ -20,7 +17,11 @@ import java.util.concurrent.CompletableFuture;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
-import net.minecraft.commands.SharedSuggestionProvider;
+import net.minecraft.commands.arguments.DoubleArgument;
+import net.minecraft.commands.arguments.IntegerArgument;
+import net.minecraft.commands.arguments.StringArgument;
+import net.minecraft.commands.suggestions.SuggestionContext;
+import net.minecraft.commands.suggestions.SuggestionProviders;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.ClickEvent;
 import net.minecraft.network.chat.Component;
@@ -109,43 +110,43 @@ public final class SpawnCommand {
 			.executes(ctx -> showUsage(ctx.getSource()))
 			.then(Commands.literal("list")
 				.executes(ctx -> listCustom(ctx.getSource(), null))
-				.then(Commands.argument("filter", StringArgumentType.word())
-					.executes(ctx -> listCustom(ctx.getSource(), StringArgumentType.getString(ctx, "filter")))))
+				.then(Commands.argument("filter", StringArgument.word())
+					.executes(ctx -> listCustom(ctx.getSource(), StringArgument.getString(ctx, "filter")))))
 			.then(Commands.literal("boss")
-				.then(Commands.argument("bossId", StringArgumentType.word())
-					.suggests((ctx, builder) -> SharedSuggestionProvider.suggest(WorldBosses.ALL.stream().map(WorldBosses.Def::id), builder))
-					.executes(ctx -> spawnBossFight(ctx.getSource(), StringArgumentType.getString(ctx, "bossId")))))
-			.then(Commands.argument("mob", StringArgumentType.word())
-				.suggests(SpawnCommand::suggestMobs)
-				.executes(ctx -> spawn(ctx.getSource(), StringArgumentType.getString(ctx, "mob"), null, null, 1, null, null, null))
-				.then(Commands.argument("level", IntegerArgumentType.integer(1, 1000))
-					.executes(ctx -> spawn(ctx.getSource(), StringArgumentType.getString(ctx, "mob"),
-						IntegerArgumentType.getInteger(ctx, "level"), null, 1, null, null, null))
-					.then(Commands.argument("tier", IntegerArgumentType.integer(0, MobTiers.MAX))
-						.executes(ctx -> spawn(ctx.getSource(), StringArgumentType.getString(ctx, "mob"),
-							IntegerArgumentType.getInteger(ctx, "level"), IntegerArgumentType.getInteger(ctx, "tier"), 1, null, null, null))
-						.then(Commands.argument("count", IntegerArgumentType.integer(1, MAX_COUNT))
-							.executes(ctx -> spawn(ctx.getSource(), StringArgumentType.getString(ctx, "mob"),
-								IntegerArgumentType.getInteger(ctx, "level"), IntegerArgumentType.getInteger(ctx, "tier"),
-								IntegerArgumentType.getInteger(ctx, "count"), null, null, null))
-							.then(Commands.argument("hp", DoubleArgumentType.doubleArg(1))
-								.executes(ctx -> spawn(ctx.getSource(), StringArgumentType.getString(ctx, "mob"),
-									IntegerArgumentType.getInteger(ctx, "level"), IntegerArgumentType.getInteger(ctx, "tier"),
-									IntegerArgumentType.getInteger(ctx, "count"), DoubleArgumentType.getDouble(ctx, "hp"), null, null))
-								.then(Commands.argument("damage", DoubleArgumentType.doubleArg(0))
-									.executes(ctx -> spawn(ctx.getSource(), StringArgumentType.getString(ctx, "mob"),
-										IntegerArgumentType.getInteger(ctx, "level"), IntegerArgumentType.getInteger(ctx, "tier"),
-										IntegerArgumentType.getInteger(ctx, "count"), DoubleArgumentType.getDouble(ctx, "hp"),
-										DoubleArgumentType.getDouble(ctx, "damage"), null))
-									.then(Commands.argument("scale", DoubleArgumentType.doubleArg(0.2, 8.0))
-										.executes(ctx -> spawn(ctx.getSource(), StringArgumentType.getString(ctx, "mob"),
-											IntegerArgumentType.getInteger(ctx, "level"), IntegerArgumentType.getInteger(ctx, "tier"),
-											IntegerArgumentType.getInteger(ctx, "count"), DoubleArgumentType.getDouble(ctx, "hp"),
-											DoubleArgumentType.getDouble(ctx, "damage"), DoubleArgumentType.getDouble(ctx, "scale"))))))))));
+				.then(Commands.argument("bossId", StringArgument.word())
+					.suggests(SuggestionProviders.serverOnly((server, ctx, builder) -> SuggestionContext.suggest(WorldBosses.ALL.stream().map(WorldBosses.Def::id), builder)))
+					.executes(ctx -> spawnBossFight(ctx.getSource(), StringArgument.getString(ctx, "bossId")))))
+			.then(Commands.argument("mob", StringArgument.word())
+				.suggests(SuggestionProviders.serverOnly((server, ctx, builder) -> suggestMobs(ctx, builder)))
+				.executes(ctx -> spawn(ctx.getSource(), StringArgument.getString(ctx, "mob"), null, null, 1, null, null, null))
+				.then(Commands.argument("level", IntegerArgument.integer(1, 1000))
+					.executes(ctx -> spawn(ctx.getSource(), StringArgument.getString(ctx, "mob"),
+						IntegerArgument.getInteger(ctx, "level"), null, 1, null, null, null))
+					.then(Commands.argument("tier", IntegerArgument.integer(0, MobTiers.MAX))
+						.executes(ctx -> spawn(ctx.getSource(), StringArgument.getString(ctx, "mob"),
+							IntegerArgument.getInteger(ctx, "level"), IntegerArgument.getInteger(ctx, "tier"), 1, null, null, null))
+						.then(Commands.argument("count", IntegerArgument.integer(1, MAX_COUNT))
+							.executes(ctx -> spawn(ctx.getSource(), StringArgument.getString(ctx, "mob"),
+								IntegerArgument.getInteger(ctx, "level"), IntegerArgument.getInteger(ctx, "tier"),
+								IntegerArgument.getInteger(ctx, "count"), null, null, null))
+							.then(Commands.argument("hp", DoubleArgument.doubleArg(1))
+								.executes(ctx -> spawn(ctx.getSource(), StringArgument.getString(ctx, "mob"),
+									IntegerArgument.getInteger(ctx, "level"), IntegerArgument.getInteger(ctx, "tier"),
+									IntegerArgument.getInteger(ctx, "count"), DoubleArgument.getDouble(ctx, "hp"), null, null))
+								.then(Commands.argument("damage", DoubleArgument.doubleArg(0))
+									.executes(ctx -> spawn(ctx.getSource(), StringArgument.getString(ctx, "mob"),
+										IntegerArgument.getInteger(ctx, "level"), IntegerArgument.getInteger(ctx, "tier"),
+										IntegerArgument.getInteger(ctx, "count"), DoubleArgument.getDouble(ctx, "hp"),
+										DoubleArgument.getDouble(ctx, "damage"), null))
+									.then(Commands.argument("scale", DoubleArgument.doubleArg(0.2, 8.0))
+										.executes(ctx -> spawn(ctx.getSource(), StringArgument.getString(ctx, "mob"),
+											IntegerArgument.getInteger(ctx, "level"), IntegerArgument.getInteger(ctx, "tier"),
+											IntegerArgument.getInteger(ctx, "count"), DoubleArgument.getDouble(ctx, "hp"),
+											DoubleArgument.getDouble(ctx, "damage"), DoubleArgument.getDouble(ctx, "scale"))))))))));
 		dispatcher.register(root);
 	}
 
-	private static CompletableFuture<Suggestions> suggestMobs(com.mojang.brigadier.context.CommandContext<CommandSourceStack> ctx, SuggestionsBuilder builder) {
+	private static CompletableFuture<Suggestions> suggestMobs(com.mojang.brigadier.context.CommandContext<?> ctx, SuggestionsBuilder builder) {
 		warmMobTypes();
 		List<String> ids = new ArrayList<>();
 		MobType.all().stream().map(MobType::id).sorted().forEach(ids::add);
@@ -155,7 +156,7 @@ public final class SpawnCommand {
 				ids.add(path);
 			}
 		}
-		return SharedSuggestionProvider.suggest(ids, builder);
+		return SuggestionContext.suggest(ids, builder);
 	}
 
 	private static int showUsage(CommandSourceStack source) {

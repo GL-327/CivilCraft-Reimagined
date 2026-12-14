@@ -180,6 +180,12 @@ final class State {
 	long phaseStart;
 	long phaseEnd;
 	long termStart;
+	/** The phase start that already got its one catch-up extension after the server slept through its end. */
+	long extendedFor;
+	/** The phase the closing reminder was last sent for, as {@code PHASE@start}, so a restart never repeats it. */
+	String reminded = "";
+	/** When each empty office (by name) was first seen empty; the clerk fills it once the grace has passed. */
+	Map<String, Long> vacantSince = new HashMap<>();
 	List<Candidate> candidates = new ArrayList<>();
 	Map<UUID, Map<Office, UUID>> ballots = new HashMap<>();
 	@Nullable Result result;

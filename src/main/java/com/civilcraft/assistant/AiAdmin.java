@@ -3,15 +3,16 @@ package com.civilcraft.assistant;
 import com.civilcraft.core.config.Config;
 import com.civilcraft.core.player.Profiles;
 import com.civilcraft.core.text.Txt;
-import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.OptionalInt;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
-import net.minecraft.commands.SharedSuggestionProvider;
 import net.minecraft.commands.arguments.EntityArgument;
+import net.minecraft.commands.arguments.StringArgument;
+import net.minecraft.commands.suggestions.SuggestionContext;
+import net.minecraft.commands.suggestions.SuggestionProviders;
 import net.minecraft.server.level.ServerPlayer;
 
 /**
@@ -53,10 +54,10 @@ final class AiAdmin {
 		offers.then(Commands.literal("all")
 			.then(Commands.literal("on").executes(context -> allClassic(context.getSource(), true)))
 			.then(Commands.literal("off").executes(context -> allClassic(context.getSource(), false))));
-		var piece = Commands.argument("piece", StringArgumentType.word())
-			.suggests((context, builder) -> SharedSuggestionProvider.suggest(pieceIds(), builder));
+		var piece = Commands.argument("piece", StringArgument.word())
+			.suggests(SuggestionProviders.serverOnly((server, context, builder) -> SuggestionContext.suggest(pieceIds(), builder)));
 		for (Look.Offer offer : Look.Offer.values()) {
-			piece.then(Commands.literal(offer.key()).executes(context -> offer(context.getSource(), StringArgumentType.getString(context, "piece"), offer)));
+			piece.then(Commands.literal(offer.key()).executes(context -> offer(context.getSource(), StringArgument.getString(context, "piece"), offer)));
 		}
 		return offers.then(piece);
 	}
@@ -82,10 +83,10 @@ final class AiAdmin {
 		}
 		List<String> choices = new ArrayList<>(Look.buildIds());
 		choices.add("server");
-		root.then(Commands.argument("player", EntityArgument.player()).then(Commands.argument("build", StringArgumentType.word())
-			.suggests((context, builder) -> SharedSuggestionProvider.suggest(choices, builder))
+		root.then(Commands.argument("player", EntityArgument.player()).then(Commands.argument("build", StringArgument.word())
+			.suggests(SuggestionProviders.serverOnly((server, context, builder) -> SuggestionContext.suggest(choices, builder)))
 			.executes(context -> playerBuild(context.getSource(), EntityArgument.getPlayer(context, "player"),
-				StringArgumentType.getString(context, "build")))));
+				StringArgument.getString(context, "build")))));
 		return root;
 	}
 
@@ -268,17 +269,17 @@ final class AiAdmin {
 	static LiteralArgumentBuilder<CommandSourceStack> dress() {
 		var player = Commands.argument("player", EntityArgument.player());
 		for (Look.Part part : Look.PARTS) {
-			player.then(Commands.literal(part.name()).then(Commands.argument("piece", StringArgumentType.word())
-				.suggests((context, builder) -> SharedSuggestionProvider.suggest(idsOf(part), builder))
+			player.then(Commands.literal(part.name()).then(Commands.argument("piece", StringArgument.word())
+				.suggests(SuggestionProviders.serverOnly((server, context, builder) -> SuggestionContext.suggest(idsOf(part), builder)))
 				.executes(context -> dress(context.getSource(), EntityArgument.getPlayer(context, "player"), part,
-					StringArgumentType.getString(context, "piece")))));
+					StringArgument.getString(context, "piece")))));
 		}
 		for (boolean hair : new boolean[] {true, false}) {
 			List<Look.Swatch> named = hair ? Look.HAIR : Look.EYES;
-			player.then(Commands.literal(hair ? "hair" : "eyes").then(Commands.argument("colour", StringArgumentType.greedyString())
-				.suggests((context, builder) -> SharedSuggestionProvider.suggest(named.stream().map(Look.Swatch::name), builder))
+			player.then(Commands.literal(hair ? "hair" : "eyes").then(Commands.argument("colour", StringArgument.greedyString())
+				.suggests(SuggestionProviders.serverOnly((server, context, builder) -> SuggestionContext.suggest(named.stream().map(Look.Swatch::name), builder)))
 				.executes(context -> colour(context.getSource(), EntityArgument.getPlayer(context, "player"), hair,
-					StringArgumentType.getString(context, "colour")))));
+					StringArgument.getString(context, "colour")))));
 		}
 		return Commands.literal("dress").then(player);
 	}
@@ -337,15 +338,15 @@ final class AiAdmin {
 		LiteralArgumentBuilder<CommandSourceStack> root = Commands.literal("persona").executes(context -> showPersona(context.getSource()));
 		root.then(Commands.literal("note")
 			.then(Commands.literal("clear").executes(context -> note(context.getSource(), "")))
-			.then(Commands.argument("text", StringArgumentType.greedyString())
-				.executes(context -> note(context.getSource(), StringArgumentType.getString(context, "text")))));
+			.then(Commands.argument("text", StringArgument.greedyString())
+				.executes(context -> note(context.getSource(), StringArgument.getString(context, "text")))));
 		for (Personality.Manner manner : Personality.ALL) {
 			root.then(Commands.literal(manner.name()).executes(context -> serverPersona(context.getSource(), manner)));
 		}
-		root.then(Commands.argument("player", EntityArgument.player()).then(Commands.argument("name", StringArgumentType.word())
-			.suggests((context, builder) -> SharedSuggestionProvider.suggest(Personality.names(), builder))
+		root.then(Commands.argument("player", EntityArgument.player()).then(Commands.argument("name", StringArgument.word())
+			.suggests(SuggestionProviders.serverOnly((server, context, builder) -> SuggestionContext.suggest(Personality.names(), builder)))
 			.executes(context -> playerPersona(context.getSource(), EntityArgument.getPlayer(context, "player"),
-				StringArgumentType.getString(context, "name")))));
+				StringArgument.getString(context, "name")))));
 		return root;
 	}
 

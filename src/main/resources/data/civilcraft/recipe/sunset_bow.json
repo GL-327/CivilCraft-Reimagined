@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    " AB",
+    "C D",
+    " AD"
+  ],
+  "key": {
+    "A": "civilcraft:smoked_glass",
+    "B": "civilcraft:dial_plate",
+    "C": "civilcraft:noon_brass",
+    "D": "minecraft:string"
+  },
+  "result": {
+    "id": "civilcraft:sunset_bow",
+    "count": 1
+  },
+  "show_notification": false
+}

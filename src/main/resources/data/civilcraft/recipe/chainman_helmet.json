@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "AAA",
+    "ABC"
+  ],
+  "key": {
+    "A": "civilcraft:peg_brass",
+    "B": "civilcraft:datum_pin",
+    "C": "civilcraft:survey_chain"
+  },
+  "result": {
+    "id": "civilcraft:chainman_helmet",
+    "count": 1
+  },
+  "show_notification": false
+}

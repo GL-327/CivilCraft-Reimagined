@@ -1,0 +1,36 @@
+{
+  "name": "bone_arena",
+  "size": [41, 13, 41],
+  "palette": {
+    "main": "minecraft:stone_bricks",
+    "dark": "minecraft:polished_deepslate",
+    "trim": "minecraft:chiseled_deepslate",
+    "floor": "minecraft:polished_deepslate",
+    "light": "minecraft:lantern"
+  },
+  "ops": [
+    {"op": "hollow", "box": [0, 0, 0, 40, 12, 40], "block": "main"},
+    {"op": "fill", "box": [1, 0, 1, 39, 0, 39], "block": "floor"},
+    {"op": "fill", "box": [1, 6, 1, 39, 6, 1], "block": "trim"},
+    {"op": "fill", "box": [1, 6, 39, 39, 6, 39], "block": "trim"},
+    {"op": "fill", "box": [1, 6, 1, 1, 6, 39], "block": "trim"},
+    {"op": "fill", "box": [39, 6, 1, 39, 6, 39], "block": "trim"},
+    {"op": "fill", "box": [16, 1, 16, 24, 1, 24], "block": "dark"},
+    {"op": "fill", "box": [5, 1, 5, 5, 10, 5], "block": "trim"},
+    {"op": "fill", "box": [35, 1, 5, 35, 10, 5], "block": "trim"},
+    {"op": "fill", "box": [5, 1, 35, 5, 10, 35], "block": "trim"},
+    {"op": "fill", "box": [35, 1, 35, 35, 10, 35], "block": "trim"},
+    {"op": "set", "pos": [5, 11, 5], "block": "light"},
+    {"op": "set", "pos": [35, 11, 5], "block": "light"},
+    {"op": "set", "pos": [5, 11, 35], "block": "light"},
+    {"op": "set", "pos": [35, 11, 35], "block": "light"},
+    {"op": "fill", "box": [0, 1, 19, 0, 2, 21], "block": "air"},
+    {"op": "fill", "box": [40, 1, 19, 40, 2, 21], "block": "air"}
+  ],
+  "zones": {
+    "arena": {"box": [1, 0, 1, 39, 11, 39], "lit": true}
+  },
+  "boss": {"spawn": [20, 2, 20], "radius": 2, "min_headroom": 6},
+  "entrances": [[0, 1, 20], [40, 1, 20]],
+  "rules": {}
+}

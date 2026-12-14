@@ -74,7 +74,7 @@ final class WildDropGear {
 		WebSwing.init();
 		// Tier 1 Grappling Hook: early accessible launch mobility.
 		CustomItem.of("grappling_hook", "Grappling Hook", ItemKind.FISHING_ROD, Rarity.UNCOMMON)
-			.look(Look.of(Items.FISHING_ROD).model("briarhook").glint())
+			.look(Look.of(Items.FISHING_ROD).model("grappling_hook").glint())
 			.stats(SPEED, 8)
 			.ability(Ability.of("Grapple", Trigger.RIGHT_CLICK, "Fire a line at the block you look at and swing from it. Fire again to move the line. Sneak to let go.",
 				use -> WebSwing.fire(use.player(), GRAPPLE)).cooldown(0.4))
@@ -85,7 +85,7 @@ final class WildDropGear {
 
 		// Tier 1 Stride Boots: accessible early movement boots.
 		CustomItem.of("stride_boots", "Stride Boots", ItemKind.BOOTS, Rarity.UNCOMMON)
-			.look(Look.of(Items.LEATHER_BOOTS).armor(ArmorLook.LEATHER, 0x3A8C6E).worn("hermes_shoes").model("hermes_shoes"))
+			.look(Look.of(Items.LEATHER_BOOTS).armor(ArmorLook.LEATHER, 0x3A8C6E).worn("hermes_shoes").model("stride_boots"))
 			.stats(HEALTH, 30, DEFENSE, 28, SPEED, 24)
 			.ability(Ability.of("Swift Stride", Trigger.PASSIVE, "Grants Jump Boost I while worn.", use -> {
 				use.player().addEffect(new MobEffectInstance(MobEffects.JUMP_BOOST, 60, 0, true, false, false));
@@ -98,7 +98,7 @@ final class WildDropGear {
 
 		// Tier 2 Riftstep Blade: AOTE-style 8-block blink sword.
 		CustomItem.of("riftstep_blade", "Riftstep Blade", ItemKind.SWORD, Rarity.RARE)
-			.look(Look.of(Items.DIAMOND_SWORD).model("rift_katana").glint())
+			.look(Look.of(Items.DIAMOND_SWORD).model("riftstep_blade").glint())
 			.stats(DAMAGE, 72, STRENGTH, 42, SPEED, 12, INTELLIGENCE, 35)
 			.ability(Ability.of("Riftstep", Trigger.RIGHT_CLICK, "Blink 8 blocks forward and gain Speed II for 3 s.", use -> {
 				ServerPlayer p = use.player();
@@ -122,7 +122,7 @@ final class WildDropGear {
 
 		// Tier 2 Skyglider Cloak: armored glider chestplate (real MC 26.3 DataComponents.GLIDER!).
 		CustomItem.of("skyglider_cloak", "Skyglider Cloak", ItemKind.CHESTPLATE, Rarity.RARE)
-			.look(Look.of(Items.LEATHER_CHESTPLATE).armor(ArmorLook.LEATHER, 0x7BAED4).worn("whitebird").wings().model("whitebird_chestplate").glint())
+			.look(Look.of(Items.LEATHER_CHESTPLATE).armor(ArmorLook.LEATHER, 0x7BAED4).worn("whitebird").wings().model("skyglider_cloak").glint())
 			.stats(HEALTH, 60, DEFENSE, 65, SPEED, 20)
 			.ability(Ability.of("Thermal Lift", Trigger.PASSIVE, "Glides like an Elytra with real armor protection.", use -> true))
 			.lore("&7Armored wings spun from spectral cloth and storm air.")
@@ -133,7 +133,7 @@ final class WildDropGear {
 
 		// Tier 3 Hookshot Launcher: high-velocity grapple with slow-falling cushion.
 		CustomItem.of("hookshot_launcher", "Hookshot Launcher", ItemKind.FISHING_ROD, Rarity.EPIC)
-			.look(Look.of(Items.FISHING_ROD).model("thatchers_hook").glint())
+			.look(Look.of(Items.FISHING_ROD).model("hookshot_launcher").glint())
 			.stats(SPEED, 16)
 			.ability(Ability.of("Hookshot", Trigger.RIGHT_CLICK, "Fire a longer line that pulls harder and swing from it. Fire again to move the line. Sneak to let go.",
 				use -> WebSwing.fire(use.player(), HOOKSHOT)).mana(8).cooldown(0.4))
@@ -145,7 +145,7 @@ final class WildDropGear {
 
 		// Tier 2 Wayfarer Charm: movement relic.
 		CustomItem.of("wayfarer_charm", "Wayfarer Charm", ItemKind.RELIC, Rarity.RARE)
-			.look(Look.of(Items.COMPASS).model("rift_lodestar").glint())
+			.look(Look.of(Items.COMPASS).model("wayfarer_charm").glint())
 			.stats(SPEED, 15, INTELLIGENCE, 15, HEALTH_REGEN, 5)
 			.lore("&7Keeps your stride light across long roads.")
 			.tier(2).source(Source.CRAFTED).sell(6_000).register();
@@ -154,7 +154,7 @@ final class WildDropGear {
 
 		// Tier 1 Field Waystone: placeable fast-travel anchor.
 		CustomItem.of("field_waystone", "Field Waystone", ItemKind.STATION, Rarity.RARE)
-			.look(Look.of(Items.COMPASS).model("wrack_lantern").glint())
+			.look(Look.of(Items.COMPASS).model("field_waystone").glint())
 			.lore("&7Place on the ground to create a permanent", "&7fast travel waypoint for /warp.")
 			.tier(1).source(Source.CRAFTED).sell(2_500).register();
 		Recipe.shaped("field_waystone", 1, " A ", "IEI", "BFB")
@@ -166,7 +166,7 @@ final class WildDropGear {
 	private static void weapons() {
 		// Tier 1 Marrow Spear (real MC 26.3 Spear!).
 		CustomItem.of("marrow_spear", "Marrow Spear", ItemKind.SPEAR, Rarity.UNCOMMON)
-			.look(Look.of(Items.IRON_SPEAR).model("reed_spear"))
+			.look(Look.of(Items.IRON_SPEAR).model("marrow_spear"))
 			.stats(DAMAGE, 42, STRENGTH, 22, CRIT_CHANCE, 6)
 			.lore("&7Long bone-tipped spear forged from wild undead.")
 			.tier(1).source(Source.CRAFTED).sell(1_800).register();
@@ -175,7 +175,7 @@ final class WildDropGear {
 
 		// Tier 1 Chitin Fang Dagger.
 		CustomItem.of("chitin_fang_dagger", "Chitin Fang", ItemKind.DAGGER, Rarity.UNCOMMON)
-			.look(Look.of(Items.IRON_SWORD).model("brood_fang"))
+			.look(Look.of(Items.IRON_SWORD).model("chitin_fang_dagger"))
 			.stats(DAMAGE, 38, STRENGTH, 20, CRIT_CHANCE, 12, CRIT_DAMAGE, 25, FEROCITY, 8)
 			.ability(Ability.of("Venom Nick", Trigger.ON_HIT, "Poisons targets for 3 s.", use -> {
 				if (use.context().target() != null) {
@@ -191,7 +191,7 @@ final class WildDropGear {
 
 		// Tier 2 Cinder Halberd (real Spear!).
 		CustomItem.of("cinder_halberd", "Cinder Halberd", ItemKind.SPEAR, Rarity.RARE)
-			.look(Look.of(Items.DIAMOND_SPEAR).model("warlord_halberd").glint())
+			.look(Look.of(Items.DIAMOND_SPEAR).model("cinder_halberd").glint())
 			.stats(DAMAGE, 78, STRENGTH, 48, CRIT_DAMAGE, 20)
 			.ability(Ability.of("Searing Thrust", Trigger.ON_HIT, "Ignites enemies for 4 s.", use -> {
 				if (use.context().target() != null) {
@@ -207,7 +207,7 @@ final class WildDropGear {
 
 		// Tier 2 Frostbite Bow.
 		CustomItem.of("frostbite_bow", "Frostbite Bow", ItemKind.BOW, Rarity.RARE)
-			.look(Look.of(Items.BOW).model("floe_bow").glint())
+			.look(Look.of(Items.BOW).model("frostbite_bow").glint())
 			.stats(DAMAGE, 66, STRENGTH, 34, CRIT_CHANCE, 10, CRIT_DAMAGE, 28)
 			.ability(Ability.of("Chill Shot", Trigger.ON_HIT, "Slows targets for 3 s on arrow impact.", use -> {
 				if (use.context().target() != null) {
@@ -223,7 +223,7 @@ final class WildDropGear {
 
 		// Tier 2 Blast Hammer.
 		CustomItem.of("blast_hammer", "Blast Maul", ItemKind.AXE, Rarity.RARE)
-			.look(Look.of(Items.MACE).model("blockjaw_maul").glint())
+			.look(Look.of(Items.MACE).model("blast_hammer").glint())
 			.stats(DAMAGE, 86, STRENGTH, 55, DEFENSE, 20)
 			.ability(Ability.of("Shockwave", Trigger.RIGHT_CLICK, "Slam the ground, blasting nearby enemies for 140 ability damage.", use -> {
 				ServerPlayer p = use.player();
@@ -239,7 +239,7 @@ final class WildDropGear {
 
 		// Tier 2 Stormcaller Staff.
 		CustomItem.of("stormcaller_staff", "Stormcaller Staff", ItemKind.STAFF, Rarity.RARE)
-			.look(Look.of(Items.BREEZE_ROD).model("gale_staff").glint())
+			.look(Look.of(Items.BREEZE_ROD).model("stormcaller_staff").glint())
 			.stats(DAMAGE, 40, INTELLIGENCE, 135, ABILITY_DAMAGE, 14)
 			.ability(Ability.of("Call Bolt", Trigger.RIGHT_CLICK, "Strike the nearest enemy in front for 180 ability damage.", use -> {
 				ServerPlayer p = use.player();
@@ -273,7 +273,7 @@ final class WildDropGear {
 
 		// Tier 3 Abyssal Trident Spear (real Spear!).
 		CustomItem.of("abyssal_trident_spear", "Abyssal Pike", ItemKind.SPEAR, Rarity.EPIC)
-			.look(Look.of(Items.NETHERITE_SPEAR).model("holdopen_pike").glint())
+			.look(Look.of(Items.NETHERITE_SPEAR).model("abyssal_trident_spear").glint())
 			.stats(DAMAGE, 118, STRENGTH, 70, CRIT_CHANCE, 12, CRIT_DAMAGE, 35, FEROCITY, 12)
 			.lore("&7Scaled deep-water pike that drives straight through heavy hide.")
 			.tier(3).source(Source.CRAFTED).sell(24_000).register();
@@ -282,7 +282,7 @@ final class WildDropGear {
 
 		// Tier 3 Withered Greatsword.
 		CustomItem.of("withered_greatsword", "Withered Claymore", ItemKind.SWORD, Rarity.EPIC)
-			.look(Look.of(Items.NETHERITE_SWORD).model("cinderwake_greatsword").glint())
+			.look(Look.of(Items.NETHERITE_SWORD).model("withered_greatsword").glint())
 			.stats(DAMAGE, 132, STRENGTH, 82, CRIT_DAMAGE, 42, FEROCITY, 10)
 			.ability(Ability.of("Soul Drain", Trigger.ON_HIT, "Inflicts Wither II and heals 4% of your max HP.", use -> {
 				if (use.context().target() != null) {
@@ -354,7 +354,7 @@ final class WildDropGear {
 
 	private static void relics() {
 		CustomItem.of("apex_tooth_charm", "Apex Tooth Charm", ItemKind.RELIC, Rarity.UNCOMMON)
-			.look(Look.of(Items.GHAST_TEAR).model("feral_tooth").glint())
+			.look(Look.of(Items.GHAST_TEAR).model("apex_tooth_charm").glint())
 			.stats(STRENGTH, 10, CRIT_CHANCE, 3)
 			.lore("&7Strung from a fierce wild predator's tooth.")
 			.tier(1).source(Source.CRAFTED).sell(2_500).register();
@@ -362,7 +362,7 @@ final class WildDropGear {
 			.with('S', "minecraft:string", 4).with('M', "tainted_marrow", 4).with('A', "apex_fang", 4).register();
 
 		CustomItem.of("ember_heart_charm", "Ember Heart Charm", ItemKind.RELIC, Rarity.RARE)
-			.look(Look.of(Items.MAGMA_CREAM).model("ember_locket").glint())
+			.look(Look.of(Items.MAGMA_CREAM).model("ember_heart_charm").glint())
 			.stats(HEALTH, 25, DEFENSE, 18, HEALTH_REGEN, 6)
 			.lore("&7Keeps your blood warm in bitter fights.")
 			.tier(2).source(Source.CRAFTED).sell(6_500).register();
@@ -370,7 +370,7 @@ final class WildDropGear {
 			.with('E', "ember_cinder", 5).with('C', "feral_crystal", 3).register();
 
 		CustomItem.of("abyssal_pearl_charm", "Abyssal Pearl Charm", ItemKind.RELIC, Rarity.RARE)
-			.look(Look.of(Items.HEART_OF_THE_SEA).model("bobber_charm").glint())
+			.look(Look.of(Items.HEART_OF_THE_SEA).model("abyssal_pearl_charm").glint())
 			.stats(FISHING_SPEED, 12, SEA_CREATURE_CHANCE, 3, MAGIC_FIND, 6)
 			.lore("&7Cool pearl prized by anglers and treasure hunters.")
 			.tier(2).source(Source.CRAFTED).sell(8_000).register();
@@ -378,7 +378,7 @@ final class WildDropGear {
 			.with('F', "frost_shard", 4).with('A', "abyssal_scale", 5).with('S', "feral_crystal", 2).register();
 
 		CustomItem.of("primal_crest_charm", "Primal Crest Charm", ItemKind.RELIC, Rarity.EPIC)
-			.look(Look.of(Items.NETHER_STAR).model("abyssal_heart").glint())
+			.look(Look.of(Items.NETHER_STAR).model("primal_crest_charm").glint())
 			.stats(STRENGTH, 15, DEFENSE, 22, INTELLIGENCE, 30, MAGIC_FIND, 8)
 			.lore("&7Condenses wild strength from across the rings.")
 			.tier(3).source(Source.CRAFTED).sell(24_000).register();

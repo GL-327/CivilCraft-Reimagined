@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "A",
+    "B",
+    "C"
+  ],
+  "key": {
+    "A": "civilcraft:second_shadow",
+    "B": "civilcraft:smoked_glass",
+    "C": "civilcraft:noon_brass"
+  },
+  "result": {
+    "id": "civilcraft:style_dagger",
+    "count": 1
+  },
+  "show_notification": false
+}

@@ -76,7 +76,7 @@ public final class BazaarMenu extends Menu {
 				() -> new ProductList(player, category).open());
 		}
 		int[] actions = Layout.row(1 + Layout.rows(categories.length), 3);
-		set(actions[0], Icon.of(Items.SPYGLASS).name("&eAll products").lore("&7Search by name"), () -> new ProductList(player, null).open());
+		button(actions[0], Icon.gui("search").name("&eAll products").lore("&7Search by name"), () -> new ProductList(player, null).open());
 		set(actions[1], Icon.of(Items.WRITABLE_BOOK).name("&eMy orders").lore("&7Open orders, claim and cancel"), () -> new OrdersMenu(player).open());
 		Bazaar.Claim claim = Bazaar.claim(player.getUUID());
 		Icon claimIcon = Icon.of(Items.HOPPER).name("&aClaim");
@@ -214,7 +214,7 @@ public final class BazaarMenu extends Menu {
 		@Override
 		protected void draw() {
 			super.draw();
-			set(45, Icon.of(Items.ARROW).name("&7Back to Market"), () -> com.civilcraft.economy.shop.MarketMenu.open(player));
+			button(45, Icon.gui("back").name("&7Back to Market"), () -> com.civilcraft.economy.shop.MarketMenu.open(player));
 		}
 
 		private static String price(long price) {

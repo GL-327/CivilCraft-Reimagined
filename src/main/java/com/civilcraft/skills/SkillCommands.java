@@ -2,15 +2,16 @@ package com.civilcraft.skills;
 
 import com.civilcraft.core.Perms;
 import com.mojang.brigadier.CommandDispatcher;
-import com.mojang.brigadier.arguments.DoubleArgumentType;
-import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.builder.RequiredArgumentBuilder;
 import java.util.Arrays;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
-import net.minecraft.commands.SharedSuggestionProvider;
+import net.minecraft.commands.arguments.DoubleArgument;
 import net.minecraft.commands.arguments.EntityArgument;
+import net.minecraft.commands.arguments.StringArgument;
+import net.minecraft.commands.suggestions.SuggestionContext;
+import net.minecraft.commands.suggestions.SuggestionProviders;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 
@@ -35,11 +36,11 @@ final class SkillCommands {
 
 	private static RequiredArgumentBuilder<CommandSourceStack, ?> target(boolean setLevel) {
 		return Commands.argument("player", EntityArgument.player())
-			.then(Commands.argument("skill", StringArgumentType.word())
-				.suggests((context, builder) -> SharedSuggestionProvider.suggest(Arrays.stream(Skill.values()).map(skill -> skill.id), builder))
-				.then(Commands.argument("value", DoubleArgumentType.doubleArg(0)).executes(context ->
+			.then(Commands.argument("skill", StringArgument.word())
+				.suggests(SuggestionProviders.serverOnly((server, context, builder) -> SuggestionContext.suggest(Arrays.stream(Skill.values()).map(skill -> skill.id), builder)))
+				.then(Commands.argument("value", DoubleArgument.doubleArg(0)).executes(context ->
 					change(context.getSource(), setLevel, EntityArgument.getPlayer(context, "player"),
-						StringArgumentType.getString(context, "skill"), DoubleArgumentType.getDouble(context, "value")))));
+						StringArgument.getString(context, "skill"), DoubleArgument.getDouble(context, "value")))));
 	}
 
 	/** {@code set} moves the skill to a level, {@code add} gives XP. */

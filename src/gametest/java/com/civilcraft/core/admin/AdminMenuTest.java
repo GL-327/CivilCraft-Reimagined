@@ -16,6 +16,8 @@ import java.util.List;
 import java.util.UUID;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.commands.CommandSourceStack;
+import net.minecraft.commands.ServerPlayerSuggestionContext;
+import net.minecraft.commands.suggestions.SuggestionContext;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.network.Connection;
@@ -69,9 +71,9 @@ public class AdminMenuTest {
 	@GameTest
 	public void everyCommandCanBeReached(GameTestHelper helper) {
 		ServerPlayer admin = player(helper, "test-admin", true);
-		CommandSourceStack source = admin.createCommandSourceStack();
-		CommandDispatcher<CommandSourceStack> dispatcher = Admin.dispatcher(admin);
-		CommandNode<CommandSourceStack> root = dispatcher.getRoot().getChild(Admin.ROOT);
+		SuggestionContext source = new ServerPlayerSuggestionContext(admin);
+		CommandDispatcher<SuggestionContext> dispatcher = Admin.dispatcher(admin);
+		CommandNode<SuggestionContext> root = dispatcher.getRoot().getChild(Admin.ROOT);
 		helper.assertTrue(root.getCommand() != null, "/cca on its own runs nothing");
 		for (String word : FILED) {
 			helper.assertTrue(root.getChild(word) != null, "The hub files /cca " + word + ", which is no command");
@@ -84,16 +86,16 @@ public class AdminMenuTest {
 		helper.succeed();
 	}
 
-	private static void follow(CommandDispatcher<CommandSourceStack> dispatcher, CommandSourceStack source, String line,
-		CommandNode<CommandSourceStack> node, List<String> dead, int[] ends) {
-		List<CommandNode<CommandSourceStack>> options = Tree.options(node, source);
+	private static void follow(CommandDispatcher<SuggestionContext> dispatcher, SuggestionContext source, String line,
+		CommandNode<SuggestionContext> node, List<String> dead, int[] ends) {
+		List<CommandNode<SuggestionContext>> options = Tree.options(node, source);
 		if (node.getCommand() != null) {
 			ends[0]++;
 		} else if (options.isEmpty()) {
 			dead.add(line);
 		}
-		for (CommandNode<CommandSourceStack> option : options) {
-			if (option instanceof ArgumentCommandNode<CommandSourceStack, ?> argument) {
+		for (CommandNode<SuggestionContext> option : options) {
+			if (option instanceof ArgumentCommandNode<SuggestionContext, ?> argument) {
 				// Must name a kind for whatever a feature uses without throwing.
 				ArgKind.of(argument.getType());
 				ArgKind.range(argument.getType());
@@ -291,7 +293,10 @@ public class AdminMenuTest {
 	}
 
 	private static String title(ServerPlayer player) {
-		return screen(player).getTitle().getString();
+		// Menu leads a title with the menu before it, as "Parent \u203a Title". The panel art is private-use glyphs in the title. The tests ask for the words alone.
+		String text = screen(player).getTitle().getString().replaceAll("[\\uE000-\\uF8FF]", "");
+		int crumb = text.lastIndexOf(" \u203a ");
+		return crumb < 0 ? text : text.substring(crumb + 3);
 	}
 
 	/** The names of everything on a screen that has one. */

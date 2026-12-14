@@ -207,7 +207,7 @@ public final class ZombieSlayer {
 							mob.setTarget(victim);
 						}
 						level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, Blocks.DIRT.defaultBlockState()), spot.x, spot.y + 0.3, spot.z, 24, 0.5, 0.4, 0.5, 0.1);
-						Sfx.play(level, spot, SoundEvents.GRAVEL_BREAK, 1.5f, 0.6f);
+						Sfx.play(level, spot, SoundEvents.GRAVEL.breakSound().orElseThrow().value(), 1.5f, 0.6f);
 					});
 				}
 			}).when(fight -> Mobs.ownedBy(fight.owner()).size() - 1 <= thrallCap - 4);

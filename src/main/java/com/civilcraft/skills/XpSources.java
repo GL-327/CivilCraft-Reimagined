@@ -25,7 +25,7 @@ import net.minecraft.world.item.alchemy.PotionContents;
 import org.jspecify.annotations.Nullable;
 
 /** Connects the game's events to skill XP, following the XP table of the catalog. */
-final class XpSources {
+public final class XpSources {
 	/** Players who did less than a tenth of the damage get nothing for a kill. */
 	private static final double MIN_ASSIST_SHARE = 0.1;
 	private static final int TABLE_XP_PER_LEVEL = 60;
@@ -92,7 +92,7 @@ final class XpSources {
 	}
 
 	/** Spawner mobs, and mobs that lost over half their health to the world rather than to a fight. */
-	private static boolean farmed(LivingEntity mob, MobProfile profile) {
+	public static boolean farmed(LivingEntity mob, MobProfile profile) {
 		if (mob instanceof Mob living && (living.spawnReason() == EntitySpawnReason.SPAWNER || living.spawnReason() == EntitySpawnReason.TRIAL_SPAWNER)) {
 			return true;
 		}

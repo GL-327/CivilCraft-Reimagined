@@ -1,5 +1,6 @@
 package com.civilcraft.items;
 
+import com.civilcraft.items.gate.Gate;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
@@ -44,11 +45,12 @@ public final class Sets {
 
 	/** How many pieces of the set the player wears in their proper slots. */
 	public static int worn(ServerPlayer player, ArmorSet set) {
-		return state(player::getItemBySlot, set).count;
+		return state(player, set).count;
 	}
 
+	/** A piece the player may not use does not count. */
 	public static Worn state(ServerPlayer player, ArmorSet set) {
-		return state(player::getItemBySlot, set);
+		return state(Gate.usable(player), set);
 	}
 
 	static Worn state(Function<EquipmentSlot, ItemStack> slots, ArmorSet set) {

@@ -163,7 +163,7 @@ public class ServerTests {
 				level.setBlockAndUpdate(edge.offset(3, 0, 0), Blocks.STONE.defaultBlockState());
 				level.setBlockAndUpdate(edge.offset(2, 0, 0), Blocks.WATER.defaultBlockState());
 			}
-			helper.assertTrue(level.getFluidState(edge.offset(1, 0, 0)).is(Fluids.FLOWING_WATER), "The water never flowed, so this test proved nothing");
+			helper.assertTrue(!level.getFluidState(edge.offset(1, 0, 0)).isEmpty() && !level.getFluidState(edge.offset(1, 0, 0)).isSource(), "The water never flowed, so this test proved nothing");
 			// The water stands right at the border now. Give it time for several more steps before looking inside.
 			helper.assertTrue(++waited[0] > FLOW_TICKS, "Waiting to see whether the water crosses the edge");
 			crossed[0] = !level.getFluidState(edge).isEmpty();

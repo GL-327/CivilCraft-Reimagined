@@ -1,6 +1,7 @@
 package com.civilcraft.core.gui;
 
 import com.civilcraft.CivilCraft;
+import com.civilcraft.core.Tasks;
 import com.civilcraft.core.text.Txt;
 import eu.pb4.sgui.api.ClickType;
 import eu.pb4.sgui.api.SguiUtils;
@@ -14,6 +15,7 @@ import java.util.function.IntConsumer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.inventory.MenuType;
 import net.minecraft.world.item.Items;
+import org.jspecify.annotations.Nullable;
 
 /**
  * A chest menu. Subclasses fill it in {@link #draw()}, which runs when it opens and on every {@link #refresh()}.
@@ -25,13 +27,41 @@ import net.minecraft.world.item.Items;
  * and the panes are put in whatever it left empty.
  */
 public abstract class Menu extends SimpleGui {
+	/** How long a button stays pushed in before what it does happens. Long enough to see, short enough not to wait for. */
+	private static final int PRESS_TICKS = 2;
+	/** Most letters of the menu before this one that the title shows. */
+	private static final int CRUMB = 10;
+
 	private final BitSet bare = new BitSet();
+	private final String title;
+	private final int rows;
 	private Menu parent;
 	private int refreshEvery;
+	private boolean pressing;
 
 	protected Menu(ServerPlayer player, String title, int rows) {
-		super(typeFor(rows), player, false);
-		setTitle(Txt.of(title));
+		this(player, title, rows, false);
+	}
+
+	/**
+	 * {@code wholeWindow} gives the menu the player's own rows as well: four more rows of slots under the chest's. The
+	 * pack is not touched. It is hidden while the menu is open and shown again when it closes.
+	 */
+	protected Menu(ServerPlayer player, String title, int rows, boolean wholeWindow) {
+		super(typeFor(rows), player, wholeWindow);
+		this.title = title;
+		this.rows = rows;
+		setTitle(Panel.title(panel(), title));
+	}
+
+	/** The art behind this menu. One with bars at the top and bottom unless the menu draws its own background. */
+	protected char panel() {
+		return framed() ? Panel.framed(rows) : Panel.plain(rows);
+	}
+
+	/** Says something else in the band at the top, over the same panel. */
+	protected void retitle(String text) {
+		setTitle(Panel.title(panel(), text));
 	}
 
 	protected abstract void draw();
@@ -142,13 +172,38 @@ public abstract class Menu extends SimpleGui {
 	}
 
 	protected void closeButton(int slot) {
-		set(slot, Icon.of(Items.BARRIER).name("&cClose"), () -> close());
+		set(slot, Icon.gui("close").name("&cClose"), () -> close());
+	}
+
+	/**
+	 * A button that is seen to go in: the slot shows a pushed well for a moment and then does what it does. For buttons
+	 * that lead somewhere else, where the click would otherwise show nothing.
+	 */
+	protected void button(int slot, Icon icon, Runnable onClick) {
+		set(slot, icon, () -> {
+			if (pressing) {
+				return;
+			}
+			pressing = true;
+			setSlot(slot, Icon.gui("pressed").name("&r").stack());
+			Tasks.later(PRESS_TICKS, () -> {
+				pressing = false;
+				if (isOpen()) {
+					onClick.run();
+				}
+			});
+		});
+	}
+
+	/** Something the player cannot use yet: a padlock, and the reason when the pointer is on it. */
+	protected void locked(int slot, String name, String... why) {
+		set(slot, Icon.gui("locked").name("&7" + name).lore(why));
 	}
 
 	/** Does nothing unless this menu was opened from another one. */
 	protected void backButton(int slot) {
 		if (parent != null) {
-			set(slot, Icon.of(Items.ARROW).name("&eBack"), () -> back());
+			set(slot, Icon.gui("back").name("&eBack"), () -> back());
 		}
 	}
 
@@ -165,8 +220,25 @@ public abstract class Menu extends SimpleGui {
 	public boolean open() {
 		if (parent == null && SguiUtils.getCurrentGui(player) instanceof Menu current && current != this) {
 			parent = current;
+			String trail = trail();
+			if (trail != null) {
+				retitle(trail);
+			}
 		}
 		return super.open();
+	}
+
+	/** The title led by the menu this one was opened from, so the way back is plain. Null when the two do not fit the band. */
+	private @Nullable String trail() {
+		String from = Txt.of(parent.title).getString().strip();
+		String own = Txt.of(title).getString().strip();
+		if (from.isEmpty() || from.equalsIgnoreCase(own)) {
+			return null;
+		}
+		if (from.length() > CRUMB) {
+			from = from.substring(0, CRUMB - 1).strip() + ".";
+		}
+		return from.length() + 3 + own.length() > Panel.HEADING ? null : "&7" + from + " \u203a " + title;
 	}
 
 	@Override

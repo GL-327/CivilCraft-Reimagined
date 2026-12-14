@@ -3,7 +3,6 @@ package com.civilcraft.stats;
 import com.civilcraft.core.gui.Icon;
 import com.civilcraft.core.gui.MainMenu;
 import com.civilcraft.core.gui.Menu;
-import com.civilcraft.core.hud.Sidebar;
 import com.civilcraft.core.hud.TabMenu;
 import com.civilcraft.core.text.Txt;
 import com.civilcraft.level.PlayerLevels;
@@ -12,7 +11,6 @@ import com.civilcraft.skills.Skills;
 import com.civilcraft.stats.damage.CombatMath;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Locale;
 import java.util.Map;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.minecraft.commands.Commands;
@@ -72,19 +70,6 @@ public final class StatsMenu extends Menu {
 	}
 
 	public static void init() {
-		Sidebar.addGap(18);
-		Sidebar.addLine(23, player -> Txt.of(Stat.HEALTH.code() + Stat.HEALTH.symbol() + " Health &f" + Txt.compact(Math.ceil(Vitals.hp(player))) + "&7/&f"
-			+ Txt.compact(Vitals.maxHp(player)) + "  " + cell(player, Stat.DEFENSE)));
-		Sidebar.addLine(24, player -> Txt.of(cell(player, Stat.DAMAGE) + "  " + cell(player, Stat.STRENGTH)));
-		Sidebar.addDetail(25, player -> Txt.of(cell(player, Stat.CRIT_CHANCE) + "  " + cell(player, Stat.CRIT_DAMAGE)));
-		Sidebar.addDetail(26, player -> Txt.of(cell(player, Stat.SPEED) + "  " + cell(player, Stat.INTELLIGENCE)));
-		Sidebar.addDetail(27, player -> {
-			double levels = 0;
-			for (Skill skill : Skill.values()) {
-				levels += Skills.level(player, skill);
-			}
-			return Txt.of("&7Skill average &f" + String.format(Locale.ROOT, "%.1f", levels / Skill.values().length));
-		});
 		TabMenu.addHeader(10, player -> {
 			List<String> cells = new ArrayList<>();
 			for (Stat stat : Stat.values()) {

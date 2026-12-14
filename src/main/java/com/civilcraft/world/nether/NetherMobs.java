@@ -9,6 +9,7 @@ import com.civilcraft.mobs.MobProfile;
 import com.civilcraft.mobs.MobTiers;
 import com.civilcraft.mobs.MobType;
 import com.civilcraft.mobs.Mobs;
+import com.civilcraft.mobs.Motes;
 import com.civilcraft.mobs.SpawnLevel;
 import com.civilcraft.mobs.WildDrops;
 import com.civilcraft.stats.Mana;
@@ -42,12 +43,11 @@ import net.minecraft.world.entity.Mob;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.Vec3;
-import net.minecraft.world.scores.TeamColor;
 import org.jspecify.annotations.Nullable;
 
 /**
  * What lives in the Nether. Every hostile mob that spawns there is a good deal stronger than the same mob above, and
- * about one in eight is marked: it glows, it has a name and it has one thing it does that the plain kind does not.
+ * about one in eight is marked: it sheds motes, it has a name and it has one thing it does that the plain kind does not.
  * Each of those marks the ground before it lands, the same way the hazards do. All of them drop what the nether gear
  * is made from, and the Stoker, which only comes when it is called, drops the rest.
  */
@@ -62,21 +62,21 @@ public final class NetherMobs {
 	private static final String STOKER_OWNER = "stoker:";
 
 	private static final Map<EntityType<?>, MobType> MARKED = new HashMap<>();
-	private static final MobType KILN_BLAZE = marked("nether_kiln_blaze", "Kiln Blaze", EntityTypes.BLAZE, TeamColor.GOLD, "kiln_scale", 80, NetherMobs::flare);
-	private static final MobType STOKER = MobType.define("nether_stoker", EntityTypes.BLAZE).name("The Stoker").scale(2.2).glow(TeamColor.RED)
+	private static final MobType KILN_BLAZE = marked("nether_kiln_blaze", "Kiln Blaze", EntityTypes.BLAZE, Motes.GOLD, "kiln_scale", 80, NetherMobs::flare);
+	private static final MobType STOKER = MobType.define("nether_stoker", EntityTypes.BLAZE).name("The Stoker").scale(2.2).motes(Motes.RED)
 		.drops(Loot.of(Loot.drop("kiln_heart", 1, 2, 1.0), Loot.drop("furnace_core", 4, 8, 1.0), Loot.drop("kiln_scale", 12, 24, 1.0), Loot.drop("soul_ash", 8, 16, 1.0)))
 		.xp(400)
 		.every(10, NetherMobs::stokerBar).every(20, NetherMobs::stokerAura).every(90, NetherMobs::rake).every(170, NetherMobs::caveIn)
 		.every(240, NetherMobs::stoke);
 
 	static {
-		marked("nether_ash_marshal", "Ash Marshal", EntityTypes.WITHER_SKELETON, TeamColor.DARK_GRAY, "soul_ash", 60, NetherMobs::lunge);
-		marked("nether_slag_heart", "Slag Heart", EntityTypes.MAGMA_CUBE, TeamColor.RED, "kiln_scale", 50, NetherMobs::slam);
-		marked("nether_razorback", "Razorback", EntityTypes.HOGLIN, TeamColor.DARK_RED, "razor_tusk", 70, NetherMobs::charge);
-		marked("nether_pyre_ghast", "Pyre Ghast", EntityTypes.GHAST, TeamColor.GOLD, "soul_ash", 110, NetherMobs::barrage);
-		marked("nether_warp_stalker", "Warp Stalker", EntityTypes.ENDERMAN, TeamColor.DARK_AQUA, "warp_filament", 70, NetherMobs::stalk);
-		marked("nether_soul_archer", "Soul Archer", EntityTypes.SKELETON, TeamColor.AQUA, "soul_ash", 60, NetherMobs::snare);
-		marked("nether_enforcer", "Bastion Enforcer", EntityTypes.PIGLIN_BRUTE, TeamColor.YELLOW, "razor_tusk", 100, NetherMobs::rally);
+		marked("nether_ash_marshal", "Ash Marshal", EntityTypes.WITHER_SKELETON, Motes.DARK_GRAY, "soul_ash", 60, NetherMobs::lunge);
+		marked("nether_slag_heart", "Slag Heart", EntityTypes.MAGMA_CUBE, Motes.RED, "kiln_scale", 50, NetherMobs::slam);
+		marked("nether_razorback", "Razorback", EntityTypes.HOGLIN, Motes.DARK_RED, "razor_tusk", 70, NetherMobs::charge);
+		marked("nether_pyre_ghast", "Pyre Ghast", EntityTypes.GHAST, Motes.GOLD, "soul_ash", 110, NetherMobs::barrage);
+		marked("nether_warp_stalker", "Warp Stalker", EntityTypes.ENDERMAN, Motes.DARK_AQUA, "warp_filament", 70, NetherMobs::stalk);
+		marked("nether_soul_archer", "Soul Archer", EntityTypes.SKELETON, Motes.AQUA, "soul_ash", 60, NetherMobs::snare);
+		marked("nether_enforcer", "Bastion Enforcer", EntityTypes.PIGLIN_BRUTE, Motes.YELLOW, "razor_tusk", 100, NetherMobs::rally);
 	}
 
 	/** A Stoker that is out, the bar over it and the owner key its helpers share. */
@@ -95,8 +95,8 @@ public final class NetherMobs {
 		ServerLifecycleEvents.SERVER_STOPPED.register(server -> FIGHTS.clear());
 	}
 
-	private static MobType marked(String id, String name, EntityType<? extends Mob> entity, TeamColor glow, String drop, int period, Consumer<Mob> move) {
-		MobType type = MobType.define(id, entity).name(name).glow(glow).xp(40)
+	private static MobType marked(String id, String name, EntityType<? extends Mob> entity, int motes, String drop, int period, Consumer<Mob> move) {
+		MobType type = MobType.define(id, entity).name(name).motes(motes).xp(40)
 			.drops(Loot.of(Loot.drop(drop, 2, 5, 1.0), Loot.drop("furnace_core", 1, 2, 0.7), Loot.drop("ember_cinder", 1, 3, 0.6)))
 			.every(period, move);
 		MARKED.put(entity, type);
@@ -185,7 +185,7 @@ public final class NetherMobs {
 		Vec3 at = prey.position();
 		scorch(mob, at, 3, 25, 0xFF8A2A, 1.6, () -> {
 			Sfx.burst(level, at.add(0, 0.3, 0), ParticleTypes.FLAME, 30, 0.3);
-			Sfx.play(level, at, SoundEvents.BLAZE_SHOOT, 0.8f, 0.7f);
+			Sfx.play(level, at, SoundEvents.BLAZE_SHOOT.value(), 0.8f, 0.7f);
 		}, hit -> {
 			hit.igniteForSeconds(4);
 			Heat.add(hit, 8);
@@ -365,7 +365,7 @@ public final class NetherMobs {
 		FIGHTS.put(mob.getUUID(), new Fight(mob,
 			new ServerBossEvent(UUID.randomUUID(), Txt.of("&c&lThe Stoker"), BossEvent.BossBarColor.RED, BossEvent.BossBarOverlay.NOTCHED_10), owner));
 		Sfx.sphere(level, at, 2.5, ParticleTypes.FLAME, 80);
-		Sfx.play(level, at, SoundEvents.BLAZE_SHOOT, 1.2f, 0.4f);
+		Sfx.play(level, at, SoundEvents.BLAZE_SHOOT.value(), 1.2f, 0.4f);
 		for (ServerPlayer near : level.players()) {
 			if (near.distanceToSqr(mob) < 64 * 64) {
 				Txt.send(near, "&c&lThe Stoker &7has come to see who called. &8(Lv " + mobLevel + ")");
@@ -439,7 +439,7 @@ public final class NetherMobs {
 				}
 			});
 		}
-		Sfx.play(level, from, SoundEvents.BLAZE_SHOOT, 1.2f, 0.5f);
+		Sfx.play(level, from, SoundEvents.BLAZE_SHOOT.value(), 1.2f, 0.5f);
 	}
 
 	/** The roof comes down on everyone in reach. */

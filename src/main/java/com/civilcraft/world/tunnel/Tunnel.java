@@ -2,6 +2,7 @@ package com.civilcraft.world.tunnel;
 
 import com.civilcraft.CivilCraft;
 import com.civilcraft.world.protect.Protection;
+import com.civilcraft.world.tunnel.device.TunnelDevice;
 import com.civilcraft.world.protect.Protection.Verdict;
 import java.io.IOException;
 import java.nio.file.Files;
@@ -45,6 +46,7 @@ public final class Tunnel {
 		CopyMobs.init();
 		CopySpawns.init();
 		Anomalies.init();
+		TunnelDevice.init();
 	}
 
 	public static boolean isCopy(ServerLevel level) {

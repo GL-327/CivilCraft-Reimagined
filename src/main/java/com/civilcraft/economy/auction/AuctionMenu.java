@@ -189,7 +189,7 @@ public final class AuctionMenu {
 		protected Icon icon(Listing listing) {
 			ItemStack stack = StackCodec.decode(listing.item);
 			if (stack.isEmpty()) {
-				return Icon.of(Items.BARRIER).name("&cUnavailable").lore("&7" + listing.name);
+				return Icon.gui("locked").name("&cUnavailable").lore("&7" + listing.name);
 			}
 			List<String> lore = details(listing, player.getUUID());
 			lore.add("&8Click to open");
@@ -229,18 +229,18 @@ public final class AuctionMenu {
 		protected void draw() {
 			Listing listing = AuctionHouse.find(id);
 			if (listing == null) {
-				set(22, Icon.of(Items.BARRIER).name("&7This listing is gone"));
+				locked(22, "This listing is gone");
 				return;
 			}
 			UUID me = player.getUUID();
 			ItemStack stack = StackCodec.decode(listing.item);
-			set(13, stack.isEmpty() ? Icon.of(Items.BARRIER).name("&cUnavailable") : Icon.of(stack));
+			set(13, stack.isEmpty() ? Icon.gui("locked").name("&cUnavailable") : Icon.of(stack));
 			set(4, Icon.of(Items.PAPER).name("&6" + (listing.auction ? "Auction" : "Buy it now")).lore(details(listing, me)));
 			if (me.equals(listing.seller)) {
 				if (listing.bidder == null) {
-					set(31, Icon.of(Items.DYE.red()).name("&cTake it down").lore("&7The item returns to your claims", "&7The listing fee is not refunded"), this::cancel);
+					set(31, Icon.gui("cancel").name("&cTake it down").lore("&7The item returns to your claims", "&7The listing fee is not refunded"), this::cancel);
 				} else {
-					set(31, Icon.of(Items.BARRIER).name("&7It has bids").lore("&7It will sell when the time runs out"));
+					locked(31, "It has bids", "&7It will sell when the time runs out");
 				}
 			} else if (listing.auction) {
 				long minimum = listing.minNextBid();
@@ -360,10 +360,10 @@ public final class AuctionMenu {
 
 		@Override
 		protected void draw() {
-			setSlot(13, new Slot(box, 0, 0, 0));
+			setSlot(13, new Slot(box, 0, 0, 0, Slot.Section.CONTAINER));
 			set(11, Icon.of(Items.PAPER).name("&6" + (auction ? "Auction from " : "For sale at ") + Txt.num(price))
 				.lore("&7Duration: &f" + hours + " hours", "&7Listing fee: &6" + Txt.num(AuctionHouse.listingFee(price))));
-			set(15, Icon.of(Items.EMERALD).name("&aList it").lore("&7Click once the item is in the slot"), this::list);
+			set(15, Icon.gui("confirm").name("&aList it").lore("&7Click once the item is in the slot"), this::list);
 		}
 
 		private void list() {

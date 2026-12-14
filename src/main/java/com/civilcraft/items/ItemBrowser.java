@@ -286,7 +286,7 @@ public final class ItemBrowser extends PagedMenu<CustomItem> {
 			cycle(2, Icon.of(specialty == null ? Items.ARMOR_STAND : specialty.icon), "Specialty", specs,
 				specialty == null ? 0 : specialty.ordinal() + 1, index -> {
 					specialty = index == 0 ? null : ArmorSpecialty.values()[index - 1];
-					setTitle(Txt.of(titleOf(recipesOnly, craftableNowOnly, shelf, specialty, preset)));
+					retitle(titleOf(recipesOnly, craftableNowOnly, shelf, specialty, preset));
 					filtered();
 				});
 		} else {

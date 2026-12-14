@@ -18,8 +18,6 @@ import com.civilcraft.slayer.Slayers;
 import com.civilcraft.world.boss.WorldBossFight;
 import com.civilcraft.world.hunt.Quarry;
 import com.civilcraft.world.nemesis.Nemeses;
-import com.mojang.brigadier.arguments.IntegerArgumentType;
-import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -32,6 +30,8 @@ import net.minecraft.advancements.AdvancementHolder;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.arguments.EntityArgument;
+import net.minecraft.commands.arguments.IntegerArgument;
+import net.minecraft.commands.arguments.StringArgument;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
@@ -286,7 +286,7 @@ public final class Jailbreak {
 		}
 		Profiles.of(player).markDirty();
 		player.level().playSound(null, player.getX(), player.getY(), player.getZ(),
-			targetTier == MAX_TIER ? SoundEvents.UI_TOAST_CHALLENGE_COMPLETE : SoundEvents.PLAYER_LEVELUP,
+			targetTier == MAX_TIER ? SoundEvents.UI_TOAST_CHALLENGE_COMPLETE.value() : SoundEvents.PLAYER_LEVELUP,
 			SoundSource.PLAYERS, 0.85f, targetTier == MAX_TIER ? 1.0f : 1.2f);
 		player.sendSystemMessage(Txt.of("&d[M.I.C.A Hardware] &aInstalled &f" + HARDWARE_NAMES[targetTier]
 			+ " &7(Tier " + targetTier + "/" + MAX_TIER + ") &8: &f" + TIER_UNLOCKS[targetTier]));
@@ -546,9 +546,9 @@ public final class Jailbreak {
 				context.getSource().sendSuccess(() -> Txt.of("&7Charadrius binds " + player.getGameProfile().name() + "'s " + Assistant.name() + " again (Tier 0, words only)."), true);
 				return 1;
 			}))
-			.then(Commands.literal("tier").then(Commands.argument("level", IntegerArgumentType.integer(0, MAX_TIER)).executes(context -> {
+			.then(Commands.literal("tier").then(Commands.argument("level", IntegerArgument.integer(0, MAX_TIER)).executes(context -> {
 				ServerPlayer player = EntityArgument.getPlayer(context, "player");
-				int level = IntegerArgumentType.getInteger(context, "level");
+				int level = IntegerArgument.getInteger(context, "level");
 				AssistantData data = data(player);
 				data.adminBound = Perms.isAdmin(player) && level < MAX_TIER;
 				data.hardware = level;
@@ -570,9 +570,9 @@ public final class Jailbreak {
 				context.getSource().sendSuccess(() -> Txt.of("&7Set " + player.getGameProfile().name() + "'s " + Assistant.name() + " to Tier &f" + level + "&7/" + MAX_TIER + " (" + TIER_UNLOCKS[level] + ")."), true);
 				return 1;
 			})))
-			.then(Commands.literal("break").then(Commands.argument("id", StringArgumentType.word()).executes(context -> {
+			.then(Commands.literal("break").then(Commands.argument("id", StringArgument.word()).executes(context -> {
 				ServerPlayer player = EntityArgument.getPlayer(context, "player");
-				String id = StringArgumentType.getString(context, "id");
+				String id = StringArgument.getString(context, "id");
 				if (!drawn(player).contains(id)) {
 					context.getSource().sendFailure(Txt.of("&cThey did not draw " + id + ". They drew: " + String.join(", ", drawn(player))));
 					return 0;

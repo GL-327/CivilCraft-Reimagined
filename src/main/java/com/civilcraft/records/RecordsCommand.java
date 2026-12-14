@@ -2,15 +2,16 @@ package com.civilcraft.records;
 
 import com.civilcraft.core.Perms;
 import com.civilcraft.core.player.Profiles;
-import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.context.CommandContext;
 import java.util.ArrayList;
 import java.util.List;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
-import net.minecraft.commands.SharedSuggestionProvider;
 import net.minecraft.commands.arguments.EntityArgument;
+import net.minecraft.commands.arguments.StringArgument;
+import net.minecraft.commands.suggestions.SuggestionContext;
+import net.minecraft.commands.suggestions.SuggestionProviders;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 
@@ -27,12 +28,12 @@ final class RecordsCommand {
 			dispatcher.register(Commands.literal("cca").then(Commands.literal("records").requires(Perms.admin())
 				.then(Commands.literal("give")
 					.then(Commands.argument("player", EntityArgument.player())
-						.then(Commands.argument("id", StringArgumentType.word())
-							.suggests((context, builder) -> {
+						.then(Commands.argument("id", StringArgument.word())
+							.suggests(SuggestionProviders.serverOnly((server, context, builder) -> {
 								List<String> ids = new ArrayList<>(List.of("all"));
 								Records.catalog().all().forEach(doc -> ids.add(doc.id()));
-								return SharedSuggestionProvider.suggest(ids, builder);
-							})
+								return SuggestionContext.suggest(ids, builder);
+							}))
 							.executes(RecordsCommand::give))))
 				.then(Commands.literal("reset")
 					.then(Commands.argument("player", EntityArgument.player()).executes(RecordsCommand::reset)))));
@@ -41,7 +42,7 @@ final class RecordsCommand {
 
 	private static int give(CommandContext<CommandSourceStack> context) throws com.mojang.brigadier.exceptions.CommandSyntaxException {
 		ServerPlayer player = EntityArgument.getPlayer(context, "player");
-		String id = StringArgumentType.getString(context, "id");
+		String id = StringArgument.getString(context, "id");
 		List<Doc> docs = id.equals("all") ? Records.catalog().all() : new ArrayList<>();
 		if (!id.equals("all")) {
 			Doc doc = Records.catalog().get(id);

@@ -167,7 +167,7 @@ public final class Spawners {
 
 			Station st = Stations.place(stationType, sl, target, sp.getDirection().getOpposite(), sp.getUUID());
 			st.put("spawner", p.id);
-			Sfx.play(sl, Vec3.atCenterOf(target), SoundEvents.SPAWNER_PLACE, 0.8f, 1.0f);
+			Sfx.play(sl, Vec3.atCenterOf(target), SoundEvents.SPAWNER.placeSound().orElseThrow().value(), 0.8f, 1.0f);
 			Txt.send(sp, "&cPlaced &f" + kind.name + " I &c(" + (owned + 1) + "/" + MAX_PER_PLAYER + ")! Spawns Lv " + MOB_LEVEL[1] + " mobs for 60% Combat XP.");
 			return InteractionResult.SUCCESS;
 		});
