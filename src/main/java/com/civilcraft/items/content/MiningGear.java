@@ -20,6 +20,7 @@ import com.civilcraft.items.ability.gather.MiningAbilities;
 import com.civilcraft.items.ability.slayer.Gear;
 import com.civilcraft.items.content.GatherArmor.Piece;
 import com.civilcraft.stats.Stat;
+import com.civilcraft.stats.StatMap;
 import net.minecraft.world.item.Items;
 
 /** The mining line: three pickaxes and the Prospector and Deepdelver sets. */
@@ -41,20 +42,24 @@ final class MiningGear {
 			.look(Look.of(Items.IRON_PICKAXE))
 			.stats(MINING_SPEED, 60, MINING_FORTUNE, 25)
 			.ability(Ability.of("Ore Sense", Trigger.PASSIVE, "10% per ore broken: every ore of the same type within 4 blocks glows for 5s.", Gear::onEvents))
+			.upgraded("Kerrite-Shod", StatMap.of(MINING_SPEED, 85, MINING_FORTUNE, 38))
 			.lore("&7It hums when it is near something worth finding.")
 			.tier(1).source(Source.CRAFTED).sell(5_000).register();
 		Costs.of(Recipe.shapeless("tempered_pickaxe", 1), "enchanted_iron", 3, "enchanted_coal", 2, "minecraft:stick", 2)
 			.gate("collection", "iron:3").register();
+		Costs.of(Recipe.upgrade("tempered_pickaxe"), "pure_kerrite", 2, "pure_orrel", 1).gate("collection", "elements:3").register();
 
 		CustomItem.of("seismic_pickaxe", "Seismic Pickaxe", ItemKind.PICKAXE, Rarity.RARE)
 			.look(Look.of(Items.DIAMOND_PICKAXE).glint())
 			.stats(MINING_SPEED, 150, MINING_FORTUNE, 60)
 			.ability(Ability.of("Fault Line", Trigger.SNEAK_RIGHT_CLICK, "For 10s each block you break also breaks the next 2 blocks straight behind it (same or lower hardness, never containers or protected blocks).",
 				MiningAbilities::faultLineCast).mana(40).cooldown(30))
+			.upgraded("Quark-Cored", StatMap.of(MINING_SPEED, 200, MINING_FORTUNE, 85))
 			.lore("&7The rock starts cracking a moment before it lands.")
 			.tier(2).source(Source.CRAFTED).sell(25_000).register();
 		Costs.of(Recipe.shapeless("seismic_pickaxe", 1), "tempered_pickaxe", 1, "enchanted_diamond", 4, "enchanted_redstone", 8, "enchanted_obsidian", 2)
 			.gate("collection", "diamond:4").register();
+		Costs.of(Recipe.upgrade("seismic_pickaxe"), "pure_quarkite", 1, "pure_marrowstone", 2, "pure_lumenite", 1).gate("collection", "elements:5").register();
 
 		CustomItem.of("daniels_pickaxe", "Daniel's Pickaxe", ItemKind.PICKAXE, Rarity.LEGENDARY)
 			.look(Look.of(Items.DIAMOND_PICKAXE).model("daniels_pickaxe"))
@@ -62,10 +67,12 @@ final class MiningGear {
 			.ability(Ability.of("Vein Memory", Trigger.PASSIVE, "Breaking an ore also breaks up to 7 connected blocks of the same ore, one every 2 ticks.", Gear::onEvents).cooldown(1))
 			.ability(Ability.of("Mother Lode", Trigger.RIGHT_CLICK, "For 20s every ore of the type you last mined within 24 blocks glows through walls and gives +50 Mining Fortune. A gold beam leads you to the nearest one.",
 				MiningAbilities::motherLode).mana(60).cooldown(60))
+			.upgraded("Nullbound", StatMap.of(MINING_SPEED, 340, MINING_FORTUNE, 160))
 			.lore("&7Daniel swears it finds the same vein twice.")
 			.tier(3).source(Source.CRAFTED).sell(900_000).register();
 		Costs.of(Recipe.shapeless("daniels_pickaxe", 1), "seismic_pickaxe", 1, "refined_diamond", 1, "refined_gold", 1, "colossus_heartrock", 4, "enchanted_redstone", 64)
 			.station(Station.ALTAR).gate("collection", "diamond:7").register();
+		Costs.of(Recipe.upgrade("daniels_pickaxe"), "pure_nullium", 1, "pure_quarkite", 1).gate("collection", "elements:6").register();
 	}
 
 	private static void prospector() {
