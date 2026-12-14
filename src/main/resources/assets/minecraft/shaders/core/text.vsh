@@ -36,6 +36,29 @@ const float CIVILCRAFT_TALL = 120.0;   // her tile, in GUI pixels at her own siz
 const float CIVILCRAFT_WIDE = 60.0;
 const float CIVILCRAFT_FEET = 65.0;    // her feet stay this far below the line of text: the bottom edge of the screen
 
+// CivilCraft: the corner minimap is text too (tools/minimap.py). A tile is a glyph whose corner texels are nearly see-through and
+// hold red 204, the tile's column in green and its row in blue. Wherever the text it came in was drawn, the tile goes to its place
+// in the top left corner of the screen. Its glyph has a clear rim a quarter of a tile wide, which hangs over the tiles beside it.
+const float CIVILCRAFT_MAP_TILE = 2.0;   // GUI pixels to a tile
+const float CIVILCRAFT_MAP_LEFT = 6.0;
+const float CIVILCRAFT_MAP_TOP = 6.0;
+
+bool civilcraftMapTile(inout vec3 position) {
+    ivec2 size = textureSize(Sampler0, 0);
+    vec2 at = UV0 * vec2(size);
+    vec2 cell = fract(at);
+    ivec2 corner = clamp(ivec2(floor(at)), ivec2(0), size - 1);
+    ivec4 mark = ivec4(round(texelFetch(Sampler0, corner, 0) * 255.0));
+    if (mark.r != 204 || mark.a != 1) {
+        return false;
+    }
+    float rim = CIVILCRAFT_MAP_TILE * 0.25;
+    float x = CIVILCRAFT_MAP_LEFT + float(mark.g) * CIVILCRAFT_MAP_TILE + (cell.x < 0.5 ? -rim : CIVILCRAFT_MAP_TILE + rim);
+    float y = CIVILCRAFT_MAP_TOP + float(mark.b) * CIVILCRAFT_MAP_TILE + (cell.y < 0.5 ? -rim : CIVILCRAFT_MAP_TILE + rim);
+    position = vec3(x, y, position.z);
+    return true;
+}
+
 vec3 civilcraftPlaced(vec3 position, inout vec4 colour) {
     ivec2 size = textureSize(Sampler0, 0);
     // FontTexture insets each glyph's UVs by 0.01 texels from its outer edges, so floor(at) is already the corner texel
@@ -83,7 +106,10 @@ vec3 civilcraftPlaced(vec3 position, inout vec4 colour) {
 
 void main() {
     vec4 civilcraftColour = Color;
-    vec3 position = civilcraftPlaced(Position, civilcraftColour);
+    vec3 position = Position;
+    if (!civilcraftMapTile(position)) {
+        position = civilcraftPlaced(Position, civilcraftColour);
+    }
     gl_Position = ProjMat * ModelViewMat * vec4(position, 1.0);
 
 #ifdef AFFECTED_BY_FOG_AND_LIGHT

@@ -8,10 +8,13 @@ import com.civilcraft.items.CustomItem;
 import com.civilcraft.items.CustomItems;
 import com.civilcraft.items.ItemKind;
 import com.civilcraft.items.Recipe;
+import com.civilcraft.items.Recipes;
 import com.civilcraft.stats.Stat;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
+import java.util.HashMap;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -20,7 +23,7 @@ import net.minecraft.world.item.Items;
 import org.jspecify.annotations.Nullable;
 
 /**
- * The complete 25-node Research Tree (4 shared Foundation Trunk nodes splitting into 6 Specialization Branches)
+ * The complete Research Tree (4 shared Foundation Trunk nodes splitting into 7 Specialization Branches)
  * plus a deterministic total mapping from every custom CivilCraft item/recipe to its unlocking node.
  */
 public final class ResearchTree {
@@ -242,6 +245,36 @@ public final class ResearchTree {
 			400_000, Stat.SPEED, 10,
 			"The Copy Transit Device: come and go between the copies without a run"));
 
+		// ======================== TUNNEL SALVAGE BRANCH ========================
+		// Paid in what any tunnel's waves drop, so a player near one kind of tunnel can finish it.
+		add(new ResearchNode("rift_1", "Wave Salvage", ResearchBranch.RIFT, 1, Items.STRING,
+			"Sort what a tunnel's waves leave on the ground into things worth keeping.",
+			List.of("branch_nexus"),
+			List.of(consume("tunnel_lint", 24), consume("rift_shard", 4)),
+			6_000, Stat.MAGIC_FIND, 1,
+			"Seamless Ring, Hourless Glass, Second Look, Pocket Hearth, Dry Spot & Mended Pocket"));
+
+		add(new ResearchNode("rift_2", "Wrong-Shape Workshop", ResearchBranch.RIFT, 2, Items.IRON_AXE,
+			"Build tools round parts that came through the wrong way round.",
+			List.of("rift_1"),
+			List.of(consume("tunnel_lint", 64), consume("rift_shard", 16)),
+			20_000, Stat.STRENGTH, 10,
+			"Backfletch Bow, Thornleg Spear, Ringbark Axe, Mirage Dirk, Fourth Tine Rod, Cold Brand & Mossrib Hoe"));
+
+		add(new ResearchNode("rift_3", "Lost Property", ResearchBranch.RIFT, 3, Items.BUNDLE,
+			"Pair up the belongings nobody on site is going to claim.",
+			List.of("rift_2"),
+			List.of(consume("tunnel_lint", 128), consume("rift_shard", 32)),
+			45_000, Stat.HEALTH, 25,
+			"Matched Pair, Sun and Shade, Tea for None, Door Kit, Fare Home & Long Night Kit"));
+
+		add(new ResearchNode("rift_4", "Low Fidelity Works", ResearchBranch.RIFT, 4, Items.ECHO_SHARD,
+			"Work the worst copied parts with what a closed tunnel pays.",
+			List.of("rift_3"),
+			List.of(consume("tunnel_lint", 192), consume("rift_shard", 64)),
+			100_000, Stat.CRIT_DAMAGE, 8,
+			"Glass Claw Pick, Far Howl, Gritwind Staff, Two Lefts, Ashtooth Spade, Bubble Pipe & the Lost Property Box"));
+
 		registerExplicitMappings();
 	}
 
@@ -383,6 +416,17 @@ public final class ResearchTree {
 		mapArmorSet("explore_2", "stormwing", "farwalker", "galecrest", "cinderscale");
 		map("explore_2", "hermes_shoes");
 		map("explore_3", "tunnel_device");
+
+		// Vanilla iron armour is a long way ahead of anything pressed from stone or bark, so the chip holds it back until
+		// the node that teaches working iron in bulk. These are the ids of its gear profiles (VanillaGear), and it is the
+		// only vanilla gear the tree holds back.
+		map("matter_compaction", "vanilla_iron_helmet", "vanilla_iron_chestplate", "vanilla_iron_leggings", "vanilla_iron_boots");
+
+		// Tunnel Salvage: everything built from what a tunnel's waves drop
+		map("rift_1", "seamless_ring", "hourless_glass", "second_look", "pocket_hearth", "dry_spot", "mended_pocket");
+		map("rift_2", "backfletch_bow", "thornleg_spear", "ringbark_axe", "mirage_dirk", "fourth_tine_rod", "cold_brand", "mossrib_hoe");
+		map("rift_3", "matched_pair", "sun_and_shade", "tea_for_none", "door_kit", "fare_home", "long_night_kit");
+		map("rift_4", "glass_claw_pick", "far_howl", "gritwind_staff", "two_lefts", "ashtooth_spade", "bubble_pipe", "lost_property_box");
 	}
 
 	public static Collection<ResearchNode> all() {
@@ -519,17 +563,43 @@ public final class ResearchTree {
 
 	/** All craftable CustomItems whose recipes unlock from {@code nodeId}. */
 	public static List<CustomItem> unlocksFor(String nodeId) {
-		List<CustomItem> out = new ArrayList<>();
-		for (CustomItem item : CustomItems.all()) {
-			if (com.civilcraft.items.Recipes.byResult(item.id()).isEmpty()
-				&& com.civilcraft.items.Recipes.byBase(item.id()).isEmpty()) {
-				continue;
+		return unlocksByNode().getOrDefault(nodeId, List.of());
+	}
+
+	private static Map<String, List<CustomItem>> unlocks = Map.of();
+	private static int unlocksItems = -1;
+	private static int unlocksRecipes = -1;
+
+	/**
+	 * Every node's craftable items, worked out in one pass over the recipes and one over the items and then kept. A menu
+	 * asks this for every node it draws, and asking the recipes about each item each time made the tree slow to open.
+	 * Items and recipes are registered at start-up, so their counts say whether what is kept still holds.
+	 */
+	private static synchronized Map<String, List<CustomItem>> unlocksByNode() {
+		int items = CustomItems.all().size();
+		int recipes = Recipes.all().size();
+		if (items != unlocksItems || recipes != unlocksRecipes) {
+			Set<String> made = new HashSet<>();
+			for (Recipe recipe : Recipes.all()) {
+				if (!recipe.isUpgrade()) {
+					made.add(recipe.result());
+				}
+				if (recipe.base() != null) {
+					made.add(recipe.base());
+				}
 			}
-			ResearchNode node = nodeForItem(item.id());
-			if (node != null && node.id().equals(nodeId)) {
-				out.add(item);
+			Map<String, List<CustomItem>> byNode = new HashMap<>();
+			for (CustomItem item : CustomItems.all()) {
+				ResearchNode node = made.contains(CustomItems.canonical(item.id())) ? nodeForItem(item.id()) : null;
+				if (node != null) {
+					byNode.computeIfAbsent(node.id(), id -> new ArrayList<>()).add(item);
+				}
 			}
+			byNode.replaceAll((id, list) -> List.copyOf(list));
+			unlocks = byNode;
+			unlocksItems = items;
+			unlocksRecipes = recipes;
 		}
-		return out;
+		return unlocks;
 	}
 }

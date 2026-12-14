@@ -64,6 +64,12 @@ final class ShopMenu extends Menu {
 				all.add(enchanted);
 			}
 		}
+		if (category == null || category == ShopCatalog.Category.BUILDING) {
+			// Any block the player has had one of, at the price a Supply Line would give it. Not sold as a catalogue entry, so buy is 0.
+			for (String block : ItemDiscovery.discoveredBlocks(player)) {
+				all.add(new Entry(ShopCatalog.Category.BUILDING, block, Shop.sellPrice(block), 0, 1));
+			}
+		}
 		return all.stream().filter(Shop::available).filter(FILTER_TESTS.get(filter))
 			.filter(entry -> query == null || Selling.name(entry.id()).toLowerCase(Locale.ROOT).contains(query.toLowerCase(Locale.ROOT))).toList();
 	}
@@ -82,7 +88,7 @@ final class ShopMenu extends Menu {
 			: stackUnlocked ? Shop.buyCost(ItemDiscovery.stackUnlockBuyPrice(id), 1, Shop.buyPermille()) : 0;
 		if (open) {
 			lore.add("&7Buy " + (entry.sold() && entry.per() > 1 ? "&fx" + entry.per() + " " : "") + "&6" + Txt.num(buyUnit)
-				+ (entry.sold() && entry.per() > 1 ? "" : " &8each") + (stackUnlocked && !entry.sold() ? " &a(supply line)" : ""));
+				+ (entry.sold() && entry.per() > 1 ? "" : " &8each") + (stackUnlocked && !entry.sold() ? ItemDiscovery.isBlock(id) ? " &a(you have had one)" : " &a(supply line)" : ""));
 		} else if (entry.sold() || stackUnlocked) {
 			lore.add("&cLocked");
 			lore.add("&7" + lock);

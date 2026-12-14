@@ -58,7 +58,9 @@ final class Materials {
 			.look(Look.of(base).model("flat/" + id).glint())
 			.lore(lore)
 			.source(Source.CRAFTED).sell(sell).register();
-		Recipe.shapeless(id, 1).with(raw, perSlot, 5).gate("collection", key + ":2").register();
+		// The first tier of the collection, which anyone with a stack and a half of the raw item has. It used to be the second:
+		// that took 250 to 500 gathered on top of the Matter Compaction node, while the node after it asks for these.
+		Recipe.shapeless(id, 1).with(raw, perSlot, 5).gate("collection", key + ":1").register();
 	}
 
 	private static void refined(String key, String name, long sell, Item base) {

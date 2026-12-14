@@ -38,6 +38,7 @@ public final class ItemContent {
 		ContainmentGear.register();
 		FieldIssue.register();
 		RiftGear.register();
+		RiftSpoils.register();
 		Marvels.register();
 		ThirteenSalvage.register();
 		CatalogueN.register();

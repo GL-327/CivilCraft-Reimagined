@@ -234,6 +234,9 @@ public final class ItemBrowser extends PagedMenu<CustomItem> {
 		if (isAdminList()) {
 			lore.add("&eClick: get a copy &7(shift: a full stack)");
 			lore.add("&eRight click: recipe and details");
+		} else if (item.kind() == ItemKind.MATERIAL) {
+			lore.add("&eClick to see everything made with it");
+			lore.add("&eRight click for where it comes from");
 		} else {
 			lore.add("&eClick to see how it is made and used");
 		}
@@ -246,6 +249,11 @@ public final class ItemBrowser extends PagedMenu<CustomItem> {
 			int count = click.shift ? item.stackSize() : 1;
 			player.getInventory().placeItemBackInInventory(CustomItems.stack(item.id(), count), Prediction.SERVER_ONLY);
 			Txt.actionBar(player, "&aGave " + count + " " + item.name());
+			return;
+		}
+		if (item.kind() == ItemKind.MATERIAL && !click.isRight && !FamilyMenu.madeWith(item.id()).isEmpty()) {
+			// A material has a page of its own: what it is and everything made with it.
+			FamilyMenu.openMaterial(player, item);
 			return;
 		}
 		new ItemPage(player, item).open();
@@ -373,7 +381,7 @@ public final class ItemBrowser extends PagedMenu<CustomItem> {
 		private final boolean recipesOnly;
 
 		Shelves(ServerPlayer player, boolean recipesOnly) {
-			super(player, recipesOnly ? "&8Recipes" : "&8Item Catalog", Layout.height(Shelf.values().length + (recipesOnly ? 2 : 1)));
+			super(player, recipesOnly ? "&8Recipes" : "&8Item Catalog", Layout.height(Shelf.values().length + (recipesOnly ? 3 : 2)));
 			this.recipesOnly = recipesOnly;
 		}
 
@@ -395,7 +403,7 @@ public final class ItemBrowser extends PagedMenu<CustomItem> {
 				}
 			}
 			String unit = recipesOnly ? " you can craft" : " items";
-			int extra = recipesOnly ? 2 : 1;
+			int extra = recipesOnly ? 3 : 2;
 			int[] slots = Layout.grid(1, shelves.length + extra);
 			int cursor = 0;
 			if (recipesOnly) {
@@ -406,6 +414,8 @@ public final class ItemBrowser extends PagedMenu<CustomItem> {
 				}
 				set(slots[cursor++], readyIcon, () -> openCraftable(player));
 			}
+			set(slots[cursor++], Icon.of(Items.ARMOR_STAND).name("&6Sets").lore("&7Armour laid out set by set, each with", "&7the weapon and tools that go with it",
+				"", "&eClick to browse"), () -> SetIndex.open(player, recipesOnly));
 			for (int i = 0; i < shelves.length; i++) {
 				Shelf shelf = shelves[i];
 				set(slots[cursor++], Icon.of(shelf.icon).name("&6" + shelf.label).lore("&7" + shelf.about, "&f" + counts[i] + "&7" + unit, "", "&eClick to browse"),

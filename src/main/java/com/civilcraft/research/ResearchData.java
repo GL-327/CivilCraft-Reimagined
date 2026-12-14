@@ -12,4 +12,6 @@ public final class ResearchData {
 	public Set<String> perks = new LinkedHashSet<>();
 	/** What this player has handed in towards a need and not yet used: "node|item" to a count. See {@link HandIns}. */
 	public Map<String, Integer> handedIn = new LinkedHashMap<>();
+	/** How many of each item this player has come by, by item id. See {@link Tally}. */
+	public Map<String, Long> obtained = new LinkedHashMap<>();
 }

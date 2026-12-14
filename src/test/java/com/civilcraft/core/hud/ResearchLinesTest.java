@@ -13,11 +13,11 @@ class ResearchLinesTest {
 	void everyLineFitsTheSidebarWidth() {
 		ResearchLines.State state = new ResearchLines.State(12, 87, "Civil Engineering Works", "&6", 3, 11, "Reinforced Concrete Foundations", false, MISSING);
 		List<String> lines = ResearchLines.render(state);
-		assertEquals(5, lines.size());
+		assertEquals(3, lines.size());
 		for (String line : lines) {
 			assertTrue(ResearchLines.visible(line) <= ResearchLines.MAX_WIDTH, line + " is " + ResearchLines.visible(line) + " wide");
 		}
-		assertTrue(lines.get(4).contains("and 3 more"));
+		assertTrue(lines.get(2).endsWith("+3"), lines.get(2));
 	}
 
 	@Test

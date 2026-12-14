@@ -50,7 +50,7 @@ final class PerkMenu extends Menu {
 			about.add("&7" + line);
 		}
 		about.add("");
-		about.add("&7Each node costs a resource you hand in");
+		about.add("&7Each node asks for a resource you have gathered");
 		about.add("&7and needs the node before it.");
 		set(4, Icon.of(section.icon).name(section.color + section.title).lore(about));
 
@@ -91,13 +91,13 @@ final class PerkMenu extends Menu {
 			return Icon.gui("locked").name("&8" + perk.name())
 				.lore("&8" + effect, "", "&cResearch " + (parent == null ? "the node before it" : parent.name()) + " first");
 		}
-		int have = Research.countItem(player, perk.costItem());
+		long have = Tally.count(player, perk.costItem());
 		int cost = ResearchPerks.cost(player, perk);
 		boolean enough = have >= cost;
 		return Icon.of(perk.icon()).count(Math.min(64, cost)).name("&e" + perk.name()).lore(
 			"&7" + effect,
 			"",
-			"&7Cost: " + (enough ? "&a" : "&c") + cost + " " + Research.needItem(perk.costItem()) + " &8(you have " + have + ")",
+			"&7Gather " + (enough ? "&a" : "&c") + cost + " " + Research.needItem(perk.costItem()) + " &8(" + Math.min(have, cost) + " so far, and you keep them)",
 			"",
 			enough ? "&eClick to research" : "&cYou need " + (cost - have) + " more");
 	}

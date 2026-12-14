@@ -189,8 +189,14 @@ public final class Rifts {
 	}
 
 	private static Component fidelityLine(ServerPlayer player) {
+		// In a copy the line says which one and how true it is: fidelity there goes by depth, not by distance.
+		int copy = Tunnel.copyNumber(player.level());
+		if (copy > 0) {
+			return Txt.of(com.civilcraft.world.tunnel.Depth.heaven(copy) ? "&dCopy " + copy + " &8no readings"
+				: "&bCopy " + copy + " &7fidelity &f" + com.civilcraft.world.tunnel.Depth.fidelity(copy) + "%");
+		}
 		// The rings are drawn round the Capitol. The End was never poured, so it has no place among them.
-		if (Tunnel.isCopy(player.level()) || player.level().dimension() == net.minecraft.world.level.Level.END) {
+		if (player.level().dimension() == net.minecraft.world.level.Level.END) {
 			return null;
 		}
 		double distance = Danger.distance(player.level(), player.blockPosition());

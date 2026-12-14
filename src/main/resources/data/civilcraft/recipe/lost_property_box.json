@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "ingredients": [
+    "civilcraft:doorknob",
+    "civilcraft:the_other_sock",
+    "civilcraft:spare_button",
+    "civilcraft:return_ticket",
+    "civilcraft:key_to_here",
+    "civilcraft:umbrella_handle",
+    "civilcraft:wrong_change",
+    "civilcraft:left_handed_teaspoon",
+    "civilcraft:tunnel_lint"
+  ],
+  "result": {
+    "id": "civilcraft:lost_property_box",
+    "count": 1
+  },
+  "show_notification": false
+}

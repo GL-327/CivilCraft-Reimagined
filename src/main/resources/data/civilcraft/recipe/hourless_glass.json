@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "ingredients": [
+    "civilcraft:hourless_sand",
+    "civilcraft:unwound_wrapping",
+    "civilcraft:tunnel_lint"
+  ],
+  "result": {
+    "id": "civilcraft:hourless_glass",
+    "count": 1
+  },
+  "show_notification": false
+}

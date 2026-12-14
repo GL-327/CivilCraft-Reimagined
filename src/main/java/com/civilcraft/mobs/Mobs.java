@@ -19,6 +19,7 @@ import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 import java.util.WeakHashMap;
@@ -63,6 +64,7 @@ import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.scores.PlayerTeam;
 import net.minecraft.world.scores.Scoreboard;
+import net.minecraft.world.scores.TeamColor;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -95,6 +97,8 @@ public final class Mobs {
 	private static final Identifier SPEED_ID = Ids.of("mob_speed");
 	/** Teams an older build put outlined mobs in. Nothing joins them now and they are dropped when the server starts. */
 	private static final String OLD_GLOW_TEAM = "cc_glow_";
+	/** The teams outlined mobs are in, one for each colour. Not the old name: those teams are dropped at start. */
+	private static final String OUTLINE_TEAM = "cc_outline_";
 	private static final int MOTE_PERIOD = 10;
 	private static final String TAG = "civilcraft";
 
@@ -378,8 +382,8 @@ public final class Mobs {
 		if (movement != null && speed != 1) {
 			movement.addOrReplacePermanentModifier(new AttributeModifier(SPEED_ID, speed - 1, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
 		}
-		// No custom mob is outlined, because an outline shows through walls. Motes mark the ones worth marking.
-		mob.setGlowingTag(false);
+		// An outline shows through walls, so only a type that asks for one has it. Motes mark the rest worth marking.
+		outline(mob, type);
 		trackMotes(mob, profile);
 		mob.setCustomNameVisible(false);
 		refreshName(mob);
@@ -444,6 +448,7 @@ public final class Mobs {
 		if (profile == null || entity instanceof Player) {
 			return;
 		}
+		// Both numbers are rounded up, so a mob saved with a fraction for its most still reads 275/275 when it is full.
 		double hp = entity.isAlive() ? Math.ceil(Vitals.hp(entity)) : 0;
 		MutableComponent name = Txt.of("&8[&7Lv " + profile.level() + "&8] ").copy();
 		MobTiers.Tier tier = MobTiers.tier(profile.tier());
@@ -462,7 +467,7 @@ public final class Mobs {
 		} else {
 			name.append(entity.getType().getDescription().copy().withStyle(ChatFormatting.WHITE));
 		}
-		name.append(Txt.of(" &#d9576b❤ &f" + Txt.compact(hp) + "&7/&f" + Txt.compact(profile.maxHp())));
+		name.append(Txt.of(" &#d9576b❤ &f" + Txt.compact(hp) + "&7/&f" + Txt.compact(Math.ceil(profile.maxHp()))));
 		net.minecraft.network.chat.Component existing = entity.getCustomName();
 		if (existing != null && existing.getString().equals(name.getString())) {
 			return;
@@ -509,9 +514,9 @@ public final class Mobs {
 			mob.setCustomNameVisible(false);
 			refreshName(mob);
 		}
-		// An older build saved some mobs with an outline. It is taken off as they load.
-		mob.setGlowingTag(false);
 		MobType type = MobType.byId(profile.typeId());
+		// An older build saved some mobs with an outline. It comes off as they load unless their type has one.
+		outline(mob, type);
 		if (type != null) {
 			for (MobType.GoalHook hook : type.goals()) {
 				((MobAccessor) mob).civilcraft$goals().addGoal(hook.priority(), hook.goal().apply(mob));
@@ -696,6 +701,28 @@ public final class Mobs {
 			MOTES.put(mob, colour);
 		} else {
 			MOTES.remove(mob);
+		}
+	}
+
+	/**
+	 * Gives the mob the outline its type asks for, or takes one off. An outline is drawn in the colour of the mob's
+	 * team, so an outlined mob joins the team of its colour. The game takes it out again when it dies.
+	 */
+	private static void outline(Mob mob, @Nullable MobType type) {
+		TeamColor colour = type == null ? null : type.outline();
+		mob.setGlowingTag(colour != null);
+		if (colour == null) {
+			return;
+		}
+		Scoreboard scoreboard = mob.level().getScoreboard();
+		String name = OUTLINE_TEAM + colour.getSerializedName();
+		PlayerTeam team = scoreboard.getPlayerTeam(name);
+		if (team == null) {
+			team = scoreboard.addPlayerTeam(name);
+			team.setColor(Optional.of(colour));
+		}
+		if (mob.getTeam() != team) {
+			scoreboard.addPlayerToTeam(mob.getScoreboardName(), team);
 		}
 	}
 

@@ -53,7 +53,11 @@ public final class TestItems {
 		List<Item> blocks = BuiltInRegistries.ITEM.stream()
 			.filter(item -> item.getDefaultMaxStackSize() == 64 && item instanceof BlockItem)
 			.toList().reversed();
-		standIns = Stream.concat(flat.stream(), blocks.stream()).iterator();
+		// There are more custom items than vanilla ones that stack to 64, so the last to register get whatever is left.
+		List<Item> rest = BuiltInRegistries.ITEM.stream()
+			.filter(item -> item.getDefaultMaxStackSize() != 64 && item != Items.AIR)
+			.toList();
+		standIns = Stream.concat(Stream.concat(flat.stream(), blocks.stream()), rest.stream()).iterator();
 		CustomItems.factory = def -> standIns.next();
 	}
 

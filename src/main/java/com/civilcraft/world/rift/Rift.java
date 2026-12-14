@@ -325,6 +325,7 @@ public final class Rift {
 	}
 
 	private static void give(ServerPlayer player, String item, int count) {
+		com.civilcraft.research.Tally.add(player, item, count);
 		ItemStack stack = Loot.resolve(item, count);
 		if (stack != null) {
 			Gathering.give(player, stack);

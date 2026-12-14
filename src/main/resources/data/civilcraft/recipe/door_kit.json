@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "ingredients": [
+    "civilcraft:doorknob",
+    "civilcraft:key_to_here",
+    "civilcraft:tunnel_lint"
+  ],
+  "result": {
+    "id": "civilcraft:door_kit",
+    "count": 1
+  },
+  "show_notification": false
+}

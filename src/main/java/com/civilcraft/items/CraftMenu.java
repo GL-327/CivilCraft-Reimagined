@@ -2,6 +2,7 @@ package com.civilcraft.items;
 
 import com.civilcraft.core.gui.Icon;
 import com.civilcraft.core.gui.Menu;
+import com.civilcraft.core.gui.Panel;
 import com.civilcraft.core.text.Txt;
 import eu.pb4.sgui.api.ClickType;
 import eu.pb4.sgui.api.elements.GuiElement;
@@ -54,6 +55,12 @@ final class CraftMenu extends Menu {
 
 	static void open(ServerPlayer player) {
 		new CraftMenu(player).open();
+	}
+
+	/** A panel of its own, where the grid is the only block of slots in the middle. */
+	@Override
+	protected char panel() {
+		return Panel.CRAFT;
 	}
 
 	@Override

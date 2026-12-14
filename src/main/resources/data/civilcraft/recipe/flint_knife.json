@@ -3,13 +3,11 @@
   "category": "equipment",
   "pattern": [
     "A",
-    "B",
-    "C"
+    "B"
   ],
   "key": {
-    "A": "minecraft:string",
-    "B": "minecraft:flint",
-    "C": "minecraft:stick"
+    "A": "minecraft:flint",
+    "B": "minecraft:stick"
   },
   "result": {
     "id": "civilcraft:flint_knife",

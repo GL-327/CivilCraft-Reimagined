@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "ingredients": [
+    "civilcraft:warm_matchbook",
+    "civilcraft:trail_marker",
+    "civilcraft:lantern_of_dusk",
+    "civilcraft:tunnel_lint"
+  ],
+  "result": {
+    "id": "civilcraft:long_night_kit",
+    "count": 1
+  },
+  "show_notification": false
+}

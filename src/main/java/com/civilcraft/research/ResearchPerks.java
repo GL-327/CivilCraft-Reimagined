@@ -228,10 +228,10 @@ public final class ResearchPerks {
 	}
 
 	public static boolean affordable(ServerPlayer player, ResearchPerk perk) {
-		return Research.countItem(player, perk.costItem()) >= cost(player, perk);
+		return Tally.count(player, perk.costItem()) >= cost(player, perk);
 	}
 
-	/** Takes the cost and gives the node. Says why not on the action bar and returns false when it cannot. */
+	/** Gives the node once enough of what it asks for has been gathered. Says why not on the action bar and returns false when it cannot. */
 	public static boolean research(ServerPlayer player, ResearchPerk perk) {
 		if (owned(player, perk)) {
 			Txt.actionBar(player, "&7Already researched " + perk.name() + ".");
@@ -246,7 +246,6 @@ public final class ResearchPerks {
 			Txt.actionBar(player, "&cYou need " + cost(player, perk) + " " + Research.needItem(perk.costItem()) + "!");
 			return false;
 		}
-		Research.consumeItems(player, perk.costItem(), cost(player, perk));
 		Research.data(player).perks.add(perk.id());
 		Profiles.of(player).markDirty();
 		if (perk.effect() instanceof ShopUnlock unlock) {

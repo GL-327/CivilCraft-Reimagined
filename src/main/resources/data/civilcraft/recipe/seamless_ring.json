@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "ingredients": [
+    "civilcraft:rime_mail_link",
+    "civilcraft:kept_breath",
+    "civilcraft:tunnel_lint"
+  ],
+  "result": {
+    "id": "civilcraft:seamless_ring",
+    "count": 1
+  },
+  "show_notification": false
+}

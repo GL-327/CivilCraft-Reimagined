@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    " AB",
+    "C D",
+    " AD"
+  ],
+  "key": {
+    "A": "civilcraft:tunnel_lint",
+    "B": "civilcraft:frozen_bowstring",
+    "C": "civilcraft:backward_fletching",
+    "D": "minecraft:string"
+  },
+  "result": {
+    "id": "civilcraft:backfletch_bow",
+    "count": 1
+  },
+  "show_notification": false
+}

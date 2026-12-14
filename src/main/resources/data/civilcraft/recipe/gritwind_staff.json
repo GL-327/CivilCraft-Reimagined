@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "ABC",
+    "CDC",
+    "EC "
+  ],
+  "key": {
+    "A": "civilcraft:paper_wing",
+    "B": "civilcraft:sandglass_grain",
+    "C": "civilcraft:tunnel_lint",
+    "D": "civilcraft:vex_grit",
+    "E": "minecraft:stick"
+  },
+  "result": {
+    "id": "civilcraft:gritwind_staff",
+    "count": 1
+  },
+  "show_notification": false
+}

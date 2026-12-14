@@ -141,6 +141,15 @@
 			"chars": [
 				"\ue920"
 			]
+		},
+		{
+			"type": "bitmap",
+			"file": "civilcraft:gui/craft.png",
+			"ascent": 13,
+			"height": 204,
+			"chars": [
+				"\ue921"
+			]
 		}
 	]
 }

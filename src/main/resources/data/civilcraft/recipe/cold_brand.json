@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "A",
+    "B",
+    "C"
+  ],
+  "key": {
+    "A": "civilcraft:tunnel_lint",
+    "B": "civilcraft:cold_rod",
+    "C": "civilcraft:knot_of_smoke"
+  },
+  "result": {
+    "id": "civilcraft:cold_brand",
+    "count": 1
+  },
+  "show_notification": false
+}

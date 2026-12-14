@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    " AB",
+    "CD ",
+    "D  "
+  ],
+  "key": {
+    "A": "civilcraft:thorn_leg",
+    "B": "civilcraft:tunnel_lint",
+    "C": "civilcraft:sap_silk",
+    "D": "minecraft:stick"
+  },
+  "result": {
+    "id": "civilcraft:thornleg_spear",
+    "count": 1
+  },
+  "show_notification": false
+}

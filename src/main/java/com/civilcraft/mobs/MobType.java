@@ -16,6 +16,7 @@ import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.attributes.DefaultAttributes;
 import net.minecraft.world.entity.ai.goal.Goal;
+import net.minecraft.world.scores.TeamColor;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -50,6 +51,7 @@ public final class MobType {
 	private double scale = 1;
 	private final Map<EquipmentSlot, String> equipment = new EnumMap<>(EquipmentSlot.class);
 	private int motes = -1;
+	private @Nullable TeamColor outline;
 	private Loot drops = Loot.EMPTY;
 	private int xp;
 	private final List<TickHook> ticks = new ArrayList<>();
@@ -137,6 +139,15 @@ public final class MobType {
 		return this;
 	}
 
+	/**
+	 * Outlines the mob in this colour, through walls too. Only for a mob the players have to hunt down, such as one of
+	 * a rift's wave: the next wave waits for the last of this one, and that one may be behind a hill.
+	 */
+	public MobType outline(TeamColor colour) {
+		this.outline = colour;
+		return this;
+	}
+
 	public MobType drops(Loot loot) {
 		this.drops = loot;
 		return this;
@@ -219,6 +230,11 @@ public final class MobType {
 	/** The colour of its motes, or -1 for none. */
 	public int motes() {
 		return motes;
+	}
+
+	/** The colour of its outline, or null for none. */
+	public @Nullable TeamColor outline() {
+		return outline;
 	}
 
 	public Loot drops() {

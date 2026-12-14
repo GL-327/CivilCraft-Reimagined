@@ -1,5 +1,7 @@
 """The mobs of the six rifts: wave mobs, the ground creatures of each type and the guardians."""
 
+import math
+
 from mob_looks import *  # noqa: F403
 
 
@@ -388,24 +390,96 @@ def hoarfrost_matron(s):
         k.at(sx * 5.2, 1.4, 0, 1.4, 5.6, 6, 'E4F0FA')
 
 
+def limb(k, x, y, z, parts, side=1, glow=False):
+    """A branch as a chain of beams in the x and y plane. Each part is (length, lean, thickness, tone): lean is degrees out from
+    upright, away from the middle on the given side. Returns the joints, the start first, so tines can grow from them."""
+    joints = [(x, y)]
+    for length, lean, thick, tone in parts:
+        a = math.radians(lean)
+        dx, dy = math.sin(a) * side, math.cos(a)
+        k.at(x + dx * length / 2, y + dy * length / 2, z, thick, length + thick * 0.4, thick, tone, glow, rot=('z', side * lean))
+        x, y = x + dx * length, y + dy * length
+        joints.append((x, y))
+    return joints
+
+
 @shell('briar_stag', 'goat', lift=16)
 def briar_stag(k):
-    """The Briar Stag: a goat bearing tall antlers of briar, thorny canes branching up and out, wrapped in a vine, with white blossoms."""
-    for sx in (-1, 1):
-        k.at(sx * 2.6, 21, 8, 1.8, 7, 1.8, '4A3220', rot=('z', sx * 8))
-        k.at(sx * 4.4, 28, 8, 1.4, 8, 1.4, '4A3220', rot=('z', sx * 24))
-        k.at(sx * 8, 33, 8, 1.2, 7, 1.2, '4A3220', rot=('z', sx * 50))
-        k.at(sx * 11.6, 35.4, 8, 1.2, 5, 1.2, '4A3220', rot=('z', sx * 70))
-        k.at(sx * 6.4, 32, 8, 1.1, 5.6, 1.1, '4A3220', rot=('z', -sx * 24))
-        k.at(sx * 2.4, 32, 8, 1.1, 5.2, 1.1, '4A3220', rot=('z', sx * 6))
-        for x, y in ((3.4, 25), (6.4, 30), (10, 35), (13.4, 36)):
-            k.spike(sx * x, y, 8, 2.8, 1.4, '6AA03A', axis='z', sign=1, steps=2)
-        k.at(sx * 10, 30.4, 8, 1.6, 1.6, 1.6, 'F8F0F0')
-    k.at(0, 23, 8, 7, 1.2, 4, '4E7A2C')
-    k.at(0, 19, 0, 10.4, 1.2, 20, '4E7A2C')
-    for z in (-6, -2, 2, 6):
-        k.at(0, 20.2, z, 1.2, 1.4, 1.2, '6AA03A')
-    k.at(0, 14.6, 12.6, 4, 2, 1.2, '3A5A24')
+    """The Briar Stag: a goat under a mantle of moss with a ridge of thorns, bearing a great rack of briar that grows out of a
+    hump on its shoulders. The canes thin and pale towards the tips, fork forward and back, and carry thorns, leaves and blossom
+    with a lit heart. Nothing sits on the head or the legs, which move under a shell that does not."""
+    dark, bark, pale, tip = '33200F', '4A3220', '6B4A2E', '8A6A44'
+    moss_d, moss, leaf, bright = '2F4A1E', '4E7A2C', '6AA03A', '94CC58'
+    thorn, petal, heart, sap = '24160A', 'F8F0F0', 'F2B8C6', 'B6FF6A'
+
+    # The mantle: three layers of moss over the back, lighter on top, ragged at the edges
+    k.at(0, 18.5, 0, 11.6, 1.2, 19.6, moss_d)
+    k.at(0, 19.3, 0.4, 9.6, 1, 16.4, moss)
+    k.at(0, 19.9, 1, 6.4, 0.8, 11.6, leaf)
+    for x, z, w, d in ((-3.4, -6.6, 2.2, 2.6), (3, -3, 2.6, 2.2), (-2.6, 3.6, 2, 3), (3.6, 5.6, 1.8, 2.4), (0.4, -8.4, 2.4, 1.6)):
+        k.at(x, 20.3, z, w, 0.6, d, bright)
+    # Vines hanging down the flanks, each its own length
+    for side in (-1, 1):
+        for i, (z, drop) in enumerate(((-8, 5), (-5.6, 8), (-3, 4.4), (-0.6, 7), (2, 5.4), (4.6, 8.6), (7.2, 4.8))):
+            tone = (moss_d, moss, leaf)[i % 3]
+            k.at(side * 5.7, 18.4 - drop / 2, z, 1, drop, 1.6, tone)
+            k.at(side * 5.9, 18.4 - drop, z, 1.3, 1.3, 1.3, bright if i % 2 else leaf)
+        k.at(side * 5.9, 12.4, -5.6, 1.5, 1.5, 1.5, petal)
+        k.at(side * 6.2, 12.4, -5.6, 1, 0.8, 0.8, heart, glow=True)
+    # A ridge of thorns along the spine, taller towards the shoulders, with sap alight between them
+    for i, z in enumerate((-8, -5, -2, 1, 4)):
+        height = 3 + i * 0.7
+        k.spike(0, 20.2, z, height, 2, dark, axis='y', steps=3)
+        k.at(0, 20.2 + height, z, 0.5, 0.9, 0.5, tip)
+        if i < 4:
+            k.at(0, 20.7, z + 1.5, 0.9, 0.9, 0.9, sap, glow=True)
+    # A trailing cane off the rump
+    k.at(0, 18, -11, 1.6, 1.6, 4, bark, rot=('x', 20))
+    k.at(0, 16.4, -14, 1.2, 1.2, 4, pale, rot=('x', 38))
+    k.at(0, 14.6, -16.2, 1.8, 1.8, 1.8, petal)
+    k.at(0, 14.6, -17, 0.9, 0.9, 0.6, heart, glow=True)
+    # Moss hanging at the chest
+    for x, drop in ((-2.4, 4), (-0.8, 6.4), (0.9, 5), (2.5, 3.6)):
+        k.at(x, 12 - drop / 2, 9.6, 1.3, drop, 1, moss if x < 0 else moss_d)
+    k.at(0, 12.4, 9.5, 7, 1.4, 1.4, leaf)
+
+    # The hump the rack grows from, with the heartwood showing through it
+    k.at(0, 20.6, 7, 8.4, 2.6, 5.4, moss_d)
+    k.at(0, 21.9, 7, 6.2, 1.6, 4.2, moss)
+    k.at(0, 22.9, 7, 3.4, 1.2, 2.8, bark)
+    k.at(0, 22.4, 9.4, 2, 1.6, 0.8, sap, glow=True)
+
+    for side in (-1, 1):
+        # The main beam: thick and dark at the root, thin and pale at the tip, sweeping up and out
+        beam = limb(k, side * 1.6, 22.6, 7, ((6, 12, 2.6, dark), (6, 26, 2.2, bark), (6, 44, 1.8, bark), (5.4, 62, 1.5, pale), (4.6, 78, 1.2, tip)), side)
+        # Tines off the beam, standing nearer upright than it does
+        ends = []
+        for joint, parts, z in ((1, ((5, 2, 1.5, bark), (3.6, -8, 1.1, pale)), 7), (2, ((5.6, 14, 1.4, bark), (3.6, 4, 1, tip)), 7),
+                                (3, ((5, 30, 1.2, pale), (3, 16, 0.9, tip)), 7), (4, ((4, 44, 1, tip),), 7)):
+            x, y = beam[joint]
+            ends.append(limb(k, x, y, z, parts, side)[-1])
+        ends.append(beam[-1])
+        # Two brow tines that reach forward over the head, and one that sweeps back
+        x, y = beam[1]
+        k.at(x, y + 1.4, 10, 1.3, 1.3, 6.4, bark, rot=('x', -24))
+        k.at(x, y + 3.2, 13.4, 1, 1, 3.6, tip, rot=('x', -44))
+        x, y = beam[2]
+        k.at(x, y + 1, 4, 1.2, 1.2, 5.6, pale, rot=('x', 26))
+        ends.append((x, y + 2.6))
+        # Thorns down the beam, leaves at the forks and blossom at the tips
+        for i, (x, y) in enumerate(beam[1:-1]):
+            k.spike(x, y - 0.4, 7, 2.4, 1.1, thorn, axis='z', sign=1, steps=2)
+            k.spike(x, y - 0.4, 7, 2.4, 1.1, thorn, axis='z', sign=-1, steps=2)
+            k.at(x + side * 0.9, y + 0.9, 7.9, 1.7, 1.1, 1.7, (leaf, bright, moss)[i % 3])
+            k.at(x - side * 0.7, y + 1.3, 6.1, 1.3, 0.9, 1.5, (moss, leaf, bright)[i % 3])
+        for i, (x, y) in enumerate(ends):
+            if i % 2 == 0:
+                k.at(x, y + 0.6, 7, 2.2, 2.2, 2.2, petal)
+                k.at(x, y + 0.6, 8.2, 1, 1, 0.5, heart, glow=True)
+                k.at(x - side * 1.3, y - 0.3, 7, 1.2, 0.8, 1.4, bright)
+            else:
+                k.at(x, y + 0.4, 7, 1.5, 1.5, 1.5, bright)
+                k.at(x + side * 0.9, y + 0.2, 7.6, 1.1, 0.9, 1.1, leaf)
 
 
 @humanoid('hourkeeper')
@@ -483,22 +557,67 @@ def cinder_matriarch(k):
 
 @shell('mirelight_crone', 'biped', lift=24)
 def mirelight_crone(k):
-    """The Mirelight Crone: a witch under a crooked antler of black branches hung with lanterns of green marsh fire, moss streaming from the brim."""
-    k.at(0, 36, 0, 14, 1.2, 14, '2E3A24')
-    for sx in (-1, 1):
-        k.at(sx * 3, 41, 0, 1.6, 9, 1.6, '241A14', rot=('z', sx * 12))
-        k.at(sx * 6, 47, 0, 1.4, 8, 1.4, '241A14', rot=('z', sx * 34))
-        k.at(sx * 10, 52, 0, 1.2, 6, 1.2, '241A14', rot=('z', sx * 58))
-        k.at(sx * 6.4, 44.4, 0, 1.1, 5, 1.1, '241A14', rot=('z', -sx * 28))
-        k.at(sx * 11, 46.4, 0, 1, 4, 1, '241A14', rot=('z', sx * 8))
-        k.at(sx * 8.6, 36.4, 0, 1, 4.6, 1, '4A3A2A')
-        k.at(sx * 8.6, 32.8, 0, 3, 3, 3, '2A2A30')
-        k.at(sx * 8.6, 32.8, 0, 2, 2, 2, '8CF05A', glow=True)
-    for x, z, h in ((-6, 4, 9), (6, -4, 11), (-3, -6, 7), (4, 6, 8), (0, 7, 6)):
-        k.at(x, 35.4 - h / 2, z, 1.4, h, 1.4, '4F6B34')
-    k.at(0, 37.2, 0, 4, 1.8, 4, '4F6B34')
-    k.at(7.6, 28, 2, 4, 1.6, 4, '4F6B34')
-    k.at(0, 23, 4, 6, 1, 0.8, '8CF05A', glow=True)
+    """The Mirelight Crone: a witch under a wide brim of bog moss, crowned with a crooked rack of black branches that carry
+    caged lanterns of green marsh fire and shelves of fungus. A veil of moss hangs all round the brim, a shawl of it lies on
+    her shoulders and three marsh lights drift about her."""
+    black, branch, twig = '1A120E', '2B1F18', '4A3A2A'
+    moss_d, moss, moss_l, pale = '2E3A24', '4F6B34', '6E8F44', '9DB86A'
+    cage, fire, core, cap, gill = '2A2A30', '8CF05A', 'D8FFB0', 'B0603A', 'E8D2B0'
+
+    # The brim: two layers, ragged, lighter on top
+    k.at(0, 35.8, 0, 15, 1.2, 15, moss_d)
+    k.at(0, 36.7, 0, 12, 0.9, 12, moss)
+    k.at(0, 37.4, 0, 6, 1.4, 6, moss_l)
+    for x, z in ((-5, 4), (4.6, -4.6), (-3.6, -5), (5, 3.6)):
+        k.at(x, 37.3, z, 2.2, 0.6, 2.2, pale)
+    # The veil: strands all round the brim, none the same length
+    drops = (7, 11, 5, 9, 12.5, 6, 10, 8, 13, 5.5, 9.5, 7.5)
+    for i, drop in enumerate(drops):
+        a = 2 * math.pi * i / len(drops)
+        x, z = 6.9 * math.cos(a), 6.9 * math.sin(a)
+        if z > 4.5:
+            # Open at the front, where her face is: these are cut short.
+            drop = min(drop, 3)
+        tone = (moss_d, moss, moss_l)[i % 3]
+        k.at(x, 35.2 - drop / 2, z, 1.4, drop, 1.4, tone)
+        k.at(x, 35.2 - drop, z, 1.7, 1.2, 1.7, pale if i % 4 == 0 else moss_l)
+
+    # The rack: a tall crooked side and a short broken one
+    tall = limb(k, 2.4, 37.6, 0, ((6, 10, 2, black), (5.2, 30, 1.7, branch), (5, 54, 1.4, branch), (4, 74, 1.1, twig)), 1)
+    limb(k, tall[1][0], tall[1][1], 0, ((4.2, -18, 1.3, branch), (2.8, 6, 1, twig)), 1)
+    limb(k, tall[2][0], tall[2][1], 0, ((3.6, 12, 1.2, branch), (2.4, 34, 0.9, twig)), 1)
+    limb(k, tall[3][0], tall[3][1], 0, ((3.4, 30, 0.9, twig),), 1)
+    short = limb(k, -2.4, 37.6, 0, ((6, 16, 1.9, black), (5, 44, 1.5, branch), (3.6, 70, 1.1, twig)), -1)
+    limb(k, short[1][0], short[1][1], 0, ((4.4, -6, 1.2, branch), (2.6, 20, 0.9, twig)), -1)
+    k.at(short[1][0], short[1][1] + 1, -2.6, 1.1, 1.1, 4.6, branch, rot=('x', 26))
+    k.at(tall[1][0], tall[1][1] + 1, 2.8, 1.1, 1.1, 5, branch, rot=('x', -22))
+    # Shelves of fungus on the tall side
+    for (x, y), w in ((tall[1], 3.4), (tall[2], 2.8)):
+        k.at(x + 1.4, y - 1.2, 0.8, w, 0.7, w, cap)
+        k.at(x + 1.4, y - 1.7, 0.8, w - 0.8, 0.4, w - 0.8, gill)
+    # Lanterns of marsh fire hung from the rack on cords, each at its own height
+    for (x, y), cord in ((tall[2], 5), (tall[4], 8.5), (short[2], 4), (short[3], 7.5)):
+        k.at(x, y - cord / 2, 0, 0.5, cord, 0.5, twig)
+        top = y - cord
+        k.at(x, top - 0.3, 0, 2.6, 0.6, 2.6, cage)
+        k.at(x, top - 3.3, 0, 2.6, 0.6, 2.6, cage)
+        for cx, cz in ((-1.1, -1.1), (1.1, -1.1), (-1.1, 1.1), (1.1, 1.1)):
+            k.at(x + cx, top - 1.8, cz, 0.4, 2.6, 0.4, cage)
+        k.at(x, top - 1.8, 0, 1.7, 2.2, 1.7, fire, glow=True)
+        k.at(x, top - 1.8, 0, 0.9, 1.2, 0.9, core, glow=True)
+
+    # A shawl of moss over the shoulders, a string of lit spores at the throat
+    k.at(0, 24.4, 0, 17.4, 1.6, 6.4, moss_d)
+    k.at(0, 23.2, -1.6, 15, 2.2, 3.2, moss)
+    for x, drop in ((-7.6, 5), (-5, 3.4), (5.2, 4.2), (7.8, 6)):
+        k.at(x, 22.6 - drop / 2, -2.6, 1.6, drop, 1.2, moss_l if x < 0 else moss)
+    for x in (-2.6, -0.9, 0.9, 2.6):
+        k.at(x, 23.4 - abs(x) * 0.25, 2.5, 1, 1, 0.7, fire, glow=True)
+    # Three marsh lights adrift about her
+    for x, y, z, r in ((-11.5, 29, 5, 2), (12.5, 20, -3, 1.6), (-9, 14, -6, 1.3)):
+        k.at(x, y, z, r, r, r, fire, glow=True)
+        k.at(x, y, z, r * 0.5, r * 0.5, r * 0.5, core, glow=True)
+        k.at(x, y - r * 0.9, z, r * 0.5, r * 0.7, r * 0.5, pale, glow=True)
 
 
 @humanoid('rift_anchor')

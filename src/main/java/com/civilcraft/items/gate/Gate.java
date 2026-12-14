@@ -1,12 +1,12 @@
 package com.civilcraft.items.gate;
 
-import com.civilcraft.core.Perms;
 import com.civilcraft.core.Tasks;
 import com.civilcraft.core.Tester;
 import com.civilcraft.core.config.Config;
 import com.civilcraft.core.text.Txt;
 import com.civilcraft.items.CustomItem;
 import com.civilcraft.items.CustomItems;
+import com.civilcraft.items.VanillaGear;
 import com.civilcraft.items.Equipment;
 import com.civilcraft.items.ItemKind;
 import com.civilcraft.research.Research;
@@ -36,8 +36,9 @@ import org.jspecify.annotations.Nullable;
  * piece is held back until its research node is done and their skill is up to its tier. A held back piece adds no
  * stats, counts towards no set and fires no abilities, so a weapon hit with it lands as a bare hand.
  *
- * <p>The tree is a team's, so a node a teammate finished counts for everyone. Only custom gear is held back:
- * vanilla items are free for everyone, and relics and pets are not gear.
+ * <p>The tree is a team's, so a node a teammate finished counts for everyone. Custom gear is held back by its node
+ * and its tier. Vanilla items are free for everyone except the few a node lists by name, which is iron armour, and
+ * no skill level holds a vanilla piece back. Relics and pets are not gear.
  */
 public final class Gate {
 	/** The highest tier the game has. Tier 0 asks for nothing and each step up asks for the same amount more. */
@@ -58,6 +59,9 @@ public final class Gate {
 		GATHERING.put(Stat.SEA_CREATURE_CHANCE, Skill.FISHING);
 	}
 	private static final Stat[] FIGHTING = {Stat.DAMAGE, Stat.STRENGTH, Stat.CRIT_CHANCE, Stat.CRIT_DAMAGE, Stat.FEROCITY};
+
+	/** How the id of a vanilla item's gear profile starts ({@link VanillaGear}). */
+	private static final String VANILLA = "vanilla_";
 
 	private static final Map<UUID, Long> TOLD = new HashMap<>();
 	/** Set by test runs, where players are handed kit and have to be able to use it. */
@@ -127,7 +131,8 @@ public final class Gate {
 
 	public static Need needOf(CustomItem item) {
 		ResearchNode node = ResearchTree.nodeListing(item.id());
-		Skill skill = isGear(item.kind()) ? skillFor(item.kind(), item.stats()) : null;
+		// A vanilla piece has a tier so it can be compared with the rest, but no skill level holds one back.
+		Skill skill = isGear(item.kind()) && !item.id().startsWith(VANILLA) ? skillFor(item.kind(), item.stats()) : null;
 		return new Need(node, skill, skill == null ? 0 : skillLevelFor(item.tier()));
 	}
 
@@ -145,9 +150,13 @@ public final class Gate {
 		return null;
 	}
 
-	/** Whether the rules apply to this player at all. */
+	/**
+	 * Whether the rules apply to this player at all. An operator who plays in survival is held to them like anyone
+	 * else: on a server run by the people who play on it, letting operators off meant nobody was ever held back.
+	 * Creative mode and {@code /tester} lift them.
+	 */
 	public static boolean applies(ServerPlayer player) {
-		return Config.get().itemGates && !UNDER_TEST && !player.isCreative() && !Perms.isAdmin(player) && !Tester.isActive(player);
+		return Config.get().itemGates && !UNDER_TEST && !player.isCreative() && !Tester.isActive(player);
 	}
 
 	/** Why this player may not use the stack, or null when they may. */
@@ -156,6 +165,10 @@ public final class Gate {
 			return null;
 		}
 		CustomItem item = CustomItems.of(stack);
+		if (item == null) {
+			// Vanilla gear is free for everyone unless a research node lists its profile, as one does for iron armour.
+			item = VanillaGear.of(stack);
+		}
 		if (item == null) {
 			return null;
 		}

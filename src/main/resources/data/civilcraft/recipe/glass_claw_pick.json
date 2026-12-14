@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "ABC",
+    " D ",
+    " E "
+  ],
+  "key": {
+    "A": "civilcraft:tunnel_lint",
+    "B": "civilcraft:glass_claw",
+    "C": "civilcraft:rime_crystal",
+    "D": "civilcraft:wrong_way_pelt",
+    "E": "minecraft:stick"
+  },
+  "result": {
+    "id": "civilcraft:glass_claw_pick",
+    "count": 1
+  },
+  "show_notification": false
+}

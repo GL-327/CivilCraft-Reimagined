@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "ingredients": [
+    "civilcraft:brim_without_a_hat",
+    "civilcraft:mislabelled_phial",
+    "civilcraft:tunnel_lint"
+  ],
+  "result": {
+    "id": "civilcraft:dry_spot",
+    "count": 1
+  },
+  "show_notification": false
+}

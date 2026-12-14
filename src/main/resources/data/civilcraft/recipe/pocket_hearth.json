@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "ingredients": [
+    "civilcraft:square_ember",
+    "civilcraft:magma_rind",
+    "civilcraft:tunnel_lint"
+  ],
+  "result": {
+    "id": "civilcraft:pocket_hearth",
+    "count": 1
+  },
+  "show_notification": false
+}

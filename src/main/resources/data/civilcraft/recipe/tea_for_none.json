@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "ingredients": [
+    "civilcraft:left_handed_teaspoon",
+    "civilcraft:bottle_with_a_reply",
+    "civilcraft:tunnel_lint"
+  ],
+  "result": {
+    "id": "civilcraft:tea_for_none",
+    "count": 1
+  },
+  "show_notification": false
+}

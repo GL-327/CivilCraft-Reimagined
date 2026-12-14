@@ -52,7 +52,8 @@ class MobTiersTest {
 		// A level 1 untiered zombie keeps vanilla x5.
 		assertEquals(100, MobTiers.maxHp(20, 1, 0), EPS);
 		assertEquals(400, MobTiers.maxHp(20, 1, 3), EPS);
-		assertEquals(100 * Math.pow(1.09, 11), MobTiers.maxHp(20, 12, 0), 1e-6);
+		// A whole number, so no name plate reads 258.04.
+		assertEquals(Math.round(100 * Math.pow(1.09, 11)), MobTiers.maxHp(20, 12, 0), 1e-6);
 		assertTrue(MobTiers.levelScale(60) > 100 && MobTiers.levelScale(60) < 250);
 		assertEquals(1, MobTiers.damageScale(1, 0), EPS);
 		assertEquals(1.3, MobTiers.damageScale(1, 1), EPS);

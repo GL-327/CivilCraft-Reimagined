@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "A",
+    "B",
+    "C"
+  ],
+  "key": {
+    "A": "civilcraft:bleached_rib",
+    "B": "civilcraft:tunnel_lint",
+    "C": "civilcraft:mirage_arrowhead"
+  },
+  "result": {
+    "id": "civilcraft:mirage_dirk",
+    "count": 1
+  },
+  "show_notification": false
+}

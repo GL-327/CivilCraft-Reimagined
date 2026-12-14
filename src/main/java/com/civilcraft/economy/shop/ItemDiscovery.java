@@ -21,8 +21,10 @@ import com.civilcraft.research.ResearchPerks;
 import com.civilcraft.vfx.Sfx;
 import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.HashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
@@ -31,6 +33,7 @@ import net.minecraft.core.component.DataComponents;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.ItemStack;
 import org.jspecify.annotations.Nullable;
 
@@ -172,7 +175,39 @@ public final class ItemDiscovery {
 	}
 
 	public static boolean isStackUnlocked(ServerPlayer player, String id) {
-		return Profiles.of(player).get(KEY).stackUnlocked.contains(id);
+		Data data = Profiles.of(player).get(KEY);
+		return data.stackUnlocked.contains(id) || data.discovered.contains(id) && isBlock(id);
+	}
+
+	private static final Map<String, Boolean> BLOCKS = new HashMap<>();
+
+	/**
+	 * Whether this is a vanilla block the Store can sell. A player who has had one of a block can buy more of it, at the
+	 * same price a Supply Line gives: ten times what the Store pays or more, so it is for building with and not for profit.
+	 */
+	public static boolean isBlock(String id) {
+		return BLOCKS.computeIfAbsent(id, key -> {
+			if (!key.startsWith("minecraft:")) {
+				return false;
+			}
+			try {
+				return CustomItems.resolve(key, 1).getItem() instanceof BlockItem && stackUnlockBuyPrice(key) > 0;
+			} catch (IllegalArgumentException unknown) {
+				return false;
+			}
+		});
+	}
+
+	/** The blocks this player has had at least one of that no shelf of the Store lists, by name. They go on the Building shelf. */
+	public static List<String> discoveredBlocks(ServerPlayer player) {
+		List<String> blocks = new ArrayList<>();
+		for (String id : Profiles.of(player).get(KEY).discovered) {
+			if (isBlock(id) && ShopCatalog.find(id) == null) {
+				blocks.add(id);
+			}
+		}
+		blocks.sort(Comparator.comparing(Selling::name));
+		return blocks;
 	}
 
 	public static List<String> stackUnlockedIds(ServerPlayer player) {

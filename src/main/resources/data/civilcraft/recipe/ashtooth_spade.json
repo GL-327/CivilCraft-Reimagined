@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "ABC",
+    " D ",
+    " E "
+  ],
+  "key": {
+    "A": "civilcraft:ash_tooth",
+    "B": "civilcraft:tunnel_lint",
+    "C": "civilcraft:unburnt_patch",
+    "D": "civilcraft:scorch_glass",
+    "E": "minecraft:stick"
+  },
+  "result": {
+    "id": "civilcraft:ashtooth_spade",
+    "count": 1
+  },
+  "show_notification": false
+}

@@ -4,13 +4,12 @@
   "pattern": [
     "AB",
     "AC",
-    " D"
+    " C"
   ],
   "key": {
     "A": "minecraft:bone",
     "B": "minecraft:flint",
-    "C": "minecraft:string",
-    "D": "minecraft:stick"
+    "C": "minecraft:stick"
   },
   "result": {
     "id": "civilcraft:bone_club",

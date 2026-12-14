@@ -67,14 +67,19 @@ public final class Economy {
 		ServerPlayerEvents.LEAVE.register(player -> LAST_PAY.remove(player.getUUID()));
 
 		MarketMakerService.init();
+		Sidebar.addGap(18);
 		Sidebar.addLine(20, player -> Txt.of("&6Purse: &f" + Txt.num(Coins.purse(player.getUUID()))));
 		MainMenu.addSummary(player -> "&7Purse &6" + Txt.num(Coins.purse(player.getUUID())));
 		Sidebar.addLine(21, player -> {
 			long savings = Coins.savings(player.getUUID());
+			if (savings <= 0 && Coins.bank(player.getUUID()) <= 0) {
+				// Nothing banked is nothing to say.
+				return null;
+			}
 			return Txt.of("&6Bank: &f" + Txt.num(Coins.bank(player.getUUID()))
 				+ (savings > 0 ? " &8| &bSav: &f" + Txt.num(savings) : ""));
 		});
-		Sidebar.addLine(22, player -> {
+		Sidebar.addDetail(22, player -> {
 			int score = CreditSystem.score(player.getUUID());
 			CreditSystem.Tier tier = CreditSystem.Tier.of(score);
 			return Txt.of("&7Credit: " + tier.colour + score + " &8(" + tier.label + ")");

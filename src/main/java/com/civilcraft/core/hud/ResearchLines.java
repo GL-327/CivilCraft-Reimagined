@@ -28,16 +28,12 @@ public final class ResearchLines {
 		if (state.nextName == null) {
 			return lines;
 		}
-		int filled = state.branchTotal <= 0 ? 0 : (int) Math.round((double) BAR * state.branchDone / state.branchTotal);
-		lines.add(trim(state.branchColour + words(state.branchTitle, MAX_WIDTH - BAR - 1) + " &a" + "|".repeat(filled) + "&8" + "|".repeat(BAR - filled), MAX_WIDTH));
 		lines.add(trim((state.ready ? "&aReady &f" : "&7Next &f") + trim(state.nextName, 16), MAX_WIDTH));
+		// One line for what is still missing: the first thing, and how many more there are after it.
 		List<String> missing = state.missing;
-		for (int i = 0; i < Math.min(NEEDS, missing.size()); i++) {
-			if (i == NEEDS - 1 && missing.size() > NEEDS) {
-				lines.add(" &8and " + (missing.size() - i) + " more");
-			} else {
-				lines.add(trim(" " + missing.get(i).replace(" &8(kept)", ""), MAX_WIDTH));
-			}
+		if (!missing.isEmpty()) {
+			String more = missing.size() > 1 ? " &8+" + (missing.size() - 1) : "";
+			lines.add(trim(" " + missing.get(0).replace(" &8(kept)", ""), MAX_WIDTH - visible(more)) + more);
 		}
 		return lines;
 	}

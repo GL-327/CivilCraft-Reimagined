@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "AB",
+    "CD",
+    " E"
+  ],
+  "key": {
+    "A": "civilcraft:tunnel_lint",
+    "B": "civilcraft:second_left_claw",
+    "C": "civilcraft:wrack_pearl",
+    "D": "civilcraft:wrack_shell",
+    "E": "minecraft:stick"
+  },
+  "result": {
+    "id": "civilcraft:two_lefts",
+    "count": 1
+  },
+  "show_notification": false
+}

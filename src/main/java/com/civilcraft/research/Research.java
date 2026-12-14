@@ -26,8 +26,11 @@ import com.civilcraft.stats.StatMap;
 import com.mojang.brigadier.CommandDispatcher;
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.HashMap;
+import java.util.HashSet;
 import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 import java.util.function.Function;
@@ -68,6 +71,11 @@ public final class Research {
 	public static void setTeam(Function<UUID, List<UUID>> members, ToDoubleFunction<UUID> cost) {
 		teamOf = members;
 		teamCost = cost;
+	}
+
+	/** Everyone who shares this player's tree, the player included. */
+	static List<UUID> team(ServerPlayer player) {
+		return teamOf.apply(player.getUUID());
 	}
 
 	/** What research costs this player against a player alone: more for each other member of their team. */
@@ -119,6 +127,8 @@ public final class Research {
 	}
 
 	public static void init() {
+		Tally.init();
+		ServerPlayerEvents.LEAVE.register(player -> TOLD_READY.remove(player.getUUID()));
 		Gates.globalRule(Research::isRecipeUnlocked, Research::describeRequirement);
 		Gates.setResearchOpener((player, recipe) -> {
 			ResearchNode node = ResearchTree.nodeFor(recipe);
@@ -209,7 +219,7 @@ public final class Research {
 		return "Requires Research: " + node.branch().title + " -> " + node.name() + " (/research)";
 	}
 
-	private static final int SIDEBAR_LINES = 5;
+	private static final int SIDEBAR_LINES = 3;
 	private static final int TAB_NODES = 3;
 
 	/** What a node asks for, a line each and ticked when the player has it: earlier nodes not yet done, what it uses up or scans and its coins. */
@@ -270,7 +280,7 @@ public final class Research {
 				continue;
 			}
 			int[] progress = progress(player, node);
-			lines.add(node.branch().color + node.name() + " &8" + progress[0] + " of " + progress[1] + " in hand");
+			lines.add(node.branch().color + node.name() + " &8" + progress[0] + " of " + progress[1] + " gathered");
 			lines.addAll(TabMenu.columns(needs(player, node), 2));
 		}
 		return lines;
@@ -356,10 +366,42 @@ public final class Research {
 		return total;
 	}
 
-	/** How many of a need a player has between what they handed in ahead of time and what they carry. */
+	/** How many of a need a player's team has come by so far ({@link Tally}). Nothing is taken: the count is the proof. */
 	public static int have(ServerPlayer player, ResearchNode node, ResearchNode.Req req) {
-		int have = HandIns.onFile(player, node, req) + countItem(player, req.itemId());
-		return req.altItemId() == null ? have : Math.max(have, countItem(player, req.altItemId()));
+		long have = Tally.count(player, req.itemId());
+		if (req.altItemId() != null) {
+			have = Math.max(have, Tally.count(player, req.altItemId()));
+		}
+		return (int) Math.min(Integer.MAX_VALUE, have);
+	}
+
+	private static final Map<UUID, Set<String>> TOLD_READY = new HashMap<>();
+	private static final Map<String, List<ResearchNode>> ASKED_BY = new HashMap<>();
+
+	/** The nodes that ask for this item, worked out once for each item id. */
+	private static List<ResearchNode> askedBy(String itemId) {
+		return ASKED_BY.computeIfAbsent(itemId, id -> {
+			List<ResearchNode> nodes = new ArrayList<>();
+			for (ResearchNode node : ResearchTree.all()) {
+				for (ResearchNode.Req req : node.requirements()) {
+					if (Wood.matches(req.itemId(), id) || req.altItemId() != null && Wood.matches(req.altItemId(), id)) {
+						nodes.add(node);
+						break;
+					}
+				}
+			}
+			return List.copyOf(nodes);
+		});
+	}
+
+	/** A player came by some of an item. If that was the last thing a node was waiting for, they are told, once. */
+	static void gained(ServerPlayer player, String itemId) {
+		for (ResearchNode node : askedBy(itemId)) {
+			if (canResearch(player, node) && TOLD_READY.computeIfAbsent(player.getUUID(), id -> new HashSet<>()).add(node.id())) {
+				Sfx.playTo(player, SoundEvents.EXPERIENCE_ORB_PICKUP, 0.8f, 1.4f);
+				Txt.send(player, "&b&lREADY TO RESEARCH &f" + node.name() + " &7You have everything it asks for. Open &f/research&7.");
+			}
+		}
 	}
 
 	public static boolean reqMet(ServerPlayer player, ResearchNode node, ResearchNode.Req req) {
@@ -381,7 +423,7 @@ public final class Research {
 		return true;
 	}
 
-	/** Attempts to unlock {@code node}, consuming non-scanned materials and coins while keeping scanned gear intact. */
+	/** Unlocks {@code node} for the coins it costs, once everything it asks for has been gathered. */
 	public static boolean unlock(ServerPlayer player, ResearchNode node) {
 		if (unlocked(player, node.id())) {
 			Txt.actionBar(player, "&7Already researched " + node.name() + ".");
@@ -402,22 +444,10 @@ public final class Research {
 				return false;
 			}
 		}
-		// Deduct coins and ONLY non-scanned materials (scanned previous-tier gear stays in the player's inventory!).
+		// Only the coins are paid. What the node asked to be gathered has been counted and stays with the player.
 		if (node.coins() > 0 && !Coins.take(player.getUUID(), coins(player, node), Reason.SHOP_PURCHASE, "Research: " + node.name())) {
 			Txt.actionBar(player, "&cCould not pay research coins.");
 			return false;
-		}
-		for (ResearchNode.Req req : node.requirements()) {
-			if (req.scanned()) {
-				continue;
-			}
-			int need = need(player, req);
-			if (HandIns.onFile(player, node, req) + countItem(player, req.itemId()) >= need) {
-				// What was handed in ahead of time is used first and the pack makes up the rest.
-				consumeItems(player, req.itemId(), need - HandIns.spend(player, node, req, need));
-			} else if (req.altItemId() != null) {
-				consumeItems(player, req.altItemId(), need);
-			}
 		}
 		data(player).unlocked.add(node.id());
 		Profiles.of(player).markDirty();
@@ -436,10 +466,27 @@ public final class Research {
 		Txt.send(player, "&7Mastery Bonus: &a+" + formatNumber(node.bonusAmount()) + " " + node.bonusStat().displayName() + " &8(Permanent)");
 		Txt.send(player, "&7Unlocked &f" + newlyUnlocked.size() + " &7custom recipes: &e" + node.unlocksSummary());
 		if (node.id().equals("branch_nexus")) {
-			Txt.send(player, "&d&lNEW BRANCHES OPENED! &7Open &f/research &7to specialize in Mining, Combat, Farming, Arcana, Fishing or Exploration!");
+			Txt.send(player, "&d&lNEW BRANCHES OPENED! &7Open &f/research &7to pick what to work towards next!");
 		}
 		Txt.send(player, "");
+		// Said three ways, so it is seen whatever the player has open: a title on the HUD, a line in chat for
+		// the whole team and a screen of its own in place of any menu.
+		Txt.title(player, "&a&lRESEARCH COMPLETE", node.branch().color + node.name() + " &7" + bonusText(node), 5, 70, 20);
+		for (UUID member : team(player)) {
+			ServerPlayer mate = member.equals(player.getUUID()) ? null : Tasks.server().getPlayerList().getPlayer(member);
+			if (mate != null) {
+				Sfx.playTo(mate, SoundEvents.UI_TOAST_CHALLENGE_COMPLETE.value(), 0.85f, 1.15f);
+				Txt.title(mate, "&a&lRESEARCH COMPLETE", node.branch().color + node.name() + " &7" + bonusText(node), 5, 70, 20);
+				Txt.send(mate, "&b&lRESEARCH COMPLETE! &f" + player.getPlainTextName() + " &7researched " + node.branch().color + node.name()
+					+ " &7for the team. You all have &a" + bonusText(node) + " &7and its recipes.");
+			}
+		}
+		ResearchMenu.celebrate(player, node);
 		return true;
+	}
+
+	private static String bonusText(ResearchNode node) {
+		return "+" + formatNumber(node.bonusAmount()) + " " + node.bonusStat().displayName();
 	}
 
 	static void consumeItems(ServerPlayer player, String itemId, int amount) {

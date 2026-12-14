@@ -554,6 +554,30 @@ def hub():
     return image
 
 
+def craft():
+    """The crafting grid, five rows. A stock panel sinks a well under every slot, and nine wells among forty five are hard to find.
+    Here the rows between the bars are bare but for the grid, the result and the way to the game's own screen."""
+    rows = 5
+    image = frame(114 + 18 * rows)
+    for row in (0, rows - 1):
+        for column in range(9):
+            well(image, 7 + 18 * column, 17 + 18 * row, BAR)
+    left, top = 7 + 18, 17 + 18
+    # A dark tray under the grid with an amber rule down each side, then the nine wells in the tint the crafting table has.
+    rect(image, left - 3, top, left + 56, top + 53, EDGE_DARK)
+    rect(image, left - 3, top, left - 3, top + 53, AMBER)
+    rect(image, left + 56, top, left + 56, top + 53, AMBER)
+    for row in range(3):
+        for column in range(3):
+            well(image, left + 18 * column, top + 18 * row, mix(WELL, TEAL, 0.14))
+    # The arrow fits inside its slot, so the pane that says ready or locked covers all of it.
+    arrow(image, (7 + 18 * 5 + 1, 17 + 18 * 2 + 2, 16, 13), AMBER_DIM, AMBER)
+    ringed(image, (7 + 18 * 7 + 1, 17 + 18 * 2 + 1), mix(WELL, AMBER, 0.2), AMBER)
+    well(image, 7 + 18 * 7, 17 + 18 * 3, BAR)
+    lower_half(image, rows, False)
+    return image
+
+
 def tooltip():
     """The tooltip of a menu button, as two sprites the game stretches by their middles."""
     background = Image.new('RGBA', (100, 100), (22, 24, 30, 244))
@@ -846,12 +870,13 @@ def nine_slice(width, height, border, stretch=False):
 
 
 def glyphs():
-    """Every panel and the character it is in the font. Framed menus, plain ones and the hub."""
+    """Every panel and the character it is in the font. Framed menus, plain ones, the hub and the crafting grid."""
     out = []
     for rows in range(1, 7):
         out.append((f'panel_{rows}', chr(0xE900 + rows), panel(rows, True)))
         out.append((f'plain_{rows}', chr(0xE910 + rows), panel(rows, False)))
     out.append(('hub', chr(0xE920), hub()))
+    out.append(('craft', chr(0xE921), craft()))
     return out
 
 
@@ -874,7 +899,7 @@ def sheet(folder, panels, icons):
     page = Image.new('RGBA', (max(wide, 17 * len(icons) + 8) * scale // 2, (230 + 230 + 40) * scale // 2), (60, 62, 70, 255))
     x = 4
     for name, _, image in panels:
-        if name.startswith('panel_') or name == 'hub':
+        if name.startswith('panel_') or name in ('hub', 'craft'):
             page.paste(image, (x, 4), image)
             x += image.width + 6
     x = 4

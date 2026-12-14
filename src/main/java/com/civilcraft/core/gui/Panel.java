@@ -17,6 +17,8 @@ public final class Panel {
 		.withBold(false).withItalic(false);
 	/** The hub, which fills the whole window. */
 	public static final char HUB = (char) 0xE920;
+	/** The crafting grid: five rows where only the grid, the result and one button are slots. */
+	public static final char CRAFT = (char) 0xE921;
 	private static final int WIDTH = 176;
 	/** How far in the game starts a window's title. */
 	private static final int TITLE_X = 8;

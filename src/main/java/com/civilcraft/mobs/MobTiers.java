@@ -48,9 +48,9 @@ public final class MobTiers {
 		return Math.pow(LEVEL_GROWTH, Math.max(0, level - 1));
 	}
 
-	/** A wild mob's max HP from its vanilla max health. */
+	/** A wild mob's max HP from its vanilla max health, as a whole number so a name plate never reads 87.2 or 275/274. */
 	public static double maxHp(double vanillaMaxHealth, int level, int tier) {
-		return vanillaMaxHealth * 5 * levelScale(level) * tier(tier).hp();
+		return Math.max(1, Math.round(vanillaMaxHealth * 5 * levelScale(level) * tier(tier).hp()));
 	}
 
 	/**

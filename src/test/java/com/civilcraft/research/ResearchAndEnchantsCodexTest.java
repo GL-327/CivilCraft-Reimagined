@@ -80,7 +80,7 @@ class ResearchAndEnchantsCodexTest {
 	}
 
 	@Test
-	void allSixSpecializationBranchesSplitFromBranchNexus() {
+	void allSevenSpecializationBranchesSplitFromBranchNexus() {
 		int branches = 0;
 		for (ResearchBranch branch : ResearchBranch.values()) {
 			if (!branch.isSpecialization()) {
@@ -92,7 +92,7 @@ class ResearchAndEnchantsCodexTest {
 			assertTrue(nodes.getFirst().parents().contains("branch_nexus"),
 				branch + " Tier 1 should branch from branch_nexus");
 		}
-		assertEquals(6, branches);
+		assertEquals(7, branches);
 		assertEquals("first_steps", ResearchTree.nodeForItem("flint_pick").id());
 		assertNotNull(ResearchTree.nodeForItem("andesite_pickaxe"));
 		assertNotNull(ResearchTree.nodeForItem("tempered_pickaxe"));
@@ -177,5 +177,30 @@ class ResearchAndEnchantsCodexTest {
 		}
 		assertEquals(42, opened.size());
 		assertEquals(null, ResearchPerks.supplyFor("bedrock"));
+	}
+
+	@Test
+	void whatANodeOpensIsWhatTheRecipesSayItOpens() {
+		java.util.Map<String, Set<String>> expected = new java.util.HashMap<>();
+		for (com.civilcraft.items.CustomItem item : CustomItems.all()) {
+			boolean made = !Recipes.byResult(item.id()).isEmpty() || !Recipes.byBase(item.id()).isEmpty();
+			ResearchNode node = made ? ResearchTree.nodeForItem(item.id()) : null;
+			if (node != null) {
+				expected.computeIfAbsent(node.id(), id -> new HashSet<>()).add(item.id());
+			}
+		}
+		for (ResearchNode node : ResearchTree.all()) {
+			Set<String> kept = new HashSet<>();
+			ResearchTree.unlocksFor(node.id()).forEach(item -> kept.add(item.id()));
+			assertEquals(expected.getOrDefault(node.id(), Set.of()), kept, node.id());
+		}
+	}
+
+	@Test
+	void everyTunnelSalvageNodeOpensRecipes() {
+		for (ResearchNode node : ResearchTree.byBranch(ResearchBranch.RIFT)) {
+			assertFalse(ResearchTree.unlocksFor(node.id()).isEmpty(), node.id() + " opens nothing");
+		}
+		assertEquals("rift_4", ResearchTree.nodeForItem("lost_property_box").id());
 	}
 }

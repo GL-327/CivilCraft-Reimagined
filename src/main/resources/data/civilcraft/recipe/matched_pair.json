@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "ingredients": [
+    "civilcraft:the_other_sock",
+    "civilcraft:two_left_mittens",
+    "civilcraft:tunnel_lint"
+  ],
+  "result": {
+    "id": "civilcraft:matched_pair",
+    "count": 1
+  },
+  "show_notification": false
+}
