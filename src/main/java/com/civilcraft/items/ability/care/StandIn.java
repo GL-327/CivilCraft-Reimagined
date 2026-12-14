@@ -7,6 +7,7 @@ import com.civilcraft.stats.damage.DamageEvents;
 import com.civilcraft.stats.damage.Hit;
 import com.civilcraft.items.ability.slayer.Gear;
 import com.civilcraft.items.ability.slayer.PlayerState;
+import com.civilcraft.stats.Vitals;
 import com.civilcraft.vfx.Displays;
 import com.civilcraft.vfx.Fx;
 import com.civilcraft.vfx.Scene;
@@ -110,7 +111,7 @@ public final class StandIn {
 		Fx.ring(level, plush.pos, 3, Care.GOLD, 18, "care_lace");
 		Sfx.play(level, plush.pos, SoundEvents.AMETHYST_BLOCK_CHIME, 1.2f, 1.4f);
 		if (!player.isRemoved() && player.isAlive()) {
-			Damage.heal(player, player.getMaxHealth() * MEND * plush.absorbed);
+			Damage.heal(player, Vitals.maxHp(player) * MEND * plush.absorbed);
 			Care.tell(player, "The bear is spent");
 		}
 	}

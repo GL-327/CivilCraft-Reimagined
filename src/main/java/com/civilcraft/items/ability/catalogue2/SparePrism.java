@@ -3,6 +3,7 @@ package com.civilcraft.items.ability.catalogue2;
 import com.civilcraft.items.AbilityUse;
 import com.civilcraft.items.ability.catalogue.Cat;
 import com.civilcraft.items.ability.slayer.Gear;
+import com.civilcraft.stats.Vitals;
 import com.civilcraft.stats.damage.Damage;
 import com.civilcraft.stats.damage.Hit;
 import com.civilcraft.vfx.Fx;
@@ -80,7 +81,7 @@ public final class SparePrism {
 			case 0 -> enemy.igniteForSeconds(4);
 			case 1 -> Cat.lift(enemy, 0.5);
 			case 2 -> Cat.mark(enemy, 20, 80);
-			case 3 -> Damage.heal(player, player.getMaxHealth() * 0.02);
+			case 3 -> Damage.heal(player, Vitals.maxHp(player) * 0.02);
 			case 4 -> Gear.slow(enemy, 45, 60);
 			case 5 -> Cat.blind(enemy, 40);
 			default -> {

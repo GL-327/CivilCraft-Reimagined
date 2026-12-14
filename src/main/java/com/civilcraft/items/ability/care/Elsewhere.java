@@ -4,6 +4,7 @@ import com.civilcraft.core.Tasks;
 import com.civilcraft.items.AbilityUse;
 import com.civilcraft.items.ability.slayer.Gear;
 import com.civilcraft.items.ability.slayer.PlayerState;
+import com.civilcraft.stats.Vitals;
 import com.civilcraft.stats.damage.Damage;
 import com.civilcraft.stats.damage.Hit;
 import com.civilcraft.vfx.Fx;
@@ -98,7 +99,7 @@ public final class Elsewhere {
 					});
 					for (ServerPlayer friend : level.players()) {
 						if (friend.isAlive() && Gear.friendly(player, friend) && friend.distanceToSqr(centre) <= RADIUS * RADIUS) {
-							Damage.heal(friend, friend.getMaxHealth() * 0.025);
+							Damage.heal(friend, Vitals.maxHp(friend) * 0.025);
 							Fx.burst(level, Care.chest(friend), 0.5, Care.GOLD, 2, 12, "mote");
 						}
 					}

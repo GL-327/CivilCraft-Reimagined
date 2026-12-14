@@ -3,6 +3,7 @@ package com.civilcraft.items.ability.charadrius;
 import com.civilcraft.core.Tasks;
 import com.civilcraft.items.AbilityUse;
 import com.civilcraft.items.ability.slayer.Gear;
+import com.civilcraft.stats.Vitals;
 import com.civilcraft.stats.damage.Damage;
 import com.civilcraft.stats.damage.Hit;
 import com.civilcraft.vfx.Fx;
@@ -106,7 +107,7 @@ public final class Lancet {
 			Fx.beam(level, Rite.chest(donor), Rite.chest(player), Rite.SICK, FLIGHT);
 			Fx.burst(level, Rite.chest(donor), 1.4, Rite.WHITE, 8, 14, "fleck");
 			if (donor != player) {
-				Damage.heal(donor, donor.getMaxHealth() * RELIEF);
+				Damage.heal(donor, Vitals.maxHp(donor) * RELIEF);
 			}
 		});
 

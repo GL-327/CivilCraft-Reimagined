@@ -32,6 +32,7 @@ import com.civilcraft.items.ability.slayer.Gear;
 import com.civilcraft.items.ability.slayer.PlayerState;
 import com.civilcraft.stats.Stat;
 import com.civilcraft.stats.StatMap;
+import com.civilcraft.stats.Vitals;
 import com.civilcraft.stats.damage.Damage;
 import com.civilcraft.stats.damage.DamageEvents;
 import com.civilcraft.stats.damage.Hit;
@@ -324,7 +325,7 @@ final class GroundworkGear {
 	/** Used up on a right click. Each is one small help for the first days. */
 	private static void supplies() {
 		supply("field_bread", "Field Bread", Items.BREAD, "&7Baked on a flat stone. It never goes stale.",
-			"Eat", "Heals 25% of your max health.", 10, player -> Damage.heal(player, player.getMaxHealth() * 0.25), "minecraft:wheat", 6);
+			"Eat", "Heals 25% of your max health.", 10, player -> Damage.heal(player, Vitals.maxHp(player) * 0.25), "minecraft:wheat", 6);
 		supply("moss_poultice", "Moss Poultice", Items.DRIED_KELP, "&7Moss wrapped in cloth. Hold it to the cut.",
 			"Apply", "+5 Health Regen for 30 seconds.", 1, player -> Buffs.give(player, "moss_poultice", StatMap.of(HEALTH_REGEN, 5), 600),
 			"minecraft:moss_block", 2, "minecraft:string", 1);

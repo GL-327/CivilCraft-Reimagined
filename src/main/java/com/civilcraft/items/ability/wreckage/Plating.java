@@ -9,6 +9,7 @@ import com.civilcraft.items.ability.gather.Buffs;
 import com.civilcraft.items.ability.slayer.Gear;
 import com.civilcraft.items.ability.slayer.PlayerState;
 import com.civilcraft.stats.StatMap;
+import com.civilcraft.stats.Vitals;
 import com.civilcraft.stats.damage.Damage;
 import com.civilcraft.vfx.Displays;
 import com.civilcraft.vfx.Fx;
@@ -58,7 +59,7 @@ public final class Plating {
 		Buffs.set(player, SEALED, near, sealed(), CREWSEAL);
 		int[] beat = BEAT.get(player);
 		if (near && ++beat[0] % MEND_EVERY == 0) {
-			Damage.heal(player, player.getMaxHealth() * MEND);
+			Damage.heal(player, Vitals.maxHp(player) * MEND);
 			Fx.ring(player.level(), player.position(), 1.6, Hue.HAZARD, 12, "ring_clean");
 		}
 	}

@@ -6,6 +6,7 @@ import com.civilcraft.items.ability.gather.Buffs;
 import com.civilcraft.items.ability.slayer.Gear;
 import com.civilcraft.items.ability.slayer.PlayerState;
 import com.civilcraft.stats.StatMap;
+import com.civilcraft.stats.Vitals;
 import com.civilcraft.stats.damage.Damage;
 import com.civilcraft.vfx.Fx;
 import com.civilcraft.vfx.Scene;
@@ -34,7 +35,7 @@ public final class Wardrobe {
 	public static void ribbonwrap(ServerPlayer player) {
 		aura(player, RIBBONWRAP, Care.PINK, "care_curl");
 		if (player.getHealth() < player.getMaxHealth() * WARM_BELOW) {
-			Damage.heal(player, player.getMaxHealth() * WARM_HEAL);
+			Damage.heal(player, Vitals.maxHp(player) * WARM_HEAL);
 			Fx.burst(player.level(), Care.chest(player), 0.8, Care.ROSE, 3, 16, "mote");
 		}
 	}

@@ -4,6 +4,7 @@ import com.civilcraft.core.Tasks;
 import com.civilcraft.items.AbilityUse;
 import com.civilcraft.items.ability.slayer.Gear;
 import com.civilcraft.items.ability.slayer.PlayerState;
+import com.civilcraft.stats.Vitals;
 import com.civilcraft.stats.damage.Damage;
 import com.civilcraft.stats.damage.DamageEvents;
 import com.civilcraft.stats.damage.Hit;
@@ -105,7 +106,7 @@ public final class Forecast {
 		Fx.burst(level, Care.chest(player), 1.4, Care.PINK, 10, 24, "mote");
 		Sfx.play(level, player.position(), SoundEvents.AMETHYST_BLOCK_CHIME, 1.0f, 1.8f);
 		if (player.isAlive() && !player.isRemoved()) {
-			Damage.heal(player, player.getMaxHealth() * MEND * hand.softened);
+			Damage.heal(player, Vitals.maxHp(player) * MEND * hand.softened);
 		}
 	}
 

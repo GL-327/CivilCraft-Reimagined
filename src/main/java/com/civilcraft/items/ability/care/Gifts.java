@@ -8,6 +8,7 @@ import com.civilcraft.items.ability.slayer.Gear;
 import com.civilcraft.items.ability.slayer.PlayerState;
 import com.civilcraft.items.relic.Relics;
 import com.civilcraft.stats.StatMap;
+import com.civilcraft.stats.Vitals;
 import com.civilcraft.stats.damage.Damage;
 import com.civilcraft.vfx.Fx;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
@@ -63,7 +64,7 @@ public final class Gifts {
 				for (ServerPlayer other : player.level().players()) {
 					if (other != player && other.isAlive() && Gear.friendly(player, other) && other.distanceTo(player) <= NOTE_RANGE
 						&& other.getHealth() < other.getMaxHealth() * NOTE_BELOW) {
-						Damage.heal(other, other.getMaxHealth() * NOTE_HEAL);
+						Damage.heal(other, Vitals.maxHp(other) * NOTE_HEAL);
 						Fx.burst(player.level(), Care.chest(other), 0.8, Care.PINK, 4, 16, "mote");
 						Fx.beam(player.level(), Care.chest(player), Care.chest(other), Care.GOLD, 6);
 					}

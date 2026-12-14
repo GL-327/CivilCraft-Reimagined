@@ -3,6 +3,7 @@ package com.civilcraft.items.ability.strange;
 import com.civilcraft.core.Tasks;
 import com.civilcraft.items.AbilityUse;
 import com.civilcraft.items.ability.slayer.Gear;
+import com.civilcraft.stats.Vitals;
 import com.civilcraft.stats.damage.Damage;
 import com.civilcraft.stats.damage.Hit;
 import com.civilcraft.vfx.Displays;
@@ -121,7 +122,7 @@ public final class Stowaway {
 			}
 			Damage.deal(host, player, Hit.melee(base * JAB).knockback(0).ignoringIFrames());
 			Gear.slow(host, 25, JAB_EVERY + 10);
-			Damage.heal(player, player.getMaxHealth() * HEAL);
+			Damage.heal(player, Vitals.maxHp(player) * HEAL);
 			Fx.burst(level, Strange.chest(host), 0.6, Strange.AMBER, 3, 10, "spark");
 			Sfx.play(level, host.position(), SoundEvents.NOTE_BLOCK_BIT.value(), 0.6f, 1.0f + 0.1f * (JABS - jabs[0]));
 			if (--jabs[0] <= 0) {

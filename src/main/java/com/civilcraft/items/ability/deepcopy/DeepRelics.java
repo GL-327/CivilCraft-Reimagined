@@ -6,6 +6,7 @@ import com.civilcraft.core.text.Txt;
 import com.civilcraft.items.ability.slayer.Gear;
 import com.civilcraft.items.ability.slayer.PlayerState;
 import com.civilcraft.items.relic.Relics;
+import com.civilcraft.stats.Vitals;
 import com.civilcraft.stats.damage.Damage;
 import com.civilcraft.stats.damage.DamageEvents;
 import com.civilcraft.stats.damage.Hit;
@@ -60,7 +61,7 @@ public final class DeepRelics {
 			}
 		});
 		DamageEvents.AFTER_HIT.register((victim, attacker, amount, crit, kind) -> {
-			if (victim instanceof ServerPlayer player && attacker != null && player.isAlive() && isBig(amount, player.getMaxHealth())
+			if (victim instanceof ServerPlayer player && attacker != null && player.isAlive() && isBig(amount, Vitals.maxHp(player))
 				&& Relics.has(player, HELD_POSITION) && WALKED.get(player).ready()) {
 				walkBack(player);
 			}

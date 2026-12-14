@@ -7,6 +7,7 @@ import com.civilcraft.items.ability.gather.Buffs;
 import com.civilcraft.items.ability.slayer.Gear;
 import com.civilcraft.items.ability.slayer.PlayerState;
 import com.civilcraft.stats.StatMap;
+import com.civilcraft.stats.Vitals;
 import com.civilcraft.stats.damage.Damage;
 import com.civilcraft.vfx.Displays;
 import com.civilcraft.vfx.Fx;
@@ -65,7 +66,7 @@ public final class Frames {
 				continue;
 			}
 			other.removeEffect(sick.getFirst().getEffect());
-			Damage.heal(other, other.getMaxHealth() * ABSOLVE_HEAL);
+			Damage.heal(other, Vitals.maxHp(other) * ABSOLVE_HEAL);
 			Fx.burst(level, Rite.chest(other), 0.9, Rite.PALE, 8, 14, "fleck");
 			Fx.ring(level, other.position(), 1.4, Rite.GOLD, 14, "ring_double");
 		}

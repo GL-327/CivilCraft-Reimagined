@@ -16,6 +16,7 @@ import com.civilcraft.vfx.Beam;
 import com.civilcraft.vfx.Sfx;
 import com.civilcraft.world.boss.Calls;
 import com.civilcraft.world.miscopy.Miscopies;
+import com.civilcraft.world.protect.Protection;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.IdentityHashMap;
@@ -172,9 +173,6 @@ public final class Tide {
 		for (LivingEntity enemy : held) {
 			boolean heavy = Mobs.isTyped(enemy) && !Miscopies.is(enemy);
 			enemy.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, ROOT_TICKS, heavy ? 1 : 9, false, false));
-			if (!heavy) {
-				enemy.addEffect(new MobEffectInstance(MobEffects.JUMP_BOOST, ROOT_TICKS, 128, false, false));
-			}
 			Sfx.burst(level, enemy.position().add(0, 0.1, 0), ParticleTypes.SPLASH, 12, 0.1);
 		}
 		Sfx.circle(level, at.add(0, 0.2, 0), MAUL_RADIUS, ParticleTypes.SPLASH, 36);
@@ -254,7 +252,7 @@ public final class Tide {
 					}
 					pos.set(centre.getX() + dx, centre.getY() + dy, centre.getZ() + dz);
 					BlockState state = level.getBlockState(pos);
-					if (state.is(Blocks.WATER)) {
+					if (state.is(Blocks.WATER) && !Protection.evaluate(Protection.Query.block(Protection.Action.BREAK, player, pos.immutable())).denied()) {
 						cleared.add(new Cleared(level, pos.immutable(), state));
 					}
 				}

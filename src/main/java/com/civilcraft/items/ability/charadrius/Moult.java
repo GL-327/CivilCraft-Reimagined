@@ -4,6 +4,7 @@ import com.civilcraft.core.Tasks;
 import com.civilcraft.items.AbilityUse;
 import com.civilcraft.items.ability.BowShots;
 import com.civilcraft.items.ability.slayer.Gear;
+import com.civilcraft.stats.Vitals;
 import com.civilcraft.stats.damage.Damage;
 import com.civilcraft.stats.damage.Hit;
 import com.civilcraft.vfx.Displays;
@@ -76,7 +77,7 @@ public final class Moult {
 			}
 			for (ServerPlayer friend : level.players()) {
 				if (friend.isAlive() && Gear.friendly(player, friend) && friend.distanceToSqr(pos) <= RADIUS * RADIUS) {
-					Damage.heal(friend, friend.getMaxHealth() * MEND);
+					Damage.heal(friend, Vitals.maxHp(friend) * MEND);
 				}
 			}
 		});

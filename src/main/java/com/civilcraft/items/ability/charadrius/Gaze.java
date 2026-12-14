@@ -3,6 +3,7 @@ package com.civilcraft.items.ability.charadrius;
 import com.civilcraft.core.Tasks;
 import com.civilcraft.items.AbilityUse;
 import com.civilcraft.items.ability.slayer.Gear;
+import com.civilcraft.stats.Vitals;
 import com.civilcraft.stats.damage.Damage;
 import com.civilcraft.stats.damage.DamageEvents;
 import com.civilcraft.vfx.Fx;
@@ -69,7 +70,7 @@ public final class Gaze {
 			}
 			ServerPlayer owner = Tasks.server().getPlayerList().getPlayer(mark.owner());
 			if (owner != null && owner.isAlive()) {
-				Damage.heal(owner, owner.getMaxHealth() * CARRIED_UP);
+				Damage.heal(owner, Vitals.maxHp(owner) * CARRIED_UP);
 			}
 			Fx.pillar(level, mob.position(), 6, 0.6, Rite.PALE, 24);
 			Fx.burst(level, Rite.chest(mob), 1.0, Rite.WHITE, 10, 24, "fleck");

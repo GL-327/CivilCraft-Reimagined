@@ -64,6 +64,9 @@ public final class SkillData {
 		xp.put(skill.id, SkillMath.total(level));
 		levels = null;
 		levelStats = null;
+		// A level taken away takes its perk with it.
+		chosen = null;
+		chosenSet = null;
 	}
 
 	/** What the levels alone give, all skills together. Treat as read-only. */
