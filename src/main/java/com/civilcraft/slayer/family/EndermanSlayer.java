@@ -283,8 +283,16 @@ public final class EndermanSlayer {
 				fight.cue(SoundEvents.ENDERMAN_STARE, 1.2f);
 				fight.face(target.position());
 			}
-			fight.after(windup - VANISH_TICKS, () -> vanish(who));
+			fight.after(windup - VANISH_TICKS, () -> {
+				if (who.isAlive()) {
+					vanish(who);
+				}
+			});
 			fight.mark(marker, () -> {
+				// A mirror broken before its blow falls does not land it.
+				if (!who.isAlive()) {
+					return;
+				}
 				reappear(who, spot, target.position());
 				fight.hit(marker, raw, 0.8, spot);
 			});

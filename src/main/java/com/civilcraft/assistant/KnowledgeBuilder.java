@@ -239,9 +239,9 @@ final class KnowledgeBuilder {
 		StringBuilder rings = new StringBuilder();
 		for (Danger.Ring ring : Danger.RINGS) {
 			rings.append(ring.name()).append(" starts ").append((int) ring.from()).append(" blocks from spawn, fidelity ").append(Danger.fidelity(ring.from()))
-				.append("%, mob levels ").append(ring.minLevel()).append(" to ").append(ring.maxLevel()).append(". ");
+				.append("%, mobs that form with nobody near are level ").append(ring.minLevel()).append(" to ").append(ring.maxLevel()).append(". ");
 		}
-		out.add(fact("Danger rings and fidelity", "Fidelity is how close the ground is to the original, 100% at the Capitol and falling with distance, and mobs get stronger and stranger. " + rings));
+		out.add(fact("Danger rings and fidelity", "Fidelity is how close the ground is to the original, 100% at the Capitol and falling with distance, and mobs get stronger and stranger. What forms near someone follows that person's file level, usually one to three times it. " + rings));
 		for (Season season : Season.values()) {
 			out.add(fact(season.title + " season", season.title + " raises " + season.stat.name().toLowerCase(Locale.ROOT).replace('_', ' ') + " by " + (int) season.fortune
 				+ " for everyone, and favours " + season.activity.displayName + ". Seasons last " + Config.get().seasonLengthDays + " days."));
