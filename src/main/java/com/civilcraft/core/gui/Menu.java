@@ -30,7 +30,7 @@ public abstract class Menu extends SimpleGui {
 	/** How long a button stays pushed in before what it does happens. Long enough to see, short enough not to wait for. */
 	private static final int PRESS_TICKS = 2;
 	/** Most letters of the menu before this one that the title shows. */
-	private static final int CRUMB = 10;
+	private static final int CRUMB = 12;
 
 	private final BitSet bare = new BitSet();
 	private final String title;

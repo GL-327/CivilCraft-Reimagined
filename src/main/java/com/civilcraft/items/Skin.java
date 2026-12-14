@@ -1,6 +1,7 @@
 package com.civilcraft.items;
 
 import com.civilcraft.core.Ids;
+import com.civilcraft.core.gui.Lore;
 import eu.pb4.polymer.common.api.PolymerCommonUtils;
 import eu.pb4.polymer.core.api.item.PolymerItem;
 import eu.pb4.polymer.resourcepack.api.PolymerResourcePackUtils;
@@ -42,6 +43,7 @@ final class Skin implements PolymerItem {
 
 	@Override
 	public void modifyBasePolymerItemStack(ItemStack out, ItemStack stack, PacketContext context, HolderLookup.Provider lookup) {
+		Lore.keepLines(out);
 		Look look = def.look();
 		boolean hasPack = PolymerResourcePackUtils.hasMainPack(context);
 		Motion motion = Motion.of(look.shownModel());

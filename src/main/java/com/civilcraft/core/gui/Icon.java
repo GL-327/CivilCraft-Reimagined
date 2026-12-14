@@ -161,6 +161,9 @@ public final class Icon {
 			}
 			stack.set(DataComponents.TOOLTIP_DISPLAY, display);
 		}
+		if (!lore.isEmpty()) {
+			Lore.keepLines(stack);
+		}
 		return stack;
 	}
 }

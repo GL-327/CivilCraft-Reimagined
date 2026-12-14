@@ -2,6 +2,7 @@ package com.civilcraft.minimap;
 
 import com.civilcraft.core.Tasks;
 import com.civilcraft.core.gui.Icon;
+import com.civilcraft.core.gui.Lore;
 import com.civilcraft.core.gui.MainMenu;
 import com.civilcraft.core.hud.Sidebar;
 import com.civilcraft.core.text.Txt;
@@ -103,6 +104,7 @@ public final class Minimap {
 			Txt.of("&cRed X &7= World Boss  &5Purple &7= Open Rift"),
 			Txt.of("&eYellow &7= Capitol   &aLime &7= Settlements"),
 			Txt.of("&bBlue &7= Waystones"))));
+		Lore.keepLines(map);
 		if (!player.getInventory().add(map)) {
 			player.drop(map, false, net.minecraft.util.Prediction.PREDICTED);
 		}

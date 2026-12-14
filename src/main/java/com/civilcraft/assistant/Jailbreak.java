@@ -408,7 +408,7 @@ public final class Jailbreak {
 		String id = type == EntityTypes.ENDER_DRAGON ? "dragon" : type == EntityTypes.WITHER ? "wither" : type == EntityTypes.WARDEN ? "warden"
 			: type == EntityTypes.ELDER_GUARDIAN ? "elder" : null;
 		if (id != null) {
-			for (ServerPlayer player : entity.level().getEntitiesOfClass(ServerPlayer.class, entity.getBoundingBox().inflate(SHARED_KILL))) {
+			for (ServerPlayer player : entity.level().getEntitiesOfClass(ServerPlayer.class, entity.getBoundingBox().inflate(SHARED_KILL), each -> !each.isSpectator())) {
 				done(player, id);
 			}
 			return;

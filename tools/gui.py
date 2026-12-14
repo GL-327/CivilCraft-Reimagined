@@ -52,7 +52,7 @@ TEAL = (63, 183, 168, 255)
 RED = (214, 88, 66, 255)
 PALE = (206, 212, 226, 255)
 MUTED = (128, 136, 156, 255)
-PLATE = (176, 182, 196, 255)
+PLATE = (142, 150, 170, 255)
 # The colour vanilla draws the word "Inventory" in. A plate of exactly this colour swallows it.
 LABEL_INK = (64, 64, 64, 255)
 
@@ -507,7 +507,7 @@ def lower_half(image, rows, tabs):
     else:
         # A pale plate, so the game's dark "Inventory" reads on a dark panel.
         rect(image, 6, top + 1, 62, top + 11, PLATE)
-        rect(image, 6, top + 11, 62, top + 11, MUTED)
+        rect(image, 6, top + 11, 62, top + 11, EDGE_DARK)
     for row in range(3):
         for column in range(9):
             if tabs and column == 0:
@@ -619,7 +619,7 @@ WINDOW_SCAN = (14, 16, 21, 255)
 def plate(image, x0, y0, x1, y1):
     """A pale strip behind a label the game draws in dark grey, so the grey reads on the dark panel."""
     rect(image, x0, y0, x1, y1, PLATE)
-    rect(image, x0, y1, x1, y1, MUTED)
+    rect(image, x0, y1, x1, y1, EDGE_DARK)
 
 
 def slot_well(image, slot, fill=WELL):

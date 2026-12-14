@@ -29,7 +29,7 @@ public final class ResearchLines {
 			return lines;
 		}
 		int filled = state.branchTotal <= 0 ? 0 : (int) Math.round((double) BAR * state.branchDone / state.branchTotal);
-		lines.add(trim(state.branchColour + trim(state.branchTitle, 9) + " &a" + "|".repeat(filled) + "&8" + "|".repeat(BAR - filled), MAX_WIDTH));
+		lines.add(trim(state.branchColour + trim(state.branchTitle, MAX_WIDTH - BAR - 1) + " &a" + "|".repeat(filled) + "&8" + "|".repeat(BAR - filled), MAX_WIDTH));
 		lines.add(trim((state.ready ? "&aReady &f" : "&7Next &f") + trim(state.nextName, 16), MAX_WIDTH));
 		List<String> missing = state.missing;
 		for (int i = 0; i < Math.min(NEEDS, missing.size()); i++) {

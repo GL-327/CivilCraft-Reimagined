@@ -7,6 +7,7 @@ import com.civilcraft.core.config.Config;
 import com.civilcraft.core.data.JsonStore;
 import com.civilcraft.core.text.Sys;
 import com.civilcraft.core.hud.Sidebar;
+import com.civilcraft.core.hud.ResearchLines;
 import com.civilcraft.core.text.Txt;
 import com.civilcraft.items.ability.signature.PrismBolt;
 import com.civilcraft.items.relic.Relics;
@@ -199,7 +200,12 @@ public final class Rifts {
 				break;
 			}
 		}
-		return Txt.of("&7" + Danger.ring(distance).name() + " &8| &7Fidelity " + fidelity + "%");
+		return Txt.of(zoneLine(Danger.ring(distance).name(), fidelity));
+	}
+
+	/** Has to fit the sidebar's {@link ResearchLines#MAX_WIDTH} letters with the longest ring name there is. */
+	static String zoneLine(String ring, int fidelity) {
+		return "&7Fidelity &f" + fidelity + "% &8" + ring.replace(" Lands", "");
 	}
 
 	public static List<Rift> active() {

@@ -16,6 +16,7 @@ import static com.civilcraft.stats.Stat.MINING_SPEED;
 import static com.civilcraft.stats.Stat.SPEED;
 import static com.civilcraft.stats.Stat.STRENGTH;
 
+import com.civilcraft.core.gui.Lore;
 import com.civilcraft.items.content.GearPerks;
 import com.civilcraft.items.content.GearPerks.Aura;
 import com.civilcraft.items.content.GearPerks.Strike;
@@ -281,6 +282,7 @@ public final class VanillaGear {
 			lines.addAll(extra.lines());
 		}
 		client.set(DataComponents.LORE, new ItemLore(lines));
+		Lore.keepLines(client);
 	}
 
 	private static void stylePlainVanilla(ItemStack original, ItemStack client) {
@@ -314,6 +316,7 @@ public final class VanillaGear {
 		}
 		lines.add(rarity.paint(rarity.label() + " " + plainCategory(original), true));
 		client.set(DataComponents.LORE, new ItemLore(lines));
+		Lore.keepLines(client);
 	}
 
 	private static void held(Mat mat, String piece, ItemKind kind, Stat perkStat, int perkAmount,

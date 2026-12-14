@@ -3,6 +3,9 @@ package com.civilcraft.core.gui;
 import com.civilcraft.core.text.Wrap;
 import java.util.ArrayList;
 import java.util.List;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.component.TooltipDisplay;
 
 /**
  * How tooltips in the menus are laid out, so they read the same everywhere: short lines, one muted colour for the
@@ -16,6 +19,17 @@ public final class Lore {
 	public static final String DOT = "\u25CF ";
 
 	private Lore() {
+	}
+
+	/**
+	 * Tells the client to leave a tooltip's lines as they are. It breaks every line at 170 pixels otherwise, about 28 letters,
+	 * and lines this mod has already wrapped come out with a stray word under each.
+	 */
+	public static void keepLines(ItemStack stack) {
+		TooltipDisplay display = stack.getOrDefault(DataComponents.TOOLTIP_DISPLAY, TooltipDisplay.DEFAULT);
+		if (display.splitLines()) {
+			stack.set(DataComponents.TOOLTIP_DISPLAY, new TooltipDisplay(false, display.hideTooltip(), display.hiddenComponents()));
+		}
 	}
 
 	/** {@code text} broken at spaces into lines of at most {@link #WIDTH}, each starting with {@code colour}. The text has no colour codes of its own. */
