@@ -261,12 +261,20 @@ public class TourTest implements FabricClientGameTest {
 					for (int i = 0; i < wide; i++) {
 						if (entity.entityTags().contains("rack" + i) && entity instanceof net.minecraft.world.entity.LivingEntity doll) {
 							doll.setItemSlot(EquipmentSlot.MAINHAND, i < part.size() ? CustomItems.stack(part.get(i), 1) : ItemStack.EMPTY);
+							doll.setItemSlot(EquipmentSlot.OFFHAND, i < part.size() ? CustomItems.stack(part.get(i), 1) : ItemStack.EMPTY);
 						}
 					}
 				}
 			});
 			context.waitTicks(12);
 			context.takeScreenshot(String.format(Locale.ROOT, "rack-%03d", from / wide));
+			if (from / wide < 37) {
+				// The hand made models, from the other side: the left hand has to be the mirror of the right.
+				server.runCommand(String.format(Locale.ROOT, "tp @a %.2f %.2f %.2f 0 2", (wide - 1) * 2.2 / 2, FLOOR - 0.6, -0.5));
+				context.waitTicks(4);
+				context.takeScreenshot(String.format(Locale.ROOT, "left-%03d", from / wide));
+				server.runCommand(String.format(Locale.ROOT, "tp @a %.2f %.2f %.2f 180 2", (wide - 1) * 2.2 / 2, FLOOR - 0.6, 16.5));
+			}
 			System.out.println("[rack] " + from / wide + " " + String.join(" ", part));
 		}
 		context.runOnClient(client -> {

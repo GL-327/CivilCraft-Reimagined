@@ -709,7 +709,17 @@ public class PlayProgressTest implements FabricClientGameTest {
 			PlayerStats.invalidate(player);
 			return PlayerStats.get(player, Stat.STRENGTH);
 		});
-		expect(damageB == bare[0], "research alone still adds no damage (" + damageB + ")");
+		// The node itself gives a stat, so the sword is judged against the same player with an empty hand.
+		double emptyB = onServer(server, player -> {
+			ItemStack held = player.getMainHandItem().copy();
+			player.setItemSlot(net.minecraft.world.entity.EquipmentSlot.MAINHAND, ItemStack.EMPTY);
+			PlayerStats.invalidate(player);
+			double strength = PlayerStats.get(player, Stat.STRENGTH);
+			player.setItemSlot(net.minecraft.world.entity.EquipmentSlot.MAINHAND, held);
+			PlayerStats.invalidate(player);
+			return strength;
+		});
+		expect(damageB == emptyB, "with research alone the sword still adds nothing (" + damageB + " holding it, " + emptyB + " without)");
 		openInventory(context, "gate-b-level");
 
 		// State C: both.
@@ -835,6 +845,9 @@ public class PlayProgressTest implements FabricClientGameTest {
 		dump(context, "research node after hand in");
 		close(context);
 
+		// The gate part unlocked the trunk on its way, so the tree starts over.
+		admin(server, "cca research reset Player0");
+		context.waitTicks(5);
 		// Unlock by the menu: give everything the first trunk node asks for, then shift click it.
 		String trunk = onServer(server, player -> {
 			ResearchNode first = ResearchTree.byBranch(com.civilcraft.research.ResearchBranch.TRUNK).getFirst();
