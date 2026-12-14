@@ -33,6 +33,8 @@ Items and money
 - A slayer contract paid nothing when its holder dropped out before the last blow. The pay waits on the board.
 - Picked up machines keep their tier, and minions keep their fuel.
 - Saplings from a felled tree were lost when the stump could not take them.
+- Field kit potions were lost when a run's recovery called the death off.
+- Loot that arrives a moment late no longer vanishes with a player who has just left, and the rest of a stack that only half fits is dropped at their feet.
 
 Fights and items
 - Full draws, the fourteen heals and the left hand holds (above).
@@ -43,6 +45,11 @@ Fights and items
 - `bossHealthMultiplier` did nothing for world bosses.
 - A Volatile Nemesis dies once before it dies, also when one hit takes it.
 - A mirror of the Riftwalker no longer strikes after it is broken.
+
+Saved files
+- A damaged position in a save file stopped the server from starting. The file is set aside and the server starts.
+- One player's unreadable record stopped the sidebar and the perks of everyone behind them. Only that part starts over and the old value is kept beside it.
+- A spawner of a kind that no longer exists stopped every spawner after it.
 
 The world
 - Looks on magma cubes, goats and vexes floated above the body.
@@ -110,6 +117,7 @@ Screens
 - The main island's Fold in the End was not seen. The other three hazards were.
 - At small windows the sidebar covers the end of long titles. At a normal window size it does not.
 - A Two-Shadow standing on the edge of the loaded world can lose its shadow.
+- Something sold while a sell order is open cannot be bought back until the server restarts, also when it did not count for the order.
 - Half of the last contractor's share is lost when they leave a run early and nobody is left. It reads like a penalty, so it stayed.
 - `defaultTraderCoins`, `listingFeeBps`, `minListingFee` and `salesTaxBps` in the market config are read by nothing. The auction house uses its own settings.
 - The End still has no sound pass, and the Voidwright's called platform has no model.
