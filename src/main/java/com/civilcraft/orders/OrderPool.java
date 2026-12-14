@@ -50,6 +50,7 @@ public final class OrderPool {
 		new Gather("gold", "Gold Ore", "Mine", "mining", 6, 8, 24, 1.3),
 		new Gather("quartz", "Quartz Ore", "Mine", "mining", 8, 24, 64, 1.2),
 		new Gather("diamond", "Diamond Ore", "Mine", "mining", 10, 3, 9, 1.6),
+		new Gather("elements", "Void Ore", "Mine", "mining", 12, 4, 12, 1.5),
 		new Gather("wheat", "Wheat", "Harvest", "farming", 1, 48, 160, 1.0),
 		new Gather("carrots", "Carrots", "Harvest", "farming", 1, 48, 160, 1.0),
 		new Gather("potatoes", "Potatoes", "Harvest", "farming", 1, 48, 160, 1.0),

@@ -26,7 +26,7 @@ public final class CapitolBuilder {
 	private record Palette(Block foundation, Block floorA, Block floorB, Block pillar, Block wall, Block roof, Block trim, Block glass) {
 	}
 
-	private record SeasonDecor(Block foliage, Block accent, Block light, Block carpet) {
+	record SeasonDecor(Block foliage, Block accent, Block light, Block carpet) {
 	}
 
 	private static final int RADIUS = 19;
@@ -64,7 +64,7 @@ public final class CapitolBuilder {
 			Blocks.QUARTZ_PILLAR, Blocks.STONE_BRICKS, Blocks.SPRUCE_PLANKS, Blocks.CHISELED_STONE_BRICKS, Blocks.STAINED_GLASS.white());
 	}
 
-	private static SeasonDecor decorFor(@org.jspecify.annotations.Nullable Season season) {
+	static SeasonDecor decorFor(@org.jspecify.annotations.Nullable Season season) {
 		Season s = season == null ? Season.BLOOMTIDE : season;
 		return switch (s) {
 			case BLOOMTIDE -> new SeasonDecor(Blocks.FLOWERING_AZALEA_LEAVES, Blocks.PINK_PETALS, Blocks.LANTERN, Blocks.CARPET.lime());
@@ -72,6 +72,19 @@ public final class CapitolBuilder {
 			case EMBERFALL -> new SeasonDecor(Blocks.MANGROVE_LEAVES, Blocks.JACK_O_LANTERN, Blocks.SHROOMLIGHT, Blocks.CARPET.orange());
 			case DEEPFROST -> new SeasonDecor(Blocks.SPRUCE_LEAVES, Blocks.BLUE_ICE, Blocks.SOUL_LANTERN, Blocks.CARPET.lightBlue());
 		};
+	}
+
+	/** Every block any season puts down, so a season can tell its own pieces from a player's. */
+	static java.util.Set<Block> decorBlocks() {
+		java.util.Set<Block> blocks = new java.util.HashSet<>();
+		for (Season season : Season.values()) {
+			SeasonDecor decor = decorFor(season);
+			blocks.add(decor.foliage());
+			blocks.add(decor.accent());
+			blocks.add(decor.light());
+			blocks.add(decor.carpet());
+		}
+		return blocks;
 	}
 
 	/** Builds the full Capitol Rotunda + 4 Wings at {@code center} and seats all Capitol NPCs & stations neatly inside. */

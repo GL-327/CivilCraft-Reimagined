@@ -558,7 +558,7 @@ def road() -> Canvas:
 
 
 def garden() -> Canvas:
-    W, D, H = 22, 46, 12
+    W, D, H = 21, 44, 12
     pal = {
         "gr": "grass_block",
         "qs": "smooth_quartz",
@@ -573,24 +573,24 @@ def garden() -> Canvas:
         for z in range(D):
             c.set(x, 0, z, "gr")
     # paths of quartz: a loop with a cross
-    for z in range(3, 43):
+    for z in range(3, 41):
         for x in (3, 4):
             c.set(x, 0, z, "qs")
-        for x in (17, 18):
+        for x in (16, 17):
             c.set(x, 0, z, "qs")
-    for x in range(3, 19):
-        for z in (3, 4, 41, 42):
+    for x in range(3, 18):
+        for z in (3, 4, 39, 40):
             c.set(x, 0, z, "qs")
-    for x in range(3, 19):
-        for z in (22, 23):
+    for x in range(3, 18):
+        for z in (21, 22):
             c.set(x, 0, z, "qs")
     # a round paved sitting place in the middle of the cross with a bench ring
     for x in range(W):
         for z in range(D):
-            d = math.hypot(x - 10.5, z - 22.5)
+            d = math.hypot(x - 10, z - 21.5)
             if d <= 3.6:
                 c.set(x, 0, z, "qs")
-            if 3.8 <= d <= 4.6 and not (abs(x - 10.5) < 1.6 or abs(z - 22.5) < 1.6):
+            if 3.8 <= d <= 4.6 and not (abs(x - 10) < 1.6 or abs(z - 21.5) < 1.6):
                 c.set(x, 1, z, "qsl")
 
     def tree(x, z, h):
@@ -606,17 +606,17 @@ def garden() -> Canvas:
                             continue
                         c.put(x + dx, yy, z + dz, "lv")
 
-    for (x, z, h) in ((8, 8, 6), (13, 9, 7), (8, 15, 5), (14, 16, 6), (7, 30, 6), (14, 31, 7), (9, 37, 5), (13, 38, 6)):
+    for (x, z, h) in ((8, 8, 6), (13, 9, 7), (8, 15, 5), (14, 16, 6), (7, 29, 6), (14, 30, 7), (9, 35, 5), (13, 36, 6)):
         tree(x, z, h)
     # hedges along the outer edge with gaps every so often, and lamps on posts at the corners of the loop
-    for z in range(6, 40):
+    for z in range(6, 38):
         if z % 7 not in (0, 1):
             c.set(0, 1, z, "lv")
             c.set(W - 1, 1, z, "lv")
-    for (x, z) in ((2, 2), (19, 2), (2, 43), (19, 43), (10, 12), (11, 33)):
+    for (x, z) in ((2, 2), (18, 2), (2, 41), (18, 41), (10, 12), (11, 31)):
         for y in range(1, 4):
             c.set(x, y, z, "fe")
         c.set(x, 4, z, "sl")
-    c.entrances = [[3, 1, 3], [18, 1, 42]]
+    c.entrances = [[3, 1, 3], [17, 1, 40]]
     c.break_runs()
     return c

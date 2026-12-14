@@ -110,7 +110,10 @@ public class CivilCraft implements ModInitializer {
 		com.civilcraft.minimap.Minimap.init();
 		com.civilcraft.automation.Minions.init();
 		com.civilcraft.automation.Spawners.init();
+		com.civilcraft.world.ore.VoidOres.init();
+		com.civilcraft.automation.drill.LaserDrills.init();
 		com.civilcraft.world.nether.Nether.init();
+		com.civilcraft.world.end.End.init();
 		// After Tunnel and Nether: their wild-roll hooks reset the profile, so these have to run last.
 		com.civilcraft.world.miscopy.Miscopies.init();
 		com.civilcraft.world.structure.Structures.init();

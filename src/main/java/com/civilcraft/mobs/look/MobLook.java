@@ -148,7 +148,7 @@ public final class MobLook {
 			wear(mob, EquipmentSlot.BODY, LookItems.worn(EquipmentSlot.BODY, look.wolf()));
 		}
 		if (look.shell() != null) {
-			LookShell.attach(mob, look.shell(), look.lift());
+			LookShell.attach(mob, look);
 		}
 	}
 

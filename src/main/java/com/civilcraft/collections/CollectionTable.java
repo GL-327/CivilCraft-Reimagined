@@ -45,6 +45,9 @@ public final class CollectionTable {
 		add("quartz", "Nether Quartz", MINING, STANDARD, Items.QUARTZ, "minecraft:quartz", "");
 		add("obsidian", "Obsidian", MINING, STANDARD, Items.OBSIDIAN, "minecraft:obsidian",
 			"2:enchanted_obsidian 4:set:deepdelver 5:colossus_pebble 6:set:colossus");
+		add("elements", "Void Ore", MINING, CREATURE, Items.AMETHYST_SHARD,
+			"raw_kerrite raw_sulphine raw_vantite raw_orrel raw_lumenite raw_marrowstone raw_quarkite raw_nullium",
+			"2:pure_kerrite 2:pure_sulphine 3:pure_vantite 3:pure_orrel 4:pure_lumenite 4:pure_marrowstone 5:pure_quarkite 5:pure_nullium 4:laser_drill");
 		// Farming
 		add("wheat", "Wheat", FARMING, BULK, Items.WHEAT, "minecraft:wheat",
 			"2:enchanted_wheat 3:furrow_hoe 4:seed_pouch 6:book:bumper_crop:4 7:garden_heart_overalls");

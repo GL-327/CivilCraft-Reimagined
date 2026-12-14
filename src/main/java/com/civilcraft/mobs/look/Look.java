@@ -20,34 +20,45 @@ import org.jspecify.annotations.Nullable;
  * @param wolf name of the wolf body sheet, or null
  * @param shell name of the shell model, or null
  * @param lift how far up the shell sits, in blocks at scale 1; the model reaches from -1 to 2 blocks about its anchor
+ * @param zoom how many pixels of the mob one pixel of the shell model stands for, so a ghast can wear a model of half its size
+ * @param size the slime size the shell was drawn for, or 0: a slime of another size gets the shell scaled to match
  */
-public record Look(@Nullable String suit, boolean head, @Nullable String wolf, @Nullable String shell, double lift) {
+public record Look(@Nullable String suit, boolean head, @Nullable String wolf, @Nullable String shell, double lift, double zoom, int size) {
 	/** A full suit of worn sheets. */
 	public static Look suit(String name) {
-		return new Look(name, false, null, null, 0);
+		return new Look(name, false, null, null, 0, 1, 0);
 	}
 
 	/** Armour for a wolf's body slot. */
 	public static Look wolf(String name) {
-		return new Look(null, false, name, null, 0);
+		return new Look(null, false, name, null, 0, 1, 0);
 	}
 
 	/** Display geometry only. */
 	public static Look shell(String name) {
-		return new Look(null, false, null, name, 0);
+		return new Look(null, false, null, name, 0, 1, 0);
 	}
 
 	/** The suit's helmet is replaced by a head model of the same name. */
 	public Look withHead() {
-		return new Look(suit, true, wolf, shell, lift);
+		return new Look(suit, true, wolf, shell, lift, zoom, size);
 	}
 
 	public Look withShell(String name) {
-		return new Look(suit, head, wolf, name, lift);
+		return new Look(suit, head, wolf, name, lift, zoom, size);
 	}
 
 	public Look raised(double blocks) {
-		return new Look(suit, head, wolf, shell, blocks);
+		return new Look(suit, head, wolf, shell, blocks, zoom, size);
+	}
+
+	public Look zoomed(double factor) {
+		return new Look(suit, head, wolf, shell, lift, factor, size);
+	}
+
+	/** The shell was drawn for a slime of this size. */
+	public Look forSize(int slimeSize) {
+		return new Look(suit, head, wolf, shell, lift, zoom, slimeSize);
 	}
 
 	/** Every resource this look needs, relative to {@code assets/civilcraft}. */

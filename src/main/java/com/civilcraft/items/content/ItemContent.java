@@ -26,6 +26,7 @@ public final class ItemContent {
 		BossGear.register();
 		SignatureGear.register();
 		Hpebm.register();
+		VoidOreGear.register();
 		ChaseGear.register();
 		MakeshiftGear.register();
 		HandmadeGear.register();
@@ -60,6 +61,7 @@ public final class ItemContent {
 		GroundworkGear.register();
 		WildDropGear.register();
 		NetherGear.register();
+		EndGear.register();
 		SurveyGear.register();
 		TideGear.register();
 		SunGear.register();

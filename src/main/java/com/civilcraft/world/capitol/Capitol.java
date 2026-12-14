@@ -22,7 +22,16 @@ public final class Capitol {
 		@Nullable BlockPos center;
 		/** True once the environment-adaptive Capitol building has been built. */
 		boolean built;
+		/** {@code designed} or {@code classic}. Null on a Capitol built before the designed one existed, which is classic. */
+		@Nullable String layout;
+		/** Where the designed site was laid: its spawn column and the height of its ground course. */
+		int siteX;
+		int siteZ;
+		int datum;
 	}
+
+	static final String DESIGNED = "designed";
+	static final String CLASSIC = "classic";
 
 	private static final JsonStore<State> STORE = JsonStore.open("capitol.json", State.class, State::new);
 
@@ -34,7 +43,9 @@ public final class Capitol {
 		CapitolCommand.init();
 		net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents.SERVER_STARTED.register(server ->
 			Tasks.every(1200, () -> {
-				if (STORE.get().built) {
+				if (STORE.get().built && isDesigned()) {
+					CapitolBuild.refreshSeason(server.overworld(), STORE.get().siteX, STORE.get().siteZ, STORE.get().datum);
+				} else if (STORE.get().built) {
 					CapitolBuilder.refreshSeason(server.overworld(), center());
 				}
 			}));
@@ -44,9 +55,33 @@ public final class Capitol {
 		return STORE.get().built;
 	}
 
+	/** The old rotunda was built. */
 	static void markBuilt() {
 		STORE.get().built = true;
+		STORE.get().layout = CLASSIC;
 		STORE.markDirty();
+	}
+
+	/** The designed site was built with its spawn in the column ({@code x}, {@code z}) and its ground course at {@code datum}. */
+	static void markBuilt(String layout, int x, int z, int datum) {
+		State state = STORE.get();
+		state.built = true;
+		state.layout = layout;
+		state.siteX = x;
+		state.siteZ = z;
+		state.datum = datum;
+		STORE.markDirty();
+	}
+
+	public static boolean isDesigned() {
+		State state = STORE.get();
+		return state.built && DESIGNED.equals(state.layout);
+	}
+
+	/** The block position of a spot of the designed site, from its place in the site frame. */
+	static BlockPos siteBlock(int x, int y, int z) {
+		State state = STORE.get();
+		return CapitolBuild.world(state.siteX, state.siteZ, state.datum, x, y, z);
 	}
 
 	public static BlockPos center() {

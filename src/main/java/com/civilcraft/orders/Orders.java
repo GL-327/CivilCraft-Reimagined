@@ -207,6 +207,11 @@ public final class Orders {
 		}
 	}
 
+	/** A gather the block-based targets cannot see, such as a void ore that wears a vanilla block. */
+	public static void gathered(ServerPlayer player, String key) {
+		progress(player, OrderKind.GATHER, key, 1, 0);
+	}
+
 	private static void progress(ServerPlayer player, OrderKind kind, String target, int amount, int copy) {
 		OrderBook book = book(player);
 		boolean changed = false;

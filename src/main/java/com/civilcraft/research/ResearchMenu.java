@@ -392,6 +392,9 @@ public final class ResearchMenu {
 			int[] slots = switch (nodes.size()) {
 				case 2 -> new int[] {12, 14};
 				case 3 -> new int[] {11, 13, 15};
+				case 5 -> new int[] {10, 11, 13, 15, 16};
+				case 6 -> new int[] {10, 11, 12, 14, 15, 16};
+				case 7 -> new int[] {10, 11, 12, 13, 14, 15, 16};
 				default -> new int[] {10, 12, 14, 16};
 			};
 			ResearchNode selected = ResearchTree.get(selectedNodeId);

@@ -39,7 +39,7 @@ PLACE = {
     "capitol_corner_post": ("level", [[-62, -52, 0], [56, -52, 0], [-62, 64, 0], [56, 64, 0]]),
     "capitol_boundary_run": ("level", BOUNDARY_NORTH_WEST + BOUNDARY_NORTH_EAST + BOUNDARY_SOUTH_WEST + BOUNDARY_SOUTH_EAST
                              + BOUNDARY_WEST + BOUNDARY_EAST),
-    "capitol_garden": ("level", [[35, 21, 0], [-56, 21, 2]]),
+    "capitol_garden": ("level", [[35, 22, 0], [-55, 22, 2]]),
     "capitol_road": ("skin", [[-3, dz, 0] for dz in (-56, -72, -88)] + [[-3, 71, 0]]
                      + [[dx, 6, 1] for dx in (-49, -65, -81)] + [[dx, 6, 1] for dx in (34, 50, 66)]),
 }
@@ -116,6 +116,8 @@ def site_block(name: str) -> dict:
         block["stations"] = stations
     if name == "capitol_forecourt":
         block["spawn"] = SPAWN
+        block["level"] = LEVEL_BOX
+        block["skirt"] = SKIRT
     if name in SEASON:
         block["season"] = SEASON[name]
     return block
@@ -257,3 +259,35 @@ if __name__ == "__main__":
     if sys.argv[1:] != ["plan"]:
         build_all()
     print(draw_plan())
+
+
+def overview() -> Path:
+    """One page to open first: the plan of the site, the hall and the other pieces."""
+    from PIL import Image
+
+    out = STRUCTURES / "renders" / "capitol_site"
+    plan = Image.open(out / "plan.png").convert("RGB")
+    plan.thumbnail((1500, 1500))
+    others = ["capitol_forecourt", "capitol_contract_office", "capitol_shop_row", "capitol_gatehouse", "capitol_garden",
+              "capitol_boundary_run", "capitol_corner_post", "capitol_road"]
+    hall = Image.open(STRUCTURES / "renders" / "capitol_hall" / "sheet.png").convert("RGB")
+    hall.thumbnail((1500, 1500))
+    thumbs = []
+    for name in others:
+        im = Image.open(STRUCTURES / "renders" / name / "sheet.png").convert("RGB")
+        im.thumbnail((500, 500))
+        thumbs.append(im)
+    width = plan.width + 1500
+    height = max(plan.height, hall.height + 1000 + 20)
+    page = Image.new("RGB", (width, height), (20, 20, 23))
+    page.paste(plan, (0, 0))
+    page.paste(hall, (plan.width, 0))
+    for i, im in enumerate(thumbs):
+        page.paste(im, (plan.width + (i % 3) * 500, hall.height + 10 + (i // 3) * 500))
+    path = out / "overview.png"
+    page.save(path)
+    return path
+
+
+if __name__ == "__main__" and sys.argv[1:] == ["overview"]:
+    print(overview())

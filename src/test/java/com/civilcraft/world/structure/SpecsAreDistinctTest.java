@@ -63,7 +63,8 @@ class SpecsAreDistinctTest {
 		int sites = 0;
 		for (Path path : files()) {
 			// A spec with a boss in it is an arena. A fight puts it down, so it is not a site to be found.
-			if (read(path).has("boss")) {
+			// The Capitol specs are laid by the Capitol command, so they are not wild sites either.
+			if (read(path).has("boss") || path.getFileName().toString().startsWith("capitol_")) {
 				continue;
 			}
 			sites++;

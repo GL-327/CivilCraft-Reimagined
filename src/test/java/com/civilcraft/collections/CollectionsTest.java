@@ -42,8 +42,8 @@ class CollectionsTest {
 
 	@Test
 	void thirtyThreeCollectionsWithTheCatalogLadders() {
-		assertEquals(33, CollectionTable.all().size());
-		assertEquals(9, CollectionTable.of(Skill.MINING).size());
+		assertEquals(34, CollectionTable.all().size());
+		assertEquals(10, CollectionTable.of(Skill.MINING).size());
 		assertEquals(7, CollectionTable.of(Skill.FARMING).size());
 		assertEquals(4, CollectionTable.of(Skill.FORAGING).size());
 		assertEquals(5, CollectionTable.of(Skill.FISHING).size());

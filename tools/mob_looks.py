@@ -57,10 +57,10 @@ def wolf(name):
     return wrap
 
 
-def shell(name, base='biped', lift=0):
+def shell(name, base='biped', lift=0, zoom=1):
     """Registers a shell. base picks the stand-in body for the preview. The function gets a Kit."""
     def wrap(paint):
-        SHELLS[name] = (paint, base, lift)
+        SHELLS[name] = (paint, base, lift, zoom)
         return paint
     return wrap
 
@@ -84,6 +84,41 @@ class Kit:
         lo = (min(x0, x1), min(y0, y1), min(z0, z1))
         hi = (max(x0, x1), max(y0, y1), max(z0, z1))
         self.boxes.append((lo, hi, colour(tone), glow, rot))
+        return self
+
+    def at(self, cx, cy, cz, sx, sy, sz, tone, glow=False, rot=None):
+        """A box by its middle and its sizes."""
+        return self.box(cx - sx / 2, cy - sy / 2, cz - sz / 2, cx + sx / 2, cy + sy / 2, cz + sz / 2, tone, glow, rot)
+
+    def cone(self, cx, y0, y1, cz, r0, r1, tone, steps=4, glow=False):
+        """A square taper, wide at y0 and narrow at y1, as stacked boxes; either end may be the wide one."""
+        for i in range(steps):
+            a, b = y0 + (y1 - y0) * i / steps, y0 + (y1 - y0) * (i + 1) / steps
+            r = r0 + (r1 - r0) * (i + 0.5) / steps
+            self.box(cx - r, min(a, b), cz - r, cx + r, max(a, b), cz + r, tone, glow)
+        return self
+
+    def spike(self, cx, cy, cz, length, width, tone, axis='y', sign=1, steps=3, glow=False):
+        """A thorn from a wide base at (cx, cy, cz) to a point, along an axis, as stacked boxes."""
+        for i in range(steps):
+            w = width * (1 - i / steps)
+            a, b = length * i / steps * sign, length * (i + 1) / steps * sign
+            lo, hi = min(a, b), max(a, b)
+            if axis == 'y':
+                self.box(cx - w / 2, cy + lo, cz - w / 2, cx + w / 2, cy + hi, cz + w / 2, tone, glow)
+            elif axis == 'z':
+                self.box(cx - w / 2, cy - w / 2, cz + lo, cx + w / 2, cy + w / 2, cz + hi, tone, glow)
+            else:
+                self.box(cx + lo, cy - w / 2, cz - w / 2, cx + hi, cy + w / 2, cz + w / 2, tone, glow)
+        return self
+
+    def ring(self, cy, radius, height, thick, tone, segs=8, glow=False, cx=0, cz=0):
+        """A ring of beams about the vertical axis."""
+        length = 2 * radius * math.tan(math.pi / segs) + thick
+        for i in range(segs):
+            a = 2 * math.pi * i / segs
+            x, z = cx + radius * math.cos(a), cz + radius * math.sin(a)
+            self.at(x, cy, z, thick, height, length, tone, glow, rot=('y', -math.degrees(a)))
         return self
 
     def mirrored(self, x0, y0, z0, x1, y1, z1, tone, glow=False, rot=None):
@@ -302,7 +337,7 @@ class WolfSuit(armor.Suit):
 
 
 def build_shell(name):
-    paint, base, lift = SHELLS[name]
+    paint, base, lift, zoom = SHELLS[name]
     kit = Kit(head=False, lift=lift)
     paint(kit)
     kit.check(name)
@@ -319,7 +354,7 @@ STAND = {
     'slime2': [(-8, 0, -8, 8, 16, 8)],
     'goat': [(-4, 10, -9, 4, 22, 9), (-3, 18, -15, 3, 28, -9), (-4, 0, -9, -2, 10, -7), (2, 0, -9, 4, 10, -7), (-4, 0, 7, -2, 10, 9), (2, 0, 7, 4, 10, 9)],
     'blaze': [(-4, 8, -4, 4, 16, 4), (-2, 16, -2, 2, 24, 2), (-8, 0, -1, 8, 6, 1)],
-    'ghast': [(-8, 16, -8, 8, 32, 8)],
+    'ghast': [(-32, 0, -32, 32, 64, 32)],
     'hoglin': [(-6, 8, -9, 6, 22, 9), (-5, 12, -17, 5, 22, -9), (-6, 0, -9, -3, 8, -5), (3, 0, -9, 6, 8, -5), (-6, 0, 5, -3, 8, 9), (3, 0, 5, 6, 8, 9)],
     'enderman': [(-4, 26, -4, 4, 34, 4), (-4, 14, -2, 4, 26, 2), (-1, 0, -1, 1, 14, 1), (-6, 14, -1, -4, 36, 1), (4, 14, -1, 6, 36, 1)],
     'golem': [(-9, 13, -6, 9, 29, 6), (-4, 29, -6, 4, 39, 2), (-13, 6, -3, -9, 31, 3), (9, 6, -3, 13, 31, 3), (-8, 0, -4, -2, 13, 4), (2, 0, -4, 8, 13, 4)],
@@ -344,8 +379,13 @@ def _stand_quads(kind):
     return out
 
 
-def _draw(quads, turns=(180, 142, 0), size=300, centre=(0, 18, 0), span=44):
+def _draw(quads, turns=(180, 142, 0), size=300, centre=None, span=None):
     import preview
+    if centre is None:
+        pts = np.concatenate([q[0] for q in quads])
+        lo, hi = pts.min(axis=0), pts.max(axis=0)
+        centre = tuple((lo + hi) / 2)
+        span = max(hi[1] - lo[1], hi[0] - lo[0], hi[2] - lo[2]) * 1.12
     keep = int(size * 0.62)
     both = Image.new('RGBA', (keep * len(turns), size), (0, 0, 0, 0))
     for n, turn in enumerate(turns):
@@ -367,8 +407,8 @@ def preview_wolf(s, image):
     return armor.flat_sheets(image, image, zoom=5).crop((0, 0, 64 * 5, 32 * 5))
 
 
-def preview_shell(kit, base, lift):
-    quads = _stand_quads(base) + kit.quads()
+def preview_shell(kit, base, zoom):
+    quads = _stand_quads(base) + kit.quads(scale=zoom)
     return _draw(quads)
 
 
@@ -392,7 +432,7 @@ def duplicates():
                 continue
             la = pa[..., :3].astype(float).mean(axis=2)[ma]
             lb = pb[..., :3].astype(float).mean(axis=2)[mb]
-            if (np.abs(la - lb) < 14).mean() > 0.9:
+            if (np.abs(la - lb) < 6).mean() > 0.9:
                 found.append((a, b, 'twin'))
     return found
 
@@ -423,7 +463,7 @@ def main():
         if want(name):
             kit, base = build_shell(name)
             if args.preview:
-                tiles.append(preview_shell(kit, base, SHELLS[name][2]))
+                tiles.append(preview_shell(kit, base, SHELLS[name][3]))
                 labels.append(name)
     print('%d suits, %d wolves, %d shells' % (len(SUITS), len(WOLVES), len(SHELLS)))
     if args.preview and tiles:

@@ -10,6 +10,7 @@ import java.util.Map;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.monster.cubemob.Slime;
 import net.minecraft.world.item.ItemDisplayContext;
 
 /**
@@ -25,27 +26,34 @@ final class LookShell {
 	private final Mob mob;
 	private final Scene scene;
 	private final ItemDisplayElement element;
-	private final double scale;
+	private final double base;
+	private final double zoom;
+	private final int size;
+	private double scale;
 	private final double lift;
 	private float lastYaw = Float.NaN;
 
-	private LookShell(Mob mob, String name, double lift) {
+	private LookShell(Mob mob, Look look) {
 		this.mob = mob;
-		this.scale = mob.getAttributeValue(Attributes.SCALE);
-		this.lift = lift;
+		this.base = mob.getAttributeValue(Attributes.SCALE) * look.zoom();
+		this.size = look.size();
+		this.zoom = look.zoom();
+		this.scale = sized();
+		this.lift = look.lift();
 		this.scene = Scene.on(mob).budget(SceneVfx.Kind.COSMETIC, 1);
-		this.element = scene.add(Displays.item(LookItems.shell(name), Xf.identity().scale(0.01f), ItemDisplayContext.FIXED));
+		this.element = scene.add(Displays.item(LookItems.shell(look.shell()), Xf.identity().scale(0.01f), ItemDisplayContext.FIXED));
 	}
 
-	static void attach(Mob mob, String name, double lift) {
+	static void attach(Mob mob, Look look) {
 		release(mob);
-		LookShell shell = new LookShell(mob, name, lift);
+		LookShell shell = new LookShell(mob, look);
 		ACTIVE.put(mob, shell);
 		shell.place(mob.yBodyRot, 0);
 		shell.scene.every(PERIOD, () -> {
 			if (mob.isRemoved()) {
 				release(mob);
-			} else if (Math.abs(Mth.wrapDegrees(mob.yBodyRot - shell.lastYaw)) > TURN_THRESHOLD) {
+			} else if (Math.abs(Mth.wrapDegrees(mob.yBodyRot - shell.lastYaw)) > TURN_THRESHOLD || shell.sized() != shell.scale) {
+				shell.scale = shell.sized();
 				shell.place(mob.yBodyRot, PERIOD);
 			}
 		});
@@ -66,6 +74,11 @@ final class LookShell {
 
 	static int count() {
 		return ACTIVE.size();
+	}
+
+	/** The shell's scale now: the mob's own, and for a slime the size it has against the size the shell was drawn for. */
+	private double sized() {
+		return size > 0 && mob instanceof Slime slime ? base * slime.getSize() / size : base;
 	}
 
 	private void place(float yaw, int ticks) {

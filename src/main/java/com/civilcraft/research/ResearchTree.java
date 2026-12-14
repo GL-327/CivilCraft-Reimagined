@@ -80,7 +80,7 @@ public final class ResearchTree {
 			List.of("mining_2"),
 			List.of(scan("seismic_pickaxe"), consume("refined_iron", 1), consume("enchanted_obsidian", 4)),
 			45_000, Stat.MINING_SPEED, 25,
-			"Faultmap Pick, Coring Drill, Seamwarden & Lampwright sets, Strata Stylus and Ancient Debris/Echo pattern gear"));
+			"Faultmap Pick, Coring Drill, Laser Drill, void ore refining, Seamwarden & Lampwright sets, Strata Stylus and Ancient Debris/Echo pattern gear"));
 
 		add(new ResearchNode("mining_4", "Sovereign Metallurgy", ResearchBranch.MINING, 4, Items.NETHERITE_INGOT,
 			"Mastery over experimental extraction gear and sovereign alloys.",
@@ -117,6 +117,28 @@ public final class ResearchTree {
 			List.of(consume("withered_heart", 2), consume("primal_ichor", 4), consume("refined_iron", 1)),
 			160_000, Stat.FEROCITY, 10,
 			"Signature & Chase gear, HPEBM Mk.IV-VI, Deep Copy/Directorate/Charadrius/Understudy/Reatom/Catalogue/Rift/Voidstone combat gear"));
+
+		// The End, after the Nether gear that combat_3 and combat_4 hold: three late nodes that ask for what the End sheds.
+		add(new ResearchNode("end_1", "Edge Survey", ResearchBranch.COMBAT, 5, Items.CHORUS_FRUIT,
+			"Survey the unpoured ground at the edge of the site and work what it holds: shards, pith and bolts.",
+			List.of("combat_4"),
+			List.of(scanEither("kiln_cleaver", "soulwick_staff"), consume("hollow_shard", 16), consume("chorus_pith", 16), consume("anchor_bolt", 4)),
+			220_000, Stat.HEALTH, 20,
+			"Anchorsteel, Chorusgrown set, Chorus Thorn, Seamfinder's Pick, Tether Line & Tether Flask"));
+
+		add(new ResearchNode("end_2", "Anchor Work", ResearchBranch.COMBAT, 6, Items.END_CRYSTAL,
+			"Work anchorsteel into the tools that hold things in place, and learn what calls the Voidwright.",
+			List.of("end_1"),
+			List.of(scan("chorus_thorn"), consume("anchorsteel", 4), consume("seam_glass", 4), consume("hollow_shard", 24)),
+			320_000, Stat.DEFENSE, 20,
+			"Voidcaller set, Hollow Lantern, Anchor Pike, Anchor Maul & Wright's Summons"));
+
+		add(new ResearchNode("end_3", "Plug Metallurgy", ResearchBranch.COMBAT, 7, Items.DRAGON_HEAD,
+			"Work the scales and the heart of the lid. Only the people who broke it can.",
+			List.of("end_2"),
+			List.of(scanEither("anchor_maul", "hollow_lantern"), consume("plug_scale", 3), consume("wrights_nail", 2), consume("anchorsteel", 8)),
+			600_000, Stat.STRENGTH, 15,
+			"Plugwarden set, Seal Breaker & Plug Seal"));
 
 		// ======================== 3. FARMING & FORESTRY BRANCH ========================
 		add(new ResearchNode("farming_1", "Cultivated Fields", ResearchBranch.FARMING, 1, Items.IRON_HOE,
@@ -289,7 +311,9 @@ public final class ResearchTree {
 
 		mapArmorSet("mining_3", "seamwarden", "lampwright");
 		mapPattern("mining_3", "ancient_debris", "echo");
-		map("mining_3", "faultmap_pick", "coring_drill", "strata_stylus");
+		map("mining_3", "faultmap_pick", "coring_drill", "strata_stylus", "laser_drill", "raw_kerrite", "raw_sulphine", "raw_vantite", "raw_orrel",
+			"raw_lumenite", "raw_marrowstone", "raw_quarkite", "raw_nullium", "pure_kerrite", "pure_sulphine", "pure_vantite", "pure_orrel",
+			"pure_lumenite", "pure_marrowstone", "pure_quarkite", "pure_nullium");
 
 		map("mining_4", "daniels_pickaxe");
 
@@ -306,6 +330,13 @@ public final class ResearchTree {
 		mapArmorSet("combat_3", "colossus", "division_plate", "redoubt", "vane", "crewseal");
 		map("combat_3", "galeshear_bow", "gale_staff", "cinderwake_greatsword", "drius_helm",
 			"hpebm_mk1", "hpebm_mk2", "hpebm_mk3");
+
+		mapArmorSet("end_1", "chorusgrown");
+		map("end_1", "anchorsteel", "chorus_thorn", "seamfinders_pick", "tether_line", "tether_flask");
+		mapArmorSet("end_2", "voidcaller");
+		map("end_2", "hollow_lantern", "anchor_pike", "anchor_maul", "wrights_summons");
+		mapArmorSet("end_3", "plugwarden");
+		map("end_3", "seal_breaker", "plug_seal");
 
 		map("combat_4", "hpebm_mk4", "hpebm_mk5", "ultra_overclocked_hpebm", "sovereign_edge", "abyssal_longbow",
 			"the_gavel", "harveys_stick", "ender_phase_helmet", "venomous_dagger", "voidwalkers_crown");

@@ -345,6 +345,10 @@ def hall() -> Canvas:
                 for dz in (-1, 0, 1):
                     if (dx, dz) != (0, 0):
                         setp(px + dx, 4, 8 + dz, "bb")
+        # a small ring over the door: the mark of the tower again, with a lit core
+        for (x, y, role) in ((8, 15, "cc"), (9, 15, "cc"), (7, 14, "cc"), (10, 14, "cc"), (7, 13, "cc"), (10, 13, "cc"),
+                             (8, 12, "cc"), (9, 12, "cc"), (8, 14, "sl"), (9, 14, "sl"), (8, 13, "sl"), (9, 13, "sl")):
+            setp(x, y, 10, role)
         # corner turrets, small, on the pavilion front corners
         for x0 in (0, 16):
             fillp(x0, 19, 10, x0 + 1, 21, 11, "qp")

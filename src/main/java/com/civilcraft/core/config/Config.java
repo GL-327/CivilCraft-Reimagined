@@ -100,6 +100,12 @@ public final class Config {
 	public double skillXpMultiplier = 1;
 	/** Dials for every boss fight (slayers, world bosses, sea creatures, sieges): raise or lower these before touching single bosses. */
 	public double bossHealthMultiplier = 1;
+	/** Whether the Laser Drill can be placed and runs. Off, placed drills keep their contents and wait. */
+	public boolean laserDrill = true;
+	/** How many Laser Drills one player may have placed at once. */
+	public int drillsPerPlayer = 3;
+	/** The most blocks all the Laser Drills together may cut in one server tick. */
+	public int drillBlocksPerTick = 6;
 	/** Whether an HPEBM beam held on a block breaks it, where the wielder may break blocks. */
 	public boolean beamsBreakBlocks = true;
 	/** Whether every player carries the menu compass in the ninth hotbar slot. A right click with it opens /cc. */
@@ -123,6 +129,8 @@ public final class Config {
 	public double netherHeatRate = 1;
 	/** Whether the ground of the Nether strikes at the players on it: vents, embers, wails, spores and static. */
 	public boolean netherHazards = true;
+	/** Whether the End pushes back: thinning, its hazards, stronger and marked mobs, the rebuilt dragon fight and the outer island finds. */
+	public boolean endUpdate = true;
 	/** Whether custom gear gives nothing, and its abilities stay quiet, until its research node is done and the skill level for its tier is reached. Admins and creative players are never held back. */
 	public boolean itemGates = true;
 	public double bossDamageMultiplier = 1;

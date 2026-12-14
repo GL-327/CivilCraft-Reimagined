@@ -2,7 +2,7 @@
 
 Last written 14 December 2026 at 02:40.
 
-The list is the Discord batch from 13 December 23:15 to 14 December 01:13. Nothing here is committed. Nothing has been seen in the game: a live server was running from `run/server` the whole time, so every compile went to `build-alt/` through `bash tools/check.sh` and no client was started.
+The list is the Discord batch from 13 December 23:15 to 14 December 01:13. Everything up to 03:05 is committed and pushed to `origin/port/26.4` (f9e3e6a). The owner's standing orders: commit and push after every update, and at 92% of the 5-hour usage window wait until just after it resets and then carry on. Nothing has been seen in the game: a live server was running from `run/server` the whole time, so every compile went to `build-alt/` through `bash tools/check.sh` and no client was started.
 
 ## Built, compiles, unit tests pass
 
@@ -28,9 +28,13 @@ The list is the Discord batch from 13 December 23:15 to 14 December 01:13. Nothi
 
 - Custom ores and the laser drill (`world/ore/`, `automation/drill/`, `tools/ores.py`, `tools/models_drill.py`). Started 02:50.
 
+- End update (`world/end/`, `items/content/EndGear.java`, `tools/models_end.py`). Started 03:15. Its design and its own progress are in `docs/end-update.md`. It builds in stages (the place, the dragon fight, progression, art) and may stop between stages: read that file and carry on with a fresh agent if it did.
+
 ## When the running work is done (owner's order at 03:00, before going to sleep)
 
 "once this is all done start a new chat using opus 5.5 high. have it check through the entire mod using haiku 5.5 subagents and some sonnet subagents playtesting too to find any and all bugs and errors in the mod. this is because im going to sleep and i want all bugs fixed."
+
+At 03:20 the owner went to sleep with: "dont ask me anything and i give you full permission to do ANYTHING ... just do whatever you think is best for the sake of the mods quality". So decide open questions yourself, write each decision down here with its reason, and never stop to ask. That permission is for this mod and this repo. It does not cover joining or stopping the owner's live server, or anything outside the project.
 
 So: run the checks under "Before any of it is called done", then start a new session (Opus 5.5, effort high, fresh context, this checkout) with a brief built from this file. It must look at the game with its own eyes: client game tests write pictures and the session reads the PNGs. Rules it must be given: check port 25565 before every compile or run, use `tools/check.sh` while a server is up, one game client at a time with no agent beside it, at most three subagents, no commit or push unless the owner said so, and write what is left into this file if usage runs low.
 

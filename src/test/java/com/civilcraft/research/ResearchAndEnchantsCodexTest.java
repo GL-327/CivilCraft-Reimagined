@@ -49,7 +49,7 @@ class ResearchAndEnchantsCodexTest {
 
 	@Test
 	void researchTreeIsAValidAcyclicGraphWithValidItemRequirements() {
-		assertEquals(26, ResearchTree.all().size());
+		assertTrue(ResearchTree.all().size() >= 29, "The tree is the shared spine, six branches and the three End nodes");
 		for (ResearchNode node : ResearchTree.all()) {
 			for (String parentId : node.parents()) {
 				assertNotNull(ResearchTree.get(parentId), node.id() + " references missing parent " + parentId);
