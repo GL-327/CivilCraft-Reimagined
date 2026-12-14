@@ -1,5 +1,6 @@
 package com.civilcraft.skills;
 
+import com.civilcraft.core.Ids;
 import com.civilcraft.core.Tasks;
 import com.civilcraft.core.hud.ActionBar;
 import com.civilcraft.core.text.Txt;
@@ -19,11 +20,13 @@ import java.util.Optional;
 import java.util.UUID;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.fabricmc.fabric.api.entity.event.v1.ServerPlayerEvents;
+import net.fabricmc.fabric.api.event.Event;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.player.UseBlockCallback;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
+import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -78,6 +81,7 @@ public final class PotionPerks {
 	};
 	private static final Map<UUID, BlockPos> TABLES = new HashMap<>();
 	private static final Map<UUID, List<ItemStack>> KEPT_POTIONS = new HashMap<>();
+	private static final Identifier DEATH_IS_CERTAIN = Ids.of("death_is_certain");
 	private static final Map<Item, String> INGREDIENT_HINTS = new HashMap<>();
 
 	private PotionPerks() {
@@ -187,7 +191,9 @@ public final class PotionPerks {
 				cloud.setDuration((int) (cloud.getDuration() * (1 + Perk.LINGERING_MASTERY.value() / 100)));
 			}
 		});
-		ServerLivingEntityEvents.ALLOW_DEATH.register((entity, source, amount) -> {
+		// After everything that may call the death off (a run's recovery, a relic, a rebuild): nothing is taken out for a death that does not happen.
+		ServerLivingEntityEvents.ALLOW_DEATH.addPhaseOrdering(Event.DEFAULT_PHASE, DEATH_IS_CERTAIN);
+		ServerLivingEntityEvents.ALLOW_DEATH.register(DEATH_IS_CERTAIN, (entity, source, amount) -> {
 			if (entity instanceof ServerPlayer player && Perks.has(player, Perk.FIELD_KIT)) {
 				keepPotions(player);
 			}
@@ -236,7 +242,7 @@ public final class PotionPerks {
 			}
 		}
 		if (!kept.isEmpty()) {
-			KEPT_POTIONS.put(player.getUUID(), kept);
+			KEPT_POTIONS.computeIfAbsent(player.getUUID(), id -> new ArrayList<>()).addAll(kept);
 		}
 	}
 

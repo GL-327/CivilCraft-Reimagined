@@ -115,7 +115,7 @@ public final class Spawners {
 			.prompt("Manage Spawner")
 			.dress((host, station) -> {
 				Placed p = byId(station.get("spawner"));
-				Kind kind = p == null ? Kind.ZOMBIE : Kind.valueOf(p.kind);
+				Kind kind = p == null ? Kind.ZOMBIE : kindOf(p);
 				Dressing.floatingItem(host, new ItemStack(kind.icon), 1.05);
 				Billboard label = Dressing.label(host, 1.85, labelLines(p));
 				host.every(40, () -> label.setLines(labelLines(byId(station.get("spawner")))));
@@ -204,7 +204,7 @@ public final class Spawners {
 			if (nearby >= MAX_NEARBY_MOBS) {
 				continue;
 			}
-			Kind kind = Kind.valueOf(p.kind);
+			Kind kind = kindOf(p);
 			double ox = (level.getRandom().nextDouble() - 0.5) * 6.0;
 			double oz = (level.getRandom().nextDouble() - 0.5) * 6.0;
 			Vec3 at = new Vec3(p.x + 0.5 + ox, p.y + 1.0, p.z + 0.5 + oz);
@@ -214,6 +214,16 @@ public final class Spawners {
 			mob.addTag("cc_spawner_" + p.id);
 			Sfx.burst(level, new Vec3(p.x + 0.5, p.y + 0.8, p.z + 0.5), ParticleTypes.FLAME, 6, 0.08);
 		}
+	}
+
+	/** The kind on file, or the first one when the file names a kind that is not there any more. */
+	private static Kind kindOf(Placed placed) {
+		for (Kind kind : Kind.values()) {
+			if (kind.name().equals(placed.kind)) {
+				return kind;
+			}
+		}
+		return Kind.values()[0];
 	}
 
 	private static @Nullable Placed byId(@Nullable String id) {
@@ -233,7 +243,7 @@ public final class Spawners {
 		if (p != null) {
 			STORE.get().spawners.remove(p);
 			STORE.markDirty();
-			Kind kind = Kind.valueOf(p.kind);
+			Kind kind = kindOf(p);
 			ItemStack item = Carried.item(kind.itemId, Math.clamp(p.tier, 1, MAX_TIER), 0);
 			if (!player.getInventory().add(item)) {
 				player.drop(item, false, net.minecraft.util.Prediction.PREDICTED);
@@ -254,7 +264,7 @@ public final class Spawners {
 		if (p == null) {
 			return List.of(Txt.of("&cMob Spawner"));
 		}
-		Kind k = Kind.valueOf(p.kind);
+		Kind k = kindOf(p);
 		return List.of(Txt.of("&c&l" + k.name + " " + Txt.roman(p.tier)), Txt.of("&7Spawns Lv " + MOB_LEVEL[Math.clamp(p.tier, 1, MAX_TIER)] + " &8| 60% Combat XP"));
 	}
 
@@ -263,14 +273,14 @@ public final class Spawners {
 		private final Station station;
 
 		SpawnerMenu(ServerPlayer player, Placed placed, Station station) {
-			super(player, "&8" + Kind.valueOf(placed.kind).name + " " + Txt.roman(placed.tier), 3);
+			super(player, "&8" + kindOf(placed).name + " " + Txt.roman(placed.tier), 3);
 			this.placed = placed;
 			this.station = station;
 		}
 
 		@Override
 		protected void draw() {
-			Kind kind = Kind.valueOf(placed.kind);
+			Kind kind = kindOf(placed);
 			int tier = Math.clamp(placed.tier, 1, MAX_TIER);
 			set(11, Icon.of(kind.icon).name("&c&l" + kind.name + " " + Txt.roman(tier))
 				.lore("&7Mob Level: &fLv " + MOB_LEVEL[tier],

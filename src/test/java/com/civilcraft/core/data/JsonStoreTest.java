@@ -135,4 +135,14 @@ class JsonStoreTest {
 		assertEquals(Identifier.parse("civilcraft:coin"), back.item);
 		assertEquals(ResourceKey.create(Registries.DIMENSION, Identifier.parse("minecraft:the_nether")), back.level);
 	}
+
+	/** Good JSON with a damaged position in it used to stop the server from starting. */
+	@Test
+	void aDamagedValueIsSetAsideLikeABrokenFile() throws IOException {
+		Files.writeString(dir.resolve("world.json"), "{\"pos\": \"12 north 4\"}");
+		JsonStore<World> loaded = new JsonStore<>("world.json", World.class, World::new);
+		loaded.load(dir);
+		assertEquals(new BlockPos(1, -64, 300), loaded.get().pos);
+		assertTrue(files().get(0).startsWith("world.json.broken-"), files().toString());
+	}
 }

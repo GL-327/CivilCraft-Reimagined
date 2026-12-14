@@ -124,7 +124,7 @@ public final class Minions {
 			.prompt("Manage Minion")
 			.dress((host, station) -> {
 				Placed p = byId(station.get("minion"));
-				Kind kind = p == null ? Kind.MINING : Kind.valueOf(p.kind);
+				Kind kind = p == null ? Kind.MINING : kindOf(p);
 				com.civilcraft.world.station.Dressing.floatingItem(host, new ItemStack(kind.icon), 1.05);
 				Billboard label = com.civilcraft.world.station.Dressing.label(host, 1.85, labelLines(p));
 				host.every(40, () -> {
@@ -201,6 +201,16 @@ public final class Minions {
 		return Math.min(8, 4 + PlayerLevels.level(player) / 10);
 	}
 
+	/** The kind on file, or the first one when the file names a kind that is not there any more. */
+	private static Kind kindOf(Placed placed) {
+		for (Kind kind : Kind.values()) {
+			if (kind.name().equals(placed.kind)) {
+				return kind;
+			}
+		}
+		return Kind.values()[0];
+	}
+
 	public static @Nullable Placed byId(@Nullable String id) {
 		if (id == null) {
 			return null;
@@ -219,7 +229,7 @@ public final class Minions {
 			p.lastCalcMs = nowMs;
 			return;
 		}
-		Kind kind = Kind.valueOf(p.kind);
+		Kind kind = kindOf(p);
 		int tier = Math.clamp(p.tier, 1, MAX_TIER);
 		int cap = STORAGE_CAP[tier];
 		int currentTotal = p.stored.values().stream().mapToInt(Integer::intValue).sum();
@@ -283,7 +293,7 @@ public final class Minions {
 			p.stored.clear();
 			STORE.get().minions.remove(p);
 			STORE.markDirty();
-			Kind kind = Kind.valueOf(p.kind);
+			Kind kind = kindOf(p);
 			ItemStack item = Carried.item(kind.itemId, Math.clamp(p.tier, 1, MAX_TIER), p.fuelUntilMs - System.currentTimeMillis());
 			if (!player.getInventory().add(item)) {
 				player.drop(item, false, net.minecraft.util.Prediction.PREDICTED);
@@ -293,7 +303,7 @@ public final class Minions {
 
 	private static void claimAll(ServerPlayer player, Placed p) {
 		catchUp(p, System.currentTimeMillis());
-		Kind kind = Kind.valueOf(p.kind);
+		Kind kind = kindOf(p);
 		int itemsGiven = 0;
 		for (String id : new ArrayList<>(p.stored.keySet())) {
 			int count = p.stored.getOrDefault(id, 0);
@@ -337,7 +347,7 @@ public final class Minions {
 		if (p == null) {
 			return List.of(Txt.of("&7Minion"));
 		}
-		Kind k = Kind.valueOf(p.kind);
+		Kind k = kindOf(p);
 		boolean fueled = p.fuelUntilMs > System.currentTimeMillis();
 		return List.of(
 			Txt.of("&a&l" + k.name + " " + Txt.roman(p.tier)),
@@ -349,7 +359,7 @@ public final class Minions {
 		private final Station station;
 
 		MinionMenu(ServerPlayer player, Placed placed, Station station) {
-			super(player, "&8" + Kind.valueOf(placed.kind).name + " " + Txt.roman(placed.tier), 4);
+			super(player, "&8" + kindOf(placed).name + " " + Txt.roman(placed.tier), 4);
 			this.placed = placed;
 			this.station = station;
 		}
@@ -357,7 +367,7 @@ public final class Minions {
 		@Override
 		protected void draw() {
 			catchUp(placed, System.currentTimeMillis());
-			Kind kind = Kind.valueOf(placed.kind);
+			Kind kind = kindOf(placed);
 			int tier = Math.clamp(placed.tier, 1, MAX_TIER);
 			int storedCount = placed.stored.values().stream().mapToInt(Integer::intValue).sum();
 			long fuelLeftMin = Math.max(0, (placed.fuelUntilMs - System.currentTimeMillis()) / 60_000L);

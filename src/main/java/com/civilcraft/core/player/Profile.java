@@ -1,5 +1,6 @@
 package com.civilcraft.core.player;
 
+import com.civilcraft.CivilCraft;
 import com.civilcraft.core.data.Json;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
@@ -46,7 +47,13 @@ public final class Profile {
 		Object value = parsed.get(key);
 		if (value == null) {
 			JsonElement saved = raw.get(key.name);
-			value = saved == null || saved.isJsonNull() ? null : Json.GSON.fromJson(saved, key.type);
+			try {
+				value = saved == null || saved.isJsonNull() ? null : Json.GSON.fromJson(saved, key.type);
+			} catch (RuntimeException e) {
+				// One part that cannot be read must not take the sidebar and the perks of everyone else with it. It is kept beside the new one.
+				CivilCraft.LOGGER.error("The {} part of a player's file cannot be read and starts over: {}", key.name, saved, e);
+				raw.add(key.name + "_unreadable", saved);
+			}
 			if (value == null) {
 				value = key.fresh.get();
 				dirty = true;

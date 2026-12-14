@@ -1,7 +1,6 @@
 package com.civilcraft.core.data;
 
 import com.civilcraft.CivilCraft;
-import com.google.gson.JsonParseException;
 import java.io.IOException;
 import java.io.Reader;
 import java.nio.charset.StandardCharsets;
@@ -135,7 +134,8 @@ public final class JsonStore<T> {
 		if (Files.exists(file)) {
 			try (Reader reader = Files.newBufferedReader(file, StandardCharsets.UTF_8)) {
 				value = Json.GSON.fromJson(reader, type);
-			} catch (JsonParseException e) {
+			} catch (RuntimeException e) {
+				// Not only bad JSON: a damaged position or name inside good JSON throws something else.
 				CivilCraft.LOGGER.error("{} is corrupt: {}", file, e.getMessage());
 			} catch (IOException e) {
 				throw new IllegalStateException("Could not read " + file, e);

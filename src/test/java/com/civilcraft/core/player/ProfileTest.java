@@ -106,4 +106,16 @@ class ProfileTest {
 		assertThrows(IllegalArgumentException.class, () -> ProfileKey.of("_hidden", Wallet.class, Wallet::new));
 		assertThrows(IllegalStateException.class, () -> ProfileKey.of("test_wallet", Wallet.class, Wallet::new));
 	}
+
+	/** One unreadable part starts over, the rest of the file is untouched and the old value is kept beside it. */
+	@Test
+	void anUnreadablePartDoesNotTakeTheRestWithIt() throws IOException {
+		Path file = dir.resolve("p.json");
+		Files.writeString(file, "{\"test_wallet\": 5, \"test_skills\": {\"level\": 7}}");
+		Profile profile = Profile.read(id, file);
+		assertEquals(25, profile.get(WALLET).coins);
+		assertEquals(7, profile.get(SKILLS).level);
+		profile.write(file);
+		assertTrue(Files.readString(file).contains("test_wallet_unreadable"));
+	}
 }
