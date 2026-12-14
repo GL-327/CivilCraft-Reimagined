@@ -40,7 +40,8 @@
 			"com.civilcraft.test.CopiesTest",
 			"com.civilcraft.test.TunnelRunTest",
 			"com.civilcraft.test.HudTest",
-			"com.civilcraft.test.AnimsTest"
+			"com.civilcraft.test.AnimsTest",
+			"com.civilcraft.test.PlayProgressTest"
 		]
 	},
 	"depends": {

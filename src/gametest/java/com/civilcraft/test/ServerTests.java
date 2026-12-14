@@ -54,6 +54,26 @@ public class ServerTests {
 		helper.succeed();
 	}
 
+	/** Hitting a monster with a sword and killing it both count towards that kind of weapon. */
+	@GameTest
+	public void aKillGivesWeaponMastery(GameTestHelper helper) {
+		ServerPlayer player = player(helper, "test-mastery");
+		player.setPos(helper.absoluteVec(new net.minecraft.world.phys.Vec3(1, 1, 1)));
+		player.setItemSlot(net.minecraft.world.entity.EquipmentSlot.MAINHAND, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.IRON_SWORD));
+		var zombie = helper.spawn(net.minecraft.world.entity.EntityTypes.ZOMBIE, new BlockPos(2, 1, 2));
+		zombie.setTarget(player);
+		var type = com.civilcraft.items.mastery.WeaponType.of(player.getMainHandItem());
+		helper.assertTrue(type != null, "An iron sword has no weapon type");
+		Damage.deal(zombie, player, com.civilcraft.stats.damage.Hit.melee(20).ignoringIFrames());
+		double afterHit = com.civilcraft.items.mastery.Mastery.xp(player, type);
+		helper.assertTrue(afterHit > 0, "A hit gave no mastery");
+		Damage.deal(zombie, player, com.civilcraft.stats.damage.Hit.melee(100_000).ignoringIFrames());
+		helper.assertTrue(!zombie.isAlive(), "The zombie lives");
+		double afterKill = com.civilcraft.items.mastery.Mastery.xp(player, type);
+		helper.assertTrue(afterKill > afterHit + 1, "The kill only moved mastery from " + afterHit + " to " + afterKill);
+		helper.succeed();
+	}
+
 	/** A mob saved with its chunk finds its type again when the server starts, even if nothing of its kind has been used yet. */
 	@GameTest
 	public void everyMobTypeIsDefinedAtStart(GameTestHelper helper) {

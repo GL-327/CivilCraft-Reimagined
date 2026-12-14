@@ -16,6 +16,7 @@ import com.civilcraft.economy.Coins;
 import com.civilcraft.economy.Reason;
 import com.civilcraft.items.CustomItem;
 import com.civilcraft.items.CustomItems;
+import com.civilcraft.items.Equipment;
 import com.civilcraft.items.Gates;
 import com.civilcraft.items.Recipe;
 import com.civilcraft.items.TableCrafting;
@@ -101,6 +102,7 @@ public final class Research {
 					TableCrafting.syncRecipeBook(online);
 					ResearchPerks.syncShop(online);
 					PlayerStats.invalidate(online);
+					Equipment.retell(online);
 					// A teammate may have researched a node this player was handing in towards.
 					HandIns.settle(online);
 				}
@@ -420,6 +422,7 @@ public final class Research {
 		data(player).unlocked.add(node.id());
 		Profiles.of(player).markDirty();
 		PlayerStats.invalidate(player);
+		Equipment.retell(player);
 		TableCrafting.syncRecipeBook(player);
 		share(player);
 		// Anything still on file for this node was not needed, so it goes back.
@@ -530,6 +533,7 @@ public final class Research {
 			ResearchTree.all().forEach(n -> d.unlocked.add(n.id()));
 			ResearchPerks.all().forEach(perk -> d.perks.add(perk.id()));
 			PlayerStats.invalidate(target);
+			Equipment.retell(target);
 			Profiles.of(target).markDirty();
 			TableCrafting.syncRecipeBook(target);
 			source.sendSuccess(() -> Txt.of("&aUnlocked all " + d.unlocked.size() + " Research Tree nodes for &f" + target.getPlainTextName() + "&a."), true);
@@ -561,6 +565,7 @@ public final class Research {
 		data(target).unlocked.clear();
 		data(target).perks.clear();
 		PlayerStats.invalidate(target);
+		Equipment.retell(target);
 		Profiles.of(target).markDirty();
 		TableCrafting.syncRecipeBook(target);
 		source.sendSuccess(() -> Txt.of("&eReset Research Tree for &f" + target.getPlainTextName() + "&e."), true);

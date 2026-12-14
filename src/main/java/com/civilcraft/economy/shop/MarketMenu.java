@@ -119,7 +119,7 @@ public final class MarketMenu extends Menu {
 			}
 		}
 		long open = goods.stream().filter(e -> e.sold() && ItemDiscovery.lock(player, e.id()) == null).count();
-		return List.of("&7" + storeBlurb(shelf), "&7" + goods.size() + " goods &8| &a" + open + " &7open to buy", "", "&aClick to trade");
+		return List.of("&7" + storeBlurb(shelf), "&7" + goods.size() + (goods.size() == 1 ? " good" : " goods") + " &8| &a" + open + " &7open to buy", "", "&aClick to trade");
 	}
 
 	private static String storeBlurb(Category shelf) {

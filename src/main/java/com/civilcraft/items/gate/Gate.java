@@ -7,6 +7,7 @@ import com.civilcraft.core.config.Config;
 import com.civilcraft.core.text.Txt;
 import com.civilcraft.items.CustomItem;
 import com.civilcraft.items.CustomItems;
+import com.civilcraft.items.Equipment;
 import com.civilcraft.items.ItemKind;
 import com.civilcraft.research.Research;
 import com.civilcraft.research.ResearchNode;
@@ -67,6 +68,8 @@ public final class Gate {
 	}
 
 	public static void init() {
+		// What an item still asks for is written on it, so a level that clears some has to reach the pack.
+		Skills.LEVEL_UP.register((player, skill, from, to) -> Equipment.retell(player));
 		ServerPlayerEvents.LEAVE.register(player -> TOLD.remove(player.getUUID()));
 		ServerLifecycleEvents.SERVER_STOPPED.register(server -> TOLD.clear());
 	}

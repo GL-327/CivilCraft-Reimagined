@@ -4,7 +4,9 @@ import com.civilcraft.core.Tasks;
 import com.civilcraft.items.gate.Gate;
 import com.civilcraft.stats.PlayerStats;
 import com.civilcraft.stats.StatMap;
+import java.util.ArrayList;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Set;
 import java.util.UUID;
 import java.util.function.Function;
@@ -16,7 +18,7 @@ import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.ItemStack;
 
 /** Feeds what a player holds and wears, and active set bonuses, into their stats. */
-final class Equipment {
+public final class Equipment {
 	static final EquipmentSlot[] SLOTS = {EquipmentSlot.MAINHAND, EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET};
 
 	private static final Set<UUID> RESYNC = new HashSet<>();
@@ -102,10 +104,7 @@ final class Equipment {
 		Gate.tellIfBlocked(player, current);
 		if (isSetPiece(previous) || isSetPiece(current)) {
 			// Tooltips show how many pieces the viewer wears, so the ones already in the inventory need sending again.
-			if (RESYNC.isEmpty()) {
-				Tasks.later(1, Equipment::resync);
-			}
-			RESYNC.add(player.getUUID());
+			retell(player);
 		}
 	}
 
@@ -114,13 +113,29 @@ final class Equipment {
 		return item != null && item.set() != null;
 	}
 
+	/** Sends a player's pack again a tick later, for when something their tooltips say has changed and no item did. */
+	public static void retell(ServerPlayer player) {
+		if (RESYNC.isEmpty()) {
+			Tasks.later(1, Equipment::resync);
+		}
+		RESYNC.add(player.getUUID());
+	}
+
 	private static void resync() {
+		List<UUID> waiting = new ArrayList<>();
 		for (UUID id : RESYNC) {
 			ServerPlayer player = Tasks.server().getPlayerList().getPlayer(id);
-			if (player != null && player.containerMenu == player.inventoryMenu) {
+			if (player != null && player.containerMenu != player.inventoryMenu) {
+				// A menu is in the way, such as the research screen that set this off. Asked again until it is closed.
+				waiting.add(id);
+			} else if (player != null) {
 				player.inventoryMenu.sendAllDataToRemote();
 			}
 		}
 		RESYNC.clear();
+		if (!waiting.isEmpty()) {
+			RESYNC.addAll(waiting);
+			Tasks.later(10, Equipment::resync);
+		}
 	}
 }

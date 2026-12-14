@@ -263,7 +263,7 @@ public final class Selling {
 		}
 		Line only = sale.lines().size() == 1 ? sale.lines().get(0) : null;
 		String what = only != null ? Txt.num(only.count()) + " " + name(only.id()) : Txt.num(sale.items()) + " items";
-		Txt.send(player, "&aSold &f" + what + " &afor &6" + Txt.num(sale.gross()) + " &acoins"
+		Txt.send(player, "&aSold &f" + what + " &afor &6" + Txt.num(sale.gross()) + (sale.gross() == 1 ? " &acoin" : " &acoins")
 			+ (sale.tax() > 0 ? " &8(" + Txt.num(sale.tax()) + " tax)" : "") + "&a.");
 		Sfx.playTo(player, SoundEvents.EXPERIENCE_ORB_PICKUP, 0.6f, 1.3f);
 	}

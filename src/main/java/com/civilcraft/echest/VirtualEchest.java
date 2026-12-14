@@ -262,7 +262,7 @@ public final class VirtualEchest {
 					});
 				} else {
 					set(i, Icon.gui("locked").name("&8Page " + (i + 1) + " (Locked)")
-						.lore(own ? "&7Unlock Page " + data.unlockedPages + " first." : "&7The owner has not unlocked it."));
+						.lore(own ? "&7Unlock Page " + (data.unlockedPages + 1) + " first." : "&7The owner has not unlocked it."));
 				}
 			}
 			// Rows 1..5 (slots 9..53): Real interactive storage slots
