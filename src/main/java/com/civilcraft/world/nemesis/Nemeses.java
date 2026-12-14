@@ -623,7 +623,7 @@ public final class Nemeses {
 
 	/** Volatile survives its first death with 30% HP. */
 	private static boolean survivesOnce(LivingEntity entity, DamageSource source, float amount) {
-		if (entity instanceof Mob mob && has(mob, Trait.VOLATILE) && FIRST_HIT.contains(mob.getUUID()) && !SPENT.contains(mob.getUUID())) {
+		if (entity instanceof Mob mob && has(mob, Trait.VOLATILE) && !SPENT.contains(mob.getUUID())) {
 			SPENT.add(mob.getUUID());
 			mob.setHealth(mob.getMaxHealth() * 0.3f);
 			return false;

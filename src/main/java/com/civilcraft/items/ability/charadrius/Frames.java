@@ -57,7 +57,7 @@ public final class Frames {
 		}
 		ServerLevel level = player.level();
 		for (ServerPlayer other : level.players()) {
-			if (!other.isAlive() || other.isSpectator() || other.distanceTo(player) > ABSOLVE_RANGE) {
+			if (!Gear.friendly(player, other) || !other.isAlive() || other.distanceTo(player) > ABSOLVE_RANGE) {
 				continue;
 			}
 			List<MobEffectInstance> sick = Lancet.sicknesses(other);

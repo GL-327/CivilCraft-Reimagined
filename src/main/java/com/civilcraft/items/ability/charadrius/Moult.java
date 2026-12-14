@@ -75,7 +75,7 @@ public final class Moult {
 				Damage.deal(enemy, player, Hit.ability(base, 0).ignoringIFrames());
 			}
 			for (ServerPlayer friend : level.players()) {
-				if (friend.isAlive() && friend.distanceToSqr(pos) <= RADIUS * RADIUS) {
+				if (friend.isAlive() && Gear.friendly(player, friend) && friend.distanceToSqr(pos) <= RADIUS * RADIUS) {
 					Damage.heal(friend, friend.getMaxHealth() * MEND);
 				}
 			}

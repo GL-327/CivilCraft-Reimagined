@@ -4,6 +4,7 @@ import static com.civilcraft.stats.Stat.DEFENSE;
 
 import com.civilcraft.core.Tasks;
 import com.civilcraft.items.ability.gather.Buffs;
+import com.civilcraft.items.ability.slayer.Gear;
 import com.civilcraft.items.ability.slayer.PlayerState;
 import com.civilcraft.items.relic.Relics;
 import com.civilcraft.stats.StatMap;
@@ -60,7 +61,7 @@ public final class Gifts {
 			}
 			if (beat % (NOTE_EVERY * 2) == 0 && Relics.has(player, NOTE)) {
 				for (ServerPlayer other : player.level().players()) {
-					if (other != player && other.isAlive() && other.distanceTo(player) <= NOTE_RANGE
+					if (other != player && other.isAlive() && Gear.friendly(player, other) && other.distanceTo(player) <= NOTE_RANGE
 						&& other.getHealth() < other.getMaxHealth() * NOTE_BELOW) {
 						Damage.heal(other, other.getMaxHealth() * NOTE_HEAL);
 						Fx.burst(player.level(), Care.chest(other), 0.8, Care.PINK, 4, 16, "mote");

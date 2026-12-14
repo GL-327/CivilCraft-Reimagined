@@ -68,7 +68,7 @@ public final class Lancet {
 		ServerPlayer best = null;
 		int most = 0;
 		for (ServerPlayer other : caster.level().players()) {
-			if (other.isAlive() && !other.isSpectator() && other.distanceTo(caster) <= DONOR_RANGE && weight(other) > most) {
+			if (other.isAlive() && Gear.friendly(caster, other) && other.distanceTo(caster) <= DONOR_RANGE && weight(other) > most) {
 				best = other;
 				most = weight(other);
 			}
@@ -97,7 +97,7 @@ public final class Lancet {
 		Fx.orb(level, Rite.chest(donor), 0.5, Rite.SICK, WIND);
 		Sfx.play(level, donor.position(), SoundEvents.AMETHYST_BLOCK_RESONATE, 1.0f, 0.6f);
 		Tasks.later(WIND, () -> {
-			if (donor.isRemoved()) {
+			if (donor.isRemoved() || !enemy.isAlive()) {
 				return;
 			}
 			for (MobEffectInstance effect : taken) {

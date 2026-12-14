@@ -31,6 +31,7 @@ import com.civilcraft.world.tunnel.Depth;
 import com.civilcraft.world.tunnel.Tunnel;
 import eu.pb4.polymer.virtualentity.api.elements.BlockDisplayElement;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
@@ -422,10 +423,14 @@ final class Run {
 
 	/** Pays the case out evenly, puts everyone back at the site and closes the run. */
 	void finish(String line) {
-		SampleCase.Payout each = sample.split(Math.max(1, team.size()));
-		for (ServerPlayer player : online()) {
+		List<ServerPlayer> here = online();
+		// The pieces that do not divide go to the first ones dealt to, so the list starts somewhere else each time.
+		Collections.shuffle(here);
+		List<SampleCase.Payout> parts = sample.deal(Math.max(1, team.size()));
+		for (int i = 0; i < here.size(); i++) {
+			ServerPlayer player = here.get(i);
 			Sys.say(player, line);
-			pay(player, each);
+			pay(player, parts.get(i));
 			TunnelRuns.home(player);
 		}
 		end();

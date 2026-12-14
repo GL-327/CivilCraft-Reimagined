@@ -94,6 +94,22 @@ final class SampleCase {
 		return new Payout((long) Math.floor(coins / members), whole(items, members));
 	}
 
+	/** The whole case in one part for each member: an even share, with the pieces that do not divide handed out one by one. */
+	List<Payout> deal(int members) {
+		Payout even = split(members);
+		List<Map<String, Integer>> parts = new ArrayList<>();
+		for (int i = 0; i < members; i++) {
+			parts.add(new LinkedHashMap<>(even.items()));
+		}
+		int next = 0;
+		for (Map.Entry<String, Integer> held : items().entrySet()) {
+			for (int left = held.getValue() - even.items().getOrDefault(held.getKey(), 0) * members; left > 0; left--) {
+				parts.get(next++ % members).merge(held.getKey(), 1, Integer::sum);
+			}
+		}
+		return parts.stream().map(part -> new Payout(even.coins(), part)).toList();
+	}
+
 	/**
 	 * A member leaves early with {@code fraction} of an even share. That much is taken out of the case, so the rest of the
 	 * share stays in it for whoever is left.

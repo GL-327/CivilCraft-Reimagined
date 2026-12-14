@@ -56,7 +56,7 @@ public final class DeepRelics {
 		ready = true;
 		DamageEvents.MOB_KILLED.register((killer, mob, profile, shares) -> {
 			if (killer != null && chain < MAX_CHAIN && Relics.has(killer, SPARE_FRAME)) {
-				repeat(killer, mob);
+				repeat(killer, mob, chain + 1);
 			}
 		});
 		DamageEvents.AFTER_HIT.register((victim, attacker, amount, crit, kind) -> {
@@ -79,7 +79,7 @@ public final class DeepRelics {
 	}
 
 	/** The killing blow lands again on the nearest enemy a moment later, from the spot where the first one fell. */
-	private static void repeat(ServerPlayer killer, LivingEntity dead) {
+	private static void repeat(ServerPlayer killer, LivingEntity dead, int depth) {
 		ServerLevel level = killer.level();
 		Vec3 where = dead.position();
 		LivingEntity next = Gear.nearestEnemy(killer, where, REPEAT_RANGE);
@@ -92,11 +92,12 @@ public final class DeepRelics {
 			if (!killer.isAlive() || !next.isAlive()) {
 				return;
 			}
-			chain++;
+			// A kill made by this blow starts from here, so the chain knows how long it already is.
+			chain = depth;
 			try {
 				Damage.deal(next, killer, Hit.melee(Damage.meleeBase(killer)).ignoringIFrames().knockback(0.2));
 			} finally {
-				chain--;
+				chain = 0;
 			}
 			Glitch.blocks(level, next.position(), 1.0, Glitch.MAGENTA, 8);
 			Fx.slash(level, next.position().add(0, 0.8, 0), killer.getYRot(), 0, 2.8, Glitch.CYAN, 8, "slash_thin");

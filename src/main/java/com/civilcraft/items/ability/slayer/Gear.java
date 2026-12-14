@@ -90,6 +90,11 @@ public final class Gear {
 		};
 	}
 
+	/** Players an ability may heal or help: the wielder and everyone they could not fight where they stand. */
+	public static boolean friendly(ServerPlayer player, ServerPlayer other) {
+		return other == player || other.isAlive() && !other.isSpectator() && !enemies(player).test(other);
+	}
+
 	/** Our own typed mobs (bosses and slayer bosses) shrug off crowd control. */
 	public static boolean resistsControl(LivingEntity entity) {
 		return Mobs.isTyped(entity);

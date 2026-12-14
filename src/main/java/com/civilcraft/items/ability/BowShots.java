@@ -31,11 +31,17 @@ public final class BowShots {
 
 	private static final PlayerState<boolean[]> LAST_FULL = PlayerState.of(() -> new boolean[1]);
 	private static boolean spawningExtra;
+	private static boolean ready;
 
 	private BowShots() {
 	}
 
+	/** Every ability that listens for a full draw calls this, so only the first call counts. A second listener would fire each shot twice. */
 	public static void init() {
+		if (ready) {
+			return;
+		}
+		ready = true;
 		ServerEntityEvents.ENTITY_LOAD.register((entity, level) -> {
 			if (spawningExtra || !(entity instanceof AbstractArrow arrow) || arrow.isLoadedFromDisk() || !(arrow.getOwner() instanceof ServerPlayer shooter)) {
 				return;

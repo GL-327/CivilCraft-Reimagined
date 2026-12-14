@@ -89,7 +89,6 @@ public final class Replay {
 			return false;
 		}
 		double[] hits = reel.hits.stream().mapToDouble(Double::doubleValue).toArray();
-		reel.hits.clear();
 		double total = playback(hits);
 		ServerLevel level = use.level();
 		LivingEntity victim = target;
@@ -100,6 +99,7 @@ public final class Replay {
 			if (!victim.isAlive()) {
 				return;
 			}
+			reel.hits.clear();
 			Vec3 at = victim.position().add(0, victim.getBbHeight() * 0.6, 0);
 			for (int k = 0; k < hits.length; k++) {
 				Fx.slash(level, at, k * 360f / hits.length, (k * 37) % 180, 2.4 + 0.1 * (k % 4), k % 2 == 0 ? BLUE : WHITE, 6, k % 2 == 0 ? "slash_thin" : "slash_jagged");

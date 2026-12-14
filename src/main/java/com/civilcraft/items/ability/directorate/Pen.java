@@ -71,10 +71,10 @@ public final class Pen {
 		return signed != null && signed.until() > Tasks.tick();
 	}
 
-	private static @Nullable LivingEntity nearestOther(ServerLevel level, Mob mob) {
+	private static @Nullable LivingEntity nearestOther(ServerPlayer player, ServerLevel level, Mob mob) {
 		LivingEntity best = null;
 		double bestDistance = Double.MAX_VALUE;
-		for (LivingEntity other : Gear.nearby(level, mob.position(), TURN_RANGE, e -> e != mob && e instanceof Mob && !isSigned(e))) {
+		for (LivingEntity other : Gear.nearby(level, mob.position(), TURN_RANGE, e -> e != mob && e instanceof Mob && Gear.enemies(player).test(e) && !isSigned(e))) {
 			double distance = other.distanceToSqr(mob);
 			if (distance < bestDistance) {
 				best = other;
@@ -108,7 +108,7 @@ public final class Pen {
 			Dais.tell(player, "&cIt is already signed");
 			return false;
 		}
-		if (nearestOther(level, mob) == null) {
+		if (nearestOther(player, level, mob) == null) {
 			Dais.tell(player, "&cNobody near it to turn it on");
 			return false;
 		}
@@ -154,7 +154,7 @@ public final class Pen {
 				}
 				LivingEntity target = mob.getTarget();
 				if (target == null || !target.isAlive() || target instanceof Player) {
-					mob.setTarget(nearestOther(level, mob));
+					mob.setTarget(nearestOther(player, level, mob));
 				}
 				if (++beat[0] % 2 == 0) {
 					Fx.beam(level, Dais.chest(player), Dais.chest(mob), Dais.GREEN, 6);

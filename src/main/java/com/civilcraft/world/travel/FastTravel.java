@@ -331,9 +331,9 @@ public final class FastTravel {
 			set(16, Icon.of(Items.COMPASS).name("&bField Waystones")
 				.lore("&7Craft a &bField Waystone &7(/recipe)", "&7to build your own fast travel network!", "&8Walk near public waystones to discover them."));
 
-			// Row 3: Explored Danger Ring Survey Beacons (Rings 1..5)
-			int[] ringSlots = {20, 21, 22, 23, 24};
-			int[] ringDistances = {600, 1400, 2500, 4000, 6200};
+			// Row 3: Explored Danger Ring Survey Beacons (the rings past the Capitol Lands), each a little inside its ring
+			int[] ringSlots = {20, 21, 22, 23};
+			int[] ringDistances = {600, 1600, 3200, 6200};
 			for (int i = 0; i < ringSlots.length && i + 1 < Danger.RINGS.size(); i++) {
 				int ringIdx = i + 1;
 				Danger.Ring ring = Danger.RINGS.get(ringIdx);

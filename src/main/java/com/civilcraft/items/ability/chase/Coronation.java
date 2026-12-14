@@ -85,7 +85,7 @@ public final class Coronation {
 	/** One aura at a time: it does not matter how many Sovereign wielders stand near, allies get +5% once. */
 	private static boolean auraNear(ServerPlayer player) {
 		for (ServerPlayer other : Tasks.server().getPlayerList().getPlayers()) {
-			if (other != player && other.level() == player.level() && Gear.weaponForm(other, ID) > 0
+			if (other != player && other.level() == player.level() && Gear.friendly(other, player) && Gear.weaponForm(other, ID) > 0
 				&& other.position().distanceToSqr(player.position()) <= AURA_RADIUS * AURA_RADIUS) {
 				return true;
 			}

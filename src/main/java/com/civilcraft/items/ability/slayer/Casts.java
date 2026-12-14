@@ -32,7 +32,13 @@ public final class Casts {
 	private Casts() {
 	}
 
+	private static boolean ready;
+
 	public static void init() {
+		if (ready) {
+			return;
+		}
+		ready = true;
 		ServerLifecycleEvents.SERVER_STARTED.register(server -> Tasks.every(POLL_TICKS, Casts::poll));
 	}
 

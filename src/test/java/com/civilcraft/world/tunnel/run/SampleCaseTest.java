@@ -92,4 +92,17 @@ class SampleCaseTest {
 		assertEquals("nothing", new SampleCase.Payout(0, Map.of()).describe(id -> id));
 		assertFalse(three.describe(String::toUpperCase).contains(", and"));
 	}
+
+	@Test
+	void whatDoesNotDivideIsDealtOutAndNothingIsLost() {
+		SampleCase sample = new SampleCase();
+		sample.add(1, 1_000, Map.of("rift_shard", 3.0, "echo_lattice", 6.0));
+		var parts = sample.deal(4);
+		assertEquals(4, parts.size());
+		assertEquals(3, parts.stream().mapToInt(part -> part.items().getOrDefault("rift_shard", 0)).sum());
+		assertEquals(6, parts.stream().mapToInt(part -> part.items().getOrDefault("echo_lattice", 0)).sum());
+		int[] sizes = parts.stream().mapToInt(part -> part.items().values().stream().mapToInt(Integer::intValue).sum()).sorted().toArray();
+		assertTrue(sizes[3] - sizes[0] <= 1, "one member got far more than another");
+		assertEquals(250, parts.get(0).coins());
+	}
 }

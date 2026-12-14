@@ -96,6 +96,7 @@ public final class Perks {
 		if (Tasks.tick() - TAPED.getOrDefault(mob.getUUID(), -1000L) < TAPE_QUIET) {
 			return;
 		}
+		TAPED.values().removeIf(at -> Tasks.tick() - at >= TAPE_QUIET);
 		TAPED.put(mob.getUUID(), Tasks.tick());
 		Gear.slow(mob, TAPE_SLOW, TAPE_TICKS);
 		if (mob.level() instanceof ServerLevel level && !Gear.resistsControl(mob)) {

@@ -18,6 +18,7 @@ import com.civilcraft.vfx.Fx;
 import com.civilcraft.vfx.Scene;
 import com.civilcraft.vfx.SceneVfx;
 import com.civilcraft.vfx.Xf;
+import com.civilcraft.world.protect.Protection;
 import eu.pb4.polymer.virtualentity.api.elements.ItemDisplayElement;
 import java.util.ArrayList;
 import java.util.List;
@@ -114,7 +115,8 @@ public final class Rigs {
 		if (!young.isEmpty() && ++BEAT.get(player)[0] % LONG_DAY_EVERY == 0) {
 			for (BlockPos pos : young) {
 				BlockState state = level.getBlockState(pos);
-				if (state.getBlock() instanceof CropBlock crop && !crop.isMaxAge(state)) {
+				if (state.getBlock() instanceof CropBlock crop && !crop.isMaxAge(state)
+					&& !Protection.evaluate(Protection.Query.block(Protection.Action.BREAK, player, pos)).denied()) {
 					level.setBlock(pos, crop.getStateForAge(crop.getAge(state) + 1), Block.UPDATE_CLIENTS);
 					Fx.burst(level, Vec3.atCenterOf(pos), 0.5, Deep.MAGENTA, 2, 12, "spore");
 				}

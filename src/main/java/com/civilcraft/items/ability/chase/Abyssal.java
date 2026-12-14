@@ -157,7 +157,12 @@ public final class Abyssal {
 			Sfx.play(level, spot, SoundEvents.GUARDIAN_ATTACK, 1.4f, 0.5f);
 			Shockwave.ring(level, spot, JAW_RADIUS, Shockwave.Options.DEFAULT);
 			if (player.isAlive()) {
-				Damage.area(level, spot, JAW_RADIUS, player, Hit.ranged(hit).ignoringIFrames().knockback(0.6), Gear.enemies(player));
+				dealing = true;
+				try {
+					Damage.area(level, spot, JAW_RADIUS, player, Hit.ranged(hit).ignoringIFrames().knockback(0.6), Gear.enemies(player));
+				} finally {
+					dealing = false;
+				}
 			}
 		});
 		scene.at(30, () -> {
