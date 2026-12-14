@@ -44,8 +44,19 @@ public final class VoidOres {
 	/** One notebook for the whole of world generation, which may touch a neighbouring chunk from two threads. */
 	private static final Object CREATE = new Object();
 
-	private static final Map<Block, VoidOre> BY_SKIN = new IdentityHashMap<>();
-	private static final Map<VoidOre, Block> SKIN_OF = new java.util.EnumMap<>(VoidOre.class);
+	/** Worked out once, on first use, when the block registry is there. Class loading makes that safe across threads. */
+	private static final class Index {
+		static final Map<Block, VoidOre> BY_SKIN = new IdentityHashMap<>();
+		static final Map<VoidOre, Block> SKIN_OF = new java.util.EnumMap<>(VoidOre.class);
+
+		static {
+			for (VoidOre ore : VoidOre.values()) {
+				Block block = BuiltInRegistries.BLOCK.getValue(Identifier.parse(ore.skin));
+				BY_SKIN.put(block, ore);
+				SKIN_OF.put(ore, block);
+			}
+		}
+	}
 
 	/** The block a player is cutting, noted before it goes so its drops can be told from vanilla ones. */
 	private static final class Cutting {
@@ -111,26 +122,13 @@ public final class VoidOres {
 		ServerPlayerEvents.LEAVE.register(player -> cutting = null);
 	}
 
-	private static void index() {
-		if (!BY_SKIN.isEmpty()) {
-			return;
-		}
-		for (VoidOre ore : VoidOre.values()) {
-			Block block = BuiltInRegistries.BLOCK.getValue(Identifier.parse(ore.skin));
-			BY_SKIN.put(block, ore);
-			SKIN_OF.put(ore, block);
-		}
-	}
-
 	/** Whether a block is the skin of some ore. Such blocks count as ore for mining and are hidden from x-ray like any other. */
 	public static boolean isSkin(Block block) {
-		index();
-		return BY_SKIN.containsKey(block);
+		return Index.BY_SKIN.containsKey(block);
 	}
 
 	public static BlockState skin(VoidOre ore) {
-		index();
-		return SKIN_OF.get(ore).defaultBlockState();
+		return Index.SKIN_OF.get(ore).defaultBlockState();
 	}
 
 	/** The ore at a loaded spot, or null for anything else, including a block that has lost its skin. */
@@ -138,8 +136,7 @@ public final class VoidOres {
 		if (!level.hasChunkAt(pos)) {
 			return null;
 		}
-		index();
-		VoidOre skinned = BY_SKIN.get(level.getBlockState(pos).getBlock());
+		VoidOre skinned = Index.BY_SKIN.get(level.getBlockState(pos).getBlock());
 		if (skinned == null) {
 			return null;
 		}

@@ -10,7 +10,7 @@ Everything below is a **proposal for the owner** because LORE.md says nothing ab
 
 | Name | Reason |
 |---|---|
-| The End (folk), "Unpoured void | Edge survey" (records) | Where the pour did not fill. People kept the vanilla name. The records file it as a survey of ground that never took shape |
+| The End (folk), "Unpoured void, edge survey" (records) | Where the pour did not fill. People kept the vanilla name. The records file it as a survey of ground that never took shape |
 | Thinning | What the chip calls the loss of fidelity in a body that stays in unpoured ground. The copy holds a person loosely there. It builds with time and distance from the main island, like Heat does in the Nether |
 | The dragon (folk), "the Plug" (records) | The copy rebuilt what the pour needed to stay shut: a lid over the hole. It is a creature because the copy only knows how to make creatures. It is one of the "five hard things" in lore section 3 |
 | Pour anchors | The crystals on the pillars. They hold the lid on and mend it, which is why the dragon heals from them |
@@ -53,7 +53,7 @@ Cues: the vanilla bar is renamed at each phase and recoloured, a title and a sou
 
 ## 4. Gear (`EndGear.java`)
 
-Materials: Hollow Shard, Chorus Pith, Anchor Bolt, Seam Glass, Wright's Nail, Plug Scale, Plug Heart, Anchorsteel. Sets of four: **Chorusgrown** (speed and sprout on kill), **Voidcaller** (Intelligence, mana in the End, echo), **Plugwarden** (Defense, holds Thinning off). Weapons: Chorus Thorn (dagger, Bloom Step), Hollow Lantern (staff, Pull Down), Anchor Pike (spear, Pin), Seal Breaker (greatsword, Unseam), Tether Bow (bow, Tether). Tool: Seamfinder's Pick. Relics: Tether Line, Plug Seal. Consumables: Tether Flask, Wright's Summons. Every weapon has a type in `WeaponType`.
+Materials: Hollow Shard, Chorus Pith, Anchor Bolt, Seam Glass, Wright's Nail, Plug Scale, Plug Heart, Anchorsteel. Sets of four: **Chorusgrown** (speed and sprout on kill), **Voidcaller** (Intelligence, mana in the End, echo), **Plugwarden** (Defense, holds Thinning off). Weapons: Chorus Thorn (dagger, Bloom Step), Hollow Lantern (staff, Pull Down), Anchor Pike (spear, Pin), Anchor Maul (hammer, Drop Anchor), Seal Breaker (greatsword, Unseam). Tool: Seamfinder's Pick. Relics: Tether Line, Plug Seal. Consumables: Tether Flask, Wright's Summons. Every weapon has a type in `WeaponType`.
 
 ## 5. Research
 
@@ -71,4 +71,13 @@ State is kept at the bottom of this file.
 
 ## State
 
-(updated as the build goes)
+All five stages are built and compile. Done:
+- Place: `End`, `Thinning`, `EndHazards`, `EndMobs` (Gapwalker, Lampbearer, Threadmite, Voidwright), `EndLoot`.
+- Dragon: `DragonFight` and `DragonRules` on top of the vanilla dragon.
+- Gear: `EndGear`, `EndAbilities`; nodes `end_1` to `end_3` in `ResearchTree`; `WeaponType` overrides; `ResearchMenu` lays out up to seven nodes.
+- Art: `models_end.py`, `armor_end.py`, `mob_looks_end.py`, `end_art.py`; sheets in `docs/art-sheets/end_models.png`, `end_sets.png`, `end_mobs.png`.
+- Tests: `EndRulesTest`, `EndGearTest`; `MobLookTest` now loads `EndMobs`; the node count test is `>= 29`.
+
+Not verified in the game: every telegraph and timing, the reflection that renames the vanilla dragon bar (falls back to no rename), crystal redraw heights on the pillars, the Skip teleport on thin ground, mob look placement on real endermen and shulkers (the preview stand-ins are smaller), and tuning of all numbers. Tuning lives in `DragonRules` (HP, pace, rewards table, edge), the `*_SHARE` constants in `DragonFight`, `Thinning` and `EndHazards`, `EndMobs.LEVEL_FACTOR` and `MARKED_CHANCE`, and `EndLoot` chances.
+
+Left: a block-built arena treatment is not needed (the vanilla island is used). A model for the Voidwright's called platform and a sound pass are not done.

@@ -32,7 +32,7 @@ final class VoidOreGear {
 			CustomItem.of(ore.rawId(), "Raw " + ore.displayName, ItemKind.MATERIAL, rarity)
 				.look(Look.of(base(ore)).model("flat/" + ore.rawId()))
 				.lore("&7" + ore.blurb)
-				.sell(worth).register();
+				.source(Source.EVENT).sell(worth).register();
 			CustomItem.of(ore.pureId(), "Pure " + ore.displayName, ItemKind.MATERIAL, rarity)
 				.look(Look.of(base(ore)).model("flat/" + ore.pureId()).glint())
 				.lore("&7" + ore.displayName + " refined until nothing else is left in it.")

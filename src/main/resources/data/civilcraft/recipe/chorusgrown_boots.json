@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "ABA",
+    "ACA"
+  ],
+  "key": {
+    "A": "civilcraft:chorus_pith",
+    "B": "civilcraft:hollow_shard",
+    "C": "civilcraft:anchorsteel"
+  },
+  "result": {
+    "id": "civilcraft:chorusgrown_boots",
+    "count": 1
+  },
+  "show_notification": false
+}

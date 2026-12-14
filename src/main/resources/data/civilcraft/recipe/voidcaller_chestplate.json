@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "ABA",
+    "AAA",
+    "AAC"
+  ],
+  "key": {
+    "A": "civilcraft:hollow_shard",
+    "B": "civilcraft:seam_glass",
+    "C": "civilcraft:chorus_pith"
+  },
+  "result": {
+    "id": "civilcraft:voidcaller_chestplate",
+    "count": 1
+  },
+  "show_notification": false
+}

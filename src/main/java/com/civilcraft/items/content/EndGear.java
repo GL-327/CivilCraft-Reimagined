@@ -64,7 +64,7 @@ final class EndGear {
 		material("hollow_shard", "Hollow Shard", Rarity.UNCOMMON, Items.AMETHYST_SHARD, 60, "&7A piece of nothing with an edge. It is cold on one side only.");
 		material("chorus_pith", "Chorus Pith", Rarity.UNCOMMON, Items.POPPED_CHORUS_FRUIT, 45, "&7The dry core of a chorus stalk. It springs back.");
 		material("anchor_bolt", "Anchor Bolt", Rarity.RARE, Items.IRON_NUGGET, 220, "&7What a shulker holds its shell shut with. It does not rust and it does not move.");
-		material("seam_glass", "Seam Glass", Rarity.RARE, Items.GLASS_PANE, 500, "&7End stone fused where the pour ran thin. You can see the far side of things through it.");
+		material("seam_glass", "Seam Glass", Rarity.RARE, Items.PRISMARINE_SHARD, 500, "&7End stone fused where the pour ran thin. You can see the far side of things through it.");
 		material("wrights_nail", "Wright's Nail", Rarity.EPIC, Items.IRON_INGOT, 4_000, "&7The Voidwright built platforms with these. Every one points at the next.");
 		material("plug_scale", "Plug Scale", Rarity.EPIC, Items.DRAGON_BREATH, 7_500, "&7Off the lid itself. It is warm and it hums when the anchors are near.");
 		material("plug_heart", "Plug Heart", Rarity.LEGENDARY, Items.NETHER_STAR, 40_000, "&7What the Plug was built round. It is still holding something shut.");

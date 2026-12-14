@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "AAA",
+    "ABC"
+  ],
+  "key": {
+    "A": "civilcraft:chorus_pith",
+    "B": "civilcraft:hollow_shard",
+    "C": "civilcraft:anchorsteel"
+  },
+  "result": {
+    "id": "civilcraft:chorusgrown_helmet",
+    "count": 1
+  },
+  "show_notification": false
+}

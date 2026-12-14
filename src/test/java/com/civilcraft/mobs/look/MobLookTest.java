@@ -27,7 +27,7 @@ class MobLookTest {
 		var warm = Class.forName("com.civilcraft.mobs.SpawnCommand").getDeclaredMethod("warmMobTypes");
 		warm.setAccessible(true);
 		warm.invoke(null);
-		for (String name : new String[] {"com.civilcraft.world.miscopy.Miscopies", "com.civilcraft.world.nether.NetherMobs",
+		for (String name : new String[] {"com.civilcraft.world.miscopy.Miscopies", "com.civilcraft.world.nether.NetherMobs", "com.civilcraft.world.end.EndMobs",
 			"com.civilcraft.world.boss.Highwater", "com.civilcraft.world.boss.SecondSun", "com.civilcraft.world.boss.Benchmark"}) {
 			try {
 				Class.forName(name, true, MobLookTest.class.getClassLoader());

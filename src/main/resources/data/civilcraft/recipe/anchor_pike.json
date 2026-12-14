@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    " AB",
+    "CD ",
+    "E  "
+  ],
+  "key": {
+    "A": "civilcraft:anchorsteel",
+    "B": "civilcraft:anchor_bolt",
+    "C": "civilcraft:chorus_pith",
+    "D": "minecraft:end_rod",
+    "E": "minecraft:stick"
+  },
+  "result": {
+    "id": "civilcraft:anchor_pike",
+    "count": 1
+  },
+  "show_notification": false
+}

@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "ABC",
+    " D ",
+    " D "
+  ],
+  "key": {
+    "A": "civilcraft:hollow_shard",
+    "B": "civilcraft:seam_glass",
+    "C": "civilcraft:anchorsteel",
+    "D": "minecraft:stick"
+  },
+  "result": {
+    "id": "civilcraft:seamfinders_pick",
+    "count": 1
+  },
+  "show_notification": false
+}

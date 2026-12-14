@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "civilcraft:chorus_pith",
+    "civilcraft:hollow_shard",
+    "minecraft:glass_bottle"
+  ],
+  "result": {
+    "id": "civilcraft:tether_flask",
+    "count": 1
+  },
+  "show_notification": false
+}

@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "civilcraft:anchor_bolt",
+    "civilcraft:chorus_pith",
+    "civilcraft:hollow_shard"
+  ],
+  "result": {
+    "id": "civilcraft:anchorsteel",
+    "count": 1
+  },
+  "show_notification": false
+}

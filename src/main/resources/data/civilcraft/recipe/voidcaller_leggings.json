@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "AAA",
+    "ABA",
+    "ACA"
+  ],
+  "key": {
+    "A": "civilcraft:hollow_shard",
+    "B": "civilcraft:seam_glass",
+    "C": "civilcraft:chorus_pith"
+  },
+  "result": {
+    "id": "civilcraft:voidcaller_leggings",
+    "count": 1
+  },
+  "show_notification": false
+}

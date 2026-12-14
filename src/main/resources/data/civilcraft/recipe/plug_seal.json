@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "ingredients": [
+    "civilcraft:plug_scale",
+    "civilcraft:anchorsteel",
+    "civilcraft:wrights_nail"
+  ],
+  "result": {
+    "id": "civilcraft:plug_seal",
+    "count": 1
+  },
+  "show_notification": false
+}

@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "civilcraft:raw_sulphine"
+  ],
+  "result": {
+    "id": "civilcraft:pure_sulphine",
+    "count": 1
+  },
+  "show_notification": false
+}

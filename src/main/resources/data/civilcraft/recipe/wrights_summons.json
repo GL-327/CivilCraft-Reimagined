@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "civilcraft:hollow_shard",
+    "civilcraft:anchor_bolt",
+    "civilcraft:seam_glass",
+    "minecraft:ender_eye"
+  ],
+  "result": {
+    "id": "civilcraft:wrights_summons",
+    "count": 1
+  },
+  "show_notification": false
+}

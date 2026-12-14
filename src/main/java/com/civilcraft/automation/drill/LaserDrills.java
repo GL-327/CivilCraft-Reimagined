@@ -1,5 +1,6 @@
 package com.civilcraft.automation.drill;
 
+import com.civilcraft.core.Perms;
 import com.civilcraft.core.Tasks;
 import com.civilcraft.core.config.Config;
 import com.civilcraft.core.data.JsonStore;
@@ -7,6 +8,7 @@ import com.civilcraft.core.text.Txt;
 import com.civilcraft.gather.GatherBlocks;
 import com.civilcraft.gather.Gathering;
 import com.civilcraft.items.CustomItems;
+import com.civilcraft.vfx.Clickable;
 import com.civilcraft.vfx.Displays;
 import com.civilcraft.vfx.Sfx;
 import com.civilcraft.vfx.Xf;
@@ -53,6 +55,8 @@ import org.jspecify.annotations.Nullable;
  */
 public final class LaserDrills {
 	public static final String ITEM = "laser_drill";
+	/** Kept as a constant: a Laser Drill is placed by players, so the Capitol kit has no anchor for it. */
+	private static final String STATION = ITEM;
 	static final int OUT_SLOTS = 27;
 	/** Cells passed over in one tick when they are empty, so a long open stretch cannot stall the server. */
 	private static final int SKIPS_PER_TICK = 256;
@@ -107,24 +111,26 @@ public final class LaserDrills {
 	}
 
 	public static void init() {
-		stationType = StationTypes.register(StationType.of("laser_drill", "&bLaser Drill")
+		stationType = StationTypes.register(StationType.of(STATION, "&bLaser Drill")
 			.block(Blocks.BARRIER)
 			.prompt("Open the drill")
 			.dress(LaserDrills::dress)
-			.onUse((player, station) -> {
-				Rec rec = byStation(station);
-				if (rec == null) {
-					Txt.actionBar(player, "&cThis drill is empty.");
-				} else if (!player.getUUID().equals(rec.owner)) {
-					Txt.actionBar(player, "&cThis drill belongs to another player.");
-				} else {
-					new DrillMenu(player, rec).open();
-				}
-			})
+			.onUse(LaserDrills::useDrill)
 			.onPickUp(LaserDrills::pickUp));
 		UseBlockCallback.EVENT.register(LaserDrills::place);
 		ServerLifecycleEvents.SERVER_STARTED.register(server -> Tasks.every(1, LaserDrills::tick));
 		ServerLifecycleEvents.SERVER_STOPPED.register(server -> Stacks.clear());
+	}
+
+	private static void useDrill(ServerPlayer player, Station station) {
+		Rec rec = byStation(station);
+		if (rec == null) {
+			Txt.actionBar(player, "&cThis drill is empty.");
+		} else if (!player.getUUID().equals(rec.owner)) {
+			Txt.actionBar(player, "&cThis drill belongs to another player.");
+		} else {
+			new DrillMenu(player, rec).open();
+		}
 	}
 
 	static void changed() {
@@ -249,6 +255,17 @@ public final class LaserDrills {
 		host.add(Displays.item(CustomItems.stack(ITEM, 1), Xf.identity().rotY(turn).move(0, -0.5, 0)), 0, 0, 0);
 		Vec3 front = new Vec3(station.facing.getStepX(), 0, station.facing.getStepZ());
 		ItemDisplayElement beam = host.add(Displays.item(ItemStack.EMPTY, Xf.identity().scale(0.5f).move(front.x * 0.3, -0.2, front.z * 0.3)), 0, 0, 0);
+		// The block is a barrier, which cannot be broken to pick the drill up, so a box a little bigger than the block takes the clicks.
+		Clickable.attach(host, new Vec3(0, -1.01, 0), 1.02f, 1.02f, (player, attack) -> {
+			boolean mine = station.owner != null && station.owner.equals(player.getUUID()) || Perms.isAdmin(player);
+			if (!attack) {
+				useDrill(player, station);
+			} else if (player.isShiftKeyDown() && mine) {
+				Stations.pickUp(player, station);
+			} else {
+				Txt.actionBar(player, mine ? "&7Sneak and hit to pick it up" : "&cThis drill belongs to another player.");
+			}
+		});
 		Billboard label = Dressing.label(host, 1.0, lines(byStation(station)));
 		host.every(20, () -> {
 			Rec rec = byStation(station);
@@ -290,7 +307,7 @@ public final class LaserDrills {
 			return;
 		}
 		Station station = Stations.at(level, rec.pos());
-		if (station == null || !"laser_drill".equals(station.type) || !rec.id.equals(station.get("drill"))) {
+		if (station == null || !STATION.equals(station.type) || !rec.id.equals(station.get("drill"))) {
 			orphan(rec, level);
 			return;
 		}

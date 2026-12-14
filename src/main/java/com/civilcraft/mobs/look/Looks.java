@@ -12,6 +12,7 @@ final class Looks {
 	static void register() {
 		miscopies();
 		nether();
+		end();
 		rift();
 		wild();
 		hosts();
@@ -29,6 +30,14 @@ final class Looks {
 		MobLook.add("stacked", Look.suit("stacked").withHead());
 		MobLook.add("bellwether", Look.shell("bellwether"));
 		MobLook.add("greyback", Look.wolf("greyback"));
+	}
+
+	/** The marked mobs of the End and the Voidwright. */
+	private static void end() {
+		MobLook.add("end_gapwalker", Look.shell("gapwalker").raised(1.0));
+		MobLook.add("end_lampbearer", Look.shell("lampbearer").raised(0.5));
+		MobLook.add("end_threadmite", Look.shell("threadmite"));
+		MobLook.add("end_voidwright", Look.shell("voidwright").raised(1.25));
 	}
 
 	/** The marked mobs of the Nether and the Stoker. */
