@@ -283,7 +283,7 @@ public final class Seasons {
 			return;
 		}
 		Tasks.later(1, () -> {
-			List<Animal> pair = parent.level().getEntitiesOfClass(Animal.class, new AABB(parent.blockPosition()).inflate(4), a -> a.getAge() > 5_000);
+			List<Animal> pair = parent.level().getEntitiesOfClass(Animal.class, new AABB(parent.blockPosition()).inflate(4), a -> a.getAge() > 5_990);
 			for (Animal animal : pair) {
 				animal.setAge(animal.getAge() / 2);
 			}

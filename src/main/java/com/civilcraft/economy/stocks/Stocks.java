@@ -163,8 +163,10 @@ public final class Stocks {
 	/** What a buy of {@code shares} would cost right now, after the position and daily limits. Changes nothing. */
 	public static Trade quoteBuy(UUID player, String symbol, int shares) {
 		Listing listing = Listings.get(symbol);
-		int allowed = Math.min(shares, dailyLeft(listing, true));
-		return MarketMakerService.stocks().quoteBuy(symbol, allowed, held(player, symbol), Coins.purse(player));
+		long purse = Coins.purse(player);
+		// The market reads a budget of 0 as no budget at all, so an empty purse asks for no shares.
+		int allowed = purse <= 0 ? 0 : Math.min(shares, dailyLeft(listing, true));
+		return MarketMakerService.stocks().quoteBuy(symbol, allowed, held(player, symbol), purse);
 	}
 
 	public static Trade quoteSell(UUID player, String symbol, int shares) {
@@ -185,7 +187,11 @@ public final class Stocks {
 		if (allowed <= 0) {
 			return Outcome.fail("The broker has sold all it will today.");
 		}
-		Trade trade = market.buy(symbol, allowed, held(player, symbol), Coins.purse(player));
+		long purse = Coins.purse(player);
+		if (purse <= 0) {
+			return Outcome.fail("You cannot afford a single share.");
+		}
+		Trade trade = market.buy(symbol, allowed, held(player, symbol), purse);
 		if (trade.shares() == 0) {
 			return Outcome.fail("You cannot afford a single share.");
 		}

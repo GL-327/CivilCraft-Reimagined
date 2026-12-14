@@ -160,7 +160,13 @@ public abstract class BossFight {
 					fight.tick();
 				} catch (RuntimeException e) {
 					CivilCraft.LOGGER.error("Boss fight {} failed and was stopped", fight.type.id(), e);
-					fight.cleanup();
+					try {
+						// Stopped the proper way, so whoever started the fight hears that it is over.
+						fight.stop("&7The fight broke off.");
+					} catch (RuntimeException again) {
+						CivilCraft.LOGGER.error("Boss fight {} could not be stopped cleanly", fight.type.id(), again);
+						fight.cleanup();
+					}
 				}
 			}
 			ACTIVE.removeIf(fight -> fight.ended);

@@ -123,7 +123,7 @@ public abstract class WorldBossFight extends BossFight {
 	protected final void onStart() {
 		LIVE.add(this);
 		onCleanup(() -> LIVE.remove(this));
-		Mobs.setMaxHp(boss(), hpFor(counted));
+		Mobs.setMaxHp(boss(), hpFor(counted) * Config.get().bossHealthMultiplier);
 		after(Config.get().worldBossDespawnMinutes * 60 * 20, () -> stop("&7" + type.name() + " withdraws into the wilds."));
 		dress();
 	}
@@ -152,7 +152,7 @@ public abstract class WorldBossFight extends BossFight {
 		int cap = Config.get().worldBossMaxParticipants;
 		if (Math.min(near, cap) > counted) {
 			counted = Math.min(near, cap);
-			Mobs.setMaxHp(boss(), hpFor(counted));
+			Mobs.setMaxHp(boss(), hpFor(counted) * Config.get().bossHealthMultiplier);
 			for (ServerPlayer player : present()) {
 				Txt.actionBar(player, "&c" + type.name() + " grows stronger: " + counted + " fighters");
 			}

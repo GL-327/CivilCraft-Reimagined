@@ -83,7 +83,6 @@ public final class Config {
 	public int settlementMaxMembers = 12;
 	/** The founder and one more member must be in place this many days after founding, or the claim lapses. */
 	public int settlementLapseDays = 7;
-	public int settlementLandTaxPerTier = 100;
 	public long settlementStewardDailyWithdraw = 50_000;
 	/** Block reads the appeal scanner may spend per server tick, over all settlements. */
 	public int settlementScanBlocksPerTick = 1000;

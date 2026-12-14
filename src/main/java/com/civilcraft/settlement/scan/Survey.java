@@ -52,6 +52,11 @@ public final class Survey {
 			return;
 		}
 		int top = grid.top(x, z);
+		if (top == Integer.MAX_VALUE) {
+			// The chunk went away in the middle of the count.
+			incomplete = true;
+			return;
+		}
 		result.columns++;
 		if (grid.light(x, top, z) >= NIGHT_LIGHT) {
 			result.lit++;

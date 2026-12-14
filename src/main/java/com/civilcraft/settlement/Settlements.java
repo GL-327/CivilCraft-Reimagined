@@ -217,7 +217,7 @@ public final class Settlements {
 		settlement.center = target.immutable();
 		settlement.relocating = false;
 		STORE.markDirty();
-		Scanner.queueFull(settlement);
+		Scanner.moved(settlement);
 		Tags.refreshAll();
 		return null;
 	}
@@ -279,6 +279,15 @@ public final class Settlements {
 		if (payout > 0) {
 			treasury.payTo(mayor, payout, Reason.SETTLEMENT, "Treasury of " + settlement.name + " paid out");
 		}
+		// What the Mayor's purse has no room for goes to the site, since nobody can open this treasury again.
+		long stranded = treasury.balance();
+		if (stranded > 0) {
+			treasury.transferTo(Treasury.national(), stranded, Reason.SETTLEMENT, "Treasury of " + settlement.name + " left over");
+		}
+		if (settlement.relocating) {
+			// The Mayor has the stone in their pack and keeps it, so there is nothing to buy back.
+			refund = 0;
+		}
 		long refunded = Math.min(refund, Coins.MAX_BALANCE - Coins.purse(mayor));
 		if (refunded > 0) {
 			Coins.give(mayor, refunded, Reason.SHOP_SALE, "Cornerstone refund");
@@ -291,7 +300,8 @@ public final class Settlements {
 					Stations.remove(station);
 				}
 			}
-			if (refund == 0) {
+			// One picked up for a move is in the Mayor's pack already.
+			if (refund == 0 && !settlement.relocating) {
 				Cornerstone.giveBack(level, settlement, cornerstoneTo);
 			}
 		}

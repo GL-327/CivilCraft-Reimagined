@@ -161,6 +161,14 @@ final class Scanner {
 		rescore(settlement, true);
 	}
 
+	/** The settlement stands somewhere else now: what was counted on the old ground no longer counts, and the new claim is read in full. */
+	static void moved(Settlement settlement) {
+		List<Long> inside = settlement.claim().chunks();
+		settlement.scan.chunks.keySet().removeIf(chunk -> !inside.contains(chunk));
+		settlement.scan.pending.removeIf(chunk -> !inside.contains(chunk));
+		queueFull(settlement);
+	}
+
 	static void forget(Settlement settlement) {
 		HOLDS.remove(settlement.id);
 		if (running != null && running.settlement == settlement) {

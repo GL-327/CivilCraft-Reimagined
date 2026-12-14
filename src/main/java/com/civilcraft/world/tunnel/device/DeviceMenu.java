@@ -90,7 +90,8 @@ final class DeviceMenu extends PagedMenu<Integer> {
 		if (guard != 0) {
 			set(GUARD_SLOT, Icon.of(Items.WITHER_SKELETON_SKULL).name("&cWake the guard").lore(
 				"&7It waits at the edge of this band.",
-				"&7Beat it to open copies " + DeviceRules.first(guard + 1 > DeviceRules.BANDS ? guard : guard + 1) + " and on.",
+				guard >= DeviceRules.BANDS ? "&7It is the last one. Copies 1 to 100 are open to you already."
+					: "&7Beat it to open copies " + DeviceRules.first(guard + 1) + " and on.",
 				"&7It is a copy of you, geared like a",
 				"&7run's keeper at this depth.", "", "&eClick to wake it"), this::wake);
 		} else {

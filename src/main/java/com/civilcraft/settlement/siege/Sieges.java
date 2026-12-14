@@ -237,7 +237,8 @@ public final class Sieges {
 			return;
 		}
 		advance(siege, settlement, level, alive, regular, bossAlive);
-		if (siege.wave > 0 || siege.finaleSpawned) {
+		// The last kill may have ended it just now, and the bar with it.
+		if (ACTIVE.get(siege.settlementId) == siege && (siege.wave > 0 || siege.finaleSpawned)) {
 			showBar(siege, settlement, viewers);
 		}
 	}

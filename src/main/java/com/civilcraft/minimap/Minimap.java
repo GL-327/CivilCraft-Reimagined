@@ -48,6 +48,8 @@ import org.jspecify.annotations.Nullable;
  */
 public final class Minimap {
 	private static final int MAP_ID_BASE = 910_000;
+	/** Maps handed out before used a number each, counted up from the base. They still count as minimaps. */
+	private static final int MAP_IDS = 10_000;
 	private static final int BLOCKS_PER_PIXEL = 4; // 512x512 blocks visible on 128x128 map
 	private static final int UPDATE_PERIOD = 10;
 
@@ -60,7 +62,6 @@ public final class Minimap {
 	}
 
 	private static final Map<UUID, ViewerState> VIEWERS = new HashMap<>();
-	private static int nextMapId = MAP_ID_BASE;
 
 	private Minimap() {
 	}
@@ -86,7 +87,9 @@ public final class Minimap {
 		ViewerState state = stateOf(player);
 		// Avoid duplicating if player already carries their minimap.
 		for (int i = 0; i < player.getInventory().getContainerSize(); i++) {
-			if (isMinimap(player.getInventory().getItem(i), state.mapId)) {
+			int held = minimapId(player.getInventory().getItem(i));
+			if (held != 0) {
+				show(state, held);
 				Txt.send(player, "&aYou already have your Tactical Minimap! Hold it in your hand or offhand to view live events.");
 				sendFrame(player, state, true);
 				return;
@@ -111,28 +114,39 @@ public final class Minimap {
 	private static ViewerState stateOf(ServerPlayer player) {
 		return VIEWERS.computeIfAbsent(player.getUUID(), id -> {
 			ViewerState s = new ViewerState();
-			s.mapId = nextMapId++;
+			s.mapId = MAP_ID_BASE;
 			return s;
 		});
 	}
 
-	private static boolean isMinimap(ItemStack stack, int mapId) {
-		if (!stack.is(Items.FILLED_MAP)) {
-			return false;
+	/**
+	 * The map number of a minimap, or 0 for any other item. The picture is sent to one player at a time, so the same number can
+	 * be in many packs, and a map keeps working after a log out, a restart or a change of hands.
+	 */
+	private static int minimapId(ItemStack stack) {
+		MapId id = stack.is(Items.FILLED_MAP) ? stack.get(DataComponents.MAP_ID) : null;
+		return id != null && id.id() >= MAP_ID_BASE && id.id() < MAP_ID_BASE + MAP_IDS ? id.id() : 0;
+	}
+
+	/** Turns the picture to the map with this number. One the client has not been sent yet is drawn from the top. */
+	private static void show(ViewerState state, int mapId) {
+		if (state.mapId != mapId) {
+			state.mapId = mapId;
+			state.centerX = Integer.MIN_VALUE;
 		}
-		MapId id = stack.get(DataComponents.MAP_ID);
-		return id != null && id.id() == mapId;
 	}
 
 	private static void tick() {
 		for (ServerPlayer player : Tasks.server().getPlayerList().getPlayers()) {
-			ViewerState state = VIEWERS.get(player.getUUID());
-			if (state == null) {
+			int held = minimapId(player.getMainHandItem());
+			if (held == 0) {
+				held = minimapId(player.getOffhandItem());
+			}
+			if (held == 0) {
 				continue;
 			}
-			if (!isMinimap(player.getMainHandItem(), state.mapId) && !isMinimap(player.getOffhandItem(), state.mapId)) {
-				continue;
-			}
+			ViewerState state = stateOf(player);
+			show(state, held);
 			sendFrame(player, state, false);
 		}
 	}

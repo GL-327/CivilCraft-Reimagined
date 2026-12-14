@@ -3,6 +3,7 @@ package com.civilcraft.settlement;
 import com.civilcraft.core.config.Config;
 import com.civilcraft.economy.Reason;
 import com.civilcraft.economy.Treasury;
+import com.civilcraft.politics.Taxes;
 
 /**
  * The midnight cycle: pay upkeep from the settlement's treasury, bring in a day of Trade Goods, and apply what unpaid
@@ -29,7 +30,7 @@ public final class Upkeep {
 	}
 
 	public static long landTax(int tier) {
-		return (long) Config.get().settlementLandTaxPerTier * tier;
+		return Taxes.landDue(tier);
 	}
 
 	/** Upkeep plus land tax, per day. */

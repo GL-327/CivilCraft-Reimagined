@@ -206,7 +206,8 @@ final class Court {
 			return "Jail time is between 1 and " + max + " minutes.";
 		}
 		Case court = caseById(caseId);
-		s.jailed.put(court.target, now + minutes * 60_000L);
+		// A second case never shortens a sentence that is already running.
+		s.jailed.merge(court.target, now + minutes * 60_000L, Math::max);
 		close(court, now);
 		ActLog.announce("Contractor held: " + Citizens.name(court.target) + ", " + minutes + " minutes.");
 		return null;
@@ -222,7 +223,7 @@ final class Court {
 			return "Exile is between 1 and " + max + " hours.";
 		}
 		Case court = caseById(caseId);
-		Government.state().exiled.put(court.target, now + hours * Government.HOUR);
+		Government.state().exiled.merge(court.target, now + hours * Government.HOUR, Math::max);
 		close(court, now);
 		ActLog.announce("Site access revoked: " + Citizens.name(court.target) + ", " + hours + " hours.");
 		return null;

@@ -249,12 +249,11 @@ public final class Rituals {
 		}
 		RITUALS.remove(ritual.owner);
 		ServerPlayer owner = player(ritual);
-		boolean paid = defeated && owner != null && owner.level() == fight.level();
 		Quests.finish(ritual.owner);
 		if (owner != null) {
 			Quests.refreshBar(owner);
 		}
-		if (!paid) {
+		if (!defeated) {
 			if (owner != null) {
 				Assistant.say(owner, "It got away. That happens. We can go again whenever you like.");
 			}
@@ -267,14 +266,17 @@ public final class Rituals {
 	 * The owner's pay is booked to the board for them to collect; everyone else who really fought gets their share of
 	 * the XP straight away.
 	 */
-	private static void complete(Ritual ritual, BossFight fight, ServerPlayer owner) {
+	private static void complete(Ritual ritual, BossFight fight, @Nullable ServerPlayer owner) {
 		SlayerTier tier = ritual.tier;
 		Quests.book(ritual.owner, ritual.family, tier);
-		Skills.addXp(owner, Skill.COMBAT, XpTable.slayerBoss(ritual.family.mobs(), tier.number()));
 		MarketMakerService.pulse("slayer_kills", 1);
-		Records.slayer(owner, ritual.family.id());
-		Cheer.slayer(owner, ritual.family.boss(), tier.number());
-		Txt.send(owner, SlayerText.colour(ritual.family) + ritual.family.designation() + " &7is back in containment. Your pay is waiting on the board: &f/bounty");
+		// The holder may have dropped out while helpers finished it. The contract is closed either way, so the pay waits for them.
+		if (owner != null) {
+			Skills.addXp(owner, Skill.COMBAT, XpTable.slayerBoss(ritual.family.mobs(), tier.number()));
+			Records.slayer(owner, ritual.family.id());
+			Cheer.slayer(owner, ritual.family.boss(), tier.number());
+			Txt.send(owner, SlayerText.colour(ritual.family) + ritual.family.designation() + " &7is back in containment. Your pay is waiting on the board: &f/bounty");
+		}
 		int helperXp = Math.max(1, tier.xp() * Config.get().slayerHelperXpPercent / 100);
 		for (Map.Entry<UUID, Double> share : Damage.shares(fight.boss()).entrySet()) {
 			if (!share.getKey().equals(ritual.owner) && share.getValue() >= HELPER_MIN_SHARE) {

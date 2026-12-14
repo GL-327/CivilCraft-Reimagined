@@ -14,6 +14,7 @@ import java.util.Iterator;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
+import net.fabricmc.fabric.api.entity.event.v1.ServerEntityLevelChangeEvents;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.fabricmc.fabric.api.entity.event.v1.ServerPlayerEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
@@ -69,6 +70,15 @@ public final class Travel {
 			ServerPlayer player = handler.player;
 			if (data(player).inside && Tunnel.copyNumber(player.level()) == 0) {
 				Tasks.later(1, () -> restore(player));
+			}
+		});
+		// A player who walks or warps out of the copies by some other way has left too, so there is nothing to bring them back from.
+		ServerEntityLevelChangeEvents.AFTER_PLAYER_CHANGE_LEVEL.register((player, from, to) -> {
+			DeviceData data = data(player);
+			if (data.inside && Tunnel.isCopy(from) && !Tunnel.isCopy(to)) {
+				data.inside = false;
+				data.dimension = null;
+				Profiles.of(player).markDirty();
 			}
 		});
 		// Dying in a copy sends a player to their respawn point, so the saved spot no longer means anything.
