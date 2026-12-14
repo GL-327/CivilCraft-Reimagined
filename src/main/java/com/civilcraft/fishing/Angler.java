@@ -322,8 +322,10 @@ public final class Angler {
 			line.biteUntil = 0;
 		}
 		if (line.wait > 0) {
+			int lead = PetPerks.biteWarningLeadTicks(player);
+			boolean early = line.wait > lead;
 			line.wait -= 1 + steps(player);
-			if (line.wait == PetPerks.biteWarningLeadTicks(player) && line.wait > 0) {
+			if (early && line.wait <= lead && line.wait > 0) {
 				Sfx.play(player.level(), hook.position(), SoundEvents.FISHING_BOBBER_SPLASH, 0.3f, 1.4f);
 			}
 			if (line.wait <= 0) {

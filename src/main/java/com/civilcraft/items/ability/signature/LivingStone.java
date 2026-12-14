@@ -73,7 +73,7 @@ public final class LivingStone {
 		for (var id : ROOTS.ids()) {
 			Root root = ROOTS.peek(id);
 			ServerPlayer other = Tasks.server().getPlayerList().getPlayer(id);
-			if (root != null && root.anchor != null && other != null && other != player && other.level() == player.level()
+			if (root != null && root.anchor != null && other != null && other != player && Gear.friendly(other, player) && other.level() == player.level()
 				&& other.position().distanceToSqr(player.position()) <= ALLY_RADIUS * ALLY_RADIUS) {
 				return true;
 			}

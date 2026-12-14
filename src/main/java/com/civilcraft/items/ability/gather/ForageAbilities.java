@@ -154,6 +154,8 @@ public final class ForageAbilities {
 		if (sapling[0] != null && level.getBlockState(stump).isAir() && sapling[0].canSurvive(level, stump)
 			&& com.civilcraft.world.protect.Protection.allow(player, com.civilcraft.world.protect.Protection.Action.PLACE, stump)) {
 			level.setBlock(stump, sapling[0], Block.UPDATE_ALL);
+		} else if (sapling[0] != null) {
+			Block.popResource(level, stump, new ItemStack(sapling[0].getBlock()));
 		}
 	}
 

@@ -153,7 +153,7 @@ public final class Teams {
 		}
 		String wait = waitText(player.getUUID());
 		if (wait != null) {
-			Txt.send(player, "&cYou left a team not long ago. You can be in one again in " + wait + ".");
+			Txt.send(player, "&cYou were in a team that broke up or that you left not long ago. You can be in one again in " + wait + ".");
 			return null;
 		}
 		Team team = new Team();
@@ -211,7 +211,7 @@ public final class Teams {
 		}
 		String wait = waitText(player.getUUID());
 		if (wait != null) {
-			Txt.send(player, "&cYou left a team not long ago. You can join one again in " + wait + ".");
+			Txt.send(player, "&cYou were in a team that broke up or that you left not long ago. You can join one again in " + wait + ".");
 			return false;
 		}
 		team.members.add(player.getUUID());
@@ -257,6 +257,8 @@ public final class Teams {
 			team.lostMember = System.currentTimeMillis();
 		}
 		if (team.members.isEmpty() || (shared && team.members.size() <= 1)) {
+			// The wait a team has after losing someone would go with it, so whoever is left carries it.
+			team.members.forEach(left -> STORE.get().left.put(left.toString(), System.currentTimeMillis()));
 			STORE.get().teams.remove(team.id);
 		} else if (team.leader.equals(member)) {
 			team.leader = team.members.getFirst();

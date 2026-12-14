@@ -133,7 +133,7 @@ public final class CrossWire {
 		});
 		wire.timer = Tasks.later(LIFE, () -> unlink(wire, true));
 		wire.watch = Tasks.every(10, () -> {
-			if (!first.isAlive() || !two.isAlive() || !player.isAlive()) {
+			if (!first.isAlive() || !two.isAlive() || !player.isAlive() || player.isRemoved()) {
 				unlink(wire, false);
 			}
 		});

@@ -19,6 +19,7 @@ import com.civilcraft.vfx.Scene;
 import com.civilcraft.vfx.SceneVfx;
 import com.civilcraft.vfx.Sfx;
 import com.civilcraft.vfx.Xf;
+import com.civilcraft.world.protect.Protection;
 import eu.pb4.polymer.virtualentity.api.elements.DisplayElement;
 import eu.pb4.polymer.virtualentity.api.elements.ItemDisplayElement;
 import java.util.ArrayList;
@@ -289,7 +290,7 @@ public final class FarmAbilities {
 		BlockPos centre = player.blockPosition();
 		List<Vec3> grown = new ArrayList<>();
 		for (BlockPos pos : BlockPos.betweenClosed(centre.offset(-BLOOM_RADIUS, -2, -BLOOM_RADIUS), centre.offset(BLOOM_RADIUS, 2, BLOOM_RADIUS))) {
-			if (pos.distSqr(centre) <= BLOOM_RADIUS * BLOOM_RADIUS && grow(level, pos)) {
+			if (pos.distSqr(centre) <= BLOOM_RADIUS * BLOOM_RADIUS && mayChange(player, pos) && grow(level, pos)) {
 				grown.add(Vec3.atBottomCenterOf(pos));
 			}
 		}
@@ -299,6 +300,11 @@ public final class FarmAbilities {
 		for (int i = 0; i < Math.min(8, grown.size()); i++) {
 			flower(level, grown.get(i), (i % 2 == 0 ? Blocks.POPPY : Blocks.DANDELION).defaultBlockState());
 		}
+	}
+
+	/** Asked for many blocks at once, so a claim that says no is passed over without a word. */
+	private static boolean mayChange(ServerPlayer player, BlockPos pos) {
+		return !Protection.evaluate(Protection.Query.block(Protection.Action.BREAK, player, pos.immutable())).denied();
 	}
 
 	/** One growth stage, or false when the block is not a crop or is already ripe. */

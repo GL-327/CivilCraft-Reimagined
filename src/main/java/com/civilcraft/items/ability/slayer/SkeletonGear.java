@@ -34,9 +34,9 @@ public final class SkeletonGear {
 	private static final int BANNER_TICKS = 200;
 	private static final double BANNER_RADIUS = 8;
 
-	private record Banner(ServerLevel level, Vec3 pos, long until) {
+	private record Banner(ServerPlayer owner, ServerLevel level, Vec3 pos, long until) {
 		boolean covers(ServerPlayer player) {
-			return player.level() == level && Tasks.tick() < until && player.position().distanceToSqr(pos) <= BANNER_RADIUS * BANNER_RADIUS;
+			return Gear.friendly(owner, player) && player.level() == level && Tasks.tick() < until && player.position().distanceToSqr(pos) <= BANNER_RADIUS * BANNER_RADIUS;
 		}
 	}
 
@@ -124,7 +124,7 @@ public final class SkeletonGear {
 		ServerPlayer player = use.player();
 		ServerLevel level = player.level();
 		Vec3 pos = player.position();
-		BANNERS.add(new Banner(level, pos, Tasks.tick() + BANNER_TICKS));
+		BANNERS.add(new Banner(player, level, pos, Tasks.tick() + BANNER_TICKS));
 		Scene scene = Scene.at(level, pos);
 		scene.add(Displays.block(Blocks.BONE_BLOCK.defaultBlockState(), Xf.at(-0.08, 0, -0.08).scale(0.16f, 2.6f, 0.16f)));
 		scene.add(Displays.block(Blocks.WOOL.pick(DyeColor.WHITE).defaultBlockState(), Xf.at(0.08, 1.5, -0.04).scale(1.1f, 0.9f, 0.08f)));

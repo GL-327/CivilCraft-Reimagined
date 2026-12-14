@@ -145,10 +145,10 @@ public final class Sun {
 		ServerLevel level = player.level();
 		LivingEntity victim = level.getEntity(shadow.victim) instanceof LivingEntity living && living.isAlive() ? living : null;
 		shadow.victim = null;
+		shadow.seconds = 0;
 		if (victim == null || victim.distanceToSqr(player) > 18 * 18) {
 			return;
 		}
-		shadow.seconds = 0;
 		Sfx.line(level, player.position().add(0, 0.1, 0), victim.position().add(0, victim.getBbHeight() / 2, 0), ParticleTypes.SMOKE, 0.6);
 		echoing = true;
 		try {
