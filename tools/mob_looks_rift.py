@@ -392,20 +392,20 @@ def hoarfrost_matron(s):
 def briar_stag(k):
     """The Briar Stag: a goat bearing tall antlers of briar, thorny canes branching up and out, wrapped in a vine, with white blossoms."""
     for sx in (-1, 1):
-        k.at(sx * 2.6, 29, 8, 1.8, 7, 1.8, '4A3220', rot=('z', sx * 8))
-        k.at(sx * 4.4, 36, 8, 1.4, 8, 1.4, '4A3220', rot=('z', sx * 24))
-        k.at(sx * 8, 41, 8, 1.2, 7, 1.2, '4A3220', rot=('z', sx * 50))
-        k.at(sx * 11.6, 43.4, 8, 1.2, 5, 1.2, '4A3220', rot=('z', sx * 70))
-        k.at(sx * 6.4, 40, 8, 1.1, 5.6, 1.1, '4A3220', rot=('z', -sx * 24))
-        k.at(sx * 2.4, 40, 8, 1.1, 5.2, 1.1, '4A3220', rot=('z', sx * 6))
-        for x, y in ((3.4, 33), (6.4, 38), (10, 43), (13.4, 44)):
+        k.at(sx * 2.6, 21, 8, 1.8, 7, 1.8, '4A3220', rot=('z', sx * 8))
+        k.at(sx * 4.4, 28, 8, 1.4, 8, 1.4, '4A3220', rot=('z', sx * 24))
+        k.at(sx * 8, 33, 8, 1.2, 7, 1.2, '4A3220', rot=('z', sx * 50))
+        k.at(sx * 11.6, 35.4, 8, 1.2, 5, 1.2, '4A3220', rot=('z', sx * 70))
+        k.at(sx * 6.4, 32, 8, 1.1, 5.6, 1.1, '4A3220', rot=('z', -sx * 24))
+        k.at(sx * 2.4, 32, 8, 1.1, 5.2, 1.1, '4A3220', rot=('z', sx * 6))
+        for x, y in ((3.4, 25), (6.4, 30), (10, 35), (13.4, 36)):
             k.spike(sx * x, y, 8, 2.8, 1.4, '6AA03A', axis='z', sign=1, steps=2)
-        k.at(sx * 10, 38.4, 8, 1.6, 1.6, 1.6, 'F8F0F0')
-    k.at(0, 31, 8, 7, 1.2, 4, '4E7A2C')
-    k.at(0, 24, 0, 9.4, 1.2, 20, '4E7A2C')
+        k.at(sx * 10, 30.4, 8, 1.6, 1.6, 1.6, 'F8F0F0')
+    k.at(0, 23, 8, 7, 1.2, 4, '4E7A2C')
+    k.at(0, 19, 0, 10.4, 1.2, 20, '4E7A2C')
     for z in (-6, -2, 2, 6):
-        k.at(0, 25.2, z, 1.2, 1.4, 1.2, '6AA03A')
-    k.at(0, 22, 12.6, 4, 2, 1.2, '3A5A24')
+        k.at(0, 20.2, z, 1.2, 1.4, 1.2, '6AA03A')
+    k.at(0, 14.6, 12.6, 4, 2, 1.2, '3A5A24')
 
 
 @humanoid('hourkeeper')

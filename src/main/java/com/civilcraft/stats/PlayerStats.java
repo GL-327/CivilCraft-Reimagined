@@ -91,6 +91,9 @@ public final class PlayerStats {
 			}
 		}
 		stats.set(Stat.CRIT_CHANCE, Math.clamp(stats.get(Stat.CRIT_CHANCE), 0, MAX_CRIT_CHANCE));
+		// Something that takes more than a player has leaves them with none, so no screen shows a guard of -99.
+		stats.set(Stat.DEFENSE, Math.max(0, stats.get(Stat.DEFENSE)));
+		stats.set(Stat.INTELLIGENCE, Math.max(0, stats.get(Stat.INTELLIGENCE)));
 		stats.set(Stat.SPEED, Math.clamp(stats.get(Stat.SPEED), 0, MAX_SPEED));
 		return stats;
 	}

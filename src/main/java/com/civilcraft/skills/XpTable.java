@@ -9,7 +9,7 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.monster.Enemy;
-import net.minecraft.world.entity.monster.cubemob.Slime;
+import net.minecraft.world.entity.monster.cubemob.AbstractCubeMob;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
@@ -106,7 +106,7 @@ public final class XpTable {
 
 	/** Combat XP of a kill before level, tier and ring multipliers; includes passive and neutral mobs. */
 	public static int mobKill(LivingEntity mob) {
-		if (mob instanceof Slime slime) {
+		if (mob instanceof AbstractCubeMob slime) {
 			return switch (slime.getSize()) {
 				case 1 -> 2;
 				case 2 -> 6;

@@ -189,7 +189,8 @@ public final class Rifts {
 	}
 
 	private static Component fidelityLine(ServerPlayer player) {
-		if (Tunnel.isCopy(player.level())) {
+		// The rings are drawn round the Capitol. The End was never poured, so it has no place among them.
+		if (Tunnel.isCopy(player.level()) || player.level().dimension() == net.minecraft.world.level.Level.END) {
 			return null;
 		}
 		double distance = Danger.distance(player.level(), player.blockPosition());

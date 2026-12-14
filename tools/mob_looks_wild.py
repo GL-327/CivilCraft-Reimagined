@@ -206,13 +206,13 @@ def bramblemaw(k):
 def gloomstag(k):
     """A goat under a dark, wide rack of antlers hung with grey moss and glowing pale eyes in the tines."""
     for sx in (-1, 1):
-        k.at(sx * 3, 31, 8, 1.8, 8, 1.8, '2A2430', rot=('z', sx * 10))
-        k.at(sx * 6, 38, 8, 1.6, 9, 1.6, '2A2430', rot=('z', sx * 30))
-        k.at(sx * 11, 43, 8, 1.4, 8, 1.4, '2A2430', rot=('z', sx * 55))
-        k.at(sx * 8.4, 41, 8, 1.2, 6, 1.2, '2A2430', rot=('z', -sx * 18))
-        k.at(sx * 9, 36, 8, 1.2, 8, 0.8, '8A9A9A')
-        k.at(sx * 13.4, 46.6, 8, 1.4, 1.4, 1.4, 'C8F4FF', glow=True)
-    k.at(0, 22, 0, 9.4, 1.6, 12, '5A6666')
+        k.at(sx * 3, 23, 8, 1.8, 8, 1.8, '2A2430', rot=('z', sx * 10))
+        k.at(sx * 6, 30, 8, 1.6, 9, 1.6, '2A2430', rot=('z', sx * 30))
+        k.at(sx * 11, 35, 8, 1.4, 8, 1.4, '2A2430', rot=('z', sx * 55))
+        k.at(sx * 8.4, 33, 8, 1.2, 6, 1.2, '2A2430', rot=('z', -sx * 18))
+        k.at(sx * 9, 28, 8, 1.2, 8, 0.8, '8A9A9A')
+        k.at(sx * 13.4, 38.6, 8, 1.4, 1.4, 1.4, 'C8F4FF', glow=True)
+    k.at(0, 18.8, 0, 10.4, 1.6, 12, '5A6666')
 
 
 @shell('ashback_boar', 'ravager', lift=16)

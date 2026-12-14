@@ -93,6 +93,7 @@ public class DriftWorldsTest {
 				}
 			}
 			helper.assertTrue(!found.isEmpty(), "no drift biome anywhere in copy 100");
+			helper.assertTrue(level.findClosestBiome3d(drifts::contains, new net.minecraft.core.BlockPos(0, 100, 0), 3200, 32, 64) != null, "/locate finds no drift biome in copy 100");
 			helper.assertTrue(generator.getBiomeSource().possibleBiomes().containsAll(drifts), "copy 100 does not list the drift biomes");
 			ChunkGenerator main = server.overworld().getChunkSource().getGenerator();
 			if (main.getBiomeSource() instanceof MultiNoiseBiomeSource source && source.stable(MultiNoiseBiomeSourceParameterLists.OVERWORLD)) {

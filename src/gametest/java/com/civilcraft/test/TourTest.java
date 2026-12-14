@@ -50,6 +50,8 @@ public class TourTest implements FabricClientGameTest {
 		flat(context, "tour-rack", TourTest::rack);
 		flat(context, "tour-mobs", TourTest::mobs);
 		flat(context, "tour-capitol", TourTest::capitol);
+		natural(context, "tour-biomes", TourTest::biomes);
+		natural(context, "tour-device", TourTest::device);
 		flat(context, "tour-drill", TourTest::drill);
 		natural(context, "tour-drift", TourTest::drift);
 		natural(context, "tour-end", TourTest::end);
@@ -305,6 +307,7 @@ public class TourTest implements FabricClientGameTest {
 				}
 			});
 		}
+		context.runOnClient(client -> client.gui.hud.toggle());
 	}
 
 	// ------------------------------------------------------------------ the designed Capitol
@@ -399,16 +402,20 @@ public class TourTest implements FabricClientGameTest {
 			world.getConnection().waitForChunksRender();
 			context.takeScreenshot("tour-drift-copy-" + copy + "-low");
 		}
+	}
+
+	private static void biomes(ClientGameTestContext context, TestSingleplayerContext world, TestServerContext server) {
+		server.runCommand("gamemode spectator @a");
 		for (String biome : com.civilcraft.world.drift.DriftBiomes.NAMES) {
 			server.runCommand("execute as @a run cca copy 100");
 			context.waitTicks(10);
 			boolean[] found = new boolean[1];
 			server.runOnServer(s -> {
 				ServerPlayer player = s.getPlayerList().getPlayers().getFirst();
-				var at = player.level().findClosestBiome3d(holder -> holder.is(com.civilcraft.core.Ids.of(biome)), player.blockPosition(), 6400, 32, 64);
+				var at = player.level().findClosestBiome3d(holder -> holder.is(com.civilcraft.core.Ids.of("drift/" + biome)), player.blockPosition(), 6400, 32, 64);
 				if (at != null) {
 					int y = player.level().getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING, at.getFirst().getX(), at.getFirst().getZ());
-					player.teleportTo(at.getFirst().getX(), y + 14, at.getFirst().getZ());
+					player.teleportTo(at.getFirst().getX(), y + 18, at.getFirst().getZ());
 					player.setXRot(25);
 					found[0] = true;
 				}
@@ -424,6 +431,37 @@ public class TourTest implements FabricClientGameTest {
 			world.getConnection().waitForChunksRender();
 			context.takeScreenshot("tour-drift-main-" + distance);
 		}
+	}
+
+	// ------------------------------------------------------------------ the Copy Transit Device
+
+	private static void device(ClientGameTestContext context, TestSingleplayerContext world, TestServerContext server) {
+		server.runCommand("gamemode survival @a");
+		server.runCommand("effect give @a resistance infinite 4 true");
+		server.runOnServer(s -> {
+			ServerPlayer player = s.getPlayerList().getPlayers().getFirst();
+			player.getInventory().setItem(0, CustomItems.stack("tunnel_device", 1));
+			player.getInventory().setSelectedSlot(0);
+		});
+		context.waitTicks(20);
+		server.runOnServer(s -> com.civilcraft.core.config.Config.get().itemGates = false);
+		context.waitTicks(10);
+		context.getInput().pressMouse(InputConstants.MOUSE_BUTTON_RIGHT);
+		context.waitTicks(15);
+		context.takeScreenshot("tour-device-menu");
+		int copy = 0;
+		for (int slot = 9; slot < 45 && copy == 0; slot++) {
+			click(context, slot);
+			context.waitTicks(130);
+			copy = context.computeOnClient(client -> client.level.dimension().identifier().getPath().contains("copy") ? 1 : 0);
+		}
+		System.out.println("[tour] the device " + (copy == 1 ? "reached a copy" : "WENT NOWHERE"));
+		context.waitTicks(40);
+		world.getConnection().waitForChunksRender();
+		context.takeScreenshot("tour-device-arrived");
+		context.getInput().pressMouse(InputConstants.MOUSE_BUTTON_RIGHT);
+		context.waitTicks(15);
+		context.takeScreenshot("tour-device-menu-inside");
 	}
 
 	// ------------------------------------------------------------------ the End and the dragon

@@ -20,6 +20,12 @@ public final class DragonRules {
 		public final double below;
 		public final int colour;
 
+		/** The phase alone, for the title on the screen. */
+		public String title() {
+			String name = bar.substring(bar.indexOf(':') + 2);
+			return Character.toUpperCase(name.charAt(0)) + name.substring(1);
+		}
+
 		Phase(String bar, double below, int colour) {
 			this.bar = bar;
 			this.below = below;

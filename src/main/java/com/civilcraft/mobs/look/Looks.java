@@ -56,7 +56,7 @@ final class Looks {
 	/** Wave mobs, ground creatures, the guardians of every tier, the totem and the slayer's anchor and mirror. */
 	private static void rift() {
 		MobLook.add("rift_dune_archer", Look.suit("dune_archer").withHead());
-		MobLook.add("rift_sand_vex", Look.shell("sand_vex"));
+		MobLook.add("rift_sand_vex", Look.shell("sand_vex").zoomed(0.6));
 		MobLook.add("rift_trident_drowned", Look.suit("wrack_drowned").withHead());
 		MobLook.add("rift_tide_guardian", Look.shell("tide_guardian"));
 		MobLook.add("rift_wrack_crab", Look.shell("wrack_crab"));
@@ -93,7 +93,7 @@ final class Looks {
 		MobLook.add("kelp_strangler", Look.suit("kelp_strangler").withHead());
 		MobLook.add("reef_snapper", Look.shell("reef_snapper"));
 		MobLook.add("saltspine_eel", Look.shell("saltspine_eel"));
-		MobLook.add("tidal_wraith", Look.shell("tidal_wraith"));
+		MobLook.add("tidal_wraith", Look.shell("tidal_wraith").zoomed(0.6));
 		MobLook.add("ember_grub", Look.shell("ember_grub").forSize(2));
 		MobLook.add("molten_wisp", Look.shell("molten_wisp").raised(1.0));
 		MobLook.add("pyre_serpent", Look.shell("pyre_serpent").forSize(2));

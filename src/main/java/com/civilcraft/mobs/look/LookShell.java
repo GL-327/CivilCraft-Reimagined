@@ -10,7 +10,7 @@ import java.util.Map;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.attributes.Attributes;
-import net.minecraft.world.entity.monster.cubemob.Slime;
+import net.minecraft.world.entity.monster.cubemob.AbstractCubeMob;
 import net.minecraft.world.item.ItemDisplayContext;
 
 /**
@@ -78,7 +78,7 @@ final class LookShell {
 
 	/** The shell's scale now: the mob's own, and for a slime the size it has against the size the shell was drawn for. */
 	private double sized() {
-		return size > 0 && mob instanceof Slime slime ? base * slime.getSize() / size : base;
+		return size > 0 && mob instanceof AbstractCubeMob slime ? base * slime.getSize() / size : base;
 	}
 
 	private void place(float yaw, int ticks) {

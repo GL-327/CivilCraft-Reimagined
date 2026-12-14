@@ -56,7 +56,7 @@ public final class Thinning {
 
 	static void init() {
 		Sidebar.addLine(61, player -> End.in(player) && End.enabled() && End.exposed(player)
-			? Txt.of("&dThinning ").copy().append(Txt.bar(of(player) / MAX, 12, colour(of(player)), 0x2A2038)).append(Txt.of(" &f" + (int) of(player) + "%"))
+			? Txt.of("&dThinning ").copy().append(Txt.bar(of(player) / MAX, 8, colour(of(player)), 0x2A2038)).append(Txt.of(" &f" + (int) of(player) + "%"))
 			: null);
 		ServerPlayerEvents.LEAVE.register(player -> forget(player.getUUID()));
 		// Whoever reatomises comes back whole.

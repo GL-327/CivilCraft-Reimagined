@@ -36,7 +36,6 @@ import java.util.UUID;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
-import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerBossEvent;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -150,6 +149,7 @@ public final class DragonFight {
 		}
 		live.phase = DragonRules.phaseFor(fraction(dragon));
 		live.redrawn = fraction(dragon) <= DragonRules.REDRAW_AT;
+		Mobs.alias(dragon, live.phase.bar);
 		return live;
 	}
 
@@ -264,9 +264,10 @@ public final class DragonFight {
 		};
 		ServerBossEvent bar = vanillaBar(live.dragon);
 		if (bar != null) {
-			bar.setName(Component.literal(phase.bar));
 			bar.setColor(colour);
 		}
+		// The vanilla fight copies the dragon's own name onto the bar all the time, so the phase goes into the name.
+		Mobs.alias(live.dragon, phase.bar);
 		String sub = switch (phase) {
 			case PERCH -> "";
 			case LOW_PASS -> "It stops perching and starts to hunt";
@@ -274,7 +275,7 @@ public final class DragonFight {
 			case UNMAKING -> "The ground is coming apart";
 		};
 		for (ServerPlayer player : players) {
-			Txt.title(player, "&d" + phase.bar.substring(phase.bar.indexOf(':') + 2), "&7" + sub, 10, 50, 20);
+			Txt.title(player, "&d" + phase.title(), "&7" + sub, 10, 50, 20);
 			Sfx.playTo(player, SoundEvents.ENDER_DRAGON_GROWL, 1.2f, 0.7f);
 		}
 		if (phase == Phase.MENDING) {

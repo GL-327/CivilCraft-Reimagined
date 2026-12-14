@@ -187,7 +187,9 @@ public class BenchmarkTest {
 		for (int y = ground - 8; y <= ground + 16; y++) {
 			for (int z = centre.getZ() - 21; z <= centre.getZ() + 21; z++) {
 				for (int x = centre.getX() - 21; x <= centre.getX() + 21; x++) {
-					hash = hash * 31 + level.getBlockState(new BlockPos(x, y, z)).hashCode();
+					net.minecraft.world.level.block.state.BlockState state = level.getBlockState(new BlockPos(x, y, z));
+					// The game itself turns grass to dirt and back while a test waits, which is nothing the arena did.
+					hash = hash * 31 + (state.is(Blocks.GRASS_BLOCK) ? Blocks.DIRT.defaultBlockState() : state).hashCode();
 				}
 			}
 		}

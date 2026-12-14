@@ -23,6 +23,14 @@ abstract class MobMixin {
 		}
 	}
 
+	/** Daylight does not set a custom mob on fire. Most are no more undead than the body they borrow, and some are props that stand in one. */
+	@Inject(method = "isSunBurnTick", at = @At("HEAD"), cancellable = true)
+	private void civilcraft$noSunburn(CallbackInfoReturnable<Boolean> cir) {
+		if (Mobs.isTyped((Mob) (Object) this)) {
+			cir.setReturnValue(false);
+		}
+	}
+
 	/** A custom mob stays what it is: no zombie boss drowning into a drowned halfway through its fight. */
 	@Inject(method = "convertTo(Lnet/minecraft/world/entity/EntityType;Lnet/minecraft/world/entity/ConversionParams;Lnet/minecraft/world/entity/EntitySpawnReason;Lnet/minecraft/world/entity/ConversionParams$AfterConversion;)Lnet/minecraft/world/entity/Mob;",
 		at = @At("HEAD"), cancellable = true)

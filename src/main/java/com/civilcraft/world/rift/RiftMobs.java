@@ -17,7 +17,7 @@ import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.attributes.DefaultAttributes;
 import net.minecraft.world.entity.ai.goal.target.NearestAttackableTargetGoal;
-import net.minecraft.world.entity.monster.cubemob.Slime;
+import net.minecraft.world.entity.monster.cubemob.AbstractCubeMob;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.Vec3;
 
@@ -96,7 +96,7 @@ final class RiftMobs {
 	static Mob spawnWave(String id, ServerLevel level, Vec3 pos, String owner, RiftTier tier) {
 		MobType type = TYPES.get(id);
 		Mob mob = Mobs.spawn(type, level, pos, owner);
-		if (mob instanceof Slime slime) {
+		if (mob instanceof AbstractCubeMob slime) {
 			// A size-1 slime deals no damage.
 			slime.setSize(2, false);
 		}
