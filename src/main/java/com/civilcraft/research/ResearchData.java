@@ -14,4 +14,6 @@ public final class ResearchData {
 	public Map<String, Integer> handedIn = new LinkedHashMap<>();
 	/** How many of each item this player has come by, by item id. See {@link Tally}. */
 	public Map<String, Long> obtained = new LinkedHashMap<>();
+	/** The most of each thing research has asked for that this player has carried at one time, by the id asked for. See {@link Tally}. */
+	public Map<String, Long> held = new LinkedHashMap<>();
 }

@@ -21,9 +21,9 @@ import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
  *
  * <p>A count goes up when an item is made for the player: a block they broke dropped it, a mob they killed did, they fished
  * it up, crafted it or were paid it by a tunnel. Picking a stack up off the ground is none of those, so dropping one and
- * taking it again counts for nothing. Whatever a player is carrying is also counted, once, as the least they must have come
- * by, which covers the ways of getting an item that are not listed here. That cannot be run up either: a stack is still one
- * stack however often it changes hands.
+ * taking it again counts for nothing. The largest pile a player has carried at once is kept beside that, as the least
+ * they must have come by, which covers the ways of getting an item that are not listed here. It is never added to what
+ * was gained or to another player's pile ({@link #count}), so it cannot be run up by passing a stack from hand to hand.
  */
 public final class Tally {
 	/** Ore that is no use until it is smelted. Mining it counts as coming by the ingot. */
@@ -79,19 +79,24 @@ public final class Tally {
 	}
 
 	/**
-	 * How many of what a need asks for this player's team has come by between them. A team's tree is one tree, so what any
-	 * member gathers goes towards it.
+	 * How many of what a need asks for this player's team has come by. A team's tree is one tree, so what each member has
+	 * gained is added up. What they carry is not added to that or to each other: it only counts as the largest pile any one
+	 * of them has held at once, and the count is whichever of the two is more. So a stack handed round a team, or dropped
+	 * and picked up, is still one stack.
 	 */
 	public static long count(ServerPlayer player, String needId) {
 		see(player, needId);
-		long total = 0;
+		long gained = 0;
+		long held = 0;
 		for (UUID member : Research.team(player)) {
-			total += counted(Profiles.of(member).get(Research.DATA), needId);
+			ResearchData data = Profiles.of(member).get(Research.DATA);
+			gained += counted(data, needId);
+			held = Math.max(held, data.held.getOrDefault(needId, 0L));
 		}
-		return total;
+		return Math.max(gained, held);
 	}
 
-	/** What one player's record holds towards a need. A need for a log is met by any log, so every entry that fits is added up. */
+	/** What one player has gained towards a need. A need for a log is met by any log, so every entry that fits is added up. */
 	static long counted(ResearchData data, String needId) {
 		long total = 0;
 		for (Map.Entry<String, Long> entry : data.obtained.entrySet()) {
@@ -102,16 +107,15 @@ public final class Tally {
 		return total;
 	}
 
-	/** Raises a player's count to what they are carrying, when that is more than is on record. */
+	/** Notes the pile a player is carrying when it is the largest they have had of what a need asks for. */
 	private static void see(ServerPlayer player, String needId) {
-		int carried = Research.countItem(player, needId);
-		if (carried <= 0) {
+		if (player.isCreative()) {
 			return;
 		}
+		long carried = Research.countItem(player, needId);
 		ResearchData data = Research.data(player);
-		long missing = carried - counted(data, needId);
-		if (missing > 0) {
-			data.obtained.merge(needId, missing, Long::sum);
+		if (carried > data.held.getOrDefault(needId, 0L)) {
+			data.held.put(needId, carried);
 			Profiles.of(player).markDirty();
 		}
 	}
