@@ -106,6 +106,8 @@ public class TourTest implements FabricClientGameTest {
 		context.waitTicks(15);
 		click(context, 9 * 3 + 6);
 		context.takeScreenshot("tour-research-unlocks");
+		click(context, 9 + 8);
+		context.takeScreenshot("tour-research-unlocks-line");
 		server.runOnServer(s -> ResearchMenu.openNode(s.getPlayerList().getPlayers().getFirst(), first));
 		context.waitTicks(15);
 		click(context, 9 * 9 + 6);

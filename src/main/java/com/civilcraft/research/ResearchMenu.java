@@ -12,10 +12,14 @@ import com.civilcraft.items.CustomItem;
 import com.civilcraft.items.CustomItems;
 import com.civilcraft.items.Families;
 import com.civilcraft.items.ItemBrowser;
+import com.civilcraft.items.Recipe;
+import com.civilcraft.items.Recipes;
 import com.civilcraft.stats.Stat;
 import com.civilcraft.stats.StatMap;
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -701,42 +705,103 @@ public final class ResearchMenu {
 
 	// ================================= What a node opens =================================
 
+	/** A row's worth of what a node opens: a set or line of items, or everything that belongs to none. */
+	record Line(String name, List<CustomItem> items) {
+	}
+
+	/**
+	 * What a node opens, a line at a time: each set, then the weapons and tools made of the same material as that set, which
+	 * would otherwise sit loose, then everything left over.
+	 */
+	static List<Line> lines(List<CustomItem> unlocks) {
+		List<Families.Family> families = Families.of(unlocks);
+		List<CustomItem> loose = new ArrayList<>();
+		for (Families.Family family : families) {
+			if (family.loose()) {
+				loose.addAll(family.items());
+			}
+		}
+		List<Line> lines = new ArrayList<>();
+		for (Families.Family family : families) {
+			if (family.loose()) {
+				continue;
+			}
+			List<CustomItem> items = new ArrayList<>(family.items());
+			String material = mainMaterial(family.items());
+			if (material != null) {
+				for (var it = loose.iterator(); it.hasNext();) {
+					CustomItem item = it.next();
+					if ((item.kind().isWeapon() || item.kind().isTool()) && madeWith(item, material)) {
+						items.add(item);
+						it.remove();
+					}
+				}
+			}
+			lines.add(new Line(family.name(), items));
+		}
+		if (!loose.isEmpty()) {
+			lines.add(new Line("Everything else", loose));
+		}
+		return lines;
+	}
+
+	/** The custom ingredient the recipes of these items ask for most often, or null when they ask for none. */
+	private static String mainMaterial(List<CustomItem> items) {
+		Map<String, Integer> uses = new LinkedHashMap<>();
+		for (CustomItem item : items) {
+			for (Recipe recipe : Recipes.byResult(item.id())) {
+				for (Recipe.Ingredient ingredient : recipe.ingredients()) {
+					if (CustomItems.find(ingredient.id()) != null) {
+						uses.merge(ingredient.id(), 1, Integer::sum);
+					}
+				}
+			}
+		}
+		String best = null;
+		for (Map.Entry<String, Integer> entry : uses.entrySet()) {
+			if (best == null || entry.getValue() > uses.get(best)) {
+				best = entry.getKey();
+			}
+		}
+		return best;
+	}
+
+	private static boolean madeWith(CustomItem item, String material) {
+		for (Recipe recipe : Recipes.byResult(item.id())) {
+			for (Recipe.Ingredient ingredient : recipe.ingredients()) {
+				if (ingredient.id().equals(material)) {
+					return true;
+				}
+			}
+		}
+		return false;
+	}
+
+	/**
+	 * What a node opens over the whole window. Every line has one row: its name on the left and as many of its items as fit,
+	 * the last place given to a button that shows the whole line when there are more. A whole line wraps onto as many rows as
+	 * it needs.
+	 */
 	private static final class UnlocksView extends Menu {
 		/** Rows of items on a page: the six of the menu and three of the pack. */
 		private static final int ROWS = 9;
 		/** Items on a row, after the name of its line. */
 		private static final int WIDE = 8;
 		private final ResearchNode node;
-		private final List<List<Row>> pages = new ArrayList<>();
+		/** The one line shown in full, or null for every line a row each. */
+		private final Line only;
+		private final List<Line> lines;
 		private int page;
 
-		/** One row: the line it starts, or null when it carries on the line above, and up to eight of its items. */
-		private record Row(Families.Family family, List<CustomItem> items) {
+		UnlocksView(ServerPlayer player, ResearchNode node) {
+			this(player, node, null);
 		}
 
-		UnlocksView(ServerPlayer player, ResearchNode node) {
-			super(player, "&8" + node.name() + " unlocks", 6, true);
+		private UnlocksView(ServerPlayer player, ResearchNode node, Line only) {
+			super(player, "&8" + (only == null ? node.name() + " unlocks" : only.name()), 6, true);
 			this.node = node;
-			// A line starts a new page rather than break across two, unless it is longer than a page.
-			List<Row> rows = new ArrayList<>();
-			for (Families.Family family : Families.of(ResearchTree.unlocksFor(node.id()))) {
-				List<Row> lines = new ArrayList<>();
-				for (int from = 0; from < family.items().size(); from += WIDE) {
-					lines.add(new Row(from == 0 ? family : null, family.items().subList(from, Math.min(family.items().size(), from + WIDE))));
-				}
-				if (!rows.isEmpty() && rows.size() + lines.size() > ROWS && lines.size() <= ROWS) {
-					pages.add(rows);
-					rows = new ArrayList<>();
-				}
-				for (Row line : lines) {
-					if (rows.size() == ROWS) {
-						pages.add(rows);
-						rows = new ArrayList<>();
-					}
-					rows.add(line);
-				}
-			}
-			pages.add(rows);
+			this.only = only;
+			this.lines = only == null ? lines(ResearchTree.unlocksFor(node.id())) : List.of(only);
 		}
 
 		@Override
@@ -749,20 +814,35 @@ public final class ResearchMenu {
 			return false;
 		}
 
+		private int pages() {
+			int rows = only == null ? lines.size() : (only.items().size() + WIDE - 1) / WIDE;
+			return Math.max(1, (rows + ROWS - 1) / ROWS);
+		}
+
 		@Override
 		protected void draw() {
-			boolean done = Research.unlocked(player, node.id());
-			List<Row> rows = pages.get(page);
-			for (int r = 0; r < rows.size(); r++) {
-				Row row = rows.get(r);
-				if (row.family() != null) {
-					set(at(0, r), Icon.of(Items.NAME_TAG).name("&f" + row.family().name()).lore("&7" + row.family().items().size()
-						+ (row.family().items().size() == 1 ? " thing" : " things") + " along this row"));
+			if (only == null) {
+				for (int r = 0; r < ROWS && page * ROWS + r < lines.size(); r++) {
+					Line line = lines.get(page * ROWS + r);
+					label(r, line);
+					boolean spills = line.items().size() > WIDE;
+					int shown = spills ? WIDE - 1 : line.items().size();
+					for (int i = 0; i < shown; i++) {
+						item(at(1 + i, r), line.items().get(i));
+					}
+					if (spills) {
+						set(at(WIDE, r), Icon.gui("more").name("&eAnd " + (line.items().size() - shown) + " more")
+							.lore("&7The whole of " + line.name(), "", "&eClick to see all of it"), () -> new UnlocksView(player, node, line).open());
+					}
 				}
-				for (int i = 0; i < row.items().size(); i++) {
-					CustomItem item = row.items().get(i);
-					set(at(1 + i, r), Icon.of(CustomItems.stack(item.id(), 1)).lore("", done ? "&aYou can make this" : "&8Yours once " + node.name() + " is researched",
-						"&eClick to see how it is made"), () -> ItemBrowser.openItem(player, item.id()));
+			} else {
+				int from = page * ROWS * WIDE;
+				for (int i = from; i < only.items().size() && i < from + ROWS * WIDE; i++) {
+					int r = (i - from) / WIDE;
+					if (i == 0) {
+						label(r, only);
+					}
+					item(at(1 + (i - from) % WIDE, r), only.items().get(i));
 				}
 			}
 			int bar = at(0, 9);
@@ -775,8 +855,8 @@ public final class ResearchMenu {
 			}
 			int all = ResearchTree.unlocksFor(node.id()).size();
 			set(bar + 4, Icon.of(node.icon()).name("&f" + node.name()).lore("&7Opens &f" + all + " &7things to make",
-				pages.size() > 1 ? "&8Page " + (page + 1) + " of " + pages.size() : "&8All on this page"));
-			if (page < pages.size() - 1) {
+				pages() > 1 ? "&8Page " + (page + 1) + " of " + pages() : "&8All on this page"));
+			if (page < pages() - 1) {
 				set(bar + 5, Icon.gui("next").name("&eNext page"), () -> {
 					page++;
 					refresh();
@@ -784,6 +864,17 @@ public final class ResearchMenu {
 			}
 			closeButton(bar + 8);
 			fill(Icon.blank());
+		}
+
+		private void label(int row, Line line) {
+			set(at(0, row), Icon.of(Items.NAME_TAG).name("&f" + line.name()).lore("&7" + line.items().size()
+				+ (line.items().size() == 1 ? " thing" : " things") + " in this line"));
+		}
+
+		private void item(int slot, CustomItem item) {
+			boolean done = Research.unlocked(player, node.id());
+			set(slot, Icon.of(CustomItems.stack(item.id(), 1)).lore("", done ? "&aYou can make this" : "&8Yours once " + node.name() + " is researched",
+				"&eClick to see how it is made"), () -> ItemBrowser.openItem(player, item.id()));
 		}
 	}
 }
