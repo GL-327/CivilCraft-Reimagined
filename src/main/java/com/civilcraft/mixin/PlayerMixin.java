@@ -7,6 +7,7 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.player.Player;
 import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
@@ -23,6 +24,7 @@ abstract class PlayerMixin {
 		Player self = (Player) (Object) this;
 		if (!self.level().isClientSide()) {
 			previous.set(Damage.beginSwing(self, target, false));
+			civilcraft$sayIfHeldBack(self);
 		}
 	}
 
@@ -40,6 +42,7 @@ abstract class PlayerMixin {
 		if (!self.level().isClientSide()) {
 			boolean charging = self.isUsingItem() && self.getUsedItemHand().asEquipmentSlot() == slot;
 			previous.set(Damage.beginSwing(self, target, charging));
+			civilcraft$sayIfHeldBack(self);
 		}
 	}
 
@@ -48,6 +51,14 @@ abstract class PlayerMixin {
 		boolean dealsKnockback, boolean dismounts, CallbackInfoReturnable<Boolean> cir, @Share("spearSwing") LocalRef<Damage.Swing> previous) {
 		if (!((Player) (Object) this).level().isClientSide()) {
 			Damage.endSwing(previous.get());
+		}
+	}
+
+	/** A swing or stab with a weapon the player is not cleared for lands as a bare hand. They are told so, or it looks like a bug. */
+	@Unique
+	private static void civilcraft$sayIfHeldBack(Player self) {
+		if (self instanceof net.minecraft.server.level.ServerPlayer player) {
+			com.civilcraft.items.gate.Gate.struckWith(player, player.getMainHandItem());
 		}
 	}
 

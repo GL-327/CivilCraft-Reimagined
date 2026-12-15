@@ -36,26 +36,29 @@ const float CIVILCRAFT_TALL = 120.0;   // her tile, in GUI pixels at her own siz
 const float CIVILCRAFT_WIDE = 60.0;
 const float CIVILCRAFT_FEET = 65.0;    // her feet stay this far below the line of text: the bottom edge of the screen
 
-// CivilCraft: the corner minimap is text too (tools/minimap.py). A tile is a glyph whose corner texels are nearly see-through and
-// hold red 204, the tile's column in green and its row in blue. Wherever the text it came in was drawn, the tile goes to its place
-// in the top left corner of the screen. Its glyph has a clear rim a quarter of a tile wide, which hangs over the tiles beside it.
-const float CIVILCRAFT_MAP_TILE = 2.0;   // GUI pixels to a tile
+// CivilCraft: the corner minimap is text too (tools/minimap.py). A tile is a glyph three texels square whose corner texels are nearly
+// see-through and hold the tile's column in green and its row in blue. Their red is 204 for a tile one GUI pixel across and 205 for
+// one of two. Wherever the text it came in was drawn, the tile goes to its place in the top left corner of the screen, and all four
+// of its corners read the one white texel in its middle, so it is a flat square of the text colour with no edge to fall between texels.
 const float CIVILCRAFT_MAP_LEFT = 6.0;
 const float CIVILCRAFT_MAP_TOP = 6.0;
 
-bool civilcraftMapTile(inout vec3 position) {
+bool civilcraftMapTile(inout vec3 position, inout vec2 uv) {
     ivec2 size = textureSize(Sampler0, 0);
     vec2 at = UV0 * vec2(size);
     vec2 cell = fract(at);
     ivec2 corner = clamp(ivec2(floor(at)), ivec2(0), size - 1);
     ivec4 mark = ivec4(round(texelFetch(Sampler0, corner, 0) * 255.0));
-    if (mark.r != 204 || mark.a != 1) {
+    if ((mark.r != 204 && mark.r != 205) || mark.a != 1) {
         return false;
     }
-    float rim = CIVILCRAFT_MAP_TILE * 0.25;
-    float x = CIVILCRAFT_MAP_LEFT + float(mark.g) * CIVILCRAFT_MAP_TILE + (cell.x < 0.5 ? -rim : CIVILCRAFT_MAP_TILE + rim);
-    float y = CIVILCRAFT_MAP_TOP + float(mark.b) * CIVILCRAFT_MAP_TILE + (cell.y < 0.5 ? -rim : CIVILCRAFT_MAP_TILE + rim);
-    position = vec3(x, y, position.z);
+    float tile = mark.r == 205 ? 2.0 : 1.0;
+    bool left = cell.x < 0.5;
+    bool top = cell.y < 0.5;
+    position = vec3(CIVILCRAFT_MAP_LEFT + (float(mark.g) + (left ? 0.0 : 1.0)) * tile,
+        CIVILCRAFT_MAP_TOP + (float(mark.b) + (top ? 0.0 : 1.0)) * tile, position.z);
+    ivec2 middle = corner + ivec2(left ? 1 : -1, top ? 1 : -1);
+    uv = (vec2(middle) + 0.5) / vec2(size);
     return true;
 }
 
@@ -107,7 +110,8 @@ vec3 civilcraftPlaced(vec3 position, inout vec4 colour) {
 void main() {
     vec4 civilcraftColour = Color;
     vec3 position = Position;
-    if (!civilcraftMapTile(position)) {
+    vec2 civilcraftUv = UV0;
+    if (!civilcraftMapTile(position, civilcraftUv)) {
         position = civilcraftPlaced(Position, civilcraftColour);
     }
     gl_Position = ProjMat * ModelViewMat * vec4(position, 1.0);
@@ -119,5 +123,5 @@ void main() {
 #else
     vertexColor = civilcraftColour;
 #endif
-    texCoord0 = UV0;
+    texCoord0 = civilcraftUv;
 }

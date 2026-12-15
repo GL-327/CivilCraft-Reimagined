@@ -64,6 +64,8 @@ public final class Gate {
 	private static final String VANILLA = "vanilla_";
 
 	private static final Map<UUID, Long> TOLD = new HashMap<>();
+	/** The last held back piece each player was told about in chat. */
+	private static final Map<UUID, String> WARNED = new HashMap<>();
 	/** Set by test runs, where players are handed kit and have to be able to use it. */
 	private static final boolean UNDER_TEST = System.getProperty("fabric-api.gametest") != null
 		|| System.getProperty("fabric.client.gametest") != null || System.getProperty("civilcraft.test") != null;
@@ -75,6 +77,7 @@ public final class Gate {
 		// What an item still asks for is written on it, so a level that clears some has to reach the pack.
 		Skills.LEVEL_UP.register((player, skill, from, to) -> Equipment.retell(player));
 		ServerPlayerEvents.LEAVE.register(player -> TOLD.remove(player.getUUID()));
+		ServerPlayerEvents.LEAVE.register(player -> WARNED.remove(player.getUUID()));
 		ServerLifecycleEvents.SERVER_STOPPED.register(server -> TOLD.clear());
 	}
 
@@ -202,6 +205,23 @@ public final class Gate {
 		}
 		TOLD.put(player.getUUID(), now);
 		Txt.actionBar(player, "&c" + why);
+	}
+
+	/**
+	 * A player hit something with what is in their hand. If the piece is held back they are told why: on the action bar
+	 * every few seconds, and once in chat for each piece, because a weapon that hits like a bare hand with nothing said
+	 * looks like a broken weapon.
+	 */
+	public static void struckWith(ServerPlayer player, ItemStack stack) {
+		String why = why(player, stack);
+		if (why == null) {
+			return;
+		}
+		tell(player, why);
+		String id = CustomItems.idOf(stack);
+		if (id != null && !id.equals(WARNED.put(player.getUUID(), id))) {
+			Txt.send(player, "&c" + why + ". &7Until then your &f" + stack.getHoverName().getString() + " &7hits like a bare hand.");
+		}
 	}
 
 	/** Tells the player if they may not use this stack. Returns whether they may not. */

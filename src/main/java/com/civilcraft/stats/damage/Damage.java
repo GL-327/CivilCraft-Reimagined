@@ -311,8 +311,10 @@ public final class Damage {
 			Swing current = swing;
 			boolean inSwing = current != null && current.player() == player;
 			boolean spearCharge = source.is(DamageTypes.SPEAR) && (inSwing && current.spearCharge() || player.isUsingItem());
-			// Outside Player.attack (spear stabs) the cooldown has not been reset yet; kinetic charges ignore attack cooldown.
-			double scale = spearCharge ? 1.0 : CombatMath.cooldownScale(inSwing ? current.strength() : player.getAttackStrengthScale(0.5f));
+			// A stab only goes through once the spear is fully charged (its minimum attack charge is 1), so it always counts
+			// as a full swing, whatever the cooldown reads by the time the hit lands. Kinetic charges ignore the cooldown too.
+			boolean stab = source.is(DamageTypes.SPEAR) && inSwing;
+			double scale = spearCharge || stab ? 1.0 : CombatMath.cooldownScale(inSwing ? current.strength() : player.getAttackStrengthScale(0.5f));
 			boolean primary = !inSwing || isTarget(current.target(), victim);
 			boolean crit = CombatMath.crit(stats.get(Stat.CRIT_CHANCE), roll);
 			double base = meleeBase(player);

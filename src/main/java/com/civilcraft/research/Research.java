@@ -574,6 +574,32 @@ public final class Research {
 						.executes(ctx -> adminReset(ctx.getSource(), EntityArgument.getPlayer(ctx, "player")))))));
 	}
 
+	/**
+	 * An admin researches a node, and everything before it, with none of what it asks for: no gathering and no coins. With
+	 * no node it is the whole tree and every side node. For testing and for setting a server up. Anyone else gets false.
+	 */
+	public static boolean skip(ServerPlayer admin, @Nullable ResearchNode node) {
+		if (!Perms.isAdmin(admin)) {
+			return false;
+		}
+		ResearchData d = data(admin);
+		if (node == null) {
+			ResearchTree.all().forEach(each -> d.unlocked.add(each.id()));
+			ResearchPerks.all().forEach(perk -> d.perks.add(perk.id()));
+		} else {
+			unlockWithParents(d, node);
+		}
+		Profiles.of(admin).markDirty();
+		PlayerStats.invalidate(admin);
+		Equipment.retell(admin);
+		TableCrafting.syncRecipeBook(admin);
+		ResearchPerks.syncShop(admin);
+		share(admin);
+		Txt.send(admin, node == null ? "&dAdmin: &7the whole tree is researched, with nothing asked."
+			: "&dAdmin: &f" + node.name() + " &7and everything before it is researched, with nothing asked.");
+		return true;
+	}
+
 	private static int adminUnlock(CommandSourceStack source, ServerPlayer target, String nodeId) {
 		ResearchData d = data(target);
 		if ("all".equalsIgnoreCase(nodeId)) {

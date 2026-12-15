@@ -35,7 +35,7 @@ import net.minecraft.world.level.Level;
 /**
  * A picture of every newer feature, for a person to look at: the hub and its screens, held weapons in third person, mob looks,
  * the designed Capitol, drift ground, void ore with the Laser Drill and the End. Each part is its own name, so a run can take one:
- * {@code -Ptests=tour-ui,tour-holds,tour-mobs,tour-capitol,tour-drill,tour-drift,tour-end}.
+ * {@code -Ptests=tour-ui,tour-holds,tour-mobs,tour-capitol,tour-drill,tour-drift,tour-end,tour-minimap}.
  */
 public class TourTest implements FabricClientGameTest {
 	private static final Set<ItemKind> HELD = EnumSet.of(ItemKind.SWORD, ItemKind.DAGGER, ItemKind.SPEAR, ItemKind.AXE, ItemKind.BOW,
@@ -55,6 +55,23 @@ public class TourTest implements FabricClientGameTest {
 		flat(context, "tour-drill", TourTest::drill);
 		natural(context, "tour-drift", TourTest::drift);
 		natural(context, "tour-end", TourTest::end);
+		natural(context, "tour-minimap", TourTest::minimap);
+	}
+
+	/** The corner map over real ground: standing still, one block on, and after a longer step with a turn. */
+	private static void minimap(ClientGameTestContext context, TestSingleplayerContext world, TestServerContext server) {
+		server.runCommand("gamemode survival @a");
+		context.waitTicks(60);
+		context.takeScreenshot("tour-minimap-1");
+		server.runCommand("execute as @a at @s run tp @s ~1 ~ ~");
+		context.waitTicks(15);
+		context.takeScreenshot("tour-minimap-2");
+		server.runCommand("execute as @a at @s run tp @s ~6 ~ ~3 90 0");
+		context.waitTicks(15);
+		context.takeScreenshot("tour-minimap-3");
+		server.runCommand("execute as @a run minimap size");
+		context.waitTicks(15);
+		context.takeScreenshot("tour-minimap-4-big");
 	}
 
 	private interface Part {

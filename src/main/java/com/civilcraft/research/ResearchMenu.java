@@ -1,5 +1,7 @@
 package com.civilcraft.research;
 
+import com.civilcraft.core.Perms;
+import com.civilcraft.core.gui.Confirm;
 import com.civilcraft.core.gui.Icon;
 import com.civilcraft.core.gui.Lore;
 import com.civilcraft.core.gui.Menu;
@@ -242,6 +244,15 @@ public final class ResearchMenu {
 				"&e" + Lore.DOT + "&7Ready: click it to research",
 				"&b" + Lore.DOT + "&7You are working on it",
 				"&8" + Lore.DOT + "&7Locked until the one before it"));
+			if (Perms.isAdmin(player)) {
+				set(53, Icon.of(Items.COMMAND_BLOCK).name("&dAdmin: skip the whole tree").lore("&7Researches every node and every",
+					"&7side node with nothing asked.", "&8Only admins see this.", "", "&eClick, then confirm"),
+					() -> Confirm.ask(player, "&dSkip the whole tree", Icon.of(Items.COMMAND_BLOCK).name("&dResearch everything").lore("&7Nothing gathered, no coins."),
+						() -> {
+							Research.skip(player, null);
+							ResearchMenu.open(player);
+						}));
+			}
 			fill(Icon.blank());
 		}
 
@@ -363,6 +374,14 @@ public final class ResearchMenu {
 				set(44, Icon.gui("more").name("&eAnd " + (unlocks.size() - SHOWN) + " more").lore("&eClick to see them all, set by set"), () -> showUnlocks(unlocks));
 			}
 			set(bottom(4), Icon.of(Items.BEACON).name("&bThe whole tree"), () -> ResearchMenu.open(player));
+			if (state != State.DONE && Perms.isAdmin(player)) {
+				set(bottom(6), Icon.of(Items.COMMAND_BLOCK).name("&dAdmin: skip this node").lore("&7Researches it and everything before",
+					"&7it with nothing gathered and no coins.", "&8Only admins see this.", "", "&eClick to skip"), () -> {
+						if (Research.skip(player, node)) {
+							celebrate(player, node);
+						}
+					});
+			}
 		}
 
 		private void showUnlocks(List<CustomItem> unlocks) {
