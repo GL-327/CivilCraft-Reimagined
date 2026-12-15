@@ -5,7 +5,8 @@ a 1 pixel outline, hand-shifted colour ramps and light from the upper left. Ever
 file. Nothing is blurred, nothing is random and every pixel is fully opaque or fully clear. See the flat icons part of
 tools/README.md.
 
-    python tools/flat.py               writes every icon and its model (models/item/flat/<id>.json, parent item/generated)
+    python tools/flat.py               writes every icon and its model (models/item/flat/<id>.json, parent item/generated,
+                                       or the vanilla hold given with hold() for gear)
     python tools/flat.py --sheet DIR   also draws contact sheets on the inventory slot grey, scaled with hard pixels
     python tools/flat.py --only NAME   limits either to names that contain NAME
 """
@@ -29,6 +30,9 @@ SLOT = (139, 139, 139)
 
 RAMPS = {}
 REGISTRY = {}
+# Gear drawn flat and the vanilla model it is held like. On item/generated a weapon or tool lies flat in the hand like an apple
+# and points out to the side, so every one is listed here. Drawn grip bottom left, working end top right, as vanilla tools are.
+HELD = {}
 
 
 def rgb(value):
@@ -123,6 +127,13 @@ def icon(name, spec, rows, outline=False):
     REGISTRY[name] = (spec, list(rows), outline)
 
 
+def hold(name, parent='minecraft:item/handheld'):
+    """Holds an icon's item like a vanilla tool: handheld, handheld_rod for a rod or bow for a bow."""
+    if name not in REGISTRY:
+        raise ValueError('no icon named ' + name)
+    HELD[name] = parent
+
+
 def over(base, top, y):
     """Lays rows on a template from row y on. A clear pixel in the top rows keeps what is under it."""
     rows = list(base)
@@ -167,7 +178,7 @@ def _lum(colour):
 
 
 def model(name):
-    return json.dumps({'parent': 'minecraft:item/generated', 'textures': {'layer0': 'civilcraft:item/flat/' + name}}, indent='\t') + '\n'
+    return json.dumps({'parent': HELD.get(name, 'minecraft:item/generated'), 'textures': {'layer0': 'civilcraft:item/flat/' + name}}, indent='\t') + '\n'
 
 
 def sheet(images, path, scale=4, columns=12):

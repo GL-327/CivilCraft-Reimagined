@@ -11,6 +11,7 @@ import com.google.gson.JsonParser;
 import com.mojang.serialization.JsonOps;
 import net.minecraft.client.renderer.item.ClientItem;
 import net.minecraft.client.resources.model.EquipmentClientInfo;
+import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.equipment.EquipmentAssets;
@@ -114,6 +115,50 @@ class PackTest {
 			var parsed = ClientItem.CODEC.parse(JsonOps.INSTANCE, JsonParser.parseString(Pack.itemDefinition(look)));
 			assertTrue(parsed.result().isPresent(), () -> parsed.error().map(error -> error.message()).orElse("") + " for " + model);
 		}
+	}
+
+	/**
+	 * A weapon or tool drawn flat is held like a vanilla sword only when its model comes down from a handheld parent. A flat
+	 * model on item/generated is carried like an apple: lying flat and pointing out sideways from the hand.
+	 */
+	@Test
+	void everyFlatWeaponAndToolIsHeldLikeASword() throws java.io.IOException {
+		TestItems.reset();
+		com.civilcraft.items.content.ItemContent.registerAll();
+		java.util.List<String> flat = new java.util.ArrayList<>();
+		for (CustomItem item : CustomItems.all()) {
+			if (!item.kind().statsWhileHeld()) {
+				continue;
+			}
+			Look look = item.look();
+			String model = look.shownModel() != null ? "civilcraft:item/" + look.shownModel()
+				: "minecraft:item/" + net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(look.base()).getPath();
+			if (heldFlat(model)) {
+				flat.add(item.id() + " (" + model + ")");
+			}
+		}
+		assertTrue(flat.isEmpty(), () -> flat.size() + " held flat like an apple: " + String.join(", ", flat));
+	}
+
+	/** Whether the first model up the chain that says how it is held in the right hand is item/generated. */
+	private static boolean heldFlat(String model) throws java.io.IOException {
+		while (model != null) {
+			Identifier id = Identifier.parse(model);
+			if (id.equals(Identifier.withDefaultNamespace("item/generated"))) {
+				return true;
+			}
+			try (var in = PackTest.class.getResourceAsStream("/assets/" + id.getNamespace() + "/models/" + id.getPath() + ".json")) {
+				if (in == null) {
+					return false;
+				}
+				JsonObject json = JsonParser.parseReader(new java.io.InputStreamReader(in, java.nio.charset.StandardCharsets.UTF_8)).getAsJsonObject();
+				if (json.has("elements") || json.has("display") && json.getAsJsonObject("display").has("thirdperson_righthand")) {
+					return false;
+				}
+				model = json.has("parent") ? json.get("parent").getAsString() : null;
+			}
+		}
+		return false;
 	}
 
 	/** Every model a motion names exists, and every child under held/ has a parent and textures that exist. */

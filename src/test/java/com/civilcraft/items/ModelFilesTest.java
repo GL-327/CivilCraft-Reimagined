@@ -35,6 +35,8 @@ import org.junit.jupiter.api.Test;
 class ModelFilesTest {
 	private static final Set<String> VANILLA_TEXTURES = new HashSet<>();
 	private static final String FLAT = "flat/";
+	private static final Set<String> FLAT_PARENTS = Set.of("minecraft:item/generated", "minecraft:item/handheld", "minecraft:item/handheld_rod",
+		"minecraft:item/bow");
 
 	@BeforeAll
 	static void register() throws IOException {
@@ -103,10 +105,10 @@ class ModelFilesTest {
 
 	/**
 	 * A flat icon: a generated item model whose one layer is a civilcraft texture, 16 or 32 square, every pixel fully opaque or fully
-	 * clear. No elements: the client builds the thickness from the pixels.
+	 * clear. No elements: the client builds the thickness from the pixels. Gear takes a vanilla held model built on generated instead.
 	 */
 	private static void checkFlat(String model, JsonObject json) throws IOException {
-		assertTrue(json.has("parent") && "minecraft:item/generated".equals(json.get("parent").getAsString()), model + " is not a generated item model");
+		assertTrue(json.has("parent") && FLAT_PARENTS.contains(json.get("parent").getAsString()), model + " is not a generated or held item model");
 		assertFalse(json.has("elements"), model + " is flat and has elements");
 		JsonObject textures = json.getAsJsonObject("textures");
 		assertTrue(textures != null && textures.size() == 1 && textures.has("layer0"), model + " needs exactly one layer, layer0");

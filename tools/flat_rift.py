@@ -5,7 +5,7 @@ There are too many of these to draw one at a time, so each is a stencil filled f
 slabs and blobs on a 16 by 16 grid, lit from the upper left, and the auto outline closes it. The same stencil in another ramp, or
 with another accent, is another item: a claw, a fang and a tine are one shape. Same bytes every run."""
 
-from flat import icon, ramp
+from flat import hold, icon, ramp
 
 ramp('rift_rime', 'FFFFFF', 'D6F2FF', '9CD4F0', '5E9CC8', '2A5682')
 ramp('rift_sand', 'FFF6CC', 'F0D88A', 'D0AC58', '987A36', '4E3C18')
@@ -410,6 +410,11 @@ add('mossrib_hoe', haft('hoe'), 'bone', 'rift_moss')
 add('bubble_pipe', pipe(), 'rift_moss', 'cane')
 add('mended_pocket', sheet(stripe=True), 'leather', 'bone')
 add('matched_pair', sock(), 'rift_rime', 'string')
+for gear in ('glass_claw_pick', 'thornleg_spear', 'ringbark_axe', 'mirage_dirk', 'gritwind_staff', 'two_lefts', 'cold_brand',
+             'ashtooth_spade', 'mossrib_hoe', 'bubble_pipe'):
+    hold(gear)
+hold('fourth_tine_rod', 'minecraft:item/handheld_rod')
+hold('backfletch_bow', 'minecraft:item/bow')
 add('sun_and_shade', dial(), 'oak_wood', 'brass')
 add('tea_for_none', bottle(), 'glass', 'oak_bark')
 add('door_kit', key(), 'brass')
