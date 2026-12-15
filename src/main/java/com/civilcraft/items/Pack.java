@@ -92,8 +92,26 @@ public final class Pack {
 			return json;
 		}
 		if (look.shownModel() != null) {
-			Motion motion = Motion.of(look.shownModel());
-			return motion == null ? plain(Ids.of("item/" + look.shownModel()), look) : held(motion, look);
+			JsonObject model = shown(look.shownModel(), look);
+			String loaded = look.shownModel() + "_charged";
+			if (look.base() != Items.CROSSBOW || !Look.hasModel(loaded)) {
+				return model;
+			}
+			// A crossbow with a second model shows it while a bolt or a rocket is loaded.
+			JsonObject select = new JsonObject();
+			select.addProperty("type", "minecraft:select");
+			select.addProperty("property", "minecraft:charge_type");
+			JsonArray charges = new JsonArray();
+			charges.add("arrow");
+			charges.add("rocket");
+			JsonObject charged = new JsonObject();
+			charged.add("when", charges);
+			charged.add("model", shown(loaded, look));
+			JsonArray cases = new JsonArray();
+			cases.add(charged);
+			select.add("cases", cases);
+			select.add("fallback", model);
+			return select;
 		}
 		Identifier base = BuiltInRegistries.ITEM.getKey(look.base());
 		if (look.base() == Items.BOW) {
@@ -119,6 +137,12 @@ public final class Pack {
 			return plain(variant(base, "_16"), look);
 		}
 		return plain(variant(base, ""), look);
+	}
+
+	/** One of our own models, with the holds and the active model of its motion when it has one. */
+	private static JsonObject shown(String name, Look look) {
+		Motion motion = Motion.of(name);
+		return motion == null ? plain(Ids.of("item/" + name), look) : held(motion, look);
 	}
 
 	/**

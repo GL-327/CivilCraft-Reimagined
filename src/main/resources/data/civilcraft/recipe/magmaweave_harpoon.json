@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "ABC",
+    "DEC",
+    "EC "
+  ],
+  "key": {
+    "A": "civilcraft:molten_fin",
+    "B": "civilcraft:enchanted_obsidian",
+    "C": "civilcraft:magma_scale",
+    "D": "minecraft:blaze_rod",
+    "E": "minecraft:stick"
+  },
+  "result": {
+    "id": "civilcraft:magmaweave_harpoon",
+    "count": 1
+  },
+  "show_notification": false
+}

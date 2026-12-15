@@ -15,7 +15,7 @@ import java.util.Map;
 public final class Families {
 	/** The ends of an id that only say what kind of piece it is. */
 	private static final String[] PIECES = {"_helmet", "_chestplate", "_leggings", "_boots", "_sword", "_axe", "_pickaxe", "_shovel",
-		"_hoe", "_bow", "_staff", "_dagger", "_spear", "_rod"};
+		"_hoe", "_bow", "_staff", "_dagger", "_spear", "_rod", "_mace", "_pike", "_crossbow", "_censer", "_harpoon"};
 
 	private Families() {
 	}

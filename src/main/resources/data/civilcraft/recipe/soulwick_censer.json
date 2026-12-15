@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "ABC",
+    " D ",
+    " E "
+  ],
+  "key": {
+    "A": "civilcraft:furnace_core",
+    "B": "civilcraft:soul_ash",
+    "C": "civilcraft:kiln_heart",
+    "D": "minecraft:iron_chain",
+    "E": "minecraft:stick"
+  },
+  "result": {
+    "id": "civilcraft:soulwick_censer",
+    "count": 1
+  },
+  "show_notification": false
+}

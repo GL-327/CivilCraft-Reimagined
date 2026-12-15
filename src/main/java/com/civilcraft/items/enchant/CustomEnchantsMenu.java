@@ -55,7 +55,7 @@ public final class CustomEnchantsMenu extends PagedMenu<Enchant> {
 				case ALL -> true;
 				case CUSTOM_ALL -> e.origin() != Origin.VANILLA;
 				case VANILLA -> e.origin() == Origin.VANILLA;
-				case MELEE -> e.fits(ItemKind.SWORD) || e.fits(ItemKind.DAGGER) || e.fits(ItemKind.SPEAR) || e.fits(ItemKind.AXE);
+				case MELEE -> e.fits(ItemKind.SWORD) || e.fits(ItemKind.DAGGER) || e.fits(ItemKind.SPEAR) || e.fits(ItemKind.AXE) || e.fits(ItemKind.MACE);
 				case RANGED -> e.fits(ItemKind.BOW);
 				case ARMOR -> e.fits(ItemKind.HELMET) || e.fits(ItemKind.CHESTPLATE) || e.fits(ItemKind.LEGGINGS) || e.fits(ItemKind.BOOTS);
 				case TOOLS -> e.fits(ItemKind.PICKAXE) || e.fits(ItemKind.TOOL_AXE) || e.fits(ItemKind.SHOVEL) || e.fits(ItemKind.HOE) || e.fits(ItemKind.FISHING_ROD);
@@ -400,17 +400,18 @@ public final class CustomEnchantsMenu extends PagedMenu<Enchant> {
 	}
 
 	private static String fitsLabel(Set<ItemKind> kinds) {
-		if (kinds.size() >= 10) {
+		if (kinds.size() >= 11) {
 			return "All Gear";
 		}
 		List<String> names = new ArrayList<>();
-		if (kinds.contains(ItemKind.SWORD) && kinds.contains(ItemKind.DAGGER) && kinds.contains(ItemKind.SPEAR) && kinds.contains(ItemKind.AXE)) {
+		if (kinds.contains(ItemKind.SWORD) && kinds.contains(ItemKind.DAGGER) && kinds.contains(ItemKind.SPEAR) && kinds.contains(ItemKind.AXE) && kinds.contains(ItemKind.MACE)) {
 			names.add("Melee Weapons");
 		} else {
 			if (kinds.contains(ItemKind.SWORD)) names.add("Swords");
 			if (kinds.contains(ItemKind.DAGGER)) names.add("Daggers");
 			if (kinds.contains(ItemKind.SPEAR)) names.add("Spears");
 			if (kinds.contains(ItemKind.AXE)) names.add("Battle Axes");
+			if (kinds.contains(ItemKind.MACE)) names.add("Maces");
 		}
 		if (kinds.contains(ItemKind.BOW)) names.add("Bows");
 		if (kinds.contains(ItemKind.HELMET) && kinds.contains(ItemKind.CHESTPLATE) && kinds.contains(ItemKind.LEGGINGS) && kinds.contains(ItemKind.BOOTS)) {

@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "ABA",
+    "ACD"
+  ],
+  "key": {
+    "A": "civilcraft:magma_scale",
+    "B": "civilcraft:tideborn_boots",
+    "C": "civilcraft:molten_fin",
+    "D": "civilcraft:enchanted_obsidian"
+  },
+  "result": {
+    "id": "civilcraft:magmaweave_boots",
+    "count": 1
+  },
+  "show_notification": false
+}

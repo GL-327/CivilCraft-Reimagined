@@ -424,6 +424,12 @@
 		"swing": "whack",
 		"ticks": 9
 	},
+	"gourd_pike": {
+		"idle": "civilcraft:item/gourd_pike",
+		"motion": "polearm",
+		"swing": "stab",
+		"ticks": 12
+	},
 	"granite_axe": {
 		"idle": "civilcraft:item/granite_axe",
 		"motion": "axe",
@@ -547,6 +553,12 @@
 		"swing": "stab",
 		"ticks": 5
 	},
+	"ironbark_mace": {
+		"idle": "civilcraft:item/ironbark_mace",
+		"motion": "hammer",
+		"swing": "whack",
+		"ticks": 14
+	},
 	"kelp_axe": {
 		"idle": "civilcraft:item/kelp_axe",
 		"motion": "axe",
@@ -600,6 +612,12 @@
 		"motion": "scythe",
 		"swing": "whack",
 		"ticks": 10
+	},
+	"magmaweave_harpoon": {
+		"idle": "civilcraft:item/magmaweave_harpoon",
+		"motion": "polearm",
+		"swing": "stab",
+		"ticks": 12
 	},
 	"mangrove_axe": {
 		"idle": "civilcraft:item/mangrove_axe",
@@ -955,6 +973,12 @@
 		"swing": "whack",
 		"ticks": 9
 	},
+	"soulwick_censer": {
+		"idle": "civilcraft:item/soulwick_censer",
+		"motion": "hammer",
+		"swing": "whack",
+		"ticks": 14
+	},
 	"soulwick_staff": {
 		"idle": "civilcraft:item/soulwick_staff",
 		"motion": "staff",
@@ -981,6 +1005,12 @@
 		"motion": "dagger",
 		"swing": "stab",
 		"ticks": 5
+	},
+	"sporecap_mace": {
+		"idle": "civilcraft:item/sporecap_mace",
+		"motion": "hammer",
+		"swing": "whack",
+		"ticks": 14
 	},
 	"stand_in_bear": {
 		"idle": "civilcraft:item/stand_in_bear",
@@ -1087,6 +1117,12 @@
 		"swing": "stab",
 		"ticks": 5
 	},
+	"warp_javelin": {
+		"idle": "civilcraft:item/warp_javelin",
+		"motion": "polearm",
+		"swing": "stab",
+		"ticks": 12
+	},
 	"warped_axe": {
 		"idle": "civilcraft:item/warped_axe",
 		"motion": "axe",
@@ -1098,6 +1134,18 @@
 		"motion": "greatsword",
 		"swing": "whack",
 		"ticks": 10
+	},
+	"wildstalker_crossbow": {
+		"idle": "civilcraft:item/wildstalker_crossbow",
+		"motion": "crossbow",
+		"swing": "whack",
+		"ticks": 6
+	},
+	"wildstalker_crossbow_charged": {
+		"idle": "civilcraft:item/wildstalker_crossbow_charged",
+		"motion": "crossbow_loaded",
+		"swing": "whack",
+		"ticks": 6
 	},
 	"withered_greatsword": {
 		"idle": "civilcraft:item/withered_greatsword",

@@ -441,6 +441,9 @@ CLOTH = {
 }
 for _name, _hex in CLOTH.items():
     mat('cloth_' + _name)(lambda g, h=_hex: cloth(g, cols(*h)))
+# Felt: pressed, not woven, in the two greys of tunnel lint.
+mat('felt_lilac')(lambda g: cloth(g, cols(0x3E3858, 0x6A6288, 0x9A92B2, 0xC9C2DA)))
+mat('felt_plum')(lambda g: cloth(g, cols(0x382848, 0x5E4674, 0x8A6E9E, 0xB6A0C8)))
 
 
 def enamel(g, c):

@@ -93,7 +93,7 @@ public final class Gate {
 	/** The skill that gear of this kind is used with, or null for things that are not gear. */
 	public static @Nullable Skill skillFor(ItemKind kind, StatMap stats) {
 		return switch (kind) {
-			case SWORD, DAGGER, SPEAR, AXE, BOW -> Skill.COMBAT;
+			case SWORD, DAGGER, SPEAR, AXE, MACE, BOW -> Skill.COMBAT;
 			case STAFF -> Skill.ENCHANTING;
 			case PICKAXE, SHOVEL -> Skill.MINING;
 			case TOOL_AXE -> Skill.FORAGING;

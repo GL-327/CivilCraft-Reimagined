@@ -188,6 +188,15 @@ MOTIONS = {
     'rapier': dict(swing=('whack', 8),
                    first=dict(turn=[('y', -68), ('z', -14)], at=(0.2, 0.2, -1.5), size=1.12)),
     'axe': dict(swing=('whack', 9)),
+    # Level and pointed at the crosshair, bow end forward. The client poses the arms itself: the base item is a crossbow.
+    'crossbow': dict(swing=('whack', 6),
+                     first=dict(turn=[('x', -82), ('y', 16)], at=(-1.0, 1.5, -4.0), size=0.9),
+                     third=dict(turn=[('y', -90), ('x', 4)])),
+    # The client slides a loaded crossbow toward the middle of the view. This hold starts further right, so it stays in sight.
+    'crossbow_loaded': dict(swing=('whack', 6),
+                            first=dict(turn=[('x', -82), ('y', 16)], at=(6.0, 1.5, -4.0), size=0.9),
+                            # Loaded, both arms come up level, so it lies along them.
+                            third=dict(turn=[('y', -90), ('x', -90)])),
 }
 
 # What a use animation does to the item in first person for the right hand, before its display transform: the turn and

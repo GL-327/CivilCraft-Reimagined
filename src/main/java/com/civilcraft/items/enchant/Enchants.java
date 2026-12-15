@@ -125,7 +125,7 @@ public final class Enchants {
 		mod("deep_cast", "Deep Cast", 3, armed, Origin.TRADE, NONE, "+{}% damage to sea and lava creatures", new double[] {5,10,15}, null);
 		mod("steadfast", "Steadfast", 3, kinds(ItemKind.LEGGINGS), Origin.TRADE, NONE, "take {}% less damage while below half health",
 			new double[] {4,8,12}, null);
-		mod("heft", "Heft", 4, kinds(ItemKind.AXE), Origin.TRADE, NONE, "+{} Strength", new double[] {6,12,18,24}, null);
+		mod("heft", "Heft", 4, EnumSet.of(ItemKind.AXE, ItemKind.MACE), Origin.TRADE, NONE, "+{} Strength", new double[] {6,12,18,24}, null);
 		mod("long_shot", "Long Shot", 4, BOW, Origin.TRADE, NONE, "+{}% bow damage to targets more than 15 blocks away", new double[] {5,10,15,20}, null);
 
 		mod("undertow", "Undertow", 3, MELEE, Origin.FISHING, NONE, "+{}% melee damage while you stand in water or rain", new double[] {5,10,15}, null);

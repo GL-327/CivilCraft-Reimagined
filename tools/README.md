@@ -71,7 +71,7 @@ Richer shapes. Minecraft 26.3 element rotation takes any angle about one axis (t
 - Clay: `clay clay_orange clay_brown clay_yellow clay_green clay_cyan clay_purple`
 - Wood: `wood_oak wood_dark_oak wood_birch wood_spruce wood_cherry wood_bamboo wood_charred wood_crimson wood_warped`
 - Leather, grip wraps, cord: `leather_brown leather_dark leather_tan leather_red wrap_brown wrap_black wrap_red wrap_cord`
-- Cloth: `cloth_` plus `white grey black red blue green yellow purple orange cyan pink`
+- Cloth: `cloth_` plus `white grey black red blue green yellow purple orange cyan pink`; felt: `felt_lilac felt_plum`
 - Enamel (painted, glossy, chipped): `enamel_` plus `white light_gray gray black brown red orange yellow lime green cyan light_blue blue purple magenta pink`
 - Crystal and ice: `crystal_` plus `blue amethyst ruby emerald amber white`; `ice ice_deep`
 - Dark: `obsidian void_matter`
@@ -96,6 +96,7 @@ A held model can belong to a motion class that changes how it sits in the hands 
 | greatsword | heavy whack | up the middle, on the shoulder in third person | |
 | dagger, rapier | quick stab | point forward | |
 | axe | heavy whack | plain | |
+| crossbow | plain | level and pointed at the crosshair | the client poses the arms itself, because the base item is a crossbow. A second model named `<name>_charged` is shown while it is loaded |
 
 The columns: `swing` is the client's attack animation (`whack`, `stab` or `none` and its length in ticks; a plain swing is 6). `first` and `third` are the holds: `turn` is a list of turns about the display axes done in order to the upright model (first person: x right, y up, z toward the eye; third person: x across the body, y forward, z up), `at` is where the grip lands in pixels, `slide` moves the hand up the long axis by that part of the height and `size` scales. `active` is a second model shown in the hands while a button is held: `on` is `attack` (only for the player whose eyes these are) or `use`, `first` and `third` replace the holds, `move1` and `move3` shift it, `spin` makes every texture above that part of the height scroll round the long axis (`<material>_spin`, 8 frames) and `hum` runs lit materials twice as fast (`<material>_hum`). `use` is the use animation of a channelled item.
 

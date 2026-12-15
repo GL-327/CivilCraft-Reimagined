@@ -70,6 +70,7 @@ public final class CustomEnchantSupport {
 			case SWORD, DAGGER -> Items.DIAMOND_SWORD;
 			case SPEAR -> Items.DIAMOND_SPEAR;
 			case AXE, TOOL_AXE -> Items.DIAMOND_AXE;
+			case MACE -> Items.MACE;
 			case PICKAXE -> Items.DIAMOND_PICKAXE;
 			case SHOVEL -> Items.DIAMOND_SHOVEL;
 			case HOE -> Items.DIAMOND_HOE;

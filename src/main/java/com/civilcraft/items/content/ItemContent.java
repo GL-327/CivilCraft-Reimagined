@@ -62,6 +62,7 @@ public final class ItemContent {
 		GroundworkGear.register();
 		WildDropGear.register();
 		NetherGear.register();
+		ComplementGear.register();
 		EndGear.register();
 		SurveyGear.register();
 		TideGear.register();

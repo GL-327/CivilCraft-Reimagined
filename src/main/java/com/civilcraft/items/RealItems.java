@@ -26,10 +26,12 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.item.BowItem;
+import net.minecraft.world.item.CrossbowItem;
 import net.minecraft.world.item.FishingRodItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.ItemUseAnimation;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.item.SwingAnimationType;
 import net.minecraft.world.item.component.AttackRange;
 import net.minecraft.world.item.component.BlockTransformers;
@@ -86,6 +88,18 @@ final class RealItems {
 		}
 	}
 
+	/** A bow whose base item is a crossbow: it is loaded by holding use and looses on the next press, as the client expects of one. */
+	static final class CustomCrossbowItem extends CrossbowItem {
+		CustomCrossbowItem(Properties properties) {
+			super(properties);
+		}
+
+		@Override
+		public Component getName(ItemStack stack) {
+			return CustomItems.of(stack) == null ? super.getName(stack) : Tooltips.name(stack);
+		}
+	}
+
 	static final class CustomRodItem extends FishingRodItem {
 		CustomRodItem(Properties properties) {
 			super(properties);
@@ -104,7 +118,7 @@ final class RealItems {
 		ResourceKey<Item> key = ResourceKey.create(Registries.ITEM, Ids.of(def.id()));
 		Item.Properties properties = properties(def).setId(key);
 		Item item = switch (def.kind()) {
-			case BOW -> new CustomBowItem(properties);
+			case BOW -> def.look().base() == Items.CROSSBOW ? new CustomCrossbowItem(properties) : new CustomBowItem(properties);
 			case FISHING_ROD -> new CustomRodItem(properties);
 			default -> new CustomBaseItem(properties);
 		};
@@ -168,6 +182,7 @@ final class RealItems {
 						Optional.of(SoundEvents.SPEAR_USE), Optional.of(SoundEvents.SPEAR_HIT)));
 				}
 			}
+			case MACE -> properties.component(DataComponents.WEAPON, new Weapon(0, WEAPON_BLOCK_DISABLE_SECONDS));
 			case AXE -> properties.delayedComponent(DataComponents.TOOL, blocks -> toolRules(blocks, BlockTags.MINEABLE_WITH_AXE, speed))
 				.component(DataComponents.WEAPON, new Weapon(0, WEAPON_BLOCK_DISABLE_SECONDS));
 			case PICKAXE -> properties.delayedComponent(DataComponents.TOOL, blocks -> toolRules(blocks, BlockTags.MINEABLE_WITH_PICKAXE, speed));

@@ -221,7 +221,7 @@ public final class ResearchTree {
 			List.of("fishing_2"),
 			List.of(scan("tidecaller_rod"), consume("ember_cinder", 6), consume("enchanted_salmon", 2)),
 			45_000, Stat.FISHING_SPEED, 18,
-			"Emberline Rod, Magmaweave Rod, Sounding Rod, Tidewheel Rod, Fishing Pets & Magma/Nether Brick/Shroomlight pattern gear"));
+			"Emberline Rod, Magmaweave Rod, Magmaweave armour and Harpoon, Sounding Rod, Tidewheel Rod, Fishing Pets & Magma/Nether Brick/Shroomlight pattern gear"));
 
 		// ======================== 6. EXPLORATION & MOBILITY BRANCH ========================
 		add(new ResearchNode("explore_1", "Long-Road Logistics", ResearchBranch.EXPLORATION, 1, Items.ELYTRA,
@@ -266,7 +266,7 @@ public final class ResearchTree {
 			List.of("rift_2"),
 			List.of(consume("tunnel_lint", 128), consume("rift_shard", 32)),
 			45_000, Stat.HEALTH, 25,
-			"Matched Pair, Sun and Shade, Tea for None, Door Kit, Fare Home & Long Night Kit"));
+			"Matched Pair, Sun and Shade, Tea for None, Door Kit, Fare Home, Long Night Kit & the Lintwoven set"));
 
 		add(new ResearchNode("rift_4", "Low Fidelity Works", ResearchBranch.RIFT, 4, Items.ECHO_SHARD,
 			"Work the worst copied parts with what a closed tunnel pays.",
@@ -321,7 +321,7 @@ public final class ResearchTree {
 		mapPattern("pattern_press", "andesite", "diorite", "granite", "tuff", "calcite",
 			"terracotta", "mud", "bone", "hay", "kelp", "cactus", "pumpkin", "snow", "cherry", "bamboo", "mangrove", "pale_oak");
 		mapArmorSet("pattern_press", "bonework", "barkhide", "reedweave", "dunecut", "snowpack", "mossback", "sporecap", "thatchwork");
-		map("pattern_press", "dune_scimitar", "moss_maul", "icicle_shiv", "floe_bow", "dune_spade", "drift_shovel", "moss_hatchet", "thatchers_hook");
+		map("pattern_press", "sporecap_mace", "dune_scimitar", "moss_maul", "icicle_shiv", "floe_bow", "dune_spade", "drift_shovel", "moss_hatchet", "thatchers_hook");
 
 		// Trunk 3: Matter Compaction
 		mapArmorSet("matter_compaction", "rawhide", "kilnware", "fieldstone", "kettleplate", "blackglass", "dripspike", "chime");
@@ -331,7 +331,7 @@ public final class ResearchTree {
 
 		// Trunk 4: Specialization Split
 		mapArmorSet("branch_nexus", "wildstalker", "ironbark", "chitin");
-		map("branch_nexus", "feral_blade", "ashwood_bow", "settlement_cornerstone");
+		map("branch_nexus", "feral_blade", "wildstalker_crossbow", "ironbark_mace", "ashwood_bow", "settlement_cornerstone");
 
 		// Mining 1..4
 		mapArmorSet("mining_1", "prospector");
@@ -352,6 +352,7 @@ public final class ResearchTree {
 
 		// Combat 1..4
 		mapArmorSet("combat_1", "raider");
+		map("combat_1", "gourd_pike");
 		map("combat_1", "cinder_halberd", "frostbite_bow", "blast_hammer", "combat_minion",
 			"mob_spawner_zombie", "mob_spawner_skeleton", "mob_spawner_spider", "mob_spawner_slime");
 
@@ -361,6 +362,7 @@ public final class ResearchTree {
 			"mob_spawner_creeper", "mob_spawner_enderman", "mob_spawner_blaze", "mob_spawner_piglin");
 
 		mapArmorSet("combat_3", "colossus", "division_plate", "redoubt", "vane", "crewseal");
+		map("combat_3", "soulwick_censer", "warp_javelin");
 		map("combat_3", "galeshear_bow", "gale_staff", "cinderwake_greatsword", "drius_helm",
 			"hpebm_mk1", "hpebm_mk2", "hpebm_mk3");
 
@@ -407,7 +409,8 @@ public final class ResearchTree {
 		map("fishing_2", "tidecaller_rod");
 
 		mapPattern("fishing_3", "magma", "nether_brick", "shroomlight");
-		map("fishing_3", "emberline_rod", "magmaweave_rod", "sounding_rod", "tidewheel_rod");
+		mapArmorSet("fishing_3", "magmaweave");
+		map("fishing_3", "emberline_rod", "magmaweave_rod", "magmaweave_harpoon", "sounding_rod", "tidewheel_rod");
 
 		// Exploration 1..2
 		mapPattern("explore_1", "basalt", "blackstone", "crimson", "red_nether_brick");
@@ -425,6 +428,7 @@ public final class ResearchTree {
 		// Tunnel Salvage: everything built from what a tunnel's waves drop
 		map("rift_1", "seamless_ring", "hourless_glass", "second_look", "pocket_hearth", "dry_spot", "mended_pocket");
 		map("rift_2", "backfletch_bow", "thornleg_spear", "ringbark_axe", "mirage_dirk", "fourth_tine_rod", "cold_brand", "mossrib_hoe");
+		mapArmorSet("rift_3", "lintwoven");
 		map("rift_3", "matched_pair", "sun_and_shade", "tea_for_none", "door_kit", "fare_home", "long_night_kit");
 		map("rift_4", "glass_claw_pick", "far_howl", "gritwind_staff", "two_lefts", "ashtooth_spade", "bubble_pipe", "lost_property_box");
 	}

@@ -43,6 +43,7 @@ final class GearShapes {
 		Map.entry(ItemKind.SPEAR, List.of(new Pattern(new String[] {"  M", " p ", "H  "}, "p"), new Pattern(new String[] {" aM", "bp ", "H  "}, "abp"),
 			new Pattern(new String[] {"abM", "cpd", "He "}, "abcdep"))),
 		Map.entry(ItemKind.AXE, AXE),
+		Map.entry(ItemKind.MACE, List.of(new Pattern(new String[] {"aMb", " p ", " H "}, "abp"), new Pattern(new String[] {"aMb", "cpd", " H "}, "abcdp"))),
 		Map.entry(ItemKind.TOOL_AXE, AXE),
 		Map.entry(ItemKind.PICKAXE, List.of(new Pattern(new String[] {"MaM", " p ", " H "}, "ap"), new Pattern(new String[] {"MaM", "bpc", " H "}, "abcp"))),
 		Map.entry(ItemKind.SHOVEL, List.of(new Pattern(new String[] {"M", "p", "H"}, "p"), new Pattern(new String[] {"aMb", " p ", " H "}, "abp"),

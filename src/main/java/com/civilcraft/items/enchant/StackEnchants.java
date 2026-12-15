@@ -77,6 +77,7 @@ public final class StackEnchants {
 		if (stack.is(Items.MACE)) {
 			kinds.add(ItemKind.SWORD);
 			kinds.add(ItemKind.AXE);
+			kinds.add(ItemKind.MACE);
 		}
 		if (stack.is(ItemTags.AXES)) {
 			kinds.add(ItemKind.TOOL_AXE);

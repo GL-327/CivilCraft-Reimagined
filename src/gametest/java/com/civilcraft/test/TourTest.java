@@ -42,7 +42,7 @@ import net.minecraft.world.level.Level;
  * {@code -Ptests=tour-ui,tour-holds,tour-mobs,tour-capitol,tour-drill,tour-drift,tour-end,tour-minimap}.
  */
 public class TourTest implements FabricClientGameTest {
-	private static final Set<ItemKind> HELD = EnumSet.of(ItemKind.SWORD, ItemKind.DAGGER, ItemKind.SPEAR, ItemKind.AXE, ItemKind.BOW,
+	private static final Set<ItemKind> HELD = EnumSet.of(ItemKind.SWORD, ItemKind.DAGGER, ItemKind.SPEAR, ItemKind.AXE, ItemKind.MACE, ItemKind.BOW,
 		ItemKind.STAFF, ItemKind.PICKAXE, ItemKind.TOOL_AXE, ItemKind.HOE, ItemKind.SHOVEL, ItemKind.FISHING_ROD);
 	/** Ground of the flat test world. */
 	private static final int FLOOR = -60;
@@ -61,9 +61,83 @@ public class TourTest implements FabricClientGameTest {
 		natural(context, "tour-end", TourTest::end);
 		natural(context, "tour-minimap", TourTest::minimap);
 		flat(context, "tour-research", TourTest::research);
+		flat(context, "tour-gear", TourTest::gear);
 	}
 
 	/** The corner map over real ground: standing still, one block on, and after a longer step with a turn. */
+	/**
+	 * The gear that fills in lines that had a gap: each new piece with the set it goes with, on the player from the front and
+	 * the back and in the first person, the crossbow spanned, and all of it in the inventory with a tooltip.
+	 */
+	private static void gear(ClientGameTestContext context, TestSingleplayerContext world, TestServerContext server) {
+		String[][] kits = {{"magmaweave", "magmaweave_harpoon"}, {"lintwoven", "thornleg_spear"}, {"soulwick", "soulwick_censer"},
+			{"warpstride", "warp_javelin"}, {"ironbark", "ironbark_mace"}, {"sporecap", "sporecap_mace"}, {"gourd", "gourd_pike"},
+			{"wildstalker", "wildstalker_crossbow"}};
+		EquipmentSlot[] slots = {EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET};
+		String[] pieces = {"helmet", "chestplate", "leggings", "boots"};
+		server.runCommand("gamemode creative @a");
+		server.runCommand("tp @a 0 " + FLOOR + " 0 0 0");
+		context.waitTicks(20);
+		for (String[] kit : kits) {
+			server.runOnServer(s -> {
+				ServerPlayer player = s.getPlayerList().getPlayers().getFirst();
+				for (int i = 0; i < slots.length; i++) {
+					player.setItemSlot(slots[i], CustomItems.stack(kit[0] + "_" + pieces[i], 1));
+				}
+				player.setItemSlot(EquipmentSlot.MAINHAND, CustomItems.stack(kit[1], 1));
+			});
+			threeViews(context, kit[0], kit[1]);
+		}
+		server.runOnServer(s -> {
+			ItemStack bow = CustomItems.stack("wildstalker_crossbow", 1);
+			bow.set(net.minecraft.core.component.DataComponents.CHARGED_PROJECTILES,
+				net.minecraft.world.item.component.ChargedProjectiles.of(new net.minecraft.world.item.ItemStackTemplate(net.minecraft.world.item.Items.ARROW)));
+			s.getPlayerList().getPlayers().getFirst().setItemSlot(EquipmentSlot.MAINHAND, bow);
+		});
+		threeViews(context, "wildstalker-loaded", "wildstalker_crossbow-loaded");
+		context.runOnClient(client -> client.options.fov().set(70));
+		server.runCommand("gamemode survival @a");
+		server.runCommand("clear @a");
+		server.runOnServer(s -> {
+			ServerPlayer player = s.getPlayerList().getPlayers().getFirst();
+			for (String id : new String[] {"sporecap_mace", "ironbark_mace", "soulwick_censer", "gourd_pike", "magmaweave_harpoon", "warp_javelin",
+				"wildstalker_crossbow", "magmaweave_helmet", "magmaweave_chestplate", "magmaweave_leggings", "magmaweave_boots", "lintwoven_helmet",
+				"lintwoven_chestplate", "lintwoven_leggings", "lintwoven_boots"}) {
+				player.getInventory().add(CustomItems.stack(id, 1));
+			}
+		});
+		context.waitTicks(10);
+		context.getInput().pressKey(options -> options.keyInventory);
+		context.waitTicks(10);
+		context.takeScreenshot("gear-inventory");
+		int[][] tips = {{0, 142}, {2, 142}, {6, 142}, {0, 84}, {4, 84}};
+		for (int i = 0; i < tips.length; i++) {
+			hoverSlot(context, 8 + 18 * tips[i][0] + 8, tips[i][1] + 8);
+			context.takeScreenshot("gear-tooltip-" + i);
+		}
+		context.getInput().pressKey(InputConstants.KEY_ESCAPE);
+		context.waitTicks(5);
+	}
+
+	/** The player from the front and the back with nothing else on screen, then what the player sees. */
+	private static void threeViews(ClientGameTestContext context, String worn, String held) {
+		context.runOnClient(client -> {
+			client.gui.hud.toggle();
+			client.options.setCameraType(CameraType.THIRD_PERSON_FRONT);
+		});
+		context.waitTicks(12);
+		context.takeScreenshot("gear-front-" + worn);
+		context.runOnClient(client -> client.options.setCameraType(CameraType.THIRD_PERSON_BACK));
+		context.waitTicks(6);
+		context.takeScreenshot("gear-back-" + worn);
+		context.runOnClient(client -> {
+			client.gui.hud.toggle();
+			client.options.setCameraType(CameraType.FIRST_PERSON);
+		});
+		context.waitTicks(6);
+		context.takeScreenshot("gear-first-" + held);
+	}
+
 	private static void minimap(ClientGameTestContext context, TestSingleplayerContext world, TestServerContext server) {
 		server.runCommand("gamemode survival @a");
 		context.waitTicks(60);

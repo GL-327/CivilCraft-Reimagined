@@ -93,7 +93,7 @@ public final class VanillaEnchants {
 		if (levels.isEmpty()) {
 			return out;
 		}
-		boolean melee = kinds.contains(ItemKind.SWORD) || kinds.contains(ItemKind.DAGGER) || kinds.contains(ItemKind.SPEAR) || kinds.contains(ItemKind.AXE);
+		boolean melee = kinds.contains(ItemKind.SWORD) || kinds.contains(ItemKind.DAGGER) || kinds.contains(ItemKind.SPEAR) || kinds.contains(ItemKind.AXE) || kinds.contains(ItemKind.MACE);
 		boolean bow = kinds.contains(ItemKind.BOW);
 		boolean tool = kinds.contains(ItemKind.PICKAXE) || kinds.contains(ItemKind.SHOVEL) || kinds.contains(ItemKind.TOOL_AXE) || kinds.contains(ItemKind.HOE);
 		boolean armor = kinds.stream().anyMatch(ItemKind::isArmor);

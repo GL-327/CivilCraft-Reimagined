@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "ABC",
+    " D ",
+    " D "
+  ],
+  "key": {
+    "A": "civilcraft:enchanted_oak",
+    "B": "civilcraft:enchanted_iron",
+    "C": "civilcraft:enchanted_cobblestone",
+    "D": "minecraft:stick"
+  },
+  "result": {
+    "id": "civilcraft:ironbark_mace",
+    "count": 1
+  },
+  "show_notification": false
+}

@@ -68,6 +68,7 @@ public enum WeaponType {
 		Map.entry("seal_breaker", GREATSWORD),
 		Map.entry("cinder_halberd", SPEAR),
 		Map.entry("warlord_halberd", SPEAR),
+		Map.entry("warp_javelin", THROWN),
 		Map.entry("vanilla_trident", THROWN),
 		Map.entry("vanilla_mace", HAMMER),
 		Map.entry("vanilla_crossbow", CROSSBOW),
@@ -92,7 +93,8 @@ public enum WeaponType {
 			case STAFF -> STAFF;
 			case DAGGER -> DAGGER;
 			case SPEAR -> SPEAR;
-			case BOW -> n.contains("crossbow") ? CROSSBOW : n.contains("longbow") ? LONGBOW : SHORTBOW;
+			case MACE -> HAMMER;
+			case BOW -> n.contains("crossbow") || n.contains("arbalest") ? CROSSBOW : n.contains("longbow") ? LONGBOW : SHORTBOW;
 			case TOOL_AXE -> AXE;
 			case AXE -> n.contains("maul") || n.contains("hammer") || n.contains("gavel") || n.contains("smash") ? HAMMER
 				: n.contains("halberd") ? SPEAR : AXE;

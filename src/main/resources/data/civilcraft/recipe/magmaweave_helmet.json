@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "AAA",
+    "BCD"
+  ],
+  "key": {
+    "A": "civilcraft:magma_scale",
+    "B": "civilcraft:enchanted_obsidian",
+    "C": "civilcraft:tideborn_helmet",
+    "D": "civilcraft:molten_fin"
+  },
+  "result": {
+    "id": "civilcraft:magmaweave_helmet",
+    "count": 1
+  },
+  "show_notification": false
+}
