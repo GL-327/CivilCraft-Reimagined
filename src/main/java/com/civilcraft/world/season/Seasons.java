@@ -140,7 +140,7 @@ public final class Seasons {
 				}
 			}
 		});
-		Sidebar.addLine(5, player -> current == null ? null : Txt.of("&7Season " + current.colour + current.title + " &8(" + daysLeft() + "d)"));
+		Sidebar.addHeading(2, player -> current == null ? null : Txt.of(current.colour + "&l" + current.title + " &7" + daysLeft() + "d left"));
 		NoticeBoard.addLine(5, () -> current == null ? Component.empty()
 			: Txt.of("&7Season " + current.colour + current.title + " &8- " + daysLeft() + " days left"));
 		ServerLifecycleEvents.SERVER_STARTED.register(server -> {

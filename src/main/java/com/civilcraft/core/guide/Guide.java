@@ -114,14 +114,17 @@ public final class Guide {
 			JOINED.clear();
 			LAST_REMINDER.clear();
 		});
-		Sidebar.addLine(8, player -> {
+		// A hint gives way to the lines that say what is going on.
+		Sidebar.addDetail(8, player -> {
 			String hint = Hints.next(player);
 			return hint == null ? null : Txt.of("&7Next: &f" + hint);
 		});
 		Sidebar.addLine(98, player -> {
-			// The mark swaps colour with the second, which is how often the sidebar is redrawn.
-			String mark = hasNews(player) ? " " + (Tasks.tick() / 20 % 2 == 0 ? "&e" : "&6") + "\u25cf New" : "";
-			return Txt.of("&8/cc" + mark);
+			// Only there when there is news. The mark swaps colour with the second, which is how often the sidebar is redrawn.
+			if (!hasNews(player)) {
+				return null;
+			}
+			return Txt.of((Tasks.tick() / 20 % 2 == 0 ? "&e" : "&6") + "\u25cf &fNew &7in &f/cc");
 		});
 	}
 

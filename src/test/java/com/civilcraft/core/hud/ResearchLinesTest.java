@@ -22,7 +22,7 @@ class ResearchLinesTest {
 
 	@Test
 	void aFinishedTreeShowsOnlyTheCount() {
-		assertEquals(List.of("&bResearch &f87&7/&f87"), ResearchLines.render(new ResearchLines.State(87, 87, "", "", 0, 0, null, false, List.of())));
+		assertEquals(List.of("&b&lResearch &f87&7/&f87"), ResearchLines.render(new ResearchLines.State(87, 87, "", "", 0, 0, null, false, List.of())));
 	}
 
 	@Test

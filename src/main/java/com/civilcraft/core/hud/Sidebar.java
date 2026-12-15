@@ -64,6 +64,15 @@ public final class Sidebar {
 	private record Sent(Component text, int score) {
 	}
 
+	/**
+	 * Where each group starts. World and season sit above 17 (the season heads it), the player's file and money from 18,
+	 * research from 29, the team from 32 and the assistant's own lines from 88.
+	 */
+	public static final int GAP_YOU = 17;
+	public static final int GAP_RESEARCH = 28;
+	public static final int GAP_TEAM = 31;
+	public static final int GAP_STATUS = 87;
+
 	private static final String OBJECTIVE = "civilcraft";
 	private static final int TOP_SCORE = 1000;
 	/** The most lines a client draws. With more, the lines that matter least go first. */
@@ -71,6 +80,11 @@ public final class Sidebar {
 	static final int CORE = 0;
 	static final int DETAIL = 1;
 	static final int GAP = 2;
+	static final int HEADING = 3;
+	/** The widest a line may be, in characters a player sees, the indent under a heading included. */
+	public static final int WIDTH = 28;
+	/** What gives way when the sidebar is still full once the gaps are gone, first to last. */
+	private static final int[] GIVES_WAY = {DETAIL, HEADING, CORE};
 
 	/** Built when it is sent, because the title is each player's own: her portrait in their colours and with the face she has now. */
 	private static Objective objective(ServerPlayer player) {
@@ -94,6 +108,11 @@ public final class Sidebar {
 	}
 
 	public static void init() {
+		// The gaps that part the groups. The groups' own lines and headings are added by the features they belong to.
+		addGap(GAP_YOU);
+		addGap(GAP_RESEARCH);
+		addGap(GAP_TEAM);
+		addGap(GAP_STATUS);
 		ServerLifecycleEvents.SERVER_STARTED.register(server -> Tasks.every(20, Sidebar::refresh));
 		ServerPlayerEvents.LEAVE.register(player -> SHOWN.remove(player.getUUID()));
 		ServerLifecycleEvents.SERVER_STOPPED.register(server -> SHOWN.clear());
@@ -120,6 +139,14 @@ public final class Sidebar {
 		add(order, GAP, player -> Component.empty());
 	}
 
+	/**
+	 * The top line of a group, such as the season or the research count. It is drawn bold and the lines under it are set in
+	 * by one space, so each group reads as a block. It gives way after the details and before the plain lines.
+	 */
+	public static void addHeading(int order, Function<ServerPlayer, Component> line) {
+		add(order, HEADING, line);
+	}
+
 	private static void add(int order, int kind, Function<ServerPlayer, Component> line) {
 		LINES.add(new Line(order, LINES.size(), kind, line));
 		LINES.sort(Comparator.comparingInt((Line l) -> l.order).thenComparingInt(l -> l.id));
@@ -127,8 +154,8 @@ public final class Sidebar {
 
 	/**
 	 * Which of the lines that have something to say are shown, top to bottom. A gap needs a line above it since the
-	 * last gap and a line below it. Past {@code max} lines the gaps go, then the details, then the rest, each from
-	 * the bottom up.
+	 * last gap and a line below it. Past {@code max} lines every gap goes, then the details, then the headings, then the
+	 * rest, each from the bottom up.
 	 */
 	static boolean[] fit(int[] kinds, boolean[] present, int max) {
 		boolean[] keep = present.clone();
@@ -151,7 +178,17 @@ public final class Sidebar {
 			}
 			count += keep[i] ? 1 : 0;
 		}
-		for (int kind = GAP; kind >= CORE && count > max; kind--) {
+		// The gaps go together, since a sidebar spaced in one place and not in the next looks uneven.
+		if (count > max) {
+			for (int i = 0; i < keep.length; i++) {
+				if (keep[i] && kinds[i] == GAP) {
+					keep[i] = false;
+					count--;
+				}
+			}
+		}
+		for (int k = 0; k < GIVES_WAY.length && count > max; k++) {
+			int kind = GIVES_WAY[k];
 			for (int i = keep.length - 1; i >= 0 && count > max; i--) {
 				if (keep[i] && kinds[i] == kind) {
 					keep[i] = false;
@@ -219,7 +256,7 @@ public final class Sidebar {
 		boolean[] keep = fit(kinds, present, MAX_LINES);
 		for (int rank = 0; rank < LINES.size(); rank++) {
 			Line line = LINES.get(rank);
-			Component text = keep[rank] ? clip(texts[rank], ResearchLines.MAX_WIDTH) : null;
+			Component text = keep[rank] ? clip(indent(line.kind, texts[rank]), WIDTH) : null;
 			Sent before = shown.get(line.id);
 			if (text == null) {
 				if (before != null) {
@@ -234,6 +271,11 @@ public final class Sidebar {
 				player.connection.send(new ClientboundSetScorePacket(owner(line), OBJECTIVE, now.score, Optional.of(text), Optional.of(BlankFormat.INSTANCE)));
 			}
 		}
+	}
+
+	/** Lines under a heading are set in by one space. Headings and gaps are not. */
+	static Component indent(int kind, Component text) {
+		return kind == CORE || kind == DETAIL ? Component.literal(" ").append(text) : text;
 	}
 
 	/** Score owners are never shown (the display text replaces them) but must be unique per line. */
