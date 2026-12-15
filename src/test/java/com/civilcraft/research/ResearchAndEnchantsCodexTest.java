@@ -203,4 +203,12 @@ class ResearchAndEnchantsCodexTest {
 		}
 		assertEquals("rift_4", ResearchTree.nodeForItem("lost_property_box").id());
 	}
+
+	@Test
+	void theTreePageHasRoomForEveryBranchAndEveryNode() {
+		assertTrue(ResearchBranch.values().length <= ResearchMenu.LANES, "a branch has no rail on the tree page");
+		for (ResearchBranch branch : ResearchBranch.values()) {
+			assertTrue(ResearchTree.byBranch(branch).size() <= ResearchMenu.ROOM, branch + " has nodes the tree page cannot show");
+		}
+	}
 }

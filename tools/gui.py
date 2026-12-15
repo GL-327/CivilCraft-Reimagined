@@ -67,6 +67,11 @@ SECTIONS = [
     ('MORE', (134, 142, 160, 255)),
 ]
 LOWER = [('LAST', (206, 212, 226, 255)), ('NOW', TEAL), ('FILE', (102, 170, 226, 255))]
+# One colour for each rail of the research tree, in the order of ResearchBranch: the trunk, then the seven branches.
+RAILS = [
+    (206, 212, 226, 255), (242, 178, 51, 255), (214, 88, 66, 255), (156, 196, 86, 255),
+    (204, 120, 220, 255), (86, 196, 214, 255), (226, 208, 96, 255), (148, 96, 208, 255),
+]
 
 # Capital letters three wide and five tall, for the captions engraved on a panel.
 LETTERS = {
@@ -494,16 +499,20 @@ def frame(height):
     return image
 
 
+def label_bar(image, top):
+    """For a menu that uses the player's rows itself: the word "Inventory" is swallowed by a bar of its own colour."""
+    # A firmer gap between the rows above and below: a dark rule above the bar and a lit one under it.
+    rect(image, 4, top, WIDTH - 5, top, OUTLINE)
+    rect(image, 4, top + 12, WIDTH - 5, top + 12, EDGE_LIGHT)
+    rect(image, 6, top + 1, WIDTH - 7, top + 11, LABEL_INK)
+
+
 def lower_half(image, rows, tabs):
     """The player's own rows under the menu: a plate where vanilla writes its label, then three rows and the hotbar."""
     top = 17 + 18 * rows
     rect(image, 4, top + 13, WIDTH - 5, top + 13, EDGE_DARK)
     if tabs:
-        # A firmer gap between the menu's rows and the shortcuts: a dark rule above the label bar and a lit one under it.
-        rect(image, 4, top, WIDTH - 5, top, OUTLINE)
-        rect(image, 4, top + 12, WIDTH - 5, top + 12, EDGE_LIGHT)
-        # The hub uses these rows itself, so the word "Inventory" is swallowed by a bar of its own colour.
-        rect(image, 6, top + 1, WIDTH - 7, top + 11, LABEL_INK)
+        label_bar(image, top)
     else:
         # A pale plate, so the game's dark "Inventory" reads on a dark panel.
         rect(image, 6, top + 1, 62, top + 11, PLATE)
@@ -551,6 +560,38 @@ def hub():
     lower_half(image, 6, True)
     text = 'SHORTCUTS'
     caption(image, WIDTH - 9 - (4 * len(text) - 1), 129, text, PALE)
+    return image
+
+
+def row_y(row):
+    """Where a row of the whole window starts: six rows of the menu, the label, three rows of the pack, then the hotbar."""
+    return 17 + 18 * row + (14 if row >= 6 else 0) + (4 if row == 9 else 0)
+
+
+def rail(image, y, colour):
+    """One branch of the research tree: its tab, then one long track for its nodes, so a branch can grow without new art."""
+    tab(image, 7, y, colour, '')
+    left, right = 7 + 18, 7 + 18 * 9 - 1
+    rect(image, left, y, right, y + 17, mix(WELL, colour, 0.16))
+    rect(image, left, y, right, y, WELL_DARK)
+    rect(image, left, y, left, y + 17, WELL_DARK)
+    rect(image, left, y + 17, right, y + 17, WELL_LIGHT)
+    rect(image, right, y, right, y + 17, WELL_LIGHT)
+    # The line the nodes sit on, faint enough to sit behind an icon.
+    rect(image, left + 3, y + 8, right - 3, y + 9, mix(WELL, colour, 0.34))
+
+
+def research():
+    """The research tree fills the whole window: a rail for each branch, read left to right, then the tools and a bar."""
+    image = frame(222)
+    for row, colour in enumerate(RAILS):
+        rail(image, row_y(row), colour)
+    label_bar(image, 17 + 18 * 6)
+    rect(image, 4, 17 + 18 * 6 + 13, WIDTH - 5, 17 + 18 * 6 + 13, EDGE_DARK)
+    for column in range(0, 9, 2):
+        well(image, 7 + 18 * column, row_y(8))
+    for column in range(9):
+        well(image, 7 + 18 * column, row_y(9), BAR)
     return image
 
 
@@ -870,13 +911,14 @@ def nine_slice(width, height, border, stretch=False):
 
 
 def glyphs():
-    """Every panel and the character it is in the font. Framed menus, plain ones, the hub and the crafting grid."""
+    """Every panel and the character it is in the font. Framed menus, plain ones, the hub, the crafting grid and the research tree."""
     out = []
     for rows in range(1, 7):
         out.append((f'panel_{rows}', chr(0xE900 + rows), panel(rows, True)))
         out.append((f'plain_{rows}', chr(0xE910 + rows), panel(rows, False)))
     out.append(('hub', chr(0xE920), hub()))
     out.append(('craft', chr(0xE921), craft()))
+    out.append(('research', chr(0xE922), research()))
     return out
 
 
@@ -899,7 +941,7 @@ def sheet(folder, panels, icons):
     page = Image.new('RGBA', (max(wide, 17 * len(icons) + 8) * scale // 2, (230 + 230 + 40) * scale // 2), (60, 62, 70, 255))
     x = 4
     for name, _, image in panels:
-        if name.startswith('panel_') or name in ('hub', 'craft'):
+        if name.startswith('panel_') or name in ('hub', 'craft', 'research'):
             page.paste(image, (x, 4), image)
             x += image.width + 6
     x = 4

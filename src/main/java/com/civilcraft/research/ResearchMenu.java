@@ -5,6 +5,7 @@ import com.civilcraft.core.gui.Confirm;
 import com.civilcraft.core.gui.Icon;
 import com.civilcraft.core.gui.Lore;
 import com.civilcraft.core.gui.Menu;
+import com.civilcraft.core.gui.Panel;
 import com.civilcraft.core.text.Txt;
 import com.civilcraft.economy.Coins;
 import com.civilcraft.items.CustomItem;
@@ -24,7 +25,7 @@ import net.minecraft.world.item.Items;
  * The research tree on screen. There are three screens and nothing is carried to any of them:
  *
  * <ul>
- * <li>the tree, all of it at once: the four trunk nodes along the top and one column for each branch, read downwards;
+ * <li>the tree, all of it at once over the whole window: the trunk along the top and one row for each branch, read left to right;
  * <li>a node: a list of what to gather with how far along each is, one button to research it and the items it opens;
  * <li>research complete, which takes over the screen when a node is done so it cannot be missed with a menu open.
  * </ul>
@@ -32,8 +33,10 @@ import net.minecraft.world.item.Items;
  * A node counts what the player has come by ({@link Tally}), so it fills in while they play and they keep what they gathered.
  */
 public final class ResearchMenu {
-	/** How many nodes of a branch the tree has room for, top to bottom. */
-	static final int DEPTH = 4;
+	/** How many branches the tree has a rail for, the trunk among them. */
+	static final int LANES = 8;
+	/** How many nodes of a branch fit on its rail, left to right. */
+	static final int ROOM = 8;
 	/** How many of the items a node opens are shown on its own page before the rest go behind a button. */
 	private static final int SHOWN = 17;
 
@@ -146,8 +149,17 @@ public final class ResearchMenu {
 	// ================================= The whole tree =================================
 
 	private static final class TreeView extends Menu {
+		/** The row of tools under the rails, and the bar where the hotbar is. */
+		private static final int TOOLS = 9 * LANES;
+		private static final int BAR = TOOLS + 9;
+
 		TreeView(ServerPlayer player) {
-			super(player, "&8Research", 6);
+			super(player, "&8Research", 6, true);
+		}
+
+		@Override
+		protected char panel() {
+			return Panel.RESEARCH;
 		}
 
 		@Override
@@ -157,26 +169,14 @@ public final class ResearchMenu {
 
 		@Override
 		protected void draw() {
-			backButton(0);
-			closeButton(8);
-			// Along the top: the four nodes everyone does first, left to right.
+			// One rail for each branch, the trunk first: its name on the tab, then its nodes from first to last.
 			List<ResearchNode> trunk = ResearchTree.byBranch(ResearchBranch.TRUNK);
-			for (int i = 0; i < trunk.size() && i < 4; i++) {
-				ResearchNode node = trunk.get(i);
-				set(1 + 2 * i, nodeIcon(player, node, true), () -> openNode(player, node));
-				if (i + 1 < trunk.size() && i < 3) {
-					boolean passed = Research.unlocked(player, node.id());
-					set(2 + 2 * i, Icon.of(passed ? Items.STAINED_GLASS_PANE.lime() : Items.STAINED_GLASS_PANE.gray())
-						.name(passed ? "&aDone, on to the next" : "&7Then the next one"));
-				}
-			}
-			// One column for each branch: its name, then its nodes from first to last.
 			ResearchNode split = trunk.isEmpty() ? null : trunk.getLast();
 			boolean splitOpen = split == null || Research.unlocked(player, split.id());
-			int column = 1;
+			int lane = 0;
 			for (ResearchBranch branch : ResearchBranch.values()) {
-				if (!branch.isSpecialization() || column > 7) {
-					continue;
+				if (lane >= LANES) {
+					break;
 				}
 				List<ResearchNode> nodes = ResearchTree.byBranch(branch);
 				int done = 0;
@@ -188,23 +188,32 @@ public final class ResearchMenu {
 				lore.add("");
 				lore.addAll(Lore.wrap("&7", branch.summary));
 				lore.add("");
-				lore.add(splitOpen ? "&7Its nodes are below, first at the top" : Lore.MISSING + "&7Research " + split.name() + " first");
+				if (!branch.isSpecialization()) {
+					lore.add("&7Everyone starts here. It opens the rest");
+				} else {
+					lore.add(splitOpen ? "&7Its nodes run along this row, first on the left" : Lore.MISSING + "&7Research " + split.name() + " first");
+				}
 				Icon header = Icon.of(branch.icon).name(branch.color + branch.title).lore(lore);
 				if (done == nodes.size() && done > 0) {
 					header.glint();
 				}
-				set(9 + column, header);
-				for (int row = 0; row < nodes.size() && row < DEPTH; row++) {
-					ResearchNode node = nodes.get(row);
-					set(18 + 9 * row + column, nodeIcon(player, node, true), () -> openNode(player, node));
+				set(9 * lane, header);
+				// A short branch has a gap between its nodes. A long one stands shoulder to shoulder.
+				int step = nodes.size() <= 4 ? 2 : 1;
+				int first = nodes.size() < ROOM ? 2 : 1;
+				for (int i = 0; i < nodes.size() && i < ROOM; i++) {
+					ResearchNode node = nodes.get(i);
+					set(9 * lane + first + step * i, nodeIcon(player, node, true), () -> openNode(player, node));
 				}
-				column++;
+				lane++;
 			}
 
-			set(9, progressIcon());
+			backButton(BAR);
+			closeButton(BAR + 8);
+			set(TOOLS, progressIcon());
 			ResearchNode next = Research.recommended(player);
 			if (next == null) {
-				set(17, Icon.of(Items.NETHER_STAR).name("&aThe whole tree is researched").glint());
+				set(TOOLS + 2, Icon.of(Items.NETHER_STAR).name("&aThe whole tree is researched").glint());
 			} else {
 				boolean ready = Research.canResearch(player, next);
 				List<String> lore = new ArrayList<>();
@@ -217,11 +226,15 @@ public final class ResearchMenu {
 				if (ready) {
 					compass.glint();
 				}
-				set(17, compass, () -> openNode(player, next));
+				set(TOOLS + 2, compass, () -> openNode(player, next));
 			}
-			set(18, Icon.of(Items.KNOWLEDGE_BOOK).name("&eAll recipes").lore("&7Every item and how it is made"), () -> ItemBrowser.open(player, true, null));
-			int slot = 27;
+			set(TOOLS + 4, Icon.of(Items.KNOWLEDGE_BOOK).name("&eAll recipes").lore("&7Every item and how it is made"), () -> ItemBrowser.open(player, true, null));
+			// The side research has the last two wells of the row.
+			int slot = TOOLS + 6;
 			for (ResearchPerk.Section section : ResearchPerk.Section.values()) {
+				if (slot >= BAR) {
+					break;
+				}
 				int owned = 0;
 				int all = 0;
 				for (ResearchPerk perk : ResearchPerks.all()) {
@@ -232,9 +245,9 @@ public final class ResearchMenu {
 				}
 				set(slot, Icon.of(section.icon).name(section.color + section.title).lore("&f" + owned + "&7/" + all + " researched", "",
 					"&7" + section.summary[0], "&7" + section.summary[1], "", "&eClick to open"), () -> PerkMenu.open(player, section));
-				slot += 9;
+				slot += 2;
 			}
-			set(45, Icon.of(Items.PAPER).name("&eHow it works").lore(
+			set(BAR + 4, Icon.of(Items.PAPER).name("&eHow it works").lore(
 				"&7Every node asks you to gather things.",
 				"&7It counts what you mine, loot, fish",
 				"&7and craft while you play, and you",
@@ -245,7 +258,7 @@ public final class ResearchMenu {
 				"&b" + Lore.DOT + "&7You are working on it",
 				"&8" + Lore.DOT + "&7Locked until the one before it"));
 			if (Perms.isAdmin(player)) {
-				set(53, Icon.of(Items.COMMAND_BLOCK).name("&dAdmin: skip the whole tree").lore("&7Researches every node and every",
+				set(BAR + 7, Icon.of(Items.COMMAND_BLOCK).name("&dAdmin: skip the whole tree").lore("&7Researches every node and every",
 					"&7side node with nothing asked.", "&8Only admins see this.", "", "&eClick, then confirm"),
 					() -> Confirm.ask(player, "&dSkip the whole tree", Icon.of(Items.COMMAND_BLOCK).name("&dResearch everything").lore("&7Nothing gathered, no coins."),
 						() -> {

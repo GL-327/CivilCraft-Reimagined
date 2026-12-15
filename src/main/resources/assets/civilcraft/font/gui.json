@@ -150,6 +150,15 @@
 			"chars": [
 				"\ue921"
 			]
+		},
+		{
+			"type": "bitmap",
+			"file": "civilcraft:gui/research.png",
+			"ascent": 13,
+			"height": 222,
+			"chars": [
+				"\ue922"
+			]
 		}
 	]
 }

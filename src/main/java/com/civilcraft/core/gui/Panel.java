@@ -19,6 +19,8 @@ public final class Panel {
 	public static final char HUB = (char) 0xE920;
 	/** The crafting grid: five rows where only the grid, the result and one button are slots. */
 	public static final char CRAFT = (char) 0xE921;
+	/** The research tree, which fills the whole window: a rail for each branch, a row of tools and a bar. */
+	public static final char RESEARCH = (char) 0xE922;
 	private static final int WIDTH = 176;
 	/** How far in the game starts a window's title. */
 	private static final int TITLE_X = 8;
