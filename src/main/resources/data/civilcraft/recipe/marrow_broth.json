@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:bone",
+    "minecraft:glass_bottle",
+    "civilcraft:raw_bellowstone"
+  ],
+  "result": {
+    "id": "civilcraft:marrow_broth",
+    "count": 2
+  },
+  "show_notification": false
+}

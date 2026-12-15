@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    " AB",
+    "C D",
+    " AE"
+  ],
+  "key": {
+    "A": "civilcraft:pure_skybrine",
+    "B": "civilcraft:pure_drownstone",
+    "C": "civilcraft:pure_lurelight",
+    "D": "minecraft:string",
+    "E": "minecraft:stick"
+  },
+  "result": {
+    "id": "civilcraft:lure_bow",
+    "count": 1
+  },
+  "show_notification": false
+}

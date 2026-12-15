@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:cod",
+    "minecraft:coal",
+    "civilcraft:raw_skybrine"
+  ],
+  "result": {
+    "id": "civilcraft:kipper",
+    "count": 2
+  },
+  "show_notification": false
+}

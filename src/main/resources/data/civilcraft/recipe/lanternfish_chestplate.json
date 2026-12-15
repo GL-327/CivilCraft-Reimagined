@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "ABA",
+    "AAA",
+    "ACD"
+  ],
+  "key": {
+    "A": "civilcraft:pure_skybrine",
+    "B": "civilcraft:pure_lurelight",
+    "C": "civilcraft:angler_lure",
+    "D": "civilcraft:pure_drownstone"
+  },
+  "result": {
+    "id": "civilcraft:lanternfish_chestplate",
+    "count": 1
+  },
+  "show_notification": false
+}

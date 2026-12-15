@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "ingredients": [
+    "civilcraft:pure_rosemarrow",
+    "civilcraft:pure_airlode"
+  ],
+  "result": {
+    "id": "civilcraft:spare_breath",
+    "count": 1
+  },
+  "show_notification": false
+}

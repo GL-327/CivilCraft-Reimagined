@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "AAA",
+    "ABA",
+    "ACA"
+  ],
+  "key": {
+    "A": "civilcraft:pure_skybrine",
+    "B": "civilcraft:pure_lurelight",
+    "C": "civilcraft:pure_drownstone"
+  },
+  "result": {
+    "id": "civilcraft:lanternfish_leggings",
+    "count": 1
+  },
+  "show_notification": false
+}

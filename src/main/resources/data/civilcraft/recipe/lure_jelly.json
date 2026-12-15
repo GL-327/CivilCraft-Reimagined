@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:glow_berries",
+    "minecraft:sugar",
+    "civilcraft:raw_skybrine"
+  ],
+  "result": {
+    "id": "civilcraft:lure_jelly",
+    "count": 2
+  },
+  "show_notification": false
+}

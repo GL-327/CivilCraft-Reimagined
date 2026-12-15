@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "ABB",
+    "BCB",
+    "DB "
+  ],
+  "key": {
+    "A": "civilcraft:pure_drownstone",
+    "B": "civilcraft:pure_skybrine",
+    "C": "civilcraft:pure_lurelight",
+    "D": "minecraft:stick"
+  },
+  "result": {
+    "id": "civilcraft:chum_lantern",
+    "count": 1
+  },
+  "show_notification": false
+}

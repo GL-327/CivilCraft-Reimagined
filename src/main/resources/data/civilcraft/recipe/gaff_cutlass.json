@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    " A ",
+    "BAC",
+    " D "
+  ],
+  "key": {
+    "A": "civilcraft:pure_lurelight",
+    "B": "civilcraft:pure_drownstone",
+    "C": "civilcraft:pure_upfall",
+    "D": "civilcraft:angler_lure"
+  },
+  "result": {
+    "id": "civilcraft:gaff_cutlass",
+    "count": 1
+  },
+  "show_notification": false
+}

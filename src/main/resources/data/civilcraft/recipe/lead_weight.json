@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "ingredients": [
+    "civilcraft:pure_lurelight",
+    "civilcraft:pure_upfall"
+  ],
+  "result": {
+    "id": "civilcraft:lead_weight",
+    "count": 1
+  },
+  "show_notification": false
+}

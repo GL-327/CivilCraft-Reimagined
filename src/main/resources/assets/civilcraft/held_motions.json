@@ -263,6 +263,12 @@
 		"swing": "stab",
 		"ticks": 5
 	},
+	"chum_lantern": {
+		"idle": "civilcraft:item/chum_lantern",
+		"motion": "staff",
+		"swing": "stab",
+		"ticks": 8
+	},
 	"cinder_halberd": {
 		"idle": "civilcraft:item/cinder_halberd",
 		"motion": "polearm",
@@ -340,6 +346,12 @@
 		"swing": "whack",
 		"ticks": 10
 	},
+	"cupping_glass": {
+		"idle": "civilcraft:item/cupping_glass",
+		"motion": "staff",
+		"swing": "stab",
+		"ticks": 8
+	},
 	"dark_prismarine_axe": {
 		"idle": "civilcraft:item/dark_prismarine_axe",
 		"motion": "axe",
@@ -366,6 +378,12 @@
 	},
 	"dewfall": {
 		"idle": "civilcraft:item/dewfall",
+		"motion": "hammer",
+		"swing": "whack",
+		"ticks": 14
+	},
+	"diaphragm_maul": {
+		"idle": "civilcraft:item/diaphragm_maul",
 		"motion": "hammer",
 		"swing": "whack",
 		"ticks": 14
@@ -492,6 +510,12 @@
 	},
 	"front_to_back": {
 		"idle": "civilcraft:item/front_to_back",
+		"motion": "greatsword",
+		"swing": "whack",
+		"ticks": 10
+	},
+	"gaff_cutlass": {
+		"idle": "civilcraft:item/gaff_cutlass",
 		"motion": "greatsword",
 		"swing": "whack",
 		"ticks": 10
@@ -733,6 +757,12 @@
 		"swing": "whack",
 		"ticks": 9
 	},
+	"last_gasp": {
+		"idle": "civilcraft:item/last_gasp",
+		"motion": "greatsword",
+		"swing": "whack",
+		"ticks": 10
+	},
 	"last_needle": {
 		"idle": "civilcraft:item/last_needle",
 		"motion": "polearm",
@@ -930,6 +960,12 @@
 		"motion": "dagger",
 		"swing": "stab",
 		"ticks": 5
+	},
+	"plumb_mace": {
+		"idle": "civilcraft:item/plumb_mace",
+		"motion": "hammer",
+		"swing": "whack",
+		"ticks": 14
 	},
 	"presiding_gavel": {
 		"idle": "civilcraft:item/presiding_gavel",
@@ -1306,6 +1342,12 @@
 		"swing": "whack",
 		"ticks": 9
 	},
+	"tether_harpoon": {
+		"idle": "civilcraft:item/tether_harpoon",
+		"motion": "polearm",
+		"swing": "stab",
+		"ticks": 12
+	},
 	"the_gavel": {
 		"idle": "civilcraft:item/held/the_gavel",
 		"motion": "hammer",
@@ -1323,6 +1365,12 @@
 		"motion": "hammer",
 		"swing": "whack",
 		"ticks": 14
+	},
+	"tidal_pike": {
+		"idle": "civilcraft:item/tidal_pike",
+		"motion": "polearm",
+		"swing": "stab",
+		"ticks": 12
 	},
 	"tideless_harpoon": {
 		"idle": "civilcraft:item/tideless_harpoon",

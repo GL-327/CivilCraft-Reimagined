@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "ingredients": [
+    "civilcraft:pure_drownstone",
+    "civilcraft:pure_upfall"
+  ],
+  "result": {
+    "id": "civilcraft:cork_float",
+    "count": 1
+  },
+  "show_notification": false
+}

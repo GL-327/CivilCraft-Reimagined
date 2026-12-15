@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "civilcraft:raw_bellowstone",
+    "civilcraft:raw_bellowstone",
+    "civilcraft:raw_bellowstone",
+    "civilcraft:raw_bellowstone"
+  ],
+  "result": {
+    "id": "civilcraft:pure_bellowstone",
+    "count": 1
+  },
+  "show_notification": false
+}

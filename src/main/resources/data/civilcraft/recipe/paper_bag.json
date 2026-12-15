@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "civilcraft:pure_pleurite",
+    "civilcraft:pure_airlode",
+    "civilcraft:bottled_breath"
+  ],
+  "result": {
+    "id": "civilcraft:paper_bag",
+    "count": 1
+  },
+  "show_notification": false
+}

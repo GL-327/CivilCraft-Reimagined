@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "ABB",
+    " C ",
+    " C "
+  ],
+  "key": {
+    "A": "civilcraft:pure_lurelight",
+    "B": "civilcraft:pure_skybrine",
+    "C": "minecraft:stick"
+  },
+  "result": {
+    "id": "civilcraft:silt_spade",
+    "count": 1
+  },
+  "show_notification": false
+}

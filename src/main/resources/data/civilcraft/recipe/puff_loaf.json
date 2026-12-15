@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:wheat",
+    "minecraft:bone_meal",
+    "civilcraft:raw_bellowstone"
+  ],
+  "result": {
+    "id": "civilcraft:puff_loaf",
+    "count": 2
+  },
+  "show_notification": false
+}

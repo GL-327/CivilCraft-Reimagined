@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    " A ",
+    "BAC",
+    " D "
+  ],
+  "key": {
+    "A": "civilcraft:pure_pleurite",
+    "B": "civilcraft:pure_rosemarrow",
+    "C": "civilcraft:pure_airlode",
+    "D": "civilcraft:bottled_breath"
+  },
+  "result": {
+    "id": "civilcraft:last_gasp",
+    "count": 1
+  },
+  "show_notification": false
+}

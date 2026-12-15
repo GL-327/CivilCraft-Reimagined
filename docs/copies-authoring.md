@@ -25,6 +25,7 @@ A `public final class X extends Copy`. The constructor passes number, name, fide
 - `Noise.at`, `layers`, `ridge`, `cell` (jittered points, for anything big that repeats), `step`, `mix`. Anything wider than 15 blocks goes in `column` as a function of the nearest `cell`. Never in `dress`.
 - `dress(Dresser d)` is for what stands on the ground: `scatter(times, biome, spot)`, `tree`, `conifer`, `blob`, `beam`, `spike`, `arch`, `hang`, `patch`, `post`, `disc`. Nothing may reach more than 15 blocks past its chunk.
 - `b("stone")`, `b("oak_log[axis=y]")` or `b("cc:my_block")` gives a block. Keep them in fields, never look one up per column.
+- Use 26.4 block names. `chain` is `iron_chain` now. An unknown name in Java stops the copy from loading, and in a structure the whole structure is skipped with only a line in the log.
 - Biomes are 100 to 300 blocks wide. Go to the trouble of making the ground dramatic: height range of 60 to 150 blocks, overhangs, arches, holes. Flat is a failure unless flat is the idea.
 - Bedrock or something like it at the bottom unless the copy has no bottom.
 - Speed matters. A chunk asks for 256 columns. Sample slow noise once a column and not once a block, and use a 3D field at most every fourth block.
