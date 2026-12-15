@@ -596,14 +596,35 @@ public final class CreditSystem {
 		}
 	}
 
-	/** Called when a player dies outside the Capitol safe zone. */
-	public static void onDeath(ServerPlayer victim, long purseLost) {
+	/**
+	 * What a reatomisation costs a credit score. MFLUX pays to build the body again and files the cost against the player.
+	 * A death at another player's hands costs nothing here, so nobody can grind a rival's score down.
+	 */
+	public static final int DEATH_POINTS = 10;
+
+	/** Takes the cost of a reatomisation off the score and returns how many points went, which is less near the floor. */
+	static int reatomised(UUID player, boolean byPlayer) {
+		if (byPlayer) {
+			return 0;
+		}
+		int before = score(player);
+		return before - adjust(player, -DEATH_POINTS, "reatomisation");
+	}
+
+	/** Called when a player dies outside the Capitol safe zone. {@code byPlayer} is a death at another player's hands. */
+	public static void onDeath(ServerPlayer victim, long purseLost, boolean byPlayer) {
 		UUID id = victim.getUUID();
 		Profile p = profile(id);
 		p.deaths++;
 		p.survivalMinutes = 0;
 		if (hasOverdueLoan(id, clock.getAsLong())) {
 			adjust(id, -5, "died with overdue debt");
+		}
+		int lost = reatomised(id, byPlayer);
+		if (lost > 0) {
+			Tier tier = tier(id);
+			Txt.send(victim, "&cCredit -" + lost + " &7MFLUX files the cost of rebuilding you against your credit. Now "
+				+ tier.colour + score(id) + " &7" + tier.label + ".");
 		}
 		STORE.markDirty();
 		if (purseLost >= 2_000) {
