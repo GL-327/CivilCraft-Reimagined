@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "ABB",
+    "BCB",
+    "DB "
+  ],
+  "key": {
+    "A": "civilcraft:pure_fulgur",
+    "B": "civilcraft:pure_saltglass",
+    "C": "civilcraft:pure_chime_quartz",
+    "D": "minecraft:stick"
+  },
+  "result": {
+    "id": "civilcraft:ear_trumpet",
+    "count": 1
+  },
+  "show_notification": false
+}

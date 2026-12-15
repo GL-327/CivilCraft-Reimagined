@@ -13,6 +13,7 @@ import com.civilcraft.world.copies.kinds.EverySeason;
 import com.civilcraft.world.copies.kinds.Kiln;
 import com.civilcraft.world.copies.kinds.LeftHand;
 import com.civilcraft.world.copies.kinds.Overgrowth;
+import com.civilcraft.world.copies.kinds.Saltglass;
 import com.civilcraft.world.copies.kinds.Steps;
 import com.civilcraft.world.copies.kinds.Twin;
 import com.civilcraft.world.copies.kinds.VillageAgain;
@@ -53,7 +54,7 @@ public final class AllCopies {
 
 	private static List<Copy> every() {
 		return List.of(new Twin(), new LeftHand(), new Overgrowth(), new Steps(), new DrySea(), new EverySeason(),
-			new VillageAgain(), new WornThrough(), new Blank(), new Kiln(), new Between());
+			new VillageAgain(), new WornThrough(), new Blank(), new Saltglass(), new Kiln(), new Between());
 	}
 
 	/** Called with the other item tables, as the game starts. */

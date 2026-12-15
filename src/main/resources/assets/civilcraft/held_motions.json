@@ -107,6 +107,12 @@
 		"swing": "stab",
 		"ticks": 8
 	},
+	"bellows_maul": {
+		"idle": "civilcraft:item/bellows_maul",
+		"motion": "hammer",
+		"swing": "whack",
+		"ticks": 14
+	},
 	"benching_axe": {
 		"idle": "civilcraft:item/benching_axe",
 		"motion": "axe",
@@ -387,6 +393,12 @@
 		"motion": "dagger",
 		"swing": "stab",
 		"ticks": 5
+	},
+	"ear_trumpet": {
+		"idle": "civilcraft:item/ear_trumpet",
+		"motion": "staff",
+		"swing": "stab",
+		"ticks": 8
 	},
 	"echo_axe": {
 		"idle": "civilcraft:item/echo_axe",
@@ -901,6 +913,12 @@
 		"swing": "whack",
 		"ticks": 9
 	},
+	"pipe_lance": {
+		"idle": "civilcraft:item/pipe_lance",
+		"motion": "polearm",
+		"swing": "stab",
+		"ticks": 12
+	},
 	"plot_hammer": {
 		"idle": "civilcraft:item/plot_hammer",
 		"motion": "hammer",
@@ -1317,6 +1335,12 @@
 		"motion": "hammer",
 		"swing": "whack",
 		"ticks": 14
+	},
+	"tuning_blade": {
+		"idle": "civilcraft:item/tuning_blade",
+		"motion": "greatsword",
+		"swing": "whack",
+		"ticks": 10
 	},
 	"tusk_lance": {
 		"idle": "civilcraft:item/tusk_lance",

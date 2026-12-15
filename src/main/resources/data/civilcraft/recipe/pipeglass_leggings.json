@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "AAA",
+    "ABA",
+    "ACA"
+  ],
+  "key": {
+    "A": "civilcraft:pure_saltglass",
+    "B": "civilcraft:pure_chime_quartz",
+    "C": "civilcraft:pure_fulgur"
+  },
+  "result": {
+    "id": "civilcraft:pipeglass_leggings",
+    "count": 1
+  },
+  "show_notification": false
+}

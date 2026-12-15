@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "civilcraft:raw_whitelye",
+    "civilcraft:raw_whitelye",
+    "civilcraft:raw_whitelye",
+    "civilcraft:raw_whitelye"
+  ],
+  "result": {
+    "id": "civilcraft:pure_whitelye",
+    "count": 1
+  },
+  "show_notification": false
+}

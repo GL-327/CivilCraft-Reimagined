@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "ingredients": [
+    "civilcraft:pure_fulgur",
+    "civilcraft:pure_whitelye"
+  ],
+  "result": {
+    "id": "civilcraft:wax_plug",
+    "count": 1
+  },
+  "show_notification": false
+}

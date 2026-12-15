@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "civilcraft:pure_chime_quartz",
+    "civilcraft:pure_whitelye",
+    "civilcraft:low_note_reed"
+  ],
+  "result": {
+    "id": "civilcraft:wind_whistle",
+    "count": 1
+  },
+  "show_notification": false
+}

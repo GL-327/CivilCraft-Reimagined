@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "ingredients": [
+    "civilcraft:pure_chime_quartz",
+    "civilcraft:pure_whitelye"
+  ],
+  "result": {
+    "id": "civilcraft:spare_reel",
+    "count": 1
+  },
+  "show_notification": false
+}
