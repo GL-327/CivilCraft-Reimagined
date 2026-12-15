@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:ink_sac",
+    "minecraft:wheat",
+    "minecraft:bowl",
+    "civilcraft:raw_inkstone"
+  ],
+  "result": {
+    "id": "civilcraft:ink_noodles",
+    "count": 2
+  },
+  "show_notification": false
+}

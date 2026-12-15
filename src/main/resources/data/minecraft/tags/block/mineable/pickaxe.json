@@ -70,14 +70,6 @@
 		"civilcraft:seam_thread",
 		"civilcraft:threadiron_ore",
 		"civilcraft:worn_felt",
-		"civilcraft:biscuit_ore",
-		"civilcraft:bisque",
-		"civilcraft:celadon_glaze",
-		"civilcraft:celadon_ore",
-		"civilcraft:cobalt_glaze",
-		"civilcraft:cobalt_slip_ore",
-		"civilcraft:crazing_ore",
-		"civilcraft:oven_brick",
 		"civilcraft:blank_paper",
 		"civilcraft:chalkheart_ore",
 		"civilcraft:cross_hatch",
@@ -85,6 +77,14 @@
 		"civilcraft:erasure_ore",
 		"civilcraft:graphene_shale_ore",
 		"civilcraft:inkstone_ore",
-		"civilcraft:pencil_mark"
+		"civilcraft:pencil_mark",
+		"civilcraft:biscuit_ore",
+		"civilcraft:bisque",
+		"civilcraft:celadon_glaze",
+		"civilcraft:celadon_ore",
+		"civilcraft:cobalt_glaze",
+		"civilcraft:cobalt_slip_ore",
+		"civilcraft:crazing_ore",
+		"civilcraft:oven_brick"
 	]
 }

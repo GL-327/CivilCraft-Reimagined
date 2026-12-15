@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "ABC",
+    " D ",
+    " D "
+  ],
+  "key": {
+    "A": "civilcraft:pure_biscuit",
+    "B": "civilcraft:pure_celadon",
+    "C": "civilcraft:pure_cobalt_slip",
+    "D": "minecraft:stick"
+  },
+  "result": {
+    "id": "civilcraft:wheelhead",
+    "count": 1
+  },
+  "show_notification": false
+}

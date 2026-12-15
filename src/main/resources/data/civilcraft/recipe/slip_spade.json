@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "ABB",
+    " C ",
+    " C "
+  ],
+  "key": {
+    "A": "civilcraft:pure_biscuit",
+    "B": "civilcraft:pure_celadon",
+    "C": "minecraft:stick"
+  },
+  "result": {
+    "id": "civilcraft:slip_spade",
+    "count": 1
+  },
+  "show_notification": false
+}

@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "civilcraft:pure_biscuit",
+    "civilcraft:pure_crazing",
+    "civilcraft:waster_sherd"
+  ],
+  "result": {
+    "id": "civilcraft:cracked_lid",
+    "count": 1
+  },
+  "show_notification": false
+}

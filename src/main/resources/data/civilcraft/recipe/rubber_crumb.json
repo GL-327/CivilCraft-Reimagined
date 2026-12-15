@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "ingredients": [
+    "civilcraft:pure_chalkheart",
+    "civilcraft:pure_erasure"
+  ],
+  "result": {
+    "id": "civilcraft:rubber_crumb",
+    "count": 1
+  },
+  "show_notification": false
+}

@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    " A ",
+    "BAC",
+    " D "
+  ],
+  "key": {
+    "A": "civilcraft:pure_biscuit",
+    "B": "civilcraft:pure_cobalt_slip",
+    "C": "civilcraft:pure_crazing",
+    "D": "civilcraft:waster_sherd"
+  },
+  "result": {
+    "id": "civilcraft:mended_sherd",
+    "count": 1
+  },
+  "show_notification": false
+}

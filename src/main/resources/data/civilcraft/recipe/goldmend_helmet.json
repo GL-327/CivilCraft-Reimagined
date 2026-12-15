@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "AAA",
+    "ABC"
+  ],
+  "key": {
+    "A": "civilcraft:pure_celadon",
+    "B": "civilcraft:pure_biscuit",
+    "C": "civilcraft:pure_cobalt_slip"
+  },
+  "result": {
+    "id": "civilcraft:goldmend_helmet",
+    "count": 1
+  },
+  "show_notification": false
+}

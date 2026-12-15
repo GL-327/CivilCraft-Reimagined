@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "AAA",
+    "ABA",
+    "ACA"
+  ],
+  "key": {
+    "A": "civilcraft:pure_inkstone",
+    "B": "civilcraft:pure_graphene_shale",
+    "C": "civilcraft:pure_chalkheart"
+  },
+  "result": {
+    "id": "civilcraft:linework_leggings",
+    "count": 1
+  },
+  "show_notification": false
+}

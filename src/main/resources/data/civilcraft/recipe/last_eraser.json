@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "civilcraft:pure_graphene_shale",
+    "civilcraft:pure_erasure",
+    "civilcraft:draft_corner"
+  ],
+  "result": {
+    "id": "civilcraft:last_eraser",
+    "count": 1
+  },
+  "show_notification": false
+}

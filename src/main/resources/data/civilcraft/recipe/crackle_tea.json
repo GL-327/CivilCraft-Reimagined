@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:sweet_berries",
+    "minecraft:glass_bottle",
+    "civilcraft:raw_celadon"
+  ],
+  "result": {
+    "id": "civilcraft:crackle_tea",
+    "count": 2
+  },
+  "show_notification": false
+}

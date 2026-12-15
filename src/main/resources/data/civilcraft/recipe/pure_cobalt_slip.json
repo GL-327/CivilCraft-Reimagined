@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "civilcraft:raw_cobalt_slip",
+    "civilcraft:raw_cobalt_slip",
+    "civilcraft:raw_cobalt_slip",
+    "civilcraft:raw_cobalt_slip"
+  ],
+  "result": {
+    "id": "civilcraft:pure_cobalt_slip",
+    "count": 1
+  },
+  "show_notification": false
+}

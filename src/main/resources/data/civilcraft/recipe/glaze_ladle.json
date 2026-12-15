@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "ABB",
+    "BCB",
+    "DB "
+  ],
+  "key": {
+    "A": "civilcraft:pure_cobalt_slip",
+    "B": "civilcraft:pure_celadon",
+    "C": "civilcraft:pure_biscuit",
+    "D": "minecraft:stick"
+  },
+  "result": {
+    "id": "civilcraft:glaze_ladle",
+    "count": 1
+  },
+  "show_notification": false
+}

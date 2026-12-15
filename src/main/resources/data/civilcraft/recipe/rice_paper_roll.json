@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:paper",
+    "minecraft:carrot",
+    "civilcraft:raw_inkstone"
+  ],
+  "result": {
+    "id": "civilcraft:rice_paper_roll",
+    "count": 2
+  },
+  "show_notification": false
+}

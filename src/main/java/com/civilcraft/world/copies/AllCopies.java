@@ -7,8 +7,10 @@ import com.civilcraft.economy.bazaar.Products;
 import com.civilcraft.research.ResearchTree;
 import com.civilcraft.stats.Stat;
 import com.civilcraft.world.copies.kinds.Between;
+import com.civilcraft.world.copies.kinds.Blank;
 import com.civilcraft.world.copies.kinds.DrySea;
 import com.civilcraft.world.copies.kinds.EverySeason;
+import com.civilcraft.world.copies.kinds.Kiln;
 import com.civilcraft.world.copies.kinds.LeftHand;
 import com.civilcraft.world.copies.kinds.Overgrowth;
 import com.civilcraft.world.copies.kinds.Steps;
@@ -51,7 +53,7 @@ public final class AllCopies {
 
 	private static List<Copy> every() {
 		return List.of(new Twin(), new LeftHand(), new Overgrowth(), new Steps(), new DrySea(), new EverySeason(),
-			new VillageAgain(), new WornThrough(), new Between());
+			new VillageAgain(), new WornThrough(), new Blank(), new Kiln(), new Between());
 	}
 
 	/** Called with the other item tables, as the game starts. */

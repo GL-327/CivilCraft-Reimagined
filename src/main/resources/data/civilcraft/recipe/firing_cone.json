@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "ingredients": [
+    "civilcraft:pure_cobalt_slip",
+    "civilcraft:pure_crazing"
+  ],
+  "result": {
+    "id": "civilcraft:firing_cone",
+    "count": 1
+  },
+  "show_notification": false
+}

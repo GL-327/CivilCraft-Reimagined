@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:potato",
+    "civilcraft:raw_celadon"
+  ],
+  "result": {
+    "id": "civilcraft:ember_potato",
+    "count": 2
+  },
+  "show_notification": false
+}

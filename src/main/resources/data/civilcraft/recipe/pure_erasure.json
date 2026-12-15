@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "civilcraft:raw_erasure",
+    "civilcraft:raw_erasure",
+    "civilcraft:raw_erasure",
+    "civilcraft:raw_erasure"
+  ],
+  "result": {
+    "id": "civilcraft:pure_erasure",
+    "count": 1
+  },
+  "show_notification": false
+}

@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "ABC",
+    " D "
+  ],
+  "key": {
+    "A": "civilcraft:pure_graphene_shale",
+    "B": "civilcraft:pure_inkstone",
+    "C": "civilcraft:pure_chalkheart",
+    "D": "minecraft:stick"
+  },
+  "result": {
+    "id": "civilcraft:scratching_knife",
+    "count": 1
+  },
+  "show_notification": false
+}

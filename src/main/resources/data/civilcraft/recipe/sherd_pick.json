@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "ABA",
+    " C ",
+    " C "
+  ],
+  "key": {
+    "A": "civilcraft:pure_celadon",
+    "B": "civilcraft:pure_biscuit",
+    "C": "minecraft:stick"
+  },
+  "result": {
+    "id": "civilcraft:sherd_pick",
+    "count": 1
+  },
+  "show_notification": false
+}
