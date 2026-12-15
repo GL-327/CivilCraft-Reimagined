@@ -163,13 +163,25 @@ public final class Notice {
 		hunt(player, level, copy, 3);
 	}
 
-	/** Puts the copy's hunter somewhere behind its prey. */
+	/**
+	 * Puts the copy's hunter somewhere behind its prey, or as near to behind as the ground allows: it looks straight back first and
+	 * then further and further round, closer in each time, so a cliff or a wall never saves anybody.
+	 */
 	static void hunt(ServerPlayer player, ServerLevel level, Copy copy, int count) {
+		if (copy.hunter() == null) {
+			return;
+		}
 		for (int i = 0; i < count; i++) {
-			double angle = Math.toRadians(player.getYRot() + 90 + (player.getRandom().nextDouble() - 0.5) * 140) + Math.PI;
-			int x = (int) (player.getX() + Math.cos(angle) * 22), z = (int) (player.getZ() + Math.sin(angle) * 22);
-			BlockPos spot = Landing.around(level, new BlockPos(x, player.getBlockY(), z), 8, pos -> Math.abs(pos.getY() - player.getBlockY()) < 24);
-			if (spot == null || copy.hunter() == null) {
+			BlockPos spot = null;
+			for (int attempt = 0; attempt < 14 && spot == null; attempt++) {
+				double turn = (attempt + 1) / 2 * 26 * (attempt % 2 == 0 ? 1 : -1) + (player.getRandom().nextDouble() - 0.5) * 20;
+				double angle = Math.toRadians(player.getYRot() - 90 + turn), far = 22 - attempt;
+				spot = Packs.standable(level, (int) Math.floor(player.getX() + Math.cos(angle) * far), player.getBlockY(), (int) Math.floor(player.getZ() + Math.sin(angle) * far));
+			}
+			if (spot == null) {
+				spot = Landing.near(level, player.getBlockX(), player.getBlockZ(), 24, pos -> !pos.closerThan(player.blockPosition(), 5));
+			}
+			if (spot == null) {
 				continue;
 			}
 			Mob mob = Packs.spawn(copy, copy.hunter(), level, Vec3.atBottomCenterOf(spot), 4, 4);

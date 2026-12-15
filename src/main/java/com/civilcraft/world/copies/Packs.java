@@ -118,7 +118,7 @@ final class Packs {
 	}
 
 	/** Ground near somebody's own height, or the open surface when they are on it. */
-	private static BlockPos standable(ServerLevel level, int x, int y, int z) {
+	static BlockPos standable(ServerLevel level, int x, int y, int z) {
 		if (!level.hasChunk(x >> 4, z >> 4)) {
 			return null;
 		}
