@@ -114,6 +114,22 @@ public class CopiesTest implements FabricClientGameTest {
 		context.waitTicks(160);
 		server.runCommand("execute as @a run cca copy hunt");
 		context.waitTicks(40);
+		int[] living = server.computeOnServer(s -> {
+			ServerLevel level = CopyWorlds.level(copy);
+			int locals = 0, hunters = 0;
+			for (net.minecraft.world.entity.Entity each : level.getAllEntities()) {
+				locals += each.entityTags().contains("cc_copy_local") ? 1 : 0;
+				hunters += each.entityTags().contains("cc_copy_hunter") ? 1 : 0;
+			}
+			return new int[] {locals - hunters, hunters};
+		});
+		System.out.println("[copies] " + copy.number + " has " + living[0] + " of its own near and " + living[1] + " hunting");
+		if (!copy.locals().isEmpty() && living[0] == 0) {
+			failures.add(copy.number + ": nothing of its own came near in ten seconds");
+		}
+		if (copy.hunter() != null && living[1] == 0) {
+			failures.add(copy.number + ": its hunter did not come");
+		}
 		server.runCommand("gamemode spectator @a");
 		server.runCommand("execute as @a at @s run tp @s ~ ~9 ~-16 0 28");
 		context.waitTicks(10);
