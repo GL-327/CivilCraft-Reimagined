@@ -260,7 +260,7 @@ final class FieldGuide {
 			}
 		}
 
-		// 5. Inventory nearly full -> introduce /echest.
+		// 5. Inventory nearly full -> introduce /backpack.
 		if (!data.seen.contains("guide_echest")) {
 			int empty = 0;
 			for (ItemStack stack : player.getInventory().getNonEquipmentItems()) {
@@ -270,7 +270,7 @@ final class FieldGuide {
 			}
 			if (empty <= 3) {
 				deliver(player, data, "guide_echest",
-					"Your pockets are almost full, " + name + "! You have a 9-page virtual Ender Chest ready anytime with /echest.",
+					"Your pockets are almost full, " + name + "! Your backpack holds up to 9 pages, open it anytime with /backpack.",
 					Direction.of("smile", "hips", null, null, Direction.Place.OUT));
 				return;
 			}

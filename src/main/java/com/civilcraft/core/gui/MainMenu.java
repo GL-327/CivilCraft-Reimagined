@@ -51,7 +51,7 @@ public final class MainMenu extends Menu {
 	 */
 	private enum Group {
 		YOU("You", "&b", "Your stats, your skills and what you carry",
-			"stats", "skills", "file level", "pets", "bag", "ender chest", "sidequests", "team"),
+			"stats", "skills", "file level", "pets", "bag", "backpack", "sidequests", "team"),
 		WORK("Work", "&6", "Orders, research and everything else you work towards",
 			"orders", "research", "collections", "bestiary", "records", "bounties", "hunt", "quests"),
 		MAKE("Make", "&3", "Crafting, recipes and enchants",

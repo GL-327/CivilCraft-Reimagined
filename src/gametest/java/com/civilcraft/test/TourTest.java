@@ -29,6 +29,9 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.network.Connection;
 import net.minecraft.network.protocol.PacketFlow;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.server.network.CommonListenerCookie;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EquipmentSlot;
@@ -62,9 +65,74 @@ public class TourTest implements FabricClientGameTest {
 		natural(context, "tour-drift", TourTest::drift);
 		natural(context, "tour-end", TourTest::end);
 		natural(context, "tour-minimap", TourTest::minimap);
+		flat(context, "tour-sidebar", TourTest::sidebar);
 		flat(context, "tour-research", TourTest::research);
 		flat(context, "tour-gear", TourTest::gear);
 		flat(context, "tour-warden", TourTest::warden);
+	}
+
+	/**
+	 * The sidebar in its groups, with a teammate far off and then close by. Then out past the Capitol a few things go in
+	 * the backpack and six deaths follow: each costs credit, five spend the charges and the sixth drops the backpack.
+	 */
+	private static void sidebar(ClientGameTestContext context, TestSingleplayerContext world, TestServerContext server) {
+		server.runCommand("gamemode survival @a");
+		server.runOnServer(s -> {
+			ServerPlayer player = s.getPlayerList().getPlayers().getFirst();
+			com.civilcraft.economy.Coins.give(player.getUUID(), 12_902, com.civilcraft.economy.Reason.ADMIN, "tour");
+			com.civilcraft.social.Teams.create(player);
+			CommonListenerCookie cookie = CommonListenerCookie.createInitial(new GameProfile(UUID.randomUUID(), "Glorb_8000"), false);
+			ServerPlayer mate = new ServerPlayer(s, s.overworld(), cookie.gameProfile(), cookie.clientInformation());
+			Connection connection = new Connection(PacketFlow.SERVERBOUND);
+			new EmbeddedChannel(connection);
+			s.getPlayerList().placeNewPlayer(connection, mate, cookie);
+			com.civilcraft.social.Teams.of(player.getUUID()).members.add(mate.getUUID());
+			mate.teleportTo(player.getX() + 900, player.getY(), player.getZ() - 1100);
+		});
+		context.waitTicks(60);
+		context.takeScreenshot("tour-sidebar-groups");
+		server.runOnServer(s -> {
+			ServerPlayer player = s.getPlayerList().getPlayers().getFirst();
+			s.getPlayerList().getPlayers().getLast().teleportTo(player.getX() + 3, player.getY(), player.getZ());
+		});
+		context.waitTicks(40);
+		context.takeScreenshot("tour-sidebar-near");
+		server.runCommand("execute as @a[name=!Glorb_8000] run tp @s 3000 ~ 3000 0 60");
+		context.waitTicks(40);
+		world.getConnection().waitForChunksRender();
+		server.runCommand("execute as @a[name=!Glorb_8000] run backpack");
+		context.waitTicks(10);
+		server.runOnServer(s -> {
+			ServerPlayer player = s.getPlayerList().getPlayers().getFirst();
+			player.containerMenu.getSlot(9).set(new ItemStack(Items.DIAMOND, 12));
+			player.containerMenu.getSlot(10).set(new ItemStack(Items.OAK_LOG, 64));
+			player.closeContainer();
+			int credit = com.civilcraft.economy.bank.CreditSystem.score(player.getUUID());
+			for (int i = 0; i < 6; i++) {
+				com.civilcraft.stats.damage.DamageEvents.PLAYER_KILLED.invoker().killed(player, null, player.damageSources().generic());
+			}
+			int lost = credit - com.civilcraft.economy.bank.CreditSystem.score(player.getUUID());
+			if (lost != 6 * com.civilcraft.economy.bank.CreditSystem.DEATH_POINTS) {
+				throw new AssertionError("Six deaths took " + lost + " credit");
+			}
+			if (!com.civilcraft.echest.VirtualEchest.takeAll(player.getUUID()).isEmpty()) {
+				throw new AssertionError("The backpack kept its things after it dropped");
+			}
+			List<ItemEntity> packs = player.level().getEntitiesOfClass(ItemEntity.class, player.getBoundingBox().inflate(4),
+				item -> com.civilcraft.echest.BackpackDrops.idOf(item.getItem()) != null);
+			if (packs.size() != 1) {
+				throw new AssertionError(packs.size() + " backpacks dropped");
+			}
+			player.setItemInHand(InteractionHand.MAIN_HAND, packs.getFirst().getItem().copy());
+			packs.getFirst().discard();
+		});
+		context.waitTicks(20);
+		context.takeScreenshot("tour-sidebar-backpack-dropped");
+		context.getInput().pressKey(options -> options.keyUse);
+		context.waitTicks(15);
+		context.takeScreenshot("tour-sidebar-backpack-loot");
+		context.getInput().pressKey(InputConstants.KEY_ESCAPE);
+		context.waitTicks(5);
 	}
 
 	/** The corner map over real ground: standing still, one block on, and after a longer step with a turn. */
@@ -400,7 +468,7 @@ public class TourTest implements FabricClientGameTest {
 		});
 		context.waitTicks(40);
 		context.takeScreenshot("tour-sidebar");
-		for (String command : new String[] {"cc", "shop", "compare", "upgrades", "mastery", "research", "r", "craft", "gov", "cc settings", "echest", "bag"}) {
+		for (String command : new String[] {"cc", "shop", "compare", "upgrades", "mastery", "research", "r", "craft", "gov", "cc settings", "backpack", "bag"}) {
 			screen(context, server, command, "tour-" + command.replace(' ', '-'));
 		}
 		server.runCommand("execute as @a run shop");

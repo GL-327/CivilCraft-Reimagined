@@ -1,5 +1,6 @@
 package com.civilcraft.items.content;
 
+import com.civilcraft.echest.BackpackDrops;
 import com.civilcraft.economy.CreditNotes;
 import com.civilcraft.items.Ability;
 import com.civilcraft.items.CustomItem;
@@ -19,6 +20,12 @@ final class EconomyItems {
 		CustomItem.of(CreditNotes.ID, "Credit Note", ItemKind.CONSUMABLE, Rarity.COMMON)
 			.look(Look.of(Items.PAPER).tint(0xE8E0C0))
 			.ability(Ability.of("Redeem", Trigger.RIGHT_CLICK, "Turn the note into coins in your purse.", CreditNotes::use))
+			.stack(1)
+			.source(Source.EVENT)
+			.register();
+		CustomItem.of(BackpackDrops.ID, "Dropped Backpack", ItemKind.CONSUMABLE, Rarity.COMMON)
+			.look(Look.of(Items.LEATHER).model(BackpackDrops.ID))
+			.ability(Ability.of("Loot", Trigger.RIGHT_CLICK, "Open it and take what is inside.", BackpackDrops::use))
 			.stack(1)
 			.source(Source.EVENT)
 			.register();
