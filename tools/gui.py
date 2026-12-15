@@ -650,14 +650,26 @@ def research():
     track(image, (8, 1), (8, 2))
     track(image, (8, 2), (1, 2))
     for column in range(1, 8):
-        track(image, (column, 2), (column, 4))
+        track(image, (column, 2), (column, 5))
     tab(image, *cell(0, 1), trunk, '')
     for column in (2, 4, 6, 8):
         well(image, *cell(column, 1), mix(WELL, trunk, 0.16))
     for column, colour in enumerate(RAILS[1:], start=1):
         tab(image, *cell(column, 4), colour, '')
+        # Under each door, past the bar, the node that branch is up to.
+        well(image, *cell(column, 6), mix(WELL, colour, 0.22))
     for column in range(0, 9, 2):
         well(image, *cell(column, 8))
+    return image
+
+
+def unlocks_page():
+    """Everything a node opens, a line of items to a row: the line's name tag on the left, its items along the row."""
+    image = whole()
+    for row in range(9):
+        well(image, *cell(0, row), BAR)
+        for column in range(1, 9):
+            well(image, *cell(column, row))
     return image
 
 
@@ -1045,6 +1057,7 @@ def glyphs():
     out.append(('research', chr(0xE922), research()))
     out.append(('research_node', chr(0xE923), node_page()))
     out.append(('research_done', chr(0xE924), done_page()))
+    out.append(('research_unlocks', chr(0xE925), unlocks_page()))
     for nodes in range(1, PATH_ROOM + 1):
         out.append((f'research_branch_{nodes}', chr(PATH_GLYPH + nodes), branch(nodes)))
     return out

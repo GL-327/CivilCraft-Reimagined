@@ -25,6 +25,8 @@ public final class Panel {
 	public static final char RESEARCH_NODE = (char) 0xE923;
 	/** Research complete over the whole window: a banner, the node and everything it opened. */
 	public static final char RESEARCH_DONE = (char) 0xE924;
+	/** What a research node opens over the whole window, a line of items to a row with its name on the left. */
+	public static final char RESEARCH_UNLOCKS = (char) 0xE925;
 	/** The most nodes a branch page has track for. */
 	public static final int BRANCH_ROOM = 12;
 	private static final int WIDTH = 176;

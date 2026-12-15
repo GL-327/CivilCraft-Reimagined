@@ -10,7 +10,7 @@ import com.civilcraft.core.text.Txt;
 import com.civilcraft.economy.Coins;
 import com.civilcraft.items.CustomItem;
 import com.civilcraft.items.CustomItems;
-import com.civilcraft.items.FamilyMenu;
+import com.civilcraft.items.Families;
 import com.civilcraft.items.ItemBrowser;
 import com.civilcraft.stats.Stat;
 import com.civilcraft.stats.StatMap;
@@ -258,12 +258,27 @@ public final class ResearchMenu {
 					continue;
 				}
 				set(at(column, 3), track("path_v", open));
+				set(at(column, 5), track("path_v", open));
+				upTo(at(column, 6), branch);
 				Icon door = open || split == null ? branchIcon(player, branch, "&eClick to follow its path")
 					: branchIcon(player, branch, Lore.MISSING + "&7Research " + split.name() + " first", "", "&eClick to look along its path");
 				set(at(column, 4), door, () -> new BranchView(player, branch).open());
 				column++;
 			}
 			tools();
+		}
+
+		/** The node a branch is up to, under its door, or a star once all of it is researched. */
+		private void upTo(int slot, ResearchBranch branch) {
+			List<ResearchNode> nodes = ResearchTree.byBranch(branch);
+			for (int i = 0; i < nodes.size(); i++) {
+				ResearchNode node = nodes.get(i);
+				if (!Research.unlocked(player, node.id())) {
+					set(slot, nodeIcon(player, node, true).count(i + 1), () -> openNode(player, node));
+					return;
+				}
+			}
+			set(slot, Icon.of(Items.NETHER_STAR).name(branch.color + "All of " + branch.title + " is researched").glint());
 		}
 
 		private void tools() {
@@ -600,7 +615,7 @@ public final class ResearchMenu {
 		}
 
 		private void showUnlocks() {
-			FamilyMenu.open(player, node.name() + " unlocks", ResearchTree.unlocksFor(node.id()), item -> List.of());
+			new UnlocksView(player, node).open();
 		}
 
 		/** One thing to gather: the item itself, how many, and a bar of how far along it is. */
@@ -680,7 +695,95 @@ public final class ResearchMenu {
 		}
 
 		private void showUnlocks() {
-			FamilyMenu.open(player, node.name() + " unlocks", ResearchTree.unlocksFor(node.id()), item -> List.of());
+			new UnlocksView(player, node).open();
+		}
+	}
+
+	// ================================= What a node opens =================================
+
+	private static final class UnlocksView extends Menu {
+		/** Rows of items on a page: the six of the menu and three of the pack. */
+		private static final int ROWS = 9;
+		/** Items on a row, after the name of its line. */
+		private static final int WIDE = 8;
+		private final ResearchNode node;
+		private final List<List<Row>> pages = new ArrayList<>();
+		private int page;
+
+		/** One row: the line it starts, or null when it carries on the line above, and up to eight of its items. */
+		private record Row(Families.Family family, List<CustomItem> items) {
+		}
+
+		UnlocksView(ServerPlayer player, ResearchNode node) {
+			super(player, "&8" + node.name() + " unlocks", 6, true);
+			this.node = node;
+			// A line starts a new page rather than break across two, unless it is longer than a page.
+			List<Row> rows = new ArrayList<>();
+			for (Families.Family family : Families.of(ResearchTree.unlocksFor(node.id()))) {
+				List<Row> lines = new ArrayList<>();
+				for (int from = 0; from < family.items().size(); from += WIDE) {
+					lines.add(new Row(from == 0 ? family : null, family.items().subList(from, Math.min(family.items().size(), from + WIDE))));
+				}
+				if (!rows.isEmpty() && rows.size() + lines.size() > ROWS && lines.size() <= ROWS) {
+					pages.add(rows);
+					rows = new ArrayList<>();
+				}
+				for (Row line : lines) {
+					if (rows.size() == ROWS) {
+						pages.add(rows);
+						rows = new ArrayList<>();
+					}
+					rows.add(line);
+				}
+			}
+			pages.add(rows);
+		}
+
+		@Override
+		protected char panel() {
+			return Panel.RESEARCH_UNLOCKS;
+		}
+
+		@Override
+		protected boolean framed() {
+			return false;
+		}
+
+		@Override
+		protected void draw() {
+			boolean done = Research.unlocked(player, node.id());
+			List<Row> rows = pages.get(page);
+			for (int r = 0; r < rows.size(); r++) {
+				Row row = rows.get(r);
+				if (row.family() != null) {
+					set(at(0, r), Icon.of(Items.NAME_TAG).name("&f" + row.family().name()).lore("&7" + row.family().items().size()
+						+ (row.family().items().size() == 1 ? " thing" : " things") + " along this row"));
+				}
+				for (int i = 0; i < row.items().size(); i++) {
+					CustomItem item = row.items().get(i);
+					set(at(1 + i, r), Icon.of(CustomItems.stack(item.id(), 1)).lore("", done ? "&aYou can make this" : "&8Yours once " + node.name() + " is researched",
+						"&eClick to see how it is made"), () -> ItemBrowser.openItem(player, item.id()));
+				}
+			}
+			int bar = at(0, 9);
+			backButton(bar);
+			if (page > 0) {
+				set(bar + 3, Icon.gui("prev").name("&ePrevious page"), () -> {
+					page--;
+					refresh();
+				});
+			}
+			int all = ResearchTree.unlocksFor(node.id()).size();
+			set(bar + 4, Icon.of(node.icon()).name("&f" + node.name()).lore("&7Opens &f" + all + " &7things to make",
+				pages.size() > 1 ? "&8Page " + (page + 1) + " of " + pages.size() : "&8All on this page"));
+			if (page < pages.size() - 1) {
+				set(bar + 5, Icon.gui("next").name("&eNext page"), () -> {
+					page++;
+					refresh();
+				});
+			}
+			closeButton(bar + 8);
+			fill(Icon.blank());
 		}
 	}
 }

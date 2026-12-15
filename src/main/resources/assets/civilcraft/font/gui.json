@@ -180,6 +180,15 @@
 		},
 		{
 			"type": "bitmap",
+			"file": "civilcraft:gui/research_unlocks.png",
+			"ascent": 13,
+			"height": 222,
+			"chars": [
+				"\ue925"
+			]
+		},
+		{
+			"type": "bitmap",
 			"file": "civilcraft:gui/research_branch_1.png",
 			"ascent": 13,
 			"height": 222,
