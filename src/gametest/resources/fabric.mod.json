@@ -17,7 +17,6 @@
 			"com.civilcraft.core.guide.GuideTest",
 			"com.civilcraft.world.structure.StructureSitesTest",
 			"com.civilcraft.world.miscopy.MiscopiesTest",
-			"com.civilcraft.world.tunnel.DriftWorldsTest",
 			"com.civilcraft.world.boss.BenchmarkTest",
 			"com.civilcraft.world.boss.HighwaterTest",
 			"com.civilcraft.world.boss.SecondSunTest"
@@ -39,7 +38,6 @@
 			"com.civilcraft.test.AssistantTest",
 			"com.civilcraft.test.MiscopyTest",
 			"com.civilcraft.test.CopiesTest",
-			"com.civilcraft.test.TunnelRunTest",
 			"com.civilcraft.test.HudTest",
 			"com.civilcraft.test.AnimsTest",
 			"com.civilcraft.test.PlayProgressTest",

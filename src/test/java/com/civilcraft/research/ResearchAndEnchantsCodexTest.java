@@ -35,9 +35,10 @@ class ResearchAndEnchantsCodexTest {
 		for (Recipe recipe : Recipes.all()) {
 			ResearchNode node = ResearchTree.nodeFor(recipe);
 			if (node == null) {
-				assertTrue(ResearchTree.STARTER_ITEMS.contains(recipe.result()) || recipe.result().startsWith("minecraft:"),
+				assertTrue(ResearchTree.STARTER_ITEMS.contains(recipe.result()) || ResearchTree.isFree(recipe.result()) || recipe.result().startsWith("minecraft:"),
 					"Unexpected ungated recipe: " + recipe.result());
-				starterRecipes++;
+				// Refining a copy's ore is free on purpose: its tunnel asks for it.
+				starterRecipes += ResearchTree.isFree(recipe.result()) ? 0 : 1;
 			} else {
 				assertNotNull(ResearchTree.get(node.id()), "Unknown node " + node.id());
 				gatedRecipes++;
@@ -80,7 +81,7 @@ class ResearchAndEnchantsCodexTest {
 	}
 
 	@Test
-	void allSevenSpecializationBranchesSplitFromBranchNexus() {
+	void allEightSpecializationBranchesSplitFromBranchNexus() {
 		int branches = 0;
 		for (ResearchBranch branch : ResearchBranch.values()) {
 			if (!branch.isSpecialization()) {
@@ -92,7 +93,7 @@ class ResearchAndEnchantsCodexTest {
 			assertTrue(nodes.getFirst().parents().contains("branch_nexus"),
 				branch + " Tier 1 should branch from branch_nexus");
 		}
-		assertEquals(7, branches);
+		assertEquals(8, branches);
 		assertEquals("first_steps", ResearchTree.nodeForItem("flint_pick").id());
 		assertNotNull(ResearchTree.nodeForItem("andesite_pickaxe"));
 		assertNotNull(ResearchTree.nodeForItem("tempered_pickaxe"));

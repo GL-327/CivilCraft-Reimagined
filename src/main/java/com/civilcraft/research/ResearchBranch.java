@@ -4,7 +4,7 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
 
 /**
- * The shared Foundation Trunk and the 7 Specialization Branches that bloom out of the Specialization Split.
+ * The shared Foundation Trunk and the 8 Specialization Branches that bloom out of the Specialization Split.
  */
 public enum ResearchBranch {
 	TRUNK("trunk", "Foundation Spine", "&f", Items.CRAFTING_TABLE, Items.STAINED_GLASS_PANE.white(),
@@ -22,7 +22,9 @@ public enum ResearchBranch {
 	EXPLORATION("exploration", "Exploration & Mobility", "&e", Items.FEATHER, Items.STAINED_GLASS_PANE.yellow(),
 		"Grapples, gliders, speed gear, settlements, trade tools and mobility pets"),
 	RIFT("rift", "Tunnel Salvage", "&5", Items.AMETHYST_SHARD, Items.STAINED_GLASS_PANE.purple(),
-		"What the waves of a tunnel leave behind, and the wrong-shaped gear and lost property built from it");
+		"What the waves of a tunnel leave behind, and the wrong-shaped gear and lost property built from it"),
+	COPIES("copies", "The Copies", "&3", Items.ENDER_EYE, Items.STAINED_GLASS_PANE.cyan(),
+		"Mending tunnels for less, finding them on the map and building with what each copy holds");
 
 	public final String id;
 	public final String title;

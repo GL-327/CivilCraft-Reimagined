@@ -93,6 +93,7 @@ public final class BazaarMenu extends Menu {
 
 	private static net.minecraft.world.item.Item icon(Category category) {
 		return switch (category) {
+			case COPIES -> Items.ENDER_EYE;
 			case MINING -> Items.IRON_PICKAXE;
 			case FARMING -> Items.WHEAT;
 			case FORAGING -> Items.OAK_LOG;

@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "ABB",
+    " C ",
+    " C "
+  ],
+  "key": {
+    "A": "civilcraft:pure_mirrorlead",
+    "B": "civilcraft:pure_sinistrite",
+    "C": "minecraft:stick"
+  },
+  "result": {
+    "id": "civilcraft:backfill_spade",
+    "count": 1
+  },
+  "show_notification": false
+}

@@ -7,7 +7,7 @@ import java.util.List;
 public final class Products {
 	public enum Category {
 		MINING("Mining"), FARMING("Farming"), FORAGING("Foraging"), FISHING("Fishing"), MOB("Mob drops"),
-		REFINED("Refined"), BOSS("Bosses"), SLAYER("Bounty"), RIFT("Tunnels");
+		REFINED("Refined"), BOSS("Bosses"), SLAYER("Bounty"), RIFT("Tunnels"), COPIES("Copy ores");
 
 		public final String label;
 
@@ -46,6 +46,12 @@ public final class Products {
 	}
 
 	private Products() {
+	}
+
+	/** Lists an ore of one of the copies, which only its own copy holds. Listing it again changes its price. */
+	public static void ore(String id, long base, double dailyVolume) {
+		ALL.removeIf(product -> product.id().equals(id));
+		ALL.add(new Product(id, base, dailyVolume, Category.COPIES));
 	}
 
 	/** Rows of id, base price, daily volume. */

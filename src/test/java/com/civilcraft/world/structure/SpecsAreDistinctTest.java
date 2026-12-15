@@ -61,9 +61,21 @@ class SpecsAreDistinctTest {
 	@Test
 	void everySpecIsFound() throws IOException {
 		int sites = 0;
+		StringBuilder copies = new StringBuilder();
+		try (Stream<Path> sources = Files.walk(Path.of("src/main/java/com/civilcraft/world/copies"))) {
+			for (Path source : sources.filter(path -> path.toString().endsWith(".java")).toList()) {
+				copies.append(Files.readString(source, StandardCharsets.UTF_8));
+			}
+		}
 		for (Path path : files()) {
 			// A spec with a boss in it is an arena. A fight puts it down, so it is not a site to be found.
 			// The Capitol specs are laid by the Capitol command, so they are not wild sites either.
+			// What stands in another copy is named in that copy's own file.
+			if (read(path).has("copy")) {
+				String name = path.getFileName().toString().replace(".json", "");
+				assertTrue(copies.indexOf('"' + name + '"') >= 0, name + " stands in no copy");
+				continue;
+			}
 			if (read(path).has("boss") || path.getFileName().toString().startsWith("capitol_")) {
 				continue;
 			}
@@ -88,6 +100,10 @@ class SpecsAreDistinctTest {
 	void noTwoSpecsShareAFootprint() throws IOException {
 		Map<String, String> seen = new HashMap<>();
 		for (Path path : files()) {
+			// The copies have far too many for each to have a size of its own. Their ops and their blocks still have to differ.
+			if (read(path).has("copy")) {
+				continue;
+			}
 			var size = read(path).getAsJsonArray("size");
 			String footprint = size.get(0).getAsInt() + "x" + size.get(2).getAsInt();
 			String other = seen.put(footprint, path.getFileName().toString());

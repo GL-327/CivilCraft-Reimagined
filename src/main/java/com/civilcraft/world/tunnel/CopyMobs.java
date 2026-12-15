@@ -36,6 +36,7 @@ import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.animal.Animal;
+import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.entity.monster.illager.AbstractIllager;
 import net.minecraft.world.entity.monster.skeleton.AbstractSkeleton;
 import net.minecraft.world.entity.monster.zombie.Zombie;
@@ -49,7 +50,7 @@ import org.jspecify.annotations.Nullable;
  * Wild mobs in the copies. Their level and tier come from the copy's depth instead of the danger rings, and they come
  * through stranger the deeper they are: wrong sizes, wrong heads, a rider that does not belong, a body that skips frames.
  */
-final class CopyMobs {
+public final class CopyMobs {
 	private static final String ODD_TAG = "cc_odd";
 	private static final String STUTTER_TAG = "cc_odd_stutter";
 	private static final String BLINK_TAG = "cc_odd_blink";
@@ -72,7 +73,29 @@ final class CopyMobs {
 	private static final List<EntityType<?>> RIDERS = List.of(EntityTypes.CHICKEN, EntityTypes.RABBIT, EntityTypes.SILVERFISH, EntityTypes.FROG, EntityTypes.BAT);
 	private static final Set<Mob> RESTLESS = new HashSet<>();
 
+	/** Ordinary monsters that turn up where they do not belong, from the shallowest copy they appear in. */
+	private record Kind(EntityType<? extends Monster> type, int from, int weight) {
+	}
+
+	private static final List<Kind> KINDS = List.of(
+		new Kind(EntityTypes.ZOMBIE, 1, 10), new Kind(EntityTypes.SKELETON, 1, 8), new Kind(EntityTypes.SPIDER, 1, 7),
+		new Kind(EntityTypes.CREEPER, 1, 5), new Kind(EntityTypes.HUSK, 15, 5), new Kind(EntityTypes.STRAY, 20, 5),
+		new Kind(EntityTypes.CAVE_SPIDER, 25, 4), new Kind(EntityTypes.WITCH, 30, 3), new Kind(EntityTypes.ENDERMAN, 35, 3),
+		new Kind(EntityTypes.BOGGED, 45, 4), new Kind(EntityTypes.PILLAGER, 55, 3), new Kind(EntityTypes.VINDICATOR, 70, 2));
+
 	private CopyMobs() {
+	}
+
+	/** One of the monsters that can stray into a copy of this depth. */
+	public static EntityType<? extends Monster> pick(int copy, RandomSource random) {
+		List<Kind> here = KINDS.stream().filter(kind -> copy >= kind.from).toList();
+		int roll = random.nextInt(here.stream().mapToInt(Kind::weight).sum());
+		for (Kind kind : here) {
+			if ((roll -= kind.weight) < 0) {
+				return kind.type;
+			}
+		}
+		return EntityTypes.ZOMBIE;
 	}
 
 	static void init() {

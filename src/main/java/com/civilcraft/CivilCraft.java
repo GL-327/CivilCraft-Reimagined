@@ -44,7 +44,7 @@ import com.civilcraft.world.season.Season;
 import com.civilcraft.world.season.Seasons;
 import com.civilcraft.world.station.Stations;
 import com.civilcraft.world.tunnel.Tunnel;
-import com.civilcraft.world.tunnel.run.TunnelRuns;
+import com.civilcraft.world.copies.AllCopies;
 import java.util.Arrays;
 import net.fabricmc.api.ModInitializer;
 import org.slf4j.Logger;
@@ -100,7 +100,7 @@ public class CivilCraft implements ModInitializer {
 		Assistant.setDriusAvailable(Drius::active);
 		Assistant.setSilencer(Drius::active);
 		Tunnel.init();
-		TunnelRuns.init();
+		AllCopies.init();
 		Trades.init();
 		Assistant.init();
 		Orders.init();

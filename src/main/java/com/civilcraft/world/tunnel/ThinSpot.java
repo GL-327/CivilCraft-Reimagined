@@ -255,7 +255,7 @@ final class ThinSpot {
 				continue;
 			}
 			// A plain spawn of the copy, so the creature rolls its level, tier and faults from this depth like any other there.
-			Mob mob = CopySpawns.pick(copy, random).spawn(level, BlockPos.containing(spot), EntitySpawnReason.NATURAL);
+			Mob mob = CopyMobs.pick(copy, random).spawn(level, BlockPos.containing(spot), EntitySpawnReason.NATURAL);
 			if (mob == null) {
 				continue;
 			}

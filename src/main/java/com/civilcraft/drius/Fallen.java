@@ -18,8 +18,6 @@ import com.civilcraft.vfx.Scene;
 import com.civilcraft.vfx.SceneVfx;
 import com.civilcraft.vfx.Xf;
 import com.civilcraft.world.miscopy.Miscopy;
-import com.civilcraft.world.tunnel.Copies;
-import com.civilcraft.world.tunnel.Copies.Handle;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -54,8 +52,6 @@ final class Fallen {
 	private static final int CHECK_TICKS = 5;
 	private static final double STILL = 0.4;
 	private static final double REACH = 3.5;
-	private static final int COPY_SPREAD = 40;
-	private static final int COPY_TRIES = 12;
 
 	private static final class Body {
 		final String key;
@@ -71,14 +67,11 @@ final class Fallen {
 		}
 	}
 
-	private record Copy(Handle handle, List<Body> bodies) {
-	}
 
 	private record Hold(Body body, Vec3 from, long since) {
 	}
 
 	private static final Map<Long, Body> HOME = new HashMap<>();
-	private static final List<Copy> COPIES = new ArrayList<>();
 	private static final Map<UUID, Hold> HOLDS = new HashMap<>();
 	private static final Random RANDOM = new Random();
 
@@ -103,9 +96,7 @@ final class Fallen {
 
 	private static void reset() {
 		HOME.values().forEach(body -> body.scene.stop());
-		COPIES.forEach(copy -> copy.bodies.forEach(body -> body.scene.stop()));
 		HOME.clear();
-		COPIES.clear();
 		HOLDS.clear();
 	}
 
@@ -163,45 +154,6 @@ final class Fallen {
 	private static boolean lyingGround(ServerLevel level, BlockState state) {
 		return !state.isAir() && state.getFluidState().isEmpty() && !state.is(BlockTags.LEAVES);
 	}
-
-	// Tunnel copies
-
-	/** Called once a copy is ready: lays out the fallen of its depth on the ground at random spots. */
-	static void copyReady(Handle copy) {
-		int count = CorpseRules.copyCount(copy.depth());
-		ServerLevel level = copy.level();
-		List<Body> bodies = new ArrayList<>(count);
-		for (int i = 0; i < count; i++) {
-			Vec3 at = copySpot(level, copy.spot());
-			if (at != null) {
-				bodies.add(lie(level, at, RANDOM.nextFloat() * 360, "c:" + copy.depth() + ":" + i, true));
-			}
-		}
-		COPIES.removeIf(old -> release(old));
-		COPIES.add(new Copy(copy, bodies));
-	}
-
-	private static boolean release(Copy copy) {
-		if (Copies.active().contains(copy.handle)) {
-			return false;
-		}
-		copy.bodies.forEach(body -> body.scene.stop());
-		return true;
-	}
-
-	private static Vec3 copySpot(ServerLevel level, BlockPos centre) {
-		for (int i = 0; i < COPY_TRIES; i++) {
-			int x = centre.getX() + RANDOM.nextInt(-COPY_SPREAD, COPY_SPREAD + 1);
-			int z = centre.getZ() + RANDOM.nextInt(-COPY_SPREAD, COPY_SPREAD + 1);
-			int top = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z);
-			if (lyingGround(level, level.getBlockState(new BlockPos(x, top - 1, z)))) {
-				return new Vec3(x + 0.5, top, z + 0.5);
-			}
-		}
-		return null;
-	}
-
-	// The body
 
 	private static Body lie(ServerLevel level, Vec3 ground, float yaw, String key, boolean inCopy) {
 		Scene scene = Scene.at(level, ground).budget(SceneVfx.Kind.COSMETIC, 10);

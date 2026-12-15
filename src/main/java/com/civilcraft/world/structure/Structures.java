@@ -8,8 +8,6 @@ import com.civilcraft.core.text.Sys;
 import com.civilcraft.minimap.Minimap;
 import com.civilcraft.world.boss.EventSites;
 import com.civilcraft.world.capitol.Capitol;
-import com.civilcraft.world.tunnel.CopyWorlds;
-import com.civilcraft.world.tunnel.Depth;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Comparator;
@@ -178,11 +176,6 @@ public final class Structures {
 		long now = Tasks.tick();
 		List<ServerLevel> worlds = new ArrayList<>();
 		worlds.add(Tasks.server().overworld());
-		for (int copy : CopyWorlds.openCopies()) {
-			if (!Depth.heaven(copy)) {
-				worlds.add(CopyWorlds.open(copy));
-			}
-		}
 		for (ServerLevel level : worlds) {
 			List<ServerPlayer> players = level.players().stream().filter(player -> player.isAlive() && !player.isSpectator()).toList();
 			if (players.isEmpty()) {
@@ -197,9 +190,8 @@ public final class Structures {
 			if (now < next) {
 				continue;
 			}
-			boolean overworld = !com.civilcraft.world.tunnel.Tunnel.isCopy(level);
 			Config config = Config.get();
-			int cap = overworld ? config.structureSitesOverworld : config.structureSitesPerCopy;
+			int cap = config.structureSitesOverworld;
 			if (sites().stream().filter(site -> site.dimension.equals(key)).count() >= cap) {
 				if (config.structureRecycle) {
 					recycleOldest(level, players);
@@ -212,17 +204,9 @@ public final class Structures {
 		}
 	}
 
-	/** A record of a copy world that has closed. Its ground went with it. */
+	/** A record from when the copies were made anew each time. They build their own structures now. */
 	private static boolean gone(PlacedSite site) {
-		String path = Identifier.parse(site.dimension).getPath();
-		if (!path.startsWith("copy_")) {
-			return false;
-		}
-		try {
-			return !CopyWorlds.isOpen(Integer.parseInt(path.substring("copy_".length())));
-		} catch (NumberFormatException e) {
-			return false;
-		}
+		return Identifier.parse(site.dimension).getPath().startsWith("copy_");
 	}
 
 	private static void recycleOldest(ServerLevel level, List<ServerPlayer> players) {
@@ -243,14 +227,13 @@ public final class Structures {
 			return false;
 		}
 		ServerPlayer anchor = pool.get(random.nextInt(pool.size()));
-		boolean copy = com.civilcraft.world.tunnel.Tunnel.isCopy(level);
 		BlockPos capitol = Capitol.center();
 		for (int tries = 0; tries < TRIES; tries++) {
 			double angle = random.nextDouble(Math.PI * 2);
 			double distance = random.nextDouble(NEAREST, FURTHEST);
 			int cx = (int) Math.floor(anchor.getX() + Math.cos(angle) * distance);
 			int cz = (int) Math.floor(anchor.getZ() + Math.sin(angle) * distance);
-			List<Sites.Site> allowed = Sites.allowed(copy, Math.hypot(cx - capitol.getX(), cz - capitol.getZ()));
+			List<Sites.Site> allowed = Sites.allowed(false, Math.hypot(cx - capitol.getX(), cz - capitol.getZ()));
 			if (allowed.isEmpty()) {
 				continue;
 			}

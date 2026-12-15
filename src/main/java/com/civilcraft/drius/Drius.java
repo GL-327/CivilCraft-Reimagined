@@ -14,7 +14,6 @@ import com.civilcraft.settlement.war.War;
 import com.civilcraft.settlement.war.Wars;
 import com.civilcraft.stats.damage.DamageEvents;
 import com.civilcraft.items.ArmorSet;
-import com.civilcraft.world.tunnel.Copies.Handle;
 import com.civilcraft.world.tunnel.Tunnel;
 import java.util.Collection;
 import java.util.HashMap;
@@ -107,10 +106,6 @@ public final class Drius {
 		return wearer != null && wearer.discipline.locked(Tasks.tick());
 	}
 
-	/** Called once a tunnel copy is ready. */
-	public static void copyReady(Handle copy) {
-		Fallen.copyReady(copy);
-	}
 
 	// Protocol
 

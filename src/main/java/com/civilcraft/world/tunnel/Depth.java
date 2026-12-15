@@ -1,21 +1,22 @@
 package com.civilcraft.world.tunnel;
 
 /**
- * How far each of the 124 copies has drifted from the original. Everything here is a smooth function of the copy number,
- * so no copy is a sudden step from the one above it. Copy 1 is one step down from the server world.
+ * How far each copy has drifted from the original, as the odd creatures, thin spots and trophies read it. The server world is
+ * copy 1 and the last is copy 124. A copy people can visit says its own fidelity; anything between two of them is read from
+ * the nearest.
  */
 public final class Depth {
 	public static final int COUNT = 124;
-	/** The deepest copy the system will open. Past it, it says, the ground could not be crossed. */
-	public static final int LAST_OPEN = 100;
-	/** Copy 101 is not a worse copy of this world but a copy of another, and the system lets a thick enough file through to it. */
-	public static final int HEAVEN = 101;
+	/** The deepest copy a tunnel leads to. */
+	public static final int LAST_OPEN = COUNT;
+	/** The world between 103 and 104 that nobody counted, written as ten times its number so it fits with the others. */
+	public static final int HEAVEN = 1_035;
 
 	public static boolean heaven(int copy) {
 		return copy == HEAVEN;
 	}
 	/** The copies a tunnel run stops at, one for each of its four steps. */
-	private static final int[] RUN_STOPS = {25, 50, 75, 100};
+	private static final int[] RUN_STOPS = {31, 62, 93, 124};
 	/** How much worse the ground gets at the far edge of a copy compared with its point of entry. */
 	private static final double FAR_WEAR = 0.12;
 	private static final double FAR_DISTANCE = 8_000;
@@ -24,15 +25,18 @@ public final class Depth {
 	}
 
 	public static int check(int copy) {
+		if (copy == HEAVEN) {
+			return 103;
+		}
 		if (copy < 1 || copy > COUNT) {
 			throw new IllegalArgumentException("There is no copy " + copy);
 		}
 		return copy;
 	}
 
-	/** 0 at copy 1, 1 at copy 100, the deepest the system opens. The copies past it are as worn as it gets. */
+	/** 0 in the server world, 1 in copy 124. It climbs fast at first, as fidelity falls. */
 	public static double wear(int copy) {
-		return Math.pow(Math.min(1, (check(copy) - 1) / (double) (LAST_OPEN - 1)), 1.15);
+		return Math.pow((check(copy) - 1) / (double) (COUNT - 1), 0.6);
 	}
 
 	/** Wear at a distance from the point of entry: a copy holds together best where it came through. */
@@ -40,9 +44,20 @@ public final class Depth {
 		return Math.min(1, wear(copy) + FAR_WEAR * Math.clamp(distance / FAR_DISTANCE, 0, 1));
 	}
 
-	/** In percent, 99 at copy 1 down to 2 at the last. */
+	/** In percent. 100 in the server world, nothing left by copy 13 and below nothing after that. */
 	public static int fidelity(int copy) {
-		return (int) Math.round(99 - 97 * wear(copy));
+		return copy <= 1 ? 100 : nearest(copy).fidelity;
+	}
+
+	/** The copy people can visit that is nearest above or at this number. */
+	private static com.civilcraft.world.copies.Copy nearest(int copy) {
+		com.civilcraft.world.copies.Copy found = com.civilcraft.world.copies.Copies.first();
+		for (com.civilcraft.world.copies.Copy each : com.civilcraft.world.copies.Copies.all()) {
+			if (copy == HEAVEN ? each.uncounted() : !each.uncounted() && Integer.parseInt(each.number) <= copy) {
+				found = each;
+			}
+		}
+		return found;
 	}
 
 	public static int runStop(int stage) {
@@ -56,9 +71,9 @@ public final class Depth {
 		return RUN_STOPS.length;
 	}
 
-	/** Wild mob level before jitter: 6 in copy 1, 70 in copy 100. */
+	/** Wild mob level before jitter. */
 	public static double mobLevel(int copy) {
-		return 6 + 64 * Math.pow(Math.min(1, (check(copy) - 1) / (double) (LAST_OPEN - 1)), 0.95);
+		return copy <= 1 ? 6 : nearest(copy).mobLevel();
 	}
 
 	public static double tierChance(double wear) {
@@ -96,32 +111,6 @@ public final class Depth {
 			traits |= 1 << (int) (unit(mix(hash + i + 1)) * reach);
 		}
 		return traits;
-	}
-
-	/** What goes wrong with the ground at a given wear. Every field is 0 or close to it at wear 0. */
-	public record Faults(
-		double stretch, double terraceWeight, double terraceStep,
-		double misalignChance, double misalignMax, double repeatChance,
-		double strataChance, double strataThickness,
-		double floatChance, double floatLift, double floatRadius, double sinkChance, double sinkDepth,
-		double paletteChance, double biomeSwapChance, double biomeSmear, double voidChance,
-		double seaTilt, double dryChance, double decayChance, double bareChance) {
-
-		public static Faults at(double w) {
-			w = Math.clamp(w, 0, 1);
-			return new Faults(
-				1 + 0.9 * Math.pow(w, 1.4), 0.9 * smoothstep(0.05, 0.75, w), 3 + 9 * w,
-				0.004 + 0.2 * Math.pow(w, 1.2), 1 + 11 * w, 0.22 * Math.pow(w, 1.6),
-				0.45 * Math.pow(w, 1.3), 2 + 14 * w,
-				0.015 + 0.45 * Math.pow(w, 1.2), 5 + 35 * w, 3 + 9 * w, 0.01 + 0.3 * Math.pow(w, 1.3), 3 + 15 * w,
-				0.01 + 0.55 * Math.pow(w, 1.1), 0.01 + 0.45 * Math.pow(w, 1.3), 0.5 + 18 * Math.pow(w, 1.2), 0.25 * Math.pow(w, 2.5),
-				14 * Math.pow(w, 1.5), 0.35 * w * w, 0.02 + 0.5 * w, 0.3 * w * w);
-		}
-	}
-
-	static double smoothstep(double from, double to, double x) {
-		double t = Math.clamp((x - from) / (to - from), 0, 1);
-		return t * t * (3 - 2 * t);
 	}
 
 	// Hashing and value noise. Pure functions of their inputs, so a copy comes out the same every time it is made.

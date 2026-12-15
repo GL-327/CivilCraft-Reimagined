@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "civilcraft:raw_backglass",
+    "civilcraft:raw_backglass",
+    "civilcraft:raw_backglass",
+    "civilcraft:raw_backglass"
+  ],
+  "result": {
+    "id": "civilcraft:pure_backglass",
+    "count": 1
+  },
+  "show_notification": false
+}

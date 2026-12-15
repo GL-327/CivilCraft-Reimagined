@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "AB",
+    " C",
+    " C"
+  ],
+  "key": {
+    "A": "civilcraft:pure_twinsilver",
+    "B": "civilcraft:pure_warmstone",
+    "C": "minecraft:stick"
+  },
+  "result": {
+    "id": "civilcraft:border_edger",
+    "count": 1
+  },
+  "show_notification": false
+}

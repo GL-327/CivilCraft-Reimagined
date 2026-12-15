@@ -60,7 +60,8 @@ public record VoidOreFeature() implements Feature {
 	private static double fidelity(ServerLevel level, ChunkPos chunk) {
 		int copy = Tunnel.copyNumber(level);
 		if (copy > 0) {
-			return Depth.heaven(copy) ? -1 : Depth.fidelity(copy);
+			// Every copy past this one has ores of its own.
+			return -1;
 		}
 		return level.dimension() == Level.OVERWORLD ? MainDrift.field(level).at(chunk.getMiddleBlockX(), chunk.getMiddleBlockZ()) : -1;
 	}

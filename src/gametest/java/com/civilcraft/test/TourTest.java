@@ -62,9 +62,35 @@ public class TourTest implements FabricClientGameTest {
 		natural(context, "tour-drift", TourTest::drift);
 		natural(context, "tour-end", TourTest::end);
 		natural(context, "tour-minimap", TourTest::minimap);
+		flat(context, "tour-sidebar", TourTest::sidebar);
 		flat(context, "tour-research", TourTest::research);
 		flat(context, "tour-gear", TourTest::gear);
 		flat(context, "tour-warden", TourTest::warden);
+	}
+
+	/** The sidebar in its groups: with a bank, a team mate far off and then with the team's mate close by. */
+	private static void sidebar(ClientGameTestContext context, TestSingleplayerContext world, TestServerContext server) {
+		server.runCommand("gamemode survival @a");
+		server.runOnServer(s -> {
+			ServerPlayer player = s.getPlayerList().getPlayers().getFirst();
+			com.civilcraft.economy.Coins.give(player.getUUID(), 12_902, com.civilcraft.economy.Reason.ADMIN, "tour");
+			com.civilcraft.social.Teams.create(player);
+			CommonListenerCookie cookie = CommonListenerCookie.createInitial(new GameProfile(UUID.randomUUID(), "Glorb_8000"), false);
+			ServerPlayer mate = new ServerPlayer(s, s.overworld(), cookie.gameProfile(), cookie.clientInformation());
+			Connection connection = new Connection(PacketFlow.SERVERBOUND);
+			new EmbeddedChannel(connection);
+			s.getPlayerList().placeNewPlayer(connection, mate, cookie);
+			com.civilcraft.social.Teams.of(player.getUUID()).members.add(mate.getUUID());
+			mate.teleportTo(player.getX() + 900, player.getY(), player.getZ() - 1100);
+		});
+		context.waitTicks(60);
+		context.takeScreenshot("tour-sidebar-groups");
+		server.runOnServer(s -> {
+			ServerPlayer player = s.getPlayerList().getPlayers().getFirst();
+			s.getPlayerList().getPlayers().getLast().teleportTo(player.getX() + 3, player.getY(), player.getZ());
+		});
+		context.waitTicks(40);
+		context.takeScreenshot("tour-sidebar-near");
 	}
 
 	/** The corner map over real ground: standing still, one block on, and after a longer step with a turn. */
@@ -750,24 +776,18 @@ public class TourTest implements FabricClientGameTest {
 
 	private static void drift(ClientGameTestContext context, TestSingleplayerContext world, TestServerContext server) {
 		server.runCommand("gamemode spectator @a");
-		for (int copy : new int[] {1, 30, 60, 100}) {
-			server.runCommand("execute as @a run cca copy " + copy);
-			context.waitTicks(60);
-			server.runCommand("execute as @a at @s run tp @s ~ ~50 ~-60 0 30");
-			context.waitTicks(80);
+		for (int distance : new int[] {1500, 5000, 12_000}) {
+			server.runCommand("execute in minecraft:overworld run tp @a " + distance + " 130 0 90 25");
+			context.waitTicks(100);
 			world.getConnection().waitForChunksRender();
-			context.takeScreenshot("tour-drift-copy-" + copy);
-			server.runCommand("execute as @a at @s run tp @s ~ ~-30 ~60 90 15");
-			context.waitTicks(60);
-			world.getConnection().waitForChunksRender();
-			context.takeScreenshot("tour-drift-copy-" + copy + "-low");
+			context.takeScreenshot("tour-drift-" + distance);
 		}
 	}
 
 	private static void biomes(ClientGameTestContext context, TestSingleplayerContext world, TestServerContext server) {
 		server.runCommand("gamemode spectator @a");
 		for (String biome : com.civilcraft.world.drift.DriftBiomes.NAMES) {
-			server.runCommand("execute as @a run cca copy 100");
+			server.runCommand("execute in minecraft:overworld run tp @a 14000 130 0");
 			context.waitTicks(10);
 			boolean[] found = new boolean[1];
 			server.runOnServer(s -> {

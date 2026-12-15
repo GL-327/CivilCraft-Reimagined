@@ -34,7 +34,7 @@ final class Tips {
 		SLAYER("slayer", "A Bounty Altar. Sign a contract, kill that kind of mob to charge it and the specimen comes. /bounty shows all seven."),
 		REFORGE("reforge", "The Reforge Anvil gives your gear a reforge for a few coins."),
 		RUNIC("runic", "The Runic Altar is where the better gear is made, from materials you gather. /recipe shows what you need."),
-		WAY_OUT("way_out", "The Way Out takes a team of up to four on a transfer through copies of the Capitol. Bring friends."),
+		WAY_OUT("way_out", "The Way Out takes a team of up to four down through the copies you have open, one boss at a time. Bring friends."),
 		NOTICES("notices", "The Notice Board lists news and work. Worth a look now and then."),
 		PODIUM("podium", "The Election Podium. This is where the Chair is chosen. /gov and /vote do the rest."),
 		ITEM("item", "Ooh, that one is special. /customitems shows everything like it and /recipe shows how it's made."),

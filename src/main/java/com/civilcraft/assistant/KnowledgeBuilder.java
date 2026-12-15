@@ -22,6 +22,8 @@ import com.civilcraft.slayer.SlayerFamily;
 import com.civilcraft.slayer.SlayerTier;
 import com.civilcraft.slayer.Slayers;
 import com.civilcraft.world.boss.WorldBosses;
+import com.civilcraft.world.copies.Copies;
+import com.civilcraft.world.copies.Copy;
 import com.civilcraft.world.season.Season;
 import com.civilcraft.world.station.StationType;
 import com.civilcraft.world.station.StationTypes;
@@ -77,7 +79,7 @@ final class KnowledgeBuilder {
 		Map.entry("librarian", "sells enchanted books"),
 		Map.entry("relic_curator", "sells more room for your relic bag"),
 		Map.entry("notice_board", "posts the work on offer"),
-		Map.entry("tunnel_gate", "starts a transfer through copies of the Capitol"),
+		Map.entry("tunnel_gate", "starts a transfer down through four of the copies your team has open"),
 		Map.entry("auction_master", "lists and buys items at the auction house"),
 		Map.entry("underground_auctioneer", "runs the Underground Auction"),
 		Map.entry("bazaar_clerk", "buys and sells materials through orders"),
@@ -253,8 +255,19 @@ final class KnowledgeBuilder {
 		out.add(fact("Great Hunt", "A weekly hunt on " + Config.get().greatHuntStart + " that lasts " + Config.get().greatHuntMinutes + " minutes; /hunt shows it."));
 		out.add(fact("Tunnels in the wild", "A tunnel opens every " + Config.get().riftIntervalMinutes + " minutes, " + Config.get().riftMinDistance + " to " + Config.get().riftMaxDistance
 			+ " blocks out, marked by a purple beam. It stays open " + Config.get().riftOpenMinutes + " minutes. A group can seal it before it festers for a reward."));
-		out.add(fact("The Way Out", "At the Capitol. Sign on for " + Config.get().transferFee + " coins. Up to four go through copies of the Capitol, each open " + Config.get().tunnelWindowMinutes
-			+ " minutes, collect a sample case and can signal for recovery at any tunnel."));
+		out.add(fact("The Way Out", "At the Capitol. Sign on for " + Config.get().transferFee + " coins. Up to four go through four of the copies the team has open and fight what holds each of them, with "
+			+ Config.get().tunnelWindowMinutes + " minutes for each. After each fight they take the sample case home or carry on down with it."));
+		out.add(fact("Broken tunnels and the copies", "Broken tunnels stand in the wild. The first is between 620 and 960 blocks from the Capitol. Mend one with 32 iron ingots, 24 redstone and 12 raw Kerrite and it leads to copy 2 for everybody. "
+			+ "The server world is copy 1. " + (Copies.all().size() - 1) + " copies can be visited, down to copy 124. To go on down, find the boss's place in a copy, beat the boss and mend the tunnel there with that copy's ore. "
+			+ "One piece of a copy's ore in any tunnel goes straight back to that copy once it is open to you."));
+		out.add(fact("Being noticed in a copy", "The sidebar says Unseen, Watched, Hunted or Found. It rises with time, digging and killing and falls beside a tunnel. Hunted sends that copy's hunter. At Found its boss comes to you."));
+		out.add(fact("Dying in a copy", "You wake at home in what you were wearing. Your pack stays where you fell for an hour and only you can pick it up. Ground in a copy that nobody visits for a week goes back to how it was, except near a tunnel."));
+		for (Copy copy : Copies.all()) {
+			if (!copy.uncounted()) {
+				out.add(fact("Copy " + copy.number + " " + copy.name, "Fidelity " + copy.fidelity + " percent. Mobs near level " + copy.mobLevel() + ". Its ores are " + String.join(", ", copy.ores().stream().map(Copy.Ore::name).toList())
+					+ ". Things found there: " + String.join(", ", copy.sites().stream().map(Copy.Site::name).toList()) + "."));
+			}
+		}
 		if (!Config.get().assistantTitle.isBlank()) {
 			out.add(fact(Config.get().assistantName, assistantText(Config.get().assistantName, Config.get().assistantTitle)));
 		}

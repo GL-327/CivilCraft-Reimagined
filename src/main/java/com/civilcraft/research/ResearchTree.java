@@ -19,6 +19,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
 import org.jspecify.annotations.Nullable;
 
@@ -281,6 +282,32 @@ public final class ResearchTree {
 	private ResearchTree() {
 	}
 
+	/** Things made in a copy that need no research: refining its ore, which its tunnel asks for, and whatever the system has no name for. */
+	private static final Set<String> FREE = new HashSet<>();
+
+	/** Whether this is made without research on purpose. */
+	public static boolean isFree(String itemId) {
+		return FREE.contains(itemId);
+	}
+
+	public static void free(String... itemIds) {
+		FREE.addAll(List.of(itemIds));
+	}
+
+	/**
+	 * Adds one step of the copies' branch, once the copies have said what they hold. {@code asks} is ids and counts of ore to
+	 * have come by and {@code opens} what can be made after it.
+	 */
+	public static void addCopies(String id, String name, int tier, Item icon, String tagline, long coins, Stat stat, double amount, String unlocks, List<String> opens,
+			Object... asks) {
+		List<ResearchNode.Req> reqs = new ArrayList<>();
+		for (int i = 0; i < asks.length; i += 2) {
+			reqs.add(consume((String) asks[i], (Integer) asks[i + 1]));
+		}
+		add(new ResearchNode(id, name, ResearchBranch.COPIES, tier, icon, tagline, List.of(tier == 1 ? "branch_nexus" : "copies_" + (tier - 1)), reqs, coins, stat, amount, unlocks));
+		map(id, opens.toArray(String[]::new));
+	}
+
 	private static void add(ResearchNode node) {
 		NODES.put(node.id(), node);
 	}
@@ -471,7 +498,7 @@ public final class ResearchTree {
 
 	public static @Nullable ResearchNode nodeForItem(String itemId) {
 		String canonical = CustomItems.canonical(itemId);
-		if (canonical.startsWith("minecraft:") || STARTER_ITEMS.contains(canonical)) {
+		if (canonical.startsWith("minecraft:") || STARTER_ITEMS.contains(canonical) || FREE.contains(canonical)) {
 			return null;
 		}
 		String explicit = ITEM_TO_NODE.get(canonical);

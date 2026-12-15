@@ -412,7 +412,7 @@ public final class Rift {
 	/** A tall torn portal of tinted panes, terrain-rooted obsidian spires and boundary stones, all packet-only displays. */
 	private void buildPortal() {
 		portal = Scene.at(level, centre).budget(SceneVfx.Kind.ESSENTIAL, 20);
-		com.civilcraft.world.tunnel.run.Gateway.build(portal, type.colour, 1.0f);
+		com.civilcraft.world.copies.Gateway.build(portal, type.colour, 1.0f);
 		portal.start();
 	}
 

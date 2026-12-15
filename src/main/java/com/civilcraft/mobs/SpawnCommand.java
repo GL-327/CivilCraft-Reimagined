@@ -80,8 +80,7 @@ public final class SpawnCommand {
 		"com.civilcraft.world.miscopy.Miscopies",
 		"com.civilcraft.world.nemesis.Nemeses",
 		"com.civilcraft.world.nether.NetherMobs",
-		"com.civilcraft.world.rift.RiftMobs",
-		"com.civilcraft.world.tunnel.run.Keeper"
+		"com.civilcraft.world.rift.RiftMobs"
 	};
 
 	private static boolean warmed;

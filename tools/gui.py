@@ -67,10 +67,11 @@ SECTIONS = [
     ('MORE', (134, 142, 160, 255)),
 ]
 LOWER = [('LAST', (206, 212, 226, 255)), ('NOW', TEAL), ('FILE', (102, 170, 226, 255))]
-# One colour for each rail of the research tree, in the order of ResearchBranch: the trunk, then the seven branches.
+# One colour for each rail of the research tree, in the order of ResearchBranch: the trunk, then the eight branches.
 RAILS = [
     (206, 212, 226, 255), (242, 178, 51, 255), (214, 88, 66, 255), (156, 196, 86, 255),
     (204, 120, 220, 255), (86, 196, 214, 255), (226, 208, 96, 255), (148, 96, 208, 255),
+    (64, 156, 168, 255),
 ]
 
 # Capital letters three wide and five tall, for the captions engraved on a panel.
@@ -619,7 +620,7 @@ def piece(sides):
     return image
 
 
-PIECES = {'path_h': 'lr', 'path_v': 'ud', 'path_rd': 'rd', 'path_lrd': 'lrd', 'path_ul': 'ul'}
+PIECES = {'path_h': 'lr', 'path_v': 'ud', 'path_rd': 'rd', 'path_lrd': 'lrd', 'path_ul': 'ul', 'path_uld': 'uld'}
 
 
 for _row in range(10):
@@ -649,7 +650,7 @@ def research():
     track(image, (0, 1), (8, 1))
     track(image, (8, 1), (8, 2))
     track(image, (8, 2), (1, 2))
-    for column in range(1, 8):
+    for column in range(1, 9):
         track(image, (column, 2), (column, 5))
     tab(image, *cell(0, 1), trunk, '')
     for column in (2, 4, 6, 8):

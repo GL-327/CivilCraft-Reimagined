@@ -89,8 +89,10 @@ public final class MobLook {
 		return null;
 	}
 
-	static void add(String typeId, Look look) {
-		if (EXACT.put(typeId, look) != null) {
+	/** Gives a type its look. A copy's own creatures are given theirs in the copy's file. */
+	public static void add(String typeId, Look look) {
+		Look before = EXACT.put(typeId, look);
+		if (before != null && !before.equals(look)) {
 			throw new IllegalStateException("Two looks for " + typeId);
 		}
 	}
@@ -99,7 +101,7 @@ public final class MobLook {
 		PREFIX.add(Map.entry(prefix, look));
 	}
 
-	static void keep(String typeId, String reason) {
+	public static void keep(String typeId, String reason) {
 		KEEP.put(typeId, reason);
 	}
 

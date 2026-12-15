@@ -36,8 +36,6 @@ public final class Config {
 	public boolean structureSites = true;
 	/** Most structures standing in the overworld at once. */
 	public int structureSitesOverworld = 48;
-	/** Most structures standing in one open copy world at once. */
-	public int structureSitesPerCopy = 4;
 	/** Minutes between two new structures in the same world. */
 	public int structureCooldownMinutes = 25;
 	/** When a world is full, put back the oldest opened structure that nobody is near to make room. */

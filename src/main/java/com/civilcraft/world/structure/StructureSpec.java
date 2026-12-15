@@ -37,7 +37,11 @@ public final class StructureSpec {
 	public record LootMarker(int x, int y, int z, String kind, String facing, String table) {
 	}
 
-	/** An armour stand. {@code look} is {@code plate} or {@code ash}. */
+	/** Something somebody wrote, left on a lectern. A blank line of {@code pages} starts a new page. */
+	public record NoteMarker(int x, int y, int z, String facing, String title, List<String> pages) {
+	}
+
+	/** An armour stand. {@code look} is {@code plate}, {@code ash} or the id of an armour set. */
 	public record StandMarker(int x, int y, int z, float yaw, String look) {
 	}
 
@@ -87,13 +91,14 @@ public final class StructureSpec {
 	private final List<LootMarker> loot;
 	private final List<StandMarker> stands;
 	private final List<SpawnMarker> spawns;
+	private final List<NoteMarker> notes;
 	private final Anchors anchors;
 	private final @Nullable Harbour harbour;
 	private final @Nullable Dial dial;
 	private final Map<String, Zone> zones;
 
 	private StructureSpec(String id, int[] size, List<BlockState> states, int[] grid, List<LootMarker> loot, List<StandMarker> stands,
-		List<SpawnMarker> spawns, Anchors anchors, @Nullable Harbour harbour, @Nullable Dial dial, Map<String, Zone> zones) {
+		List<SpawnMarker> spawns, List<NoteMarker> notes, Anchors anchors, @Nullable Harbour harbour, @Nullable Dial dial, Map<String, Zone> zones) {
 		this.id = id;
 		this.sizeX = size[0];
 		this.sizeY = size[1];
@@ -103,6 +108,7 @@ public final class StructureSpec {
 		this.loot = loot;
 		this.stands = stands;
 		this.spawns = spawns;
+		this.notes = notes;
 		this.anchors = anchors;
 		this.harbour = harbour;
 		this.dial = dial;
@@ -175,9 +181,6 @@ public final class StructureSpec {
 			int[] p = triple(o.get("pos"), "stand pos");
 			inside(p, size, "stand");
 			String look = text(o, "look", "plate");
-			if (!look.equals("plate") && !look.equals("ash")) {
-				throw new IllegalArgumentException("stand look " + look + " is not plate or ash");
-			}
 			stands.add(new StandMarker(p[0], p[1], p[2], o.has("yaw") ? o.get("yaw").getAsFloat() : 0, look));
 		}
 		List<SpawnMarker> spawns = new ArrayList<>();
@@ -187,7 +190,22 @@ public final class StructureSpec {
 			spawns.add(new SpawnMarker(p[0], p[1], p[2], text(o, "mob", ""), o.has("count") ? o.get("count").getAsInt() : 1));
 		}
 		return new StructureSpec(id, size, List.copyOf(states), grid, List.copyOf(loot), List.copyOf(stands), List.copyOf(spawns),
-			anchors(json, size), harbour(json), dial(json), zones(json));
+			notes(json, size), anchors(json, size), harbour(json), dial(json), zones(json));
+	}
+
+	private static List<NoteMarker> notes(JsonObject json, int[] size) {
+		List<NoteMarker> notes = new ArrayList<>();
+		for (JsonElement each : array(json, "notes")) {
+			JsonObject o = each.getAsJsonObject();
+			int[] p = triple(o.get("pos"), "note pos");
+			inside(p, size, "note");
+			List<String> pages = new ArrayList<>();
+			for (JsonElement page : array(o, "pages")) {
+				pages.add(page.getAsString());
+			}
+			notes.add(new NoteMarker(p[0], p[1], p[2], text(o, "facing", "north"), text(o, "title", "Log"), List.copyOf(pages)));
+		}
+		return List.copyOf(notes);
 	}
 
 	/** The Dry Harbour's anchors, or null when the spec has no {@code basin}. */
@@ -408,6 +426,10 @@ public final class StructureSpec {
 
 	public List<SpawnMarker> spawns() {
 		return spawns;
+	}
+
+	public List<NoteMarker> notes() {
+		return notes;
 	}
 
 	public Anchors anchors() {

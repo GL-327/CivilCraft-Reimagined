@@ -72,7 +72,7 @@ final class Groups {
 		add("event", Section.WORLD, "World events", "The world bosses and the hunt", () -> Items.DRAGON_HEAD);
 		add("boss", Section.WORLD, "Boss fights", "Stop a boss fight or start the test fight", () -> Items.WITHER_SKELETON_SKULL);
 		add("rift", Section.WORLD, "Rifts", "Open or close a rift", () -> Items.ENDER_PEARL);
-		add("tunnel", Section.WORLD, "Tunnels", "Preview tunnel copies and manage runs", () -> Items.END_PORTAL_FRAME);
+		add("copy", Section.WORLD, "Copies", "Go to a copy, open it to yourself, wake its boss or mend its tunnel", () -> Items.END_PORTAL_FRAME);
 		add("miscopy", Section.WORLD, "Miscopy", "Check and play the miscopy effects", () -> Items.CRYING_OBSIDIAN);
 		add("drius", Section.WORLD, "Drius", "Drius and the bodies of the fallen", () -> Items.SKELETON_SKULL);
 

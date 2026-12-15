@@ -16,7 +16,7 @@ class GroupsTest {
 	/** The first words under /cca when the hub was written. */
 	private static final List<String> WORDS = List.of("ai", "reload", "drius", "underground", "coins", "ledger", "economy", "market", "give",
 		"boss", "crisis", "politics", "records", "caravan", "siege", "settlement", "war", "skills", "bounty", "event", "capitol", "miscopy",
-		"nemesis", "rift", "season", "station", "tunnel", "vfx");
+		"nemesis", "rift", "season", "station", "vfx");
 
 	@Test
 	void everyKnownGroupHasASectionOfItsOwn() {
@@ -35,7 +35,7 @@ class GroupsTest {
 		assertEquals(Section.POLITICS, Groups.of("settlement").section());
 		assertEquals(Section.POLITICS, Groups.of("war").section());
 		assertEquals(Section.WORLD, Groups.of("rift").section());
-		assertEquals(Section.WORLD, Groups.of("tunnel").section());
+		assertEquals(Section.WORLD, Groups.of("copy").section());
 		assertEquals(Section.PLAYERS, Groups.of("skills").section());
 		assertEquals(Section.PLAYERS, Groups.of("give").section());
 		assertEquals(Section.SYSTEM, Groups.of("reload").section());

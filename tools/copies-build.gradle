@@ -1,0 +1,4 @@
+// Sends build output to build-copies, so work on the copies does not share a folder with a running game or anyone else's build.
+allprojects {
+    layout.buildDirectory = rootProject.file('build-copies')
+}

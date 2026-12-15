@@ -123,7 +123,7 @@ public abstract class WorldBossFight extends BossFight {
 	protected final void onStart() {
 		LIVE.add(this);
 		onCleanup(() -> LIVE.remove(this));
-		Mobs.setMaxHp(boss(), hpFor(counted) * Config.get().bossHealthMultiplier);
+		Mobs.setMaxHp(boss(), bodyHp(counted) * Config.get().bossHealthMultiplier);
 		after(Config.get().worldBossDespawnMinutes * 60 * 20, () -> stop("&7" + type.name() + " withdraws into the wilds."));
 		dress();
 	}
@@ -152,7 +152,7 @@ public abstract class WorldBossFight extends BossFight {
 		int cap = Config.get().worldBossMaxParticipants;
 		if (Math.min(near, cap) > counted) {
 			counted = Math.min(near, cap);
-			Mobs.setMaxHp(boss(), hpFor(counted) * Config.get().bossHealthMultiplier);
+			Mobs.setMaxHp(boss(), bodyHp(counted) * Config.get().bossHealthMultiplier);
 			for (ServerPlayer player : present()) {
 				Txt.actionBar(player, "&c" + type.name() + " grows stronger: " + counted + " fighters");
 			}
@@ -164,9 +164,14 @@ public abstract class WorldBossFight extends BossFight {
 		return Rewards.hp(Math.min(participants, Config.get().worldBossMaxParticipants));
 	}
 
+	/** This boss's max HP for {@code participants}. A boss that is not one of the server world's own says its own. */
+	protected double bodyHp(int participants) {
+		return hpFor(participants);
+	}
+
 	@Override
 	protected double healthScale(int participants) {
-		return hpFor(Math.max(participants, counted)) / Rewards.hp(1);
+		return bodyHp(Math.max(participants, counted)) / type.maxHp();
 	}
 
 	@Override

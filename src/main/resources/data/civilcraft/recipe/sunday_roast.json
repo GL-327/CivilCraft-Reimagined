@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:beef",
+    "minecraft:potato",
+    "civilcraft:raw_twinsilver"
+  ],
+  "result": {
+    "id": "civilcraft:sunday_roast",
+    "count": 2
+  },
+  "show_notification": false
+}

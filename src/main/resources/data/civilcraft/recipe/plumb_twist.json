@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "ingredients": [
+    "civilcraft:pure_widdershin",
+    "civilcraft:pure_backglass"
+  ],
+  "result": {
+    "id": "civilcraft:plumb_twist",
+    "count": 1
+  },
+  "show_notification": false
+}

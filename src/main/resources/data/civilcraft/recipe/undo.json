@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "civilcraft:pure_mirrorlead",
+    "civilcraft:pure_backglass",
+    "civilcraft:backwards_compass"
+  ],
+  "result": {
+    "id": "civilcraft:undo",
+    "count": 1
+  },
+  "show_notification": false
+}

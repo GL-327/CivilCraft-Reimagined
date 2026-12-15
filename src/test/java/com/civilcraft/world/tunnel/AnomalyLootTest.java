@@ -40,7 +40,7 @@ class AnomalyLootTest {
 		assertEquals(290, AnomalyLoot.coins(1));
 		assertEquals(6_250, AnomalyLoot.coins(100));
 		assertEquals(3, AnomalyLoot.curioReach(1));
-		assertEquals(Curios.IDS.size(), AnomalyLoot.curioReach(100));
+		assertEquals(Curios.IDS.size(), AnomalyLoot.curioReach(Depth.LAST_OPEN));
 		for (int copy = 2; copy <= Depth.LAST_OPEN; copy++) {
 			assertTrue(AnomalyLoot.coins(copy) > AnomalyLoot.coins(copy - 1));
 			assertTrue(AnomalyLoot.rareChance(copy) > AnomalyLoot.rareChance(copy - 1));

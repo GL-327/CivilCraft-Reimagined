@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "ABB",
+    " C ",
+    " C "
+  ],
+  "key": {
+    "A": "civilcraft:pure_warmstone",
+    "B": "civilcraft:pure_twinsilver",
+    "C": "minecraft:stick"
+  },
+  "result": {
+    "id": "civilcraft:ash_shovel",
+    "count": 1
+  },
+  "show_notification": false
+}

@@ -72,6 +72,11 @@ public final class MobType {
 		return type;
 	}
 
+	/** Forgets a type, so it can be defined again. Only tests register everything twice. */
+	public static void forget(String id) {
+		BY_ID.remove(id);
+	}
+
 	public static @Nullable MobType byId(@Nullable String id) {
 		return id == null ? null : BY_ID.get(id);
 	}

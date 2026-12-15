@@ -570,8 +570,8 @@ public final class Minimap {
 	private static final String[] PIN = {".OOO.", "OXXXO", "OXXXO", "OXXXO", ".OXO.", "..X.."};
 
 	/**
-	 * What is drawn over the ground, bottom first: the Capitol, a boss, open tunnels and other pins in the first world,
-	 * waystones on the chart, waypoints, teammates anywhere, and last the player, a white square with a red nose out in front
+	 * What is drawn over the ground, bottom first: the Capitol, a boss, open rifts and other pins in the first world,
+	 * waystones on the chart, tunnels and fallen packs, waypoints, teammates anywhere, and last the player, a white square with a red nose out in front
 	 * the way they face. A mark for something off the map sits on the edge it lies beyond, so it still points the way.
 	 */
 	private static List<int[]> marks(ServerPlayer player, View view) {
@@ -602,6 +602,13 @@ public final class Minimap {
 					out.add(new int[] {row * view.tiles() + column, 0x6FD3FF});
 				}
 			}
+		}
+		// Tunnels: violet once they are mended, grey while they are broken. Somebody's own dropped pack is drawn like a waypoint.
+		for (com.civilcraft.world.copies.Gates.Pin tunnel : com.civilcraft.world.copies.Gates.pins(player)) {
+			sprite(out, view, DOT, view.column(tunnel.x()), view.row(tunnel.z()), tunnel.repaired() ? 0xA87CFF : 0x8A8A94);
+		}
+		for (net.minecraft.world.phys.Vec3 pack : com.civilcraft.world.copies.FallenPacks.of(player)) {
+			sprite(out, view, PIN, view.column(pack.x), view.row(pack.z), 0xE8D8B0);
 		}
 		for (Waypoints.Mark mark : Waypoints.shown(player)) {
 			sprite(out, view, PIN, view.column(mark.x), view.row(mark.z), mark.colour);

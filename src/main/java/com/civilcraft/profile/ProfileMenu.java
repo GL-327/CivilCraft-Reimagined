@@ -23,8 +23,8 @@ import com.civilcraft.slayer.Slayers;
 import com.civilcraft.stats.PlayerStats;
 import com.civilcraft.stats.Stat;
 import com.civilcraft.stats.StatMap;
-import com.civilcraft.world.tunnel.CopyWorlds;
-import com.civilcraft.world.tunnel.Depth;
+import com.civilcraft.world.copies.Copy;
+import com.civilcraft.world.copies.CopyLog;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Comparator;
@@ -106,7 +106,7 @@ final class ProfileMenu extends Menu {
 	private Icon summary() {
 		return Icon.of(head(target)).name("&f" + name).lore(
 			"&7File level " + ProfileView.COLOUR + PlayerLevels.level(target),
-			"&7Deepest copy walked: &f" + deepestText(CopyWorlds.deepest(target)),
+			"&7Deepest copy walked: &f" + deepestText(),
 			"",
 			"&8Read only. Nothing here can be taken.");
 	}
@@ -252,16 +252,15 @@ final class ProfileMenu extends Menu {
 	}
 
 	private Icon depth() {
-		int deepest = CopyWorlds.deepest(target);
+		Copy deepest = CopyLog.deepest(target);
 		List<String> lore = new ArrayList<>();
-		if (deepest <= 0) {
+		if (deepest == null) {
 			lore.add("&7Has not been through the tunnel yet.");
-		} else if (Depth.heaven(deepest)) {
-			lore.add("&7Has stood in copy 101.");
 		} else {
-			lore.add("&7Fidelity there: &f" + Depth.fidelity(deepest) + "%");
+			lore.add(deepest.uncounted() ? "&7The system has no reading there." : "&7Fidelity there: &f" + deepest.fidelity + "%");
+			lore.add("&7Structures found: &f" + CopyLog.foundCount(target));
 		}
-		return Icon.of(Items.RECOVERY_COMPASS).name("&3Deepest copy: &f" + deepestText(deepest)).lore(lore);
+		return Icon.of(Items.RECOVERY_COMPASS).name("&3Deepest copy: &f" + deepestText()).lore(lore);
 	}
 
 	private Icon orders() {
@@ -274,7 +273,8 @@ final class ProfileMenu extends Menu {
 			"&7Finished in all: &f" + Txt.num(book.finished));
 	}
 
-	private static String deepestText(int deepest) {
-		return deepest <= 0 ? "none" : "copy " + deepest;
+	private String deepestText() {
+		Copy deepest = CopyLog.deepest(target);
+		return deepest == null ? "none" : "copy " + deepest.number;
 	}
 }

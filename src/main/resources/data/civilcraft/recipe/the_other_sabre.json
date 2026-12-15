@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    " A ",
+    "BAC",
+    " D "
+  ],
+  "key": {
+    "A": "civilcraft:pure_mirrorlead",
+    "B": "civilcraft:pure_widdershin",
+    "C": "civilcraft:pure_backglass",
+    "D": "civilcraft:backwards_compass"
+  },
+  "result": {
+    "id": "civilcraft:the_other_sabre",
+    "count": 1
+  },
+  "show_notification": false
+}

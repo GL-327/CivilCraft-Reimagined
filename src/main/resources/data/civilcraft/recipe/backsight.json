@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    " AB",
+    "CD ",
+    "D  "
+  ],
+  "key": {
+    "A": "civilcraft:pure_mirrorlead",
+    "B": "civilcraft:pure_sinistrite",
+    "C": "civilcraft:pure_widdershin",
+    "D": "minecraft:stick"
+  },
+  "result": {
+    "id": "civilcraft:backsight",
+    "count": 1
+  },
+  "show_notification": false
+}

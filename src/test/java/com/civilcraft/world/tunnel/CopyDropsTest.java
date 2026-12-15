@@ -19,12 +19,12 @@ class CopyDropsTest {
 	void everyBandHasTheCopiesTheBriefGave() {
 		assertBand(CopyDrops.WRONG_PELT, 20, 60, Need.WRONG_SIZE);
 		assertBand(CopyDrops.STAIR_ANTLER, 40, 90, Need.FROZEN_FRAME);
-		assertBand(CopyDrops.DOOR_SHELL, 60, 100, Need.FOREIGN_RIDER);
-		assertBand(CopyDrops.SAME_FEATHER, 70, 95, Need.SHORT_BLINK);
-		assertBand(CopyDrops.BLOCKJAW, 80, 100, Need.BLOCK_HEAD);
-		assertBand(CopyDrops.STUCK_PIXEL, 88, 100, Need.TIERED);
-		assertBand(CopyDrops.TORN_FACET, 88, 100, Need.TIERED);
-		assertBand(CopyDrops.ECHO_LATTICE, 100, 100, Need.RUN_BOSS);
+		assertBand(CopyDrops.DOOR_SHELL, 60, 124, Need.FOREIGN_RIDER);
+		assertBand(CopyDrops.SAME_FEATHER, 70, 118, Need.SHORT_BLINK);
+		assertBand(CopyDrops.BLOCKJAW, 80, 124, Need.BLOCK_HEAD);
+		assertBand(CopyDrops.STUCK_PIXEL, 88, 124, Need.TIERED);
+		assertBand(CopyDrops.TORN_FACET, 88, 124, Need.TIERED);
+		assertBand(CopyDrops.ECHO_LATTICE, 124, 124, Need.RUN_BOSS);
 	}
 
 	@Test
@@ -99,7 +99,7 @@ class CopyDropsTest {
 		assertSame(CopyDrops.BLOCKJAW, CopyDrops.of("blockjaw"));
 		assertNull(CopyDrops.of("gut_lashing"));
 		assertEquals("Drops in copies 20 to 60 from mobs of the wrong size.", CopyDrops.WRONG_PELT.where());
-		assertEquals("Drops in copy 100 from the keeper at the end of a tunnel run.", CopyDrops.ECHO_LATTICE.where());
+		assertEquals("Drops in copy 124 from the last fight of the Way Out.", CopyDrops.ECHO_LATTICE.where());
 	}
 
 	@Test

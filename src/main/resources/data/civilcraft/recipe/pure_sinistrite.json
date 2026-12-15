@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "civilcraft:raw_sinistrite",
+    "civilcraft:raw_sinistrite",
+    "civilcraft:raw_sinistrite",
+    "civilcraft:raw_sinistrite"
+  ],
+  "result": {
+    "id": "civilcraft:pure_sinistrite",
+    "count": 1
+  },
+  "show_notification": false
+}

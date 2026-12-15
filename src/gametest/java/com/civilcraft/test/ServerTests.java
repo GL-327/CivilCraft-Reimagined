@@ -10,10 +10,10 @@ import com.civilcraft.research.ResearchTree;
 import com.civilcraft.social.Teams;
 import com.civilcraft.stats.damage.Damage;
 import com.civilcraft.world.capitol.Capitol;
+import com.civilcraft.world.copies.Copies;
+import com.civilcraft.world.copies.Copy;
+import com.civilcraft.world.copies.CopyWorlds;
 import com.civilcraft.world.station.Stations;
-import com.civilcraft.world.tunnel.CopyWorlds;
-import com.civilcraft.world.tunnel.Depth;
-import com.civilcraft.world.tunnel.Tunnel;
 import com.mojang.authlib.GameProfile;
 import io.netty.channel.embedded.EmbeddedChannel;
 import java.util.UUID;
@@ -240,17 +240,16 @@ public class ServerTests {
 		});
 	}
 
-	/** Copies open as worlds when asked for. The first is ordinary ground and the last still has ground at its point of entry. */
+	/** A copy opens as a world when it is asked for, with ground at its way in, and no other opens with it. */
 	@GameTest
 	public void copiesOpenOnDemand(GameTestHelper helper) {
-		BlockPos centre = Capitol.center();
-		for (int copy : new int[] {1, Depth.COUNT}) {
-			ServerLevel level = CopyWorlds.open(copy);
-			helper.assertTrue(Tunnel.copyNumber(level) == copy, "Copy " + copy + " opened as " + level.dimension().identifier());
-			int y = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, centre.getX(), centre.getZ());
-			helper.assertTrue(y > level.getMinY() + 8, "Copy " + copy + " has no ground at its point of entry");
-		}
-		helper.assertTrue(CopyWorlds.isOpen(1) && !CopyWorlds.isOpen(2), "Only the copies asked for are open");
+		Copy copy = Copies.first();
+		ServerLevel level = CopyWorlds.level(copy);
+		helper.assertTrue(Copies.of(level) == copy, "Copy " + copy.number + " opened as " + level.dimension().identifier());
+		BlockPos in = CopyWorlds.sites(copy).arrival();
+		level.getChunk(in.getX() >> 4, in.getZ() >> 4);
+		helper.assertTrue(level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, in.getX(), in.getZ()) > level.getMinY() + 8, "There is no ground at the way in");
+		helper.assertTrue(CopyWorlds.loaded().size() == 1, "Only the copy asked for is open");
 		helper.succeed();
 	}
 

@@ -52,3 +52,5 @@ __pycache__/
 /tools/mica_gemini/kept/
 build-alt/
 build-alt.lock/
+build-copies/
+build-copies.lock/

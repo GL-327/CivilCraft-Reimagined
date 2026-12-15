@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "AB",
+    "AC",
+    " C"
+  ],
+  "key": {
+    "A": "civilcraft:pure_sinistrite",
+    "B": "civilcraft:pure_mirrorlead",
+    "C": "minecraft:stick"
+  },
+  "result": {
+    "id": "civilcraft:wrong_felling_axe",
+    "count": 1
+  },
+  "show_notification": false
+}

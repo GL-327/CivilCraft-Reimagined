@@ -46,7 +46,7 @@ public final class GatherBlocks {
 	}
 
 	public static boolean isOre(BlockState state) {
-		return LOOSE_ORES.contains(state.getBlock()) || com.civilcraft.world.ore.VoidOres.isSkin(state.getBlock()) || state.is(ConventionalBlockTags.COAL_ORES) || state.is(ConventionalBlockTags.IRON_ORES) || state.is(ConventionalBlockTags.COPPER_ORES)
+		return LOOSE_ORES.contains(state.getBlock()) || com.civilcraft.world.ore.VoidOres.isSkin(state.getBlock()) || com.civilcraft.world.copies.CopyBlocks.isOre(state.getBlock()) || state.is(ConventionalBlockTags.COAL_ORES) || state.is(ConventionalBlockTags.IRON_ORES) || state.is(ConventionalBlockTags.COPPER_ORES)
 			|| state.is(ConventionalBlockTags.GOLD_ORES) || state.is(ConventionalBlockTags.REDSTONE_ORES) || state.is(ConventionalBlockTags.LAPIS_ORES)
 			|| state.is(ConventionalBlockTags.DIAMOND_ORES) || state.is(ConventionalBlockTags.EMERALD_ORES);
 	}

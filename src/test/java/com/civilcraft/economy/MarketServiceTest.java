@@ -200,9 +200,9 @@ class MarketServiceTest {
 	}
 
 	@Test
-	void theCatalogHasSeventyProducts() {
-		assertEquals(70, Products.all().size());
-		assertEquals(70, MarketMakerService.maker().products.size());
+	void theCatalogHasSeventyProductsAndTheOresOfTheCopies() {
+		assertEquals(70, Products.all().stream().filter(product -> product.category() != Products.Category.COPIES).count());
+		assertEquals(Products.all().size(), MarketMakerService.maker().products.size());
 	}
 
 	@Test

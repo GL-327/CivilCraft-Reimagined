@@ -40,7 +40,7 @@ public final class ResearchMenu {
 	/** How many trunk nodes the front page has a place for, along its top row. */
 	static final int TRUNK_ROOM = 4;
 	/** How many branches the front page has a door for, under the trunk. */
-	static final int DOORS = 7;
+	static final int DOORS = 8;
 	/** How many nodes a branch page has track for. */
 	static final int ROOM = Panel.BRANCH_ROOM;
 
@@ -250,7 +250,7 @@ public final class ResearchMenu {
 			// From the last of the trunk down to the door of every branch.
 			ResearchNode split = split();
 			boolean open = branchOpen(player, ResearchBranch.MINING);
-			set(at(8, 2), track("path_ul", open));
+			set(at(8, 2), track("path_uld", open));
 			for (int column = 2; column < 8; column++) {
 				set(at(column, 2), track("path_lrd", open));
 			}

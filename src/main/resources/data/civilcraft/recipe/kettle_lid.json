@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "ingredients": [
+    "civilcraft:pure_warmstone",
+    "civilcraft:pure_keepsake"
+  ],
+  "result": {
+    "id": "civilcraft:kettle_lid",
+    "count": 1
+  },
+  "show_notification": false
+}

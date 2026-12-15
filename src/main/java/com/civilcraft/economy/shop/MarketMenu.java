@@ -148,6 +148,7 @@ public final class MarketMenu extends Menu {
 			case BOSS -> "Boss drops";
 			case SLAYER -> "Slayer drops";
 			case RIFT -> "Rift finds";
+			case COPIES -> "Ore from past the tunnels";
 		};
 	}
 
@@ -177,6 +178,7 @@ public final class MarketMenu extends Menu {
 			case BOSS -> Items.NETHER_STAR;
 			case SLAYER -> Items.ZOMBIE_HEAD;
 			case RIFT -> Items.AMETHYST_SHARD;
+			case COPIES -> Items.ENDER_EYE;
 		};
 	}
 

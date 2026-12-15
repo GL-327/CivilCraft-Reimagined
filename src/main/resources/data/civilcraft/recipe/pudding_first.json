@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:sugar",
+    "minecraft:egg",
+    "civilcraft:raw_sinistrite"
+  ],
+  "result": {
+    "id": "civilcraft:pudding_first",
+    "count": 2
+  },
+  "show_notification": false
+}

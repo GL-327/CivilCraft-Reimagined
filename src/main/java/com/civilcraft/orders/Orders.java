@@ -26,7 +26,6 @@ import com.civilcraft.skills.Skill;
 import com.civilcraft.skills.Skills;
 import com.civilcraft.stats.damage.DamageEvents;
 import com.civilcraft.vfx.Sfx;
-import com.civilcraft.world.tunnel.CopyWorlds;
 import com.civilcraft.world.tunnel.Tunnel;
 import java.time.Clock;
 import java.util.ArrayList;
@@ -316,8 +315,9 @@ public final class Orders {
 		return Txt.of(COLOUR + "Order &f" + Txt.compact(next.have) + "&7/&f" + Txt.compact(next.need) + " &7" + name);
 	}
 
+	/** The desk never asks for anything from the copies: what is found down there is for building with and selling. So the depth is always 0. */
 	static OrderPool.Progress progressOf(ServerPlayer player) {
-		return new OrderPool.Progress(PlayerLevels.level(player), CopyWorlds.deepest(player), Skills.level(player, Skill.FISHING),
+		return new OrderPool.Progress(PlayerLevels.level(player), 0, Skills.level(player, Skill.FISHING),
 			weakest(player).id, craftables(player));
 	}
 

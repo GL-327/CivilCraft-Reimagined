@@ -7,7 +7,7 @@ import com.civilcraft.core.hud.ActionBar;
 import com.civilcraft.core.text.Txt;
 import com.civilcraft.mobs.Loot;
 import com.civilcraft.world.boss.EventSites;
-import com.civilcraft.world.capitol.Capitol;
+import com.civilcraft.world.copies.Copies;
 import com.civilcraft.world.protect.Protection;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -30,8 +30,8 @@ import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
 /**
- * What a copy does on its own while people are in it. In copies 1 to 100 a thin spot shows now and then, a good way off from
- * someone, at most one to a copy (see {@link ThinSpot}). Copy 101 means no harm, so it lets small gifts fall instead (see
+ * What a copy does on its own while people are in it. A thin spot shows now and then, a good way off from
+ * someone, at most one to a copy (see {@link ThinSpot}). Copy 103.5 means no harm, so it lets small gifts fall instead (see
  * {@link Gift}). Both end the moment their copy closes, everyone leaves it or the server stops.
  */
 final class Anomalies {
@@ -77,7 +77,7 @@ final class Anomalies {
 			.then(Commands.literal("gift").requires(Perms.admin()).executes(c -> {
 				ServerPlayer player = c.getSource().getPlayerOrException();
 				if (Tunnel.copyNumber(player.level()) != Depth.HEAVEN) {
-					Txt.send(player, "&cGifts only fall in copy 101.");
+					Txt.send(player, "&cGifts only fall in copy 103.5.");
 					return 0;
 				}
 				gift(player);
@@ -107,7 +107,7 @@ final class Anomalies {
 			Map.Entry<Integer, ThinSpot> entry = it.next();
 			ThinSpot spot = entry.getValue();
 			int copy = entry.getKey();
-			if (!spot.done() && (!CopyWorlds.isOpen(copy) || spot.level().players().isEmpty())) {
+			if (!spot.done() && (!open(copy) || spot.level().players().isEmpty())) {
 				// The copy closed or everyone left it: the spot goes with it.
 				spot.stop();
 			}
@@ -119,11 +119,11 @@ final class Anomalies {
 				NEXT.put(copy, now + COOLDOWN);
 			}
 		}
-		if (!CopyWorlds.isOpen(Depth.HEAVEN)) {
+		if (!open(Depth.HEAVEN)) {
 			GIFTS.forEach(Gift::stop);
 		}
 		GIFTS.removeIf(Gift::done);
-		NEXT.keySet().removeIf(copy -> !CopyWorlds.isOpen(copy));
+		NEXT.keySet().removeIf(copy -> !open(copy));
 
 		Map<Integer, List<ServerPlayer>> byCopy = new HashMap<>();
 		for (ServerPlayer player : Tasks.server().getPlayerList().getPlayers()) {
@@ -140,9 +140,6 @@ final class Anomalies {
 				gifts(players, now);
 				continue;
 			}
-			if (copy > Depth.LAST_OPEN) {
-				continue;
-			}
 			ThinSpot spot = ACTIVE.get(copy);
 			if (spot != null) {
 				hint(spot, players);
@@ -155,6 +152,11 @@ final class Anomalies {
 				place(copy, players.get(random.nextInt(players.size())), players);
 			}
 		}
+	}
+
+	/** Whether the copy of this number is loaded. */
+	private static boolean open(int number) {
+		return com.civilcraft.world.copies.CopyWorlds.loaded().stream().anyMatch(copy -> number == Depth.HEAVEN ? copy.uncounted() : copy.number.equals(String.valueOf(number)));
 	}
 
 	private static void hint(ThinSpot spot, List<ServerPlayer> players) {
@@ -196,7 +198,7 @@ final class Anomalies {
 		if (!level.hasChunkAt(x, z)) {
 			return null;
 		}
-		BlockPos tunnel = Capitol.center();
+		BlockPos tunnel = com.civilcraft.world.copies.CopyWorlds.sites(Copies.of(level)).arrival();
 		if (Math.hypot(x - tunnel.getX(), z - tunnel.getZ()) < TUNNEL_CLEARANCE) {
 			return null;
 		}
@@ -210,7 +212,7 @@ final class Anomalies {
 			double reach = i == 0 ? 0 : ThinSpot.ARENA;
 			double a = Math.PI / 4 * i;
 			BlockPos at = BlockPos.containing(centre.x + Math.cos(a) * reach, centre.y, centre.z + Math.sin(a) * reach);
-			if (!level.hasChunkAt(at.getX(), at.getZ()) || !level.getWorldBorder().isWithinBounds(at) || Copies.inPlot(level, at)
+			if (!level.hasChunkAt(at.getX(), at.getZ()) || !level.getWorldBorder().isWithinBounds(at)
 				|| !Protection.allowsSpawn(level, at) || !Protection.allowsExplosion(level, at)) {
 				return null;
 			}
@@ -225,8 +227,8 @@ final class Anomalies {
 
 	private static boolean forceSpot(ServerPlayer player) {
 		int copy = Tunnel.copyNumber(player.level());
-		if (copy < 1 || copy > Depth.LAST_OPEN) {
-			Txt.send(player, "&cThin spots only show in copies 1 to 100.");
+		if (copy < 1 || Depth.heaven(copy)) {
+			Txt.send(player, "&cThin spots only show in the copies.");
 			return false;
 		}
 		ThinSpot old = ACTIVE.remove(copy);
@@ -241,7 +243,7 @@ final class Anomalies {
 		return true;
 	}
 
-	// ------------------------------------------------------------------ copy 101
+	// ------------------------------------------------------------------ copy 103.5
 
 	private static void gifts(List<ServerPlayer> players, long now) {
 		ThreadLocalRandom random = ThreadLocalRandom.current();
@@ -270,7 +272,7 @@ final class Anomalies {
 		AnomalyLoot.Find find = AnomalyLoot.gift(random);
 		ItemStack stack = Loot.resolve(find.item(), find.count());
 		if (stack == null || stack.isEmpty()) {
-			CivilCraft.LOGGER.warn("Copy 101 gift {} does not exist", find.item());
+			CivilCraft.LOGGER.warn("Copy 103.5 gift {} does not exist", find.item());
 			return;
 		}
 		Gift gift = new Gift(level, player, ground, stack);

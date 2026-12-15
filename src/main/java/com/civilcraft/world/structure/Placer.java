@@ -5,7 +5,6 @@ import com.civilcraft.settlement.Settlements;
 import com.civilcraft.settlement.scan.Claim;
 import com.civilcraft.world.capitol.Capitol;
 import com.civilcraft.world.protect.Protection;
-import com.civilcraft.world.tunnel.Copies;
 import com.civilcraft.world.tunnel.Tunnel;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -43,7 +42,7 @@ import org.jspecify.annotations.Nullable;
  * top block of the ground and y 1 is the first layer above it. The structure stands level on the highest ground under it
  * and what it leaves hanging is filled down with its own blocks.
  */
-final class Placer {
+public final class Placer {
 	/** The ground under one site may differ by this many blocks. */
 	static final int MAX_SLOPE = 3;
 	/** The most blocks of fill under a column, so nothing floats on a slope. */
@@ -86,16 +85,16 @@ final class Placer {
 	private Placer() {
 	}
 
-	static int width(StructureSpec spec, int rotation) {
+	public static int width(StructureSpec spec, int rotation) {
 		return (rotation & 1) == 0 ? spec.sizeX() : spec.sizeZ();
 	}
 
-	static int depth(StructureSpec spec, int rotation) {
+	public static int depth(StructureSpec spec, int rotation) {
 		return (rotation & 1) == 0 ? spec.sizeZ() : spec.sizeX();
 	}
 
 	/** Where a spec column lands inside the footprint after {@code rotation} quarter turns clockwise. */
-	static int[] turn(StructureSpec spec, int rotation, int x, int z) {
+	public static int[] turn(StructureSpec spec, int rotation, int x, int z) {
 		return switch (rotation & 3) {
 			case 1 -> new int[] {spec.sizeZ() - 1 - z, x};
 			case 2 -> new int[] {spec.sizeX() - 1 - x, spec.sizeZ() - 1 - z};
@@ -104,7 +103,7 @@ final class Placer {
 		};
 	}
 
-	static Rotation rotation(int rotation) {
+	public static Rotation rotation(int rotation) {
 		return Rotation.values()[rotation & 3];
 	}
 
@@ -187,11 +186,6 @@ final class Placer {
 		}
 		if (hasBlockEntity(level, x, z, width, depth, minY, maxY)) {
 			return refuse("Something is already built there.");
-		}
-		for (int[] corner : new int[][] {{cx, cz}, {x, z}, {x + width - 1, z}, {x, z + depth - 1}, {x + width - 1, z + depth - 1}}) {
-			if (Copies.inPlot(level, new BlockPos(corner[0], high, corner[1]))) {
-				return refuse("It is inside a tunnel run.");
-			}
 		}
 		BlockPos middle = new BlockPos(cx, high + 1, cz);
 		if (!Protection.allowsExplosion(level, middle) || !Protection.allowsSpawn(level, middle)) {

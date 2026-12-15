@@ -62,7 +62,8 @@ final class Dread {
 			return 0;
 		}
 		try {
-			return Math.clamp(Integer.parseInt(path.substring("copy_".length())), 1, Tunnel.DEPTHS);
+			// 103.5 is written copy_103_5, and it is as deep as 103.
+			return Math.clamp(Integer.parseInt(path.substring("copy_".length()).split("_")[0]), 1, Tunnel.DEPTHS);
 		} catch (NumberFormatException error) {
 			return 0;
 		}

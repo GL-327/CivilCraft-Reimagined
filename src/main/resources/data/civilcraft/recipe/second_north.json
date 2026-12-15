@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "ingredients": [
+    "civilcraft:pure_mirrorlead",
+    "civilcraft:pure_backglass"
+  ],
+  "result": {
+    "id": "civilcraft:second_north",
+    "count": 1
+  },
+  "show_notification": false
+}

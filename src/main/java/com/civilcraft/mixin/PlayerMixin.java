@@ -19,6 +19,14 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
  */
 @Mixin(Player.class)
 abstract class PlayerMixin {
+	/** In a copy the pack stays at the body, so it is taken out before anything falls. */
+	@Inject(method = "dropEquipment", at = @At("HEAD"))
+	private void civilcraft$keepPack(net.minecraft.server.level.ServerLevel level, CallbackInfo ci) {
+		if ((Object) this instanceof net.minecraft.server.level.ServerPlayer player) {
+			com.civilcraft.world.copies.FallenPacks.dying(player);
+		}
+	}
+
 	@Inject(method = "attack", at = @At("HEAD"))
 	private void civilcraft$beginSwing(Entity target, CallbackInfo ci, @Share("swing") LocalRef<Damage.Swing> previous) {
 		Player self = (Player) (Object) this;

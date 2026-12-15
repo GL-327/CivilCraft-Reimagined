@@ -19,7 +19,7 @@ public final class CopyDrops {
 		SHORT_BLINK("mobs that blink a few steps over"),
 		BLOCK_HEAD("mobs with a block for a head"),
 		TIERED("tiered mobs"),
-		RUN_BOSS("the keeper at the end of a tunnel run");
+		RUN_BOSS("the last fight of the Way Out");
 
 		private final String text;
 
@@ -51,13 +51,13 @@ public final class CopyDrops {
 
 	public static final Band WRONG_PELT = new Band("wrong_pelt", 20, 60, Need.WRONG_SIZE, 0.19, false);
 	public static final Band STAIR_ANTLER = new Band("stair_antler", 40, 90, Need.FROZEN_FRAME, 0.18, false);
-	public static final Band DOOR_SHELL = new Band("door_shell", 60, 100, Need.FOREIGN_RIDER, 0.15, false);
-	public static final Band SAME_FEATHER = new Band("same_feather", 70, 95, Need.SHORT_BLINK, 0.12, false);
-	public static final Band BLOCKJAW = new Band("blockjaw", 80, 100, Need.BLOCK_HEAD, 0.14, true);
-	public static final Band STUCK_PIXEL = new Band("stuck_pixel", 88, 100, Need.TIERED, 0.12, true);
-	public static final Band TORN_FACET = new Band("torn_facet", 88, 100, Need.TIERED, 0.12, true);
-	/** The keeper stands in copy 100 only. A fight takes a team a good while, so this is a few runs a piece. */
-	public static final Band ECHO_LATTICE = new Band("echo_lattice", 100, 100, Need.RUN_BOSS, 0.25, true);
+	public static final Band DOOR_SHELL = new Band("door_shell", 60, 124, Need.FOREIGN_RIDER, 0.15, false);
+	public static final Band SAME_FEATHER = new Band("same_feather", 70, 118, Need.SHORT_BLINK, 0.12, false);
+	public static final Band BLOCKJAW = new Band("blockjaw", 80, 124, Need.BLOCK_HEAD, 0.14, true);
+	public static final Band STUCK_PIXEL = new Band("stuck_pixel", 88, 124, Need.TIERED, 0.12, true);
+	public static final Band TORN_FACET = new Band("torn_facet", 88, 124, Need.TIERED, 0.12, true);
+	/** The last step of a run only. It takes a team a good while, so this is a few runs a piece. */
+	public static final Band ECHO_LATTICE = new Band("echo_lattice", 124, 124, Need.RUN_BOSS, 0.25, true);
 
 	public static final List<Band> ALL = List.of(WRONG_PELT, STAIR_ANTLER, DOOR_SHELL, SAME_FEATHER, BLOCKJAW, STUCK_PIXEL, TORN_FACET, ECHO_LATTICE);
 

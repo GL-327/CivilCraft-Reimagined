@@ -487,7 +487,7 @@ public class PlayFightsTest implements FabricClientGameTest {
 		server.runCommand("gamemode survival @a");
 		// A thin spot in copy 5 (it will not show with mob spawning off).
 		server.runCommand("gamerule spawn_mobs true");
-		server.runCommand("execute as @a run cca copy 5");
+		server.runCommand("execute as @a run cca copy go 5");
 		context.waitTicks(80);
 		world.getConnection().waitForChunksRender();
 		int mark = chatMark();
@@ -568,12 +568,12 @@ public class PlayFightsTest implements FabricClientGameTest {
 			note("thinspot cache: coins +" + coins + " items +" + (onServer(server, p -> countItems(p)) - items) + " chat " + String.join(" / ", chatSince(mark2)));
 			expect(coins > 0, "the cache paid coins (+" + coins + ")");
 		}
-		server.runCommand("execute as @a run cca tunnel leave");
+		server.runCommand("execute as @a run cca copy home");
 		server.runCommand("gamerule spawn_mobs false");
 		context.waitTicks(40);
 
 		// A gift in copy 101.
-		server.runCommand("execute as @a run cca copy 101");
+		server.runCommand("execute as @a run cca copy go \"103.5\"");
 		context.waitTicks(80);
 		world.getConnection().waitForChunksRender();
 		int items = onServer(server, p -> countItems(p));
@@ -598,78 +598,8 @@ public class PlayFightsTest implements FabricClientGameTest {
 		context.waitTicks(30);
 		int gift = onServer(server, p -> countItems(p)) - items;
 		expect(gift > 0, "the player picked the gift up (+" + gift + ")");
-		server.runCommand("execute as @a run cca tunnel leave");
+		server.runCommand("execute as @a run cca copy home");
 		context.waitTicks(40);
-
-		// The Transit Device guard at copy 25.
-		server.runOnServer(s -> {
-			ServerPlayer p = player(s);
-			p.getInventory().setItem(0, CustomItems.stack("tunnel_device", 1));
-			p.getInventory().setSelectedSlot(0);
-		});
-		server.runCommand("execute as @a run cca copy 25");
-		context.waitTicks(80);
-		world.getConnection().waitForChunksRender();
-		int mark3 = chatMark();
-		openDevice(server);
-		context.waitTicks(15);
-		List<String> menu = dump(context, "transit device at copy 25");
-		context.takeScreenshot("p2-device-menu");
-		int wake = findSlot(menu, "Wake the guard");
-		if (wake < 0) {
-			bug("the Transit Device menu in copy 25 has no Wake the guard button: " + menu);
-			return;
-		}
-		hover(context, menuSize(context) / 9, wake);
-		context.takeScreenshot("p2-device-wake-tooltip");
-		left(context, wake);
-		context.waitTicks(40);
-		boolean up = onServer(server, p -> !BossFight.active().isEmpty());
-		expect(up, "the guard woke from the menu");
-		if (up) {
-			face(server);
-			context.waitTicks(10);
-			context.takeScreenshot("p2-device-guard");
-			String summary = beat(context, server, "p2-device", "Keeper", 400, 0.04);
-			note("device guard: " + summary);
-			context.waitTicks(40);
-			int guards = onServer(server, p -> guards(p));
-			note("device chat: " + String.join(" / ", chatSince(mark3)));
-			expect(guards == 1, "beating the guard counted (guards beaten " + guards + ")");
-			openDevice(server);
-			context.waitTicks(15);
-			dump(context, "transit device after the guard");
-			context.takeScreenshot("p2-device-after");
-			close(context);
-		}
-		server.runCommand("cca boss stop");
-		server.runCommand("execute as @a run cca tunnel leave");
-		context.waitTicks(40);
-	}
-
-	private static int guards(ServerPlayer p) {
-		try {
-			Method data = Class.forName("com.civilcraft.world.tunnel.device.Travel").getDeclaredMethod("data", ServerPlayer.class);
-			data.setAccessible(true);
-			Object d = data.invoke(null, p);
-			Field f = d.getClass().getDeclaredField("guards");
-			f.setAccessible(true);
-			return f.getInt(d);
-		} catch (Exception e) {
-			throw new IllegalStateException(e);
-		}
-	}
-
-	private static void openDevice(TestServerContext server) {
-		server.runOnServer(s -> {
-			try {
-				Method open = Class.forName("com.civilcraft.world.tunnel.device.TunnelDevice").getDeclaredMethod("open", ServerPlayer.class);
-				open.setAccessible(true);
-				open.invoke(null, player(s));
-			} catch (Exception e) {
-				throw new IllegalStateException(e);
-			}
-		});
 	}
 
 	// ------------------------------------------------------------------ the End

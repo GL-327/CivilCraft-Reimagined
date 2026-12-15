@@ -82,6 +82,11 @@ public final class SiteLoot {
 		TABLES.put(key, Loot.of(drops));
 	}
 
+	/** Adds the table of a structure written elsewhere, such as in a copy's own file. */
+	public static void add(String key, Drop... drops) {
+		table(key, drops);
+	}
+
 	/** The table for a marker: {@code spec/table} if there is one, else the spec's own, else nothing. */
 	public static Loot table(String spec, String table) {
 		Loot own = TABLES.get(spec + "/" + table);
