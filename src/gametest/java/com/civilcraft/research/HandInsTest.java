@@ -35,6 +35,8 @@ public class HandInsTest {
 	@GameTest
 	public void handingInMovesEachItemOnceAndGivesItBack(GameTestHelper helper) {
 		ServerPlayer player = player(helper, "HandIn");
+		// Nothing is counted for a player in creative mode, and a test player starts in it.
+		player.setGameMode(net.minecraft.world.level.GameType.SURVIVAL);
 		ResearchNode node = null;
 		ResearchNode.Req req = null;
 		for (ResearchNode candidate : ResearchTree.all()) {
@@ -78,7 +80,9 @@ public class HandInsTest {
 		helper.assertTrue(moved <= need, "More went in than the need: " + moved + " of " + need);
 		helper.assertTrue(Research.countItem(player, item) + moved == all, "Items were made or lost by the hand-in");
 		helper.assertTrue(tray.isEmpty() && HandIns.commit(player, node, tray) == 0, "A confirmed tray could be confirmed again");
-		helper.assertTrue(Research.have(player, node, req) == all, "What is on file does not count towards the need");
+		// Research counts what a player has gathered or carried and no longer reads what is on file. Handing in is only
+		// kept so that what an old profile has on file can be given back.
+		helper.assertTrue(Research.have(player, node, req) == Research.countItem(player, item), "What is on file still counts towards the need");
 
 		// A full pack gets nothing back and loses nothing.
 		ItemStack[] kept = new ItemStack[HandIns.PACK_SLOTS];
@@ -100,6 +104,29 @@ public class HandInsTest {
 	}
 
 	/** A marked mob and a mob of a high tier shed motes and are never outlined, and an outline an older build saved is taken off. */
+	/** The count that research reads: what was gathered adds up, and a pile that is only carried counts once however often it is looked at. */
+	@GameTest
+	public void researchCountsWhatIsGatheredAndACarriedPileOnce(GameTestHelper helper) {
+		ServerPlayer player = player(helper, "Tally");
+		// Nothing is counted for a player in creative mode, and a test player starts in it.
+		player.setGameMode(net.minecraft.world.level.GameType.SURVIVAL);
+		String item = "tunnel_lint";
+		helper.assertTrue(Tally.count(player, item) == 0, "A new player has already come by some");
+		Tally.add(player, item, 10);
+		Tally.add(player, item, 5);
+		helper.assertTrue(Tally.count(player, item) == 15, "Fifteen gathered counted as " + Tally.count(player, item));
+		// Twenty in the pack is more than was gathered, so the pile is what counts. Looking again adds nothing.
+		player.getInventory().setItem(0, CustomItems.resolve(item, 20));
+		helper.assertTrue(Tally.count(player, item) == 20 && Tally.count(player, item) == 20, "A carried pile of twenty counted as " + Tally.count(player, item));
+		// Dropping it and having it again is the same pile, and so is more of it gathered later.
+		player.getInventory().setItem(0, ItemStack.EMPTY);
+		player.getInventory().setItem(0, CustomItems.resolve(item, 20));
+		helper.assertTrue(Tally.count(player, item) == 20, "Picking the pile up again raised the count to " + Tally.count(player, item));
+		Tally.add(player, item, 10);
+		helper.assertTrue(Tally.count(player, item) == 25, "Twenty five gathered counted as " + Tally.count(player, item));
+		helper.succeed();
+	}
+
 	@GameTest
 	public void customMobsAreNeverOutlined(GameTestHelper helper) {
 		MobType marked = MobType.byId("nether_kiln_blaze");

@@ -52,7 +52,9 @@ public final class VoidOres {
 
 		static {
 			for (VoidOre ore : VoidOre.values()) {
-				Block block = BuiltInRegistries.BLOCK.getValue(Identifier.parse(ore.skin));
+				// Its own block where there is one (VoidOreBlocks), else the vanilla block it wears.
+				Block own = VoidOreBlocks.of(ore);
+				Block block = own != null ? own : BuiltInRegistries.BLOCK.getValue(Identifier.parse(ore.skin));
 				BY_SKIN.put(block, ore);
 				SKIN_OF.put(ore, block);
 			}
@@ -79,6 +81,7 @@ public final class VoidOres {
 	}
 
 	public static void init() {
+		VoidOreBlocks.register();
 		VoidOreGen.init();
 		PlayerBlockBreakEvents.BEFORE.register((level, player, pos, state, blockEntity) -> {
 			cutting = null;

@@ -1,0 +1,13 @@
+{
+	"replace": false,
+	"values": [
+		"civilcraft:kerrite_ore",
+		"civilcraft:sulphine_ore",
+		"civilcraft:vantite_ore",
+		"civilcraft:orrel_ore",
+		"civilcraft:lumenite_ore",
+		"civilcraft:marrowstone_ore",
+		"civilcraft:quarkite_ore",
+		"civilcraft:nullium_ore"
+	]
+}

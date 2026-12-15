@@ -16,11 +16,14 @@ import net.minecraft.world.level.biome.NoiseBiomeResolver;
 /**
  * The biomes of the original world, read a little wrong: borders smeared sideways, square patches that came out as some
  * other biome, patches of places only a bad copy makes ({@link DriftBiomes}) and, deep down, patches where the void it was
- * poured into still shows. More of each with depth.
+ * poured into still shows. More of each with depth. A deep copy also runs through the original's biomes faster than the
+ * original does, so the same walk crosses several of them.
  */
 final class CopyBiomes extends BiomeSource {
 	/** A swapped patch is this many quarts (four blocks each) on a side. */
 	private static final int PATCH = 16;
+	/** How much faster than the original the last copy runs through its biomes, on top of once. */
+	private static final double MOST_PACE = 3;
 
 	private final BiomeSource original;
 	private final List<Holder<Biome>> biomes;
@@ -74,6 +77,10 @@ final class CopyBiomes extends BiomeSource {
 		double smear = faults.biomeSmear();
 		int dx = (int) Math.round((Depth.noise(wear.seed() ^ 12, x, z, 6) - 0.5) * 2 * smear);
 		int dz = (int) Math.round((Depth.noise(wear.seed() ^ 13, x, z, 6) - 0.5) * 2 * smear);
-		return resolver.getNoiseBiome(x + dx, y, z + dz);
+		// A worn copy stops agreeing with the original about what grows where. Its map of biomes is the original's read
+		// at up to four times the pace, so where the original has one plain a deep copy has a plain, a forest, a desert
+		// and a frozen peak. Near the point of entry the wear is low and the map is still the original's.
+		double pace = 1 + MOST_PACE * wear.at(x << 2, z << 2);
+		return resolver.getNoiseBiome((int) Math.round(x * pace) + dx, y, (int) Math.round(z * pace) + dz);
 	}
 }

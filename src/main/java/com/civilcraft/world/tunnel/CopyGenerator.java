@@ -86,6 +86,16 @@ final class CopyGenerator extends TransientChunkGenerator {
 		}
 	}
 
+	/** How many times higher the land stands above the sea at most, in the last copy. */
+	private static final double MOST_LIFT = 4.5;
+	/** The most that is heaved up out of flat ground, in blocks, in the last copy. */
+	private static final int MOST_HEAVE = 90;
+	/** Only this much rock under the surface is stretched when the land is thrown up, and the top few blocks keep their thickness. */
+	private static final int AMPLIFY_KEEP = 24;
+	private static final int AMPLIFY_SKIN = 4;
+	/** How many times copy 101 tries to put a herd in a new chunk. */
+	private static final int HEAVEN_HERDS = 4;
+
 	private final NoiseBasedChunkGenerator original;
 	private final Wear wear;
 	/** False makes the ground exactly the original world's: no warping, no bare chunks, no crumbling. */
@@ -129,6 +139,9 @@ final class CopyGenerator extends TransientChunkGenerator {
 	public void applyBiomeDecoration(WorldGenLevel level, ChunkAccess chunk, StructureManager structures) {
 		if (!faulted) {
 			original.applyBiomeDecoration(level, chunk, structures);
+			if (Depth.heaven(wear.copy())) {
+				HeavenBuilds.decorate(level, chunk, wear.seed());
+			}
 			return;
 		}
 		ChunkPos pos = chunk.getPos();
@@ -143,8 +156,13 @@ final class CopyGenerator extends TransientChunkGenerator {
 
 	@Override
 	public void spawnOriginalMobs(WorldGenRegion region) {
-		original.spawnOriginalMobs(region);
+		// Copy 101 is full of gentle animals: a new chunk there gets four chances at a herd where the original gets one.
+		int herds = Depth.heaven(wear.copy()) ? HEAVEN_HERDS : 1;
+		for (int i = 0; i < herds; i++) {
+			original.spawnOriginalMobs(region);
+		}
 	}
+
 
 	@Override
 	public int getGenDepth() {
@@ -182,7 +200,8 @@ final class CopyGenerator extends TransientChunkGenerator {
 		int height = chunk.getHeight();
 		int sea = original.getSeaLevel();
 		long seed = wear.seed();
-		DriftChunk.apply(chunk, drift, field, sea, Shelter.weights(region, pos, sea));
+		double[] shelter = Shelter.weights(region, pos, sea);
+		DriftChunk.apply(chunk, drift, field, sea, shelter);
 		LevelChunkSection[] sections = chunk.getSections();
 		BlockState[] column = new BlockState[height];
 		BlockState[] before = new BlockState[height];
@@ -197,6 +216,7 @@ final class CopyGenerator extends TransientChunkGenerator {
 					continue;
 				}
 				System.arraycopy(column, 0, before, 0, height);
+				surface = amplify(column, surface, x, z, shelter == null ? 1 : shelter[lz * 16 + lx], sea - minY);
 				if (Depth.noise(seed ^ 5, x, z, 96) < faults.strataChance()) {
 					int bottom = sea - minY - 40 + (int) (Depth.noise(seed ^ 6, x, z, 64) * 30);
 					Terrain.gap(column, bottom, (int) Math.round(faults.strataThickness()), surface, KINDS);
@@ -215,6 +235,35 @@ final class CopyGenerator extends TransientChunkGenerator {
 			}
 		}
 		reprime(chunk);
+	}
+
+	/**
+	 * Throws the land up. The further a copy is from the original the less it keeps the original's shape: what stands above
+	 * the sea stands several times higher, what lies under it lies deeper and ridges heave up out of flat ground. All of it
+	 * grows with the wear of the spot, so copy 1 is the original and the last copy is nothing like it, and it swells and
+	 * falls away over a few hundred blocks so no two valleys are thrown about alike. The ground under and round a building
+	 * stays where the building expects it ({@code weight} from {@link Shelter}). Returns the row the surface ends on.
+	 */
+	private int amplify(BlockState[] column, int surface, int x, int z, double weight, int seaRow) {
+		double lost = Math.clamp((99 - field.at(x, z)) / 97, 0, 1) * weight;
+		if (lost < 0.04) {
+			return surface;
+		}
+		long seed = wear.seed();
+		double swell = Depth.noise(seed ^ 21, x, z, 220) * 0.65 + Depth.noise(seed ^ 22, x, z, 70) * 0.35;
+		// 1 along a ridge line and 0 half way to the next one.
+		double ridge = 1 - Math.abs(2 * Depth.noise(seed ^ 23, x, z, 130) - 1);
+		double lift = 1 + lost * MOST_LIFT * (0.2 + 1.6 * swell * swell);
+		double heave = lost * lost * MOST_HEAVE * ridge * ridge * ridge * Depth.noise(seed ^ 24, x, z, 300);
+		int above = surface - seaRow;
+		// The sea bed is deepened but nothing is heaved up out of it, or every sea would be a field of spikes.
+		int to = Math.clamp((int) Math.round(seaRow + above * lift + (above >= 0 ? heave : 0)), 6, column.length - 12);
+		if (to == surface) {
+			return surface;
+		}
+		boolean wet = surface + 1 < column.length && KINDS.water(column[surface + 1]);
+		Terrain.reshapeUnderSkin(column, surface, to, Math.min(surface, to) - AMPLIFY_KEEP, AMPLIFY_SKIN, seaRow, wet || to < seaRow, KINDS);
+		return to;
 	}
 
 	/** The copy's wear at a spot, read back from its fidelity so a test generator with a fixed fidelity agrees with itself. */

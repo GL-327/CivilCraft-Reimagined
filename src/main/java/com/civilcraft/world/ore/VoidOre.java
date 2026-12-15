@@ -4,8 +4,9 @@ package com.civilcraft.world.ore;
  * The elements the voids held, as ore. Each one is a table row: what it looks like to a client, how hard it is to cut, how deep
  * it sits, how many veins a chunk gets and how its share falls as fidelity rises. Everything an owner may want to tune is here.
  *
- * <p>The client sees a vanilla block (the {@code skin}) because the server has no way to show a custom textured block to a
- * client without the mod. Which blocks are really ore is remembered in the chunk, see {@link OreMarks}.
+ * <p>In the game each ore is a block of its own with its own face ({@link VoidOreBlocks}). The {@code skin} is the vanilla
+ * block it falls back to when it has none, which is the case in tests. Which blocks are really ore is also remembered in
+ * the chunk, see {@link OreMarks}.
  *
  * <p>Fidelity rule: at or under {@code fullBelow} a chunk gets its full {@code veins}. From there the share falls in a straight
  * line to {@code nearShare} at {@code goneAbove} and stays there for anything more faithful.

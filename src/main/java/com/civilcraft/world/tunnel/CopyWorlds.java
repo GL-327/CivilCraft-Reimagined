@@ -258,7 +258,12 @@ public final class CopyWorlds {
 			open.idle += SWEEP_TICKS;
 			if (open.idle >= IDLE_TICKS) {
 				open.scene.stop();
-				open.handle.unload();
+				if (Depth.heaven(entry.getKey())) {
+					// Copy 101 puts itself back. Once everyone has gone it is thrown away, and the next to come finds it whole.
+					open.handle.delete();
+				} else {
+					open.handle.unload();
+				}
 				it.remove();
 				CivilCraft.LOGGER.info("Closed copy {}", entry.getKey());
 			}

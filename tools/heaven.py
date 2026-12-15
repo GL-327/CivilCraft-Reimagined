@@ -49,6 +49,15 @@ def palette(temperature):
     return {k: _blend(MILD[k], WARM[k], t) for k in MILD}
 
 
+# The animals every part of copy 101 has, on top of its own: type, weight and the size of a group.
+GENTLE = [
+    ('minecraft:sheep', 10, 3, 5), ('minecraft:cow', 8, 3, 5), ('minecraft:chicken', 8, 3, 5), ('minecraft:pig', 8, 2, 4),
+    ('minecraft:horse', 6, 2, 5), ('minecraft:rabbit', 8, 2, 4), ('minecraft:cat', 4, 1, 2), ('minecraft:parrot', 5, 1, 3),
+    ('minecraft:panda', 2, 1, 2), ('minecraft:llama', 3, 2, 4), ('minecraft:donkey', 2, 1, 3), ('minecraft:goat', 3, 1, 3),
+    ('minecraft:armadillo', 3, 1, 2), ('minecraft:camel', 1, 1, 2),
+]
+
+
 def biome(vanilla):
     out = json.loads(json.dumps(vanilla))
     colours = palette(out.get('temperature', 0.8))
@@ -68,6 +77,12 @@ def biome(vanilla):
         table = spawns['argument'] if isinstance(spawns, dict) and 'argument' in spawns else spawns
         table.get('spawns_by_category', {})['monster'] = []
         table.get('spawn_costs', {}).clear()
+        # Nothing hostile, and a great many gentle things: whatever the biome had, and these as well.
+        creatures = table.setdefault('spawns_by_category', {}).setdefault('creature', [])
+        have = {entry.get('type') for entry in creatures}
+        for kind, weight, low, high in GENTLE:
+            if kind not in have:
+                creatures.append({'count': {'max_inclusive': high, 'min_inclusive': low, 'type': 'minecraft:uniform'}, 'type': kind, 'weight': weight})
     features = out['features']
     while len(features) < 11:
         features.append([])

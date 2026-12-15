@@ -56,7 +56,7 @@ dependencies {
 	// Polymer and sgui ship inside our jar, so a server only needs Fabric API next to it.
 	[
 		'polymer-common', 'polymer-reg-sync-manipulator', 'polymer-networking', 'polymer-core',
-		'polymer-resource-pack', 'polymer-autohost', 'polymer-virtual-entity'
+		'polymer-resource-pack', 'polymer-autohost', 'polymer-virtual-entity', 'polymer-blocks'
 	].each { module ->
 		implementation include("eu.pb4:${module}:${project.polymer_version}")
 	}
