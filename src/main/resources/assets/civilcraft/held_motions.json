@@ -448,6 +448,12 @@
 		"swing": "stab",
 		"ticks": 5
 	},
+	"fettling_knife": {
+		"idle": "civilcraft:item/fettling_knife",
+		"motion": "dagger",
+		"swing": "stab",
+		"ticks": 5
+	},
 	"field_knife": {
 		"idle": "civilcraft:item/field_knife",
 		"motion": "dagger",
@@ -495,6 +501,12 @@
 		"motion": "axe",
 		"swing": "whack",
 		"ticks": 9
+	},
+	"glaze_ladle": {
+		"idle": "civilcraft:item/glaze_ladle",
+		"motion": "staff",
+		"swing": "stab",
+		"ticks": 8
 	},
 	"gloomcap_staff": {
 		"idle": "civilcraft:item/gloomcap_staff",
@@ -648,6 +660,12 @@
 		"motion": "dagger",
 		"swing": "stab",
 		"ticks": 5
+	},
+	"inkwell": {
+		"idle": "civilcraft:item/inkwell",
+		"motion": "hammer",
+		"swing": "whack",
+		"ticks": 14
 	},
 	"iron_doorstop": {
 		"idle": "civilcraft:item/iron_doorstop",
@@ -967,6 +985,12 @@
 		"swing": "whack",
 		"ticks": 9
 	},
+	"red_pencil": {
+		"idle": "civilcraft:item/red_pencil",
+		"motion": "staff",
+		"swing": "stab",
+		"ticks": 8
+	},
 	"redstone_axe": {
 		"idle": "civilcraft:item/redstone_axe",
 		"motion": "axe",
@@ -1044,6 +1068,12 @@
 		"motion": "staff",
 		"swing": "stab",
 		"ticks": 8
+	},
+	"scratching_knife": {
+		"idle": "civilcraft:item/scratching_knife",
+		"motion": "dagger",
+		"swing": "stab",
+		"ticks": 5
 	},
 	"sculk_axe": {
 		"idle": "civilcraft:item/sculk_axe",
@@ -1356,6 +1386,12 @@
 		"motion": "greatsword",
 		"swing": "whack",
 		"ticks": 10
+	},
+	"wheelhead": {
+		"idle": "civilcraft:item/wheelhead",
+		"motion": "hammer",
+		"swing": "whack",
+		"ticks": 14
 	},
 	"widdershins_axe": {
 		"idle": "civilcraft:item/widdershins_axe",
