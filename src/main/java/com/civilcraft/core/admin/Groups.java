@@ -79,6 +79,7 @@ final class Groups {
 		add("give", Section.PLAYERS, "Give item", "Give a custom item to a player", () -> Items.CHEST);
 		add("skills", Section.PLAYERS, "Skills", "Set or add to a player's skills", () -> Items.EXPERIENCE_BOTTLE);
 		add("bounty", Section.PLAYERS, "Bounties", "Spawn bounty specimens and set bounty levels", () -> Items.DIAMOND_SWORD);
+		add("research", Section.PLAYERS, "Research", "Skip parts of the tree, or unlock and reset it for a player", () -> Items.KNOWLEDGE_BOOK);
 		add("records", Section.PLAYERS, "Records", "Give records to a player or reset them", () -> Items.WRITTEN_BOOK);
 		add("nemesis", Section.PLAYERS, "Nemesis", "Give a player a Nemesis or clear it", () -> Items.ZOMBIE_HEAD);
 

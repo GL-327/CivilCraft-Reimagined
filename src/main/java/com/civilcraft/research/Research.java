@@ -571,7 +571,47 @@ public final class Research {
 								StringArgument.getString(ctx, "node"))))))
 				.then(Commands.literal("reset")
 					.then(Commands.argument("player", EntityArgument.player())
-						.executes(ctx -> adminReset(ctx.getSource(), EntityArgument.getPlayer(ctx, "player")))))));
+						.executes(ctx -> adminReset(ctx.getSource(), EntityArgument.getPlayer(ctx, "player")))))
+				.then(Commands.literal("skip")
+					.executes(ctx -> {
+						ResearchMenu.open(ctx.getSource().getPlayerOrException());
+						return 1;
+					})
+					.then(Commands.argument("part", StringArgument.word())
+						.suggests(SuggestionProviders.serverOnly((server, ctx, builder) -> {
+							List<String> ids = new java.util.ArrayList<>();
+							ids.add("all");
+							for (ResearchBranch branch : ResearchBranch.values()) {
+								ids.add(branch.id);
+							}
+							ResearchTree.all().forEach(n -> ids.add(n.id()));
+							return SuggestionContext.suggest(ids, builder);
+						}))
+						.executes(ctx -> adminSkip(ctx.getSource(), StringArgument.getString(ctx, "part")))))));
+	}
+
+	/** {@code /cca research skip <part>}: the whole tree, one branch path or one node, for the admin who runs it. */
+	private static int adminSkip(CommandSourceStack source, String part) throws com.mojang.brigadier.exceptions.CommandSyntaxException {
+		ServerPlayer admin = source.getPlayerOrException();
+		ResearchNode node = ResearchTree.get(part);
+		boolean whole = "all".equalsIgnoreCase(part);
+		if (node == null && !whole) {
+			for (ResearchBranch branch : ResearchBranch.values()) {
+				List<ResearchNode> path = ResearchTree.byBranch(branch);
+				if (branch.id.equalsIgnoreCase(part) && !path.isEmpty()) {
+					node = path.getLast();
+				}
+			}
+			if (node == null) {
+				source.sendFailure(Txt.of("&cNo branch or node called " + part + "."));
+				return 0;
+			}
+		}
+		if (!skip(admin, whole ? null : node)) {
+			source.sendFailure(Txt.of("&cOnly an admin can skip research."));
+			return 0;
+		}
+		return 1;
 	}
 
 	/**
