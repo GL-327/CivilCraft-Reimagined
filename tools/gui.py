@@ -663,13 +663,56 @@ def research():
     return image
 
 
-def unlocks_page():
-    """Everything a node opens, a line of items to a row: the line's name tag on the left, its items along the row."""
+# The page of what a node opens, for every number of rows of sets it can start with, and the character of the first.
+UNLOCKS_GLYPH = 0xE940
+
+
+def unlocks_page(sets=9):
+    """Everything a node opens. The first `sets` rows are a set each: its stand on a teal tab, its pieces along the row. Under
+    them a rail of headings, and under each heading a column of wells for the things that belong to no set."""
     image = whole()
     for row in range(9):
-        well(image, *cell(0, row), BAR)
-        for column in range(1, 9):
-            well(image, *cell(column, row))
+        if row < sets:
+            tab(image, *cell(0, row), TEAL, '')
+            for column in range(1, 9):
+                well(image, *cell(column, row))
+        elif row == sets:
+            for column in range(9):
+                tab(image, *cell(column, row), AMBER, '')
+        else:
+            for column in range(9):
+                well(image, *cell(column, row), mix(WELL, AMBER, 0.07))
+    return image
+
+
+def set_page():
+    """One set shown off: a stand on the left with a well where each piece is worn, three rows for its weapons and three for its
+    tools beside it, and under the bar what wearing it does and what it is made of. A tab says which is which."""
+    image = whole()
+    stand = (86, 92, 110, 255)
+    x, y = cell(1, 1)
+    # The stand: a post from the helmet down to a foot plate, a bar for the shoulders and one for the hips.
+    rect(image, x + 7, y - 4, x + 10, y + 18 * 4 + 3, stand)
+    rect(image, x - 11, y + 18 + 6, x + 28, y + 18 + 9, stand)
+    rect(image, x - 5, y + 36 + 7, x + 22, y + 36 + 10, stand)
+    rect(image, x - 8, y + 18 * 4 + 2, x + 25, y + 18 * 4 + 5, stand)
+    rect(image, x - 8, y + 18 * 4 + 6, x + 25, y + 18 * 4 + 6, EDGE_DARK)
+    for hand in (x - 13, x + 27):
+        rect(image, hand, y + 18 + 5, hand + 3, y + 18 + 14, stand)
+    for row in range(1, 5):
+        well(image, *cell(1, row), mix(WELL, TEAL, 0.16))
+    tab(image, *cell(1, 0), TEAL, 'WEAR')
+    for first, colour, text in ((0, RAILS[2], 'ARMS'), (3, RAILS[3], 'TOOL')):
+        tab(image, *cell(3, first), colour, text)
+        for row in range(first, first + 3):
+            for column in range(4, 9):
+                well(image, *cell(column, row), mix(WELL, colour, 0.14))
+    # Under the bar, on the middle row of the three: what wearing it does, and what it is made from.
+    tab(image, *cell(0, 7), RAILS[4], 'PERK')
+    well(image, *cell(1, 7), mix(WELL, RAILS[4], 0.2))
+    tab(image, *cell(3, 7), AMBER, 'FROM')
+    for column in range(4, 9):
+        well(image, *cell(column, 7), mix(WELL, AMBER, 0.12))
     return image
 
 
@@ -1057,7 +1100,9 @@ def glyphs():
     out.append(('research', chr(0xE922), research()))
     out.append(('research_node', chr(0xE923), node_page()))
     out.append(('research_done', chr(0xE924), done_page()))
-    out.append(('research_unlocks', chr(0xE925), unlocks_page()))
+    out.append(('research_set', chr(0xE926), set_page()))
+    for sets in range(10):
+        out.append((f'research_unlocks_{sets}', chr(UNLOCKS_GLYPH + sets), unlocks_page(sets)))
     for nodes in range(1, PATH_ROOM + 1):
         out.append((f'research_branch_{nodes}', chr(PATH_GLYPH + nodes), branch(nodes)))
     return out

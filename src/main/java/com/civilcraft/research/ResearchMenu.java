@@ -7,19 +7,18 @@ import com.civilcraft.core.gui.Lore;
 import com.civilcraft.core.gui.Menu;
 import com.civilcraft.core.gui.Panel;
 import com.civilcraft.core.text.Txt;
+import com.civilcraft.core.text.Wrap;
 import com.civilcraft.economy.Coins;
 import com.civilcraft.items.CustomItem;
 import com.civilcraft.items.CustomItems;
-import com.civilcraft.items.Families;
+import com.civilcraft.items.ArmorSet;
 import com.civilcraft.items.ItemBrowser;
-import com.civilcraft.items.Recipe;
-import com.civilcraft.items.Recipes;
+import com.civilcraft.items.ItemKind;
+import com.civilcraft.items.Sets;
 import com.civilcraft.stats.Stat;
 import com.civilcraft.stats.StatMap;
 import java.util.ArrayList;
-import java.util.LinkedHashMap;
 import java.util.List;
-import java.util.Map;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -705,108 +704,27 @@ public final class ResearchMenu {
 
 	// ================================= What a node opens =================================
 
-	/** A row's worth of what a node opens: a set or line of items, or everything that belongs to none. */
-	record Line(String name, List<CustomItem> items) {
-	}
-
 	/**
-	 * What a node opens, a line at a time: each set, then the weapons and tools made of the same material as that set, which
-	 * would otherwise sit loose, then everything left over.
-	 */
-	static List<Line> lines(List<CustomItem> unlocks) {
-		List<Families.Family> families = Families.of(unlocks);
-		List<CustomItem> loose = new ArrayList<>();
-		for (Families.Family family : families) {
-			if (family.loose()) {
-				loose.addAll(family.items());
-			}
-		}
-		List<Line> lines = new ArrayList<>();
-		for (Families.Family family : families) {
-			if (family.loose()) {
-				continue;
-			}
-			List<CustomItem> items = new ArrayList<>(family.items());
-			String material = mainMaterial(family.items());
-			if (material != null) {
-				for (var it = loose.iterator(); it.hasNext();) {
-					CustomItem item = it.next();
-					if ((item.kind().isWeapon() || item.kind().isTool()) && madeWith(item, material)) {
-						items.add(item);
-						it.remove();
-					}
-				}
-			}
-			lines.add(new Line(family.name(), items));
-		}
-		if (!loose.isEmpty()) {
-			lines.add(new Line("Everything else", loose));
-		}
-		return lines;
-	}
-
-	/** The custom ingredient the recipes of these items ask for most often, or null when they ask for none. */
-	private static String mainMaterial(List<CustomItem> items) {
-		Map<String, Integer> uses = new LinkedHashMap<>();
-		for (CustomItem item : items) {
-			for (Recipe recipe : Recipes.byResult(item.id())) {
-				for (Recipe.Ingredient ingredient : recipe.ingredients()) {
-					if (CustomItems.find(ingredient.id()) != null) {
-						uses.merge(ingredient.id(), 1, Integer::sum);
-					}
-				}
-			}
-		}
-		String best = null;
-		for (Map.Entry<String, Integer> entry : uses.entrySet()) {
-			if (best == null || entry.getValue() > uses.get(best)) {
-				best = entry.getKey();
-			}
-		}
-		return best;
-	}
-
-	private static boolean madeWith(CustomItem item, String material) {
-		for (Recipe recipe : Recipes.byResult(item.id())) {
-			for (Recipe.Ingredient ingredient : recipe.ingredients()) {
-				if (ingredient.id().equals(material)) {
-					return true;
-				}
-			}
-		}
-		return false;
-	}
-
-	/**
-	 * What a node opens over the whole window. Every line has one row: its name on the left and as many of its items as fit,
-	 * the last place given to a button that shows the whole line when there are more. A whole line wraps onto as many rows as
-	 * it needs.
+	 * What a node opens over the whole window. A set has a row: its stand on the left, then its armour, weapons and tools, with
+	 * the last place given to a button when there are more than fit. The stand and the button both open the set on a page of
+	 * its own. Under the sets, everything that belongs to none stands in columns under a heading for what it is.
 	 */
 	private static final class UnlocksView extends Menu {
-		/** Rows of items on a page: the six of the menu and three of the pack. */
-		private static final int ROWS = 9;
-		/** Items on a row, after the name of its line. */
-		private static final int WIDE = 8;
 		private final ResearchNode node;
-		/** The one line shown in full, or null for every line a row each. */
-		private final Line only;
-		private final List<Line> lines;
+		private final List<Unlocks.Page> pages;
 		private int page;
 
 		UnlocksView(ServerPlayer player, ResearchNode node) {
-			this(player, node, null);
-		}
-
-		private UnlocksView(ServerPlayer player, ResearchNode node, Line only) {
-			super(player, "&8" + (only == null ? node.name() + " unlocks" : only.name()), 6, true);
+			super(player, "&8" + node.name() + " unlocks", 6, true);
 			this.node = node;
-			this.only = only;
-			this.lines = only == null ? lines(ResearchTree.unlocksFor(node.id())) : List.of(only);
+			this.pages = Unlocks.sort(ResearchTree.unlocksFor(node.id())).pages();
+			// The window was titled before the pages were known, with the art of a page that is sets all the way down.
+			retitle("&8" + node.name() + " unlocks");
 		}
 
 		@Override
 		protected char panel() {
-			return Panel.RESEARCH_UNLOCKS;
+			return Panel.unlocks(pages == null ? Unlocks.ROWS : pages.get(page).headingRow());
 		}
 
 		@Override
@@ -814,67 +732,148 @@ public final class ResearchMenu {
 			return false;
 		}
 
-		private int pages() {
-			int rows = only == null ? lines.size() : (only.items().size() + WIDE - 1) / WIDE;
-			return Math.max(1, (rows + ROWS - 1) / ROWS);
-		}
-
 		@Override
 		protected void draw() {
-			if (only == null) {
-				for (int r = 0; r < ROWS && page * ROWS + r < lines.size(); r++) {
-					Line line = lines.get(page * ROWS + r);
-					label(r, line);
-					boolean spills = line.items().size() > WIDE;
-					int shown = spills ? WIDE - 1 : line.items().size();
-					for (int i = 0; i < shown; i++) {
-						item(at(1 + i, r), line.items().get(i));
-					}
-					if (spills) {
-						set(at(WIDE, r), Icon.gui("more").name("&eAnd " + (line.items().size() - shown) + " more")
-							.lore("&7The whole of " + line.name(), "", "&eClick to see all of it"), () -> new UnlocksView(player, node, line).open());
-					}
-				}
-			} else {
-				int from = page * ROWS * WIDE;
-				for (int i = from; i < only.items().size() && i < from + ROWS * WIDE; i++) {
-					int r = (i - from) / WIDE;
-					if (i == 0) {
-						label(r, only);
-					}
-					item(at(1 + (i - from) % WIDE, r), only.items().get(i));
+			Unlocks.Page shown = pages.get(page);
+			int row = 0;
+			for (Unlocks.Line set : shown.sets()) {
+				setRow(row++, set);
+			}
+			for (int column = 0; column < shown.columns().size(); column++) {
+				Unlocks.Column stack = shown.columns().get(column);
+				set(at(column, row), Icon.of(stack.group().icon()).name("&f" + stack.group().label())
+					.lore("&7" + stack.items().size() + (stack.items().size() == 1 ? " thing" : " things") + " in this column"));
+				for (int i = 0; i < stack.items().size(); i++) {
+					set(at(column, row + 1 + i), unlock(player, node, stack.items().get(i)), browse(player, stack.items().get(i)));
 				}
 			}
 			int bar = at(0, 9);
 			backButton(bar);
 			if (page > 0) {
-				set(bar + 3, Icon.gui("prev").name("&ePrevious page"), () -> {
-					page--;
-					refresh();
-				});
+				set(bar + 3, Icon.gui("prev").name("&ePrevious page"), () -> turn(-1));
 			}
 			int all = ResearchTree.unlocksFor(node.id()).size();
 			set(bar + 4, Icon.of(node.icon()).name("&f" + node.name()).lore("&7Opens &f" + all + " &7things to make",
-				pages() > 1 ? "&8Page " + (page + 1) + " of " + pages() : "&8All on this page"));
-			if (page < pages() - 1) {
-				set(bar + 5, Icon.gui("next").name("&eNext page"), () -> {
-					page++;
-					refresh();
-				});
+				pages.size() > 1 ? "&8Page " + (page + 1) + " of " + pages.size() : "&8All on this page"));
+			if (page < pages.size() - 1) {
+				set(bar + 5, Icon.gui("next").name("&eNext page"), () -> turn(1));
 			}
 			closeButton(bar + 8);
 			fill(Icon.blank());
 		}
 
-		private void label(int row, Line line) {
-			set(at(0, row), Icon.of(Items.NAME_TAG).name("&f" + line.name()).lore("&7" + line.items().size()
-				+ (line.items().size() == 1 ? " thing" : " things") + " in this line"));
+		/** The art under a page depends on how many rows of it are sets, so a turned page is opened afresh. */
+		private void turn(int by) {
+			page += by;
+			retitle("&8" + node.name() + " unlocks");
+			refresh();
 		}
 
-		private void item(int slot, CustomItem item) {
-			boolean done = Research.unlocked(player, node.id());
-			set(slot, Icon.of(CustomItems.stack(item.id(), 1)).lore("", done ? "&aYou can make this" : "&8Yours once " + node.name() + " is researched",
-				"&eClick to see how it is made"), () -> ItemBrowser.openItem(player, item.id()));
+		private void setRow(int row, Unlocks.Line set) {
+			List<CustomItem> items = set.inOrder();
+			Runnable whole = () -> new SetView(player, node, set).open();
+			set(at(0, row), Icon.of(Items.ARMOR_STAND).name("&f" + set.name()).lore("&7" + items.size() + " pieces", "", "&eClick to see the whole set"), whole);
+			boolean spills = items.size() > Unlocks.ROW_ROOM;
+			int shown = spills ? Unlocks.ROW_ROOM - 1 : items.size();
+			for (int i = 0; i < shown; i++) {
+				set(at(1 + i, row), unlock(player, node, items.get(i)), browse(player, items.get(i)));
+			}
+			if (spills) {
+				set(at(Unlocks.ROW_ROOM, row), Icon.gui("more").name("&eAnd " + (items.size() - shown) + " more")
+					.lore("&7The rest of " + set.name(), "", "&eClick to see the whole set"), whole);
+			}
+		}
+	}
+
+	/** An item a node opens, as it shows on the pages above: whether it is the player's yet, and that a click shows how it is made. */
+	private static Icon unlock(ServerPlayer player, ResearchNode node, CustomItem item) {
+		boolean done = Research.unlocked(player, node.id());
+		return Icon.of(CustomItems.stack(item.id(), 1)).lore("", done ? "&aYou can make this" : "&8Yours once " + node.name() + " is researched",
+			"&eClick to see how it is made");
+	}
+
+	private static Runnable browse(ServerPlayer player, CustomItem item) {
+		return () -> ItemBrowser.openItem(player, item.id());
+	}
+
+	/**
+	 * One set on a page of its own: the armour down a stand on the left as it is worn, its weapons and its tools in two blocks
+	 * beside it, and under the bar what wearing it does and what it is made of. Kept in step with set_page in tools/gui.py.
+	 */
+	private static final class SetView extends Menu {
+		/** Places for weapons, and as many again for tools: three rows of five. */
+		static final int BLOCK = 15;
+		private static final int ACROSS = 5;
+		private final ResearchNode node;
+		private final Unlocks.Line set;
+
+		SetView(ServerPlayer player, ResearchNode node, Unlocks.Line set) {
+			super(player, "&8" + set.name(), 6, true);
+			this.node = node;
+			this.set = set;
+		}
+
+		@Override
+		protected char panel() {
+			return Panel.RESEARCH_SET;
+		}
+
+		@Override
+		protected boolean framed() {
+			return false;
+		}
+
+		@Override
+		protected void draw() {
+			for (CustomItem piece : set.armour()) {
+				// Helmet on row 1 down to boots on row 4, whichever of them the set has.
+				int row = 1 + piece.kind().ordinal() - ItemKind.HELMET.ordinal();
+				set(at(1, row), unlock(player, node, piece), browse(player, piece));
+			}
+			block(set.weapons(), 0);
+			block(set.tools(), 3);
+			List<String> made = Unlocks.madeOf(set, ACROSS);
+			for (int i = 0; i < made.size(); i++) {
+				String id = made.get(i);
+				Icon icon = Icon.of(CustomItems.resolve(id, 1)).lore("", "&7" + set.name() + " is made of this");
+				CustomItem material = CustomItems.find(id);
+				if (material == null) {
+					set(at(4 + i, 7), icon);
+				} else {
+					set(at(4 + i, 7), icon.lore("", "&7" + set.name() + " is made of this", "&eClick to see how it is made"), browse(player, material));
+				}
+			}
+			ArmorSet worn = Sets.find(set.key());
+			if (worn != null && !worn.bonuses().isEmpty()) {
+				List<String> lore = new ArrayList<>();
+				for (ArmorSet.Bonus bonus : worn.bonuses()) {
+					if (!lore.isEmpty()) {
+						lore.add("");
+					}
+					lore.add("&6With " + bonus.pieces() + " worn");
+					lore.addAll(Wrap.lines("&7" + bonus.description(false), 36));
+				}
+				set(at(1, 7), Icon.of(Items.ENCHANTED_BOOK).name("&dWhat wearing it does").lore(lore));
+			}
+			int bar = at(0, 9);
+			backButton(bar);
+			set(bar + 4, Icon.of(node.icon()).name("&f" + node.name()).lore("&7" + set.name() + " opens with this node",
+				"&f" + set.items().size() + " &7pieces in the set"));
+			closeButton(bar + 8);
+			fill(Icon.blank());
+		}
+
+		/** Up to {@link #BLOCK} items in three rows of five from this row down. The last place says how many are left over. */
+		private void block(List<CustomItem> items, int firstRow) {
+			boolean spills = items.size() > BLOCK;
+			int shown = spills ? BLOCK - 1 : items.size();
+			for (int i = 0; i < shown; i++) {
+				set(at(4 + i % ACROSS, firstRow + i / ACROSS), unlock(player, node, items.get(i)), browse(player, items.get(i)));
+			}
+			if (spills) {
+				set(at(4 + ACROSS - 1, firstRow + 2), Icon.gui("more").name("&eAnd " + (items.size() - shown) + " more")
+					.lore("&7Find them in the item browser."));
+			}
 		}
 	}
 }

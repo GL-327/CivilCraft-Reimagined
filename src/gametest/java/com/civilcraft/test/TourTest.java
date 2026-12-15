@@ -62,9 +62,41 @@ public class TourTest implements FabricClientGameTest {
 		natural(context, "tour-minimap", TourTest::minimap);
 		flat(context, "tour-research", TourTest::research);
 		flat(context, "tour-gear", TourTest::gear);
+		flat(context, "tour-warden", TourTest::warden);
 	}
 
 	/** The corner map over real ground: standing still, one block on, and after a longer step with a turn. */
+	/**
+	 * The Warden bounty boss from the moment it is called. A warden left to its own brain digs back into the ground as soon as
+	 * it may, which is five seconds after this one has climbed out, so it is watched for twenty and has to be standing at the end.
+	 */
+	private static void warden(ClientGameTestContext context, TestSingleplayerContext world, TestServerContext server) {
+		server.runCommand("gamemode creative @a");
+		server.runCommand("tp @a 0 " + FLOOR + " 0 0 0");
+		context.waitTicks(20);
+		server.runCommand("execute as @a at @s run cca bounty spawn warden 1");
+		server.runCommand("tp @a 0 " + (FLOOR + 3) + " -14 0 12");
+		int waited = 0;
+		String last = "";
+		for (int at : new int[] {30, 80, 130, 200, 400}) {
+			context.waitTicks(at - waited);
+			waited = at;
+			last = server.computeOnServer(s -> {
+				List<com.civilcraft.mobs.boss.BossFight> fights = com.civilcraft.mobs.boss.BossFight.active();
+				if (fights.isEmpty()) {
+					return "gone";
+				}
+				Mob boss = fights.getFirst().boss();
+				return boss.isRemoved() ? "gone" : boss.getPose() + String.format(Locale.ROOT, " at y %.1f", boss.getY());
+			});
+			System.out.println("[warden] " + at + " ticks: " + last);
+			context.takeScreenshot("tour-warden-" + at);
+		}
+		if (last.equals("gone") || last.startsWith("DIGGING")) {
+			throw new AssertionError("the Warden bounty boss did not stay up: " + last);
+		}
+	}
+
 	/**
 	 * The gear that fills in lines that had a gap: each new piece with the set it goes with, on the player from the front and
 	 * the back and in the first person, the crossbow spanned, and all of it in the inventory with a tooltip.
@@ -180,8 +212,25 @@ public class TourTest implements FabricClientGameTest {
 		context.waitTicks(15);
 		click(context, 9 * 3 + 6);
 		context.takeScreenshot("tour-research-unlocks");
-		click(context, 9 + 8);
-		context.takeScreenshot("tour-research-unlocks-line");
+		click(context, 0);
+		context.takeScreenshot("tour-research-set");
+		// A set with weapons and tools of its own, a node whose sets run over pages, and one that is nearly all loose things.
+		for (String id : new String[] {"fishing_3", "rift_3", "combat_3", "pattern_press", "matter_compaction", "arcana_3"}) {
+			ResearchNode node = ResearchTree.get(id);
+			server.runOnServer(s -> ResearchMenu.openNode(s.getPlayerList().getPlayers().getFirst(), node));
+			context.waitTicks(15);
+			click(context, 9 * 3 + 6);
+			context.takeScreenshot("tour-research-unlocks-" + id);
+			if (id.equals("pattern_press") || id.equals("matter_compaction") || id.equals("combat_3")) {
+				for (int turn = 0; turn < 3; turn++) {
+					click(context, 9 * 9 + 5);
+				}
+				context.takeScreenshot("tour-research-unlocks-" + id + "-later");
+			} else if (!id.equals("arcana_3")) {
+				click(context, 0);
+				context.takeScreenshot("tour-research-set-" + id);
+			}
+		}
 		server.runOnServer(s -> ResearchMenu.openNode(s.getPlayerList().getPlayers().getFirst(), first));
 		context.waitTicks(15);
 		click(context, 9 * 9 + 6);

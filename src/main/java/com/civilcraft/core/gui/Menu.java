@@ -68,7 +68,9 @@ public abstract class Menu extends SimpleGui {
 
 	/** Redraws every slot from scratch. */
 	public void refresh() {
-		for (int slot = 0; slot < getVirtualSize(); slot++) {
+		// Every slot, the rows of the pack under a whole-window menu included. The virtual size stops at the chest's own rows,
+		// so a page with less on it than the last one kept the old icons down there.
+		for (int slot = 0; slot < getSize(); slot++) {
 			clearSlot(slot);
 		}
 		bare.clear();

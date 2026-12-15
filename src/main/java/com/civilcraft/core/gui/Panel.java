@@ -25,8 +25,8 @@ public final class Panel {
 	public static final char RESEARCH_NODE = (char) 0xE923;
 	/** Research complete over the whole window: a banner, the node and everything it opened. */
 	public static final char RESEARCH_DONE = (char) 0xE924;
-	/** What a research node opens over the whole window, a line of items to a row with its name on the left. */
-	public static final char RESEARCH_UNLOCKS = (char) 0xE925;
+	/** One set of armour over the whole window: the armour down a stand, its weapons, its tools and what it is made of. */
+	public static final char RESEARCH_SET = (char) 0xE926;
 	/** The most nodes a branch page has track for. */
 	public static final int BRANCH_ROOM = 12;
 	private static final int WIDTH = 176;
@@ -35,6 +35,14 @@ public final class Panel {
 	public static char branch(int nodes) {
 		return (char) (0xE930 + Math.clamp(nodes, 1, BRANCH_ROOM));
 	}
+	/**
+	 * What a research node opens over the whole window: this many rows of sets from the top, each with its stand on the left, then
+	 * a row of headings and columns of loose items under them. Nine or more is a page that is sets all the way down.
+	 */
+	public static char unlocks(int setRows) {
+		return (char) (0xE940 + Math.clamp(setRows, 0, 9));
+	}
+
 	/** How far in the game starts a window's title. */
 	private static final int TITLE_X = 8;
 	/** Most a heading can hold before it runs off the band at the top of a panel. */
