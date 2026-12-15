@@ -531,7 +531,15 @@ public final class ResearchMenu {
 
 			// The one button, with what it gives on either side.
 			set(at(2, 3), Icon.of(Items.NETHER_STAR).name(bonus(node)).lore("&7Yours for good once this is researched."));
-			set(at(4, 3), button(state));
+			if (state == State.READY) {
+				set(at(4, 3), button(state), () -> {
+					if (!Research.unlock(player, node)) {
+						new NodeView(player, node).open();
+					}
+				});
+			} else {
+				set(at(4, 3), button(state));
+			}
 			List<CustomItem> unlocks = ResearchTree.unlocksFor(node.id());
 			set(at(6, 3), Icon.of(Items.KNOWLEDGE_BOOK).name("&f" + unlocks.size() + " &enew things to make").lore("&7They are in the rows below.", "",
 				"&eClick to see them set by set"), this::showUnlocks);

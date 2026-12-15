@@ -4,6 +4,7 @@ import com.civilcraft.items.CustomItem;
 import com.civilcraft.items.CustomItems;
 import com.civilcraft.items.ItemKind;
 import com.civilcraft.mobs.MobType;
+import com.civilcraft.research.Research;
 import com.civilcraft.research.ResearchBranch;
 import com.civilcraft.research.ResearchMenu;
 import com.civilcraft.research.ResearchNode;
@@ -232,11 +233,35 @@ public class TourTest implements FabricClientGameTest {
 				context.takeScreenshot("tour-research-set-" + id);
 			}
 		}
-		server.runOnServer(s -> ResearchMenu.openNode(s.getPlayerList().getPlayers().getFirst(), first));
+		// Everything the first node asks for, put on file without the gathering hook so the node waits for its button.
+		server.runOnServer(s -> {
+			ServerPlayer player = s.getPlayerList().getPlayers().getFirst();
+			for (ResearchNode.Req req : first.requirements()) {
+				Research.data(player).obtained.merge(req.itemId(), (long) Research.need(player, req), Long::sum);
+			}
+			ResearchMenu.openNode(player, first);
+		});
 		context.waitTicks(15);
-		click(context, 9 * 9 + 6);
+		context.takeScreenshot("tour-research-node-ready");
+		click(context, 9 * 3 + 4);
 		context.waitTicks(15);
 		context.takeScreenshot("tour-research-complete");
+		server.runOnServer(s -> {
+			if (!Research.unlocked(s.getPlayerList().getPlayers().getFirst(), first.id())) {
+				throw new AssertionError("the research button did not research " + first.name());
+			}
+		});
+		// The next node researches itself as soon as the last of what it asks for is gathered.
+		server.runOnServer(s -> {
+			ServerPlayer player = s.getPlayerList().getPlayers().getFirst();
+			ResearchNode second = ResearchTree.get("pattern_press");
+			for (ResearchNode.Req req : second.requirements()) {
+				com.civilcraft.research.Tally.add(player, req.itemId(), Research.need(player, req));
+			}
+			if (!Research.unlocked(player, second.id())) {
+				throw new AssertionError("gathering everything " + second.name() + " asks for did not research it");
+			}
+		});
 		context.getInput().pressKey(InputConstants.KEY_ESCAPE);
 		context.waitTicks(5);
 		server.runCommand("execute as @a run research");

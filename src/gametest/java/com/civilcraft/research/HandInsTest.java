@@ -127,6 +127,20 @@ public class HandInsTest {
 		helper.succeed();
 	}
 
+	/** A node researches itself the moment the last of what it asks for is gathered, with no button pressed. */
+	@GameTest
+	public void researchCompletesItselfWhenGathered(GameTestHelper helper) {
+		ServerPlayer player = player(helper, "Gatherer");
+		player.setGameMode(net.minecraft.world.level.GameType.SURVIVAL);
+		ResearchNode node = ResearchTree.get("first_steps");
+		helper.assertTrue(!Research.unlocked(player, node.id()), "A new player has already researched " + node.name());
+		for (ResearchNode.Req req : node.requirements()) {
+			Tally.add(player, req.itemId(), Research.need(player, req));
+		}
+		helper.assertTrue(Research.unlocked(player, node.id()), "Gathering all " + node.name() + " asks for did not research it");
+		helper.succeed();
+	}
+
 	@GameTest
 	public void customMobsAreNeverOutlined(GameTestHelper helper) {
 		MobType marked = MobType.byId("nether_kiln_blaze");

@@ -35,6 +35,7 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.function.Function;
 import java.util.function.ToDoubleFunction;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.fabricmc.fabric.api.entity.event.v1.ServerPlayerEvents;
 import com.civilcraft.vfx.Sfx;
@@ -128,7 +129,6 @@ public final class Research {
 
 	public static void init() {
 		Tally.init();
-		ServerPlayerEvents.LEAVE.register(player -> TOLD_READY.remove(player.getUUID()));
 		Gates.globalRule(Research::isRecipeUnlocked, Research::describeRequirement);
 		Gates.setResearchOpener((player, recipe) -> {
 			ResearchNode node = ResearchTree.nodeFor(recipe);
@@ -142,6 +142,12 @@ public final class Research {
 		Skills.addXpFactor(ResearchPerks::xpFactor);
 		ServerPlayerEvents.JOIN.register(ResearchPerks::syncShop);
 		ServerPlayerEvents.JOIN.register(HandIns::settle);
+		ServerPlayerEvents.JOIN.register(Research::autoResearch);
+		ServerLifecycleEvents.SERVER_STARTED.register(server -> Tasks.every(AUTO_EVERY, () -> {
+			for (ServerPlayer player : List.copyOf(server.getPlayerList().getPlayers())) {
+				autoResearch(player);
+			}
+		}));
 		Sidebar.addGap(29);
 		for (int i = 0; i < SIDEBAR_LINES; i++) {
 			int index = i;
@@ -375,7 +381,8 @@ public final class Research {
 		return (int) Math.min(Integer.MAX_VALUE, have);
 	}
 
-	private static final Map<UUID, Set<String>> TOLD_READY = new HashMap<>();
+	/** Ticks between the sweeps that research whatever has become ready. */
+	private static final int AUTO_EVERY = 100;
 	private static final Map<String, List<ResearchNode>> ASKED_BY = new HashMap<>();
 
 	/** The nodes that ask for this item, worked out once for each item id. */
@@ -394,12 +401,31 @@ public final class Research {
 		});
 	}
 
-	/** A player came by some of an item. If that was the last thing a node was waiting for, they are told, once. */
+	/** A player came by some of an item. If that was the last thing a node was waiting for, it is researched there and then. */
 	static void gained(ServerPlayer player, String itemId) {
 		for (ResearchNode node : askedBy(itemId)) {
-			if (canResearch(player, node) && TOLD_READY.computeIfAbsent(player.getUUID(), id -> new HashSet<>()).add(node.id())) {
-				Sfx.playTo(player, SoundEvents.EXPERIENCE_ORB_PICKUP, 0.8f, 1.4f);
-				Txt.send(player, "&b&lREADY TO RESEARCH &f" + node.name() + " &7You have everything it asks for. Open &f/research&7.");
+			if (canResearch(player, node)) {
+				autoResearch(player);
+				return;
+			}
+		}
+	}
+
+	/**
+	 * Researches every node the player has everything for, coins included, and then whatever that opened in turn. Runs when
+	 * something is gathered and every few seconds, so a node the coins or a teammate's pile completed does not wait either.
+	 */
+	public static void autoResearch(ServerPlayer player) {
+		if (Tester.isActive(player) || player.isCreative()) {
+			return;
+		}
+		boolean more = true;
+		while (more) {
+			more = false;
+			for (ResearchNode node : ResearchTree.all()) {
+				if (canResearch(player, node) && unlock(player, node, false)) {
+					more = true;
+				}
 			}
 		}
 	}
@@ -425,6 +451,11 @@ public final class Research {
 
 	/** Unlocks {@code node} for the coins it costs, once everything it asks for has been gathered. */
 	public static boolean unlock(ServerPlayer player, ResearchNode node) {
+		return unlock(player, node, true);
+	}
+
+	/** As {@link #unlock(ServerPlayer, ResearchNode)}. Without {@code screen} the complete screen is left out, as it is when a node finishes itself mid-play. */
+	private static boolean unlock(ServerPlayer player, ResearchNode node, boolean screen) {
 		if (unlocked(player, node.id())) {
 			Txt.actionBar(player, "&7Already researched " + node.name() + ".");
 			return false;
@@ -481,7 +512,9 @@ public final class Research {
 					+ " &7for the team. You all have &a" + bonusText(node) + " &7and its recipes.");
 			}
 		}
-		ResearchMenu.celebrate(player, node);
+		if (screen) {
+			ResearchMenu.celebrate(player, node);
+		}
 		return true;
 	}
 
