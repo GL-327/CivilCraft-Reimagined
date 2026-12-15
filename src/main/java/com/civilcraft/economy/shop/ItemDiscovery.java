@@ -2,6 +2,7 @@ package com.civilcraft.economy.shop;
 
 import com.civilcraft.core.Tasks;
 import com.civilcraft.core.Tester;
+import com.civilcraft.core.player.Pool;
 import com.civilcraft.core.player.ProfileKey;
 import com.civilcraft.core.player.Profiles;
 import com.civilcraft.core.text.Txt;
@@ -55,6 +56,7 @@ public final class ItemDiscovery {
 	}
 
 	public static void init() {
+		Pool.track("Store finds", player -> shared(player).size());
 		Crafted.EVENT.register((player, itemId, count) -> recordId(player, itemId));
 		Gathering.HARVEST.register(harvest -> {
 			for (ItemStack drop : harvest.drops()) {
@@ -78,6 +80,17 @@ public final class ItemDiscovery {
 		if (id != null) {
 			recordId(player, id);
 		}
+	}
+
+	/** Everything the player's team has found or opened, each item once. */
+	private static Set<String> shared(UUID player) {
+		Set<String> all = new LinkedHashSet<>();
+		for (UUID member : Pool.members(player)) {
+			Data data = Profiles.of(member).get(KEY);
+			all.addAll(data.discovered);
+			all.addAll(data.stackUnlocked);
+		}
+		return all;
 	}
 
 	public static void recordId(ServerPlayer player, String id) {
@@ -106,7 +119,8 @@ public final class ItemDiscovery {
 	}
 
 	public static boolean isDiscovered(ServerPlayer player, String id) {
-		return ALWAYS_BUYABLE.contains(id) || Tester.isActive(player) || Profiles.of(player).get(KEY).discovered.contains(id);
+		return ALWAYS_BUYABLE.contains(id) || Tester.isActive(player)
+			|| Pool.any(player.getUUID(), KEY, data -> data.discovered.contains(id));
 	}
 
 	/** True when the player has made or found at least 1 of this item (or it is exempt, like the Cornerstone). */
@@ -175,8 +189,7 @@ public final class ItemDiscovery {
 	}
 
 	public static boolean isStackUnlocked(ServerPlayer player, String id) {
-		Data data = Profiles.of(player).get(KEY);
-		return data.stackUnlocked.contains(id) || data.discovered.contains(id) && isBlock(id);
+		return Pool.any(player.getUUID(), KEY, data -> data.stackUnlocked.contains(id) || data.discovered.contains(id) && isBlock(id));
 	}
 
 	private static final Map<String, Boolean> BLOCKS = new HashMap<>();
@@ -201,7 +214,9 @@ public final class ItemDiscovery {
 	/** The blocks this player has had at least one of that no shelf of the Store lists, by name. They go on the Building shelf. */
 	public static List<String> discoveredBlocks(ServerPlayer player) {
 		List<String> blocks = new ArrayList<>();
-		for (String id : Profiles.of(player).get(KEY).discovered) {
+		Set<String> found = new LinkedHashSet<>();
+		Pool.members(player.getUUID()).forEach(member -> found.addAll(Profiles.of(member).get(KEY).discovered));
+		for (String id : found) {
 			if (isBlock(id) && ShopCatalog.find(id) == null) {
 				blocks.add(id);
 			}
@@ -211,7 +226,9 @@ public final class ItemDiscovery {
 	}
 
 	public static List<String> stackUnlockedIds(ServerPlayer player) {
-		List<String> list = new ArrayList<>(Profiles.of(player).get(KEY).stackUnlocked);
+		Set<String> unlocked = new LinkedHashSet<>();
+		Pool.members(player.getUUID()).forEach(member -> unlocked.addAll(Profiles.of(member).get(KEY).stackUnlocked));
+		List<String> list = new ArrayList<>(unlocked);
 		list.sort(Comparator.comparing(Selling::name));
 		return list;
 	}

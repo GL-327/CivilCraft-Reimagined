@@ -1,6 +1,7 @@
 package com.civilcraft.economy.shop;
 
 import com.civilcraft.core.Tasks;
+import com.civilcraft.core.player.Pool;
 import com.civilcraft.core.player.ProfileKey;
 import com.civilcraft.core.player.Profiles;
 import com.civilcraft.core.text.Txt;
@@ -63,6 +64,7 @@ public final class ChipBuffs {
 	}
 
 	static void init() {
+		Pool.track("Chips", player -> ALL.stream().filter(chip -> holds(player, chip.id())).count());
 		PlayerStats.addSource((player, out) -> {
 			for (Chip chip : ALL) {
 				if (chip.stats() != null && holds(player.getUUID(), chip.id())) {
@@ -75,7 +77,7 @@ public final class ChipBuffs {
 			if (!owned.ids.isEmpty()) {
 				owned.ids.clear();
 				Profiles.of(victim).markDirty();
-				PlayerStats.invalidate(victim);
+				Pool.changed(Pool.members(victim.getUUID()));
 				Txt.send(victim, "&7Your chip tweaks wore off when you fell.");
 			}
 		});
@@ -112,7 +114,7 @@ public final class ChipBuffs {
 	}
 
 	public static boolean holds(UUID player, String id) {
-		return Profiles.of(player).get(KEY).ids.contains(id);
+		return Pool.any(player, KEY, owned -> owned.ids.contains(id));
 	}
 
 	/** Buys a chip. Returns why not, or null when it was bought. */
@@ -122,14 +124,14 @@ public final class ChipBuffs {
 			return "You have not earned that one.";
 		}
 		if (holds(id, chip.id())) {
-			return "You already have " + chip.name() + ". It lasts until you fall.";
+			return "You or a teammate already have " + chip.name() + ". It lasts until whoever bought it falls.";
 		}
 		if (!Coins.take(id, chip.price(), Reason.SHOP_PURCHASE, chip.id())) {
 			return "You cannot afford that.";
 		}
 		Profiles.of(player).get(KEY).ids.add(chip.id());
 		Profiles.of(player).markDirty();
-		PlayerStats.invalidate(player);
+		Pool.changed(Pool.members(id));
 		return null;
 	}
 

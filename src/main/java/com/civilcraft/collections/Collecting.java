@@ -2,6 +2,7 @@ package com.civilcraft.collections;
 
 import com.civilcraft.core.gui.Icon;
 import com.civilcraft.core.gui.MainMenu;
+import com.civilcraft.core.player.Pool;
 import com.civilcraft.core.player.ProfileKey;
 import com.civilcraft.core.player.Profiles;
 import com.civilcraft.core.text.Txt;
@@ -42,6 +43,7 @@ public final class Collecting {
 	}
 
 	public static void init() {
+		Pool.track("Items collected", player -> Pool.sum(player, DATA, data -> data.counts.values().stream().mapToLong(Long::longValue).sum()));
 		Gathering.HARVEST.register(harvest -> addAll(harvest.player(), harvest.drops()));
 		Fishing.CATCH.register(fish -> addAll(fish.player(), fish.loot()));
 		Loot.onDrop(Collecting::add);
@@ -70,7 +72,7 @@ public final class Collecting {
 	}
 
 	public static long count(UUID player, String key) {
-		return Profiles.of(player).get(DATA).counts.getOrDefault(key, 0L);
+		return Pool.sum(player, DATA, data -> data.counts.getOrDefault(key, 0L));
 	}
 
 	public static int tier(ServerPlayer player, String key) {

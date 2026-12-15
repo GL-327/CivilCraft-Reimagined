@@ -7,6 +7,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.function.ToDoubleFunction;
 import org.jspecify.annotations.Nullable;
 
 /** One player's skill XP, perk choices and the small counters some perks keep. Saved with the profile. */
@@ -27,9 +28,29 @@ public final class SkillData {
 	private transient @Nullable List<Perk> chosen;
 	private transient @Nullable Set<Perk> chosenSet;
 	private transient @Nullable StatMap levelStats;
+	/** The XP the player's teammates earned, skill by skill; {@link Skills} sets it whenever the data is fetched. */
+	private transient @Nullable ToDoubleFunction<Skill> shared;
 
+	/** XP with the team's added in: what levels are worked out from. */
 	public double xp(Skill skill) {
+		return own(skill) + (shared == null ? 0 : shared.applyAsDouble(skill));
+	}
+
+	/** Only the XP this player earned. */
+	public double own(Skill skill) {
 		return xp.getOrDefault(skill.id, 0.0);
+	}
+
+	void share(@Nullable ToDoubleFunction<Skill> mates) {
+		shared = mates;
+	}
+
+	/** Drops what was worked out from the XP, after a teammate gained some or the team changed. */
+	void forget() {
+		levels = null;
+		levelStats = null;
+		chosen = null;
+		chosenSet = null;
 	}
 
 	public int level(Skill skill) {
@@ -61,7 +82,7 @@ public final class SkillData {
 
 	/** Puts the skill exactly at the start of a level. */
 	public void setLevel(Skill skill, int level) {
-		xp.put(skill.id, SkillMath.total(level));
+		xp.put(skill.id, Math.max(0, SkillMath.total(level) - (shared == null ? 0 : shared.applyAsDouble(skill))));
 		levels = null;
 		levelStats = null;
 		// A level taken away takes its perk with it.

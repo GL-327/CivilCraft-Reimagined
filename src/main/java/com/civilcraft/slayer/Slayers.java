@@ -4,6 +4,7 @@ import com.civilcraft.core.Tasks;
 import com.civilcraft.core.gui.Icon;
 import com.civilcraft.core.gui.MainMenu;
 import com.civilcraft.core.hud.Sidebar;
+import com.civilcraft.core.player.Pool;
 import com.civilcraft.core.player.Profiles;
 import com.civilcraft.core.text.Txt;
 import com.civilcraft.items.Gates;
@@ -32,6 +33,7 @@ public final class Slayers {
 	}
 
 	public static void init() {
+		Pool.track("Slayer XP", player -> Pool.sum(player, SlayerData.KEY, data -> data.xp.values().stream().mapToLong(Long::longValue).sum()));
 		Sidebar.addLine(32, Slayers::sidebar);
 		SlayerFamilies.registerAll();
 		Gates.provider("slayer", Slayers::meetsGate, arg -> {
@@ -91,7 +93,7 @@ public final class Slayers {
 	}
 
 	public static long xp(UUID player, Family family) {
-		return Profiles.of(player).get(SlayerData.KEY).xp(id(family));
+		return Pool.sum(player, SlayerData.KEY, data -> data.xp(id(family)));
 	}
 
 	/** The player's open contract, or null. */
@@ -102,10 +104,12 @@ public final class Slayers {
 	/** Adds bounty XP, tells the player if they are online and a level was gained. Returns the new level. */
 	public static int addXp(UUID player, SlayerFamily family, long amount) {
 		SlayerData data = Profiles.of(player).get(SlayerData.KEY);
-		long before = data.xp(family.id());
-		data.xp.put(family.id(), before + amount);
+		long own = data.xp(family.id());
+		data.xp.put(family.id(), own + amount);
 		Profiles.of(player).markDirty();
-		int level = Levels.forXp(before + amount);
+		long after = xp(player, family.mobs());
+		long before = after - amount;
+		int level = Levels.forXp(after);
 		ServerPlayer online = Tasks.server().getPlayerList().getPlayer(player);
 		if (online != null) {
 			if (level > Levels.forXp(before)) {
@@ -120,7 +124,8 @@ public final class Slayers {
 
 	/** Sets the player's XP to exactly the threshold of {@code level} (0 clears it). */
 	public static void setLevel(UUID player, SlayerFamily family, int level) {
-		Profiles.of(player).get(SlayerData.KEY).xp.put(family.id(), Levels.xpFor(level));
+		long mates = xp(player, family.mobs()) - Profiles.of(player).get(SlayerData.KEY).xp(family.id());
+		Profiles.of(player).get(SlayerData.KEY).xp.put(family.id(), Math.max(0, Levels.xpFor(level) - mates));
 		Profiles.of(player).markDirty();
 	}
 

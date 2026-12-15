@@ -2,6 +2,7 @@ package com.civilcraft.bestiary;
 
 import com.civilcraft.core.gui.Icon;
 import com.civilcraft.core.gui.MainMenu;
+import com.civilcraft.core.player.Pool;
 import com.civilcraft.core.player.ProfileKey;
 import com.civilcraft.core.player.Profiles;
 import com.civilcraft.core.text.Txt;
@@ -45,6 +46,7 @@ public final class Bestiary {
 	}
 
 	public static void init() {
+		Pool.track("Bestiary kills", player -> Pool.sum(player, DATA, data -> data.kills.values().stream().mapToLong(Long::longValue).sum()));
 		DamageEvents.MOB_KILLED.register((killer, mob, profile, shares) -> {
 			if (killer != null) {
 				BestiaryFamily family = familyOf(mob, profile);
@@ -101,7 +103,7 @@ public final class Bestiary {
 	}
 
 	public static long kills(ServerPlayer player, BestiaryFamily family) {
-		return Profiles.of(player).get(DATA).kills.getOrDefault(family.id(), 0L);
+		return Pool.sum(player.getUUID(), DATA, data -> data.kills.getOrDefault(family.id(), 0L));
 	}
 
 	public static int tier(ServerPlayer player, BestiaryFamily family) {
@@ -110,10 +112,15 @@ public final class Bestiary {
 
 	public static void add(ServerPlayer player, BestiaryFamily family, int amount) {
 		BestiaryData data = Profiles.of(player).get(DATA);
+		long shared = kills(player, family);
 		long before = data.kills.getOrDefault(family.id(), 0L);
 		data.kills.put(family.id(), before + amount);
 		Profiles.of(player).markDirty();
+		// Coins come with the player's own tiers, so splitting a team never pays for the same tier twice.
 		int tier = tierOf(before + amount);
+		if (tierOf(shared) != tierOf(shared + amount)) {
+			Pool.changed(Pool.members(player.getUUID()));
+		}
 		for (int reached = tierOf(before) + 1; reached <= tier; reached++) {
 			Coins.give(player.getUUID(), coins(reached), Reason.MOB_KILL, family.displayName + " bestiary " + Txt.roman(reached));
 			Txt.title(player, " ", "&7" + family.displayName + " Bestiary &f" + Txt.roman(reached) + " &8(+" + Txt.num(coins(reached)) + " coins)", 5, 40, 15);

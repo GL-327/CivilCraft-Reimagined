@@ -8,12 +8,11 @@ import com.civilcraft.core.gui.Menu;
 import com.civilcraft.core.gui.PlayerPicker;
 import com.civilcraft.core.gui.TextInput;
 import com.civilcraft.core.hud.Sidebar;
+import com.civilcraft.core.player.Pool;
 import com.civilcraft.core.player.ProfileKey;
 import com.civilcraft.core.player.Profiles;
 import com.civilcraft.core.text.Txt;
 import com.civilcraft.research.Research;
-import com.civilcraft.skills.Skill;
-import com.civilcraft.skills.Skills;
 import com.civilcraft.stats.damage.Damage;
 import com.mojang.brigadier.CommandDispatcher;
 import java.util.ArrayList;
@@ -39,13 +38,14 @@ import net.minecraft.world.item.component.ResolvableProfile;
 import org.jspecify.annotations.Nullable;
 
 /**
- * Small teams of people who play together. A team costs nothing. Its members cannot hurt one another, each gets a
- * quarter of the skill XP any other member earns while both are online, and they share one research tree: what one
- * of them researches, all of them have. A shared tree costs more to push on, {@link #COST_PER_MEMBER} more for
- * every member past the first.
+ * Small teams of people who play together. A team costs nothing. Its members cannot hurt one another and they
+ * share their progress: skill XP, the bestiary, collections, weapon and slayer XP, chips and what the Store has opened
+ * are added up across the team (see {@link Pool}). They also share one research tree: what one of them researches, all
+ * of them have. A shared tree costs more to push on, {@link #COST_PER_MEMBER} more for every member past the first.
  *
- * <p>Joining gives a player everything the team has researched and the team everything they have. Leaving takes
- * nothing away. So that this cannot be used to hand a whole tree round the server, someone who left a team waits
+ * <p>Each gain is still saved against the player who earned it, so leaving splits the rest back: everyone keeps only
+ * what they earned themselves, and both sides are told what went. Research is the exception. Joining gives a player
+ * everything the team has researched and the team everything they have, and leaving takes none of it away. So that this cannot be used to hand a whole tree round the server, someone who left a team waits
  * {@link #REJOIN_DAYS} days before joining another and a team that lost a member waits as long before it takes a new one.
  *
  * <p>Members see where the others are, on the sidebar and in the team's menu. Anyone can turn that off for themselves,
@@ -53,8 +53,6 @@ import org.jspecify.annotations.Nullable;
  */
 public final class Teams {
 	public static final int MAX_MEMBERS = 4;
-	/** The share of a member's skill XP every other member online gets. */
-	public static final double XP_SHARE = 0.25;
 	/** How much more research costs for each member past the first. */
 	public static final double COST_PER_MEMBER = 0.15;
 	public static final int REJOIN_DAYS = 3;
@@ -100,10 +98,10 @@ public final class Teams {
 
 	public static void init() {
 		Damage.restrictPvp((attacker, victim) -> !together(attacker.getUUID(), victim.getUUID()));
-		Skills.onGain(Teams::shareXp);
+		Pool.setMembers(Teams::members);
 		Research.setTeam(Teams::members, player -> costFactor(size(player)));
 		ServerPlayerEvents.LEAVE.register(player -> INVITES.remove(player.getUUID()));
-		MainMenu.add(43, Icon.of(Items.SHIELD).name("&bTeam &7(/team)").lore("&7Play together: no friendly fire,", "&7shared XP and one research tree"), Teams::open);
+		MainMenu.add(43, Icon.of(Items.SHIELD).name("&bTeam &7(/team)").lore("&7Play together: no friendly fire,", "&7shared progress and research"), Teams::open);
 		MainMenu.addSummary(Teams::sidebar);
 		Sidebar.addLine(31, player -> {
 			String line = sidebar(player);
@@ -168,20 +166,6 @@ public final class Teams {
 	/** What research costs a team of this many against one player alone. */
 	public static double costFactor(int members) {
 		return 1 + COST_PER_MEMBER * Math.max(0, members - 1);
-	}
-
-	/** A quarter of what one member earns goes to every other member who is online. What they get is not shared on again. */
-	private static void shareXp(ServerPlayer player, Skill skill, double amount) {
-		Team team = of(player.getUUID());
-		if (team == null) {
-			return;
-		}
-		for (UUID id : team.members) {
-			ServerPlayer mate = id.equals(player.getUUID()) ? null : Tasks.server().getPlayerList().getPlayer(id);
-			if (mate != null) {
-				Skills.giveXp(mate, skill, amount * XP_SHARE);
-			}
-		}
 	}
 
 	/** A team under the player's own name, for one started by inviting someone. The leader can rename it. */
@@ -372,10 +356,11 @@ public final class Teams {
 		}
 		team.members.add(player.getUUID());
 		STORE.markDirty();
+		Pool.changed(team.members);
 		// One tree from here on: everyone has what anyone had.
 		Research.link(team.members);
-		tell(team, "&b" + player.getPlainTextName() + " &7joined the team. Your research is one tree now, and it costs &f"
-			+ Math.round((costFactor(team.members.size()) - 1) * 100) + "% &7more to push on.");
+		tell(team, "&b" + player.getPlainTextName() + " &7joined the team. Your progress is added up now and research is one tree. Pushing it on costs &f"
+			+ Math.round((costFactor(team.members.size()) - 1) * 100) + "% &7more.");
 		return true;
 	}
 
@@ -385,9 +370,7 @@ public final class Teams {
 			Txt.send(player, "&cYou are not in a team.");
 			return false;
 		}
-		remove(team, player.getUUID());
-		Txt.send(player, "&7You left the team. What you researched together stays yours.");
-		tell(team, "&b" + player.getPlainTextName() + " &7left the team.");
+		split(team, player.getUUID(), "&7You left the team.", "&b" + player.getPlainTextName() + " &7left the team");
 		return true;
 	}
 
@@ -397,10 +380,40 @@ public final class Teams {
 			Txt.send(player, "&cYou can only remove someone from a team you started.");
 			return false;
 		}
-		remove(team, target.getUUID());
-		Txt.send(target, "&7You were removed from the team. What you researched together stays yours.");
-		tell(team, "&b" + target.getPlainTextName() + " &7was removed from the team.");
+		split(team, target.getUUID(), "&7You were removed from the team.", "&b" + target.getPlainTextName() + " &7was removed from the team");
 		return true;
+	}
+
+	/**
+	 * Takes a member out and tells both sides what went with the other: each keeps only what they earned, research aside.
+	 * When the team breaks up with it, whoever was left is split the same way.
+	 */
+	private static void split(Team team, UUID member, String told, String toldTeam) {
+		List<UUID> rest = new ArrayList<>(team.members);
+		rest.remove(member);
+		Map<String, Long> leaverBefore = Pool.snapshot(member);
+		Map<String, Long> restBefore = rest.isEmpty() ? Map.of() : Pool.snapshot(rest.getFirst());
+		remove(team, member);
+		List<UUID> touched = new ArrayList<>(rest);
+		touched.add(member);
+		Pool.changed(touched);
+		String kept = Pool.changes(leaverBefore, Pool.snapshot(member));
+		ServerPlayer leaver = Tasks.server().getPlayerList().getPlayer(member);
+		if (leaver != null) {
+			Txt.send(leaver, told + " What you researched together stays yours. The rest goes back to what you earned yourself"
+				+ (kept.isEmpty() ? "." : ": &f" + kept + "&7."));
+		}
+		if (rest.isEmpty()) {
+			return;
+		}
+		String went = Pool.changes(restBefore, Pool.snapshot(rest.getFirst()));
+		String text = toldTeam + (went.isEmpty() ? "." : ". What they earned went with them: &f" + went + "&7.");
+		for (UUID id : rest) {
+			ServerPlayer online = Tasks.server().getPlayerList().getPlayer(id);
+			if (online != null) {
+				Txt.send(online, text);
+			}
+		}
 	}
 
 	/** Takes a member out. The longest standing member leads if the leader went, and a team of one is no team. */
@@ -475,12 +488,12 @@ public final class Teams {
 			boolean leads = team != null && team.leader.equals(player.getUUID());
 			Icon about = Icon.of(Items.SHIELD).name("&b" + (team == null ? "Team" : label(team))).lore(
 				"&7Members cannot hurt one another.",
-				"&7Each gets &f" + Math.round(XP_SHARE * 100) + "% &7of the skill XP the",
-				"&7others earn while both are online.",
+				"&7Skills, bestiary, collections, chips",
+				"&7and Store finds are added up.",
 				"&7Research is one tree for all of you.",
 				"",
 				team == null ? "&8You are not in a team." : "&7Research costs &f+" + Math.round((costFactor(size) - 1) * 100) + "% &7with " + size + " of you.",
-				"&8Leaving keeps what you researched.");
+				"&8Leaving keeps what you researched", "&8and what you earned yourself.");
 			if (leads) {
 				set(4, about.lore("", "&eClick to rename the team"), () -> TextInput.ask(player, "&8Team name", label(team), text -> {
 					rename(player, text);

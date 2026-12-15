@@ -5,6 +5,7 @@ import com.civilcraft.core.Tasks;
 import com.civilcraft.core.config.Config;
 import com.civilcraft.core.gui.Icon;
 import com.civilcraft.core.gui.MainMenu;
+import com.civilcraft.core.player.Pool;
 import com.civilcraft.core.player.ProfileKey;
 import com.civilcraft.core.player.Profiles;
 import com.civilcraft.core.text.Txt;
@@ -94,6 +95,7 @@ public final class Mastery {
 	}
 
 	public static void init() {
+		Pool.track("Weapon mastery XP", player -> Pool.sum(player, DATA, data -> Math.round(data.types.values().stream().mapToDouble(record -> record.xp).sum())));
 		DamageEvents.BEFORE_HIT.register(Mastery::beforeHit);
 		DamageEvents.AFTER_HIT.register(Mastery::afterHit);
 		DamageEvents.MOB_KILLED.register(Mastery::killed);
@@ -128,7 +130,7 @@ public final class Mastery {
 	}
 
 	public static double xp(ServerPlayer player, WeaponType type) {
-		return Profiles.of(player).get(DATA).peek(type).xp;
+		return Pool.sumDouble(player.getUUID(), member -> Profiles.of(member).get(DATA).peek(type).xp);
 	}
 
 	public static int level(ServerPlayer player, WeaponType type) {
@@ -281,14 +283,14 @@ public final class Mastery {
 		if (xp <= 0 && damage <= 0) {
 			return;
 		}
+		int before = level(player, type);
 		MasteryData.Record record = Profiles.of(player).get(DATA).of(type);
-		int before = MasteryCurve.levelFor(record.xp);
 		record.xp += xp;
 		record.damage += damage;
 		Profiles.of(player).markDirty();
-		int after = MasteryCurve.levelFor(record.xp);
+		int after = level(player, type);
 		if (after > before) {
-			PlayerStats.invalidate(player);
+			Pool.changed(Pool.members(player.getUUID()));
 			Txt.send(player, "&7Your chip has a better handling record for the &f" + type.displayName + "&7: level &f" + after + "&7.");
 			Txt.actionBar(player, "&6" + type.displayName + " mastery &f" + after);
 			Sfx.playTo(player, SoundEvents.PLAYER_LEVELUP, 0.6f, 1.4f);

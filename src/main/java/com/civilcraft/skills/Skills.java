@@ -2,7 +2,9 @@ package com.civilcraft.skills;
 
 import com.civilcraft.core.config.Config;
 import com.civilcraft.core.gui.Icon;
+import com.civilcraft.core.Tasks;
 import com.civilcraft.core.gui.MainMenu;
+import com.civilcraft.core.player.Pool;
 import com.civilcraft.core.player.ProfileKey;
 import com.civilcraft.core.player.Profiles;
 import com.civilcraft.items.Gates;
@@ -63,6 +65,8 @@ public final class Skills {
 
 	public static void init() {
 		PlayerStats.addSource(SkillStats::contribute);
+		Pool.onChange(Skills::forget);
+		Pool.track("Skill levels", player -> data(player).totalLevels());
 		SkillFeedback.init();
 		Perks.init();
 		SkillAbility.init();
@@ -73,7 +77,29 @@ public final class Skills {
 	}
 
 	static SkillData data(ServerPlayer player) {
-		return Profiles.of(player).get(DATA);
+		return data(player.getUUID());
+	}
+
+	/** The player's saved XP with their teammates' added in for levels; gains still go to the player alone. */
+	static SkillData data(UUID player) {
+		SkillData data = Profiles.of(player).get(DATA);
+		data.share(skill -> {
+			double total = 0;
+			for (UUID mate : Pool.mates(player)) {
+				total += Profiles.of(mate).get(DATA).own(skill);
+			}
+			return total;
+		});
+		return data;
+	}
+
+	/** After a teammate's gain or a team change: levels are worked out again and stats follow. */
+	private static void forget(UUID player) {
+		Profiles.of(player).get(DATA).forget();
+		ServerPlayer online = Tasks.server().getPlayerList().getPlayer(player);
+		if (online != null) {
+			PlayerStats.invalidate(online);
+		}
 	}
 
 	public static int level(ServerPlayer player, Skill skill) {
@@ -82,7 +108,7 @@ public final class Skills {
 
 	/** Works for offline players too. */
 	public static int level(UUID player, Skill skill) {
-		return Profiles.of(player).get(DATA).level(skill);
+		return data(player).level(skill);
 	}
 
 	public static double xp(ServerPlayer player, Skill skill) {
@@ -131,6 +157,7 @@ public final class Skills {
 		int before = data.addXp(skill, amount);
 		Profiles.of(player).markDirty();
 		int after = data.level(skill);
+		Pool.mates(player.getUUID()).forEach(Skills::forget);
 		SkillFeedback.gained(player, skill, amount);
 		if (after > before) {
 			PlayerStats.invalidate(player);
