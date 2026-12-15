@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "ingredients": [
+    "civilcraft:pure_amberjack",
+    "civilcraft:pure_thornlight"
+  ],
+  "result": {
+    "id": "civilcraft:twin_leaf",
+    "count": 1
+  },
+  "show_notification": false
+}

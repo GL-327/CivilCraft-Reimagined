@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:wheat",
+    "civilcraft:raw_hearthclay"
+  ],
+  "result": {
+    "id": "civilcraft:doorstep_loaf",
+    "count": 2
+  },
+  "show_notification": false
+}

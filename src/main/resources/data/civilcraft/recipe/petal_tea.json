@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:pink_petals",
+    "minecraft:glass_bottle",
+    "civilcraft:raw_lilacite"
+  ],
+  "result": {
+    "id": "civilcraft:petal_tea",
+    "count": 2
+  },
+  "show_notification": false
+}

@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "ingredients": [
+    "civilcraft:pure_rootiron",
+    "civilcraft:pure_thornlight"
+  ],
+  "result": {
+    "id": "civilcraft:spilling_pouch",
+    "count": 1
+  },
+  "show_notification": false
+}

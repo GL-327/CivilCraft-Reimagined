@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:brown_mushroom",
+    "minecraft:bowl",
+    "civilcraft:raw_threadiron"
+  ],
+  "result": {
+    "id": "civilcraft:spool_soup",
+    "count": 2
+  },
+  "show_notification": false
+}

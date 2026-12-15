@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "civilcraft:pure_blossomgold",
+    "civilcraft:pure_morninglass",
+    "civilcraft:pure_dewstone"
+  ],
+  "result": {
+    "id": "civilcraft:good_afternoon",
+    "count": 1
+  },
+  "show_notification": false
+}

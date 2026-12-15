@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "ABA",
+    "AAA",
+    "ACD"
+  ],
+  "key": {
+    "A": "civilcraft:pure_sapstone",
+    "B": "civilcraft:pure_rootiron",
+    "C": "civilcraft:double_acorn",
+    "D": "civilcraft:pure_amberjack"
+  },
+  "result": {
+    "id": "civilcraft:second_growth_chestplate",
+    "count": 1
+  },
+  "show_notification": false
+}

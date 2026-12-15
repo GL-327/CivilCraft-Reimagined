@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:apple",
+    "minecraft:sugar",
+    "civilcraft:raw_sapstone"
+  ],
+  "result": {
+    "id": "civilcraft:windfall_pie",
+    "count": 2
+  },
+  "show_notification": false
+}

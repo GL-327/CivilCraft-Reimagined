@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "AB",
+    "AC",
+    " C"
+  ],
+  "key": {
+    "A": "civilcraft:pure_lilacite",
+    "B": "civilcraft:pure_blossomgold",
+    "C": "minecraft:stick"
+  },
+  "result": {
+    "id": "civilcraft:pruning_axe",
+    "count": 1
+  },
+  "show_notification": false
+}

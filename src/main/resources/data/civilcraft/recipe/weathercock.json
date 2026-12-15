@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "civilcraft:pure_heatglass",
+    "civilcraft:pure_thaw",
+    "civilcraft:almanac_leaf"
+  ],
+  "result": {
+    "id": "civilcraft:weathercock",
+    "count": 1
+  },
+  "show_notification": false
+}

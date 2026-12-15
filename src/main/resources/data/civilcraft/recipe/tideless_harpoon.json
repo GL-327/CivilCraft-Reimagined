@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    " AB",
+    "CD ",
+    "E  "
+  ],
+  "key": {
+    "A": "civilcraft:pure_pearlslate",
+    "B": "civilcraft:pure_hullrust",
+    "C": "civilcraft:pure_deepblue",
+    "D": "civilcraft:tideless_earbone",
+    "E": "minecraft:stick"
+  },
+  "result": {
+    "id": "civilcraft:tideless_harpoon",
+    "count": 1
+  },
+  "show_notification": false
+}

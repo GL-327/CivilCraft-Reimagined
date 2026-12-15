@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "civilcraft:raw_roofslate",
+    "civilcraft:raw_roofslate",
+    "civilcraft:raw_roofslate",
+    "civilcraft:raw_roofslate"
+  ],
+  "result": {
+    "id": "civilcraft:pure_roofslate",
+    "count": 1
+  },
+  "show_notification": false
+}

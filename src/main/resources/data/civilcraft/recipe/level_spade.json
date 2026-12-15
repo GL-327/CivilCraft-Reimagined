@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "ABB",
+    " C ",
+    " C "
+  ],
+  "key": {
+    "A": "civilcraft:pure_plumbite",
+    "B": "civilcraft:pure_stepstone",
+    "C": "minecraft:stick"
+  },
+  "result": {
+    "id": "civilcraft:level_spade",
+    "count": 1
+  },
+  "show_notification": false
+}

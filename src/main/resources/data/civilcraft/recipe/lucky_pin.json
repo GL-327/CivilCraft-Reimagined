@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "ingredients": [
+    "civilcraft:pure_patchstone",
+    "civilcraft:pure_frayed_gold"
+  ],
+  "result": {
+    "id": "civilcraft:lucky_pin",
+    "count": 1
+  },
+  "show_notification": false
+}

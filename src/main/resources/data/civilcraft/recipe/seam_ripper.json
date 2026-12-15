@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "ABC",
+    " D "
+  ],
+  "key": {
+    "A": "civilcraft:pure_patchstone",
+    "B": "civilcraft:pure_threadiron",
+    "C": "civilcraft:pure_needlelight",
+    "D": "minecraft:stick"
+  },
+  "result": {
+    "id": "civilcraft:seam_ripper",
+    "count": 1
+  },
+  "show_notification": false
+}

@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "civilcraft:raw_sapstone",
+    "civilcraft:raw_sapstone",
+    "civilcraft:raw_sapstone",
+    "civilcraft:raw_sapstone"
+  ],
+  "result": {
+    "id": "civilcraft:pure_sapstone",
+    "count": 1
+  },
+  "show_notification": false
+}

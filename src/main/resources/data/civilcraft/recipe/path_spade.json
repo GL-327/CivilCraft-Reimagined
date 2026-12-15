@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "ABB",
+    " C ",
+    " C "
+  ],
+  "key": {
+    "A": "civilcraft:pure_doorbrass",
+    "B": "civilcraft:pure_hearthclay",
+    "C": "minecraft:stick"
+  },
+  "result": {
+    "id": "civilcraft:path_spade",
+    "count": 1
+  },
+  "show_notification": false
+}

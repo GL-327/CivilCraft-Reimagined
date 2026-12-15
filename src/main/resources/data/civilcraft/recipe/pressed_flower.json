@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "ingredients": [
+    "civilcraft:pure_heatglass",
+    "civilcraft:pure_thaw"
+  ],
+  "result": {
+    "id": "civilcraft:pressed_flower",
+    "count": 1
+  },
+  "show_notification": false
+}

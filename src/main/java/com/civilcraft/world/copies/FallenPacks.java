@@ -114,7 +114,11 @@ public final class FallenPacks {
 		pack.name = player.getGameProfile().name();
 		pack.copy = copy.number;
 		BlockPos spot = Landing.around(level, player.blockPosition(), 12, pos -> true);
-		Vec3 at = spot == null ? player.position().with(net.minecraft.core.Direction.Axis.Y, Math.max(player.getY(), level.getMinY() + 4)) : Vec3.atBottomCenterOf(spot);
+		if (spot == null) {
+			// Over a drop with no bottom the pack would be out of reach for good, so it lands on the nearest ground, or by the tunnel when there is none.
+			spot = Landing.near(level, player.getBlockX(), player.getBlockZ(), 48, pos -> true);
+		}
+		Vec3 at = Vec3.atBottomCenterOf(spot != null ? spot : CopyWorlds.stand(level, CopyWorlds.sites(copy).arrival().offset(0, 0, 4)));
 		pack.x = at.x;
 		pack.y = at.y;
 		pack.z = at.z;

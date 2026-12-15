@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "AB",
+    " C",
+    " C"
+  ],
+  "key": {
+    "A": "civilcraft:pure_brinestone",
+    "B": "civilcraft:pure_hullrust",
+    "C": "minecraft:stick"
+  },
+  "result": {
+    "id": "civilcraft:kelp_rake",
+    "count": 1
+  },
+  "show_notification": false
+}

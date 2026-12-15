@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "civilcraft:pure_doorbrass",
+    "civilcraft:pure_bellmetal",
+    "civilcraft:cracked_clapper"
+  ],
+  "result": {
+    "id": "civilcraft:borrowed_name",
+    "count": 1
+  },
+  "show_notification": false
+}

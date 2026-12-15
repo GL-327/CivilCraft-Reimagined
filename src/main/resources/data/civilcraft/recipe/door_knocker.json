@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "ingredients": [
+    "civilcraft:pure_roofslate",
+    "civilcraft:pure_bellmetal"
+  ],
+  "result": {
+    "id": "civilcraft:door_knocker",
+    "count": 1
+  },
+  "show_notification": false
+}

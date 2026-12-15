@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "AAA",
+    "ABC"
+  ],
+  "key": {
+    "A": "civilcraft:pure_brinestone",
+    "B": "civilcraft:pure_hullrust",
+    "C": "civilcraft:pure_pearlslate"
+  },
+  "result": {
+    "id": "civilcraft:diving_dress_helmet",
+    "count": 1
+  },
+  "show_notification": false
+}

@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    " AB",
+    "C D",
+    " AE"
+  ],
+  "key": {
+    "A": "civilcraft:pure_lilacite",
+    "B": "civilcraft:pure_dewstone",
+    "C": "civilcraft:pure_blossomgold",
+    "D": "minecraft:string",
+    "E": "minecraft:stick"
+  },
+  "result": {
+    "id": "civilcraft:petalfall",
+    "count": 1
+  },
+  "show_notification": false
+}

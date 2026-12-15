@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "civilcraft:raw_cubic_tin",
+    "civilcraft:raw_cubic_tin",
+    "civilcraft:raw_cubic_tin",
+    "civilcraft:raw_cubic_tin"
+  ],
+  "result": {
+    "id": "civilcraft:pure_cubic_tin",
+    "count": 1
+  },
+  "show_notification": false
+}

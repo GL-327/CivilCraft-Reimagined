@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "AB",
+    " C",
+    " C"
+  ],
+  "key": {
+    "A": "civilcraft:pure_lilacite",
+    "B": "civilcraft:pure_blossomgold",
+    "C": "minecraft:stick"
+  },
+  "result": {
+    "id": "civilcraft:row_maker",
+    "count": 1
+  },
+  "show_notification": false
+}

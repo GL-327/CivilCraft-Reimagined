@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    " AB",
+    "C D",
+    " AE"
+  ],
+  "key": {
+    "A": "civilcraft:pure_hearthclay",
+    "B": "civilcraft:pure_roofslate",
+    "C": "civilcraft:pure_doorbrass",
+    "D": "minecraft:string",
+    "E": "minecraft:stick"
+  },
+  "result": {
+    "id": "civilcraft:same_again",
+    "count": 1
+  },
+  "show_notification": false
+}

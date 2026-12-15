@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    " A ",
+    "BAC",
+    " D "
+  ],
+  "key": {
+    "A": "civilcraft:pure_brinestone",
+    "B": "civilcraft:pure_hullrust",
+    "C": "civilcraft:pure_pearlslate",
+    "D": "minecraft:stick"
+  },
+  "result": {
+    "id": "civilcraft:last_watch_cutlass",
+    "count": 1
+  },
+  "show_notification": false
+}

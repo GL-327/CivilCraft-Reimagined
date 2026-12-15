@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "AB",
+    "CD",
+    " E"
+  ],
+  "key": {
+    "A": "civilcraft:pure_rootiron",
+    "B": "civilcraft:pure_amberjack",
+    "C": "civilcraft:double_acorn",
+    "D": "civilcraft:pure_thornlight",
+    "E": "minecraft:stick"
+  },
+  "result": {
+    "id": "civilcraft:clearing_axe",
+    "count": 1
+  },
+  "show_notification": false
+}

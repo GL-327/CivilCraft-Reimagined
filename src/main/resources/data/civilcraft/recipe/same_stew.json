@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:carrot",
+    "minecraft:bowl",
+    "civilcraft:raw_hearthclay"
+  ],
+  "result": {
+    "id": "civilcraft:same_stew",
+    "count": 2
+  },
+  "show_notification": false
+}

@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:wheat",
+    "civilcraft:raw_threadiron"
+  ],
+  "result": {
+    "id": "civilcraft:pin_money_bun",
+    "count": 2
+  },
+  "show_notification": false
+}

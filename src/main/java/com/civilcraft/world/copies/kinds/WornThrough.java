@@ -20,6 +20,7 @@ import com.civilcraft.world.copies.Blk;
 import com.civilcraft.world.copies.Copy;
 import com.civilcraft.world.copies.CopyBoss;
 import com.civilcraft.world.copies.Kit;
+import com.civilcraft.world.protect.Protection;
 import com.civilcraft.world.copies.land.Column;
 import com.civilcraft.world.copies.land.Dresser;
 import com.civilcraft.world.copies.land.Echo;
@@ -489,7 +490,7 @@ public final class WornThrough extends Copy {
 				int steps = (int) Math.ceil(from.distanceTo(to) * 2);
 				for (int i = 0; i <= steps; i++) {
 					BlockPos at = BlockPos.containing(from.lerp(to, i / (double) Math.max(1, steps)));
-					if (level.getBlockState(at).isAir() && !laid.contains(at)) {
+					if (level.getBlockState(at).isAir() && !laid.contains(at) && Protection.allow(player, Protection.Action.PLACE, at)) {
 						level.setBlockAndUpdate(at, stitch);
 						laid.add(at);
 					}

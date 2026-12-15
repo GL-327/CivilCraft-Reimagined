@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    " A ",
+    "BAC",
+    " D "
+  ],
+  "key": {
+    "A": "civilcraft:pure_heatglass",
+    "B": "civilcraft:pure_leaf_copper",
+    "C": "civilcraft:pure_thaw",
+    "D": "civilcraft:almanac_leaf"
+  },
+  "result": {
+    "id": "civilcraft:equinox",
+    "count": 1
+  },
+  "show_notification": false
+}

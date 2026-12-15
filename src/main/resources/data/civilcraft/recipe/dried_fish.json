@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:cod",
+    "minecraft:dried_kelp",
+    "civilcraft:raw_brinestone"
+  ],
+  "result": {
+    "id": "civilcraft:dried_fish",
+    "count": 2
+  },
+  "show_notification": false
+}

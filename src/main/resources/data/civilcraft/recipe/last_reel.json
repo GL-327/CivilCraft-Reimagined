@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "civilcraft:pure_patchstone",
+    "civilcraft:pure_frayed_gold",
+    "civilcraft:pattern_piece"
+  ],
+  "result": {
+    "id": "civilcraft:last_reel",
+    "count": 1
+  },
+  "show_notification": false
+}

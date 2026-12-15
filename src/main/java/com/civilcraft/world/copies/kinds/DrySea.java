@@ -316,7 +316,7 @@ public final class DrySea extends Copy {
 			}).make();
 
 		kit.gear("tideless_harpoon", "Tideless Harpoon", ItemKind.SPEAR, true, "Barbed for something that swims in air.",
-			List.of(Kit.click("Haul In", 55, 7, "Throws a line to the enemy you look at, up to twenty blocks off, and hauls it to your feet. What cannot be moved hauls you to it.", player -> {
+			List.of(Kit.click("Haul In", 55, 7, "Throws a line at the enemy you look at from up to twenty blocks off. It is hauled to your feet. What cannot be moved hauls you to it.", player -> {
 				LivingEntity target = Gear.aimedEnemy(player, 20);
 				if (target == null) {
 					return;

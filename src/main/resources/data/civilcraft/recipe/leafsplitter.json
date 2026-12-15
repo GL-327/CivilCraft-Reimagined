@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "AB",
+    "AC",
+    " C"
+  ],
+  "key": {
+    "A": "civilcraft:pure_hailstone",
+    "B": "civilcraft:pure_heatglass",
+    "C": "minecraft:stick"
+  },
+  "result": {
+    "id": "civilcraft:leafsplitter",
+    "count": 1
+  },
+  "show_notification": false
+}

@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "civilcraft:pure_hullrust",
+    "civilcraft:pure_deepblue",
+    "civilcraft:tideless_earbone"
+  ],
+  "result": {
+    "id": "civilcraft:listening_shell",
+    "count": 1
+  },
+  "show_notification": false
+}

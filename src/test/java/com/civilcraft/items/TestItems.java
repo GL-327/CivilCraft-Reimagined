@@ -6,7 +6,12 @@ import java.util.List;
 import java.util.stream.Stream;
 import net.minecraft.SharedConstants;
 import net.minecraft.core.component.DataComponentInitializers;
+import com.civilcraft.core.Ids;
+import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.data.registries.VanillaRegistries;
 import net.minecraft.server.Bootstrap;
 import net.minecraft.world.item.BlockItem;
@@ -34,6 +39,8 @@ public final class TestItems {
 		booted = true;
 	}
 
+	private static final List<Item> SPARE = new java.util.ArrayList<>();
+
 	/** Empties every registry of this package. Items declared afterwards get a fresh one of those as their real item. */
 	public static void reset() {
 		CustomItems.reset();
@@ -57,8 +64,22 @@ public final class TestItems {
 		List<Item> rest = BuiltInRegistries.ITEM.stream()
 			.filter(item -> item.getDefaultMaxStackSize() != 64 && item != Items.AIR)
 			.toList();
-		standIns = Stream.concat(Stream.concat(flat.stream(), blocks.stream()), rest.stream()).iterator();
-		CustomItems.factory = def -> standIns.next();
+		// The spares are in the registry too once they are made, and one must not be lent out twice.
+		standIns = Stream.concat(Stream.concat(flat.stream(), blocks.stream()), rest.stream()).filter(item -> !SPARE.contains(item)).iterator();
+		int[] made = {0};
+		CustomItems.factory = def -> standIns.hasNext() ? standIns.next() : spare(made[0]++);
+	}
+
+	/** Plain items made for tests once there are more custom items than the game has items to lend. Each is made once and kept. */
+	private static Item spare(int index) {
+		while (SPARE.size() <= index) {
+			Identifier id = Ids.of("test_stand_in_" + SPARE.size());
+			Item item = Registry.register(BuiltInRegistries.ITEM, id, new Item(new Item.Properties().setId(ResourceKey.create(Registries.ITEM, id))));
+			// Made after the game bound everything else its components, so it borrows those of something plain.
+			item.builtInRegistryHolder().bindComponents(Items.FLINT.components());
+			SPARE.add(item);
+		}
+		return SPARE.get(index);
 	}
 
 	public static ItemStack stack(String id) {

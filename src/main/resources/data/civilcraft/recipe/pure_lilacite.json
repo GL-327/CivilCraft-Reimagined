@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "civilcraft:raw_lilacite",
+    "civilcraft:raw_lilacite",
+    "civilcraft:raw_lilacite",
+    "civilcraft:raw_lilacite"
+  ],
+  "result": {
+    "id": "civilcraft:pure_lilacite",
+    "count": 1
+  },
+  "show_notification": false
+}

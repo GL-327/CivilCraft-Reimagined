@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "civilcraft:pure_rootiron",
+    "civilcraft:pure_thornlight",
+    "civilcraft:double_acorn"
+  ],
+  "result": {
+    "id": "civilcraft:second_sapling",
+    "count": 1
+  },
+  "show_notification": false
+}

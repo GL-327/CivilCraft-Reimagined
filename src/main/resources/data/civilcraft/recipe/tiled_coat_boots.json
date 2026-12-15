@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "ABA",
+    "ACA"
+  ],
+  "key": {
+    "A": "civilcraft:pure_hearthclay",
+    "B": "civilcraft:pure_doorbrass",
+    "C": "civilcraft:pure_roofslate"
+  },
+  "result": {
+    "id": "civilcraft:tiled_coat_boots",
+    "count": 1
+  },
+  "show_notification": false
+}

@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "ABC",
+    " D ",
+    " D "
+  ],
+  "key": {
+    "A": "civilcraft:pure_patchstone",
+    "B": "civilcraft:pure_threadiron",
+    "C": "civilcraft:pure_needlelight",
+    "D": "minecraft:stick"
+  },
+  "result": {
+    "id": "civilcraft:thimble_mace",
+    "count": 1
+  },
+  "show_notification": false
+}

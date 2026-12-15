@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:glass_bottle",
+    "minecraft:honeycomb",
+    "civilcraft:raw_sapstone"
+  ],
+  "result": {
+    "id": "civilcraft:sap_tea",
+    "count": 2
+  },
+  "show_notification": false
+}

@@ -486,7 +486,7 @@ public final class VillageAgain extends Copy {
 				}
 			})), DAMAGE, 200, STRENGTH, 88, CRIT_DAMAGE, 48);
 		kit.gear("same_again", "Same Again", ItemKind.BOW, false, "Whatever you hit, there is another one just like it somewhere near.",
-			List.of(Kit.onHit("Same Again", 0.3, "The arrow finds another one just like what it hit, within twelve blocks, and hits that as well.", (player, target) -> {
+			List.of(Kit.onHit("Same Again", 0.3, "The arrow finds another one just like what it hit within twelve blocks. It hits that as well.", (player, target) -> {
 				LivingEntity twin = Gear.nearby(player.level(), target.position(), 12, Gear.enemies(player)).stream()
 					.filter(each -> each != target && each.getType() == target.getType()).min(java.util.Comparator.comparingDouble(each -> each.distanceToSqr(target))).orElse(null);
 				if (twin != null) {

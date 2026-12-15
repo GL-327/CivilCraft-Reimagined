@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    " AB",
+    "CD ",
+    "D  "
+  ],
+  "key": {
+    "A": "civilcraft:pure_doorbrass",
+    "B": "civilcraft:pure_hearthclay",
+    "C": "civilcraft:pure_roofslate",
+    "D": "minecraft:stick"
+  },
+  "result": {
+    "id": "civilcraft:lamp_pole",
+    "count": 1
+  },
+  "show_notification": false
+}

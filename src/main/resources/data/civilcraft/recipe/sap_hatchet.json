@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "AB",
+    "AC",
+    " C"
+  ],
+  "key": {
+    "A": "civilcraft:pure_sapstone",
+    "B": "civilcraft:pure_rootiron",
+    "C": "minecraft:stick"
+  },
+  "result": {
+    "id": "civilcraft:sap_hatchet",
+    "count": 1
+  },
+  "show_notification": false
+}

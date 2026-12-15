@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "ingredients": [
+    "civilcraft:pure_doorbrass",
+    "civilcraft:pure_bellmetal"
+  ],
+  "result": {
+    "id": "civilcraft:party_wall",
+    "count": 1
+  },
+  "show_notification": false
+}

@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "civilcraft:raw_morninglass",
+    "civilcraft:raw_morninglass",
+    "civilcraft:raw_morninglass",
+    "civilcraft:raw_morninglass"
+  ],
+  "result": {
+    "id": "civilcraft:pure_morninglass",
+    "count": 1
+  },
+  "show_notification": false
+}

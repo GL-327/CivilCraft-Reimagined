@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "ABB",
+    "BCB",
+    "DB "
+  ],
+  "key": {
+    "A": "civilcraft:pure_leaf_copper",
+    "B": "civilcraft:pure_hailstone",
+    "C": "civilcraft:pure_heatglass",
+    "D": "minecraft:stick"
+  },
+  "result": {
+    "id": "civilcraft:weathervane",
+    "count": 1
+  },
+  "show_notification": false
+}

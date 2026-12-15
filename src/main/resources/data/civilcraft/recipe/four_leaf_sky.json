@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "ingredients": [
+    "civilcraft:pure_dewstone",
+    "civilcraft:pure_morninglass"
+  ],
+  "result": {
+    "id": "civilcraft:four_leaf_sky",
+    "count": 1
+  },
+  "show_notification": false
+}

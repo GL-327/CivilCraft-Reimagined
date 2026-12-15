@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "ABC",
+    " D ",
+    " D "
+  ],
+  "key": {
+    "A": "civilcraft:pure_plumbite",
+    "B": "civilcraft:pure_stepstone",
+    "C": "civilcraft:pure_cubic_tin",
+    "D": "minecraft:stick"
+  },
+  "result": {
+    "id": "civilcraft:tamping_maul",
+    "count": 1
+  },
+  "show_notification": false
+}

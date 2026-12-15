@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    " AB",
+    "C D",
+    " AE"
+  ],
+  "key": {
+    "A": "civilcraft:pure_hailstone",
+    "B": "civilcraft:pure_leaf_copper",
+    "C": "civilcraft:pure_heatglass",
+    "D": "minecraft:string",
+    "E": "minecraft:stick"
+  },
+  "result": {
+    "id": "civilcraft:turning_bow",
+    "count": 1
+  },
+  "show_notification": false
+}

@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:bread",
+    "minecraft:honey_bottle",
+    "civilcraft:raw_lilacite"
+  ],
+  "result": {
+    "id": "civilcraft:honey_toast",
+    "count": 2
+  },
+  "show_notification": false
+}

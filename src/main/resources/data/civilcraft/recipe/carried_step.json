@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "civilcraft:pure_plumbite",
+    "civilcraft:pure_level_salt",
+    "civilcraft:plumb_weight"
+  ],
+  "result": {
+    "id": "civilcraft:carried_step",
+    "count": 1
+  },
+  "show_notification": false
+}
