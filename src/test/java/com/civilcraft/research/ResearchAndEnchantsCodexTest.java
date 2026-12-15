@@ -206,9 +206,10 @@ class ResearchAndEnchantsCodexTest {
 
 	@Test
 	void theTreePageHasRoomForEveryBranchAndEveryNode() {
-		assertTrue(ResearchBranch.values().length <= ResearchMenu.LANES, "a branch has no rail on the tree page");
+		assertTrue(ResearchBranch.values().length - 1 <= ResearchMenu.DOORS, "a branch has no door on the front page");
+		assertTrue(ResearchTree.byBranch(ResearchBranch.TRUNK).size() <= ResearchMenu.TRUNK_ROOM, "the trunk has nodes the front page cannot show");
 		for (ResearchBranch branch : ResearchBranch.values()) {
-			assertTrue(ResearchTree.byBranch(branch).size() <= ResearchMenu.ROOM, branch + " has nodes the tree page cannot show");
+			assertTrue(ResearchTree.byBranch(branch).size() <= ResearchMenu.ROOM, branch + " has nodes its page cannot show");
 		}
 	}
 }

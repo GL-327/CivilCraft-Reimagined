@@ -568,30 +568,154 @@ def row_y(row):
     return 17 + 18 * row + (14 if row >= 6 else 0) + (4 if row == 9 else 0)
 
 
-def rail(image, y, colour):
-    """One branch of the research tree: its tab, then one long track for its nodes, so a branch can grow without new art."""
-    tab(image, 7, y, colour, '')
-    left, right = 7 + 18, 7 + 18 * 9 - 1
-    rect(image, left, y, right, y + 17, mix(WELL, colour, 0.16))
-    rect(image, left, y, right, y, WELL_DARK)
-    rect(image, left, y, left, y + 17, WELL_DARK)
-    rect(image, left, y + 17, right, y + 17, WELL_LIGHT)
-    rect(image, right, y, right, y + 17, WELL_LIGHT)
-    # The line the nodes sit on, faint enough to sit behind an icon.
-    rect(image, left + 3, y + 8, right - 3, y + 9, mix(WELL, colour, 0.34))
+# The track a research path runs along: dim in the art, and lit by an icon laid over it once the node before is done.
+TRACK = (74, 80, 98, 255)
+TRACK_LIT = (110, 214, 96, 255)
+# The top and bottom line of every row of the whole window, where a track going down is broken.
+EDGES = set()
+# How many nodes a branch page has room for, three to a row on four rows, and the glyph of the page for each count.
+PATH_ROOM = 12
+PATH_GLYPH = 0xE930
+
+
+def cell(column, row):
+    """The top left corner of a cell of the whole window, the same 18 by 18 square a well fills."""
+    return 7 + 18 * column, row_y(row)
+
+
+def centre(column, row):
+    x, y = cell(column, row)
+    return x + 9, y + 9
+
+
+def track(image, a, b, colour=TRACK):
+    """The track from the middle of one cell to the middle of another, four wide, straight across or straight down.
+
+    The game draws an item no bigger than 16, so a lit piece stops short of the edges of its cell. The track is broken at
+    every cell edge in the same way, so dim and lit track look alike: lengths of 16 with a gap between."""
+    (x0, y0), (x1, y1) = centre(*a), centre(*b)
+    left, top, right, bottom = min(x0, x1) - 2, min(y0, y1) - 2, max(x0, x1) + 1, max(y0, y1) + 1
+    for y in range(top, bottom + 1):
+        for x in range(left, right + 1):
+            across = y0 == y1 and (x - 7) % 18 in (0, 17)
+            down = x0 == x1 and y in EDGES
+            image.putpixel((x, y), BODY if across or down else colour)
+
+
+def piece(sides):
+    """A lit stretch of track as an icon, from the middle of its slot out to the sides named: l, r, u, d."""
+    image = Image.new('RGBA', (16, 16), CLEAR)
+    spans = {'l': (0, 6, 9, 9), 'r': (6, 6, 15, 9), 'u': (6, 0, 9, 9), 'd': (6, 6, 9, 15)}
+    for side in sides:
+        x0, y0, x1, y1 = spans[side]
+        rect(image, x0, y0, x1, y1, TRACK_LIT)
+    # A lit edge along the top and a dark one along the bottom, as the panel is lit.
+    for x in range(16):
+        for y in range(16):
+            if image.getpixel((x, y))[3] and (y == 0 or not image.getpixel((x, y - 1))[3]):
+                image.putpixel((x, y), shade(TRACK_LIT, 1.2))
+            elif image.getpixel((x, y))[3] and (y == 15 or not image.getpixel((x, y + 1))[3]):
+                image.putpixel((x, y), shade(TRACK_LIT, 0.7))
+    return image
+
+
+PIECES = {'path_h': 'lr', 'path_v': 'ud', 'path_rd': 'rd', 'path_lrd': 'lrd', 'path_ul': 'ul'}
+
+
+for _row in range(10):
+    EDGES.update((row_y(_row), row_y(_row) + 17))
+
+
+def path_cell(index):
+    """Where node index of a branch sits: three to a row, the rows read left to right, then right to left, on rows 1, 3, 5 and 7."""
+    lap, step = divmod(index, 3)
+    return (2 + 3 * step if lap % 2 == 0 else 8 - 3 * step), 1 + 2 * lap
+
+
+def whole(lower=True):
+    """A whole-window page: the frame, the bar that swallows the word "Inventory" and the hotbar row as a tool bar."""
+    image = frame(222)
+    label_bar(image, 17 + 18 * 6)
+    rect(image, 4, 17 + 18 * 6 + 13, WIDTH - 5, 17 + 18 * 6 + 13, EDGE_DARK)
+    for column in range(9):
+        well(image, *cell(column, 9), BAR)
+    return image
 
 
 def research():
-    """The research tree fills the whole window: a rail for each branch, read left to right, then the tools and a bar."""
-    image = frame(222)
-    for row, colour in enumerate(RAILS):
-        rail(image, row_y(row), colour)
-    label_bar(image, 17 + 18 * 6)
-    rect(image, 4, 17 + 18 * 6 + 13, WIDTH - 5, 17 + 18 * 6 + 13, EDGE_DARK)
+    """The front page of the research tree: the trunk along the top, a line down from its last node to the door of every branch, then the tools."""
+    image = whole()
+    trunk = RAILS[0]
+    track(image, (0, 1), (8, 1))
+    track(image, (8, 1), (8, 2))
+    track(image, (8, 2), (1, 2))
+    for column in range(1, 8):
+        track(image, (column, 2), (column, 4))
+    tab(image, *cell(0, 1), trunk, '')
+    for column in (2, 4, 6, 8):
+        well(image, *cell(column, 1), mix(WELL, trunk, 0.16))
+    for column, colour in enumerate(RAILS[1:], start=1):
+        tab(image, *cell(column, 4), colour, '')
     for column in range(0, 9, 2):
-        well(image, 7 + 18 * column, row_y(8))
-    for column in range(9):
-        well(image, 7 + 18 * column, row_y(9), BAR)
+        well(image, *cell(column, 8))
+    return image
+
+
+def branch(nodes):
+    """A branch page for a branch of this many nodes: its door on the left of the top row, then its nodes along one winding track."""
+    image = whole()
+    stops = [(0, 1)] + [path_cell(i) for i in range(nodes)]
+    for a, b in zip(stops, stops[1:]):
+        if a[1] != b[1]:
+            # Down a row: straight down from the last node of the row, then along the next.
+            track(image, a, (a[0], b[1]))
+            track(image, (a[0], b[1]), b)
+        else:
+            track(image, a, b)
+    tab(image, *cell(0, 1), PALE, '')
+    for column, row in stops[1:]:
+        well(image, *cell(column, row))
+    for column in (0, 4, 8):
+        well(image, *cell(column, 8))
+    return image
+
+
+def node_page():
+    """One node: where it sits on its branch along the top, what it asks for, the button, then what it opens."""
+    image = whole()
+    track(image, (0, 0), (8, 0))
+    for column in (0, 4, 8):
+        well(image, *cell(column, 0))
+    tab(image, *cell(0, 1), AMBER, 'NEED')
+    for column in range(1, 9):
+        well(image, *cell(column, 1))
+    well(image, *cell(2, 3))
+    x, y = cell(4, 3)
+    ringed(image, (x + 1, y + 1), WELL, AMBER)
+    well(image, *cell(6, 3))
+    tab(image, *cell(0, 4), TEAL, 'MAKE')
+    for row in (4, 5, 6, 7, 8):
+        for column in range(1, 9):
+            well(image, *cell(column, row), mix(WELL, TEAL, 0.12))
+    return image
+
+
+def done_page():
+    """Research complete: a green banner with the node in a gold ring, then everything it opened."""
+    image = whole()
+    green = (110, 214, 96, 255)
+    rect(image, 7, 17, WIDTH - 8, 17 + 18 * 2 - 1, shade(green, 0.32))
+    rect(image, 7, 17, WIDTH - 8, 18, green)
+    text = 'RESEARCH COMPLETE'
+    caption(image, (WIDTH - (4 * len(text) - 1)) // 2 + 1, 23, text, OUTLINE)
+    caption(image, (WIDTH - (4 * len(text) - 1)) // 2, 22, text, mix(green, (255, 255, 255, 255), 0.6))
+    for column in (2, 6):
+        well(image, *cell(column, 2))
+    x, y = cell(4, 2)
+    ringed(image, (x + 1, y + 1), WELL, AMBER)
+    for row in (3, 4, 5, 6, 7, 8):
+        for column in range(9):
+            well(image, *cell(column, row), mix(WELL, green, 0.1))
     return image
 
 
@@ -919,6 +1043,10 @@ def glyphs():
     out.append(('hub', chr(0xE920), hub()))
     out.append(('craft', chr(0xE921), craft()))
     out.append(('research', chr(0xE922), research()))
+    out.append(('research_node', chr(0xE923), node_page()))
+    out.append(('research_done', chr(0xE924), done_page()))
+    for nodes in range(1, PATH_ROOM + 1):
+        out.append((f'research_branch_{nodes}', chr(PATH_GLYPH + nodes), branch(nodes)))
     return out
 
 
@@ -941,7 +1069,7 @@ def sheet(folder, panels, icons):
     page = Image.new('RGBA', (max(wide, 17 * len(icons) + 8) * scale // 2, (230 + 230 + 40) * scale // 2), (60, 62, 70, 255))
     x = 4
     for name, _, image in panels:
-        if name.startswith('panel_') or name in ('hub', 'craft', 'research'):
+        if name.startswith('panel_') or name in ('hub', 'craft', 'research', 'research_node', 'research_done', 'research_branch_7'):
             page.paste(image, (x, 4), image)
             x += image.width + 6
     x = 4
@@ -965,6 +1093,7 @@ def main():
 
     icons = [(name, icon(colour, art)) for name, (colour, art) in sorted(ICON_ART.items())]
     icons.append(('pressed', pressed()))
+    icons += [(name, piece(sides)) for name, sides in PIECES.items()]
     icons.append(('blank', Image.new('RGBA', (16, 16), CLEAR)))
     for name, image in icons:
         write(os.path.join(ICONS, f'{name}.png'), image)

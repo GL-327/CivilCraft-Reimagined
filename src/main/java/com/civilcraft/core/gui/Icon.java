@@ -70,6 +70,12 @@ public final class Icon {
 		return icon;
 	}
 
+	/** No tooltip at all, for a piece of art laid over the panel. */
+	public Icon silent() {
+		silent = true;
+		return this;
+	}
+
 	/** An empty place in a tool bar. The panel draws the bar, so this is blank. */
 	public static Icon filler() {
 		return blank();

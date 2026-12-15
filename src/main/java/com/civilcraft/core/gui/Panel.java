@@ -19,9 +19,20 @@ public final class Panel {
 	public static final char HUB = (char) 0xE920;
 	/** The crafting grid: five rows where only the grid, the result and one button are slots. */
 	public static final char CRAFT = (char) 0xE921;
-	/** The research tree, which fills the whole window: a rail for each branch, a row of tools and a bar. */
+	/** The front page of the research tree, which fills the whole window: the trunk, a door for each branch, a row of tools and a bar. */
 	public static final char RESEARCH = (char) 0xE922;
+	/** One research node over the whole window: where it sits on its branch, what it asks for, its button and what it opens. */
+	public static final char RESEARCH_NODE = (char) 0xE923;
+	/** Research complete over the whole window: a banner, the node and everything it opened. */
+	public static final char RESEARCH_DONE = (char) 0xE924;
+	/** The most nodes a branch page has track for. */
+	public static final int BRANCH_ROOM = 12;
 	private static final int WIDTH = 176;
+
+	/** The branch page drawn for a branch of this many nodes, so its track ends at its last node. */
+	public static char branch(int nodes) {
+		return (char) (0xE930 + Math.clamp(nodes, 1, BRANCH_ROOM));
+	}
 	/** How far in the game starts a window's title. */
 	private static final int TITLE_X = 8;
 	/** Most a heading can hold before it runs off the band at the top of a panel. */

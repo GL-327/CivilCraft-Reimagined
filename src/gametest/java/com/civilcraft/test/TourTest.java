@@ -4,6 +4,11 @@ import com.civilcraft.items.CustomItem;
 import com.civilcraft.items.CustomItems;
 import com.civilcraft.items.ItemKind;
 import com.civilcraft.mobs.MobType;
+import com.civilcraft.research.ResearchBranch;
+import com.civilcraft.research.ResearchMenu;
+import com.civilcraft.research.ResearchNode;
+import com.civilcraft.research.ResearchTree;
+import com.civilcraft.items.FamilyMenu;
 import com.civilcraft.mobs.Mobs;
 import com.civilcraft.world.ore.VoidOre;
 import com.mojang.authlib.GameProfile;
@@ -56,6 +61,7 @@ public class TourTest implements FabricClientGameTest {
 		natural(context, "tour-drift", TourTest::drift);
 		natural(context, "tour-end", TourTest::end);
 		natural(context, "tour-minimap", TourTest::minimap);
+		flat(context, "tour-research", TourTest::research);
 	}
 
 	/** The corner map over real ground: standing still, one block on, and after a longer step with a turn. */
@@ -72,6 +78,63 @@ public class TourTest implements FabricClientGameTest {
 		server.runCommand("execute as @a run minimap size");
 		context.waitTicks(15);
 		context.takeScreenshot("tour-minimap-4-big");
+	}
+
+	/** The research front page, a branch, a node, what a node unlocks and research complete, then the same part way along. */
+	private static void research(ClientGameTestContext context, TestSingleplayerContext world, TestServerContext server) {
+		server.runCommand("gamemode survival @a");
+		context.waitTicks(20);
+		server.runCommand("execute as @a run research");
+		context.waitTicks(15);
+		context.takeScreenshot("tour-research-tree");
+		hoverWhole(context, 2, 0);
+		context.takeScreenshot("tour-research-tree-tip");
+		click(context, 9 * 4 + 2);
+		context.takeScreenshot("tour-research-branch");
+		context.getInput().pressKey(InputConstants.KEY_ESCAPE);
+		context.waitTicks(5);
+		ResearchNode first = ResearchTree.byBranch(ResearchBranch.TRUNK).getFirst();
+		ResearchNode later = ResearchTree.byBranch(ResearchBranch.values()[2]).get(2);
+		server.runOnServer(s -> ResearchMenu.openNode(s.getPlayerList().getPlayers().getFirst(), first));
+		context.waitTicks(15);
+		context.takeScreenshot("tour-research-node");
+		server.runOnServer(s -> ResearchMenu.openNode(s.getPlayerList().getPlayers().getFirst(), later));
+		context.waitTicks(15);
+		context.takeScreenshot("tour-research-node-locked");
+		server.runOnServer(s -> FamilyMenu.open(s.getPlayerList().getPlayers().getFirst(), first.name() + " unlocks", ResearchTree.unlocksFor(first.id()), item -> List.of()));
+		context.waitTicks(15);
+		context.takeScreenshot("tour-research-unlocks");
+		server.runOnServer(s -> ResearchMenu.openNode(s.getPlayerList().getPlayers().getFirst(), first));
+		context.waitTicks(15);
+		click(context, 9 * 9 + 6);
+		context.waitTicks(15);
+		context.takeScreenshot("tour-research-complete");
+		context.getInput().pressKey(InputConstants.KEY_ESCAPE);
+		context.waitTicks(5);
+		server.runCommand("execute as @a run research");
+		context.waitTicks(15);
+		context.takeScreenshot("tour-research-tree-after");
+		server.runOnServer(s -> ResearchMenu.openNode(s.getPlayerList().getPlayers().getFirst(), later));
+		context.waitTicks(15);
+		click(context, 9 * 9 + 6);
+		context.getInput().pressKey(InputConstants.KEY_ESCAPE);
+		context.waitTicks(5);
+		server.runCommand("execute as @a run research");
+		context.waitTicks(15);
+		click(context, 9 * 4 + 2);
+		context.takeScreenshot("tour-research-branch-after");
+		context.getInput().pressKey(InputConstants.KEY_ESCAPE);
+		context.waitTicks(5);
+	}
+
+	/** Puts the pointer on a slot of a whole-window menu: six chest rows over the player's four. */
+	private static void hoverWhole(ClientGameTestContext context, int column, int row) {
+		int y = row < 6 ? 18 + 18 * row : row < 9 ? 140 + 18 * (row - 6) : 198;
+		int[] at = context.computeOnClient(client -> new int[] {
+			(client.getWindow().getGuiScaledWidth() - 176) / 2 + 8 + 18 * column + 8, (client.getWindow().getGuiScaledHeight() - 222) / 2 + y + 8,
+			client.getWindow().getGuiScale()});
+		context.getInput().setCursorPos(at[0] * at[2], at[1] * at[2]);
+		context.waitTicks(8);
 	}
 
 	private interface Part {

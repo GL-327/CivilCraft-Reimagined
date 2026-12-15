@@ -159,6 +159,132 @@
 			"chars": [
 				"\ue922"
 			]
+		},
+		{
+			"type": "bitmap",
+			"file": "civilcraft:gui/research_node.png",
+			"ascent": 13,
+			"height": 222,
+			"chars": [
+				"\ue923"
+			]
+		},
+		{
+			"type": "bitmap",
+			"file": "civilcraft:gui/research_done.png",
+			"ascent": 13,
+			"height": 222,
+			"chars": [
+				"\ue924"
+			]
+		},
+		{
+			"type": "bitmap",
+			"file": "civilcraft:gui/research_branch_1.png",
+			"ascent": 13,
+			"height": 222,
+			"chars": [
+				"\ue931"
+			]
+		},
+		{
+			"type": "bitmap",
+			"file": "civilcraft:gui/research_branch_2.png",
+			"ascent": 13,
+			"height": 222,
+			"chars": [
+				"\ue932"
+			]
+		},
+		{
+			"type": "bitmap",
+			"file": "civilcraft:gui/research_branch_3.png",
+			"ascent": 13,
+			"height": 222,
+			"chars": [
+				"\ue933"
+			]
+		},
+		{
+			"type": "bitmap",
+			"file": "civilcraft:gui/research_branch_4.png",
+			"ascent": 13,
+			"height": 222,
+			"chars": [
+				"\ue934"
+			]
+		},
+		{
+			"type": "bitmap",
+			"file": "civilcraft:gui/research_branch_5.png",
+			"ascent": 13,
+			"height": 222,
+			"chars": [
+				"\ue935"
+			]
+		},
+		{
+			"type": "bitmap",
+			"file": "civilcraft:gui/research_branch_6.png",
+			"ascent": 13,
+			"height": 222,
+			"chars": [
+				"\ue936"
+			]
+		},
+		{
+			"type": "bitmap",
+			"file": "civilcraft:gui/research_branch_7.png",
+			"ascent": 13,
+			"height": 222,
+			"chars": [
+				"\ue937"
+			]
+		},
+		{
+			"type": "bitmap",
+			"file": "civilcraft:gui/research_branch_8.png",
+			"ascent": 13,
+			"height": 222,
+			"chars": [
+				"\ue938"
+			]
+		},
+		{
+			"type": "bitmap",
+			"file": "civilcraft:gui/research_branch_9.png",
+			"ascent": 13,
+			"height": 222,
+			"chars": [
+				"\ue939"
+			]
+		},
+		{
+			"type": "bitmap",
+			"file": "civilcraft:gui/research_branch_10.png",
+			"ascent": 13,
+			"height": 222,
+			"chars": [
+				"\ue93a"
+			]
+		},
+		{
+			"type": "bitmap",
+			"file": "civilcraft:gui/research_branch_11.png",
+			"ascent": 13,
+			"height": 222,
+			"chars": [
+				"\ue93b"
+			]
+		},
+		{
+			"type": "bitmap",
+			"file": "civilcraft:gui/research_branch_12.png",
+			"ascent": 13,
+			"height": 222,
+			"chars": [
+				"\ue93c"
+			]
 		}
 	]
 }

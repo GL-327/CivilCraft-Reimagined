@@ -22,23 +22,24 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 
 /**
- * The research tree on screen. There are three screens and nothing is carried to any of them:
+ * The research tree on screen. There are four screens and nothing is carried to any of them:
  *
  * <ul>
- * <li>the tree, all of it at once over the whole window: the trunk along the top and one row for each branch, read left to right;
- * <li>a node: a list of what to gather with how far along each is, one button to research it and the items it opens;
+ * <li>the front page: the trunk along the top and a line down from its last node to a door for every branch;
+ * <li>a branch: its nodes in order along one winding track that lights up as each one is done;
+ * <li>a node: where it sits on its path, what to gather with how far along each is, one button to research it and the items it opens;
  * <li>research complete, which takes over the screen when a node is done so it cannot be missed with a menu open.
  * </ul>
  *
  * A node counts what the player has come by ({@link Tally}), so it fills in while they play and they keep what they gathered.
  */
 public final class ResearchMenu {
-	/** How many branches the tree has a rail for, the trunk among them. */
-	static final int LANES = 8;
-	/** How many nodes of a branch fit on its rail, left to right. */
-	static final int ROOM = 8;
-	/** How many of the items a node opens are shown on its own page before the rest go behind a button. */
-	private static final int SHOWN = 17;
+	/** How many trunk nodes the front page has a place for, along its top row. */
+	static final int TRUNK_ROOM = 4;
+	/** How many branches the front page has a door for, under the trunk. */
+	static final int DOORS = 7;
+	/** How many nodes a branch page has track for. */
+	static final int ROOM = Panel.BRANCH_ROOM;
 
 	private enum State {
 		DONE, READY, OPEN, LOCKED
@@ -146,13 +147,77 @@ public final class ResearchMenu {
 		return icon.lore(lore);
 	}
 
-	// ================================= The whole tree =================================
+	// ================================= Paths =================================
+
+	/** A slot of the whole window by column and row: six rows of the menu, three of the pack, then the hotbar. */
+	private static int at(int column, int row) {
+		return 9 * row + column;
+	}
+
+	/**
+	 * Where node index of a branch sits on its page: three to a row, read left to right and then right to left, on rows 1, 3,
+	 * 5 and 7. Kept in step with path_cell in tools/gui.py, which draws the track between them.
+	 */
+	static int pathSlot(int index) {
+		int lap = index / 3;
+		int step = index % 3;
+		return at(lap % 2 == 0 ? 2 + 3 * step : 8 - 3 * step, 1 + 2 * lap);
+	}
+
+	/** A stretch of track: lit once the node before it is done, or else the dim track of the panel showing through. */
+	private static Icon track(String piece, boolean lit) {
+		return lit ? Icon.gui(piece).name("&r").silent() : Icon.blank();
+	}
+
+	/** The last trunk node, which opens every branch. */
+	private static ResearchNode split() {
+		List<ResearchNode> trunk = ResearchTree.byBranch(ResearchBranch.TRUNK);
+		return trunk.isEmpty() ? null : trunk.getLast();
+	}
+
+	private static boolean branchOpen(ServerPlayer player, ResearchBranch branch) {
+		ResearchNode split = split();
+		return !branch.isSpecialization() || split == null || Research.unlocked(player, split.id());
+	}
+
+	/** A branch as one icon: how far along it is, what it is for and the lines given. */
+	private static Icon branchIcon(ServerPlayer player, ResearchBranch branch, String... tail) {
+		List<ResearchNode> nodes = ResearchTree.byBranch(branch);
+		int done = 0;
+		for (ResearchNode node : nodes) {
+			done += Research.unlocked(player, node.id()) ? 1 : 0;
+		}
+		List<String> lore = new ArrayList<>();
+		lore.add(Lore.squares(done, nodes.size(), branch.color));
+		lore.add("");
+		lore.addAll(Lore.wrap("&7", branch.summary));
+		if (tail.length > 0) {
+			lore.add("");
+			lore.addAll(List.of(tail));
+		}
+		Icon icon = Icon.of(branch.icon).name(branch.color + branch.title).lore(lore);
+		return done == nodes.size() && done > 0 ? icon.glint() : icon;
+	}
+
+	private static Icon howItWorks() {
+		return Icon.of(Items.PAPER).name("&eHow it works").lore(
+			"&7Every branch is one path. Its nodes go",
+			"&7in order, and the track lights up",
+			"&7green as you research each one.",
+			"",
+			"&7A node asks you to gather things. It",
+			"&7counts what you mine, loot, fish and",
+			"&7craft while you play, and you keep all of it.",
+			"",
+			Lore.DONE + "&7Researched",
+			"&e" + Lore.DOT + "&7Ready: click it to research",
+			"&b" + Lore.DOT + "&7You are working on it",
+			"&8" + Lore.DOT + "&7Locked until the one before it");
+	}
+
+	// ================================= The front page =================================
 
 	private static final class TreeView extends Menu {
-		/** The row of tools under the rails, and the bar where the hotbar is. */
-		private static final int TOOLS = 9 * LANES;
-		private static final int BAR = TOOLS + 9;
-
 		TreeView(ServerPlayer player) {
 			super(player, "&8Research", 6, true);
 		}
@@ -169,51 +234,47 @@ public final class ResearchMenu {
 
 		@Override
 		protected void draw() {
-			// One rail for each branch, the trunk first: its name on the tab, then its nodes from first to last.
+			// The trunk along the top, from its tab to the node that opens the branches.
 			List<ResearchNode> trunk = ResearchTree.byBranch(ResearchBranch.TRUNK);
-			ResearchNode split = trunk.isEmpty() ? null : trunk.getLast();
-			boolean splitOpen = split == null || Research.unlocked(player, split.id());
-			int lane = 0;
-			for (ResearchBranch branch : ResearchBranch.values()) {
-				if (lane >= LANES) {
-					break;
-				}
-				List<ResearchNode> nodes = ResearchTree.byBranch(branch);
-				int done = 0;
-				for (ResearchNode node : nodes) {
-					done += Research.unlocked(player, node.id()) ? 1 : 0;
-				}
-				List<String> lore = new ArrayList<>();
-				lore.add(Lore.squares(done, nodes.size(), branch.color));
-				lore.add("");
-				lore.addAll(Lore.wrap("&7", branch.summary));
-				lore.add("");
-				if (!branch.isSpecialization()) {
-					lore.add("&7Everyone starts here. It opens the rest");
-				} else {
-					lore.add(splitOpen ? "&7Its nodes run along this row, first on the left" : Lore.MISSING + "&7Research " + split.name() + " first");
-				}
-				Icon header = Icon.of(branch.icon).name(branch.color + branch.title).lore(lore);
-				if (done == nodes.size() && done > 0) {
-					header.glint();
-				}
-				set(9 * lane, header);
-				// A short branch has a gap between its nodes. A long one stands shoulder to shoulder.
-				int step = nodes.size() <= 4 ? 2 : 1;
-				int first = nodes.size() < ROOM ? 2 : 1;
-				for (int i = 0; i < nodes.size() && i < ROOM; i++) {
-					ResearchNode node = nodes.get(i);
-					set(9 * lane + first + step * i, nodeIcon(player, node, true), () -> openNode(player, node));
-				}
-				lane++;
+			set(at(0, 1), branchIcon(player, ResearchBranch.TRUNK, "&7Everyone starts here. It opens every branch"));
+			boolean lit = true;
+			for (int i = 0; i < trunk.size() && i < TRUNK_ROOM; i++) {
+				ResearchNode node = trunk.get(i);
+				set(at(1 + 2 * i, 1), track("path_h", lit));
+				set(at(2 + 2 * i, 1), nodeIcon(player, node, true).count(i + 1), () -> openNode(player, node));
+				lit = Research.unlocked(player, node.id());
 			}
+			// From the last of the trunk down to the door of every branch.
+			ResearchNode split = split();
+			boolean open = branchOpen(player, ResearchBranch.MINING);
+			set(at(8, 2), track("path_ul", open));
+			for (int column = 2; column < 8; column++) {
+				set(at(column, 2), track("path_lrd", open));
+			}
+			set(at(1, 2), track("path_rd", open));
+			int column = 1;
+			for (ResearchBranch branch : ResearchBranch.values()) {
+				if (!branch.isSpecialization() || column > DOORS) {
+					continue;
+				}
+				set(at(column, 3), track("path_v", open));
+				Icon door = open || split == null ? branchIcon(player, branch, "&eClick to follow its path")
+					: branchIcon(player, branch, Lore.MISSING + "&7Research " + split.name() + " first", "", "&eClick to look along its path");
+				set(at(column, 4), door, () -> new BranchView(player, branch).open());
+				column++;
+			}
+			tools();
+		}
 
-			backButton(BAR);
-			closeButton(BAR + 8);
-			set(TOOLS, progressIcon());
+		private void tools() {
+			int tools = at(0, 8);
+			int bar = at(0, 9);
+			backButton(bar);
+			closeButton(bar + 8);
+			set(tools, progressIcon());
 			ResearchNode next = Research.recommended(player);
 			if (next == null) {
-				set(TOOLS + 2, Icon.of(Items.NETHER_STAR).name("&aThe whole tree is researched").glint());
+				set(tools + 2, Icon.of(Items.NETHER_STAR).name("&aThe whole tree is researched").glint());
 			} else {
 				boolean ready = Research.canResearch(player, next);
 				List<String> lore = new ArrayList<>();
@@ -226,13 +287,13 @@ public final class ResearchMenu {
 				if (ready) {
 					compass.glint();
 				}
-				set(TOOLS + 2, compass, () -> openNode(player, next));
+				set(tools + 2, compass, () -> openNode(player, next));
 			}
-			set(TOOLS + 4, Icon.of(Items.KNOWLEDGE_BOOK).name("&eAll recipes").lore("&7Every item and how it is made"), () -> ItemBrowser.open(player, true, null));
+			set(tools + 4, Icon.of(Items.KNOWLEDGE_BOOK).name("&eAll recipes").lore("&7Every item and how it is made"), () -> ItemBrowser.open(player, true, null));
 			// The side research has the last two wells of the row.
-			int slot = TOOLS + 6;
+			int slot = tools + 6;
 			for (ResearchPerk.Section section : ResearchPerk.Section.values()) {
-				if (slot >= BAR) {
+				if (slot >= bar) {
 					break;
 				}
 				int owned = 0;
@@ -247,18 +308,9 @@ public final class ResearchMenu {
 					"&7" + section.summary[0], "&7" + section.summary[1], "", "&eClick to open"), () -> PerkMenu.open(player, section));
 				slot += 2;
 			}
-			set(BAR + 4, Icon.of(Items.PAPER).name("&eHow it works").lore(
-				"&7Every node asks you to gather things.",
-				"&7It counts what you mine, loot, fish",
-				"&7and craft while you play, and you",
-				"&7keep all of it.",
-				"",
-				Lore.DONE + "&7Researched",
-				"&e" + Lore.DOT + "&7Ready: click it to research",
-				"&b" + Lore.DOT + "&7You are working on it",
-				"&8" + Lore.DOT + "&7Locked until the one before it"));
+			set(bar + 4, howItWorks());
 			if (Perms.isAdmin(player)) {
-				set(BAR + 7, Icon.of(Items.COMMAND_BLOCK).name("&dAdmin: skip the whole tree").lore("&7Researches every node and every",
+				set(bar + 7, Icon.of(Items.COMMAND_BLOCK).name("&dAdmin: skip the whole tree").lore("&7Researches every node and every",
 					"&7side node with nothing asked.", "&8Only admins see this.", "", "&eClick, then confirm"),
 					() -> Confirm.ask(player, "&dSkip the whole tree", Icon.of(Items.COMMAND_BLOCK).name("&dResearch everything").lore("&7Nothing gathered, no coins."),
 						() -> {
@@ -300,33 +352,148 @@ public final class ResearchMenu {
 		}
 	}
 
+	// ================================= One branch =================================
+
+	private static final class BranchView extends Menu {
+		private final ResearchBranch branch;
+
+		BranchView(ServerPlayer player, ResearchBranch branch) {
+			super(player, "&8" + branch.title, 6, true);
+			this.branch = branch;
+			// The panel is picked by how long the branch is, which the constructor above could not know yet.
+			retitle("&8" + branch.title);
+		}
+
+		@Override
+		protected char panel() {
+			return branch == null ? Panel.RESEARCH : Panel.branch(ResearchTree.byBranch(branch).size());
+		}
+
+		@Override
+		protected boolean framed() {
+			return false;
+		}
+
+		@Override
+		protected void draw() {
+			List<ResearchNode> nodes = ResearchTree.byBranch(branch);
+			boolean open = branchOpen(player, branch);
+			ResearchNode split = split();
+			int from = at(0, 1);
+			if (open || split == null) {
+				set(from, branchIcon(player, branch, "&7Its nodes go in order along the track"));
+			} else {
+				set(from, branchIcon(player, branch, Lore.MISSING + "&7Research " + split.name() + " first", "", "&eClick to go to it"),
+					() -> openNode(player, split));
+			}
+			boolean lit = open;
+			ResearchNode next = null;
+			for (int i = 0; i < nodes.size() && i < ROOM; i++) {
+				ResearchNode node = nodes.get(i);
+				int to = pathSlot(i);
+				lay(from, to, lit);
+				set(to, nodeIcon(player, node, true).count(i + 1), () -> openNode(player, node));
+				lit = Research.unlocked(player, node.id());
+				if (!lit && next == null) {
+					next = node;
+				}
+				from = to;
+			}
+
+			set(at(0, 8), branchBonuses(nodes));
+			if (next == null) {
+				set(at(4, 8), Icon.of(Items.NETHER_STAR).name(branch.color + "This whole path is researched").glint());
+			} else {
+				ResearchNode target = next;
+				List<String> lore = new ArrayList<>(todo(player, target));
+				lore.add("");
+				lore.add("&eClick to go to it");
+				set(at(4, 8), Icon.of(Items.COMPASS).name("&eNext on this path: " + target.name()).lore(lore), () -> openNode(player, target));
+			}
+			set(at(8, 8), Icon.of(Items.KNOWLEDGE_BOOK).name("&eAll recipes").lore("&7Every item and how it is made"), () -> ItemBrowser.open(player, true, null));
+			int bar = at(0, 9);
+			backButton(bar);
+			set(bar + 4, howItWorks());
+			if (Perms.isAdmin(player) && next != null && !nodes.isEmpty()) {
+				set(bar + 7, Icon.of(Items.COMMAND_BLOCK).name("&dAdmin: skip this path").lore("&7Researches every node on it and",
+					"&7everything before it with nothing asked.", "&8Only admins see this.", "", "&eClick to skip"), () -> {
+						Research.skip(player, nodes.getLast());
+						refresh();
+					});
+			}
+			closeButton(bar + 8);
+			fill(Icon.blank());
+		}
+
+		/** Track from one stop to the next: along the row, or down from the end of one row to the start of the next. */
+		private void lay(int from, int to, boolean lit) {
+			if (from / 9 == to / 9) {
+				for (int slot = Math.min(from, to) + 1; slot < Math.max(from, to); slot++) {
+					set(slot, track("path_h", lit));
+				}
+			} else {
+				set(from + 9, track("path_v", lit));
+			}
+		}
+
+		private Icon branchBonuses(List<ResearchNode> nodes) {
+			List<String> lore = new ArrayList<>();
+			int done = 0;
+			for (ResearchNode node : nodes) {
+				if (Research.unlocked(player, node.id())) {
+					done++;
+					lore.add(bonus(node) + " &8from " + node.name());
+				}
+			}
+			lore.addFirst("");
+			lore.addFirst(Lore.squares(done, nodes.size(), branch.color));
+			if (done == 0) {
+				lore.add("&8Nothing yet. Every node gives a bonus.");
+			}
+			return Icon.of(Items.WRITABLE_BOOK).name(branch.color + "What this path has given you").lore(lore);
+		}
+	}
+
 	// ================================= One node =================================
 
 	private static final class NodeView extends Menu {
+		/** The wells for what a node opens: eight to a row on five rows. */
+		private static final int MAKE_ROWS = 5;
 		private final ResearchNode node;
 
 		NodeView(ServerPlayer player, ResearchNode node) {
-			super(player, "&8" + node.name(), 6);
+			super(player, "&8" + node.name(), 6, true);
 			this.node = node;
 			// The counts move while the player has it open, when a teammate gathers something.
 			autoRefresh(40);
 		}
 
 		@Override
+		protected char panel() {
+			return Panel.RESEARCH_NODE;
+		}
+
+		@Override
+		protected boolean framed() {
+			return false;
+		}
+
+		@Override
 		protected void draw() {
 			State state = state(player, node);
-			set(4, nodeIcon(player, node, false));
+			path(state);
 
 			// What to do, one icon each, left to right.
-			int slot = 10;
+			int slot = at(1, 1);
+			int end = at(8, 1);
 			for (String parentId : node.parents()) {
 				ResearchNode parent = ResearchTree.get(parentId);
-				if (parent != null && !Research.unlocked(player, parentId) && slot <= 16) {
+				if (parent != null && !Research.unlocked(player, parentId) && slot <= end) {
 					set(slot++, Icon.gui("locked").name("&cResearch " + parent.name() + " first").lore("&eClick to go to it"), () -> openNode(player, parent));
 				}
 			}
 			for (ResearchNode.Req req : node.requirements()) {
-				if (slot <= 16) {
+				if (slot <= end) {
 					set(slot++, reqIcon(req), () -> {
 						if (CustomItems.find(req.itemId()) != null) {
 							ItemBrowser.openItem(player, req.itemId());
@@ -334,7 +501,7 @@ public final class ResearchMenu {
 					});
 				}
 			}
-			if (node.coins() > 0 && slot <= 16) {
+			if (node.coins() > 0 && slot <= end) {
 				long cost = Research.coins(player, node);
 				long purse = Coins.purse(player.getUUID());
 				boolean paid = state == State.DONE;
@@ -344,10 +511,72 @@ public final class ResearchMenu {
 					"&7They are the only thing that is."));
 			}
 
-			// The one button.
+			// The one button, with what it gives on either side.
+			set(at(2, 3), Icon.of(Items.NETHER_STAR).name(bonus(node)).lore("&7Yours for good once this is researched."));
+			set(at(4, 3), button(state));
+			List<CustomItem> unlocks = ResearchTree.unlocksFor(node.id());
+			set(at(6, 3), Icon.of(Items.KNOWLEDGE_BOOK).name("&f" + unlocks.size() + " &enew things to make").lore("&7They are in the rows below.", "",
+				"&eClick to see them set by set"), this::showUnlocks);
+
+			// What it opens: the things themselves, so they can be seen and clicked.
+			int room = 8 * MAKE_ROWS;
+			for (int i = 0; i < unlocks.size() && i < room; i++) {
+				int place = at(1 + i % 8, 4 + i / 8);
+				if (i == room - 1 && unlocks.size() > room) {
+					set(place, Icon.gui("more").name("&eAnd " + (unlocks.size() - room + 1) + " more").lore("&eClick to see them all, set by set"), this::showUnlocks);
+					break;
+				}
+				CustomItem item = unlocks.get(i);
+				set(place, Icon.of(CustomItems.stack(item.id(), 1)).lore("", "&eClick to see how it is made"), () -> ItemBrowser.openItem(player, item.id()));
+			}
+
+			int bar = at(0, 9);
+			backButton(bar);
+			set(bar + 3, Icon.of(node.branch().icon).name(node.branch().color + "The " + node.branch().title + " path"), () -> new BranchView(player, node.branch()).open());
+			set(bar + 4, Icon.of(Items.BEACON).name("&bThe whole tree"), () -> ResearchMenu.open(player));
+			if (state != State.DONE && Perms.isAdmin(player)) {
+				set(bar + 6, Icon.of(Items.COMMAND_BLOCK).name("&dAdmin: skip this node").lore("&7Researches it and everything before",
+					"&7it with nothing gathered and no coins.", "&8Only admins see this.", "", "&eClick to skip"), () -> {
+						if (Research.skip(player, node)) {
+							celebrate(player, node);
+						}
+					});
+			}
+			closeButton(bar + 8);
+			fill(Icon.blank());
+		}
+
+		/** The top row: the node before it on its path, this one, and the one after, joined by track. */
+		private void path(State state) {
+			List<ResearchNode> line = ResearchTree.byBranch(node.branch());
+			int index = line.indexOf(node);
+			ResearchNode before = index > 0 ? line.get(index - 1) : node.branch().isSpecialization() ? split() : null;
+			ResearchNode after = index >= 0 && index + 1 < line.size() ? line.get(index + 1) : null;
+			if (before == null) {
+				set(at(0, 0), branchIcon(player, node.branch(), "&7The start of the path"));
+			} else {
+				Icon icon = nodeIcon(player, before, true);
+				set(at(0, 0), index > 0 ? icon.count(index) : icon, () -> openNode(player, before));
+			}
+			boolean beforeDone = before == null || Research.unlocked(player, before.id());
+			for (int column = 1; column < 4; column++) {
+				set(at(column, 0), track("path_h", beforeDone));
+				set(at(column + 4, 0), track("path_h", state == State.DONE));
+			}
+			set(at(4, 0), nodeIcon(player, node, false).count(index + 1));
+			if (after == null) {
+				set(at(8, 0), Icon.of(Items.NETHER_STAR).name(node.branch().color + "The end of the " + node.branch().title + " path")
+					.lore("&7Nothing comes after this node."));
+			} else {
+				set(at(8, 0), nodeIcon(player, after, true).count(index + 2), () -> openNode(player, after));
+			}
+		}
+
+		private Icon button(State state) {
 			if (state == State.DONE) {
-				set(22, Icon.gui("ready").name("&a&lRESEARCHED").lore("&7You have " + bonus(node) + " &7for good", "&7and everything below."));
-			} else if (state == State.READY) {
+				return Icon.gui("ready").name("&a&lRESEARCHED").lore("&7You have " + bonus(node) + " &7for good", "&7and everything below.");
+			}
+			if (state == State.READY) {
 				List<String> lore = new ArrayList<>();
 				lore.add("&7You have everything it asks for.");
 				if (node.coins() > 0) {
@@ -356,49 +585,22 @@ public final class ResearchMenu {
 				lore.add("&7You keep what you gathered.");
 				lore.add("");
 				lore.add("&eClick to research it!");
-				set(22, Icon.gui("confirm").name("&a&lRESEARCH " + node.name().toUpperCase(java.util.Locale.ROOT)).lore(lore).glint(), () -> {
-					if (!Research.unlock(player, node)) {
-						refresh();
-					}
-				});
-			} else {
-				List<String> lore = new ArrayList<>();
-				lore.add("&7Still to do");
-				for (String line : todo(player, node)) {
-					if (line.startsWith(Lore.MISSING)) {
-						lore.add(line);
-					}
+				return Icon.gui("confirm").name("&a&lRESEARCH " + node.name().toUpperCase(java.util.Locale.ROOT)).lore(lore).glint();
+			}
+			List<String> lore = new ArrayList<>();
+			lore.add("&7Still to do");
+			for (String line : todo(player, node)) {
+				if (line.startsWith(Lore.MISSING)) {
+					lore.add(line);
 				}
-				lore.add("");
-				lore.add("&7Keep playing. This fills in by itself.");
-				set(22, Icon.gui("locked").name("&cNot ready yet").lore(lore));
 			}
-
-			// What it opens: the things themselves, so they can be seen and clicked.
-			List<CustomItem> unlocks = ResearchTree.unlocksFor(node.id());
-			set(18, Icon.of(Items.KNOWLEDGE_BOOK).name("&eWhat you unlock").lore("&f" + unlocks.size() + " &7new things to make.",
-				"&7They are in the two rows below.", "", "&eClick to see them all, set by set"), () -> showUnlocks(unlocks));
-			set(26, Icon.of(Items.NETHER_STAR).name(bonus(node)).lore("&7Yours for good once this is researched."));
-			for (int i = 0; i < unlocks.size() && i < SHOWN; i++) {
-				CustomItem item = unlocks.get(i);
-				set(27 + i, Icon.of(CustomItems.stack(item.id(), 1)).lore("", "&eClick to see how it is made"), () -> ItemBrowser.openItem(player, item.id()));
-			}
-			if (unlocks.size() > SHOWN) {
-				set(44, Icon.gui("more").name("&eAnd " + (unlocks.size() - SHOWN) + " more").lore("&eClick to see them all, set by set"), () -> showUnlocks(unlocks));
-			}
-			set(bottom(4), Icon.of(Items.BEACON).name("&bThe whole tree"), () -> ResearchMenu.open(player));
-			if (state != State.DONE && Perms.isAdmin(player)) {
-				set(bottom(6), Icon.of(Items.COMMAND_BLOCK).name("&dAdmin: skip this node").lore("&7Researches it and everything before",
-					"&7it with nothing gathered and no coins.", "&8Only admins see this.", "", "&eClick to skip"), () -> {
-						if (Research.skip(player, node)) {
-							celebrate(player, node);
-						}
-					});
-			}
+			lore.add("");
+			lore.add("&7Keep playing. This fills in by itself.");
+			return Icon.gui("locked").name("&cNot ready yet").lore(lore);
 		}
 
-		private void showUnlocks(List<CustomItem> unlocks) {
-			FamilyMenu.open(player, node.name() + " unlocks", unlocks, item -> List.of());
+		private void showUnlocks() {
+			FamilyMenu.open(player, node.name() + " unlocks", ResearchTree.unlocksFor(node.id()), item -> List.of());
 		}
 
 		/** One thing to gather: the item itself, how many, and a bar of how far along it is. */
@@ -431,8 +633,13 @@ public final class ResearchMenu {
 		private final ResearchNode node;
 
 		CompleteView(ServerPlayer player, ResearchNode node) {
-			super(player, "&2&lRESEARCH COMPLETE!", 6);
+			super(player, "&2&l" + node.name(), 6, true);
 			this.node = node;
+		}
+
+		@Override
+		protected char panel() {
+			return Panel.RESEARCH_DONE;
 		}
 
 		@Override
@@ -443,28 +650,32 @@ public final class ResearchMenu {
 		@Override
 		protected void draw() {
 			List<CustomItem> unlocks = ResearchTree.unlocksFor(node.id());
-			Item pane = Items.STAINED_GLASS_PANE.lime();
-			for (int slot = 0; slot < 18; slot++) {
-				set(slot, Icon.of(pane).name("&a&lRESEARCH COMPLETE!"));
-			}
-			set(4, Icon.of(node.icon()).name("&a&l" + node.name()).lore("&7You researched it!", "", "&7You now have " + bonus(node) + " &7for good",
-				"&7and &f" + unlocks.size() + " &7new things to make.").glint());
-			set(11, Icon.of(Items.NETHER_STAR).name(bonus(node)).lore("&7Yours for good.").glint());
-			set(13, Icon.gui("confirm").name("&a&lRESEARCH COMPLETE!").lore("&f" + node.name(), "&8" + node.branch().title).glint());
-			set(15, Icon.of(Items.KNOWLEDGE_BOOK).name("&f" + unlocks.size() + " &enew things to make").lore("&7Some of them are below.", "",
-				"&eClick to see them all, set by set"), this::showUnlocks);
-			for (int i = 0; i < unlocks.size() && i < 27; i++) {
+			set(at(2, 2), Icon.of(Items.NETHER_STAR).name(bonus(node)).lore("&7Yours for good.").glint());
+			set(at(4, 2), Icon.of(node.icon()).name("&a&l" + node.name()).lore("&7You researched it!", "&8" + node.branch().title, "",
+				"&7You now have " + bonus(node) + " &7for good", "&7and &f" + unlocks.size() + " &7new things to make.").glint());
+			set(at(6, 2), Icon.of(Items.KNOWLEDGE_BOOK).name("&f" + unlocks.size() + " &enew things to make").lore("&7They are below.", "",
+				"&eClick to see them set by set"), this::showUnlocks);
+			int room = 9 * 6;
+			for (int i = 0; i < unlocks.size() && i < room; i++) {
+				int place = at(i % 9, 3 + i / 9);
+				if (i == room - 1 && unlocks.size() > room) {
+					set(place, Icon.gui("more").name("&eAnd " + (unlocks.size() - room + 1) + " more").lore("&eClick to see them all, set by set"), this::showUnlocks);
+					break;
+				}
 				CustomItem item = unlocks.get(i);
-				set(18 + i, Icon.of(CustomItems.stack(item.id(), 1)).lore("", "&aYou can make this now", "&eClick to see how"), () -> ItemBrowser.openItem(player, item.id()));
+				set(place, Icon.of(CustomItems.stack(item.id(), 1)).lore("", "&aYou can make this now", "&eClick to see how"), () -> ItemBrowser.openItem(player, item.id()));
 			}
-			backButton(bottom(0));
-			closeButton(bottom(8));
-			set(bottom(3), Icon.of(Items.BEACON).name("&bBack to the tree"), () -> ResearchMenu.open(player));
+			int bar = at(0, 9);
+			backButton(bar);
+			set(bar + 2, Icon.of(node.branch().icon).name(node.branch().color + "Back to the " + node.branch().title + " path"),
+				() -> new BranchView(player, node.branch()).open());
+			set(bar + 3, Icon.of(Items.BEACON).name("&bBack to the tree"), () -> ResearchMenu.open(player));
 			ResearchNode next = Research.recommended(player);
 			if (next != null) {
-				set(bottom(4), Icon.of(Items.COMPASS).name("&eNext: " + next.name()).lore("&eClick to go to it"), () -> openNode(player, next));
+				set(bar + 5, Icon.of(Items.COMPASS).name("&eNext: " + next.name()).lore("&8" + next.branch().title, "", "&eClick to go to it"),
+					() -> openNode(player, next));
 			}
-			set(bottom(5), Icon.of(Items.KNOWLEDGE_BOOK).name("&eEverything it unlocked").lore("&eClick to see it set by set"), this::showUnlocks);
+			closeButton(bar + 8);
 			fill(Icon.blank());
 		}
 
