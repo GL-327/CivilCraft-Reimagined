@@ -344,9 +344,12 @@ public final class ResearchTree {
 
 		mapArmorSet("mining_3", "seamwarden", "lampwright");
 		mapPattern("mining_3", "ancient_debris", "echo");
-		map("mining_3", "faultmap_pick", "coring_drill", "strata_stylus", "laser_drill", "raw_kerrite", "raw_sulphine", "raw_vantite", "raw_orrel",
-			"raw_lumenite", "raw_marrowstone", "raw_quarkite", "raw_nullium", "pure_kerrite", "pure_sulphine", "pure_vantite", "pure_orrel",
-			"pure_lumenite", "pure_marrowstone", "pure_quarkite", "pure_nullium");
+		map("mining_3", "faultmap_pick", "coring_drill", "strata_stylus", "laser_drill");
+		// Each void element refines, and makes its relic, from the node that reaches its depth: the shallow four first.
+		map("mining_1", "raw_kerrite", "pure_kerrite", "kerrite_locket", "raw_sulphine", "pure_sulphine", "sulphine_cage",
+			"raw_vantite", "pure_vantite", "vantite_whetstone", "raw_orrel", "pure_orrel", "orrel_fork");
+		map("mining_2", "raw_lumenite", "pure_lumenite", "lumenite_lens", "raw_marrowstone", "pure_marrowstone", "marrowstone_feather");
+		map("mining_3", "raw_quarkite", "pure_quarkite", "quarkite_seed", "raw_nullium", "pure_nullium", "nullium_hollow");
 
 		map("mining_4", "daniels_pickaxe");
 

@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "ingredients": [
+    "civilcraft:pure_orrel",
+    "minecraft:copper_ingot"
+  ],
+  "result": {
+    "id": "civilcraft:orrel_fork",
+    "count": 1
+  },
+  "show_notification": false
+}

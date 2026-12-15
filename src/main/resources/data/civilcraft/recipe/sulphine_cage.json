@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "ingredients": [
+    "civilcraft:pure_sulphine",
+    "minecraft:iron_bars"
+  ],
+  "result": {
+    "id": "civilcraft:sulphine_cage",
+    "count": 1
+  },
+  "show_notification": false
+}

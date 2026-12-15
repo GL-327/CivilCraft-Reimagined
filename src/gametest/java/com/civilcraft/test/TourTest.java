@@ -39,7 +39,7 @@ import net.minecraft.world.level.Level;
 /**
  * A picture of every newer feature, for a person to look at: the hub and its screens, held weapons in third person, mob looks,
  * the designed Capitol, drift ground, void ore with the Laser Drill and the End. Each part is its own name, so a run can take one:
- * {@code -Ptests=tour-ui,tour-holds,tour-mobs,tour-capitol,tour-drill,tour-drift,tour-end,tour-minimap}.
+ * {@code -Ptests=tour-ui,tour-holds,tour-mobs,tour-capitol,tour-ores,tour-drill,tour-drift,tour-end,tour-minimap}.
  */
 public class TourTest implements FabricClientGameTest {
 	private static final Set<ItemKind> HELD = EnumSet.of(ItemKind.SWORD, ItemKind.DAGGER, ItemKind.SPEAR, ItemKind.AXE, ItemKind.MACE, ItemKind.BOW,
@@ -56,6 +56,7 @@ public class TourTest implements FabricClientGameTest {
 		flat(context, "tour-capitol", TourTest::capitol);
 		natural(context, "tour-biomes", TourTest::biomes);
 		natural(context, "tour-device", TourTest::device);
+		flat(context, "tour-ores", TourTest::ores);
 		flat(context, "tour-drill", TourTest::drill);
 		natural(context, "tour-drift", TourTest::drift);
 		natural(context, "tour-end", TourTest::end);
@@ -546,6 +547,63 @@ public class TourTest implements FabricClientGameTest {
 	}
 
 	// ------------------------------------------------------------------ void ores and the Laser Drill
+
+	/**
+	 * The eight ore faces up close in a wall of stone, then each cut by hand with a diamond pickaxe: every one has to drop its
+	 * raw element. Last the element relics in the inventory.
+	 */
+	private static void ores(ClientGameTestContext context, TestSingleplayerContext world, TestServerContext server) {
+		server.runCommand("gamemode survival @a");
+		server.runCommand("fill 394 " + FLOOR + " 405 405 " + (FLOOR + 3) + " 405 stone");
+		server.runOnServer(s -> {
+			for (VoidOre ore : VoidOre.values()) {
+				int x = 396 + ore.ordinal();
+				for (int up = 0; up < 2; up++) {
+					com.civilcraft.world.ore.OrePut.put(s.overworld(), new BlockPos(x, FLOOR + up, 405), ore);
+				}
+			}
+		});
+		server.runCommand("tp @a 399.5 " + FLOOR + " 401.5 0 15");
+		context.getInput().pressKey(InputConstants.KEY_F1);
+		context.waitTicks(40);
+		context.takeScreenshot("tour-ores-wall");
+		context.getInput().pressKey(InputConstants.KEY_F1);
+		server.runOnServer(s -> {
+			ServerPlayer player = s.getPlayerList().getPlayers().getFirst();
+			// Eight blocks in one tick is a nuker to the anti-cheat.
+			com.civilcraft.core.config.Config.get().antiCheat = false;
+			player.getInventory().setItem(0, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.DIAMOND_PICKAXE));
+			player.getInventory().setSelectedSlot(0);
+			List<String> missing = new ArrayList<>();
+			for (VoidOre ore : VoidOre.values()) {
+				BlockPos at = new BlockPos(396 + ore.ordinal(), FLOOR + 1, 405);
+				VoidOre marked = com.civilcraft.world.ore.VoidOres.at(s.overworld(), at);
+				boolean broke = player.gameMode.destroyBlock(at);
+				List<String> seen = s.overworld().getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, new net.minecraft.world.phys.AABB(at).inflate(1.5))
+					.stream().map(item -> CustomItems.of(item.getItem()) == null ? item.getItem().toString() : CustomItems.of(item.getItem()).id()).toList();
+				if (seen.stream().noneMatch(id -> CustomItems.canonical(id).equals(CustomItems.canonical(ore.rawId())))) {
+					missing.add(ore.id + " (marked " + marked + ", broke " + broke + ", now " + s.overworld().getBlockState(at) + ", saw " + seen + ")");
+				}
+			}
+			if (!missing.isEmpty()) {
+				throw new AssertionError("void ore cut by hand dropped no raw element: " + missing);
+			}
+			player.getInventory().clearContent();
+			int slot = 9;
+			for (String id : com.civilcraft.world.ore.OreRelics.ALL) {
+				player.getInventory().setItem(slot++, CustomItems.stack(id, 1));
+			}
+			for (VoidOre ore : VoidOre.values()) {
+				player.getInventory().setItem(slot++, CustomItems.stack(ore.rawId(), 8));
+			}
+		});
+		context.waitTicks(20);
+		context.takeScreenshot("tour-ores-cut");
+		context.runOnClient(client -> client.setScreenAndShow(new net.minecraft.client.gui.screens.inventory.InventoryScreen(client.player)));
+		context.waitTicks(10);
+		context.takeScreenshot("tour-ores-relics");
+		context.getInput().pressKey(InputConstants.KEY_ESCAPE);
+	}
 
 	private static void drill(ClientGameTestContext context, TestSingleplayerContext world, TestServerContext server) {
 		server.runCommand("gamemode survival @a");

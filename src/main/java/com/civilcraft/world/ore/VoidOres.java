@@ -83,6 +83,7 @@ public final class VoidOres {
 	public static void init() {
 		VoidOreBlocks.register();
 		VoidOreGen.init();
+		OreRelics.init();
 		PlayerBlockBreakEvents.BEFORE.register((level, player, pos, state, blockEntity) -> {
 			cutting = null;
 			if (player instanceof ServerPlayer sp && !sp.isCreative()) {
@@ -94,10 +95,9 @@ public final class VoidOres {
 			return true;
 		});
 		PlayerBlockBreakEvents.CANCELED.register((level, player, pos, state, blockEntity) -> cutting = null);
-		PlayerBlockBreakEvents.AFTER.register((level, player, pos, state, blockEntity) -> {
-			forget(level, pos);
-			cutting = null;
-		});
+		// AFTER fires before the block's loot is rolled, so the note of what is being cut stays until destroyBlock returns
+		// (ServerPlayerGameModeMixin calls doneCutting).
+		PlayerBlockBreakEvents.AFTER.register((level, player, pos, state, blockEntity) -> forget(level, pos));
 		LootTableEvents.MODIFY_DROPS.addPhaseOrdering(EARLY, Event.DEFAULT_PHASE);
 		LootTableEvents.MODIFY_DROPS.register(EARLY, (table, context, drops) -> {
 			Cutting now = cutting;
@@ -124,6 +124,11 @@ public final class VoidOres {
 			}
 		});
 		ServerPlayerEvents.LEAVE.register(player -> cutting = null);
+	}
+
+	/** Ends a cut once destroyBlock has returned, drops and all. */
+	public static void doneCutting() {
+		cutting = null;
 	}
 
 	/** Whether a block is the skin of some ore. Such blocks count as ore for mining and are hidden from x-ray like any other. */
