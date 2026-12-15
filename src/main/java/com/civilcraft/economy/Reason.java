@@ -42,6 +42,8 @@ public enum Reason {
 	POLITICS(Kind.TRANSFER),
 	STOCKS(Kind.TRANSFER),
 	BANK_UPGRADE(Kind.SINK),
+	/** A survey mark filed with the survey desk: a waypoint on the map. */
+	WAYPOINT(Kind.SINK),
 	STARTING_PURSE(Kind.SOURCE),
 	/** The fee to sign on for a tunnel run and what the sample case pays out. */
 	TUNNEL_RUN(Kind.ANY),

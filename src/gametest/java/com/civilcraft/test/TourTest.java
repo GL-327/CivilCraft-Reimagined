@@ -185,6 +185,68 @@ public class TourTest implements FabricClientGameTest {
 		server.runCommand("execute as @a run minimap size");
 		context.waitTicks(15);
 		context.takeScreenshot("tour-minimap-4-big");
+		server.runCommand("execute as @a run minimap size");
+		// Walk a ring so the chip files some ground, and file a waypoint out on it. Each mark costs 2,500 more than the last.
+		server.runOnServer(s -> {
+			ServerPlayer player = s.getPlayerList().getPlayers().getFirst();
+			com.civilcraft.economy.Coins.give(player.getUUID(), 50_000, com.civilcraft.economy.Reason.ADMIN, "tour");
+		});
+		int[][] ring = {{96, 0}, {96, 96}, {0, 96}, {-96, 96}, {-96, 0}, {-96, -96}, {0, -96}, {96, -96}, {0, 0}};
+		for (int i = 0; i < ring.length; i++) {
+			server.runCommand("spreadplayers " + ring[i][0] + " " + ring[i][1] + " 0 1 false @a");
+			context.waitTicks(50);
+			if (i == 1) {
+				server.runOnServer(s -> markAndCheck(s.getPlayerList().getPlayers().getFirst(), "Ridge", 2_500));
+			}
+		}
+		server.runOnServer(s -> {
+			ServerPlayer player = s.getPlayerList().getPlayers().getFirst();
+			player.teleportTo(player.getX() + 18, player.getY(), player.getZ() + 14);
+			markAndCheck(player, "Home", 5_000);
+			checkPrice(player, 7_500);
+			com.civilcraft.minimap.Waypoints.remove(player, com.civilcraft.minimap.Waypoints.owned(player.getUUID()).getLast());
+			checkPrice(player, 5_000);
+			markAndCheck(player, "Home", 5_000);
+			player.teleportTo(player.getX() - 18, player.getY(), player.getZ() - 14);
+			// A teammate who shares where they are, standing a little to the north east.
+			com.civilcraft.social.Teams.create(player);
+			CommonListenerCookie cookie = CommonListenerCookie.createInitial(new GameProfile(UUID.randomUUID(), "Mate"), false);
+			ServerPlayer mate = new ServerPlayer(s, s.overworld(), cookie.gameProfile(), cookie.clientInformation());
+			Connection connection = new Connection(PacketFlow.SERVERBOUND);
+			new EmbeddedChannel(connection);
+			s.getPlayerList().placeNewPlayer(connection, mate, cookie);
+			com.civilcraft.social.Teams.of(player.getUUID()).members.add(mate.getUUID());
+			mate.teleportTo(player.getX() + 22, player.getY(), player.getZ() - 16);
+		});
+		context.waitTicks(30);
+		context.takeScreenshot("tour-minimap-5-marks");
+		server.runCommand("execute as @a[name=!Mate] run minimap world");
+		context.waitTicks(30);
+		context.takeScreenshot("tour-minimap-6-chart");
+		server.runCommand("execute as @a[name=!Mate] run minimap zoom");
+		context.waitTicks(30);
+		context.takeScreenshot("tour-minimap-7-chart-zoom");
+		server.runCommand("execute as @a[name=!Mate] run minimap world");
+		// A room dug out under the ground, for the slice the corner map draws below a roof.
+		server.runCommand("execute as @a[name=!Mate] at @s run fill ~-4 ~-24 ~-4 ~4 ~-21 ~4 air");
+		server.runCommand("execute as @a[name=!Mate] at @s run fill ~-1 ~-24 ~5 ~1 ~-22 ~12 air");
+		server.runCommand("execute as @a[name=!Mate] at @s run tp @s ~ ~-24 ~");
+		context.waitTicks(30);
+		context.takeScreenshot("tour-minimap-8-cave");
+	}
+
+	private static void markAndCheck(ServerPlayer player, String name, long price) {
+		long before = com.civilcraft.economy.Coins.purse(player.getUUID());
+		checkPrice(player, price);
+		if (!com.civilcraft.minimap.Waypoints.add(player, name) || before - com.civilcraft.economy.Coins.purse(player.getUUID()) != price) {
+			throw new AssertionError("Waypoint " + name + " was not filed for " + price);
+		}
+	}
+
+	private static void checkPrice(ServerPlayer player, long price) {
+		if (com.civilcraft.minimap.Waypoints.price(player.getUUID()) != price) {
+			throw new AssertionError("The next waypoint costs " + com.civilcraft.minimap.Waypoints.price(player.getUUID()) + ", not " + price);
+		}
 	}
 
 	/** The research front page, a branch, a node, what a node unlocks and research complete, then the same part way along. */

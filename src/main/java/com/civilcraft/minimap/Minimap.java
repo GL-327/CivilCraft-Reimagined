@@ -68,9 +68,11 @@ public final class Minimap {
 	}
 
 	public static void init() {
-		MainMenu.add(26, Icon.of(Items.FILLED_MAP).name("&aMinimap &7(/minimap)")
-			.lore("&7A live map in the top left corner:", "&7the ground round you, your team,", "&7open tunnels, the Capitol and bosses.", "",
-				"&eClick to turn it on or off"), Minimap::toggleHud);
+		Survey.init();
+		Waypoints.init();
+		MainMenu.add(26, Icon.of(Items.FILLED_MAP).name("&aMaps &7(/minimap)")
+			.lore("&7The corner map, the survey chart", "&7of everywhere you have been,", "&7and your waypoints.", "",
+				"&eClick to open"), player -> new MapMenu(player).open());
 		Sidebar.addLine(14, Minimap::eventCompass);
 		CommandRegistrationCallback.EVENT.register((dispatcher, context, selection) -> {
 			for (String cmd : new String[] {"minimap", "map"}) {
@@ -79,6 +81,21 @@ public final class Minimap {
 					return 1;
 				}).then(Commands.literal("size").executes(ctx -> {
 					toggleSize(ctx.getSource().getPlayerOrException());
+					return 1;
+				})).then(Commands.literal("world").executes(ctx -> {
+					toggleChart(ctx.getSource().getPlayerOrException());
+					return 1;
+				})).then(Commands.literal("zoom").executes(ctx -> {
+					zoom(ctx.getSource().getPlayerOrException(), 1, true);
+					return 1;
+				}).then(Commands.literal("in").executes(ctx -> {
+					zoom(ctx.getSource().getPlayerOrException(), -1, false);
+					return 1;
+				})).then(Commands.literal("out").executes(ctx -> {
+					zoom(ctx.getSource().getPlayerOrException(), 1, false);
+					return 1;
+				}))).then(Commands.literal("waypoints").executes(ctx -> {
+					Waypoints.open(ctx.getSource().getPlayerOrException());
 					return 1;
 				})));
 			}
@@ -110,6 +127,21 @@ public final class Minimap {
 	private static final int OUTLINE = 0x101114;
 	private static final net.minecraft.network.chat.Style TILE = style("minimap");
 	private static final net.minecraft.network.chat.Style BIG_TILE = style("minimap_big");
+	/** The survey chart: tiles across and down, its first character and how many blocks a tile covers at each zoom. */
+	static final int CHART_TILES = 128;
+	private static final int CHART_FIRST = 0xF0000;
+	/** UTF-16 units in one piece of a run of tiles: a pair of them is one tile of the chart. */
+	private static final int RUN = 8_000;
+	static final int[] ZOOMS = {4, 8, 16, 32};
+	private static final int CHART_REDRAW_TICKS = 100;
+	private static final int CHART_UNSEEN = 0x15171C;
+	private static final net.minecraft.network.chat.Style CHART_TILE = style("minimap_world");
+	/** Below ground the corner map is a slice at the player's feet: walls, and the floor darker the further down it is. */
+	private static final int WALL = 0x16181D;
+	private static final int DROP = 0x050506;
+	private static final int CAVE_RIM = 0x8A8F99;
+	/** Teammates in the order the team lists them, each in a colour of their own. */
+	private static final int[] MATES = {0x55FFFF, 0x7DFF7D, 0xFFB061, 0xFF85FF};
 
 	/** A tile is drawn whole by the shader, so the shadow every title gets would only be a second, darker square under it. */
 	private static net.minecraft.network.chat.Style style(String font) {
@@ -122,6 +154,10 @@ public final class Minimap {
 		public boolean hud = true;
 		/** Whether a block is two pixels across instead of one. */
 		public boolean big;
+		/** Whether the survey chart is open over the middle of the screen. */
+		public boolean chart;
+		/** Which of the zooms the chart is drawn at. */
+		public int zoom;
 	}
 
 	private static final com.civilcraft.core.player.ProfileKey<Prefs> PREFS = com.civilcraft.core.player.ProfileKey.of("minimap", Prefs.class, Prefs::new);
@@ -129,6 +165,12 @@ public final class Minimap {
 	private static final class Hud {
 		final net.minecraft.server.level.ServerBossEvent ground = bar();
 		final net.minecraft.server.level.ServerBossEvent marks = bar();
+		final net.minecraft.server.level.ServerBossEvent legend = bar();
+		String legendShown = "";
+		boolean chart;
+		int chartX;
+		int chartZ;
+		int zoom;
 		int[] groundShown = new int[0];
 		List<int[]> marksShown = List.of();
 		int x = Integer.MIN_VALUE;
@@ -165,11 +207,37 @@ public final class Minimap {
 		return prefs.big;
 	}
 
+	public static boolean toggleChart(ServerPlayer player) {
+		Prefs prefs = com.civilcraft.core.player.Profiles.of(player).get(PREFS);
+		prefs.chart = !prefs.chart;
+		prefs.hud = true;
+		com.civilcraft.core.player.Profiles.of(player).markDirty();
+		Txt.send(player, prefs.chart ? "&aSurvey chart open. &f/map zoom &7zooms out and &f/map world &7closes it." : "&7Survey chart closed.");
+		return prefs.chart;
+	}
+
+	/** Steps the chart's zoom by one, round from the widest back to the closest when {@code wrap} is set. Opens the chart. */
+	public static void zoom(ServerPlayer player, int step, boolean wrap) {
+		Prefs prefs = com.civilcraft.core.player.Profiles.of(player).get(PREFS);
+		int next = prefs.zoom + step;
+		prefs.zoom = wrap ? Math.floorMod(next, ZOOMS.length) : Math.clamp(next, 0, ZOOMS.length - 1);
+		com.civilcraft.core.player.Profiles.of(player).markDirty();
+		if (!prefs.chart) {
+			toggleChart(player);
+		}
+		Txt.send(player, "&7Survey chart at &f" + ZOOMS[prefs.zoom] + " &7blocks a square.");
+	}
+
+	static Prefs prefs(ServerPlayer player) {
+		return com.civilcraft.core.player.Profiles.of(player).get(PREFS);
+	}
+
 	private static void dropHud(UUID player) {
 		Hud hud = HUDS.remove(player);
 		if (hud != null) {
 			hud.ground.removeAllPlayers();
 			hud.marks.removeAllPlayers();
+			hud.legend.removeAllPlayers();
 		}
 	}
 
@@ -187,11 +255,31 @@ public final class Minimap {
 				// ground goes first: the client draws them in the order they came, and the marks belong on top.
 				hud.ground.removeAllPlayers();
 				hud.marks.removeAllPlayers();
+				hud.legend.removeAllPlayers();
 				hud.ground.addPlayer(player);
 				hud.marks.addPlayer(player);
 				hud.groundShown = new int[0];
 				hud.marksShown = List.of();
 				hud.x = Integer.MIN_VALUE;
+				hud.chart = false;
+			}
+			if (prefs.chart != hud.chart) {
+				// The legend is the third bar, so it is given after the other two and taken away when the chart closes.
+				hud.chart = prefs.chart;
+				hud.groundShown = new int[0];
+				hud.marksShown = List.of();
+				hud.legendShown = "";
+				hud.x = Integer.MIN_VALUE;
+				hud.level = null;
+				if (prefs.chart) {
+					hud.legend.addPlayer(player);
+				} else {
+					hud.legend.removeAllPlayers();
+				}
+			}
+			if (prefs.chart) {
+				chartTick(player, prefs, hud);
+				continue;
 			}
 			net.minecraft.network.chat.Style style = prefs.big ? BIG_TILE : TILE;
 			long now = Tasks.tick();
@@ -213,10 +301,10 @@ public final class Minimap {
 					hud.marksShown = List.of();
 				}
 			}
-			List<int[]> marks = marks(player);
+			List<int[]> marks = marks(player, new View(TILES, x - TILES / 2, z - TILES / 2, 1));
 			if (!same(marks, hud.marksShown)) {
 				hud.marksShown = marks;
-				hud.marks.setName(marked(marks, style));
+				hud.marks.setName(marked(marks, style, FIRST_TILE));
 			}
 		}
 	}
@@ -235,20 +323,29 @@ public final class Minimap {
 
 	/** The picture as text: every tile is its own character, and the tiles of one colour are sent together. */
 	static Component tiles(int[] colours, net.minecraft.network.chat.Style style) {
+		return tiles(colours, style, FIRST_TILE);
+	}
+
+	static Component tiles(int[] colours, net.minecraft.network.chat.Style style, int first) {
 		Map<Integer, StringBuilder> byColour = new java.util.LinkedHashMap<>();
 		for (int i = 0; i < colours.length; i++) {
-			byColour.computeIfAbsent(colours[i], colour -> new StringBuilder()).append((char) (FIRST_TILE + i));
+			byColour.computeIfAbsent(colours[i], colour -> new StringBuilder()).appendCodePoint(first + i);
 		}
 		net.minecraft.network.chat.MutableComponent text = Component.empty();
-		byColour.forEach((colour, chars) -> text.append(Component.literal(chars.toString()).withStyle(style.withColor(colour))));
+		// A string in a packet holds at most 65535 bytes, and a tile past the first plane takes six, so a long run is sent in pieces.
+		byColour.forEach((colour, chars) -> {
+			for (int start = 0; start < chars.length(); start += RUN) {
+				text.append(Component.literal(chars.substring(start, Math.min(chars.length(), start + RUN))).withStyle(style.withColor(colour)));
+			}
+		});
 		return text;
 	}
 
 	/** The marks as text, in the order given, so a later one is drawn over an earlier one. Each is a tile index and a colour. */
-	private static Component marked(List<int[]> marks, net.minecraft.network.chat.Style style) {
+	private static Component marked(List<int[]> marks, net.minecraft.network.chat.Style style, int first) {
 		net.minecraft.network.chat.MutableComponent text = Component.empty();
 		for (int[] mark : marks) {
-			text.append(Component.literal(String.valueOf((char) (FIRST_TILE + mark[0]))).withStyle(style.withColor(mark[1])));
+			text.append(Component.literal(Character.toString(first + mark[0])).withStyle(style.withColor(mark[1])));
 		}
 		return text;
 	}
@@ -257,12 +354,14 @@ public final class Minimap {
 	 * One colour for each tile, row by row from the north west, a block to a tile with the player's own block in the middle.
 	 * North is up. The ground has the colour a map would give it, lit where it rises towards the north and shaded where it
 	 * falls, and a frame goes round it. Grass and flowers are looked through, so a meadow is one green and not a scatter.
+	 * Under a roof, in a cave or under a world's ceiling, it is a slice at the player's feet instead.
 	 */
 	private static int[] ground(ServerPlayer player) {
 		ServerLevel level = player.level();
 		int half = TILES / 2;
 		int west = player.getBlockX() - half;
 		int north = player.getBlockZ() - half;
+		boolean cave = underground(player);
 		int[] colours = new int[TILES * TILES];
 		int[] above = new int[TILES];
 		java.util.Arrays.fill(above, Integer.MIN_VALUE);
@@ -278,7 +377,9 @@ public final class Minimap {
 				}
 				int y = Integer.MIN_VALUE;
 				int colour = UNSEEN;
-				if (chunk != null) {
+				if (chunk != null && cave) {
+					colour = slice(level, chunk, pos, x, player.getBlockY(), z);
+				} else if (chunk != null) {
 					y = chunk.getHeight(Heightmap.Types.MOTION_BLOCKING, x & 15, z & 15);
 					if (y >= level.getMinY()) {
 						MapColor map = chunk.getBlockState(pos.set(x, y, z)).getMapColor(level, pos);
@@ -298,77 +399,246 @@ public final class Minimap {
 				above[column] = y;
 			}
 		}
-		// A dark edge with a thin amber line inside it, and a red notch in the middle of the top: north.
-		for (int i = 0; i < TILES; i++) {
+		frame(colours, TILES, cave ? CAVE_RIM : RIM);
+		return colours;
+	}
+
+	/** Under a world's ceiling, or with more than four blocks of something over the player's head. Leaves do not count. */
+	static boolean underground(ServerPlayer player) {
+		ServerLevel level = player.level();
+		if (level.dimensionType().hasCeiling()) {
+			return true;
+		}
+		int top = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, player.getBlockX(), player.getBlockZ()) - 1;
+		return top > player.getBlockY() + 4;
+	}
+
+	/**
+	 * One tile of the slice: a wall where the player could not stand, otherwise the floor under the feet, lit when it is level
+	 * with them and darker the further down it lies, and nearly black where it drops away out of reach.
+	 */
+	private static int slice(ServerLevel level, net.minecraft.world.level.chunk.LevelChunk chunk, BlockPos.MutableBlockPos pos, int x, int feet, int z) {
+		BlockState at = chunk.getBlockState(pos.set(x, feet, z));
+		BlockState head = chunk.getBlockState(pos.set(x, feet + 1, z));
+		if (at.isSolid() && head.isSolid()) {
+			return WALL;
+		}
+		for (int depth = 0; depth < 12; depth++) {
+			BlockState floor = chunk.getBlockState(pos.set(x, feet - 1 - depth, z));
+			if (floor.isSolid() || !floor.getFluidState().isEmpty()) {
+				MapColor map = floor.getMapColor(level, pos);
+				if (map == MapColor.NONE) {
+					return DROP;
+				}
+				MapColor.Brightness light = depth == 0 ? MapColor.Brightness.HIGH : depth < 3 ? MapColor.Brightness.NORMAL
+					: depth < 6 ? MapColor.Brightness.LOW : MapColor.Brightness.LOWEST;
+				return map.calculateARGBColor(light) & 0xFFFFFF;
+			}
+		}
+		return DROP;
+	}
+
+	/** A dark edge with a thin line of the rim colour inside it, and a red notch in the middle of the top: north. */
+	private static void frame(int[] colours, int tiles, int rim) {
+		int half = tiles / 2;
+		for (int i = 0; i < tiles; i++) {
 			for (int ring = 0; ring < 2; ring++) {
-				int tone = ring == 0 ? FRAME : i == 0 || i == TILES - 1 ? FRAME : RIM;
-				colours[ring * TILES + i] = tone;
-				colours[(TILES - 1 - ring) * TILES + i] = tone;
-				colours[i * TILES + ring] = tone;
-				colours[i * TILES + TILES - 1 - ring] = tone;
+				int tone = ring == 0 ? FRAME : i == 0 || i == tiles - 1 ? FRAME : rim;
+				colours[ring * tiles + i] = tone;
+				colours[(tiles - 1 - ring) * tiles + i] = tone;
+				colours[i * tiles + ring] = tone;
+				colours[i * tiles + tiles - 1 - ring] = tone;
 			}
 		}
 		for (int dx = -2; dx <= 1; dx++) {
 			colours[half + dx] = 0xE0483C;
-			colours[TILES + half + dx] = 0xE0483C;
+			colours[tiles + half + dx] = 0xE0483C;
 		}
+	}
+
+	// ================================= The survey chart =================================
+	//
+	// The big map in the middle of the screen is drawn the same way as the corner map, from the civilcraft:minimap_world font,
+	// and only from what this player's chip has filed (Survey). It is centred on a chunk corner near the player and moves on
+	// once they walk a fifth of the way to its edge, so it is not sent again for every step. A third bar under it carries the
+	// legend: the zoom, the team and the nearest waypoints, each with the colour its pin has.
+
+	private static void chartTick(ServerPlayer player, Prefs prefs, Hud hud) {
+		int zoom = ZOOMS[Math.clamp(prefs.zoom, 0, ZOOMS.length - 1)];
+		int x = player.getBlockX();
+		int z = player.getBlockZ();
+		int reach = zoom * CHART_TILES / 5;
+		long now = Tasks.tick();
+		boolean moved = hud.level != player.level() || hud.zoom != zoom || Math.abs(x - hud.chartX) > reach || Math.abs(z - hud.chartZ) > reach;
+		if (moved || now - hud.drawnAt >= CHART_REDRAW_TICKS) {
+			if (moved) {
+				int snap = Math.max(16, zoom);
+				hud.chartX = Math.floorDiv(x, snap) * snap;
+				hud.chartZ = Math.floorDiv(z, snap) * snap;
+				hud.zoom = zoom;
+				hud.level = player.level();
+			}
+			hud.drawnAt = now;
+			int[] ground = chartGround(player, hud.chartX, hud.chartZ, zoom);
+			if (!java.util.Arrays.equals(ground, hud.groundShown)) {
+				hud.groundShown = ground;
+				hud.ground.setName(tiles(ground, CHART_TILE, CHART_FIRST));
+			}
+		}
+		int half = CHART_TILES / 2;
+		List<int[]> marks = marks(player, new View(CHART_TILES, hud.chartX - half * zoom, hud.chartZ - half * zoom, zoom));
+		if (!same(marks, hud.marksShown)) {
+			hud.marksShown = marks;
+			hud.marks.setName(marked(marks, CHART_TILE, CHART_FIRST));
+		}
+		Component legend = legend(player, zoom);
+		String text = legend.toString();
+		if (!text.equals(hud.legendShown)) {
+			hud.legendShown = text;
+			hud.legend.setName(legend);
+		}
+	}
+
+	/** The chart's ground: what this player has seen, each tile coloured from the middle of the blocks it covers. */
+	static int[] chartGround(ServerPlayer player, int centreX, int centreZ, int zoom) {
+		int[] colours = new int[CHART_TILES * CHART_TILES];
+		int half = CHART_TILES / 2;
+		boolean charted = Survey.charted(player.level());
+		String dimension = Survey.key(player.level());
+		UUID id = player.getUUID();
+		for (int row = 0; row < CHART_TILES; row++) {
+			int z = centreZ + (row - half) * zoom + zoom / 2;
+			for (int column = 0; column < CHART_TILES; column++) {
+				int colour = charted ? Survey.colour(id, dimension, centreX + (column - half) * zoom + zoom / 2, z) : -1;
+				colours[row * CHART_TILES + column] = colour < 0 ? CHART_UNSEEN : colour;
+			}
+		}
+		frame(colours, CHART_TILES, RIM);
 		return colours;
 	}
 
-	/**
-	 * What is drawn over the ground, bottom first: the Capitol, a boss, open tunnels and other pins in the first world,
-	 * teammates anywhere, and last the player, a white square with a red nose out in front the way they face. A mark for
-	 * something off the map sits on the edge it lies beyond, so it still points the way.
-	 */
-	private static List<int[]> marks(ServerPlayer player) {
-		List<int[]> out = new ArrayList<>();
-		int half = TILES / 2;
-		int west = player.getBlockX() - half;
-		int north = player.getBlockZ() - half;
-		if (player.level().dimension() == Level.OVERWORLD) {
-			BlockPos capitol = Capitol.center();
-			dot(out, capitol.getX() - west, capitol.getZ() - north, 0xFFD23A);
-			WorldEvents.Active boss = WorldEvents.currentActive();
-			if (boss != null) {
-				dot(out, (int) Math.floor(boss.x) - west, (int) Math.floor(boss.z) - north, 0xFF4040);
-			}
-			for (Rifts.MapMarker rift : Rifts.activeMarkers()) {
-				dot(out, (int) Math.floor(rift.x()) - west, (int) Math.floor(rift.z()) - north, 0xC060FF);
-			}
-			for (java.util.function.Supplier<List<Marker>> source : MARKERS) {
-				for (Marker marker : source.get()) {
-					dot(out, (int) Math.floor(marker.x()) - west, (int) Math.floor(marker.z()) - north, 0xFFAA00);
-				}
-			}
+	private static Component legend(ServerPlayer player, int zoom) {
+		net.minecraft.network.chat.MutableComponent line = Txt.of("&6Survey chart &8| &f" + zoom + " &7blocks a square ").copy();
+		if (!Survey.charted(player.level())) {
+			return line.append(Txt.of("&8| &7nothing to chart under a roof"));
 		}
+		line.append(swatch(0xFFFFFF)).append(Txt.of("&fyou "));
+		List<ServerPlayer> mates = mates(player);
+		for (int i = 0; i < mates.size(); i++) {
+			line.append(swatch(MATES[i % MATES.length])).append(Txt.of("&f" + mates.get(i).getPlainTextName() + " "));
+		}
+		List<Waypoints.Mark> marks = new ArrayList<>(Waypoints.shown(player));
+		marks.sort(java.util.Comparator.comparingDouble(m -> player.distanceToSqr(m.x + 0.5, player.getY(), m.z + 0.5)));
+		for (Waypoints.Mark mark : marks.subList(0, Math.min(6, marks.size()))) {
+			long metres = Math.round(Math.sqrt(player.distanceToSqr(mark.x + 0.5, player.getY(), mark.z + 0.5)));
+			line.append(swatch(mark.colour)).append(Txt.of("&f" + mark.name + " &7" + metres + "m "));
+		}
+		return line;
+	}
+
+	private static Component swatch(int colour) {
+		return Component.literal("\u25A0 ").withStyle(net.minecraft.network.chat.Style.EMPTY.withColor(colour));
+	}
+
+	/** The teammates whose place this player is shown, in the world the player is in. */
+	private static List<ServerPlayer> mates(ServerPlayer player) {
+		List<ServerPlayer> out = new ArrayList<>();
 		for (ServerPlayer mate : com.civilcraft.social.Teams.located(player)) {
 			if (mate.level() == player.level()) {
-				dot(out, mate.getBlockX() - west, mate.getBlockZ() - north, 0x55FFFF);
+				out.add(mate);
 			}
-		}
-		dot(out, half, half, 0xFFFFFF);
-		// The nose: two tiles out from the middle, in one of eight directions, so a small turn does not redraw it.
-		int eighth = Math.floorMod(Math.round(player.getYRot() / 45f), 8);
-		int[][] ahead = {{0, 1}, {-1, 1}, {-1, 0}, {-1, -1}, {0, -1}, {1, -1}, {1, 0}, {1, 1}};
-		for (int step = 2; step <= 3; step++) {
-			int column = half + ahead[eighth][0] * step;
-			int row = half + ahead[eighth][1] * step;
-			out.add(new int[] {row * TILES + column, 0xFF5555});
 		}
 		return out;
 	}
 
-	/** A three by three mark with a dark edge round it, its middle at a tile. Kept inside the frame. */
-	private static void dot(List<int[]> out, int column, int row, int colour) {
-		column = Math.clamp(column, 4, TILES - 5);
-		row = Math.clamp(row, 4, TILES - 5);
-		for (int dz = -2; dz <= 2; dz++) {
-			for (int dx = -2; dx <= 2; dx++) {
-				boolean edge = Math.abs(dx) == 2 || Math.abs(dz) == 2;
-				if (edge && Math.abs(dx) == 2 && Math.abs(dz) == 2) {
-					continue;
+	/** Where a map is: how many tiles a side, the block at its north west corner and how many blocks a tile covers. */
+	record View(int tiles, int west, int north, int scale) {
+		int column(double x) {
+			return Math.floorDiv((int) Math.floor(x) - west, scale);
+		}
+
+		int row(double z) {
+			return Math.floorDiv((int) Math.floor(z) - north, scale);
+		}
+	}
+
+	/** A three by three square with a dark edge. */
+	private static final String[] DOT = {".OOO.", "OXXXO", "OXXXO", "OXXXO", ".OOO."};
+	/** A small diamond: a teammate. */
+	private static final String[] DIAMOND = {"..O..", ".OXO.", "OXXXO", ".OXO.", "..O.."};
+	/** A pin standing on its point: a waypoint. The point is the place. */
+	private static final String[] PIN = {".OOO.", "OXXXO", "OXXXO", "OXXXO", ".OXO.", "..X.."};
+
+	/**
+	 * What is drawn over the ground, bottom first: the Capitol, a boss, open tunnels and other pins in the first world,
+	 * waystones on the chart, waypoints, teammates anywhere, and last the player, a white square with a red nose out in front
+	 * the way they face. A mark for something off the map sits on the edge it lies beyond, so it still points the way.
+	 */
+	private static List<int[]> marks(ServerPlayer player, View view) {
+		List<int[]> out = new ArrayList<>();
+		boolean chart = view.tiles() == CHART_TILES;
+		if (player.level().dimension() == Level.OVERWORLD) {
+			BlockPos capitol = Capitol.center();
+			sprite(out, view, DOT, view.column(capitol.getX()), view.row(capitol.getZ()), 0xFFD23A);
+			WorldEvents.Active boss = WorldEvents.currentActive();
+			if (boss != null) {
+				sprite(out, view, DOT, view.column(boss.x), view.row(boss.z), 0xFF4040);
+			}
+			for (Rifts.MapMarker rift : Rifts.activeMarkers()) {
+				sprite(out, view, DOT, view.column(rift.x()), view.row(rift.z()), 0xC060FF);
+			}
+			for (java.util.function.Supplier<List<Marker>> source : MARKERS) {
+				for (Marker marker : source.get()) {
+					sprite(out, view, DOT, view.column(marker.x()), view.row(marker.z()), 0xFFAA00);
 				}
-				out.add(new int[] {(row + dz) * TILES + column + dx, edge ? OUTLINE : colour});
+			}
+		}
+		if (chart) {
+			String dimension = player.level().dimension().identifier().toString();
+			for (FastTravel.Waystone stone : FastTravel.allWaystones()) {
+				int column = view.column(stone.x);
+				int row = view.row(stone.z);
+				if (dimension.equals(stone.dimension) && column >= 2 && row >= 2 && column < view.tiles() - 2 && row < view.tiles() - 2) {
+					out.add(new int[] {row * view.tiles() + column, 0x6FD3FF});
+				}
+			}
+		}
+		for (Waypoints.Mark mark : Waypoints.shown(player)) {
+			sprite(out, view, PIN, view.column(mark.x), view.row(mark.z), mark.colour);
+		}
+		List<ServerPlayer> mates = mates(player);
+		for (int i = 0; i < mates.size(); i++) {
+			sprite(out, view, DIAMOND, view.column(mates.get(i).getX()), view.row(mates.get(i).getZ()), MATES[i % MATES.length]);
+		}
+		int column = Math.clamp(view.column(player.getX()), 4, view.tiles() - 5);
+		int row = Math.clamp(view.row(player.getZ()), 4, view.tiles() - 5);
+		sprite(out, view, DOT, column, row, 0xFFFFFF);
+		// The nose: two tiles out from the middle, in one of eight directions, so a small turn does not redraw it.
+		int eighth = Math.floorMod(Math.round(player.getYRot() / 45f), 8);
+		int[][] ahead = {{0, 1}, {-1, 1}, {-1, 0}, {-1, -1}, {0, -1}, {1, -1}, {1, 0}, {1, 1}};
+		for (int step = 2; step <= 3; step++) {
+			out.add(new int[] {(row + ahead[eighth][1] * step) * view.tiles() + column + ahead[eighth][0] * step, 0xFF5555});
+		}
+		return out;
+	}
+
+	/**
+	 * Draws a little picture with its anchor on a tile: the middle, or for a pin its point. X is the colour, O a dark edge and a
+	 * dot nothing. Kept inside the frame, so one for something off the map sits on the edge it lies beyond.
+	 */
+	private static void sprite(List<int[]> out, View view, String[] picture, int column, int row, int colour) {
+		int wide = picture[0].length();
+		int tall = picture.length;
+		int anchorX = wide / 2;
+		int anchorY = picture == PIN ? tall - 1 : tall / 2;
+		column = Math.clamp(column, 2 + anchorX, view.tiles() - 3 - (wide - 1 - anchorX));
+		row = Math.clamp(row, 2 + anchorY, view.tiles() - 3 - (tall - 1 - anchorY));
+		for (int dy = 0; dy < tall; dy++) {
+			for (int dx = 0; dx < wide; dx++) {
+				char c = picture[dy].charAt(dx);
+				if (c != '.') {
+					out.add(new int[] {(row - anchorY + dy) * view.tiles() + column - anchorX + dx, c == 'X' ? colour : OUTLINE});
+				}
 			}
 		}
 	}
