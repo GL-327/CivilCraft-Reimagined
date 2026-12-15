@@ -21,6 +21,8 @@ public final class SkillData {
 	public Map<String, Long> brewedOn = new HashMap<>();
 	/** Epoch day of the last free respec; 0 if never. */
 	public long freeRespecDay;
+	/** The highest level of each skill that level-up rewards were paid for, so a level lost in a team split and earned again pays nothing twice. */
+	public Map<String, Integer> rewarded = new HashMap<>();
 	/** The sole active Skill Tree Ability chosen across all skills (pick one only). */
 	public @Nullable String chosenAbility;
 

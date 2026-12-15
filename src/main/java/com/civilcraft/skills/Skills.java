@@ -162,7 +162,11 @@ public final class Skills {
 		if (after > before) {
 			PlayerStats.invalidate(player);
 			SkillFeedback.levelUp(player, skill, before, after);
-			LEVEL_UP.invoker().levelled(player, skill, before, after);
+			int paid = Math.max(before, data.rewarded.getOrDefault(skill.id, 0));
+			if (after > paid) {
+				data.rewarded.put(skill.id, after);
+				LEVEL_UP.invoker().levelled(player, skill, paid, after);
+			}
 		}
 		if (!announcing) {
 			announcing = true;
