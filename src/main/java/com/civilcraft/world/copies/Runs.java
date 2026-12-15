@@ -137,7 +137,7 @@ public final class Runs {
 		return place == null ? 0 : Math.round(Math.hypot(place.middleX() - player.getX(), place.middleZ() - player.getZ()));
 	}
 
-	private static @Nullable RunTrip of(UUID player) {
+	static @Nullable RunTrip of(UUID player) {
 		for (RunTrip run : RUNS) {
 			if (run.team.contains(player)) {
 				return run;
@@ -202,7 +202,7 @@ public final class Runs {
 
 	// ------------------------------------------------------------------ the trip
 
-	private static void next(RunTrip run) {
+	static void next(RunTrip run) {
 		clear(run);
 		run.step++;
 		run.cleared = false;

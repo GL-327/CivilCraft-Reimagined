@@ -187,9 +187,25 @@ public abstract class Copy {
 		return index;
 	}
 
+	/**
+	 * Every copy there will be, in order. How strong one is goes by its place in this list and not by how many are built yet, so
+	 * adding a deep copy changes nothing about the ones above it.
+	 */
+	private static final List<String> PLANNED = List.of("2", "3", "4", "5", "6", "8", "10", "12", "13", "16", "19", "23", "27", "31", "35", "40", "46", "52", "57", "63", "68", "74",
+		"79", "85", "91", "100", "103", "103.5", "104", "112", "118", "124");
+
 	/** 0 at the first copy people reach and 1 at the last. */
 	public final double depth() {
-		return index / (double) Math.max(1, Copies.ALL.size() - 1);
+		int place = PLANNED.indexOf(number);
+		if (place < 0) {
+			throw new IllegalStateException("Copy " + number + " is not in the plan");
+		}
+		return place / (double) (PLANNED.size() - 1);
+	}
+
+	/** Whether the plan has anything below this one. */
+	public final boolean last() {
+		return number.equals(PLANNED.getLast());
 	}
 
 	/** The level of what lives here. */

@@ -2,12 +2,19 @@
 
 Approved by the owner on 2026-12-15, to be built straight through in groups of five. Lines marked **(my call)** were gaps filled in by the builder and approved with the rest.
 
-## What is wrong today
+## Where it stands
+
+Built: copies 2, 3, 4, 5, 6, 8, 10, 12 and 103.5 with everything they share. The owner paused it here on 2026-12-15 to test these on the server. The rest follow after that, and `docs/copies-authoring.md` says how.
+
+How strong a copy and its gear are goes by its place in the whole list, so adding the rest changes nothing about these. For now copy 12 is the end of the line and 103.5 can only be reached by an admin, since the way into it is between 103 and 104.
+
+## What was wrong before
 
 The owner's words: they all feel the same and there is nothing to do inside. Two causes are in the code:
 
 - A whole copy can hold only four structures at once.
-- Every copy is the overworld's ground with more noise on it. You always arrive at the Capitol's spot, and biomes are as wide as the overworld's.
+- Every copy is the overworld's ground with more noise on it.
+- Every copy has one biome. The game hands a world with a generator of its own a climate that is the same everywhere.
 
 ## What the owner decided
 

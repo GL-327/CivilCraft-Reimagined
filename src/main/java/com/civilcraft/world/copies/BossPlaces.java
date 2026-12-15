@@ -104,8 +104,10 @@ public final class BossPlaces {
 			if (next != null && CopyLog.open(player, next)) {
 				Txt.title(player, "&aThe way down is clear", "&7Copy " + next.number + " is open to you", 10, 70, 20);
 				Txt.send(player, "&7Mend the tunnel here to go on down, or carry a piece of this copy's ore to any tunnel to come back.");
-			} else if (first && next == null) {
+			} else if (first && copy.last()) {
 				Txt.title(player, "&fThere is nothing further down", "&7This tunnel leads nowhere. It always did", 10, 90, 30);
+			} else if (first && next == null) {
+				Txt.title(player, "&aThe way down is clear", "&7What is past it has not been opened yet", 10, 70, 20);
 			}
 		}
 	}

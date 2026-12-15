@@ -183,6 +183,13 @@ public final class FallenPacks {
 		Txt.actionBar(player, "&aYou have your pack back.");
 	}
 
+	/** Picks up every pack of this person's in the copy they are in, wherever it lies. */
+	static void openAll(ServerPlayer player) {
+		Copy copy = Copies.of(player.level());
+		STORE.get().packs.values().stream().filter(pack -> copy != null && pack.copy.equals(copy.number) && pack.owner.equals(player.getStringUUID())).map(pack -> pack.id).toList()
+			.forEach(id -> open(player, id));
+	}
+
 	/** Where this person's packs lie in the copy they are in, for the map. */
 	public static List<Vec3> of(ServerPlayer player) {
 		Copy copy = Copies.of(player.level());
