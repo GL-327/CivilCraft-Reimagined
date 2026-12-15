@@ -148,11 +148,10 @@ public final class Research {
 				autoResearch(player);
 			}
 		}));
-		Sidebar.addGap(29);
 		for (int i = 0; i < SIDEBAR_LINES; i++) {
 			int index = i;
 			if (i == 0) {
-				Sidebar.addLine(30, player -> sidebarLine(player, index));
+				Sidebar.addHeading(30, player -> sidebarLine(player, index));
 			} else {
 				Sidebar.addDetail(30, player -> sidebarLine(player, index));
 			}

@@ -1262,13 +1262,13 @@ public class PlayProgressTest implements FabricClientGameTest {
 		}
 	}
 
-	// ------------------------------------------------------------------ /echest
+	// ------------------------------------------------------------------ /backpack
 
 	private void echest(ClientGameTestContext context, TestServerContext server) {
 		clearInventory(server);
 		doOnServer(server, player -> player.getInventory().setItem(2, new ItemStack(Items.DIAMOND, 7)));
-		as(context, server, "echest");
-		expect(screenOpen(context), "/echest opens");
+		as(context, server, "backpack");
+		expect(screenOpen(context), "/backpack opens");
 		shot(context, "echest");
 		dump(context, "echest page 1");
 		int size = menuSize(context);
@@ -1278,7 +1278,7 @@ public class PlayProgressTest implements FabricClientGameTest {
 		close(context);
 		int inInv = onServer(server, player -> player.getInventory().countItem(Items.DIAMOND));
 		expect(inInv == 0, "putting the diamonds in the ender chest takes them from the pack, " + inInv + " left");
-		as(context, server, "ec");
+		as(context, server, "bp");
 		shot(context, "echest-reopened");
 		List<String> lines = dump(context, "echest reopened");
 		expect(slotText(lines, 9) != null && slotText(lines, 9).contains("Diamond"), "the diamonds are still there after closing and reopening");

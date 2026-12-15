@@ -60,7 +60,7 @@ public final class Heat {
 	}
 
 	static void init() {
-		Sidebar.addLine(60, player -> Nether.in(player) && Config.get().netherHeat && Nether.exposed(player)
+		Sidebar.addLine(3, player -> Nether.in(player) && Config.get().netherHeat && Nether.exposed(player)
 			? Txt.of("&6Heat ").copy().append(Txt.bar(of(player) / MAX, 12, colour(of(player)), 0x553322)).append(Txt.of(" &f" + (int) of(player) + "%"))
 			: null);
 		ServerPlayerEvents.LEAVE.register(player -> forget(player.getUUID()));

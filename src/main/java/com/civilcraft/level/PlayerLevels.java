@@ -62,7 +62,7 @@ public final class PlayerLevels {
 		MainMenu.add(11, Icon.of(Items.WRITTEN_BOOK).name(COLOUR + "File level").lore("&7Your level and what", "&7it is made of"),
 			LevelMenu::open);
 		MainMenu.addSummary(player -> "&7File level " + COLOUR + level(player));
-		Sidebar.addLine(19, player -> Txt.of("&7File level " + COLOUR + level(player)));
+		Sidebar.addHeading(19, player -> Txt.of(COLOUR + "&lFile &7level " + COLOUR + level(player)));
 		CommandRegistrationCallback.EVENT.register((dispatcher, buildContext, selection) ->
 			dispatcher.register(Commands.literal("level").executes(context -> {
 				LevelMenu.open(context.getSource().getPlayerOrException());

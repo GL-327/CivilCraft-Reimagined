@@ -174,4 +174,17 @@ class CreditSystemTest {
 		assertEquals(start + CreditSystem.DAILY_EARN_CREDIT_CAP, CreditSystem.score(player));
 		assertConserved();
 	}
+
+	@Test
+	void aReatomisationCostsCreditUnlessAPlayerDidIt() {
+		UUID player = UUID.randomUUID();
+		int start = CreditSystem.score(player);
+		assertEquals(CreditSystem.DEATH_POINTS, CreditSystem.reatomised(player, false));
+		assertEquals(start - CreditSystem.DEATH_POINTS, CreditSystem.score(player));
+		assertEquals(0, CreditSystem.reatomised(player, true));
+		assertEquals(start - CreditSystem.DEATH_POINTS, CreditSystem.score(player));
+		CreditSystem.adjust(player, -10_000, "test");
+		assertEquals(0, CreditSystem.reatomised(player, false));
+		assertEquals(CreditSystem.MIN_SCORE, CreditSystem.score(player));
+	}
 }

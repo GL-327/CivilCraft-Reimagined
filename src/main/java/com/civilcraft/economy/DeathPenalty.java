@@ -49,7 +49,7 @@ public final class DeathPenalty {
 	}
 
 	public static void init() {
-		DamageEvents.PLAYER_KILLED.register((victim, killer, cause) -> onDeath(victim));
+		DamageEvents.PLAYER_KILLED.register((victim, killer, cause) -> onDeath(victim, killer instanceof ServerPlayer by && by != victim));
 	}
 
 	/** Percentage points taken off the purse share for a player, such as a relic or government perk. */
@@ -128,7 +128,7 @@ public final class DeathPenalty {
 		return String.format(java.util.Locale.ROOT, "%.1f%%", bps / 100.0);
 	}
 
-	private static void onDeath(ServerPlayer victim) {
+	private static void onDeath(ServerPlayer victim, boolean byPlayer) {
 		ServerLevel level = victim.level();
 		if (Capitol.contains(level, victim.blockPosition())) {
 			return;
@@ -184,6 +184,6 @@ public final class DeathPenalty {
 				Txt.send(victim, "&a  Locked Savings (0%): &6" + Txt.num(savingsSafe) + " &7completely protected!");
 			}
 		}
-		CreditSystem.onDeath(victim, purseDropped);
+		CreditSystem.onDeath(victim, purseDropped, byPlayer);
 	}
 }

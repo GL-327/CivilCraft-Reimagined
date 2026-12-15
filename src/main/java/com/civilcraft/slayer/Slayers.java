@@ -34,7 +34,7 @@ public final class Slayers {
 
 	public static void init() {
 		Pool.track("Slayer XP", player -> Pool.sum(player, SlayerData.KEY, data -> data.xp.values().stream().mapToLong(Long::longValue).sum()));
-		Sidebar.addLine(32, Slayers::sidebar);
+		Sidebar.addLine(13, Slayers::sidebar);
 		SlayerFamilies.registerAll();
 		Gates.provider("slayer", Slayers::meetsGate, arg -> {
 			String[] parts = arg.split(":");

@@ -60,6 +60,7 @@ public final class ItemTags {
 		fixed("Non-conforming item | Hold for collection", com.civilcraft.items.content.Curios.IDS.toArray(String[]::new));
 		fixed("Outstation produce | Receiving", "trade_goods");
 		fixed("Pay docket | Payable to bearer", "credit_note");
+		fixed("Unlinked locker | Open to finder", "dropped_backpack");
 		fixed("Field Survey chit", "hunt_token");
 		fixed("Outstation marker | Registered", "settlement_cornerstone");
 		fixed("Applied Research | Procedure sheet", "enchant_book");

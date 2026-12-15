@@ -14,6 +14,7 @@ import com.civilcraft.core.player.Profiles;
 import com.civilcraft.core.text.Txt;
 import com.civilcraft.research.Research;
 import com.civilcraft.stats.damage.Damage;
+import com.civilcraft.world.boss.EventSites;
 import com.mojang.brigadier.CommandDispatcher;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -103,13 +104,13 @@ public final class Teams {
 		ServerPlayerEvents.LEAVE.register(player -> INVITES.remove(player.getUUID()));
 		MainMenu.add(43, Icon.of(Items.SHIELD).name("&bTeam &7(/team)").lore("&7Play together: no friendly fire,", "&7shared progress and research"), Teams::open);
 		MainMenu.addSummary(Teams::sidebar);
-		Sidebar.addLine(31, player -> {
-			String line = sidebar(player);
-			return line == null ? null : Txt.of(line);
+		Sidebar.addHeading(32, player -> {
+			Team team = of(player.getUUID());
+			return team == null ? null : Txt.of("&d&l" + label(team) + " &f" + online(team) + "&7/&f" + team.members.size());
 		});
 		for (int i = 0; i < MAX_MEMBERS - 1; i++) {
 			int index = i;
-			Sidebar.addDetail(32 + i, player -> whereLine(player, index));
+			Sidebar.addDetail(33 + i, player -> whereLine(player, index));
 		}
 		CommandRegistrationCallback.EVENT.register((dispatcher, context, selection) -> register(dispatcher));
 	}
@@ -289,6 +290,17 @@ public final class Teams {
 		return out;
 	}
 
+	/** How far and which way a teammate is from the viewer, or the name of their world when it is not the viewer's. */
+	static String bearing(ServerPlayer viewer, ServerPlayer mate) {
+		if (mate.level() != viewer.level()) {
+			return "&8" + mate.level().dimension().identifier().getPath().replace('_', ' ');
+		}
+		double dx = mate.getX() - viewer.getX();
+		double dz = mate.getZ() - viewer.getZ();
+		double distance = Math.hypot(dx, dz);
+		return distance < 8 ? "&anear you" : "&f" + Txt.compact(Math.round(distance)) + "m &7" + EventSites.compass(dx, dz);
+	}
+
 	/** Where a teammate stands, as "120 64 -300", with the name of their world after it when it is not the viewer's. */
 	static String where(ServerPlayer viewer, ServerPlayer mate) {
 		BlockPos at = mate.blockPosition();
@@ -303,7 +315,7 @@ public final class Teams {
 		}
 		ServerPlayer mate = mates.get(index);
 		String name = mate.getPlainTextName();
-		return Txt.of("&b" + (name.length() > SIDEBAR_NAME ? name.substring(0, SIDEBAR_NAME - 1) + "." : name) + " &f" + where(player, mate));
+		return Txt.of("&d" + (name.length() > SIDEBAR_NAME ? name.substring(0, SIDEBAR_NAME - 1) + "." : name) + " " + bearing(player, mate));
 	}
 
 	public static boolean invite(ServerPlayer player, ServerPlayer target) {
@@ -465,11 +477,15 @@ public final class Teams {
 		if (team == null) {
 			return null;
 		}
+		return "&b" + label(team) + " &f" + online(team) + "&7/&f" + team.members.size() + " &7online";
+	}
+
+	private static int online(Team team) {
 		int online = 0;
 		for (UUID id : team.members) {
 			online += Tasks.server().getPlayerList().getPlayer(id) != null ? 1 : 0;
 		}
-		return "&b" + label(team) + " &f" + online + "&7/&f" + team.members.size() + " &7online";
+		return online;
 	}
 
 	public static void open(ServerPlayer player) {

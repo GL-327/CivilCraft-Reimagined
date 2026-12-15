@@ -21,8 +21,8 @@ import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.ChestMenu;
 
 /**
- * Admin views of another player's things: {@code /invsee <player>}, {@code /echest see <player>} and
- * {@code /echest vanilla <player>} (also under {@code /ec} and {@code /enderchest}).
+ * Admin views of another player's things: {@code /invsee <player>}, {@code /backpack see <player>} and
+ * {@code /backpack vanilla <player>} for the vanilla ender chest (also under {@code /bp}).
  *
  * <p>Every view shows the real containers of the player it is about, never a copy, so a stack that is moved in a view
  * is moved for the player too and nothing can be duplicated. A view closes when that player logs out.

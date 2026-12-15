@@ -8,8 +8,8 @@ import java.util.List;
  * still needs. Kept apart from the player so the width of every line can be checked in a test.
  */
 public final class ResearchLines {
-	/** The widest a sidebar line may be, in characters a player sees. */
-	public static final int MAX_WIDTH = 22;
+	/** The widest a sidebar line may be, in characters a player sees, leaving room for the indent under a heading. */
+	public static final int MAX_WIDTH = Sidebar.WIDTH - 1;
 	private static final int BAR = 8;
 	private static final int NEEDS = 2;
 
@@ -24,11 +24,11 @@ public final class ResearchLines {
 	/** The lines top to bottom, each at most {@link #MAX_WIDTH} characters wide. Empty once the whole tree is done. */
 	public static List<String> render(State state) {
 		List<String> lines = new ArrayList<>();
-		lines.add(trim("&bResearch &f" + state.done + "&7/&f" + state.total, MAX_WIDTH));
+		lines.add(trim("&b&lResearch &f" + state.done + "&7/&f" + state.total, MAX_WIDTH));
 		if (state.nextName == null) {
 			return lines;
 		}
-		lines.add(trim((state.ready ? "&aReady &f" : "&7Next &f") + trim(state.nextName, 16), MAX_WIDTH));
+		lines.add(trim((state.ready ? "&aReady &f" : "&7Next &f") + trim(state.nextName, MAX_WIDTH - 6), MAX_WIDTH));
 		// One line for what is still missing: the first thing, and how many more there are after it.
 		List<String> missing = state.missing;
 		if (!missing.isEmpty()) {
