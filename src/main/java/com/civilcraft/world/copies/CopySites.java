@@ -157,7 +157,7 @@ public final class CopySites {
 	}
 
 	private @Nullable Placed chooseBossPlace() {
-		StructureSpec spec = StructureSpec.load(copy.bossPlace());
+		StructureSpec spec = copy.bossPlace().isEmpty() ? null : StructureSpec.load(copy.bossPlace());
 		if (spec == null) {
 			return null;
 		}

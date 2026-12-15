@@ -3,6 +3,7 @@ package com.civilcraft.world.copies;
 import com.civilcraft.world.copies.land.Land;
 import com.mojang.serialization.MapCodec;
 import java.util.List;
+import java.util.Map;
 import java.util.stream.Stream;
 import net.minecraft.core.Holder;
 import net.minecraft.world.level.biome.Biome;
@@ -29,7 +30,11 @@ final class CopyBiomes extends BiomeSource {
 	private final int pace;
 	private final RandomState climate;
 
-	CopyBiomes(BiomeSource original, RandomState climate, List<Holder<Biome>> own, Land land, boolean mirrored, int pace) {
+	private final Map<Holder<Biome>, Holder<Biome>> twins;
+
+	/** {@code twins} gives what stands in for a biome of the original. One it does not name is kept. */
+	CopyBiomes(BiomeSource original, RandomState climate, List<Holder<Biome>> own, Map<Holder<Biome>, Holder<Biome>> twins, Land land, boolean mirrored, int pace) {
+		this.twins = twins;
 		this.climate = climate;
 		this.original = original;
 		this.own = own;
@@ -46,7 +51,7 @@ final class CopyBiomes extends BiomeSource {
 
 	@Override
 	protected Stream<Holder<Biome>> collectPossibleBiomes() {
-		return land.original() ? Stream.concat(own.stream(), original.possibleBiomes().stream()) : own.stream();
+		return land.original() ? Stream.concat(own.stream(), original.possibleBiomes().stream().map(biome -> twins.getOrDefault(biome, biome))) : own.stream();
 	}
 
 	@Override
@@ -54,7 +59,11 @@ final class CopyBiomes extends BiomeSource {
 		NoiseBiomeResolver resolver = original.createUncachedResolver(climate);
 		return (x, y, z) -> {
 			int biome = land.biome(x << 2, z << 2);
-			return biome >= 0 ? own.get(biome) : resolver.getNoiseBiome(x * flip * pace, y, z * pace);
+			if (biome >= 0) {
+				return own.get(biome);
+			}
+			Holder<Biome> there = resolver.getNoiseBiome(x * flip * pace, y, z * pace);
+			return twins.getOrDefault(there, there);
 		};
 	}
 }

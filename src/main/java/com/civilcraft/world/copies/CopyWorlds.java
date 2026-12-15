@@ -144,7 +144,13 @@ public final class CopyWorlds {
 			LevelHeightAccessor.create(plain.getMinY(), plain.getGenDepth()));
 		Ground ground = CopyGen.ground(plain, random, copy.mirrored());
 		Land land = copy.land(seed, ground);
-		CopyBiomes source = new CopyBiomes(overworld, random, own, land, copy.mirrored(), copy.biomePace());
+		Map<Holder<Biome>, Holder<Biome>> twins = new HashMap<>();
+		if (!copy.twins().isEmpty()) {
+			for (Holder<Biome> biome : overworld.possibleBiomes()) {
+				biome.unwrapKey().flatMap(key -> biomes.get(ResourceKey.create(Registries.BIOME, Ids.of(copy.twins() + "/" + key.identifier().getPath())))).ifPresent(twin -> twins.put(biome, twin));
+			}
+		}
+		CopyBiomes source = new CopyBiomes(overworld, random, own, twins, land, copy.mirrored(), copy.biomePace());
 		NoiseBiomeResolver resolver = source.createCachingResolver(random);
 		CopySites sites = new CopySites(copy, land, seed, (x, z) -> {
 			int biome = land.biome(x, z);

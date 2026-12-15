@@ -9,7 +9,6 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.LayeredCauldronBlock;
 import net.minecraft.world.level.block.LeavesBlock;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.chunk.ChunkAccess;
 import net.minecraft.world.level.levelgen.Heightmap;
 
 /**
@@ -18,7 +17,7 @@ import net.minecraft.world.level.levelgen.Heightmap;
  * gardens laid out in rings. About one chunk in five has one, set in the middle of the chunk so it never reaches a chunk that
  * is not made yet, and only on dry ground level enough to stand it on. Which one, and where, comes from the seed.
  */
-final class HeavenBuilds {
+public final class HeavenBuilds {
 	/** The share of chunks that get a build. */
 	private static final double CHANCE = 0.2;
 	/** How far the ground under a build may rise or fall across it. */
@@ -29,8 +28,8 @@ final class HeavenBuilds {
 	private HeavenBuilds() {
 	}
 
-	static void decorate(WorldGenLevel level, ChunkAccess chunk, long seed) {
-		ChunkPos pos = chunk.getPos();
+	/** Puts up whatever the seed has for one chunk. */
+	public static void decorate(WorldGenLevel level, ChunkPos pos, long seed) {
 		long roll = Depth.hash(seed, pos.x(), pos.z(), 101);
 		if (Depth.unit(roll) >= CHANCE) {
 			return;

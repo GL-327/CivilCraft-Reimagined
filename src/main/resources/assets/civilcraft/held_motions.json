@@ -334,6 +334,12 @@
 		"swing": "stab",
 		"ticks": 12
 	},
+	"dewfall": {
+		"idle": "civilcraft:item/dewfall",
+		"motion": "hammer",
+		"swing": "whack",
+		"ticks": 14
+	},
 	"diorite_axe": {
 		"idle": "civilcraft:item/diorite_axe",
 		"motion": "axe",
@@ -411,6 +417,12 @@
 		"motion": "hammer",
 		"swing": "whack",
 		"ticks": 14
+	},
+	"first_light": {
+		"idle": "civilcraft:item/first_light",
+		"motion": "staff",
+		"swing": "stab",
+		"ticks": 8
 	},
 	"flint_knife": {
 		"idle": "civilcraft:item/flint_knife",
@@ -601,6 +613,12 @@
 		"swing": "whack",
 		"ticks": 9
 	},
+	"kind_edge": {
+		"idle": "civilcraft:item/kind_edge",
+		"motion": "greatsword",
+		"swing": "whack",
+		"ticks": 10
+	},
 	"knotted_staff": {
 		"idle": "civilcraft:item/knotted_staff",
 		"motion": "staff",
@@ -630,6 +648,12 @@
 		"motion": "dagger",
 		"swing": "stab",
 		"ticks": 5
+	},
+	"long_stem": {
+		"idle": "civilcraft:item/long_stem",
+		"motion": "polearm",
+		"swing": "stab",
+		"ticks": 12
 	},
 	"looking_glass_rod": {
 		"idle": "civilcraft:item/looking_glass_rod",

@@ -6,6 +6,7 @@ import com.civilcraft.core.Ids;
 import com.civilcraft.economy.bazaar.Products;
 import com.civilcraft.research.ResearchTree;
 import com.civilcraft.stats.Stat;
+import com.civilcraft.world.copies.kinds.Between;
 import com.civilcraft.world.copies.kinds.LeftHand;
 import com.civilcraft.world.copies.kinds.Twin;
 import com.civilcraft.world.protect.Protection;
@@ -43,7 +44,7 @@ public final class AllCopies {
 	}
 
 	private static List<Copy> every() {
-		return List.of(new Twin(), new LeftHand());
+		return List.of(new Twin(), new LeftHand(), new Between());
 	}
 
 	/** Called with the other item tables, as the game starts. */

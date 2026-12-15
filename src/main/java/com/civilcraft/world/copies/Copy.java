@@ -71,7 +71,12 @@ public abstract class Copy {
 	/** The fight that holds its way down, or null where nothing means harm. */
 	public abstract @Nullable CopyBoss boss(ServerLevel level, Vec3 centre, int participants);
 
-	/** The structure the boss lives in. Its zone {@code boss} is where the fight starts and {@code tunnel} where the way down is. */
+	/** A folder of biomes that stand in for the original world's, each under the same name, or nothing when the original's own are kept. */
+	public String twins() {
+		return "";
+	}
+
+	/** The structure the boss lives in, or nothing when there is no boss. Its zone {@code boss} is where the fight starts and {@code tunnel} where the way down is. */
 	public abstract String bossPlace();
 
 	/** One line for someone who walks in for the first time. */
