@@ -21,6 +21,7 @@
 		"RecipeManagerMixin",
 		"ResultSlotMixin",
 		"SonicBoomMixin",
+		"WardenStayMixin",
 		"ServerPlayerMixin",
 		"world.CropBlockMixin",
 		"world.DispenserBlockMixin",
