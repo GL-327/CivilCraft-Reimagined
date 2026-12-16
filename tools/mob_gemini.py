@@ -9,9 +9,12 @@ see-through parts exactly and is saved in tools/mob_art, which tools/mob_looks.p
     python tools/mob_gemini.py list [WORD]                    the mobs that have sheets, optionally only names with WORD
     python tools/mob_gemini.py refs NAME [NAME ...]|--all     pictures to upload and about.txt, in tools/mob_gemini/refs/NAME, and the guides
     python tools/mob_gemini.py notes                          what each mob is, as told to Gemini
-    python tools/mob_gemini.py take SAVED.png NAME PART       PART is body, legs or head. --scale 1, 2 (default) or 4: the sheet
-                                                              comes back 64x32 times that. --colours N (default 40, 0 for all)
+    python tools/mob_gemini.py take SAVED.png NAME PART       PART is body, legs or head. --scale 1 (default, the game's own
+                                                              size), 2 or 4. --colours N (default 24, about what the game's
+                                                              own mobs use; 0 for all)
     python tools/mob_gemini.py undo NAME PART                 goes back to the painted sheet
+    python tools/mob_gemini.py watch JOB                      takes in every sheet that lands in JOB/out, until stopped
+    python tools/mob_gemini.py batch JOB [--workers 4]        paints the rest of JOB/queue.txt through the Gemini API (GEMINI_API_KEY)
 
 See tools/mob_gemini/PROMPTS.md for what to ask.
 """
@@ -124,7 +127,7 @@ def refs(wanted):
     print('guides in', os.path.join(OUT, 'refs'))
 
 
-def take(source, name, part, scale=2, colours=40):
+def take(source, name, part, scale=1, colours=24):
     if part not in PARTS or not os.path.isfile(asset(name, part)):
         raise SystemExit('no %s sheet for %s' % (part, name))
     before = original(name, part)
@@ -202,6 +205,124 @@ def notes():
     return out
 
 
+def prompts(path):
+    """The three prompts of PROMPTS.md as text, with the legs one put together from the body one the way the file says."""
+    import re
+    text = open(path, encoding='utf-8').read()
+
+    def quoted(title):
+        part = text.split('## ' + title, 1)[1].split('\n## ', 1)[0]
+        return [line[2:] if line.startswith('> ') else '' for line in part.splitlines() if line.startswith('>')]
+
+    body = quoted('Body sheet')
+    legs_swap = '\n'.join(quoted('Legs sheet'))
+    paragraphs = '\n'.join(body).split('\n\n')
+    legs = '\n\n'.join(paragraphs[:1] + [legs_swap] + paragraphs[2:])
+    legs = re.sub(r'- HEAD front is the only face.*?(?=\n- Things line up)', '', legs, flags=re.S)
+    head = '\n'.join(quoted('Head model')).replace('Then the same five rules and the same idea of better as for the body, with cells 16 image pixels wide. The creature: {ABOUT}', '')
+    rules = '\n'.join(body).split('Rules that make the picture unusable if broken:', 1)[1]
+    head = head.rstrip() + '\n\nRules that make the picture unusable if broken:' + rules
+    return {'body': '\n'.join(body), 'legs': legs, 'head': head}
+
+
+def gemini(key, model, prompt, images):
+    """One picture from the Gemini API: the prompt and the pictures in, the first picture out, as PNG bytes."""
+    import base64
+    import json as js
+    import urllib.request
+    parts = [{'text': prompt}] + [{'inline_data': {'mime_type': 'image/png', 'data': base64.b64encode(open(p, 'rb').read()).decode()}} for p in images]
+    body = js.dumps({'contents': [{'parts': parts}], 'generationConfig': {'responseModalities': ['IMAGE'], 'imageConfig': {'aspectRatio': '16:9'}}}).encode()
+    request = urllib.request.Request('https://generativelanguage.googleapis.com/v1beta/models/%s:generateContent' % model, body,
+                                     {'Content-Type': 'application/json', 'x-goog-api-key': key})
+    with urllib.request.urlopen(request, timeout=300) as response:
+        answer = js.loads(response.read())
+    for candidate in answer.get('candidates', []):
+        for part in candidate.get('content', {}).get('parts', []):
+            data = part.get('inline_data') or part.get('inlineData')
+            if data:
+                return base64.b64decode(data['data'])
+    raise RuntimeError('no picture in the answer: ' + str(answer)[:300])
+
+
+def image_model(key):
+    """The newest image model the key can use, unless GEMINI_IMAGE_MODEL names one."""
+    import json as js
+    import urllib.request
+    if os.environ.get('GEMINI_IMAGE_MODEL'):
+        return os.environ['GEMINI_IMAGE_MODEL']
+    request = urllib.request.Request('https://generativelanguage.googleapis.com/v1beta/models?pageSize=200', headers={'x-goog-api-key': key})
+    with urllib.request.urlopen(request, timeout=60) as response:
+        found = [m['name'].split('/', 1)[1] for m in js.loads(response.read()).get('models', []) if 'image' in m['name'] and 'generateContent' in m.get('supportedGenerationMethods', [])]
+    if not found:
+        raise SystemExit('the key can use no image model')
+    found.sort(key=lambda n: ('pro' in n, n))
+    return found[-1]
+
+
+def batch(job, workers=4):
+    """Paints every sheet of the queue that is not done yet through the Gemini API, several at once, and takes each one in.
+    The key is read from GEMINI_API_KEY, which only its owner sets."""
+    import concurrent.futures
+    import threading
+    key = os.environ.get('GEMINI_API_KEY')
+    if not key:
+        raise SystemExit('set GEMINI_API_KEY first')
+    model = image_model(key)
+    print('painting with', model)
+    texts = prompts(os.path.join(job, 'PROMPTS.md'))
+    lock = threading.Lock()
+    done = set()
+    for name in ('progress.txt', 'skipped.txt'):
+        path = os.path.join(job, 'out', name)
+        if os.path.isfile(path):
+            done |= {' '.join(line.split()[:2]) for line in open(path, encoding='utf-8') if line.strip()}
+    work = []
+    for name in open(os.path.join(job, 'queue.txt'), encoding='utf-8').read().split():
+        for part in PARTS:
+            if os.path.isfile(os.path.join(job, 'refs', name, part + '.png')) and name + ' ' + part not in done:
+                work.append((name, part))
+    print(len(work), 'sheets to paint')
+
+    def one(item):
+        name, part = item
+        about = open(os.path.join(job, 'refs', name, 'about.txt'), encoding='utf-8').read().strip()
+        images = [os.path.join(job, 'refs', name, part + '.png')] + ([os.path.join(job, 'refs', 'guide_' + part + '.png')] if part != 'head' else [])
+        for attempt in range(6):
+            try:
+                png = gemini(key, model, texts[part].replace('{ABOUT}', about), images)
+                break
+            except Exception as error:
+                if attempt == 5:
+                    with lock, open(os.path.join(job, 'out', 'skipped.txt'), 'a', encoding='utf-8') as f:
+                        f.write('%s %s skipped: %s\n' % (name, part, str(error)[:200].replace('\n', ' ')))
+                    return
+                time.sleep(20 * (attempt + 1))
+        target = os.path.join(job, 'out', name, part + '.png')
+        os.makedirs(os.path.dirname(target), exist_ok=True)
+        import io
+        Image.open(io.BytesIO(png)).convert('RGB').save(target)
+        with lock:
+            take(target, name, part)
+            with open(os.path.join(job, 'out', 'progress.txt'), 'a', encoding='utf-8') as f:
+                f.write('%s %s done\n' % (name, part))
+
+    with concurrent.futures.ThreadPoolExecutor(workers) as pool:
+        list(pool.map(one, work))
+
+
+def watch(job):
+    """Takes in every sheet in the job's out folder that is newer than what is in the game, until stopped."""
+    while True:
+        for path in sorted(glob.glob(os.path.join(job, 'out', '*', '*.png'))):
+            name, part = os.path.basename(os.path.dirname(path)), os.path.basename(path)[:-4]
+            if part in PARTS and os.path.isfile(asset(name, part)) and (not os.path.isfile(override(name, part)) or os.path.getmtime(path) > os.path.getmtime(override(name, part))):
+                try:
+                    take(path, name, part)
+                except Exception as error:
+                    print('could not take', path, error)
+        time.sleep(20)
+
+
 def option(args, flag, default):
     if flag in args:
         i = args.index(flag)
@@ -213,7 +334,7 @@ def option(args, flag, default):
 
 if __name__ == '__main__':
     args = sys.argv[1:]
-    scale, colours = option(args, '--scale', 2), option(args, '--colours', 40)
+    scale, colours = option(args, '--scale', 1), option(args, '--colours', 24)
     if args[:1] == ['list']:
         print('\n'.join(n for n in names() if len(args) < 2 or args[1] in n))
     elif args[:1] == ['refs'] and len(args) > 1:
@@ -223,6 +344,10 @@ if __name__ == '__main__':
         for name in wanted:
             with open(os.path.join(OUT, 'refs', name, 'about.txt'), 'w', encoding='utf-8', newline='\n') as f:
                 f.write(about[name] + '\n')
+    elif args[:1] == ['batch'] and len(args) == 2:
+        batch(args[1], option(args, '--workers', 4))
+    elif args[:1] == ['watch'] and len(args) == 2:
+        watch(args[1])
     elif args[:1] == ['notes']:
         for name, line in notes().items():
             print(name + ': ' + line)
