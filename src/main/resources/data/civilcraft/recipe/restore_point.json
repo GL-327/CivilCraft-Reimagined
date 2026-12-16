@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "ingredients": [
+    "minecraft:totem_of_undying",
+    "civilcraft:enchanted_gold",
+    "civilcraft:enchanted_diamond",
+    "civilcraft:enchanted_ender_pearl",
+    "minecraft:recovery_compass"
+  ],
+  "result": {
+    "id": "civilcraft:restore_point",
+    "count": 1
+  },
+  "show_notification": false
+}

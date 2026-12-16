@@ -23,7 +23,9 @@ abstract class PlayerMixin {
 	@Inject(method = "dropEquipment", at = @At("HEAD"))
 	private void civilcraft$keepPack(net.minecraft.server.level.ServerLevel level, CallbackInfo ci) {
 		if ((Object) this instanceof net.minecraft.server.level.ServerPlayer player) {
-			com.civilcraft.world.copies.FallenPacks.dying(player);
+			if (!com.civilcraft.core.death.DeathChoice.dying(player)) {
+				com.civilcraft.world.copies.FallenPacks.dying(player);
+			}
 		}
 	}
 

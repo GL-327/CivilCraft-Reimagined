@@ -629,6 +629,12 @@ public final class Minimap {
 		for (net.minecraft.world.phys.Vec3 pack : com.civilcraft.world.copies.FallenPacks.of(player)) {
 			sprite(out, view, PIN, view.column(pack.x), view.row(pack.z), 0xE8D8B0);
 		}
+		net.minecraft.world.phys.Vec3 fell = com.civilcraft.core.death.DeathMarks.of(player);
+		if (fell != null) {
+			int[] at = toward(view, Math.clamp(view.column(player.getX()), 4, view.tiles() - 5), Math.clamp(view.row(player.getZ()), 4, view.tiles() - 5),
+				view.column(fell.x), view.row(fell.z), PIN.length / 2);
+			sprite(out, view, PIN, at[0], at[1], 0xE0405A);
+		}
 		for (Waypoints.Mark mark : Waypoints.shown(player)) {
 			sprite(out, view, PIN, view.column(mark.x), view.row(mark.z), mark.colour);
 		}

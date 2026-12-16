@@ -61,8 +61,9 @@ import org.jspecify.annotations.Nullable;
  * store, and stops, saying why, whenever the way ahead is not its to take. The rules live in the plain classes beside this one;
  * this class asks the world the questions they need.
  *
- * <p>A drill runs while its owner or one of their team is online, because every block it cuts is checked against what that
- * player may break. Team members may open it, tune it and take from it; only the owner picks it up. {@link Rig} has the other
+ * <p>A drill runs while its owner is online, because every block it cuts is checked against what the owner may break: a
+ * teammate's rights never stand in for the owner's. Team members may open it, tune it and take from it; only the owner picks
+ * it up. {@link Rig} has the other
  * rigs that run on the same rules, and {@link Nodes} the upgrades.
  */
 public final class LaserDrills {
@@ -180,20 +181,6 @@ public final class LaserDrills {
 		return owner != null && (owner.equals(player.getUUID()) || Teams.together(owner, player.getUUID())) || Perms.isAdmin(player);
 	}
 
-	/** Who the rig works for this tick: its owner when online, or else the first of their team who is. */
-	private static @Nullable ServerPlayer worker(UUID owner) {
-		ServerPlayer online = Tasks.server().getPlayerList().getPlayer(owner);
-		if (online != null) {
-			return online;
-		}
-		for (UUID member : Teams.members(owner)) {
-			ServerPlayer mate = Tasks.server().getPlayerList().getPlayer(member);
-			if (mate != null) {
-				return mate;
-			}
-		}
-		return null;
-	}
 
 	static void changed() {
 		STORE.markDirty();
@@ -354,8 +341,12 @@ public final class LaserDrills {
 		if (STORE.get().drills.isEmpty()) {
 			return;
 		}
-		for (Rec rec : new ArrayList<>(STORE.get().drills)) {
-			int[] budget = {Math.max(1, Config.get().drillBlocksPerTick)};
+		// One budget for the whole server each tick. The rig that goes first moves round, so no rig is always last in line.
+		int[] budget = {Math.max(1, Config.get().drillBlocksPerTick)};
+		List<Rec> all = new ArrayList<>(STORE.get().drills);
+		int start = Math.floorMod(Tasks.tick(), all.size());
+		for (int i = 0; i < all.size(); i++) {
+			Rec rec = all.get((start + i) % all.size());
 			try {
 				run(rec, budget);
 			} catch (RuntimeException e) {
@@ -379,7 +370,7 @@ public final class LaserDrills {
 		}
 		DrillMark mark = rec.mark();
 		Stop stop;
-		ServerPlayer owner = worker(rec.owner);
+		ServerPlayer owner = Tasks.server().getPlayerList().getPlayer(rec.owner);
 		if (!Config.get().laserDrill) {
 			stop = Stop.DISABLED;
 		} else if (mark == null) {

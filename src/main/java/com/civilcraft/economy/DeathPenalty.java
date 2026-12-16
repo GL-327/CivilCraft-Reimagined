@@ -21,7 +21,8 @@ import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * Level-scaled death coin tax outside the Capitol safe zone:
+ * Level-scaled death coin tax outside the Capitol safe zone, for deaths at another player's hand. A death to the world is
+ * {@link com.civilcraft.core.death.DeathChoice}'s instead:
  * <ul>
  *   <li>Purse: 25% at File Level 1 to 25, 50% at Level 26 to 50 and 75% above Level 50 (dropped as a temporary Death Credit Note).</li>
  *   <li>Normal Bank Account: cuts the tax down to 17.5% (Lv 1 to 25), 25% (Lv 26 to 50) and 37.5% (Lv 51+).</li>
@@ -49,7 +50,15 @@ public final class DeathPenalty {
 	}
 
 	public static void init() {
-		DamageEvents.PLAYER_KILLED.register((victim, killer, cause) -> onDeath(victim, killer instanceof ServerPlayer by && by != victim));
+		DamageEvents.PLAYER_KILLED.register((victim, killer, cause) -> {
+			boolean byPlayer = killer instanceof ServerPlayer by && by != victim || com.civilcraft.core.death.DeathChoice.byPlayer(victim);
+			if (byPlayer) {
+				onDeath(victim, true);
+			} else {
+				// A death to the world costs no coin tax: the player chooses on waking (DeathChoice).
+				CreditSystem.onDeath(victim, 0, false);
+			}
+		});
 	}
 
 	/** Percentage points taken off the purse share for a player, such as a relic or government perk. */

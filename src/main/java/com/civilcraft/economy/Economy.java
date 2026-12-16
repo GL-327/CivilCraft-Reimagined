@@ -88,6 +88,7 @@ public final class Economy {
 
 		CreditNotes.init();
 		DeathPenalty.init();
+		com.civilcraft.core.death.DeathChoice.init();
 		Bank.init();
 		Shop.init();
 		Auctions.init();

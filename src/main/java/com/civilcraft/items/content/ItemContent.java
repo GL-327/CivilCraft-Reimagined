@@ -28,6 +28,7 @@ public final class ItemContent {
 		Hpebm.register();
 		VoidOreGear.register();
 		DrillGear.register();
+		DeathGear.register();
 		ChaseGear.register();
 		MakeshiftGear.register();
 		HandmadeGear.register();

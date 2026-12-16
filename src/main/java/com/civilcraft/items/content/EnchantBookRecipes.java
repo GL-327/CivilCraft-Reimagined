@@ -1,6 +1,7 @@
 package com.civilcraft.items.content;
 
 import com.civilcraft.CivilCraft;
+import com.civilcraft.items.CustomItem;
 import com.civilcraft.items.CustomItems;
 import com.civilcraft.items.Recipe;
 import com.civilcraft.items.enchant.Enchant;
@@ -183,9 +184,18 @@ public final class EnchantBookRecipes {
 		}
 	}
 
-	/** A slot cannot hold more than a stack of the item. */
+	/** Vanilla ingredients here that stack to 16; the rest stack to 64. */
+	private static final java.util.Set<String> SIXTEEN = java.util.Set.of("minecraft:ender_pearl", "minecraft:egg", "minecraft:snowball",
+		"minecraft:honey_bottle", "minecraft:armor_stand");
+
+	/**
+	 * A slot cannot hold more than a stack of the item. Worked out without making the item: this runs at start-up, before the
+	 * game can build a stack.
+	 */
 	private static int clamp(Part part) {
-		return Math.min(part.count(), CustomItems.resolve(part.id(), 1).getMaxStackSize());
+		CustomItem item = CustomItems.find(part.id());
+		int most = item != null ? item.kind().defaultStackSize() : SIXTEEN.contains(part.id()) ? 16 : 64;
+		return Math.min(part.count(), most);
 	}
 
 	/** Every recipe, enchant by enchant and level by level. */

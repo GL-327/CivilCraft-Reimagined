@@ -93,32 +93,45 @@ public final class FallenPacks {
 		if (!(player.level() instanceof ServerLevel level) || Copies.of(level) == null || level.getGameRules().get(GameRules.KEEP_INVENTORY) || Runs.on(player)) {
 			return;
 		}
-		Copy copy = Copies.of(level);
-		Pack pack = new Pack();
+		List<ItemStack> stacks = new ArrayList<>();
 		for (EquipmentSlot slot : WORN) {
 			ItemStack stack = player.getItemBySlot(slot);
 			if (!stack.isEmpty()) {
-				pack.items.add(StackCodec.encode(stack));
+				stacks.add(stack);
 				player.setItemSlot(slot, ItemStack.EMPTY);
 			}
 		}
 		for (int slot = 0; slot < player.getInventory().getContainerSize(); slot++) {
 			ItemStack stack = player.getInventory().getItem(slot);
 			if (!stack.isEmpty()) {
-				pack.items.add(StackCodec.encode(stack));
+				stacks.add(stack);
 				player.getInventory().setItem(slot, ItemStack.EMPTY);
 			}
 		}
-		if (pack.items.isEmpty()) {
-			return;
+		bury(player, level, player.position(), stacks);
+	}
+
+	/** Whether this player is on a run, whose deaths keep the run's own rules. */
+	public static boolean onRun(ServerPlayer player) {
+		return Runs.on(player);
+	}
+
+	/** Leaves these things in a grave in the copy near where the player fell. False when the world is not a copy or there is nothing. */
+	public static boolean bury(ServerPlayer player, ServerLevel level, Vec3 fell, List<ItemStack> stacks) {
+		Copy copy = Copies.of(level);
+		if (copy == null || stacks.isEmpty()) {
+			return false;
 		}
+		Pack pack = new Pack();
+		stacks.forEach(stack -> pack.items.add(StackCodec.encode(stack)));
 		pack.owner = player.getStringUUID();
 		pack.name = player.getGameProfile().name();
 		pack.copy = copy.number;
-		BlockPos spot = Landing.around(level, player.blockPosition(), 12, pos -> true);
+		BlockPos where = BlockPos.containing(fell);
+		BlockPos spot = Landing.around(level, where, 12, pos -> true);
 		if (spot == null) {
 			// Over a drop with no bottom the pack would be out of reach for good, so it lands on the nearest ground, or by the tunnel when there is none.
-			spot = Landing.near(level, player.getBlockX(), player.getBlockZ(), 48, pos -> true);
+			spot = Landing.near(level, where.getX(), where.getZ(), 48, pos -> true);
 		}
 		Vec3 at = Vec3.atBottomCenterOf(spot != null ? spot : CopyWorlds.stand(level, CopyWorlds.sites(copy).arrival().offset(0, 0, 4)));
 		pack.x = at.x;
@@ -127,6 +140,7 @@ public final class FallenPacks {
 		pack.until = System.currentTimeMillis() + LASTS_MS;
 		STORE.get().packs.put(pack.id, pack);
 		STORE.markDirty();
+		return true;
 	}
 
 	private static void tick() {

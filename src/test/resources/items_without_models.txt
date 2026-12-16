@@ -35,3 +35,4 @@ drill_node_breadth
 drill_node_thrift
 drill_node_insight
 drill_node_doubling
+restore_point
