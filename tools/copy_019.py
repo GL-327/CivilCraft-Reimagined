@@ -339,7 +339,7 @@ PAL = dict(sponge='cc:spongestone', rib='cc:rib_bone', skin='cc:pleura', bark='c
            pt='pink_terracotta', bone='bone_block', glass='pink_stained_glass', pane='pink_stained_glass_pane', clear='glass', lamp='lantern', hang='lantern[hanging=true]',
            glow='shroomlight', lit='sea_lantern', iron='iron_block', bars='iron_bars', copper='waxed_exposed_cut_copper', copper2='waxed_oxidized_cut_copper', planks='cherry_planks',
            log='stripped_cherry_log[axis=y]', beam='stripped_cherry_log[axis=x]', beamz='stripped_cherry_log[axis=z]', fence='cherry_fence', slab='cherry_slab[type=bottom]',
-           slabt='cherry_slab[type=top]', carpet='pink_carpet', carpet2='white_carpet', black='black_concrete', barrel='barrel[facing=up]', chain='chain[axis=y]', chainx='chain[axis=x]',
+           slabt='cherry_slab[type=top]', carpet='pink_carpet', carpet2='white_carpet', black='black_concrete', barrel='barrel[facing=up]', chain='iron_chain[axis=y]', chainx='iron_chain[axis=x]',
            vein='nether_wart_block', wart='red_nether_bricks', note='note_block', bell='bell[attachment=ceiling,facing=north]', ladder='ladder[facing=south]')
 
 camp = c.build('lung_tally_camp', (31, 16, 31), 'the crews camp: tents in a ring round a count post, the ground marked in strips of in and out so nobody had to be told when to lift',

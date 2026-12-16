@@ -34,6 +34,8 @@ final class Packs {
 	private static final double COUNTED = 52;
 	private static final double FORGOTTEN = 96;
 	private static final int GUARD_RANGE = 30;
+	/** How far under somebody in the air the ground may be and still have something walking on it. */
+	private static final int BELOW = 70;
 
 	private Packs() {
 	}
@@ -46,7 +48,7 @@ final class Packs {
 	}
 
 	static int crowd(Copy copy, boolean watched) {
-		return 4 + (int) Math.round(9 * copy.depth()) + (watched ? 4 : 0);
+		return 9 + (int) Math.round(9 * copy.depth()) + (watched ? 4 : 0);
 	}
 
 	private static void breathe() {
@@ -71,13 +73,17 @@ final class Packs {
 					continue;
 				}
 				sites(copy, level, player);
-				if (player.isCreative() || copy.locals().isEmpty() || !level.getGameRules().get(GameRules.SPAWN_MOBS) || BossPlaces.fight(copy) != null) {
+				// Somebody in creative sees what lives here too. Nothing here goes after them, the same as at home.
+				if (copy.locals().isEmpty() || !level.getGameRules().get(GameRules.SPAWN_MOBS) || BossPlaces.fight(copy) != null) {
 					continue;
 				}
 				List<Mob> near = level.getEntitiesOfClass(Mob.class, new AABB(player.blockPosition()).inflate(FORGOTTEN), mob -> mob.entityTags().contains(TAG));
-				near.stream().filter(mob -> mob.distanceTo(player) > FORGOTTEN - 8 && mob.getTarget() == null).forEach(Mob::discard);
-				long counted = near.stream().filter(mob -> mob.distanceTo(player) < COUNTED).count();
-				if (counted < crowd(copy, Notice.watched(player))) {
+				near.stream().filter(mob -> mob.distanceTo(player) > FORGOTTEN - 8 && mob.getTarget() == null && !mob.isPersistenceRequired())
+					.forEach(Mob::discard);
+				// Counted across the ground, so the ones far below somebody flying are not made again and again.
+				long counted = near.stream().filter(mob -> Math.hypot(mob.getX() - player.getX(), mob.getZ() - player.getZ()) < COUNTED).count();
+				int wanted = crowd(copy, Notice.watched(player));
+				for (int i = counted * 2 < wanted ? 2 : 1; i > 0 && counted < wanted; i--, counted++) {
 					one(copy, level, player);
 				}
 			}
@@ -123,7 +129,7 @@ final class Packs {
 			return null;
 		}
 		int top = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z);
-		if (Math.abs(top - y) <= 20 && fits(level, new BlockPos(x, top, z))) {
+		if (top - y <= 20 && y - top <= BELOW && fits(level, new BlockPos(x, top, z))) {
 			return new BlockPos(x, top, z);
 		}
 		for (int dy = 6; dy >= -8; dy--) {
@@ -160,7 +166,7 @@ final class Packs {
 					Txt.title(player, "", "&f" + placed.name(), 10, 50, 20);
 				}
 			}
-			if (off < GUARD_RANGE && !placed.guards().isEmpty() && !player.isCreative()
+			if (off < GUARD_RANGE && !placed.guards().isEmpty()
 				&& CopyState.world(copy).guarded.putIfAbsent(placed.key(), System.currentTimeMillis()) == null) {
 				CopyState.changed();
 				guard(copy, level, placed);

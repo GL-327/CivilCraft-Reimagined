@@ -329,7 +329,7 @@ hut = c.build('saltglass_dish_hut', (27, 19, 25), 'the operators hut at the foot
               bars='iron_bars', iron='iron_block', black='black_concrete', brown='brown_concrete', carpet='black_carpet', note='note_block', sculk='sculk_sensor', sun='daylight_detector',
               deck='jukebox', shelf='chiseled_bookshelf[facing=south]', shelf2='chiseled_bookshelf[facing=west]', desk='dark_oak_slab[type=top]', chair='dark_oak_stairs[facing=east]',
               slab='smooth_quartz_slab[type=bottom]', bed='gray_bed[facing=north,part=foot]', bed2='gray_bed[facing=north,part=head]', door='iron_door[facing=west,half=lower,hinge=left]',
-              door2='iron_door[facing=west,half=upper,hinge=left]', beam='stripped_dark_oak_log[axis=x]', barrel='barrel[facing=up]', cable='chain[axis=y]', bell='bell[attachment=ceiling,facing=north]')
+              door2='iron_door[facing=west,half=upper,hinge=left]', beam='stripped_dark_oak_log[axis=x]', barrel='barrel[facing=up]', cable='iron_chain[axis=y]', bell='bell[attachment=ceiling,facing=north]')
 hut.fill(0, 0, 0, 26, 0, 24, ['salt', 'salt', 'rock', 'dune'])
 # The dish: a mound of rock hollowed into a bowl and panelled, with a tripod over it holding the feed.
 for x in range(0, 15):
@@ -377,7 +377,7 @@ lib = c.build('saltglass_tape_library', (33, 25, 17), 'the tape store: every ree
               pane='glass_pane', glass='light_blue_stained_glass', lamp='lantern', hang='lantern[hanging=true]', bars='iron_bars', iron='iron_block', black='black_concrete',
               brown='brown_concrete', carpet='black_carpet', carpet2='brown_carpet', shelf='chiseled_bookshelf[facing=south]', shelf2='chiseled_bookshelf[facing=north]', books='bookshelf',
               desk='dark_oak_slab[type=top]', chair='dark_oak_stairs[facing=west]', beam='stripped_dark_oak_log[axis=x]', beamz='stripped_dark_oak_log[axis=z]', barrel='barrel[facing=up]',
-              chain='chain[axis=y]', stair='quartz_stairs[facing=south]', door='iron_door[facing=south,half=lower,hinge=left]', door2='iron_door[facing=south,half=upper,hinge=left]',
+              chain='iron_chain[axis=y]', stair='quartz_stairs[facing=south]', door='iron_door[facing=south,half=lower,hinge=left]', door2='iron_door[facing=south,half=upper,hinge=left]',
               speaker='note_block', sculk='calibrated_sculk_sensor', end='end_rod[facing=up]', deck='jukebox', lectern='lectern[facing=west]')
 lib.fill(0, 0, 0, 32, 0, 16, ['salt', 'salt', 'rock', 'dune'])
 lib.fill(2, 0, 2, 30, 0, 14, ['quartz', 'quartz', 'calcite'])

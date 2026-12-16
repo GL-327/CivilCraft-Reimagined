@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import com.civilcraft.items.TestItems;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
@@ -13,6 +14,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HexFormat;
 import java.util.List;
@@ -43,6 +45,31 @@ class SpecsAreDistinctTest {
 			palette.put(entry.getKey(), entry.getValue().getAsString());
 		}
 		return palette + "|" + spec.getAsJsonArray("ops");
+	}
+
+	/** The game skips a whole structure for one block it does not know and only says so in the log. */
+	@Test
+	void everyBlockInAStructureExists() throws IOException {
+		TestItems.bootstrap();
+		List<String> unknown = new ArrayList<>();
+		for (Path path : files()) {
+			for (JsonElement value : read(path).getAsJsonObject("palette").asMap().values()) {
+				String text = value.getAsString();
+				if (text.startsWith("civilcraft:")) {
+					String name = text.substring("civilcraft:".length()).split("\\[", 2)[0];
+					if (!Files.exists(Path.of("src/main/resources/assets/civilcraft/models/block", name + ".json"))) {
+						unknown.add(path.getFileName() + ": " + text);
+					}
+					continue;
+				}
+				try {
+					StructureSpec.block(text);
+				} catch (IllegalArgumentException e) {
+					unknown.add(path.getFileName() + ": " + text);
+				}
+			}
+		}
+		assertTrue(unknown.isEmpty(), () -> String.join("\n", unknown));
 	}
 
 	private static String sha256(String text) throws NoSuchAlgorithmException {

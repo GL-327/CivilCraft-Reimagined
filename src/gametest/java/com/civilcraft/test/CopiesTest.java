@@ -110,6 +110,20 @@ public class CopiesTest implements FabricClientGameTest {
 		context.waitTicks(10);
 		server.runCommand("execute as @a at @s run tp @s ~40 ~ ~40");
 		server.runCommand("gamerule spawn_mobs true");
+		// The owner tests in creative, so something has to be living here for somebody in creative too.
+		server.runCommand("gamemode creative @a");
+		context.waitTicks(160);
+		int seen = server.computeOnServer(s -> {
+			int locals = 0;
+			for (net.minecraft.world.entity.Entity each : CopyWorlds.level(copy).getAllEntities()) {
+				locals += each.entityTags().contains("cc_copy_local") ? 1 : 0;
+			}
+			return locals;
+		});
+		System.out.println("[copies] " + copy.number + " shows " + seen + " of its own to somebody in creative");
+		if (!copy.locals().isEmpty() && seen == 0) {
+			failures.add(copy.number + ": nothing of its own came near somebody in creative");
+		}
 		server.runCommand("gamemode survival @a");
 		context.waitTicks(160);
 		server.runCommand("execute as @a run cca copy hunt");

@@ -260,7 +260,7 @@ cp.note(5, 4, 3, 'Clay Party Log', 'Day 3.\nThe clay is the best any of us have 
         'Day 11.\nIt is warm everywhere now. The tent has gone stiff.\n\nWe have enough clay. We have enough. Tell them we have enough.', facing='east')
 
 ds = c.build('kilnworld_drying_shed', (23, 11, 15), 'a long shed for drying pots before the firing; the racks are full, and on the end rack the pots have faces',
-             post='stripped_oak_log[axis=y]', beam='stripped_oak_log[axis=x]', beamz='stripped_oak_log[axis=z]', plank='oak_planks', floor='bisque', floor2='white_terracotta', brick='cc:oven_brick',
+             post='stripped_oak_log[axis=y]', beam='stripped_oak_log[axis=x]', beamz='stripped_oak_log[axis=z]', plank='oak_planks', floor='cc:bisque', floor2='white_terracotta', brick='cc:oven_brick',
              slat='oak_slab[type=top]', rack='oak_slab[type=bottom]', roof='terracotta', roof2='brown_terracotta', pot='decorated_pot', jar='flower_pot', cel='cc:celadon_glaze', cob='cc:cobalt_glaze',
              grey='mud', head='white_terracotta', lamp='lantern[hanging=true]', lamp2='lantern', crate='barrel[facing=up]', window='brown_stained_glass_pane[east=true,west=true]', vent='iron_bars')
 ds.fill(0, 0, 0, 22, 0, 14, ['floor', 'floor', 'floor2'])
