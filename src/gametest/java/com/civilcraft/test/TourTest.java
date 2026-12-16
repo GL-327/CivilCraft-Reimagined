@@ -56,6 +56,8 @@ public class TourTest implements FabricClientGameTest {
 		flat(context, "tour-ui", TourTest::ui);
 		flat(context, "tour-holds", TourTest::holds);
 		flat(context, "tour-rack", TourTest::rack);
+		flat(context, "tour-mobhold", TourTest::mobHold);
+		flat(context, "tour-actionbar", TourTest::actionBar);
 		flat(context, "tour-mobs", TourTest::mobs);
 		flat(context, "tour-capitol", TourTest::capitol);
 		natural(context, "tour-biomes", TourTest::biomes);
@@ -587,6 +589,72 @@ public class TourTest implements FabricClientGameTest {
 		});
 	}
 
+	/** A warning over the hotbar has to outlast the stat line, which is sent on the same channel twice a second. */
+	private static void actionBar(ClientGameTestContext context, TestSingleplayerContext world, TestServerContext server) {
+		server.runCommand("gamemode survival @a");
+		context.waitTicks(20);
+		server.runOnServer(s -> com.civilcraft.core.text.Txt.actionBar(s.getPlayerList().getPlayers().getFirst(), "&cNot cleared: research Field Salvage"));
+		context.waitTicks(35);
+		String shown = context.computeOnClient(client -> {
+			try {
+				java.lang.reflect.Field field = client.gui.hud.getClass().getDeclaredField("overlayMessageString");
+				field.setAccessible(true);
+				Object overlay = field.get(client.gui.hud);
+				return overlay == null ? "" : ((net.minecraft.network.chat.Component) overlay).getString();
+			} catch (ReflectiveOperationException e) {
+				throw new IllegalStateException(e);
+			}
+		});
+		System.out.println("[tour] action bar after 35 ticks: " + shown);
+		context.takeScreenshot("actionbar-warning");
+		if (!shown.contains("Not cleared")) {
+			throw new AssertionError("the warning was gone from the action bar after 35 ticks: " + shown);
+		}
+	}
+
+	// ------------------------------------------------------------------ weapons in the hands of mobs, whose arms are posed their own way
+
+	/** Zombies hold their arms out and the others do not, so a weapon that is right on a player can still look wrong on a mob. A vanilla sword first in each row. */
+	private static void mobHold(ClientGameTestContext context, TestSingleplayerContext world, TestServerContext server) {
+		String[] held = {"minecraft:iron_sword", "feral_blade", "plate_cutter", "the_other_sabre", "carver_for_twelve", "clearing_axe"};
+		net.minecraft.world.entity.EntityType<?>[] bodies = {net.minecraft.world.entity.EntityTypes.ZOMBIE, net.minecraft.world.entity.EntityTypes.SKELETON,
+			net.minecraft.world.entity.EntityTypes.PIGLIN, net.minecraft.world.entity.EntityTypes.VINDICATOR};
+		server.runCommand("gamemode spectator @a");
+		// Late enough that nothing burns, early enough to see.
+		server.runCommand("time set 12600");
+		context.runOnClient(client -> {
+			client.gui.hud.toggle();
+			client.options.fov().set(50);
+		});
+		for (net.minecraft.world.entity.EntityType<?> body : bodies) {
+			for (float yaw : new float[] {-90, 0}) {
+				// Taken away, not killed, so nothing drops in front of the next row.
+				server.runOnServer(s -> s.overworld().getEntities((Entity) null, new net.minecraft.world.phys.AABB(-5, FLOOR - 2, 0, 20, FLOOR + 5, 16), e -> !(e instanceof ServerPlayer)).forEach(Entity::discard));
+				server.runOnServer(s -> {
+					for (int i = 0; i < held.length; i++) {
+						net.minecraft.world.entity.Mob mob = (net.minecraft.world.entity.Mob) body.create(s.overworld(), net.minecraft.world.entity.EntitySpawnReason.COMMAND);
+						mob.snapTo(i * 2.2, FLOOR, 8, yaw, 0);
+						mob.setYHeadRot(yaw);
+						mob.setYBodyRot(yaw);
+						mob.setNoAi(true);
+						mob.setItemSlot(EquipmentSlot.MAINHAND, held[i].startsWith("minecraft:") ? new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.IRON_SWORD)
+							: CustomItems.stack(held[i], 1));
+						s.overworld().addFreshEntity(mob);
+					}
+				});
+				server.runCommand(String.format(Locale.ROOT, "tp @a %.2f %.2f %.2f 180 2", (held.length - 1) * 2.2 / 2, FLOOR - 0.4, 16.5));
+				context.waitTicks(25);
+				String view = yaw == 0 ? "front" : "side";
+				context.takeScreenshot("mobhold-" + net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getKey(body).getPath() + "-" + view);
+			}
+		}
+		server.runOnServer(s -> s.overworld().getEntities((Entity) null, new net.minecraft.world.phys.AABB(-5, FLOOR - 2, 0, 20, FLOOR + 5, 16), e -> !(e instanceof ServerPlayer)).forEach(Entity::discard));
+		context.runOnClient(client -> {
+			client.gui.hud.toggle();
+			client.options.fov().set(70);
+		});
+	}
+
 	// ------------------------------------------------------------------ the same items in the hands of mannequins seen from their right side
 
 	/** A blade that points the wrong way only shows from the side, and a player's own camera never gets there. Left to right as printed in the log. */
@@ -656,17 +724,23 @@ public class TourTest implements FabricClientGameTest {
 		context.runOnClient(client -> client.gui.hud.toggle());
 		List<String> ids = new ArrayList<>();
 		MobType.all().forEach(type -> ids.add(type.id()));
-		for (String id : ids) {
+		// CC_MOBS=a,b photographs only those, both from the front and from behind.
+		String only = System.getenv("CC_MOBS");
+		if (only != null && !only.isBlank()) {
+			ids.retainAll(List.of(only.split(",")));
+		}
+		for (String id : only != null && !only.isBlank() ? ids.stream().flatMap(each -> java.util.stream.Stream.of(each, each + "@back")).toList() : ids) {
 			server.runOnServer(s -> {
 				ServerPlayer player = s.getPlayerList().getPlayers().getFirst();
-				Mob mob = Mobs.spawn(MobType.byId(id), player.level(), player.position().add(0, 0, 7));
+				Mob mob = Mobs.spawn(MobType.byId(id.replace("@back", "")), player.level(), player.position().add(0, 0, 7));
+				float yaw = id.endsWith("@back") ? -20 : 160;
 				mob.setNoAi(true);
-				mob.setYRot(160);
-				mob.setYHeadRot(160);
-				mob.setYBodyRot(160);
+				mob.setYRot(yaw);
+				mob.setYHeadRot(yaw);
+				mob.setYBodyRot(yaw);
 			});
 			context.waitTicks(14);
-			context.takeScreenshot("mob-" + id);
+			context.takeScreenshot("mob-" + id.replace("@", "-"));
 			server.runOnServer(s -> {
 				// Listed first: letting one go may take its riders and displays with it.
 				List<Entity> left = new ArrayList<>();

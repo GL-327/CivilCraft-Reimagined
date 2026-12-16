@@ -25,6 +25,7 @@ import importlib
 import json
 import math
 import os
+import shutil
 import sys
 
 import numpy as np
@@ -234,6 +235,11 @@ class MobSuit(armor.Suit):
 def _save(image, *path):
     full = os.path.join(ASSETS, *path)
     os.makedirs(os.path.dirname(full), exist_ok=True)
+    # A sheet repainted with tools/mob_gemini.py is kept in tools/mob_art and wins over the one painted here.
+    painted = os.path.join(HERE, 'mob_art', *path)
+    if os.path.isfile(painted):
+        shutil.copyfile(painted, full)
+        return
     image.save(full, optimize=True)
 
 

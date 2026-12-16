@@ -133,9 +133,16 @@ public final class Txt {
 		player.sendSystemMessage(Component.empty().append(PREFIX).append(of(text)));
 	}
 
+	/**
+	 * A short line over the hotbar for a couple of seconds. It goes through the stat line, which is sent on the same channel
+	 * twice a second and wiped anything sent straight past it before it could be read.
+	 */
 	public static void actionBar(ServerPlayer player, String text) {
-		player.sendSystemMessage(of(text), true);
+		com.civilcraft.core.hud.ActionBar.flash(player, of(text), ACTION_BAR_TICKS);
 	}
+
+	/** How long a line given to {@link #actionBar} stays: about as long as the game keeps one of its own. */
+	static final int ACTION_BAR_TICKS = 50;
 
 	public static void broadcast(String text) {
 		Tasks.server().getPlayerList().broadcastSystemMessage(Component.empty().append(PREFIX).append(of(text)), false);
