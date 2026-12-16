@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:glass_bottle",
+    "minecraft:fern",
+    "civilcraft:raw_stillwater"
+  ],
+  "result": {
+    "id": "civilcraft:held_tea",
+    "count": 2
+  },
+  "show_notification": false
+}

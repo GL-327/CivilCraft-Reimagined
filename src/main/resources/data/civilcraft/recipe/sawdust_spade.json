@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "ABB",
+    " C ",
+    " C "
+  ],
+  "key": {
+    "A": "civilcraft:pure_bulbglass",
+    "B": "civilcraft:pure_candystone",
+    "C": "minecraft:stick"
+  },
+  "result": {
+    "id": "civilcraft:sawdust_spade",
+    "count": 1
+  },
+  "show_notification": false
+}

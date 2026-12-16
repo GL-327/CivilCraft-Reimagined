@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:glass_bottle",
+    "minecraft:lapis_lazuli",
+    "civilcraft:raw_reflectite"
+  ],
+  "result": {
+    "id": "civilcraft:meniscus_cordial",
+    "count": 2
+  },
+  "show_notification": false
+}

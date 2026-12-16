@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "civilcraft:pure_buttonite",
+    "civilcraft:pure_tin_soldier",
+    "civilcraft:button_eye"
+  ],
+  "result": {
+    "id": "civilcraft:jack_in_the_box",
+    "count": 1
+  },
+  "show_notification": false
+}

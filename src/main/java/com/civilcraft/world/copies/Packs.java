@@ -113,7 +113,7 @@ final class Packs {
 				tier++;
 			}
 			int number = (int) Double.parseDouble(copy.number);
-			if (random.nextInt(5) == 0) {
+			if (!copy.uncounted() && random.nextInt(5) == 0) {
 				// Something that strayed in from another copy and came through wrong.
 				CopyMobs.pick(number, random).spawn(level, spot, EntitySpawnReason.NATURAL);
 				return;

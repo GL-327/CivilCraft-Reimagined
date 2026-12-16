@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    " A ",
+    "BAC",
+    " D "
+  ],
+  "key": {
+    "A": "civilcraft:pure_buttonite",
+    "B": "civilcraft:pure_lumenite",
+    "C": "civilcraft:pure_tin_soldier",
+    "D": "civilcraft:button_eye"
+  },
+  "result": {
+    "id": "civilcraft:tin_sabre",
+    "count": 1
+  },
+  "show_notification": false
+}

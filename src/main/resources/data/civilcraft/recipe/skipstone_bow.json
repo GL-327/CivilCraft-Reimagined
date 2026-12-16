@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    " AB",
+    "C D",
+    " AE"
+  ],
+  "key": {
+    "A": "civilcraft:pure_reflectite",
+    "B": "civilcraft:pure_stillsilver",
+    "C": "civilcraft:pure_meniscus",
+    "D": "minecraft:string",
+    "E": "minecraft:stick"
+  },
+  "result": {
+    "id": "civilcraft:skipstone_bow",
+    "count": 1
+  },
+  "show_notification": false
+}

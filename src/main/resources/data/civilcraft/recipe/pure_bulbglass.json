@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "civilcraft:raw_bulbglass",
+    "civilcraft:raw_bulbglass",
+    "civilcraft:raw_bulbglass",
+    "civilcraft:raw_bulbglass"
+  ],
+  "result": {
+    "id": "civilcraft:pure_bulbglass",
+    "count": 1
+  },
+  "show_notification": false
+}

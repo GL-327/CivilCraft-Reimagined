@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "civilcraft:raw_stillwater",
+    "civilcraft:raw_stillwater",
+    "civilcraft:raw_stillwater",
+    "civilcraft:raw_stillwater"
+  ],
+  "result": {
+    "id": "civilcraft:pure_stillwater",
+    "count": 1
+  },
+  "show_notification": false
+}

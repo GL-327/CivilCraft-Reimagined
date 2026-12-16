@@ -6,6 +6,7 @@ import com.civilcraft.core.Tasks;
 import com.civilcraft.items.ItemKind;
 import com.civilcraft.items.ability.slayer.Gear;
 import com.civilcraft.mobs.Loot;
+import com.civilcraft.mobs.MobType;
 import com.civilcraft.stats.Mana;
 import com.civilcraft.stats.Vitals;
 import com.civilcraft.vfx.Beam;
@@ -27,7 +28,10 @@ import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.animal.sheep.Sheep;
+import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.block.state.BlockState;
@@ -287,11 +291,45 @@ public final class Between extends Copy {
 				Acts.sound(player, "block.beehive.work", 1.2, 0.8);
 			}));
 
+		creatures(kit);
+
 		site("between_orangery", "The Orangery", 4);
 		site("between_moon_bridge", "The Moon Bridge", 4);
 		site("between_bandstand", "The Listening Garden", 3);
 		kit.loot("between_orangery", Loot.drop("honey_toast", 1, 3, 0.7), Loot.drop("minecraft:glow_berries", 4, 12, 0.6), Loot.rare("pocket_morning", 0.03));
 		kit.loot("between_moon_bridge", Loot.drop("petal_tea", 1, 2, 0.6), Loot.drop("minecraft:gold_ingot", 4, 12, 0.5), Loot.rare("four_leaf_sky", 0.03));
 		kit.loot("between_bandstand", Loot.drop("minecraft:amethyst_shard", 4, 10, 0.6), Loot.drop("minecraft:cookie", 4, 12, 0.6), Loot.rare("good_afternoon", 0.02));
+	}
+
+	/**
+	 * Three that never mean anything by it. Each has a passive vanilla body, so none of them has an attack to use, and none is ever
+	 * handed a target. They are here for the look of the place.
+	 */
+	private void creatures(Kit kit) {
+		MobType ewe = kit.creature(MobType.define("between_mint_ewe", EntityTypes.SHEEP).name("Mint Ewe").hp(20).every(80, mob -> {
+			// Its wool is the colour of the grass and it sheds petals that rise instead of fall.
+			if (mob instanceof Sheep sheep && sheep.getColor() != DyeColor.LIME) {
+				sheep.setColor(DyeColor.LIME);
+			}
+			((ServerLevel) mob.level()).sendParticles(ParticleTypes.CHERRY_LEAVES, mob.getX(), mob.getY() + 0.9, mob.getZ(), 6, 0.4, 0.2, 0.4, 0.02);
+		}), null);
+		MobType lark = kit.creature(MobType.define("between_chime_lark", EntityTypes.PARROT).name("Chime Lark").hp(12).every(140, mob -> {
+			// It sings one clear note and waits a moment, as if the afternoon might answer.
+			Acts.sound(mob, "block.amethyst_block.chime", 0.9, 0.8 + mob.getRandom().nextFloat() * 0.8);
+		}), null);
+		MobType wisp = kit.creature(MobType.define("between_dew_wisp", EntityTypes.ALLAY).name("Dew Wisp").hp(14).every(100, mob -> {
+			// It hangs over whoever is nearest and lets a little rest fall on them. It has never been asked to.
+			if (mob.level() instanceof ServerLevel level) {
+				ServerPlayer near = (ServerPlayer) level.getNearestPlayer(mob, 6);
+				if (near != null && !near.isSpectator()) {
+					Acts.heal(near, 0.01);
+					level.sendParticles(ParticleTypes.HAPPY_VILLAGER, near.getX(), near.getY() + 1.2, near.getZ(), 5, 0.3, 0.4, 0.3, 0.0);
+				}
+				level.sendParticles(ParticleTypes.FALLING_DRIPSTONE_WATER, mob.getX(), mob.getY(), mob.getZ(), 3, 0.2, 0.1, 0.2, 0.0);
+			}
+		}), null);
+		local(ewe, 6);
+		local(lark, 4);
+		local(wisp, 3);
 	}
 }

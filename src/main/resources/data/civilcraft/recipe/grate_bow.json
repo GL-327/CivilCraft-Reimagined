@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    " AB",
+    "C D",
+    " AE"
+  ],
+  "key": {
+    "A": "civilcraft:pure_frostcoal",
+    "B": "civilcraft:pure_pilot_blue",
+    "C": "civilcraft:pure_ashice",
+    "D": "minecraft:string",
+    "E": "minecraft:stick"
+  },
+  "result": {
+    "id": "civilcraft:grate_bow",
+    "count": 1
+  },
+  "show_notification": false
+}

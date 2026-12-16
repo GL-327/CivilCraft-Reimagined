@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "ABB",
+    "BCB",
+    "DB "
+  ],
+  "key": {
+    "A": "civilcraft:pure_boltcore",
+    "B": "civilcraft:pure_walkersteel",
+    "C": "civilcraft:pure_oxblood",
+    "D": "minecraft:stick"
+  },
+  "result": {
+    "id": "civilcraft:oxidiser",
+    "count": 1
+  },
+  "show_notification": false
+}

@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "civilcraft:pure_bulbglass",
+    "civilcraft:pure_brassorgan",
+    "civilcraft:ringmasters_button"
+  ],
+  "result": {
+    "id": "civilcraft:reentry_stamp",
+    "count": 1
+  },
+  "show_notification": false
+}

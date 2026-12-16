@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    " A ",
+    "BAC",
+    " D "
+  ],
+  "key": {
+    "A": "civilcraft:pure_ashice",
+    "B": "civilcraft:pure_pilot_blue",
+    "C": "civilcraft:pure_emberlack",
+    "D": "civilcraft:grate_door"
+  },
+  "result": {
+    "id": "civilcraft:pilot_blade",
+    "count": 1
+  },
+  "show_notification": false
+}

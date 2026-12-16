@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "ABC",
+    " D ",
+    " D "
+  ],
+  "key": {
+    "A": "civilcraft:pure_fulgurite",
+    "B": "civilcraft:pure_stillwater",
+    "C": "civilcraft:pure_thunderhead",
+    "D": "minecraft:stick"
+  },
+  "result": {
+    "id": "civilcraft:hail_maul",
+    "count": 1
+  },
+  "show_notification": false
+}

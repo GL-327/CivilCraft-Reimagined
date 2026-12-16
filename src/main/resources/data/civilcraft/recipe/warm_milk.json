@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:glass_bottle",
+    "minecraft:sugar",
+    "civilcraft:raw_waxstone"
+  ],
+  "result": {
+    "id": "civilcraft:warm_milk",
+    "count": 2
+  },
+  "show_notification": false
+}

@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:paper",
+    "minecraft:ink_sac",
+    "civilcraft:raw_silverhalide"
+  ],
+  "result": {
+    "id": "civilcraft:proof_roll",
+    "count": 2
+  },
+  "show_notification": false
+}

@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "civilcraft:raw_reflectite",
+    "civilcraft:raw_reflectite",
+    "civilcraft:raw_reflectite",
+    "civilcraft:raw_reflectite"
+  ],
+  "result": {
+    "id": "civilcraft:pure_reflectite",
+    "count": 1
+  },
+  "show_notification": false
+}

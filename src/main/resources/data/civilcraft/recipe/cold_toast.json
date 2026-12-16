@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:bread",
+    "minecraft:coal",
+    "civilcraft:raw_frostcoal"
+  ],
+  "result": {
+    "id": "civilcraft:cold_toast",
+    "count": 2
+  },
+  "show_notification": false
+}

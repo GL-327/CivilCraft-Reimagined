@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "ingredients": [
+    "civilcraft:pure_stillsilver",
+    "civilcraft:pure_underlight"
+  ],
+  "result": {
+    "id": "civilcraft:pocket_puddle",
+    "count": 1
+  },
+  "show_notification": false
+}

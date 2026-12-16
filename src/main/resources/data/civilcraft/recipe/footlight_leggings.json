@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "AAA",
+    "ABA",
+    "ACA"
+  ],
+  "key": {
+    "A": "civilcraft:pure_candystone",
+    "B": "civilcraft:pure_bulbglass",
+    "C": "civilcraft:pure_ticket_tin"
+  },
+  "result": {
+    "id": "civilcraft:footlight_leggings",
+    "count": 1
+  },
+  "show_notification": false
+}

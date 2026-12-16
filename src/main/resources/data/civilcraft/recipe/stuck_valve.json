@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "civilcraft:pure_oxblood",
+    "civilcraft:pure_flake",
+    "civilcraft:walker_lamp"
+  ],
+  "result": {
+    "id": "civilcraft:stuck_valve",
+    "count": 1
+  },
+  "show_notification": false
+}

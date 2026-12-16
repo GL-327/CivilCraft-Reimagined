@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "ABB",
+    " C ",
+    " C "
+  ],
+  "key": {
+    "A": "civilcraft:pure_ashice",
+    "B": "civilcraft:pure_frostcoal",
+    "C": "minecraft:stick"
+  },
+  "result": {
+    "id": "civilcraft:cinder_shovel",
+    "count": 1
+  },
+  "show_notification": false
+}

@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:bread",
+    "minecraft:sugar",
+    "civilcraft:raw_reflectite"
+  ],
+  "result": {
+    "id": "civilcraft:wading_bread",
+    "count": 2
+  },
+  "show_notification": false
+}

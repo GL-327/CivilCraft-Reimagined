@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "civilcraft:raw_flake",
+    "civilcraft:raw_flake",
+    "civilcraft:raw_flake",
+    "civilcraft:raw_flake"
+  ],
+  "result": {
+    "id": "civilcraft:pure_flake",
+    "count": 1
+  },
+  "show_notification": false
+}

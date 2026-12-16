@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "civilcraft:pure_fulgurite",
+    "civilcraft:pure_pausestone",
+    "civilcraft:unlanded_bolt"
+  ],
+  "result": {
+    "id": "civilcraft:held_gust",
+    "count": 1
+  },
+  "show_notification": false
+}

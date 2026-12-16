@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "civilcraft:raw_waxstone",
+    "civilcraft:raw_waxstone",
+    "civilcraft:raw_waxstone",
+    "civilcraft:raw_waxstone"
+  ],
+  "result": {
+    "id": "civilcraft:pure_waxstone",
+    "count": 1
+  },
+  "show_notification": false
+}

@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:glass_bottle",
+    "minecraft:bone_meal",
+    "civilcraft:raw_silverhalide"
+  ],
+  "result": {
+    "id": "civilcraft:stop_bath",
+    "count": 2
+  },
+  "show_notification": false
+}

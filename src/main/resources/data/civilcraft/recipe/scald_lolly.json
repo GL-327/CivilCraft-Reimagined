@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:packed_ice",
+    "minecraft:stick",
+    "civilcraft:raw_frostcoal"
+  ],
+  "result": {
+    "id": "civilcraft:scald_lolly",
+    "count": 2
+  },
+  "show_notification": false
+}

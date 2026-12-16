@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    " AB",
+    "C D",
+    " AE"
+  ],
+  "key": {
+    "A": "civilcraft:pure_waxstone",
+    "B": "civilcraft:pure_lumenite",
+    "C": "civilcraft:pure_buttonite",
+    "D": "minecraft:string",
+    "E": "minecraft:stick"
+  },
+  "result": {
+    "id": "civilcraft:popgun_bow",
+    "count": 1
+  },
+  "show_notification": false
+}

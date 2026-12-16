@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:iron_nugget",
+    "minecraft:dried_kelp",
+    "civilcraft:raw_walkersteel"
+  ],
+  "result": {
+    "id": "civilcraft:tinned_ration",
+    "count": 2
+  },
+  "show_notification": false
+}

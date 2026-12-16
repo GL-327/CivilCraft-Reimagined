@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "civilcraft:raw_tin_soldier",
+    "civilcraft:raw_tin_soldier",
+    "civilcraft:raw_tin_soldier",
+    "civilcraft:raw_tin_soldier"
+  ],
+  "result": {
+    "id": "civilcraft:pure_tin_soldier",
+    "count": 1
+  },
+  "show_notification": false
+}

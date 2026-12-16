@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "civilcraft:pure_fixer",
+    "civilcraft:pure_darkslide",
+    "civilcraft:blank_plate"
+  ],
+  "result": {
+    "id": "civilcraft:umbra_lamp",
+    "count": 1
+  },
+  "show_notification": false
+}

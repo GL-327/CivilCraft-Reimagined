@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:sugar",
+    "minecraft:stick",
+    "civilcraft:raw_candystone"
+  ],
+  "result": {
+    "id": "civilcraft:spun_sugar",
+    "count": 2
+  },
+  "show_notification": false
+}

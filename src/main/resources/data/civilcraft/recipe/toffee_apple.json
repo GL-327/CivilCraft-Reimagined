@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:apple",
+    "minecraft:sugar",
+    "civilcraft:raw_candystone"
+  ],
+  "result": {
+    "id": "civilcraft:toffee_apple",
+    "count": 2
+  },
+  "show_notification": false
+}

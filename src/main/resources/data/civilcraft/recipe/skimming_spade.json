@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "ABB",
+    " C ",
+    " C "
+  ],
+  "key": {
+    "A": "civilcraft:pure_meniscus",
+    "B": "civilcraft:pure_reflectite",
+    "C": "minecraft:stick"
+  },
+  "result": {
+    "id": "civilcraft:skimming_spade",
+    "count": 1
+  },
+  "show_notification": false
+}

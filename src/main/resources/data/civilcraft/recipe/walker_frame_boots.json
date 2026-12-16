@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "ABA",
+    "ACA"
+  ],
+  "key": {
+    "A": "civilcraft:pure_walkersteel",
+    "B": "civilcraft:pure_oxblood",
+    "C": "civilcraft:pure_boltcore"
+  },
+  "result": {
+    "id": "civilcraft:walker_frame_boots",
+    "count": 1
+  },
+  "show_notification": false
+}

@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:snowball",
+    "minecraft:sugar",
+    "civilcraft:raw_stillwater"
+  ],
+  "result": {
+    "id": "civilcraft:soft_hail",
+    "count": 2
+  },
+  "show_notification": false
+}

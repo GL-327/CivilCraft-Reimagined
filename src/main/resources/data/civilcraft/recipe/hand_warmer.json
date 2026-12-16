@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "civilcraft:pure_ashice",
+    "civilcraft:pure_emberlack",
+    "civilcraft:grate_door"
+  ],
+  "result": {
+    "id": "civilcraft:hand_warmer",
+    "count": 1
+  },
+  "show_notification": false
+}

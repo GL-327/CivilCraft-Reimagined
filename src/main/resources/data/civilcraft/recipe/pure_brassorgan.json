@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "civilcraft:raw_brassorgan",
+    "civilcraft:raw_brassorgan",
+    "civilcraft:raw_brassorgan",
+    "civilcraft:raw_brassorgan"
+  ],
+  "result": {
+    "id": "civilcraft:pure_brassorgan",
+    "count": 1
+  },
+  "show_notification": false
+}

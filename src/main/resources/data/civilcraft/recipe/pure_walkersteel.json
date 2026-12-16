@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "civilcraft:raw_walkersteel",
+    "civilcraft:raw_walkersteel",
+    "civilcraft:raw_walkersteel",
+    "civilcraft:raw_walkersteel"
+  ],
+  "result": {
+    "id": "civilcraft:pure_walkersteel",
+    "count": 1
+  },
+  "show_notification": false
+}

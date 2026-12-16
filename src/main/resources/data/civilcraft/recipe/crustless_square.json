@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:bread",
+    "minecraft:honeycomb",
+    "civilcraft:raw_waxstone"
+  ],
+  "result": {
+    "id": "civilcraft:crustless_square",
+    "count": 2
+  },
+  "show_notification": false
+}

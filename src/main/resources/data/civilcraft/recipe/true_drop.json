@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    " AB",
+    "CD ",
+    "D  "
+  ],
+  "key": {
+    "A": "civilcraft:pure_meniscus",
+    "B": "civilcraft:pure_reflectite",
+    "C": "civilcraft:pure_stillsilver",
+    "D": "minecraft:stick"
+  },
+  "result": {
+    "id": "civilcraft:true_drop",
+    "count": 1
+  },
+  "show_notification": false
+}

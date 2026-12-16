@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "ABC",
+    " D "
+  ],
+  "key": {
+    "A": "civilcraft:pure_ashice",
+    "B": "civilcraft:pure_frostcoal",
+    "C": "civilcraft:pure_pilot_blue",
+    "D": "minecraft:stick"
+  },
+  "result": {
+    "id": "civilcraft:frost_poker",
+    "count": 1
+  },
+  "show_notification": false
+}
