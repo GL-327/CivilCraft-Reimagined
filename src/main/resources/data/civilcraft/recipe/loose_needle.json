@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "civilcraft:pure_blacksand_iron",
+    "civilcraft:pure_driftsteel",
+    "civilcraft:true_needle"
+  ],
+  "result": {
+    "id": "civilcraft:loose_needle",
+    "count": 1
+  },
+  "show_notification": false
+}

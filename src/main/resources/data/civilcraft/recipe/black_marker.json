@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "ABB",
+    "BCB",
+    "DB "
+  ],
+  "key": {
+    "A": "civilcraft:pure_redact",
+    "B": "civilcraft:pure_pulpstone",
+    "C": "civilcraft:pure_staple_iron",
+    "D": "minecraft:stick"
+  },
+  "result": {
+    "id": "civilcraft:black_marker",
+    "count": 1
+  },
+  "show_notification": false
+}

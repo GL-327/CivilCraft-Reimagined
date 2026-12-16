@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:wheat",
+    "minecraft:moss_block",
+    "civilcraft:raw_ossite"
+  ],
+  "result": {
+    "id": "civilcraft:lichen_cracker",
+    "count": 2
+  },
+  "show_notification": false
+}

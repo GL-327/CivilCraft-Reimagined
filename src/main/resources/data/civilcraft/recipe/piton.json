@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "ABC",
+    " D "
+  ],
+  "key": {
+    "A": "civilcraft:pure_gravitite",
+    "B": "civilcraft:pure_ledgestone",
+    "C": "civilcraft:pure_ropecoal",
+    "D": "minecraft:stick"
+  },
+  "result": {
+    "id": "civilcraft:piton",
+    "count": 1
+  },
+  "show_notification": false
+}

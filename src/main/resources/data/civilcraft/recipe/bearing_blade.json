@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    " A ",
+    "BAC",
+    " D "
+  ],
+  "key": {
+    "A": "civilcraft:pure_blacksand_iron",
+    "B": "civilcraft:pure_polarite",
+    "C": "civilcraft:pure_driftsteel",
+    "D": "civilcraft:true_needle"
+  },
+  "result": {
+    "id": "civilcraft:bearing_blade",
+    "count": 1
+  },
+  "show_notification": false
+}

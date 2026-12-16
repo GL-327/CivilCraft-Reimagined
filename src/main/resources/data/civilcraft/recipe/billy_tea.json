@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:dried_kelp",
+    "minecraft:glass_bottle",
+    "civilcraft:raw_ledgestone"
+  ],
+  "result": {
+    "id": "civilcraft:billy_tea",
+    "count": 2
+  },
+  "show_notification": false
+}

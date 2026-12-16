@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:bread",
+    "minecraft:iron_nugget",
+    "civilcraft:raw_lodestar"
+  ],
+  "result": {
+    "id": "civilcraft:marching_loaf",
+    "count": 2
+  },
+  "show_notification": false
+}

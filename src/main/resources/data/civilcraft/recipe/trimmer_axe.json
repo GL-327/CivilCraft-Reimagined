@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "AB",
+    "AC",
+    " C"
+  ],
+  "key": {
+    "A": "civilcraft:pure_pulpstone",
+    "B": "civilcraft:pure_staple_iron",
+    "C": "minecraft:stick"
+  },
+  "result": {
+    "id": "civilcraft:trimmer_axe",
+    "count": 1
+  },
+  "show_notification": false
+}

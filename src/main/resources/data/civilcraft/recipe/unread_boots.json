@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "ABA",
+    "ACA"
+  ],
+  "key": {
+    "A": "civilcraft:pure_pulpstone",
+    "B": "civilcraft:pure_staple_iron",
+    "C": "civilcraft:pure_redact"
+  },
+  "result": {
+    "id": "civilcraft:unread_boots",
+    "count": 1
+  },
+  "show_notification": false
+}

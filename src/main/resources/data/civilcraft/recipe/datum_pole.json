@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "ABB",
+    "BCB",
+    "DB "
+  ],
+  "key": {
+    "A": "civilcraft:pure_ropecoal",
+    "B": "civilcraft:pure_ledgestone",
+    "C": "civilcraft:pure_gravitite",
+    "D": "minecraft:stick"
+  },
+  "result": {
+    "id": "civilcraft:datum_pole",
+    "count": 1
+  },
+  "show_notification": false
+}

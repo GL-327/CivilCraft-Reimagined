@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:glass_bottle",
+    "minecraft:paper",
+    "civilcraft:raw_pulpstone"
+  ],
+  "result": {
+    "id": "civilcraft:forgotten_tea",
+    "count": 2
+  },
+  "show_notification": false
+}

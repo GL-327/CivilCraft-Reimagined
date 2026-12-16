@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "ingredients": [
+    "civilcraft:pure_redact",
+    "civilcraft:pure_carbon_blue"
+  ],
+  "result": {
+    "id": "civilcraft:binder_clip",
+    "count": 1
+  },
+  "show_notification": false
+}

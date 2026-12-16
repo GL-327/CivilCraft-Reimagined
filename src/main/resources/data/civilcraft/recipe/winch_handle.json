@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "civilcraft:pure_gravitite",
+    "civilcraft:pure_windlass_iron",
+    "civilcraft:loose_end"
+  ],
+  "result": {
+    "id": "civilcraft:winch_handle",
+    "count": 1
+  },
+  "show_notification": false
+}

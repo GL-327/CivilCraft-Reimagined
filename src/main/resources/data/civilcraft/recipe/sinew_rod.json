@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "  A",
+    " AB",
+    "C D"
+  ],
+  "key": {
+    "A": "civilcraft:pure_ossite",
+    "B": "minecraft:stick",
+    "C": "civilcraft:pure_marrowstone",
+    "D": "minecraft:string"
+  },
+  "result": {
+    "id": "civilcraft:sinew_rod",
+    "count": 1
+  },
+  "show_notification": false
+}

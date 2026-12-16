@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "civilcraft:pure_marrowstone",
+    "civilcraft:pure_cartilage_opal",
+    "civilcraft:keystone_rib"
+  ],
+  "result": {
+    "id": "civilcraft:ring_plug",
+    "count": 1
+  },
+  "show_notification": false
+}

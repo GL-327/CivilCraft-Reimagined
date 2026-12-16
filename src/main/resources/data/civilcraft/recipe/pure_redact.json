@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "civilcraft:raw_redact",
+    "civilcraft:raw_redact",
+    "civilcraft:raw_redact",
+    "civilcraft:raw_redact"
+  ],
+  "result": {
+    "id": "civilcraft:pure_redact",
+    "count": 1
+  },
+  "show_notification": false
+}

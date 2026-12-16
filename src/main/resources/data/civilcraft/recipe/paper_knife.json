@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    " A ",
+    "BAC",
+    " D "
+  ],
+  "key": {
+    "A": "civilcraft:pure_staple_iron",
+    "B": "civilcraft:pure_redact",
+    "C": "civilcraft:pure_carbon_blue",
+    "D": "civilcraft:misfiled_tab"
+  },
+  "result": {
+    "id": "civilcraft:paper_knife",
+    "count": 1
+  },
+  "show_notification": false
+}

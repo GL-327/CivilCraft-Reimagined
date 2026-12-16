@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:bone",
+    "minecraft:honey_bottle",
+    "civilcraft:raw_ossite"
+  ],
+  "result": {
+    "id": "civilcraft:marrow_jelly",
+    "count": 2
+  },
+  "show_notification": false
+}

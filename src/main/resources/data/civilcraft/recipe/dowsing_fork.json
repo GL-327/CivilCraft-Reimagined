@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "ABB",
+    "BCB",
+    "DB "
+  ],
+  "key": {
+    "A": "civilcraft:pure_polarite",
+    "B": "civilcraft:pure_lodestar",
+    "C": "civilcraft:pure_blacksand_iron",
+    "D": "minecraft:stick"
+  },
+  "result": {
+    "id": "civilcraft:dowsing_fork",
+    "count": 1
+  },
+  "show_notification": false
+}

@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "ingredients": [
+    "civilcraft:pure_marrowstone",
+    "civilcraft:pure_cartilage_opal"
+  ],
+  "result": {
+    "id": "civilcraft:sapwood_locket",
+    "count": 1
+  },
+  "show_notification": false
+}

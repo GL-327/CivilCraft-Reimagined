@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "ingredients": [
+    "civilcraft:pure_gravitite",
+    "civilcraft:pure_windlass_iron"
+  ],
+  "result": {
+    "id": "civilcraft:carabiner",
+    "count": 1
+  },
+  "show_notification": false
+}

@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "ingredients": [
+    "civilcraft:pure_blacksand_iron",
+    "civilcraft:pure_driftsteel"
+  ],
+  "result": {
+    "id": "civilcraft:dip_needle",
+    "count": 1
+  },
+  "show_notification": false
+}

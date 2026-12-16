@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "ABB",
+    "BCB",
+    "DB "
+  ],
+  "key": {
+    "A": "civilcraft:pure_ivorine",
+    "B": "civilcraft:pure_ossite",
+    "C": "civilcraft:pure_marrowstone",
+    "D": "minecraft:stick"
+  },
+  "result": {
+    "id": "civilcraft:sapling_rod",
+    "count": 1
+  },
+  "show_notification": false
+}

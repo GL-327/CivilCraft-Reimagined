@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "ABB",
+    " C ",
+    " C "
+  ],
+  "key": {
+    "A": "civilcraft:pure_staple_iron",
+    "B": "civilcraft:pure_pulpstone",
+    "C": "minecraft:stick"
+  },
+  "result": {
+    "id": "civilcraft:shred_scoop",
+    "count": 1
+  },
+  "show_notification": false
+}

@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "ingredients": [
+    "civilcraft:pure_ivorine",
+    "civilcraft:pure_cartilage_opal"
+  ],
+  "result": {
+    "id": "civilcraft:knucklebone",
+    "count": 1
+  },
+  "show_notification": false
+}

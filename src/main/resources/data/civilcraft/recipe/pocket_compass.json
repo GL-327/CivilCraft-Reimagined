@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "ingredients": [
+    "civilcraft:pure_polarite",
+    "civilcraft:pure_driftsteel"
+  ],
+  "result": {
+    "id": "civilcraft:pocket_compass",
+    "count": 1
+  },
+  "show_notification": false
+}

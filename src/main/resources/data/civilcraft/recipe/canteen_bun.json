@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:wheat",
+    "minecraft:paper",
+    "civilcraft:raw_pulpstone"
+  ],
+  "result": {
+    "id": "civilcraft:canteen_bun",
+    "count": 2
+  },
+  "show_notification": false
+}

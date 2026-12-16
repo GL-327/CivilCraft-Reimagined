@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "AB",
+    " C",
+    " C"
+  ],
+  "key": {
+    "A": "civilcraft:pure_pulpstone",
+    "B": "civilcraft:pure_staple_iron",
+    "C": "minecraft:stick"
+  },
+  "result": {
+    "id": "civilcraft:ruled_hoe",
+    "count": 1
+  },
+  "show_notification": false
+}

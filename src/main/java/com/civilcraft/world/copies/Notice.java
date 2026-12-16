@@ -5,6 +5,7 @@ import com.civilcraft.core.text.Txt;
 import com.civilcraft.mobs.Mobs;
 import com.civilcraft.stats.damage.DamageEvents;
 import com.civilcraft.vfx.Sfx;
+import java.util.Comparator;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
@@ -15,6 +16,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.entity.Mob;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
 /**
@@ -180,6 +182,11 @@ public final class Notice {
 			}
 			if (spot == null) {
 				spot = Landing.near(level, player.getBlockX(), player.getBlockZ(), 24, pos -> !pos.closerThan(player.blockPosition(), 5));
+			}
+			if (spot == null) {
+				// Nothing to stand on round somebody in a net or in the air. It comes from where the nearest of the others stands.
+				spot = level.getEntitiesOfClass(Mob.class, new AABB(player.blockPosition()).inflate(72), mob -> mob.entityTags().contains(Packs.TAG)).stream()
+					.min(Comparator.comparingDouble(player::distanceToSqr)).map(Mob::blockPosition).orElse(null);
 			}
 			if (spot == null) {
 				continue;

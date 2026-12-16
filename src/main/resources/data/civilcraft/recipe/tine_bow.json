@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    " AB",
+    "C D",
+    " AE"
+  ],
+  "key": {
+    "A": "civilcraft:pure_ossite",
+    "B": "civilcraft:pure_ivorine",
+    "C": "civilcraft:pure_marrowstone",
+    "D": "minecraft:string",
+    "E": "minecraft:stick"
+  },
+  "result": {
+    "id": "civilcraft:tine_bow",
+    "count": 1
+  },
+  "show_notification": false
+}

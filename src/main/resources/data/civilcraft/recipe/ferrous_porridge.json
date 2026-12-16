@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:wheat",
+    "minecraft:iron_nugget",
+    "civilcraft:raw_lodestar"
+  ],
+  "result": {
+    "id": "civilcraft:ferrous_porridge",
+    "count": 2
+  },
+  "show_notification": false
+}

@@ -7,16 +7,20 @@ import com.civilcraft.economy.bazaar.Products;
 import com.civilcraft.research.ResearchTree;
 import com.civilcraft.stats.Stat;
 import com.civilcraft.world.copies.kinds.Between;
+import com.civilcraft.world.copies.kinds.Bonewood;
 import com.civilcraft.world.copies.kinds.Blank;
 import com.civilcraft.world.copies.kinds.DrySea;
 import com.civilcraft.world.copies.kinds.EverySeason;
+import com.civilcraft.world.copies.kinds.Faller;
 import com.civilcraft.world.copies.kinds.HangingSea;
 import com.civilcraft.world.copies.kinds.Kiln;
 import com.civilcraft.world.copies.kinds.LeftHand;
 import com.civilcraft.world.copies.kinds.Lung;
 import com.civilcraft.world.copies.kinds.Overgrowth;
+import com.civilcraft.world.copies.kinds.PaperDunes;
 import com.civilcraft.world.copies.kinds.Saltglass;
 import com.civilcraft.world.copies.kinds.Steps;
+import com.civilcraft.world.copies.kinds.TrueNorth;
 import com.civilcraft.world.copies.kinds.Twin;
 import com.civilcraft.world.copies.kinds.VillageAgain;
 import com.civilcraft.world.copies.kinds.WornThrough;
@@ -56,7 +60,8 @@ public final class AllCopies {
 
 	private static List<Copy> every() {
 		return List.of(new Twin(), new LeftHand(), new Overgrowth(), new Steps(), new DrySea(), new EverySeason(),
-			new VillageAgain(), new WornThrough(), new Blank(), new Saltglass(), new Lung(), new Kiln(), new HangingSea(), new Between());
+			new VillageAgain(), new WornThrough(), new Blank(), new Saltglass(), new Lung(), new Kiln(), new HangingSea(), new TrueNorth(),
+			new PaperDunes(), new Bonewood(), new Faller(), new Between());
 	}
 
 	/** Called with the other item tables, as the game starts. */
@@ -149,7 +154,11 @@ public final class AllCopies {
 		LootTableEvents.MODIFY_DROPS.addPhaseOrdering(EARLY, Event.DEFAULT_PHASE);
 		LootTableEvents.MODIFY_DROPS.register(EARLY, (table, context, drops) -> {
 			BlockState state = context.getOptional(LootContextParams.BLOCK_STATE);
-			if (state == null || !CopyBlocks.isOurs(state.getBlock())) {
+			if (state == null) {
+				return;
+			}
+			Copy.Ore ore = CopyBlocks.isOurs(state.getBlock()) ? CopyBlocks.oreOf(state.getBlock()) : DeepOre.at(context.getLevel(), state);
+			if (ore == null && !CopyBlocks.isOurs(state.getBlock())) {
 				return;
 			}
 			drops.clear();
@@ -158,7 +167,6 @@ public final class AllCopies {
 				drops.add(CustomItems.stack(item, 1));
 				return;
 			}
-			Copy.Ore ore = CopyBlocks.oreOf(state.getBlock());
 			ItemStack tool = context.getOptional(LootContextParams.TOOL) instanceof ItemStack stack ? stack : ItemStack.EMPTY;
 			if (ore == null || !CopyBlocks.cuts(tool, ore.tier())) {
 				return;
