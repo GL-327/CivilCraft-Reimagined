@@ -1234,12 +1234,6 @@
 		"swing": "stab",
 		"ticks": 5
 	},
-	"plumb_line": {
-		"idle": "civilcraft:item/plumb_line",
-		"motion": "polearm",
-		"swing": "stab",
-		"ticks": 12
-	},
 	"plumb_mace": {
 		"idle": "civilcraft:item/plumb_mace",
 		"motion": "hammer",

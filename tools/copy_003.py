@@ -28,8 +28,7 @@ def sabre(m):
     haft(m, -4, 4, 2, coat, cop, [(-2, -1), (1, 2)])
     m.arc(5.4, 2, 3.6, 90, 270, 0.9, 1, cop)
     m.box(3, 4.6, 6.8, 11, 5.8, 9.2, cop)
-    # The blade bends back over the hand instead of away from it.
-    m.ribbon([(8, 5.5), (8.6, 12), (7.6, 19), (4.6, 25), (0.8, 29)], 3.2, 1.0, 0.9, lead, edge=teal, edge_width=0.8)
+    m.ribbon([(8, 5.5), (7.4, 12), (8.4, 19), (11.4, 25), (15.2, 29)], 3.2, 1.0, 0.9, lead, edge=teal, edge_width=0.8)
     m.box(7.3, 2, 6.7, 8.7, 3.4, 9.3, glass, glow=True)
 
 

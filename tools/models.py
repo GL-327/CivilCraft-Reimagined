@@ -102,6 +102,14 @@ FRAME = 7.0
 
 REGISTRY = {}
 
+# In the hand -X is the under side: the game's own axe has its bit there. These were drawn with the cutting side on +X, so they were
+# held upside down, and are turned over once built. Draw new ones with the edge on -X and the point of a blade towards +X.
+TURNED_OVER = {
+    'carver_for_twelve', 'plate_cutter', 'field_knife', 'walker_cleaver', 'next_of_kin', 'skeleton_key', 'clearing_axe', 'benching_axe',
+    'windfall_axe', 'hoarfrost_cleaver', 'pinking_shears', 'ridgebreaker', 'n_46_ft', 'flint_hatchet', 'resin_adze', 'rigline_axe',
+    'borrowed_cleaver', 'shieldwall_axe', 'jawbone_hoe', 'briarhook', 'growlamp_hoe', 'cinder_halberd',
+}
+
 
 def model(name, kind='held', **options):
     """Registers a spec. The function gets an empty Model and fills it."""
@@ -1033,10 +1041,12 @@ def sword(name, head, shaft, trim, accent=None, glow=None, length=22, width=3.0,
             if accent:
                 m.path([(x - width * 0.4, y) for x, y in points[:4]], 0.7, 1.3, accent)
         elif style == 'cleaver':
+            # A straight back on +X and a belly on -X that sweeps up to the point, with the edge following it.
             half = width * 0.8
-            m.slab(8 - half, base, 8 + half, tip - 4, 1.2, head)
-            m.slab(8 - half, tip - 4, 8 + half * 0.5, tip - 2, 1.2, head).slab(8 - half, tip - 2, 8 - half * 0.15, tip, 1.1, head)
-            m.slab(8 - half - 0.6, base, 8 - half + 0.4, tip - 0.6, 1.9, accent or trim)
+            belly = ((base, tip - 6, -1.0), (tip - 6, tip - 4, -0.72), (tip - 4, tip - 2.2, -0.36), (tip - 2.2, tip - 0.9, 0.06), (tip - 0.9, tip, 0.5))
+            for y0, y1, side in belly:
+                m.slab(8 + half * side, y0, 8 + half, y1, 1.2, head)
+                m.slab(8 + half * side - 0.55, y0, 8 + half * side + 0.35, y1, 0.8, accent or trim)
         elif style == 'rapier':
             m.blade(base, tip, width * 0.45, width * 0.2, 0.8, head, steps=4, edge=accent)
             m.box(5.8, 3, 5.8, 10.2, 4, 10.2, trim)
@@ -1541,6 +1551,8 @@ def build(name):
     kind, options, spec = REGISTRY[name]
     result = Model(name, kind, dict(options, motion=motion_for(name)))
     spec(result)
+    if name in TURNED_OVER:
+        result.mirror_x()
     if not result.elements:
         raise ValueError(name + ' has no boxes')
     return result

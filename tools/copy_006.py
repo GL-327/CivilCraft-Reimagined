@@ -55,7 +55,7 @@ def cutlass(m):
     # A basket of brass round the hand, and a short heavy blade with a curve to it.
     m.arc(8, 1, 4.6, 180, 360, 0.9, 1.0, brass)
     m.box(3.2, 3.6, 7, 12.8, 5, 9, brass)
-    m.ribbon([(8, 5), (8.6, 12), (9.2, 18), (8.8, 23), (7, 27.6)], 3.6, 1.6, 1.0, rust, edge=salt, edge_width=0.8)
+    m.ribbon([(8, 5), (7.4, 12), (6.9, 18), (7.8, 23), (10.4, 27.6)], 3.6, 1.6, 1.0, rust, edge=salt, edge_width=0.8)
     m.box(7.4, 6, 7.6, 8.6, 14, 8.4, 'steel')
     m.box(7.4, -4.6, 7.4, 8.6, -3.4, 8.6, pearl, glow=True)
 

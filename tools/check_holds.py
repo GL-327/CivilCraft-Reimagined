@@ -13,6 +13,7 @@ import glob
 import json
 import math
 import os
+import re
 import sys
 
 import numpy as np
@@ -139,12 +140,59 @@ def check_grips(show_all):
         on_handle = any(x - 0.5 <= pos <= y + 0.5 for x, y, h in spans if h)
         grip_low = low >= high
         near_grip_end = (pos - lo) / (hi - lo) < 0.5 if grip_low else (pos - lo) / (hi - lo) >= 0.5
-        flag = not on_handle or (not near_grip_end and abs(low - high) > 0.25 and not on_handle)
+        flag = name not in HELD_LIKE_STAFFS and (not on_handle or (not near_grip_end and abs(low - high) > 0.25 and not on_handle))
         if flag:
             bad.append(name)
         if flag or show_all:
             print('%-6s %-30s grip end %s (cover low %.2f high %.2f), hand at %.2f along, on handle %s' % (
                 'GRIP' if flag else 'ok', name, 'low' if grip_low else 'high', low, high, (pos - lo) / (hi - lo), on_handle))
+    return bad
+
+
+# Long things with something on top on purpose: no cutting side to them, or the same on both.
+EITHER_WAY = {'ring_cleaver', 'reclaim_axe', 'door_cutter', 'ticket_punch', 'rollback_shiv', 'bedside_lancet', 'n_41_wv', 'weightless_greatsword', 'n_19_ck',
+              'grafting_knife', 'shieldwall_axe', 'border_edger'}
+# Held by the middle like a staff, so the hand is not on anything made of handle material.
+HELD_LIKE_STAFFS = {'black_marker', 'closing_order', 'cupping_glass', 'ear_trumpet', 'forecast_rod', 'red_pencil'}
+BLADES = re.compile(r'sword|sabre|saber|cutlass|katana|scimitar|knife|blade|cleaver|carver|cutter|edge|dirk|shiv|fang|sherd|falchion')
+HEADS = re.compile(r'axe$|hatchet|cleaver$|halberd|hoe$|adze|briarhook|n_46_ft|shears$')
+
+
+def check_edges(show_all):
+    """Which way up a weapon with one cutting side is held. The game's own axe hangs its bit under the haft. So the head of an axe or a
+    hoe must lie below the line of the grip, and the point of a one sided blade above it, with the belly and the edge underneath."""
+    bad = []
+    for name, pts, display in models():
+        if name in EITHER_WAY or 'pickaxe' in name or not (BLADES.search(name) or HEADS.search(name)):
+            continue
+        up = (display_matrix(display['thirdperson_righthand']['rotation']) @ np.array([1.0, 0, 0]))[2]
+        lo, hi = pts[:, 1].min(), pts[:, 1].max()
+        if abs(up) < 0.35 or hi - lo < 12:
+            continue
+        data = json.load(open(os.path.join(MODELS, name + '.json'), encoding='utf-8'))
+        spans = []
+        for e in data['elements']:
+            c = points({'elements': [e]})
+            spans.append((c.min(axis=0), c.max(axis=0)))
+
+        def middle(a, b):
+            """Middle of the outline between two heights, and how much lies to each side of the grip there."""
+            part = [(p, q, min(q[1], b) - max(p[1], a)) for p, q in spans if min(q[1], b) > max(p[1], a)]
+            if not part:
+                return 8.0, 0.0
+            area = sum((q[0] - p[0]) * h for p, q, h in part)
+            return (min(p[0] for p, q, h in part) + max(q[0] for p, q, h in part)) / 2, sum((q[0] - p[0]) * h * ((p[0] + q[0]) / 2 - 8) for p, q, h in part) / area
+        long = hi - lo
+        if HEADS.search(name):
+            lean = middle(lo + 0.4 * long, hi)[1] * np.sign(up)
+            flag = lean > 0.25
+        else:
+            lean = (middle(hi - 0.06 * long, hi)[0] - middle(lo + 0.45 * long, lo + 0.62 * long)[0]) * np.sign(up)
+            flag = lean < -0.35
+        if flag:
+            bad.append(name)
+        if flag or show_all:
+            print('%-6s %-30s %s %+.2f' % ('EDGE' if flag else 'ok', name, 'head' if HEADS.search(name) else 'point', lean))
     return bad
 
 
@@ -224,6 +272,6 @@ if __name__ == '__main__':
             view(names, sys.argv[i + 1], '--first' in sys.argv)
         sys.exit(0)
     show = '--all' in sys.argv
-    flagged = check_models(show) + check_grips(show) + check_flat(show)
+    flagged = check_models(show) + check_grips(show) + check_edges(show) + check_flat(show)
     print('%d flagged' % len(flagged))
     sys.exit(1 if flagged else 0)
