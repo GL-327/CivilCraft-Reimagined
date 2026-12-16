@@ -135,22 +135,31 @@ public final class MobLook {
 			return;
 		}
 		boolean ownHead = type.equipment().containsKey(EquipmentSlot.HEAD);
+		boolean body = look.suit() != null && Config.get().mobBodies && MobBody.has(look);
 		if (look.suit() != null) {
 			String suit = look.suit();
-			wear(mob, EquipmentSlot.CHEST, LookItems.worn(EquipmentSlot.CHEST, suit));
-			wear(mob, EquipmentSlot.LEGS, LookItems.worn(EquipmentSlot.LEGS, suit));
-			wear(mob, EquipmentSlot.FEET, LookItems.worn(EquipmentSlot.FEET, suit));
-			wear(mob, EquipmentSlot.HEAD, look.head() ? LookItems.headModel(suit) : LookItems.worn(EquipmentSlot.HEAD, suit));
-			// A custom mob never burns in daylight (MobMixin), so only a plain one wearing a look is lit by hand.
-			if (!ownHead && mob.is(EntityTypeTags.BURN_IN_DAYLIGHT) && !com.civilcraft.mobs.Mobs.isTyped(mob)) {
-				BURNERS.add(mob);
-				startBurning();
+			if (body) {
+				// The mannequin wears the skin and carries the items, so the real mob keeps none of the suit and turns invisible.
+				takeOff(mob, EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET);
+				MobBody.attach(mob, look);
+			} else {
+				MobBody.release(mob);
+				MobBody.unhide(mob);
+				wear(mob, EquipmentSlot.CHEST, LookItems.worn(EquipmentSlot.CHEST, suit));
+				wear(mob, EquipmentSlot.LEGS, LookItems.worn(EquipmentSlot.LEGS, suit));
+				wear(mob, EquipmentSlot.FEET, LookItems.worn(EquipmentSlot.FEET, suit));
+				wear(mob, EquipmentSlot.HEAD, look.head() ? LookItems.headModel(suit) : LookItems.worn(EquipmentSlot.HEAD, suit));
+				// A custom mob never burns in daylight (MobMixin), so only a plain one wearing a look is lit by hand.
+				if (!ownHead && mob.is(EntityTypeTags.BURN_IN_DAYLIGHT) && !com.civilcraft.mobs.Mobs.isTyped(mob)) {
+					BURNERS.add(mob);
+					startBurning();
+				}
 			}
 		}
 		if (look.wolf() != null) {
 			wear(mob, EquipmentSlot.BODY, LookItems.worn(EquipmentSlot.BODY, look.wolf()));
 		}
-		if (look.shell() != null) {
+		if (look.shell() != null && !body) {
 			LookShell.attach(mob, look);
 		}
 	}
@@ -165,7 +174,17 @@ public final class MobLook {
 	/** Takes the look off: the worn pieces and the shell. */
 	public static void undress(Mob mob) {
 		release(mob);
-		for (EquipmentSlot slot : new EquipmentSlot[] {EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET, EquipmentSlot.BODY}) {
+		MobBody.unhide(mob);
+		takeOff(mob, EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET, EquipmentSlot.BODY);
+	}
+
+	/** Whether clients are kept from the gear of the mob with this entity id, because a mannequin shows it instead. */
+	public static boolean hidesGear(int entityId) {
+		return MobBody.hidesGear(entityId);
+	}
+
+	private static void takeOff(Mob mob, EquipmentSlot... slots) {
+		for (EquipmentSlot slot : slots) {
 			if (LookItems.isLook(mob.getItemBySlot(slot))) {
 				mob.setItemSlot(slot, ItemStack.EMPTY);
 			}

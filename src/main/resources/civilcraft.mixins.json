@@ -20,6 +20,7 @@
 		"RecipeManagerAccessor",
 		"RecipeManagerMixin",
 		"ResultSlotMixin",
+		"SetEquipmentPacketMixin",
 		"SonicBoomMixin",
 		"WardenStayMixin",
 		"ServerPlayerMixin",

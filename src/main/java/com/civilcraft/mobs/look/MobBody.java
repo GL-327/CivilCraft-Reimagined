@@ -12,22 +12,26 @@ import io.netty.buffer.Unpooled;
 import java.lang.reflect.Field;
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.function.Consumer;
 import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientGamePacketListener;
-import net.minecraft.network.protocol.game.ClientboundAnimatePacket;
 import net.minecraft.network.protocol.game.ClientboundHurtAnimationPacket;
 import net.minecraft.network.protocol.game.ClientboundRotateHeadPacket;
 import net.minecraft.network.protocol.game.ClientboundSetEquipmentPacket;
+import net.minecraft.network.protocol.game.ClientboundSwingAnimationPacket;
 import net.minecraft.network.protocol.game.ClientboundUpdateAttributesPacket;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Mth;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.EntityTypes;
@@ -39,6 +43,7 @@ import net.minecraft.world.entity.decoration.Mannequin;
 import net.minecraft.world.entity.Avatar;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.ResolvableProfile;
+import net.minecraft.world.item.component.SwingAnimation;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -50,8 +55,10 @@ final class MobBody {
 	private static final String SKIN_DIR = "textures/entity/mob_skin/";
 	private static final int SHOWN_LAYERS = 0x7F;
 	private static final int SYNC_PERIOD = 10;
+	private static final int SNAP_TICKS = 6;
 	private static final EquipmentSlot[] SLOTS = EquipmentSlot.values();
 	private static final Map<Mob, MobBody> ACTIVE = new HashMap<>();
+	private static final Set<Integer> HIDDEN = new HashSet<>();
 	private static final @Nullable EntityDataAccessor<ResolvableProfile> PROFILE = accessor(Mannequin.class, "DATA_PROFILE");
 	private static final @Nullable EntityDataAccessor<Optional<Component>> DESCRIPTION = accessor(Mannequin.class, "DATA_DESCRIPTION");
 	private static final @Nullable EntityDataAccessor<Byte> LAYERS = accessor(Avatar.class, "DATA_PLAYER_MODE_CUSTOMISATION");
@@ -61,6 +68,10 @@ final class MobBody {
 	private final Scene scene;
 	private final Body body;
 	private float headYaw = Float.NaN;
+	private float clientBody;
+	private int snapTicks;
+	private double lastX;
+	private double lastZ;
 	private boolean lastSwing;
 	private int lastHurt;
 	private double lastScale = 1;
@@ -71,11 +82,19 @@ final class MobBody {
 		this.look = look;
 		this.scene = Scene.on(mob).budget(SceneVfx.Kind.COSMETIC, 1);
 		this.body = scene.add(new Body(mob, look.suit()));
+		this.clientBody = mob.yBodyRot;
+		this.lastX = mob.getX();
+		this.lastZ = mob.getZ();
 	}
 
 	/** Whether this look has a skin file in the mod, so it can have a body. */
 	static boolean has(Look look) {
 		return look.suit() != null && PROFILE != null && MobBody.class.getResource("/assets/civilcraft/" + SKIN_DIR + look.suit() + ".png") != null;
+	}
+
+	/** Whether the mob with this entity id has a body, so clients are not told what it holds or wears. */
+	static boolean hidesGear(int entityId) {
+		return HIDDEN.contains(entityId);
 	}
 
 	static boolean active(Mob mob) {
@@ -86,6 +105,7 @@ final class MobBody {
 		release(mob);
 		MobBody mannequin = new MobBody(mob, look);
 		ACTIVE.put(mob, mannequin);
+		HIDDEN.add(mob.getId());
 		mannequin.hide();
 		mannequin.sync();
 		mannequin.scene.every(1, mannequin::tick);
@@ -94,6 +114,7 @@ final class MobBody {
 
 	static void release(Mob mob) {
 		MobBody mannequin = ACTIVE.remove(mob);
+		HIDDEN.remove(mob.getId());
 		if (mannequin != null) {
 			mannequin.scene.stop();
 		}
@@ -102,6 +123,7 @@ final class MobBody {
 	static void clear() {
 		ACTIVE.values().forEach(mannequin -> mannequin.scene.stop());
 		ACTIVE.clear();
+		HIDDEN.clear();
 	}
 
 	static int count() {
@@ -128,7 +150,7 @@ final class MobBody {
 		if (body.getHolder() == null || body.getHolder().getWatchingPlayers().isEmpty()) {
 			return;
 		}
-		body.setYaw(mob.getYRot());
+		body.setYaw(bodyYaw());
 		body.setPitch(mob.getXRot());
 		if (Math.abs(Mth.wrapDegrees(mob.yHeadRot - headYaw)) > 1 || Float.isNaN(headYaw)) {
 			headYaw = mob.yHeadRot;
@@ -136,7 +158,7 @@ final class MobBody {
 		}
 		boolean swing = mob.isSwinging();
 		if (swing && !lastSwing) {
-			body.sendPacket(animatePacket(body.getEntityId(), 0));
+			body.sendPacket(swingPacket());
 		}
 		lastSwing = swing;
 		if (mob.hurtTime > lastHurt) {
@@ -148,6 +170,37 @@ final class MobBody {
 		if (scene.age() % SYNC_PERIOD == 0) {
 			sync();
 		}
+	}
+
+	/**
+	 * The yaw to send. A client turns a still body only as far as it must to stay within 50 degrees of the yaw it holds, and
+	 * turns a walking one towards its movement. So a body that has to turn in place is sent a yaw 50 degrees past its goal for
+	 * a few ticks, which drags it exactly onto the goal, and the plain yaw after that.
+	 */
+	private float bodyYaw() {
+		float goal = mob.yBodyRot;
+		double dx = mob.getX() - lastX;
+		double dz = mob.getZ() - lastZ;
+		lastX = mob.getX();
+		lastZ = mob.getZ();
+		if (dx * dx + dz * dz > 0.0025) {
+			clientBody = goal;
+			snapTicks = 0;
+			return goal;
+		}
+		float off = Mth.wrapDegrees(goal - clientBody);
+		if (snapTicks == 0 && Math.abs(off) <= 8) {
+			return goal;
+		}
+		if (snapTicks == 0) {
+			snapTicks = SNAP_TICKS;
+		}
+		snapTicks--;
+		if (snapTicks == 0) {
+			clientBody = goal;
+			return goal;
+		}
+		return goal + Math.signum(off == 0 ? 1 : off) * 50;
 	}
 
 	/** Name, the invisibility, the scale and what it holds and wears, checked now and then. */
@@ -216,15 +269,10 @@ final class MobBody {
 		}
 	}
 
-	private static Packet<ClientGamePacketListener> animatePacket(int id, int action) {
-		FriendlyByteBuf buf = new FriendlyByteBuf(Unpooled.buffer(6));
-		try {
-			buf.writeVarInt(id);
-			buf.writeByte(action);
-			return ClientboundAnimatePacket.STREAM_CODEC.decode(buf);
-		} finally {
-			buf.release();
-		}
+	/** The swing is the one the client draws for what the mob holds. The old animate packet is for players and kicks a mannequin's viewer. */
+	private Packet<ClientGamePacketListener> swingPacket() {
+		return new ClientboundSwingAnimationPacket(body.getEntityId(), InteractionHand.MAIN_HAND,
+			mob.getMainHandItem().getOrDefault(DataComponents.ATTACK_ANIMATION, SwingAnimation.DEFAULT));
 	}
 
 	private static Packet<ClientGamePacketListener> hurtPacket(int id) {
@@ -248,7 +296,7 @@ final class MobBody {
 		Body(Mob mob, String suit) {
 			super(EntityTypes.MANNEQUIN);
 			setSilent(true);
-			setYaw(mob.getYRot());
+			setYaw(mob.yBodyRot);
 			setPitch(mob.getXRot());
 			syncedData.set(PROFILE, profile(suit));
 			if (DESCRIPTION != null) {

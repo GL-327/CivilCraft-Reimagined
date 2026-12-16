@@ -59,6 +59,7 @@ public class TourTest implements FabricClientGameTest {
 		flat(context, "tour-mobhold", TourTest::mobHold);
 		flat(context, "tour-actionbar", TourTest::actionBar);
 		flat(context, "tour-mobs", TourTest::mobs);
+		flat(context, "tour-mobwalk", TourTest::mobWalk);
 		flat(context, "tour-capitol", TourTest::capitol);
 		natural(context, "tour-biomes", TourTest::biomes);
 		natural(context, "tour-device", TourTest::device);
@@ -751,6 +752,27 @@ public class TourTest implements FabricClientGameTest {
 					}
 				}
 			});
+		}
+		context.runOnClient(client -> client.gui.hud.toggle());
+	}
+
+	/** CC_MOB names a mob that walks up to a player who cannot be hurt and fights, photographed as it comes. */
+	private static void mobWalk(ClientGameTestContext context, TestSingleplayerContext world, TestServerContext server) {
+		server.runCommand("gamemode survival @a");
+		server.runCommand("gamerule send_command_feedback false");
+		server.runCommand("effect give @a resistance infinite 255 true");
+		server.runCommand("tp @a 0 " + FLOOR + " 0 0 5");
+		context.waitTicks(20);
+		context.runOnClient(client -> client.gui.hud.toggle());
+		String id = System.getenv().getOrDefault("CC_MOB", "nether_ash_marshal");
+		server.runOnServer(s -> {
+			ServerPlayer player = s.getPlayerList().getPlayers().getFirst();
+			Mob mob = Mobs.spawn(MobType.byId(id), player.level(), player.position().add(0, 0, 9));
+			mob.setTarget(player);
+		});
+		for (int shot = 0; shot < 6; shot++) {
+			context.waitTicks(25);
+			context.takeScreenshot("mobwalk-" + shot);
 		}
 		context.runOnClient(client -> client.gui.hud.toggle());
 	}
