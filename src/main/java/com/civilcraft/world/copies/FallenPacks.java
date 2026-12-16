@@ -2,6 +2,7 @@ package com.civilcraft.world.copies;
 
 import com.civilcraft.core.Tasks;
 import com.civilcraft.core.data.JsonStore;
+import com.civilcraft.core.Perms;
 import com.civilcraft.core.text.Txt;
 import com.civilcraft.economy.auction.StackCodec;
 import com.civilcraft.vfx.Clickable;
@@ -30,11 +31,11 @@ import net.minecraft.world.level.gamerules.GameRules;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * Dying in a copy. The body is put back together at home with what it was wearing, and the pack stays where it fell for an hour.
- * Only its owner can pick it up. What is left after that fades with the body.
+ * Dying in a copy. The body wakes at the copy's way in with nothing on it and everything it carried, armour included, stays where it
+ * fell as a grave. Only its owner and admins can open it. It lasts six hours, through restarts, and the map pins it until it is empty.
  */
 public final class FallenPacks {
-	static final long LASTS_MS = 60 * 60_000L;
+	static final long LASTS_MS = 6 * 60 * 60_000L;
 	private static final int SHOW_RANGE = 90;
 
 	static final class Pack {
@@ -51,12 +52,10 @@ public final class FallenPacks {
 
 	static final class Data {
 		Map<String, Pack> packs = new LinkedHashMap<>();
-		/** What each dead person was wearing, by slot name, until they wake. */
-		Map<String, Map<String, String>> worn = new HashMap<>();
 	}
 
 	private static final JsonStore<Data> STORE = JsonStore.open("fallen_packs.json", Data.class, Data::new);
-	private static final EquipmentSlot[] WORN = {EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET};
+	private static final EquipmentSlot[] WORN = {EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET, EquipmentSlot.OFFHAND};
 	private static final Map<String, Scene> SCENES = new HashMap<>();
 
 	private FallenPacks() {
@@ -66,21 +65,27 @@ public final class FallenPacks {
 		ServerLifecycleEvents.SERVER_STARTED.register(server -> Tasks.every(20, FallenPacks::tick));
 		ServerLifecycleEvents.SERVER_STOPPED.register(server -> SCENES.clear());
 		ServerPlayerEvents.AFTER_RESPAWN.register((old, player, alive) -> {
-			Map<String, String> worn = STORE.get().worn.remove(player.getStringUUID());
-			if (worn == null) {
+			Copy copy = alive || !(old.level() instanceof ServerLevel level) ? null : Copies.of(level);
+			if (copy == null) {
 				return;
 			}
-			STORE.markDirty();
-			worn.forEach((slot, text) -> {
-				ItemStack stack = StackCodec.decode(text);
-				EquipmentSlot to = EquipmentSlot.byName(slot);
-				if (player.getItemBySlot(to).isEmpty()) {
-					player.setItemSlot(to, stack);
-				} else {
-					player.getInventory().placeItemBackInInventory(stack, Prediction.SERVER_ONLY);
-				}
-			});
+			// Not at their bed or the world spawn: a death in a copy starts that copy over.
+			Trips.restart(player, copy);
+			Tasks.later(60, () -> remind(player, copy));
 		});
+	}
+
+	private static void remind(ServerPlayer player, Copy copy) {
+		Pack latest = null;
+		for (Pack pack : STORE.get().packs.values()) {
+			if (pack.owner.equals(player.getStringUUID()) && pack.copy.equals(copy.number)) {
+				latest = pack;
+			}
+		}
+		if (latest != null) {
+			Txt.send(player, "&7Your grave is in copy " + copy.number + " at &f" + (int) latest.x + " " + (int) latest.y + " " + (int) latest.z
+				+ "&7. It is pinned on your map. Only you can open it and it lasts six hours.");
+		}
 	}
 
 	/** Called as a player's things are about to fall out of them. In a copy they are taken out first, so nothing falls. */
@@ -89,16 +94,14 @@ public final class FallenPacks {
 			return;
 		}
 		Copy copy = Copies.of(level);
-		Map<String, String> worn = new HashMap<>();
+		Pack pack = new Pack();
 		for (EquipmentSlot slot : WORN) {
 			ItemStack stack = player.getItemBySlot(slot);
 			if (!stack.isEmpty()) {
-				worn.put(slot.getName(), StackCodec.encode(stack));
+				pack.items.add(StackCodec.encode(stack));
 				player.setItemSlot(slot, ItemStack.EMPTY);
 			}
 		}
-		STORE.get().worn.put(player.getStringUUID(), worn);
-		Pack pack = new Pack();
 		for (int slot = 0; slot < player.getInventory().getContainerSize(); slot++) {
 			ItemStack stack = player.getInventory().getItem(slot);
 			if (!stack.isEmpty()) {
@@ -106,7 +109,6 @@ public final class FallenPacks {
 				player.getInventory().setItem(slot, ItemStack.EMPTY);
 			}
 		}
-		STORE.markDirty();
 		if (pack.items.isEmpty()) {
 			return;
 		}
@@ -124,7 +126,7 @@ public final class FallenPacks {
 		pack.z = at.z;
 		pack.until = System.currentTimeMillis() + LASTS_MS;
 		STORE.get().packs.put(pack.id, pack);
-		Txt.send(player, "&7Your pack is still in copy " + copy.number + " at &f" + (int) pack.x + " " + (int) pack.y + " " + (int) pack.z + "&7. It fades in an hour.");
+		STORE.markDirty();
 	}
 
 	private static void tick() {
@@ -139,7 +141,7 @@ public final class FallenPacks {
 				hide(pack.id);
 				ServerPlayer owner = Tasks.server().getPlayerList().getPlayer(UUID.fromString(pack.owner));
 				if (owner != null) {
-					Txt.send(owner, "&7Your pack in copy " + pack.copy + " has faded.");
+					Txt.send(owner, "&7Your grave in copy " + pack.copy + " has faded.");
 				}
 				continue;
 			}
@@ -149,8 +151,8 @@ public final class FallenPacks {
 				hide(pack.id);
 			} else if (scene == null || scene.isEnded()) {
 				Scene host = Scene.at(level, new Vec3(pack.x, pack.y, pack.z)).budget(SceneVfx.Kind.ESSENTIAL, 6);
-				Dressing.floatingItem(host, new ItemStack(Items.BUNDLE), 0.9);
-				Dressing.label(host, 1.7, Txt.of("&f" + pack.name + "'s pack"));
+				Dressing.floatingItem(host, new ItemStack(Items.SKELETON_SKULL), 0.9);
+				Dressing.label(host, 1.7, Txt.of("&f" + pack.name + "'s grave"));
 				Clickable.attach(host, 1.4f, 1.6f, (player, attack) -> open(player, pack.id));
 				SCENES.put(pack.id, host.start());
 			}
@@ -169,8 +171,8 @@ public final class FallenPacks {
 		if (pack == null) {
 			return;
 		}
-		if (!pack.owner.equals(player.getStringUUID())) {
-			Txt.actionBar(player, "&7It belongs to " + pack.name + ".");
+		if (!pack.owner.equals(player.getStringUUID()) && !Perms.isAdmin(player)) {
+			Txt.actionBar(player, "&7This grave belongs to " + pack.name + ".");
 			return;
 		}
 		STORE.get().packs.remove(id);
@@ -180,7 +182,7 @@ public final class FallenPacks {
 			player.getInventory().placeItemBackInInventory(StackCodec.decode(text), Prediction.SERVER_ONLY);
 		}
 		Sfx.play(player.level(), player.position(), SoundEvents.ARMOR_EQUIP_LEATHER.value(), 1f, 0.9f);
-		Txt.actionBar(player, "&aYou have your pack back.");
+		Txt.actionBar(player, "&aYou have taken what was in the grave.");
 	}
 
 	/** Picks up every pack of this person's in the copy they are in, wherever it lies. */

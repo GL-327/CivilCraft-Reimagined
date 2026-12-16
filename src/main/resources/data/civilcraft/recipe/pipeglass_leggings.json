@@ -4,12 +4,11 @@
   "pattern": [
     "AAA",
     "ABA",
-    "ACA"
+    "ABA"
   ],
   "key": {
     "A": "civilcraft:pure_saltglass",
-    "B": "civilcraft:pure_chime_quartz",
-    "C": "civilcraft:pure_fulgur"
+    "B": "civilcraft:pure_chime_quartz"
   },
   "result": {
     "id": "civilcraft:pipeglass_leggings",

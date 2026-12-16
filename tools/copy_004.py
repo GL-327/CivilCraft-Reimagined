@@ -14,7 +14,7 @@ c.ground('ringwood', 'swirl', 0xC08A4A, accent=0x8A5226)
 c.ore('sapstone', 0xD8A030, 'drop', 'lump', 'drop')
 c.ore('rootiron', 0x8A7462, 'vein', 'crust', 'ingot')
 c.ore('amberjack', 0xE88A20, 'eye', 'beads', 'gem')
-c.ore('thornlight', 0xB8F060, 'shard', 'shards', 'rod', host='deepslate')
+c.ore('thornlight', 0xB8F060, 'shard', 'shards', 'rod')
 c.icon('double_acorn', 0xB07A3A, ['', '.......k', '......kk', '...cccccccccc', '..cdcdcdcdcdcc', '..cccccccccccc', '...2111..2111', '..211112211112', '..211112211112',
                                   '..221123221123', '..222233222233', '...2233..2233', '....33....33', '.....4....4'], k=0x4A3018, c=0x8A6A3A, d=0x6A4E28)
 c.food('windfall_pie', 'loaf', 0xD8A060, a=0xC83C2A, b=0x8A5A30)

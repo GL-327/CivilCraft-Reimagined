@@ -4,12 +4,11 @@
   "pattern": [
     "AAA",
     "ABA",
-    "ACA"
+    "A A"
   ],
   "key": {
     "A": "civilcraft:pure_twinsilver",
-    "B": "civilcraft:pure_warmstone",
-    "C": "civilcraft:pure_halfgold"
+    "B": "civilcraft:pure_warmstone"
   },
   "result": {
     "id": "civilcraft:housekeep_leggings",

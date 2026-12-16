@@ -9,19 +9,19 @@ import org.jspecify.annotations.Nullable;
  * bores, how wide and tall the tunnel is, the hardest ore it can cut and how long the emitter's own charge lasts without fuel.
  *
  * @param rate work done each second; a block costs {@link #work} of it, so stone is 1 and a hard ore is more
- * @param tier the hardest tool tier it can cut: 1 stone, 2 iron, 3 diamond
+ * @param tier the hardest tool tier it can cut: 1 stone, 2 iron, 3 diamond, 4 anything a pickaxe can take
  * @param burstSeconds how long the emitter alone can run before it is spent
  */
 public record DrillMark(String beamId, int mark, double rate, int reach, int width, int height, int tier, int burstSeconds) {
 	private static final Map<String, DrillMark> MARKS = new LinkedHashMap<>();
 
 	static {
-		add(new DrillMark("hpebm_mk1", 1, 4, 10, 3, 3, 1, 20));
-		add(new DrillMark("hpebm_mk2", 2, 6, 14, 3, 3, 2, 30));
-		add(new DrillMark("hpebm_mk3", 3, 9, 20, 3, 3, 2, 45));
-		add(new DrillMark("hpebm_mk4", 4, 13, 28, 5, 3, 3, 60));
-		add(new DrillMark("hpebm_mk5", 5, 18, 40, 5, 4, 3, 90));
-		add(new DrillMark("ultra_overclocked_hpebm", 6, 28, 64, 7, 5, 3, 120));
+		add(new DrillMark("hpebm_mk1", 1, 16, 32, 3, 3, 1, 180));
+		add(new DrillMark("hpebm_mk2", 2, 26, 48, 5, 3, 2, 300));
+		add(new DrillMark("hpebm_mk3", 3, 40, 72, 5, 5, 3, 480));
+		add(new DrillMark("hpebm_mk4", 4, 64, 110, 7, 5, 3, 720));
+		add(new DrillMark("hpebm_mk5", 5, 96, 160, 7, 7, 4, 1200));
+		add(new DrillMark("ultra_overclocked_hpebm", 6, 160, 256, 9, 9, 4, 2400));
 	}
 
 	private static void add(DrillMark mark) {

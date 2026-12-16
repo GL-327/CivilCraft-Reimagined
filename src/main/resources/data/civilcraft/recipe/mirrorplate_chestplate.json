@@ -4,13 +4,12 @@
   "pattern": [
     "ABA",
     "AAA",
-    "ACD"
+    "AAC"
   ],
   "key": {
     "A": "civilcraft:pure_reflectite",
     "B": "civilcraft:pure_meniscus",
-    "C": "civilcraft:still_hand",
-    "D": "civilcraft:pure_stillsilver"
+    "C": "civilcraft:pure_stillsilver"
   },
   "result": {
     "id": "civilcraft:mirrorplate_chestplate",

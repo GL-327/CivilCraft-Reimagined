@@ -132,7 +132,7 @@ public final class ItemBrowser extends PagedMenu<CustomItem> {
 		Map<String, Integer> have = new LinkedHashMap<>();
 		for (int i = 0; i < 36; i++) {
 			ItemStack stack = player.getInventory().getItem(i);
-			String id = CustomItems.idOf(stack);
+			String id = CustomItems.recipeId(stack);
 			if (id != null) {
 				have.merge(id, stack.getCount(), Integer::sum);
 			}
@@ -381,7 +381,7 @@ public final class ItemBrowser extends PagedMenu<CustomItem> {
 		private final boolean recipesOnly;
 
 		Shelves(ServerPlayer player, boolean recipesOnly) {
-			super(player, recipesOnly ? "&8Recipes" : "&8Item Catalog", Layout.height(Shelf.values().length + (recipesOnly ? 3 : 2)));
+			super(player, recipesOnly ? "&8Recipes" : "&8Item Catalog", Layout.height(Shelf.values().length + (recipesOnly ? 4 : 2)));
 			this.recipesOnly = recipesOnly;
 		}
 
@@ -403,7 +403,7 @@ public final class ItemBrowser extends PagedMenu<CustomItem> {
 				}
 			}
 			String unit = recipesOnly ? " you can craft" : " items";
-			int extra = recipesOnly ? 3 : 2;
+			int extra = recipesOnly ? 4 : 2;
 			int[] slots = Layout.grid(1, shelves.length + extra);
 			int cursor = 0;
 			if (recipesOnly) {
@@ -413,6 +413,10 @@ public final class ItemBrowser extends PagedMenu<CustomItem> {
 					readyIcon.glint();
 				}
 				set(slots[cursor++], readyIcon, () -> openCraftable(player));
+			}
+			if (recipesOnly) {
+				set(slots[cursor++], Icon.of(Items.ENCHANTED_BOOK).name("&6Enchanted Books").lore("&7One recipe for every enchant and level,", "&7each level built on the book before it",
+					"&f" + BookShelf.count() + "&7 books", "", "&eClick to browse"), () -> new BookShelf(player).open());
 			}
 			set(slots[cursor++], Icon.of(Items.ARMOR_STAND).name("&6Sets").lore("&7Armour laid out set by set, each with", "&7the weapon and tools that go with it",
 				"", "&eClick to browse"), () -> SetIndex.open(player, recipesOnly));

@@ -23,6 +23,8 @@ public final class BossPlaces {
 	private static final int WARNING_SECONDS = 4;
 	/** How far round a called boss everyone counts as being in the fight. */
 	private static final double CROWD = 48;
+	/** How near somebody has to be before a place is looked over, close enough that its chunks are loaded. */
+	private static final double MEND = 96;
 
 	private static final Map<Copy, Integer> COUNTDOWN = new HashMap<>();
 
@@ -36,15 +38,24 @@ public final class BossPlaces {
 
 	private static void tick() {
 		for (Copy copy : CopyWorlds.loaded()) {
-			CopySites.Placed place = CopyWorlds.sites(copy).bossPlace();
-			if (place == null || !ready(copy)) {
+			List<CopySites.Placed> places = CopyWorlds.sites(copy).bossPlaces();
+			ServerLevel level = CopyWorlds.level(copy);
+			mend(copy, level, places);
+			if (places.isEmpty() || !ready(copy)) {
 				COUNTDOWN.remove(copy);
 				continue;
 			}
-			ServerLevel level = CopyWorlds.level(copy);
-			BlockPos floor = place.zone("boss");
-			List<ServerPlayer> near = around(level, Vec3.atBottomCenterOf(floor), WAKES);
-			if (near.isEmpty()) {
+			// One fight a copy: whichever of its places somebody walks into first wakes it.
+			BlockPos floor = null;
+			List<ServerPlayer> near = List.of();
+			for (CopySites.Placed place : places) {
+				near = around(level, Vec3.atBottomCenterOf(place.zone("boss")), WAKES);
+				if (!near.isEmpty()) {
+					floor = place.zone("boss");
+					break;
+				}
+			}
+			if (floor == null) {
 				COUNTDOWN.remove(copy);
 				continue;
 			}
@@ -65,6 +76,21 @@ public final class BossPlaces {
 		}
 	}
 
+	/** Has each place stand whole once somebody comes near it, in case its ground was made before it stood there. */
+	private static void mend(Copy copy, ServerLevel level, List<CopySites.Placed> places) {
+		CopyState.World state = CopyState.world(copy);
+		for (CopySites.Placed place : places) {
+			String key = place.key() + "@" + place.middleX() + "," + place.middleZ();
+			if (state.rooms.contains(key) || level.players().stream().noneMatch(player -> Math.hypot(player.getX() - place.middleX(), player.getZ() - place.middleZ()) < MEND)) {
+				continue;
+			}
+			if (CopyWorlds.sites(copy).mend(level, place)) {
+				state.rooms.add(key);
+				CopyState.changed();
+			}
+		}
+	}
+
 	private static List<ServerPlayer> around(ServerLevel level, Vec3 at, double range) {
 		return level.players().stream().filter(player -> player.isAlive() && !player.isSpectator() && !player.isCreative() && player.position().distanceTo(at) < range).toList();
 	}
@@ -81,6 +107,26 @@ public final class BossPlaces {
 			}
 		}
 		return null;
+	}
+
+	/**
+	 * Where the map should point somebody in a copy: at its boss while it is up, otherwise at the nearest place it wakes in. Null
+	 * where there is none and once they have beaten it, since the way down is theirs by then.
+	 */
+	public static @Nullable Vec3 marker(ServerPlayer player) {
+		Copy copy = Copies.of(player.level());
+		if (copy == null || !CopyWorlds.isOpen(copy) || CopyLog.hasBeaten(player, copy)) {
+			return null;
+		}
+		CopySites.Placed place = CopyWorlds.sites(copy).nearestBossPlace(player.getX(), player.getZ());
+		if (place == null) {
+			return null;
+		}
+		CopyBoss boss = fight(copy);
+		if (boss != null && boss.boss() != null && boss.boss().isAlive() && boss.boss().level() == player.level()) {
+			return boss.boss().position();
+		}
+		return Vec3.atBottomCenterOf(place.zone("boss"));
 	}
 
 	/** Starts the copy's boss at a spot. Null when there is none to start, otherwise the fight. */

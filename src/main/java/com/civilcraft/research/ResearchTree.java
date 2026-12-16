@@ -7,6 +7,7 @@ import static com.civilcraft.research.ResearchNode.Req.scanEither;
 import com.civilcraft.items.CustomItem;
 import com.civilcraft.items.CustomItems;
 import com.civilcraft.items.ItemKind;
+import com.civilcraft.items.enchant.EnchantBooks;
 import com.civilcraft.items.Recipe;
 import com.civilcraft.items.Recipes;
 import com.civilcraft.stats.Stat;
@@ -371,7 +372,7 @@ public final class ResearchTree {
 
 		mapArmorSet("mining_3", "seamwarden", "lampwright");
 		mapPattern("mining_3", "ancient_debris", "echo");
-		map("mining_3", "faultmap_pick", "coring_drill", "strata_stylus", "laser_drill");
+		map("mining_3", "faultmap_pick", "coring_drill", "strata_stylus", "laser_drill", "laser_quarrier", "seam_siphon");
 		// Each void element refines, and makes its relic, from the node that reaches its depth: the shallow four first.
 		map("mining_1", "raw_kerrite", "pure_kerrite", "kerrite_locket", "raw_sulphine", "pure_sulphine", "sulphine_cage",
 			"raw_vantite", "pure_vantite", "vantite_whetstone", "raw_orrel", "pure_orrel", "orrel_fork");
@@ -444,7 +445,7 @@ public final class ResearchTree {
 
 		// Exploration 1..2
 		mapPattern("explore_1", "basalt", "blackstone", "crimson", "red_nether_brick");
-		map("explore_1", "skyglider_cloak", "hookshot_launcher", "trade_goods", "credit_note");
+		map("explore_1", "skyglider_cloak", "hookshot_launcher", "trade_goods");
 
 		mapArmorSet("explore_2", "stormwing", "farwalker", "galecrest", "cinderscale");
 		map("explore_2", "hermes_shoes");
@@ -504,6 +505,11 @@ public final class ResearchTree {
 		String explicit = ITEM_TO_NODE.get(canonical);
 		if (explicit != null) {
 			return NODES.get(explicit);
+		}
+		// A book is made once the player has the arcana that matches its level.
+		EnchantBooks.Contents book = EnchantBooks.isKey(canonical) ? EnchantBooks.parse(canonical) : null;
+		if (book != null) {
+			return NODES.get(book.level() <= 2 ? "arcana_1" : "arcana_" + (book.level() - 1));
 		}
 		if (canonical.startsWith("enchanted_")) {
 			return NODES.get("matter_compaction");

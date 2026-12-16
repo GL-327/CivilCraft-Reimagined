@@ -4,13 +4,12 @@
   "pattern": [
     "ABA",
     "AAA",
-    "ACD"
+    "AAC"
   ],
   "key": {
     "A": "civilcraft:pure_celadon",
     "B": "civilcraft:pure_biscuit",
-    "C": "civilcraft:waster_sherd",
-    "D": "civilcraft:pure_cobalt_slip"
+    "C": "civilcraft:pure_cobalt_slip"
   },
   "result": {
     "id": "civilcraft:goldmend_chestplate",

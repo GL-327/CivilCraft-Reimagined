@@ -43,6 +43,9 @@ public final class Tooltips {
 	public static final int FOOTER = 1000;
 	public static final int TAG = 2000;
 
+	/** A stack whose extra data holds a string under this key is named by it, for items whose name depends on what they are from. */
+	public static final String TITLE_KEY = "title";
+
 	private static final List<Entry> EXTRA = new ArrayList<>();
 
 	private Tooltips() {
@@ -67,7 +70,8 @@ public final class Tooltips {
 		ItemData data = ItemData.of(stack);
 		boolean upgraded = item.hasUpgrade() && data.upgraded();
 		String reforge = data.reforge();
-		String text = (reforge == null ? "" : title(reforge) + " ") + item.name(upgraded);
+		String own = data.extra().getStringOr(TITLE_KEY, "");
+		String text = (reforge == null ? "" : title(reforge) + " ") + (own.isEmpty() ? item.name(upgraded) : own);
 		Component name = item.rarity(upgraded).paint(text, false);
 		if (data.stars() > 0) {
 			name = Txt.of("").copy().append(name).append(Txt.of(" &#e8b04a" + "✪".repeat(Math.min(5, data.stars()))));

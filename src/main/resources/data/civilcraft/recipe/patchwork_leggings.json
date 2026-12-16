@@ -4,12 +4,11 @@
   "pattern": [
     "AAA",
     "ABA",
-    "ACA"
+    "A A"
   ],
   "key": {
     "A": "civilcraft:pure_threadiron",
-    "B": "civilcraft:pure_patchstone",
-    "C": "civilcraft:pure_needlelight"
+    "B": "civilcraft:pure_patchstone"
   },
   "result": {
     "id": "civilcraft:patchwork_leggings",

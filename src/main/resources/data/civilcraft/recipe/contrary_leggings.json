@@ -4,12 +4,11 @@
   "pattern": [
     "AAA",
     "ABA",
-    "ACA"
+    "A A"
   ],
   "key": {
     "A": "civilcraft:pure_sinistrite",
-    "B": "civilcraft:pure_mirrorlead",
-    "C": "civilcraft:pure_widdershin"
+    "B": "civilcraft:pure_mirrorlead"
   },
   "result": {
     "id": "civilcraft:contrary_leggings",

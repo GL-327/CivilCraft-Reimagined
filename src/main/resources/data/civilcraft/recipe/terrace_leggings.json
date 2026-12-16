@@ -4,12 +4,11 @@
   "pattern": [
     "AAA",
     "ABA",
-    "ACA"
+    "A A"
   ],
   "key": {
     "A": "civilcraft:pure_stepstone",
-    "B": "civilcraft:pure_plumbite",
-    "C": "civilcraft:pure_cubic_tin"
+    "B": "civilcraft:pure_plumbite"
   },
   "result": {
     "id": "civilcraft:terrace_leggings",

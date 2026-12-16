@@ -15,7 +15,7 @@ c.ground('bleached_reef', 'bubbles', 0xE8E0D0, accent=0xC0B098)
 c.ore('brinestone', 0xF0ECE2, 'clump', 'crust', 'cube', host='seabed_silt')
 c.ore('hullrust', 0xA8542A, 'ring', 'lump', 'plate')
 c.ore('pearlslate', 0xDCD2EC, 'bead', 'beads', 'bead')
-c.ore('deepblue', 0x2A62C8, 'drop', 'shards', 'gem', host='deepslate')
+c.ore('deepblue', 0x2A62C8, 'drop', 'shards', 'gem')
 c.icon('tideless_earbone', 0xE8E0CC, ['', '.....2222', '...221111222', '..2111111112', '.21112222112', '.2112kkkk213', '.212k....k23', '.212k....k23', '.2112kkk2233',
                                       '..21122223333', '..222111123334', '...233333334', '....3444443', '......444'], k=0x6A5E4A)
 c.food('dried_fish', 'skewer', 0xB89A6A, a=0xD8C090, b=0x8A6A3A, c=0x5A4A3A)

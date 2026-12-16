@@ -4,13 +4,12 @@
   "pattern": [
     "ABA",
     "AAA",
-    "ACD"
+    "AAC"
   ],
   "key": {
     "A": "civilcraft:pure_ossite",
     "B": "civilcraft:pure_marrowstone",
-    "C": "civilcraft:keystone_rib",
-    "D": "civilcraft:pure_ivorine"
+    "C": "civilcraft:pure_ivorine"
   },
   "result": {
     "id": "civilcraft:boughcage_chestplate",

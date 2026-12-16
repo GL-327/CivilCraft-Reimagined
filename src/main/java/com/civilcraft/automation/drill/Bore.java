@@ -26,8 +26,12 @@ public final class Bore {
 		this.reach = reach;
 	}
 
-	public static Bore of(DrillMark mark) {
-		return new Bore(mark.width(), mark.height(), mark.reach());
+	public int width() {
+		return width;
+	}
+
+	public int height() {
+		return height;
 	}
 
 	public int slice() {

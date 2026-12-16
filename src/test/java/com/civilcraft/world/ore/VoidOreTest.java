@@ -6,7 +6,6 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import com.civilcraft.mobs.Danger;
 import com.mojang.serialization.JsonOps;
 import java.io.IOException;
 import java.nio.file.Files;
@@ -89,8 +88,8 @@ class VoidOreTest {
 
 	@Test
 	void theRarestOresNeverGenerateInTheServerWorld() {
-		// The server world's fidelity never falls below what it is at the end of the worn rings.
-		double lowestInServerWorld = Danger.fidelity(1_000_000_000d);
+		// However far out the server world's fidelity falls, the ores read it as no lower than this.
+		double lowestInServerWorld = VoidOreFeature.SERVER_FLOOR;
 		assertTrue(lowestInServerWorld > 0);
 		assertEquals(0, OreRules.share(VoidOre.QUARKITE, lowestInServerWorld), "quarkite in the far server world");
 		assertEquals(0, OreRules.share(VoidOre.NULLIUM, lowestInServerWorld), "nullium in the far server world");

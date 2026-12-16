@@ -60,7 +60,8 @@ final class VoidOreGear {
 
 		CustomItem.of("laser_drill", "Laser Drill", ItemKind.STATION, Rarity.LEGENDARY)
 			.look(Look.of(Items.TRIAL_KEY).model("laser_drill").glint())
-			.lore("&7Place it facing rock and give it an HPEBM.", "&7It bores a tunnel and keeps every ore it finds.",
+			.lore("&7Place it facing rock and give it an HPEBM.", "&7It bores a tunnel and keeps every ore it finds,",
+				"&7cutting twice as fast as any other rig on the same beam", "&7with Fortune I built in. Four node sockets.",
 				"&7The mark of the beam sets its speed, reach and what it can cut.", "&8Free to pick up. Everything inside comes with it.")
 			.tier(3).sell(400_000).register();
 		Costs.of(Recipe.shapeless("laser_drill", 1), "coring_drill", 1, "pure_kerrite", 12, "pure_vantite", 6, "pure_orrel", 4,

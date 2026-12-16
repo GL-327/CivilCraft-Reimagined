@@ -4,12 +4,11 @@
   "pattern": [
     "AAA",
     "ABA",
-    "ACA"
+    "ABA"
   ],
   "key": {
     "A": "civilcraft:pure_celadon",
-    "B": "civilcraft:pure_biscuit",
-    "C": "civilcraft:pure_cobalt_slip"
+    "B": "civilcraft:pure_biscuit"
   },
   "result": {
     "id": "civilcraft:goldmend_leggings",

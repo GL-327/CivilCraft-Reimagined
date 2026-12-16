@@ -36,8 +36,8 @@ final class Healing {
 			return;
 		}
 		List<BlockPos> safe = new java.util.ArrayList<>(List.of(sites.arrival()));
-		if (sites.bossPlace() != null && CopyState.world(copy).downRepaired) {
-			safe.add(sites.bossPlace().zone("tunnel"));
+		if (CopyState.world(copy).downRepaired) {
+			sites.bossPlaces().forEach(place -> safe.add(place.zone("tunnel")));
 		}
 		long oldest = System.currentTimeMillis() / 1000 - AFTER_SECONDS;
 		int healed = 0;

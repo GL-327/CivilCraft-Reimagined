@@ -14,11 +14,13 @@ class DangerTest {
 		assertEquals(88, Danger.fidelity(1_500));
 		assertEquals(74, Danger.fidelity(3_000));
 		assertEquals(52, Danger.fidelity(6_000));
-		assertEquals(31, Danger.fidelity(12_000));
-		assertEquals(31, Danger.fidelity(90_000));
+		assertEquals(43, Danger.fidelity(12_000));
+		assertEquals(35, Danger.fidelity(20_000));
+		assertEquals(30, Danger.fidelity(25_000));
+		assertEquals(8, Danger.fidelity(90_000));
 		assertEquals(98, Danger.fidelity(200));
 		assertEquals(81, Danger.fidelity(2_250));
-		assertEquals(42, Danger.fidelity(9_000));
+		assertEquals(48, Danger.fidelity(9_000));
 	}
 
 	@Test

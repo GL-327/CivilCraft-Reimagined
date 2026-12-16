@@ -2,7 +2,6 @@ package com.civilcraft.world.copies;
 
 import com.civilcraft.CivilCraft;
 import com.civilcraft.core.text.Txt;
-import com.civilcraft.items.CustomItems;
 import com.civilcraft.world.copies.land.Land;
 import com.civilcraft.world.copies.land.Noise;
 import com.civilcraft.world.structure.Placer;
@@ -22,7 +21,6 @@ import net.minecraft.server.network.Filterable;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.Container;
 import net.minecraft.world.entity.EntityTypes;
-import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.decoration.ArmorStand;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -47,8 +45,12 @@ public final class CopySites {
 	/** The furthest a structure may reach from its low corner, in chunks. */
 	private static final int REACH = 8;
 	private static final int FOUNDATION = 28;
-	private static final int BOSS_NEAREST = 1_000;
-	private static final int BOSS_FURTHEST = 1_700;
+	/** The boss's place is a short walk from the arrival, so a visit is about the copy and not the trek. */
+	static final int BOSS_NEAREST = 160;
+	static final int BOSS_FURTHEST = 280;
+	/** How far out the copy's further copies of the boss's place may stand. */
+	static final int ROOM_FURTHEST = 400;
+	static final int BOSS_CLEAR = 80;
 	/** Kept clear round the arrival and the boss's place. */
 	private static final int CLEAR = 70;
 
@@ -95,22 +97,39 @@ public final class CopySites {
 	private final long seed;
 	private final Map<Long, List<Placed>> cells = new ConcurrentHashMap<>();
 	private final BlockPos arrival;
-	private final @Nullable Placed bossPlace;
+	private final List<Placed> bossPlaces;
 
 	CopySites(Copy copy, Land land, long seed, Biomes biomes) {
 		this.copy = copy;
 		this.land = land;
 		this.seed = seed;
 		this.arrival = chooseArrival(biomes);
-		this.bossPlace = chooseBossPlace();
+		this.bossPlaces = chooseBossPlaces();
 	}
 
 	public BlockPos arrival() {
 		return arrival;
 	}
 
+	/** The first of the boss's places, the one the compasses and the teams go by. Null where there is no boss. */
 	public @Nullable Placed bossPlace() {
-		return bossPlace;
+		return bossPlaces.isEmpty() ? null : bossPlaces.getFirst();
+	}
+
+	/** Every place the boss can be woken in, each with a way down. */
+	public List<Placed> bossPlaces() {
+		return bossPlaces;
+	}
+
+	/** The boss's place nearest a spot, or null where there is no boss. */
+	public @Nullable Placed nearestBossPlace(double x, double z) {
+		Placed best = null;
+		for (Placed place : bossPlaces) {
+			if (best == null || Math.hypot(place.middleX() - x, place.middleZ() - z) < Math.hypot(best.middleX() - x, best.middleZ() - z)) {
+				best = place;
+			}
+		}
+		return best;
 	}
 
 	/** Somewhere dry and fairly level where as many biomes as can be meet, within two thousand blocks of the middle. */
@@ -156,26 +175,80 @@ public final class CopySites {
 		return high - low;
 	}
 
-	private @Nullable Placed chooseBossPlace() {
+	/** The boss's places round the arrival, each in a slice of its own so no two crowd. The first is the nearest. */
+	private List<Placed> chooseBossPlaces() {
 		StructureSpec spec = copy.bossPlace().isEmpty() ? null : StructureSpec.load(copy.bossPlace());
 		if (spec == null) {
-			return null;
+			return List.of();
 		}
-		double turn = Noise.unit(Noise.hash(seed, 77, 3)) * Math.PI * 2;
-		int bestX = 0, bestZ = 0;
-		double bestScore = Double.MAX_VALUE;
-		for (int i = 0; i < 48; i++) {
-			double angle = turn + (i % 12 - 6) * 0.12, far = BOSS_NEAREST + (BOSS_FURTHEST - BOSS_NEAREST) * (i / 12) / 3.0;
-			int x = arrival.getX() + (int) (Math.cos(angle) * far), z = arrival.getZ() + (int) (Math.sin(angle) * far);
-			double score = steep(x, z, Math.max(spec.sizeX(), spec.sizeZ()) / 2) + (land.surface(x, z) <= land.seaLevel() ? 60 : 0);
-			if (score < bestScore) {
-				bestScore = score;
-				bestX = x;
-				bestZ = z;
+		int rooms = Math.max(1, copy.bossRooms());
+		double turn = Noise.unit(Noise.hash(seed, 77, 3)) * Math.PI * 2, step = Math.min(0.12, Math.PI * 2 / rooms * 0.35 / 6);
+		// Its edge stays well clear of the arrival, however wide the place is.
+		double nearest = Math.max(BOSS_NEAREST, Math.max(spec.sizeX(), spec.sizeZ()) / 2.0 + BOSS_CLEAR);
+		List<Placed> places = new ArrayList<>();
+		for (int room = 0; room < rooms; room++) {
+			double furthest = Math.max(room == 0 ? BOSS_FURTHEST : ROOM_FURTHEST, nearest), from = room == 0 ? nearest : (nearest + furthest) / 2;
+			double toward = turn + room * Math.PI * 2 / rooms;
+			int bestX = 0, bestZ = 0;
+			double bestScore = Double.MAX_VALUE;
+			for (int i = 0; i < 48; i++) {
+				double angle = toward + (i % 12 - 6) * step, far = from + (furthest - from) * (i / 12) / 3.0;
+				int x = arrival.getX() + (int) (Math.cos(angle) * far), z = arrival.getZ() + (int) (Math.sin(angle) * far);
+				double score = steep(x, z, Math.max(spec.sizeX(), spec.sizeZ()) / 2) + (land.surface(x, z) <= land.seaLevel() ? 60 : 0);
+				if (score < bestScore) {
+					bestScore = score;
+					bestX = x;
+					bestZ = z;
+				}
+			}
+			int rotation = (int) (Noise.unit(Noise.hash(seed, 78, 3 + room)) * 4);
+			places.add(place(room == 0 ? "boss" : "boss_" + room, copy.name, spec, bestX, bestZ, rotation, copy.bossSink(), List.of()));
+		}
+		return List.copyOf(places);
+	}
+
+	/**
+	 * Builds what is missing of one of the boss's places in ground that was made before the place stood there, as in a world made
+	 * before the places moved. Only chunks that are loaded are looked at. True once every chunk it crosses has it standing.
+	 */
+	boolean mend(net.minecraft.server.level.ServerLevel level, Placed placed) {
+		boolean whole = true;
+		for (int cx = placed.x() >> 4; cx <= placed.x() + placed.width() - 1 >> 4; cx++) {
+			for (int cz = placed.z() >> 4; cz <= placed.z() + placed.depth() - 1 >> 4; cz++) {
+				if (!level.hasChunkAt(cx << 4, cz << 4)) {
+					whole = false;
+					continue;
+				}
+				ChunkPos chunk = new ChunkPos(cx, cz);
+				if (!standing(level, chunk, placed)) {
+					build(level, chunk, placed, Blk.of(copy.rock().getFirst()), copy.floats(), seed);
+				}
 			}
 		}
-		int rotation = (int) (Noise.unit(Noise.hash(seed, 78, 3)) * 4);
-		return place("boss", copy.name, spec, bestX, bestZ, rotation, copy.bossSink(), List.of());
+		return whole;
+	}
+
+	/** Whether most of the place's floor in a chunk is there, from a sample of its columns. */
+	private static boolean standing(net.minecraft.server.level.ServerLevel level, ChunkPos chunk, Placed placed) {
+		StructureSpec spec = placed.spec();
+		int seen = 0, there = 0;
+		for (int sx = 1; sx < spec.sizeX(); sx += 3) {
+			for (int sz = 1; sz < spec.sizeZ(); sz += 3) {
+				BlockPos pos = placed.at(sx, 0, sz);
+				if (!in(chunk, pos)) {
+					continue;
+				}
+				for (int sy = 0; sy < spec.sizeY(); sy++) {
+					BlockState want = spec.state(sx, sy, sz);
+					if (!want.isAir()) {
+						seen++;
+						there += level.getBlockState(placed.at(sx, sy, sz)).is(want.getBlock()) ? 1 : 0;
+						break;
+					}
+				}
+			}
+		}
+		return there * 2 >= seen;
 	}
 
 	private Placed place(String key, String name, StructureSpec spec, int middleX, int middleZ, int rotation, int sink, List<String> guards) {
@@ -226,8 +299,9 @@ public final class CopySites {
 					bestZ = z;
 				}
 			}
+			int siteX = bestX, siteZ = bestZ;
 			if (best >= 100 || close(bestX, bestZ, arrival.getX(), arrival.getZ(), CLEAR)
-				|| bossPlace != null && close(bestX, bestZ, bossPlace.middleX(), bossPlace.middleZ(), CLEAR + 60)) {
+				|| bossPlaces.stream().anyMatch(boss -> close(siteX, siteZ, boss.middleX(), boss.middleZ(), CLEAR + 60))) {
 				return List.of();
 			}
 			int rotation = (int) (Noise.unit(Noise.mix(hash + 3)) * 4);
@@ -248,9 +322,7 @@ public final class CopySites {
 				found.addAll(cell(cx, cz));
 			}
 		}
-		if (bossPlace != null) {
-			found.add(bossPlace);
-		}
+		found.addAll(bossPlaces);
 		found.removeIf(placed -> Math.hypot(placed.middleX() - x, placed.middleZ() - z) > range);
 		return found;
 	}
@@ -350,11 +422,7 @@ public final class CopySites {
 			stand.setPermanentlyInvulnerable(true);
 			stand.setShowArms(true);
 			stand.setNoBasePlate(true);
-			String set = marker.look().equals("plate") || marker.look().equals("ash") ? "division" : marker.look();
-			wear(stand, EquipmentSlot.HEAD, set + "_helmet");
-			wear(stand, EquipmentSlot.CHEST, set + "_chestplate");
-			wear(stand, EquipmentSlot.LEGS, set + "_leggings");
-			wear(stand, EquipmentSlot.FEET, set + "_boots");
+			// Stands go up bare: the copy kept the frame and forgot what hung on it. Its armour is made from what is dug here.
 			level.addFreshEntity(stand);
 		}
 	}
@@ -362,12 +430,6 @@ public final class CopySites {
 	private static Direction facing(String name, Rotation turn) {
 		Direction named = Direction.byName(name);
 		return turn.rotate(named == null || !named.getAxis().isHorizontal() ? Direction.NORTH : named);
-	}
-
-	private static void wear(ArmorStand stand, EquipmentSlot slot, String item) {
-		if (CustomItems.get(item) != null) {
-			stand.setItemSlot(slot, CustomItems.stack(item, 1));
-		}
 	}
 
 	static ItemStack book(String title, List<String> pages) {

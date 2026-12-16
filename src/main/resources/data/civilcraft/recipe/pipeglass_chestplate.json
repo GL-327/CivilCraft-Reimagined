@@ -4,13 +4,12 @@
   "pattern": [
     "ABA",
     "AAA",
-    "ACD"
+    "AAC"
   ],
   "key": {
     "A": "civilcraft:pure_saltglass",
     "B": "civilcraft:pure_chime_quartz",
-    "C": "civilcraft:low_note_reed",
-    "D": "civilcraft:pure_fulgur"
+    "C": "civilcraft:pure_fulgur"
   },
   "result": {
     "id": "civilcraft:pipeglass_chestplate",

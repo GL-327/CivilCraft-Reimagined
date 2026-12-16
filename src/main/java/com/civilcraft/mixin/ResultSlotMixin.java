@@ -27,7 +27,7 @@ abstract class ResultSlotMixin {
 	@Inject(method = "onTake", at = @At("HEAD"))
 	private void civilcraft$startTake(Player player, ItemStack carried, CallbackInfo ci) {
 		if (player instanceof ServerPlayer serverPlayer) {
-			TableCrafting.startTake(serverPlayer, craftSlots, carried);
+			TableCrafting.startTake(serverPlayer, craftSlots);
 		}
 	}
 

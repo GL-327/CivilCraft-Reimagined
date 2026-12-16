@@ -4,12 +4,11 @@
   "pattern": [
     "AAA",
     "ABA",
-    "ACA"
+    "ABA"
   ],
   "key": {
     "A": "civilcraft:pure_inkstone",
-    "B": "civilcraft:pure_graphene_shale",
-    "C": "civilcraft:pure_chalkheart"
+    "B": "civilcraft:pure_graphene_shale"
   },
   "result": {
     "id": "civilcraft:linework_leggings",

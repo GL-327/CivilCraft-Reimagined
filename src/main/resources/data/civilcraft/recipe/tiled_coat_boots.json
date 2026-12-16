@@ -3,12 +3,11 @@
   "category": "equipment",
   "pattern": [
     "ABA",
-    "ACA"
+    "A A"
   ],
   "key": {
     "A": "civilcraft:pure_hearthclay",
-    "B": "civilcraft:pure_doorbrass",
-    "C": "civilcraft:pure_roofslate"
+    "B": "civilcraft:pure_doorbrass"
   },
   "result": {
     "id": "civilcraft:tiled_coat_boots",

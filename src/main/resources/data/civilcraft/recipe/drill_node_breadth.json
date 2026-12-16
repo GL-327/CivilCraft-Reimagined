@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "civilcraft:enchanted_iron",
+    "minecraft:piston",
+    "civilcraft:enchanted_obsidian"
+  ],
+  "result": {
+    "id": "civilcraft:drill_node_breadth",
+    "count": 1
+  },
+  "show_notification": false
+}

@@ -3,12 +3,11 @@
   "category": "equipment",
   "pattern": [
     "ABA",
-    "ACA"
+    "ABA"
   ],
   "key": {
     "A": "civilcraft:pure_pulpstone",
-    "B": "civilcraft:pure_staple_iron",
-    "C": "civilcraft:pure_redact"
+    "B": "civilcraft:pure_staple_iron"
   },
   "result": {
     "id": "civilcraft:unread_boots",

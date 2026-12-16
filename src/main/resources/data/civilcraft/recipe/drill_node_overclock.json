@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "civilcraft:enchanted_redstone",
+    "civilcraft:enchanted_gold",
+    "minecraft:clock"
+  ],
+  "result": {
+    "id": "civilcraft:drill_node_overclock",
+    "count": 1
+  },
+  "show_notification": false
+}

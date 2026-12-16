@@ -8,6 +8,7 @@ import com.google.gson.JsonObject;
 import com.mojang.datafixers.util.Pair;
 import com.mojang.serialization.JsonOps;
 import eu.pb4.polymer.virtualentity.api.elements.SimpleEntityElement;
+import eu.pb4.polymer.virtualentity.api.elements.VirtualElement;
 import io.netty.buffer.Unpooled;
 import java.lang.reflect.Field;
 import java.util.ArrayList;
@@ -296,6 +297,9 @@ final class MobBody {
 		Body(Mob mob, String suit) {
 			super(EntityTypes.MANNEQUIN);
 			setSilent(true);
+			// Clicks on the mannequin land on the real mob: the client aims at the first body in the way, and without this a hit on
+			// the part of the mannequin that sticks out of the mob's own box is lost.
+			setInteractionHandler(VirtualElement.InteractionHandler.redirect(mob));
 			setYaw(mob.yBodyRot);
 			setPitch(mob.getXRot());
 			syncedData.set(PROFILE, profile(suit));

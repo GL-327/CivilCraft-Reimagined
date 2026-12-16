@@ -4,13 +4,12 @@
   "pattern": [
     "ABA",
     "AAA",
-    "ACD"
+    "AAC"
   ],
   "key": {
     "A": "civilcraft:pure_hailstone",
     "B": "civilcraft:pure_heatglass",
-    "C": "civilcraft:almanac_leaf",
-    "D": "civilcraft:pure_leaf_copper"
+    "C": "civilcraft:pure_leaf_copper"
   },
   "result": {
     "id": "civilcraft:four_quarters_chestplate",

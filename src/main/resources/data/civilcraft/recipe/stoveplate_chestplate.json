@@ -4,13 +4,12 @@
   "pattern": [
     "ABA",
     "AAA",
-    "ACD"
+    "AAC"
   ],
   "key": {
     "A": "civilcraft:pure_frostcoal",
     "B": "civilcraft:pure_ashice",
-    "C": "civilcraft:grate_door",
-    "D": "civilcraft:pure_pilot_blue"
+    "C": "civilcraft:pure_pilot_blue"
   },
   "result": {
     "id": "civilcraft:stoveplate_chestplate",

@@ -251,6 +251,11 @@ public final class FastTravel {
 		if (CombatTag.refuse(player)) {
 			return false;
 		}
+		// A copy is cut off from home: the only way back is the way in, for admins as well.
+		if (com.civilcraft.world.copies.Copies.of(player.level()) != null) {
+			Txt.actionBar(player, "&cThe copy holds you. Leave by its way out.");
+			return false;
+		}
 		long now = Tasks.tick();
 		Long until = COOLDOWN.get(player.getUUID());
 		if (until != null && now < until) {

@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "civilcraft:enchanted_diamond",
+    "civilcraft:pure_quarkite",
+    "civilcraft:refined_gold"
+  ],
+  "result": {
+    "id": "civilcraft:drill_node_doubling",
+    "count": 1
+  },
+  "show_notification": false
+}

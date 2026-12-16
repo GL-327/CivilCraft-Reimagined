@@ -59,9 +59,9 @@ class DrillRulesTest {
 
 	@Test
 	void fuelBurnTimesAndTheRefinedOreBurnsLongest() {
-		assertEquals(30 * 20, DrillFuel.burnTicks("minecraft:coal"));
-		assertEquals(90 * 20, DrillFuel.burnTicks("minecraft:blaze_rod"));
-		assertEquals(360 * 20, DrillFuel.burnTicks("pure_sulphine"));
+		assertEquals(120 * 20, DrillFuel.burnTicks("minecraft:coal"));
+		assertEquals(400 * 20, DrillFuel.burnTicks("minecraft:blaze_rod"));
+		assertEquals(2400 * 20, DrillFuel.burnTicks("pure_sulphine"));
 		assertEquals(0, DrillFuel.burnTicks("minecraft:stick"));
 		assertEquals(0, DrillFuel.burnTicks(null));
 		int most = 0;
@@ -195,7 +195,7 @@ class DrillRulesTest {
 
 	@Test
 	void theBoreIsCentredAndCoversEveryCellOnce() {
-		Bore bore = Bore.of(MK5);
+		Bore bore = new Bore(5, 4, 40);
 		assertEquals(5 * 4 * 40, bore.total());
 		Set<Bore.Offset> seen = new HashSet<>();
 		for (int i = 0; i < bore.total(); i++) {

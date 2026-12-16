@@ -9,6 +9,7 @@ import com.civilcraft.items.Recipe;
 import com.civilcraft.items.Recipes;
 import com.civilcraft.items.Station;
 import com.civilcraft.items.TestItems;
+import com.civilcraft.items.enchant.EnchantBooks;
 import com.google.gson.GsonBuilder;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
@@ -79,7 +80,7 @@ class RecipeBookFilesTest {
 		Map<String, String> out = new TreeMap<>();
 		Map<String, Integer> seen = new LinkedHashMap<>();
 		for (Recipe recipe : Recipes.all()) {
-			if (recipe.station() != Station.GRID || recipe.isUpgrade()) {
+			if (recipe.station() != Station.GRID || recipe.isUpgrade() || EnchantBooks.isKey(recipe.result())) {
 				continue;
 			}
 			int index = seen.merge(recipe.result(), 1, Integer::sum);

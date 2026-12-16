@@ -11,8 +11,9 @@ import net.minecraft.world.level.chunk.ChunkAccess;
 import net.minecraft.world.level.levelgen.NoiseBasedChunkGenerator;
 
 /**
- * The server world drifts too. Far from the Capitol fidelity falls, and newly made ground out there carries the same faults
- * as a copy of that fidelity. Only chunks being made for the first time pass through here: the hooks sit in the steps that
+ * The server world drifts too, but only where its fidelity has fallen below {@link #START}, which is far from the Capitol: the
+ * server world was copied with care, so its ground holds together much longer than a copy's would. From there down, newly made
+ * ground carries the faults of a copy, starting mild and growing as fidelity keeps falling. Only chunks being made for the first time pass through here: the hooks sit in the steps that
  * build a chunk, which never run again for a chunk already saved.
  */
 public final class MainDrift {
@@ -20,6 +21,8 @@ public final class MainDrift {
 	static final int GRID = 64;
 	/** The world's own seed is mixed with this, so the faults do not line up with anything else made from the seed. */
 	private static final long SALT = 0x5ca9_d81f_7e3bL;
+	/** Fidelity of the server world below which its ground starts to drift. */
+	static final double START = 30;
 
 	private MainDrift() {
 	}
@@ -35,7 +38,7 @@ public final class MainDrift {
 		if (!applies(level)) {
 			return;
 		}
-		Drift.Field field = field(level);
+		Drift.Field field = driftField(level);
 		if (untouched(field, chunk.getPos())) {
 			return;
 		}
@@ -48,7 +51,7 @@ public final class MainDrift {
 		if (!applies(level)) {
 			return;
 		}
-		Drift.Field field = field(level);
+		Drift.Field field = driftField(level);
 		// Patches only start well below the faults' own start, so the same early check holds for both.
 		if (untouched(field, chunk.getPos())) {
 			return;
@@ -73,6 +76,12 @@ public final class MainDrift {
 		return true;
 	}
 
+	/** The fidelity the drift reads, which keeps the ground whole until the world's own fidelity falls below {@link #START}. */
+	static Drift.Field driftField(ServerLevel level) {
+		Drift.Field world = field(level);
+		return (x, z) -> driftFidelity(world.at(x, z));
+	}
+
 	/** Fidelity across the server world, blended over a grid so neighbouring columns never step. */
 	public static Drift.Field field(ServerLevel level) {
 		BlockPos spawn = level.getRespawnData().globalPos().pos();
@@ -92,5 +101,10 @@ public final class MainDrift {
 		double dx = (double) gx * GRID - sx, dz = (double) gz * GRID - sz;
 		double distance = Math.sqrt(dx * dx + dz * dz);
 		return Danger.ring(distance).index() == 0 ? 100 : Danger.fidelity(distance, border);
+	}
+
+	/** The world's fidelity as the drift reads it: whole above {@link #START}, then the full range of faults spread below it. */
+	static double driftFidelity(double fidelity) {
+		return fidelity >= START ? 100 : Drift.UNTOUCHED * Math.max(0, fidelity) / START;
 	}
 }

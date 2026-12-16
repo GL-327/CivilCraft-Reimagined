@@ -16,6 +16,8 @@ final class CopyState {
 		boolean downRepaired;
 		/** When each structure's guards were last sent out, by its key. */
 		Map<String, Long> guarded = new HashMap<>();
+		/** The boss's places seen to stand whole, by key and spot, so ground made before one stood there is mended once. */
+		java.util.Set<String> rooms = new java.util.HashSet<>();
 	}
 
 	/** A tunnel in the wild of the server world. */

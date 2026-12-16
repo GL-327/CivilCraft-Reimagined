@@ -568,6 +568,25 @@ public final class Minimap {
 	private static final String[] DIAMOND = {"..O..", ".OXO.", "OXXXO", ".OXO.", "..O.."};
 	/** A pin standing on its point: a waypoint. The point is the place. */
 	private static final String[] PIN = {".OOO.", "OXXXO", "OXXXO", "OXXXO", ".OXO.", "..X.."};
+	/** A cross: what holds a copy's way down. */
+	private static final String[] CROSS = {"XO.OX", "OXOXO", ".OXO.", "OXOXO", "XO.OX"};
+	private static final int COPY_BOSS = 0xFF3A6E;
+
+	/**
+	 * A tile for something that may be off the map, pulled in along the line from the player so that it sits on the rim in its
+	 * own direction. A plain clamp would slide it along an edge and point the wrong way. {@code half} is half the picture.
+	 */
+	static int[] toward(View view, int fromColumn, int fromRow, int column, int row, int half) {
+		int low = 2 + half, high = view.tiles() - 3 - half;
+		double dx = column - fromColumn, dz = row - fromRow, fit = 1;
+		if (column < low || column > high) {
+			fit = Math.min(fit, ((column < low ? low : high) - fromColumn) / dx);
+		}
+		if (row < low || row > high) {
+			fit = Math.min(fit, ((row < low ? low : high) - fromRow) / dz);
+		}
+		return new int[] {(int) Math.round(fromColumn + dx * fit), (int) Math.round(fromRow + dz * fit)};
+	}
 
 	/**
 	 * What is drawn over the ground, bottom first: the Capitol, a boss, open rifts and other pins in the first world,
@@ -612,6 +631,12 @@ public final class Minimap {
 		}
 		for (Waypoints.Mark mark : Waypoints.shown(player)) {
 			sprite(out, view, PIN, view.column(mark.x), view.row(mark.z), mark.colour);
+		}
+		net.minecraft.world.phys.Vec3 boss = com.civilcraft.world.copies.BossPlaces.marker(player);
+		if (boss != null) {
+			int[] at = toward(view, Math.clamp(view.column(player.getX()), 4, view.tiles() - 5), Math.clamp(view.row(player.getZ()), 4, view.tiles() - 5),
+				view.column(boss.x), view.row(boss.z), CROSS.length / 2);
+			sprite(out, view, CROSS, at[0], at[1], COPY_BOSS);
 		}
 		List<ServerPlayer> mates = mates(player);
 		for (int i = 0; i < mates.size(); i++) {

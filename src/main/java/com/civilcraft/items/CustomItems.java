@@ -120,6 +120,14 @@ public final class CustomItems {
 
 	/** Turns a custom id ("enchanted_iron") or a vanilla one ("minecraft:iron_ingot") into a stack, for recipes and loot. */
 	public static ItemStack resolve(String id, int count) {
+		if (EnchantBooks.isKey(id)) {
+			ItemStack book = EnchantBooks.resolve(id);
+			if (book == null) {
+				throw new IllegalArgumentException("Unknown enchant book '" + id + "'");
+			}
+			book.setCount(count);
+			return book;
+		}
 		Identifier vanilla = vanillaId(id);
 		if (vanilla == null) {
 			return stack(canonical(id), count);
@@ -129,6 +137,9 @@ public final class CustomItems {
 	}
 
 	public static boolean exists(String id) {
+		if (EnchantBooks.isKey(id)) {
+			return EnchantBooks.parse(id) != null;
+		}
 		Identifier vanilla = vanillaId(id);
 		return vanilla == null ? BY_ID.containsKey(canonical(id)) : BuiltInRegistries.ITEM.containsKey(vanilla);
 	}
@@ -140,6 +151,20 @@ public final class CustomItems {
 		}
 		CustomItem custom = BY_ITEM.get(stack.getItem());
 		return custom != null ? custom.id() : BuiltInRegistries.ITEM.getKey(stack.getItem()).toString();
+	}
+
+	/**
+	 * What a recipe calls the stack: its {@link #idOf id}, except that an enchant book is told apart by what it carries, as
+	 * {@code enchant_book:ember_edge:3}. Vanilla enchanted books from a table or a villager count as the book they hold.
+	 */
+	public static @Nullable String recipeId(ItemStack stack) {
+		EnchantBooks.Contents book = EnchantBooks.readHeld(stack);
+		return book != null ? EnchantBooks.key(book.id(), book.level()) : idOf(stack);
+	}
+
+	/** The item a recipe result id makes: the book item for {@code enchant_book:x:n}, the id itself otherwise. */
+	public static String itemId(String resultId) {
+		return EnchantBooks.isKey(resultId) ? EnchantBooks.ID : resultId;
 	}
 
 	/** "civilcraft:x" and "x" are the same custom item; any other namespace is returned unchanged. */

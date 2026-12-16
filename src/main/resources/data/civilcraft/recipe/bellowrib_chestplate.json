@@ -4,13 +4,12 @@
   "pattern": [
     "ABA",
     "AAA",
-    "ACD"
+    "AAC"
   ],
   "key": {
     "A": "civilcraft:pure_bellowstone",
     "B": "civilcraft:pure_pleurite",
-    "C": "civilcraft:bottled_breath",
-    "D": "civilcraft:pure_rosemarrow"
+    "C": "civilcraft:pure_rosemarrow"
   },
   "result": {
     "id": "civilcraft:bellowrib_chestplate",

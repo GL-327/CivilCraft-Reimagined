@@ -6,9 +6,12 @@ import org.jspecify.annotations.Nullable;
 /** What a Laser Drill burns to run on past its emitter's own charge, and for how many seconds one item lasts. */
 public final class DrillFuel {
 	private static final Map<String, Integer> SECONDS = Map.of(
-		"minecraft:coal", 30,
-		"minecraft:blaze_rod", 90,
-		"pure_sulphine", 360);
+		"minecraft:coal", 120,
+		"minecraft:charcoal", 120,
+		"minecraft:coal_block", 1200,
+		"minecraft:blaze_powder", 180,
+		"minecraft:blaze_rod", 400,
+		"pure_sulphine", 2400);
 
 	private DrillFuel() {
 	}

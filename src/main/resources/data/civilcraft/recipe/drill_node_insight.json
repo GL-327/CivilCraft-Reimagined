@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:experience_bottle",
+    "minecraft:lapis_block",
+    "civilcraft:enchanted_gold"
+  ],
+  "result": {
+    "id": "civilcraft:drill_node_insight",
+    "count": 1
+  },
+  "show_notification": false
+}

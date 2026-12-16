@@ -4,13 +4,12 @@
   "pattern": [
     "ABA",
     "AAA",
-    "ACD"
+    "AAC"
   ],
   "key": {
     "A": "civilcraft:pure_skybrine",
     "B": "civilcraft:pure_lurelight",
-    "C": "civilcraft:angler_lure",
-    "D": "civilcraft:pure_drownstone"
+    "C": "civilcraft:pure_drownstone"
   },
   "result": {
     "id": "civilcraft:lanternfish_chestplate",

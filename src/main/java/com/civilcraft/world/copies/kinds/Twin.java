@@ -85,6 +85,12 @@ public final class Twin extends Copy {
 		return "twin_manor";
 	}
 
+	/** Everything here comes in a pair, the manor too. */
+	@Override
+	public int bossRooms() {
+		return 2;
+	}
+
 	@Override
 	public boolean originalStructures() {
 		return true;

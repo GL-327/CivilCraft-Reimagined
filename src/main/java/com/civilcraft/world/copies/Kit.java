@@ -148,7 +148,7 @@ public final class Kit {
 		note(ore.pureId(), true);
 	}
 
-	/** What the boss leaves. One weapon and the chestplate ask for it. */
+	/** What the boss leaves. The best weapons and the odd thing ask for it. */
 	public void part(String id, String name, Item base, String lore) {
 		part = id;
 		copy.part(id);
@@ -159,6 +159,17 @@ public final class Kit {
 
 	public @Nullable String part() {
 		return part;
+	}
+
+	/**
+	 * How much of the copy's first three pure ores a piece takes, 0 the helmet to 3 the boots. Deeper copies ask for more of each,
+	 * and from halfway down every piece takes a little of the third.
+	 */
+	static int[] armourCost(int piece, double depth) {
+		int first = (int) Math.round(PIECE_COST[piece] * (0.5 + 0.2 * depth));
+		int second = 1 + (int) Math.round(depth * 2);
+		int third = piece == 1 ? 1 + (int) Math.round(depth) : depth >= 0.5 ? 1 : 0;
+		return new int[] {first, second, third};
 	}
 
 	private String pure(int rank) {
@@ -245,11 +256,11 @@ public final class Kit {
 					.stats(scaled(stats.toArray())).set(set).lore("&7" + lore).tier(copy.tier()).source(Source.CRAFTED).sell(price(4));
 				abilities[i].forEach(item::ability);
 				item.register();
-				Recipe recipe = Recipe.shapeless(id, 1);
-				if (i == 1 && part != null) {
-					Costs.of(recipe, pure(0), PIECE_COST[i], pure(1), 4, pure(2), 3, part, 1);
-				} else {
-					Costs.of(recipe, pure(0), PIECE_COST[i], pure(1), 3, pure(2), 1);
+				// Armour is only ever made, never found, so it asks for about half what it once did and nothing from the boss.
+				int[] cost = armourCost(i, copy.depth());
+				Recipe recipe = Costs.of(Recipe.shapeless(id, 1), pure(0), cost[0], pure(1), cost[1]);
+				if (cost[2] > 0) {
+					Costs.of(recipe, pure(2), cost[2]);
 				}
 				recipe.register();
 				note(id, false);

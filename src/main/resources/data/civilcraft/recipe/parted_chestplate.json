@@ -4,13 +4,12 @@
   "pattern": [
     "ABA",
     "AAA",
-    "ACD"
+    "AAC"
   ],
   "key": {
     "A": "civilcraft:pure_seamstone",
     "B": "civilcraft:pure_lowerite",
-    "C": "civilcraft:gap_clasp",
-    "D": "civilcraft:pure_upperite"
+    "C": "civilcraft:pure_upperite"
   },
   "result": {
     "id": "civilcraft:parted_chestplate",

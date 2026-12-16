@@ -2,6 +2,7 @@ package com.civilcraft.items;
 
 import com.civilcraft.CivilCraft;
 import com.civilcraft.core.text.Txt;
+import com.civilcraft.items.enchant.EnchantBooks;
 import com.civilcraft.mixin.RecipeManagerAccessor;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -132,7 +133,7 @@ public final class TableCrafting {
 		RecipeHolder<CraftingRecipe> vanillaHolder = findVanillaRecipe(level, input);
 
 		ItemStack out = ItemStack.EMPTY;
-		if (customMatch != null && (isDistinctCustom(customMatch) || vanillaHolder == null)) {
+		if (showsCustom(customMatch, vanillaHolder)) {
 			out = CustomItems.resolve(customMatch.recipe().result(), customMatch.recipe().resultCount());
 		} else if (vanillaHolder != null) {
 			ItemStack assembled = vanillaHolder.value().assemble(input);
@@ -204,21 +205,26 @@ public final class TableCrafting {
 		for (int slot = 0; slot < shapeOnly.need().length; slot++) {
 			int need = shapeOnly.need()[slot];
 			if (need > 0 && grid[slot].getCount() < need) {
-				return "&e" + displayName(recipe.result()) + " &7needs &f" + need + "x " + displayName(CustomItems.idOf(grid[slot]))
+				return "&e" + displayName(recipe.result()) + " &7needs &f" + need + "x " + displayName(CustomItems.recipeId(grid[slot]))
 					+ " &7in that slot (have &c" + grid[slot].getCount() + "&7)";
 			}
 		}
 		return null;
 	}
 
-	/** Start of taking the result: remembers what each slot owes when it is one of ours. */
-	public static void startTake(ServerPlayer player, CraftingContainer craft, ItemStack taken) {
+	/** Whether the result slot shows our recipe and not a vanilla one that fits the same grid. */
+	private static boolean showsCustom(Recipe.@Nullable Match custom, @Nullable RecipeHolder<CraftingRecipe> vanilla) {
+		return custom != null && (isDistinctCustom(custom) || vanilla == null);
+	}
+
+	/**
+	 * Start of taking the result: remembers what each slot owes when it is one of ours. A shift click hands over the result
+	 * stack first, so by now the stack passed in is empty: what is being made is read from the grid, as the result slot did.
+	 */
+	public static void startTake(ServerPlayer player, CraftingContainer craft) {
 		TAKING.remove();
-		if (CustomItems.of(taken) == null) {
-			return;
-		}
 		Recipe.Match match = match(player, craft);
-		if (match == null) {
+		if (match == null || !showsCustom(match, findVanillaRecipe(player.level(), craft.asCraftInput()))) {
 			return;
 		}
 		int width = craft.getWidth();
@@ -229,7 +235,7 @@ public final class TableCrafting {
 			}
 		}
 		TAKING.set(need);
-		Crafted.EVENT.invoker().crafted(player, match.recipe().result(), match.recipe().resultCount());
+		Crafted.EVENT.invoker().crafted(player, CustomItems.itemId(match.recipe().result()), match.recipe().resultCount());
 	}
 
 	/** Our recipes leave nothing behind in the grid; vanilla would otherwise hand back what no vanilla recipe accounts for. */
@@ -346,7 +352,7 @@ public final class TableCrafting {
 	static @Nullable Recipe findBookRecipe(String bookPath) {
 		Map<String, Integer> seen = new LinkedHashMap<>();
 		for (Recipe recipe : Recipes.all()) {
-			if (recipe.station() != Station.GRID || recipe.isUpgrade()) {
+			if (recipe.station() != Station.GRID || recipe.isUpgrade() || EnchantBooks.isKey(recipe.result())) {
 				continue;
 			}
 			int idx = seen.merge(recipe.result(), 1, Integer::sum);
@@ -429,7 +435,7 @@ public final class TableCrafting {
 		int remaining = want;
 		for (int i = 0; i < leftovers.size() && remaining > 0; i++) {
 			ItemStack stack = leftovers.get(i);
-			if (!stack.isEmpty() && id.equals(CustomItems.idOf(stack))) {
+			if (!stack.isEmpty() && id.equals(CustomItems.recipeId(stack))) {
 				int take = Math.min(remaining, stack.getCount());
 				if (built.isEmpty()) {
 					built = stack.copyWithCount(take);
@@ -442,7 +448,7 @@ public final class TableCrafting {
 		}
 		for (int i = 0; i < 36 && remaining > 0; i++) {
 			ItemStack stack = inventory.getItem(i);
-			if (!stack.isEmpty() && id.equals(CustomItems.idOf(stack))) {
+			if (!stack.isEmpty() && id.equals(CustomItems.recipeId(stack))) {
 				int take = Math.min(remaining, stack.getCount());
 				if (built.isEmpty()) {
 					built = stack.copyWithCount(take);
@@ -457,7 +463,7 @@ public final class TableCrafting {
 	}
 
 	private static void countInto(Map<String, Integer> totals, ItemStack stack) {
-		String id = CustomItems.idOf(stack);
+		String id = CustomItems.recipeId(stack);
 		if (id != null) {
 			totals.merge(id, stack.getCount(), Integer::sum);
 		}
@@ -490,9 +496,12 @@ public final class TableCrafting {
 		return Gates.firstFailure(player, recipe);
 	}
 
-	private static String displayName(@Nullable String id) {
+	static String displayName(@Nullable String id) {
 		if (id == null) {
 			return "item";
+		}
+		if (EnchantBooks.isKey(id)) {
+			return EnchantBooks.title(id);
 		}
 		CustomItem custom = CustomItems.find(id);
 		return custom != null ? custom.name() : CustomItems.resolve(id, 1).getHoverName().getString();

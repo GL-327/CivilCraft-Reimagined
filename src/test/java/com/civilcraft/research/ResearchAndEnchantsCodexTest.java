@@ -125,7 +125,8 @@ class ResearchAndEnchantsCodexTest {
 		assertTrue(CustomEnchantsMenu.describeVanilla("protection", 4).contains("+24 Defense"));
 		assertTrue(CustomEnchantsMenu.describeVanilla("efficiency", 5).contains("+60 Mining Speed"));
 		assertTrue(CustomEnchantsMenu.describeVanilla("lunge", 3).contains("+12 Base Damage"));
-		assertTrue(CustomEnchantsMenu.describeVanilla("unbreaking", 3).toLowerCase().contains("durability"));
+		assertTrue(CustomEnchantsMenu.describeVanilla("unbreaking", 3).contains("30% chance an ability of this item costs no mana"));
+		assertTrue(CustomEnchantsMenu.describeVanilla("mending", 1).contains("health and mana"));
 	}
 
 	@Test

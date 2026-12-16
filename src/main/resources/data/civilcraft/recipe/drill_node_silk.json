@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "civilcraft:enchanted_string",
+    "civilcraft:enchanted_slime_ball",
+    "minecraft:amethyst_shard"
+  ],
+  "result": {
+    "id": "civilcraft:drill_node_silk",
+    "count": 1
+  },
+  "show_notification": false
+}

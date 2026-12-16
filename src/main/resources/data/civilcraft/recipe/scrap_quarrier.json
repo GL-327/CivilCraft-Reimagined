@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "ingredients": [
+    "minecraft:iron_ingot",
+    "minecraft:copper_ingot",
+    "minecraft:redstone",
+    "minecraft:hopper"
+  ],
+  "result": {
+    "id": "civilcraft:scrap_quarrier",
+    "count": 1
+  },
+  "show_notification": false
+}

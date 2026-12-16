@@ -4,13 +4,12 @@
   "pattern": [
     "ABA",
     "AAA",
-    "ACD"
+    "AAC"
   ],
   "key": {
     "A": "civilcraft:pure_ledgestone",
     "B": "civilcraft:pure_gravitite",
-    "C": "civilcraft:loose_end",
-    "D": "civilcraft:pure_ropecoal"
+    "C": "civilcraft:pure_ropecoal"
   },
   "result": {
     "id": "civilcraft:belayer_chestplate",

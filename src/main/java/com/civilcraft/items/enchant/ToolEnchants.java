@@ -14,6 +14,7 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import org.jspecify.annotations.Nullable;
 
 /** The gathering enchants: Smelter's Touch, Bumper Crop and Treasure Lure. */
 public final class ToolEnchants {
@@ -26,6 +27,11 @@ public final class ToolEnchants {
 	private ToolEnchants() {
 	}
 
+	/** The smelted form of a raw drop, or null. Machines that smelt use the same table as the enchant. */
+	public static @Nullable Item smelted(Item raw) {
+		return SMELTED.get(raw);
+	}
+
 	static void init() {
 		Gathering.BROKEN.register(ToolEnchants::smelt);
 		Gathering.HARVEST.register(ToolEnchants::harvest);
@@ -35,7 +41,8 @@ public final class ToolEnchants {
 	/** Runs on every block a player breaks, so an ore the player set down themselves smelts as well. It runs before fortune, which then multiplies the ingots. */
 	private static void smelt(Gathering.Broken broken) {
 		ServerPlayer player = broken.player();
-		if (!(player.level() instanceof ServerLevel level) || StackEnchants.level(broken.tool(), "smelters_touch") <= 0) {
+		if (!(player.level() instanceof ServerLevel level) || StackEnchants.level(broken.tool(), "smelters_touch") <= 0
+			|| Gathering.hasSilkTouch(broken.tool())) {
 			return;
 		}
 		boolean smelted = false;

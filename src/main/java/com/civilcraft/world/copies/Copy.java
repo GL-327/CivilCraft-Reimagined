@@ -115,6 +115,14 @@ public abstract class Copy {
 		return y;
 	}
 
+	/**
+	 * How many times the copy made the boss's place. The copying took the place that holds the way down more than once, with the
+	 * same thing to wake in each. One where the place can only stand in one spot.
+	 */
+	public int bossRooms() {
+		return 4;
+	}
+
 	/** How deep the boss's place is dug in. */
 	public int bossSink() {
 		return 0;

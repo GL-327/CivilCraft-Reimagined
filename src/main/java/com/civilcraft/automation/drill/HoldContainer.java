@@ -12,7 +12,8 @@ final class HoldContainer implements Container {
 	static final int BEAM = 0;
 	static final int FUEL = 1;
 	static final int FUEL_SLOTS = 2;
-	static final int OUT = FUEL + FUEL_SLOTS;
+	static final int NODE = FUEL + FUEL_SLOTS;
+	static final int OUT = NODE + Nodes.SLOTS;
 
 	private final LaserDrills.Rec rec;
 
@@ -27,7 +28,7 @@ final class HoldContainer implements Container {
 
 	@Override
 	public boolean isEmpty() {
-		return rec.beam.isEmpty() && rec.fuel.isEmpty() && rec.out.isEmpty();
+		return rec.beam.isEmpty() && rec.fuel.isEmpty() && rec.nodes().isEmpty() && rec.out.isEmpty();
 	}
 
 	@Override
@@ -100,10 +101,10 @@ final class HoldContainer implements Container {
 	}
 
 	private Hold hold(int slot) {
-		return slot >= OUT ? rec.out : rec.fuel;
+		return slot >= OUT ? rec.out : slot >= NODE ? rec.nodes() : rec.fuel;
 	}
 
 	private static int at(int slot) {
-		return slot >= OUT ? slot - OUT : slot - FUEL;
+		return slot >= OUT ? slot - OUT : slot >= NODE ? slot - NODE : slot - FUEL;
 	}
 }

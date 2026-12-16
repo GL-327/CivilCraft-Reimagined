@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "civilcraft:drill_node_fortune_2",
+    "civilcraft:refined_diamond",
+    "civilcraft:pure_orrel"
+  ],
+  "result": {
+    "id": "civilcraft:drill_node_fortune_3",
+    "count": 1
+  },
+  "show_notification": false
+}

@@ -4,13 +4,12 @@
   "pattern": [
     "ABA",
     "AAA",
-    "ACD"
+    "AAC"
   ],
   "key": {
     "A": "civilcraft:pure_sinistrite",
     "B": "civilcraft:pure_mirrorlead",
-    "C": "civilcraft:backwards_compass",
-    "D": "civilcraft:pure_widdershin"
+    "C": "civilcraft:pure_widdershin"
   },
   "result": {
     "id": "civilcraft:contrary_chestplate",

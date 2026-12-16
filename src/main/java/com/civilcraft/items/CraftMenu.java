@@ -57,6 +57,17 @@ final class CraftMenu extends Menu {
 		new CraftMenu(player).open();
 	}
 
+	/** Opens with the grid already holding {@code stacks}, nine of them in grid order. */
+	static void openFilled(ServerPlayer player, ItemStack[] stacks) {
+		CraftMenu menu = new CraftMenu(player);
+		menu.updating = true;
+		for (int i = 0; i < GRID.length && i < stacks.length; i++) {
+			menu.grid.setItem(i, stacks[i]);
+		}
+		menu.updating = false;
+		menu.open();
+	}
+
 	/** A panel of its own, where the grid is the only block of slots in the middle. */
 	@Override
 	protected char panel() {
@@ -198,7 +209,7 @@ final class CraftMenu extends Menu {
 			totalMade += made.getCount();
 			giveOutput(made);
 		}
-		Crafted.EVENT.invoker().crafted(player, recipe.result(), totalMade);
+		Crafted.EVENT.invoker().crafted(player, CustomItems.itemId(recipe.result()), totalMade);
 		Sfx.playTo(player, SoundEvents.UI_STONECUTTER_TAKE_RESULT, 0.6F, 1.0F);
 		Txt.actionBar(player, "&aCrafted " + totalMade + "x " + template.getHoverName().getString());
 		updateResult();

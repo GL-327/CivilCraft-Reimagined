@@ -4,13 +4,12 @@
   "pattern": [
     "ABA",
     "AAA",
-    "ACD"
+    "AAC"
   ],
   "key": {
     "A": "civilcraft:pure_pulpstone",
     "B": "civilcraft:pure_staple_iron",
-    "C": "civilcraft:misfiled_tab",
-    "D": "civilcraft:pure_redact"
+    "C": "civilcraft:pure_redact"
   },
   "result": {
     "id": "civilcraft:unread_chestplate",

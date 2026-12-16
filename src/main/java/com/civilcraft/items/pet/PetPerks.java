@@ -9,6 +9,7 @@ import com.civilcraft.items.ability.slayer.PlayerState;
 import com.civilcraft.items.enchant.Targets;
 import com.civilcraft.items.pet.Pets.Active;
 import com.civilcraft.mobs.Danger;
+import com.civilcraft.mobs.Loot;
 import com.civilcraft.mobs.MobTiers;
 import com.civilcraft.mobs.Mobs;
 import com.civilcraft.skills.Skill;
@@ -81,7 +82,15 @@ public final class PetPerks {
 					Coins.give(killer.getUUID(), bonus, Reason.MOB_KILL, "Carrion");
 				}
 			}
+			if (killer != null && profile.tier() > 0) {
+				double percent = PetBoons.against(Pets.active(killer), Boon.Kind.COINS_VS, profile.family(), profile.typeId());
+				long bonus = Math.round(MobTiers.coins(profile.level(), profile.tier()) * percent / 100);
+				if (bonus > 0) {
+					Coins.give(killer.getUUID(), bonus, Reason.MOB_KILL, "Pet");
+				}
+			}
 		});
+		Loot.addKillMagicFind((killer, mob) -> PetBoons.against(Pets.active(killer), Boon.Kind.FIND_VS, mob));
 		Gathering.HARVEST.register(PetPerks::harvest);
 	}
 
@@ -98,7 +107,7 @@ public final class PetPerks {
 	/** Extra percent of the XP in {@code skill} that the active pet's perk adds on top of what the player earns. */
 	static double xpBonusPercent(Active active, Skill skill) {
 		int level = active.level();
-		return switch (active.pet().id()) {
+		return PetBoons.skillXp(active, skill) + switch (active.pet().id()) {
 			case "pet_burrow_mole" -> skill == Skill.MINING && level >= 100 ? 8 : 0;
 			case "pet_hivekeeper_bee" -> skill == Skill.FARMING && level >= 25 ? 5 : 0;
 			case "pet_barkwise_owl" -> skill == Skill.FORAGING && level >= 100 ? 8 : 0;
@@ -110,6 +119,11 @@ public final class PetPerks {
 	/** What an ability's mana cost is multiplied by: the Lantern Wisp's Spark takes 5% off. */
 	public static double manaCostFactor(ServerPlayer player) {
 		return Pets.has(player, "pet_lantern_wisp", 50) ? 0.95 : 1;
+	}
+
+	/** What every new cooldown of an item ability is multiplied by: the time pets make them shorter. */
+	public static double cooldownFactor(ServerPlayer player) {
+		return PetBoons.cooldownFactor(Pets.active(player));
 	}
 
 	/** Extra seconds Glimmers and Sonar pulses last with the Burrow Mole's Soft Paws; the mining pulse system adds this. */
@@ -200,6 +214,10 @@ public final class PetPerks {
 	private static void attack(Strike strike, ServerPlayer player, Active active) {
 		int level = active.level();
 		LivingEntity victim = strike.victim();
+		double more = PetBoons.against(active, Boon.Kind.DAMAGE_VS, victim);
+		if (more > 0) {
+			strike.addPercent(more);
+		}
 		switch (active.pet().id()) {
 			case "pet_ashen_pup" -> {
 				if (strike.kind() == Hit.Kind.MELEE) {
@@ -250,6 +268,12 @@ public final class PetPerks {
 		DamageSource source = strike.source();
 		int level = active.level();
 		String id = active.pet().id();
+		if (strike.attacker() instanceof LivingEntity mob && !(mob instanceof ServerPlayer)) {
+			double less = PetBoons.against(active, Boon.Kind.DEFENSE_VS, mob);
+			if (less > 0) {
+				strike.multiply(1 - less / 100);
+			}
+		}
 		if (source != null && source.is(DamageTypes.ON_FIRE) && level >= 25 && (id.equals("pet_ember_newt") || id.equals("pet_cinder_drakeling"))) {
 			strike.multiply(0);
 		}
@@ -331,6 +355,9 @@ public final class PetPerks {
 		}
 		String id = active.pet().id();
 		int pet = active.level();
+		if (active.pet().boons().length > 0) {
+			PetBoons.loseTrack(player, level, active);
+		}
 		if (id.equals("pet_lantern_wisp") && pet >= 100 && Mana.current(player) < Mana.max(player)) {
 			// Mana regenerates 2% of the maximum per second; the perk adds a tenth of that.
 			Mana.restore(player, Mana.max(player) * 0.02 * 0.10);

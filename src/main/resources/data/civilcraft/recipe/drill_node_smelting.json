@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "civilcraft:enchanted_coal",
+    "minecraft:blast_furnace",
+    "minecraft:blaze_rod"
+  ],
+  "result": {
+    "id": "civilcraft:drill_node_smelting",
+    "count": 1
+  },
+  "show_notification": false
+}

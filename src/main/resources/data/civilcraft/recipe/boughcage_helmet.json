@@ -3,12 +3,11 @@
   "category": "equipment",
   "pattern": [
     "AAA",
-    "ABC"
+    "ABA"
   ],
   "key": {
     "A": "civilcraft:pure_ossite",
-    "B": "civilcraft:pure_marrowstone",
-    "C": "civilcraft:pure_ivorine"
+    "B": "civilcraft:pure_marrowstone"
   },
   "result": {
     "id": "civilcraft:boughcage_helmet",

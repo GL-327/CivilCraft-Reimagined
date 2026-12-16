@@ -4,13 +4,12 @@
   "pattern": [
     "ABA",
     "AAA",
-    "ACD"
+    "AAC"
   ],
   "key": {
     "A": "civilcraft:pure_inkstone",
     "B": "civilcraft:pure_graphene_shale",
-    "C": "civilcraft:draft_corner",
-    "D": "civilcraft:pure_chalkheart"
+    "C": "civilcraft:pure_chalkheart"
   },
   "result": {
     "id": "civilcraft:linework_chestplate",

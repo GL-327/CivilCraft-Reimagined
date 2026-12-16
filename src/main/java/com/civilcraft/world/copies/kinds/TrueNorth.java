@@ -168,6 +168,12 @@ public final class TrueNorth extends Copy {
 		return "truenorth_the_pole";
 	}
 
+	/** Every compass here points at the pole, and a second pole would leave them nothing to agree on. */
+	@Override
+	public int bossRooms() {
+		return 1;
+	}
+
 	@Override
 	public Land land(long seed, Ground original) {
 		return new Reach(seed);

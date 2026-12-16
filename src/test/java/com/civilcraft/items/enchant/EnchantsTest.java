@@ -40,7 +40,7 @@ class EnchantsTest {
 
 	@Test
 	void customTableMatchesTheCatalog() {
-		assertEquals(18, Enchants.custom().size());
+		assertEquals(19, Enchants.custom().size());
 		Enchant ember = Enchants.get("ember_edge");
 		assertEquals(5, ember.max());
 		assertEquals(3, ember.shopMax());

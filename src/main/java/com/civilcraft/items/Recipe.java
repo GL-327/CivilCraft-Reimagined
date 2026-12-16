@@ -31,13 +31,11 @@ public final class Recipe {
 	public record Match(Recipe recipe, int[] need) {
 		/** How many times the grid holds the ingredients for. */
 		public int maxCrafts(ItemStack[] grid) {
-			int crafts = Integer.MAX_VALUE;
-			for (int slot = 0; slot < need.length; slot++) {
-				if (need[slot] > 0) {
-					crafts = Math.min(crafts, grid[slot].getCount() / need[slot]);
-				}
+			int[] have = new int[need.length];
+			for (int slot = 0; slot < have.length; slot++) {
+				have[slot] = grid[slot].getCount();
 			}
-			return crafts == Integer.MAX_VALUE ? 0 : crafts;
+			return fullSets(have, need);
 		}
 
 		public void consume(ItemStack[] grid, int crafts) {
@@ -50,6 +48,17 @@ public final class Recipe {
 	}
 
 	public static final int SIZE = 3;
+
+	/** How many full sets of a recipe the slots hold: the least of what each slot has divided by what it owes per craft. */
+	public static int fullSets(int[] have, int[] need) {
+		int sets = Integer.MAX_VALUE;
+		for (int slot = 0; slot < need.length; slot++) {
+			if (need[slot] > 0) {
+				sets = Math.min(sets, Math.max(0, have[slot]) / need[slot]);
+			}
+		}
+		return sets == Integer.MAX_VALUE ? 0 : sets;
+	}
 
 	private final String result;
 	private final int resultCount;
@@ -332,7 +341,7 @@ public final class Recipe {
 					if (!grid[slot].isEmpty()) {
 						return null;
 					}
-				} else if (grid[slot].isEmpty() || !wanted.id.equals(CustomItems.idOf(grid[slot]))) {
+				} else if (grid[slot].isEmpty() || !wanted.id.equals(CustomItems.recipeId(grid[slot]))) {
 					return null;
 				} else {
 					slotsById.computeIfAbsent(wanted.id, k -> new ArrayList<>()).add(slot);
@@ -400,6 +409,6 @@ public final class Recipe {
 	}
 
 	private static boolean accepts(Ingredient wanted, ItemStack stack) {
-		return !stack.isEmpty() && stack.getCount() >= wanted.count && wanted.id.equals(CustomItems.idOf(stack));
+		return !stack.isEmpty() && stack.getCount() >= wanted.count && wanted.id.equals(CustomItems.recipeId(stack));
 	}
 }

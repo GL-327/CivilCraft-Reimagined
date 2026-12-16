@@ -4,13 +4,12 @@
   "pattern": [
     "ABA",
     "AAA",
-    "ACD"
+    "AAC"
   ],
   "key": {
     "A": "civilcraft:pure_lodestar",
     "B": "civilcraft:pure_blacksand_iron",
-    "C": "civilcraft:true_needle",
-    "D": "civilcraft:pure_polarite"
+    "C": "civilcraft:pure_polarite"
   },
   "result": {
     "id": "civilcraft:driftplate_chestplate",

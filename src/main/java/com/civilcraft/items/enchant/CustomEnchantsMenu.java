@@ -325,8 +325,8 @@ public final class CustomEnchantsMenu extends PagedMenu<Enchant> {
 			case "luck_of_the_sea" -> "+" + (2 * l) + "% Sea Creature Chance and +" + (3 * l) + " Magic Find";
 			case "lure" -> "+" + (8 * l) + " Fishing Speed (faster bites)";
 			case "feather_falling" -> "+" + (3 * l) + " Speed and -" + Math.min(80, 12 * l) + "% fall damage";
-			case "unbreaking" -> "Durability is disabled on all items in CivilCraft (kept for anvil compatibility)";
-			case "mending" -> "Durability is disabled on all items in CivilCraft (no repairs required)";
+			case "unbreaking" -> Math.round(Upkeep.freeChance(l) * 100) + "% chance an ability of this item costs no mana, plus a small stat by gear type";
+			case "mending" -> "Experience you take in gives back health and mana, more for each piece with Mending. +4 Health Regen";
 			case "silk_touch" -> "+15 Mining Speed and harvests blocks intact";
 			case "respiration" -> "+" + (6 * l) + " Health and longer underwater breath";
 			case "aqua_affinity" -> "+15 Mining Speed and full mining speed underwater";

@@ -101,8 +101,8 @@ public final class Config {
 	public boolean laserDrill = true;
 	/** How many Laser Drills one player may have placed at once. */
 	public int drillsPerPlayer = 3;
-	/** The most blocks all the Laser Drills together may cut in one server tick. */
-	public int drillBlocksPerTick = 6;
+	/** The most blocks one Laser Drill, Quarrier or Siphon may cut in one server tick. */
+	public int drillBlocksPerTick = 32;
 	/** Whether an HPEBM beam held on a block breaks it, where the wielder may break blocks. */
 	public boolean beamsBreakBlocks = true;
 	/** Whether every player carries the menu compass in the ninth hotbar slot. A right click with it opens /cc. */

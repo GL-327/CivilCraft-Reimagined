@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "civilcraft:enchanted_redstone",
+    "minecraft:spyglass",
+    "civilcraft:enchanted_ender_pearl"
+  ],
+  "result": {
+    "id": "civilcraft:drill_node_range",
+    "count": 1
+  },
+  "show_notification": false
+}

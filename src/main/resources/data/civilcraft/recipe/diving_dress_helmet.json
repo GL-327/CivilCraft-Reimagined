@@ -3,12 +3,11 @@
   "category": "equipment",
   "pattern": [
     "AAA",
-    "ABC"
+    "ABA"
   ],
   "key": {
     "A": "civilcraft:pure_brinestone",
-    "B": "civilcraft:pure_hullrust",
-    "C": "civilcraft:pure_pearlslate"
+    "B": "civilcraft:pure_hullrust"
   },
   "result": {
     "id": "civilcraft:diving_dress_helmet",

@@ -36,10 +36,10 @@ class PetsTest {
 	}
 
 	@Test
-	void twelvePetsAsItems() {
-		assertEquals(12, PetTable.all().size());
+	void theFirstTwelvePetsAsItems() {
+		assertTrue(PetTable.all().size() >= 12 + 30);
 		Map<Rarity, Integer> counts = new EnumMap<>(Rarity.class);
-		for (Pet pet : PetTable.all()) {
+		for (Pet pet : PetTable.all().subList(0, 12)) {
 			counts.merge(pet.rarity(), 1, Integer::sum);
 			CustomItem item = CustomItems.get(pet.id());
 			assertEquals(ItemKind.PET, item.kind());

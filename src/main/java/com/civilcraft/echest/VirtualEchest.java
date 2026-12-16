@@ -145,7 +145,7 @@ public final class VirtualEchest {
 			.lore("&7Up to 9 pages of storage, linked to", "&7your file. It holds through " + BackpackCharges.MAX + " deaths,", "&7then the next one drops it."),
 			player -> open(player, 0));
 		CommandRegistrationCallback.EVENT.register((dispatcher, buildContext, selection) -> {
-			for (String cmd : new String[] {"backpack", "bp"}) {
+			for (String cmd : new String[] {"backpack", "bp", "echest"}) {
 				dispatcher.register(Commands.literal(cmd).executes(ctx -> {
 					open(ctx.getSource().getPlayerOrException(), 0);
 					return 1;
@@ -160,6 +160,9 @@ public final class VirtualEchest {
 
 	/** Shows {@code owner}'s pages to {@code viewer}, who edits the same stacks the owner does. Admin tools use this. */
 	public static void openFor(ServerPlayer viewer, ServerPlayer owner, int page) {
+		if (viewer == owner && com.civilcraft.world.copies.CopyStorage.refuse(viewer)) {
+			return;
+		}
 		Data data = Profiles.of(owner.getUUID()).get(KEY);
 		int safePage = Math.clamp(page, 0, Math.max(0, data.unlockedPages - 1));
 		new EchestGui(viewer, owner.getUUID(), owner.getPlainTextName(), safePage).open();

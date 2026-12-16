@@ -16,8 +16,11 @@ import com.civilcraft.items.ItemData;
 import com.civilcraft.items.ItemKind;
 import com.civilcraft.items.Look;
 import com.civilcraft.items.Rarity;
+import com.civilcraft.items.Recipe;
+import com.civilcraft.items.Station;
 import com.civilcraft.items.Tooltips;
 import com.civilcraft.items.Trigger;
+import com.civilcraft.items.content.Costs;
 import com.civilcraft.items.relic.Relics;
 import com.civilcraft.items.station.StationItems;
 import com.civilcraft.records.Records;
@@ -86,7 +89,7 @@ public final class Pets {
 	}
 
 	static final ProfileKey<Data> KEY = ProfileKey.of("pets", Data.class, Data::new);
-	static final int ROSTER_LIMIT = 36;
+	static final int ROSTER_LIMIT = 80;
 
 	private static final String XP_TAG = "petxp";
 	private static final int LABEL_PERIOD = 3;
@@ -107,10 +110,10 @@ public final class Pets {
 	private Pets() {
 	}
 
-	/** Declares the 12 pet items; called from the item content list. */
+	/** Declares the pet items and their altar recipes; called from the item content list. */
 	public static void register() {
 		for (Pet pet : PetTable.all()) {
-			Look look = Look.of(pet.shown());
+			Look look = pet.drawn() ? Look.of(pet.shown()).model("flat/" + pet.id()) : Look.of(pet.shown());
 			if (pet.rarity().ordinal() >= Rarity.LEGENDARY.ordinal()) {
 				look = look.glint();
 			}
@@ -121,6 +124,10 @@ public final class Pets {
 				.stack(1)
 				.source(pet.source())
 				.register();
+			Object[] cost = PetKennel.cost(pet.id());
+			if (cost != null) {
+				Costs.of(Recipe.shapeless(pet.id(), 1), cost).station(Station.ALTAR).register();
+			}
 		}
 		Tooltips.addSection(Tooltips.STATS + 1, (stack, item, viewer, out) -> {
 			Pet pet = item.kind() == ItemKind.PET ? PetTable.find(item.id()) : null;
@@ -149,7 +156,7 @@ public final class Pets {
 			dispatcher.register(Commands.literal("pets").executes(c -> {
 				PetMenu.open(c.getSource().getPlayerOrException());
 				return 1;
-			})));
+			}).then(Commands.literal("add").executes(c -> addFromPack(c.getSource().getPlayerOrException())))));
 		ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> Tasks.later(20, () -> refresh(handler.getPlayer())));
 		ServerLifecycleEvents.SERVER_STARTED.register(server -> {
 			Tasks.every(20, Pets::maintain);
@@ -219,15 +226,39 @@ public final class Pets {
 	/** The right-click on a pet item: it joins the player's pets and comes out. */
 	private static boolean summon(AbilityUse use) {
 		ServerPlayer player = use.player();
+		if (!join(player, use.item(), use.stack())) {
+			return false;
+		}
+		activate(player, data(player).pets.size() - 1);
+		return true;
+	}
+
+	/** Moves one pet item into the player's pets, keeping its XP. False, with the item untouched, when the pets are full. */
+	private static boolean join(ServerPlayer player, CustomItem item, ItemStack stack) {
 		Data data = data(player);
 		if (data.pets.size() >= ROSTER_LIMIT) {
 			Txt.actionBar(player, "&cYour pets are full");
 			return false;
 		}
-		data.pets.add(new Entry(use.item().id(), ItemData.of(use.stack()).extra().getLongOr(XP_TAG, 0)));
-		use.stack().shrink(1);
-		activate(player, data.pets.size() - 1);
+		data.pets.add(new Entry(item.id(), ItemData.of(stack).extra().getLongOr(XP_TAG, 0)));
+		stack.shrink(1);
+		Profiles.of(player).markDirty();
 		return true;
+	}
+
+	/** The menu's own way to add pets: every pet item in the pack joins the pets without being called out. Returns how many did. */
+	static int addFromPack(ServerPlayer player) {
+		int added = 0;
+		for (ItemStack stack : player.getInventory()) {
+			CustomItem item = CustomItems.of(stack);
+			if (item != null && item.kind() == ItemKind.PET && PetTable.find(item.id()) != null) {
+				while (!stack.isEmpty() && join(player, item, stack)) {
+					added++;
+				}
+			}
+		}
+		Txt.actionBar(player, added == 0 ? "&7No pet items in your pack" : "&d" + added + (added == 1 ? " pet" : " pets") + " added");
+		return added;
 	}
 
 	/** Makes the pet at this roster index the active one; -1 sends the active pet home. */

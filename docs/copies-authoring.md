@@ -35,7 +35,7 @@ A `public final class X extends Copy`. The constructor passes number, name, fide
 `Kit kit` registers everything and `Acts act = kit.acts()` has the verbs abilities are written in. Damage and stats are written once at middle-of-the-game strength (a sword is about 190 to 210 DAMAGE) and scale with the copy's depth by themselves.
 
 - `kit.block(id, name, hardness, light, lore)`, `kit.ore(id, name, rank 0-3, minY, maxY, light, base, lore)` four times in rank order, `kit.part(...)`.
-- `kit.armour(set, name, names, colour, toughness, lore, lean...).two(text, stats...).four(text, stats...).always(hook).on(piece, ability).winged().make()`.
+- `kit.armour(set, name, names, colour, toughness, lore, lean...).two(text, stats...).four(text, stats...).always(hook).on(piece, ability).winged().make()`. Armour is only ever crafted, from the copy's first three pure ores (more the deeper the copy, never the boss's part). No chest, drop or stand hands it out: stands in a copy's structures stand bare.
 - `kit.gear(id, name, kind, best, lore, abilities, stats...)`: exactly one weapon has `best = true`. `kit.tool(kind, id, name, lore, abilityOrNull, extra...)`.
 - `Kit.click`, `swing` (left click, for bows), `sneak`, `onHit`, `onKill`, `onHurt`.
 - `kit.charm`, `kit.food`, `kit.odd`, `kit.creature(MobType, Look)`, `kit.loot(structure, drops...)`.
@@ -60,7 +60,7 @@ Extend `CopyBoss`. `pct(28)` is 28% of the health of somebody in this copy's arm
 - `c.mat(name, kind, colour)` makes materials, named `c13_something`. Gear is made with the calls in `tools/models.py` (see `tools/README.md`). At least three of the five weapons are modelled by hand with `@model`. Coordinates stay between -16 and 32.
 - `icons(set, ...)` for the armour in the pack and `@armor(set)` for it worn: hand placed pixels on every part. Chestplates with a cape or wings use `s.wing`, and then the Java needs `.winged()`.
 - `@humanoid(name)` for creatures on zombie and skeleton bodies, with a head built in `s.kit`. `@shell` for anything else.
-- `c.build(id, size, why, **blocks)` for structures. A floor is at y 0 and people stand at y 1. Vary every wall, put three layers of detail on it, furnish it, light it and make the outline good from outside. The boss's place is 41 to 63 across, has room to fight in and calls `lair((x, y, z) of the boss, (x, y, z) of the tunnel)`. Structures use the copy's own blocks.
+- `c.build(id, size, why, **blocks)` for structures. A floor is at y 0 and people stand at y 1. Vary every wall, put three layers of detail on it, furnish it, light it and make the outline good from outside. The boss's place is 41 to 63 across, has room to fight in and calls `lair((x, y, z) of the boss, (x, y, z) of the tunnel)`. It stands `bossRooms()` times (4 unless the copy says otherwise) round the arrival: the first 160 to 280 blocks out, the rest out to 400, each with the way down; the minimap points at the nearest until the boss is beaten. Structures use the copy's own blocks.
 
 ## Slips that have happened
 

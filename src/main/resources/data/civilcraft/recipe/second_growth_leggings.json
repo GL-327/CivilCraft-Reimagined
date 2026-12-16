@@ -4,12 +4,11 @@
   "pattern": [
     "AAA",
     "ABA",
-    "ACA"
+    "A A"
   ],
   "key": {
     "A": "civilcraft:pure_sapstone",
-    "B": "civilcraft:pure_rootiron",
-    "C": "civilcraft:pure_amberjack"
+    "B": "civilcraft:pure_rootiron"
   },
   "result": {
     "id": "civilcraft:second_growth_leggings",

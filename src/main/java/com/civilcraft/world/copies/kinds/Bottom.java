@@ -880,7 +880,7 @@ public final class Bottom extends Copy {
 			return Move.of("Open The Door", (fight, target, windup) -> {
 				step("START-UP 6: OPEN THE DOOR");
 				Vec3 mid = boss().position();
-				CopySites.Placed place = CopyWorlds.sites(copy).bossPlace();
+				CopySites.Placed place = CopyWorlds.sites(copy).nearestBossPlace(mid.x, mid.z);
 				BlockPos zone = place == null ? null : place.zone("tunnel");
 				Vec3 end = zone == null ? mid.add(0, 0, 29) : new Vec3(zone.getX() + 0.5, mid.y, zone.getZ() + 0.5);
 				Vec3 way = end.subtract(mid).multiply(1, 0, 1);

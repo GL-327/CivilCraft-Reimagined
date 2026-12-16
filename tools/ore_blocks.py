@@ -1,6 +1,6 @@
 """Draws the faces of the eight void ore blocks and writes their block models and empty loot tables.
 
-An ore block is rock with the element showing through it: a bed of stone or deepslate drawn here, so nothing is read out of
+An ore block is rock with the element showing through it: a bed of stone drawn here, so nothing is read out of
 the game's own files, and three or four clumps of the element in its own ramp from tools/ores.py, each in a pool of shadow so it
 reads from across a cave. Each element has clumps of its own shape, so two ores never look like the same block in another colour. The loot tables are empty because the mod decides what an ore gives
 (VoidOres), and the tag lets pickaxes cut them. Same bytes every run.
@@ -26,9 +26,8 @@ MODELS = os.path.join(RES, 'assets', 'civilcraft', 'models', 'block')
 LOOT = os.path.join(RES, 'data', 'civilcraft', 'loot_table', 'blocks')
 TAG = os.path.join(RES, 'data', 'minecraft', 'tags', 'block', 'mineable', 'pickaxe.json')
 
-# The rock an ore sits in. The four that live mostly under the deepslate line are drawn in deepslate, the rest in stone.
+# The rock every ore sits in. One bed for all of them, so an ore looks the same at any depth.
 STONE = [(138, 138, 138), (128, 128, 128), (120, 120, 120), (110, 110, 110)]
-DEEP = [(88, 88, 94), (78, 78, 84), (68, 68, 74), (58, 58, 64)]
 
 # Each face is drawn by hand. '.' is rock, 's' is rock in the ore's shadow, '1' to '5' run the element's ramp from light to
 # dark and 'a' to 'c' are its second colour (flecks, veins, rims). The shapes follow the raw item, so a block and what it
@@ -107,7 +106,7 @@ ORES = [
         '.s3b3s.ss..s4b4s',
         '..s44s......sss.',
     ]),
-    ('lumenite', DEEP, 'lumenite', None, [
+    ('lumenite', STONE, 'lumenite', None, [
         '................',
         '..........ss....',
         '.ss......s12s...',
@@ -125,7 +124,7 @@ ORES = [
         '.....sss........',
         '................',
     ]),
-    ('marrowstone', DEEP, 'marrow_stone', 'marrow_red', [
+    ('marrowstone', STONE, 'marrow_stone', 'marrow_red', [
         '................',
         '..ssss..........',
         '.s1223s....sss..',
@@ -143,7 +142,7 @@ ORES = [
         's2b4s.......s34s',
         '.sss.........ss.',
     ]),
-    ('quarkite', DEEP, 'quarkite', 'quark_pink', [
+    ('quarkite', STONE, 'quarkite', 'quark_pink', [
         '................',
         '...ccc..........',
         '..c233c.....cc..',
@@ -161,7 +160,7 @@ ORES = [
         '.c3445......c2b4',
         '..555........55.',
     ]),
-    ('nullium', DEEP, 'nullium', 'null_rim', [
+    ('nullium', STONE, 'nullium', 'null_rim', [
         '................',
         '..sbbbs.........',
         '.sbaab5s.....ss.',
@@ -191,10 +190,7 @@ def noise(x, y, salt):
 
 def rock(rock_tones, x, y, salt):
     # Soft patches two pixels wide, with the odd lone grain, so the ore and not the rock is what the eye lands on.
-    if rock_tones is DEEP:
-        tone = noise(x // 3, y, salt) % 4 if noise(x, y, salt + 1) % 4 else noise(x, y, salt + 2) % 4
-    else:
-        tone = noise(x // 2, y // 2, salt) % 3 + (1 if noise(x, y, salt + 1) % 9 == 0 else 0)
+    tone = noise(x // 2, y // 2, salt) % 3 + (1 if noise(x, y, salt + 1) % 9 == 0 else 0)
     return rock_tones[min(3, tone)]
 
 

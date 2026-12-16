@@ -22,8 +22,14 @@ import com.civilcraft.world.station.StationTypes;
 import com.civilcraft.world.station.Stations;
 import com.civilcraft.vfx.Billboard;
 import eu.pb4.polymer.virtualentity.api.elements.ItemDisplayElement;
+import com.civilcraft.items.enchant.ToolEnchants;
+import com.civilcraft.skills.Skill;
+import com.civilcraft.skills.Skills;
+import com.civilcraft.social.Teams;
 import java.util.ArrayList;
+import java.util.EnumMap;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.player.UseBlockCallback;
@@ -37,7 +43,11 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
@@ -51,12 +61,12 @@ import org.jspecify.annotations.Nullable;
  * store, and stops, saying why, whenever the way ahead is not its to take. The rules live in the plain classes beside this one;
  * this class asks the world the questions they need.
  *
- * <p>A drill runs while its owner is online, because every block it cuts is checked against what the owner may break.
+ * <p>A drill runs while its owner or one of their team is online, because every block it cuts is checked against what that
+ * player may break. Team members may open it, tune it and take from it; only the owner picks it up. {@link Rig} has the other
+ * rigs that run on the same rules, and {@link Nodes} the upgrades.
  */
 public final class LaserDrills {
 	public static final String ITEM = "laser_drill";
-	/** Kept as a constant: a Laser Drill is placed by players, so the Capitol kit has no anchor for it. */
-	private static final String STATION = ITEM;
 	static final int OUT_SLOTS = 27;
 	/** Cells passed over in one tick when they are empty, so a long open stretch cannot stall the server. */
 	private static final int SKIPS_PER_TICK = 256;
@@ -84,11 +94,41 @@ public final class LaserDrills {
 		public int wallCursor;
 		public double work;
 		public String shape = "";
+		/** Which rig this is, by its name in {@link Rig}. Drills saved before there were other rigs are Laser Drills. */
+		public String rig = Rig.TUNNEL.name();
+		/** The node items, one to a slot. Null in drills saved before nodes. */
+		public @Nullable Hold nodes = new Hold(Nodes.SLOTS);
 		public String stop = Stop.OFF.name();
 		public transient int soundGap;
 
 		BlockPos pos() {
 			return new BlockPos(x, y, z);
+		}
+
+		Rig rig() {
+			return Rig.of(rig);
+		}
+
+		Hold nodes() {
+			if (nodes == null) {
+				nodes = new Hold(Nodes.SLOTS);
+			}
+			return nodes;
+		}
+
+		Nodes.Effect fx() {
+			List<String> ids = new ArrayList<>();
+			for (int slot = 0; slot < Math.min(nodes().size(), rig().nodeSlots); slot++) {
+				String id = Stacks.idOf(nodes().key(slot));
+				if (id != null) {
+					ids.add(id);
+				}
+			}
+			return Nodes.effect(ids);
+		}
+
+		@Nullable DrillMark mark() {
+			return rig().mark(Stacks.idOf(beam));
 		}
 
 		public Stop stop() {
@@ -105,18 +145,20 @@ public final class LaserDrills {
 	}
 
 	private static final JsonStore<StoreData> STORE = JsonStore.open("laser_drills.json", StoreData.class, StoreData::new);
-	private static StationType stationType;
+	private static final Map<Rig, StationType> TYPES = new EnumMap<>(Rig.class);
 
 	private LaserDrills() {
 	}
 
 	public static void init() {
-		stationType = StationTypes.register(StationType.of(STATION, "&bLaser Drill")
-			.block(Blocks.BARRIER)
-			.prompt("Open the drill")
-			.dress(LaserDrills::dress)
-			.onUse(LaserDrills::useDrill)
-			.onPickUp(LaserDrills::pickUp));
+		for (Rig rig : Rig.values()) {
+			TYPES.put(rig, StationTypes.register(StationType.of(rig.item, "&b" + rig.title)
+				.block(Blocks.BARRIER)
+				.prompt("Open the " + rig.title)
+				.dress((host, station) -> dress(host, station, rig))
+				.onUse(LaserDrills::useDrill)
+				.onPickUp(LaserDrills::pickUp)));
+		}
 		UseBlockCallback.EVENT.register(LaserDrills::place);
 		ServerLifecycleEvents.SERVER_STARTED.register(server -> Tasks.every(1, LaserDrills::tick));
 		ServerLifecycleEvents.SERVER_STOPPED.register(server -> Stacks.clear());
@@ -125,12 +167,32 @@ public final class LaserDrills {
 	private static void useDrill(ServerPlayer player, Station station) {
 		Rec rec = byStation(station);
 		if (rec == null) {
-			Txt.actionBar(player, "&cThis drill is empty.");
-		} else if (!player.getUUID().equals(rec.owner)) {
-			Txt.actionBar(player, "&cThis drill belongs to another player.");
+			Txt.actionBar(player, "&cThis rig is empty.");
+		} else if (!mayUse(player, rec.owner)) {
+			Txt.actionBar(player, "&cThis rig belongs to someone outside your team.");
 		} else {
 			new DrillMenu(player, rec).open();
 		}
+	}
+
+	/** The owner, anyone in the owner's team and admins may open and tune a rig. */
+	static boolean mayUse(ServerPlayer player, @Nullable UUID owner) {
+		return owner != null && (owner.equals(player.getUUID()) || Teams.together(owner, player.getUUID())) || Perms.isAdmin(player);
+	}
+
+	/** Who the rig works for this tick: its owner when online, or else the first of their team who is. */
+	private static @Nullable ServerPlayer worker(UUID owner) {
+		ServerPlayer online = Tasks.server().getPlayerList().getPlayer(owner);
+		if (online != null) {
+			return online;
+		}
+		for (UUID member : Teams.members(owner)) {
+			ServerPlayer mate = Tasks.server().getPlayerList().getPlayer(member);
+			if (mate != null) {
+				return mate;
+			}
+		}
+		return null;
 	}
 
 	static void changed() {
@@ -159,7 +221,8 @@ public final class LaserDrills {
 		if (!(player instanceof ServerPlayer sp) || !(level instanceof ServerLevel sl) || hand != InteractionHand.MAIN_HAND || sp.isSpectator()) {
 			return InteractionResult.PASS;
 		}
-		if (!ITEM.equals(CustomItems.idOf(sp.getMainHandItem()))) {
+		Rig rig = Rig.byItem(CustomItems.idOf(sp.getMainHandItem()));
+		if (rig == null) {
 			return InteractionResult.PASS;
 		}
 		if (!Config.get().laserDrill) {
@@ -169,7 +232,7 @@ public final class LaserDrills {
 		BlockState clicked = sl.getBlockState(hit.getBlockPos());
 		BlockPos target = clicked.canBeReplaced() ? hit.getBlockPos() : hit.getBlockPos().relative(hit.getDirection());
 		if (!sl.getBlockState(target).canBeReplaced() || Stations.at(sl, target) != null) {
-			Txt.actionBar(sp, "&cNo room to place a drill there.");
+			Txt.actionBar(sp, "&cNo room to place a rig there.");
 			return InteractionResult.SUCCESS;
 		}
 		if (!Protection.allow(sp, Protection.Action.PLACE, target)) {
@@ -178,19 +241,20 @@ public final class LaserDrills {
 		int cap = Config.get().drillsPerPlayer;
 		long owned = STORE.get().drills.stream().filter(d -> sp.getUUID().equals(d.owner)).count();
 		if (owned >= cap) {
-			Txt.actionBar(sp, "&cDrill cap reached (" + owned + "/" + cap + ")!");
+			Txt.actionBar(sp, "&cRig cap reached (" + owned + "/" + cap + "). Pick one up first.");
 			return InteractionResult.SUCCESS;
 		}
 		Rec rec = new Rec();
 		rec.id = UUID.randomUUID().toString().substring(0, 8);
 		rec.owner = sp.getUUID();
+		rec.rig = rig.name();
 		rec.dimension = sl.dimension().identifier().toString();
 		rec.x = target.getX();
 		rec.y = target.getY();
 		rec.z = target.getZ();
-		Station station = Stations.place(stationType, sl, target, sp.getDirection(), sp.getUUID());
+		Station station = Stations.place(TYPES.get(rig), sl, target, sp.getDirection(), sp.getUUID());
 		if (station == null) {
-			Txt.actionBar(sp, "&cNo room to place a drill there.");
+			Txt.actionBar(sp, "&cNo room to place a rig there.");
 			return InteractionResult.SUCCESS;
 		}
 		sp.getMainHandItem().shrink(1);
@@ -198,7 +262,8 @@ public final class LaserDrills {
 		STORE.markDirty();
 		station.put("drill", rec.id);
 		Sfx.play(sl, Vec3.atCenterOf(target), SoundEvents.PLAYER_LEVELUP, 0.8f, 0.7f);
-		Txt.send(sp, "&bPlaced a Laser Drill (" + (owned + 1) + "/" + cap + "). Right-click it, put an HPEBM in the mount and switch it on.");
+		Txt.send(sp, "&bPlaced a " + rig.title + " (" + (owned + 1) + "/" + cap + "). Right-click it, "
+			+ (rig.takesBeam() ? "put an HPEBM in the mount, " : "") + "give it fuel and switch it on.");
 		return InteractionResult.SUCCESS;
 	}
 
@@ -210,11 +275,11 @@ public final class LaserDrills {
 		}
 		STORE.get().drills.remove(rec);
 		STORE.markDirty();
-		Gathering.give(player, CustomItems.stack(ITEM, 1));
+		Gathering.give(player, CustomItems.stack(rec.rig().item, 1));
 		for (ItemStack stack : contents(rec)) {
 			Gathering.give(player, stack);
 		}
-		Txt.send(player, "&aPicked up your Laser Drill.");
+		Txt.send(player, "&aPicked up your " + rec.rig().title + ".");
 	}
 
 	/** Every item in a drill, split into stacks. Empties the drill. */
@@ -224,7 +289,7 @@ public final class LaserDrills {
 			out.add(Stacks.of(rec.beam, 1));
 			rec.beam = "";
 		}
-		for (Hold hold : new Hold[] {rec.fuel, rec.out}) {
+		for (Hold hold : new Hold[] {rec.fuel, rec.nodes(), rec.out}) {
 			for (int slot = 0; slot < hold.size(); slot++) {
 				String key = hold.key(slot);
 				int count = hold.take(slot, Integer.MAX_VALUE);
@@ -250,9 +315,9 @@ public final class LaserDrills {
 
 	// ---------------------------------------------------------------- how it looks
 
-	private static void dress(com.civilcraft.vfx.Scene host, Station station) {
+	private static void dress(com.civilcraft.vfx.Scene host, Station station, Rig rig) {
 		float turn = 180f - station.facing.toYRot();
-		host.add(Displays.item(CustomItems.stack(ITEM, 1), Xf.identity().rotY(turn).move(0, -0.5, 0)), 0, 0, 0);
+		host.add(Displays.item(CustomItems.stack(rig.item, 1), Xf.identity().rotY(turn).move(0, -0.5, 0)), 0, 0, 0);
 		Vec3 front = new Vec3(station.facing.getStepX(), 0, station.facing.getStepZ());
 		ItemDisplayElement beam = host.add(Displays.item(ItemStack.EMPTY, Xf.identity().scale(0.5f).move(front.x * 0.3, -0.2, front.z * 0.3)), 0, 0, 0);
 		// The block is a barrier, which cannot be broken to pick the drill up, so a box a little bigger than the block takes the clicks.
@@ -263,23 +328,23 @@ public final class LaserDrills {
 			} else if (player.isShiftKeyDown() && mine) {
 				Stations.pickUp(player, station);
 			} else {
-				Txt.actionBar(player, mine ? "&7Sneak and hit to pick it up" : "&cThis drill belongs to another player.");
+				Txt.actionBar(player, mine ? "&7Sneak and hit to pick it up" : "&cOnly its owner can pick this rig up.");
 			}
 		});
-		Billboard label = Dressing.label(host, 1.0, lines(byStation(station)));
+		Billboard label = Dressing.label(host, 1.0, lines(byStation(station), rig));
 		host.every(20, () -> {
 			Rec rec = byStation(station);
-			label.setLines(lines(rec));
+			label.setLines(lines(rec, rig));
 			beam.setItem(rec == null || rec.beam.isEmpty() ? ItemStack.EMPTY : Stacks.of(rec.beam, 1));
 		});
 	}
 
-	private static List<net.minecraft.network.chat.Component> lines(@Nullable Rec rec) {
+	private static List<net.minecraft.network.chat.Component> lines(@Nullable Rec rec, Rig rig) {
 		if (rec == null) {
-			return List.of(Txt.of("&bLaser Drill"));
+			return List.of(Txt.of("&b" + rig.title));
 		}
-		DrillMark mark = DrillMark.of(Stacks.idOf(rec.beam));
-		String head = "&b&lLaser Drill" + (mark == null ? "" : " &7Mk" + mark.mark());
+		DrillMark mark = rec.mark();
+		String head = "&b&l" + rig.title + (mark == null || !rig.takesBeam() ? "" : " &7Mk" + mark.mark());
 		return List.of(Txt.of(head), Txt.of(rec.stop().text));
 	}
 
@@ -289,8 +354,8 @@ public final class LaserDrills {
 		if (STORE.get().drills.isEmpty()) {
 			return;
 		}
-		int[] budget = {Math.max(1, Config.get().drillBlocksPerTick)};
 		for (Rec rec : new ArrayList<>(STORE.get().drills)) {
+			int[] budget = {Math.max(1, Config.get().drillBlocksPerTick)};
 			try {
 				run(rec, budget);
 			} catch (RuntimeException e) {
@@ -308,13 +373,13 @@ public final class LaserDrills {
 			return;
 		}
 		Station station = Stations.at(level, rec.pos());
-		if (station == null || !STATION.equals(station.type) || !rec.id.equals(station.get("drill"))) {
+		if (station == null || !rec.rig().item.equals(station.type) || !rec.id.equals(station.get("drill"))) {
 			orphan(rec, level);
 			return;
 		}
-		DrillMark mark = DrillMark.of(Stacks.idOf(rec.beam));
+		DrillMark mark = rec.mark();
 		Stop stop;
-		ServerPlayer owner = Tasks.server().getPlayerList().getPlayer(rec.owner);
+		ServerPlayer owner = worker(rec.owner);
 		if (!Config.get().laserDrill) {
 			stop = Stop.DISABLED;
 		} else if (mark == null) {
@@ -338,10 +403,15 @@ public final class LaserDrills {
 
 	/** One tick of a drill that is switched on, has a beam and an owner. */
 	private static Stop bore(Rec rec, ServerLevel level, ServerPlayer owner, DrillMark mark, Direction face, int[] budget) {
-		Bore bore = Bore.of(mark);
-		String shape = mark.width() + "x" + mark.height();
+		Rig rig = rec.rig();
+		Nodes.Effect fx = rec.fx();
+		Bore bore = rig.bore(mark, fx);
+		String shape = rig.oreOnly() ? "seam" + bore.reach() : mark.width() + "x" + mark.height() + "+" + fx.breadth();
 		if (!shape.equals(rec.shape)) {
-			// A new beam may bore a different shape, so the slice in hand is started again.
+			// A new beam or node may cut a different shape, so the slice in hand is started again. A Siphon's whole cube moves.
+			if (rig.oreOnly() && !rec.shape.isEmpty()) {
+				rec.depth = 0;
+			}
 			rec.shape = shape;
 			rec.cell = 0;
 			rec.wallDepth = 0;
@@ -352,19 +422,24 @@ public final class LaserDrills {
 		if (target.stop != null) {
 			return target.stop;
 		}
-		Power.Source source = Power.step(rec.power, mark, () -> takeFuel(rec));
+		Power.Source source = Power.step(rec.power, mark, () -> takeFuel(rec) * fx.thriftFactor());
 		if (source == Power.Source.NONE) {
 			return Stop.NO_POWER;
 		}
-		rec.work = Math.min(rec.work + mark.rate() / 20.0, mark.rate() * BANK_SECONDS);
+		double rate = mark.rate() * rig.rateFactor * fx.rateFactor();
+		rec.work = Math.min(rec.work + rate / 20.0, rate * BANK_SECONDS);
+		int cuts = 0;
 		while (target.stop == null && budget[0] > 0 && rec.work >= target.cost) {
-			Stop failed = cut(rec, level, owner, target);
+			Stop failed = cut(rec, level, owner, target, fx, cuts);
 			if (failed != null) {
 				return failed;
 			}
 			rec.work -= target.cost;
 			budget[0]--;
-			beamEffects(rec, level, face, target.pos);
+			// One beam a tick is enough to see, however many blocks a fast rig takes in it.
+			if (cuts++ == 0) {
+				beamEffects(rec, level, face, target.pos);
+			}
 			advance(rec, bore, target.wall);
 			target = target(rec, level, owner, mark, bore, face);
 		}
@@ -387,7 +462,7 @@ public final class LaserDrills {
 					rec.wallCursor = 0;
 					continue;
 				}
-				BlockPos pos = at(rec, face, walls.get(rec.wallCursor));
+				BlockPos pos = at(rec, face, bore, walls.get(rec.wallCursor));
 				Cut.Cell cell = cell(level, owner, pos);
 				BlockState state = cell.loaded() && cell.inWorld() ? level.getBlockState(pos) : Blocks.AIR.defaultBlockState();
 				// A wall block is only taken when it is ore and nothing stands against it: otherwise it is left alone.
@@ -400,7 +475,28 @@ public final class LaserDrills {
 			if (rec.depth >= bore.reach()) {
 				return Target.stopped(Stop.REACH);
 			}
-			BlockPos pos = at(rec, face, bore.cell(rec.depth * bore.slice() + rec.cell));
+			BlockPos pos = at(rec, face, bore, bore.cell(rec.depth * bore.slice() + rec.cell));
+			if (rec.rig().oreOnly()) {
+				// The Siphon passes over everything that is not ore, and over ore it may not take, instead of stopping.
+				if (!level.hasChunkAt(pos)) {
+					return Target.stopped(Stop.UNLOADED);
+				}
+				boolean inWorld = pos.getY() >= level.getMinY() && pos.getY() < level.getMaxY();
+				BlockState here = inWorld ? level.getBlockState(pos) : Blocks.AIR.defaultBlockState();
+				if (!isOre(level, pos, here)) {
+					advance(rec, bore, false);
+					continue;
+				}
+				Cut.Verdict seam = Cut.judge(cell(level, owner, pos), mark);
+				if (seam.stop() == Stop.UNLOADED) {
+					return Target.stopped(Stop.UNLOADED);
+				}
+				if (!seam.cut()) {
+					advance(rec, bore, false);
+					continue;
+				}
+				return new Target(null, pos, here, DrillMark.work(here.getDestroySpeed(level, pos)), false);
+			}
 			Cut.Cell cell = cell(level, owner, pos);
 			Cut.Verdict verdict = Cut.judge(cell, mark);
 			if (verdict.stop() != null) {
@@ -425,13 +521,13 @@ public final class LaserDrills {
 		if (rec.cell >= bore.slice()) {
 			rec.cell = 0;
 			rec.depth++;
-			rec.wallDepth = rec.depth;
+			rec.wallDepth = rec.rig().takesWalls() ? rec.depth : 0;
 			rec.wallCursor = 0;
 		}
 	}
 
-	private static BlockPos at(Rec rec, Direction face, Bore.Offset offset) {
-		int[] p = Bore.place(face.getStepX(), face.getStepZ(), rec.x, rec.y, rec.z, offset);
+	private static BlockPos at(Rec rec, Direction face, Bore bore, Bore.Offset offset) {
+		int[] p = rec.rig().place(face.getStepX(), face.getStepZ(), rec.x, rec.y, rec.z, bore, offset);
 		return new BlockPos(p[0], p[1], p[2]);
 	}
 
@@ -470,30 +566,79 @@ public final class LaserDrills {
 		return VoidOres.at(level, pos) != null || !VoidOres.isSkin(state.getBlock()) && GatherBlocks.isOre(state);
 	}
 
-	/** Takes the block. Ore and, when asked, stone go into the store first; if they do not fit nothing is broken. */
-	private static @Nullable Stop cut(Rec rec, ServerLevel level, ServerPlayer owner, Target target) {
+	/**
+	 * Takes the block. Ore and, when asked, stone go into the store first; if they do not fit nothing is broken. The nodes and
+	 * the rig's own Fortune decide what an ore turns into. The Siphon leaves plain rock where the ore was.
+	 */
+	private static @Nullable Stop cut(Rec rec, ServerLevel level, ServerPlayer owner, Target target, Nodes.Effect fx, int cuts) {
 		BlockPos pos = target.pos;
 		VoidOre voidOre = VoidOres.at(level, pos);
+		boolean ore = voidOre != null || target.wall || isOre(level, pos, target.state);
+		Rig rig = rec.rig();
+		int fortune = fx.silk() ? 0 : fx.fortuneLevel() + rig.innateFortune;
 		List<Hold.Entry> entries = new ArrayList<>();
-		if (voidOre != null || target.wall || isOre(level, pos, target.state) || rec.keepStone) {
-			List<ItemStack> drops = voidOre != null ? VoidOres.drops(voidOre, level.getRandom())
-				: Block.getDrops(target.state, level, pos, null, owner, ItemStack.EMPTY);
+		if (ore || rec.keepStone) {
+			List<ItemStack> drops;
+			if (voidOre != null) {
+				drops = new ArrayList<>(VoidOres.drops(voidOre, level.getRandom()));
+				int times = Nodes.fortuneMultiplier(fortune, level.getRandom().nextDouble());
+				drops.forEach(drop -> drop.setCount(drop.getCount() * times));
+			} else {
+				drops = Block.getDrops(target.state, level, pos, null, owner, tool(level, ore ? fortune : 0, fx.silk()));
+			}
+			boolean twice = ore && level.getRandom().nextDouble() < fx.doublingChance();
 			for (ItemStack drop : drops) {
-				if (!drop.isEmpty()) {
-					entries.add(new Hold.Entry(Stacks.key(drop), drop.getCount(), drop.getMaxStackSize()));
+				if (drop.isEmpty()) {
+					continue;
 				}
+				Item smelted = ore && fx.smelts() ? ToolEnchants.smelted(drop.getItem()) : null;
+				ItemStack out = smelted != null ? new ItemStack(smelted, drop.getCount()) : drop;
+				int count = out.getCount() * (twice ? 2 : 1);
+				entries.add(new Hold.Entry(Stacks.key(out), count, out.getMaxStackSize()));
 			}
 			if (!rec.out.fitsAll(entries)) {
 				return Stop.STORE_FULL;
 			}
 		}
-		level.destroyBlock(pos, false);
+		if (rig.oreOnly()) {
+			level.setBlock(pos, rockFor(level, pos), Block.UPDATE_ALL);
+		} else if (cuts % 4 == 0) {
+			level.destroyBlock(pos, false);
+		} else {
+			level.removeBlock(pos, false);
+		}
 		if (voidOre != null) {
 			VoidOres.forget(level, pos);
 		}
 		rec.out.addAll(entries);
+		if (ore && fx.insight()) {
+			Skills.addXp(owner, Skill.MINING, voidOre != null ? voidOre.xp : 6 + 6 * VoidOres.tierOf(target.state));
+		}
 		STORE.markDirty();
 		return null;
+	}
+
+	/** The pick the rig's beam stands in for when the loot tables ask: Fortune or Silk Touch as the nodes say. */
+	private static ItemStack tool(ServerLevel level, int fortune, boolean silk) {
+		ItemStack pick = new ItemStack(Items.NETHERITE_PICKAXE);
+		var enchantments = level.registryAccess().lookupOrThrow(Registries.ENCHANTMENT);
+		if (silk) {
+			pick.enchant(enchantments.getOrThrow(Enchantments.SILK_TOUCH), 1);
+		} else if (fortune > 0) {
+			pick.enchant(enchantments.getOrThrow(Enchantments.FORTUNE), fortune);
+		}
+		return pick;
+	}
+
+	/** What the Siphon leaves in place of an ore: the rock that ore sits in at that depth and in that world. */
+	private static BlockState rockFor(ServerLevel level, BlockPos pos) {
+		if (level.dimension() == Level.NETHER) {
+			return Blocks.NETHERRACK.defaultBlockState();
+		}
+		if (level.dimension() == Level.END) {
+			return Blocks.END_STONE.defaultBlockState();
+		}
+		return (pos.getY() < 0 ? Blocks.DEEPSLATE : Blocks.STONE).defaultBlockState();
 	}
 
 	/** Burns one item of fuel from the first slot that has any, and says how many ticks it lasts. */

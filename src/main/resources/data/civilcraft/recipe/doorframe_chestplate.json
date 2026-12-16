@@ -4,13 +4,12 @@
   "pattern": [
     "ABA",
     "AAA",
-    "ACD"
+    "AAC"
   ],
   "key": {
     "A": "civilcraft:pure_hingeiron",
     "B": "civilcraft:pure_knobbrass",
-    "C": "civilcraft:doorman_latch",
-    "D": "civilcraft:pure_thresholdstone"
+    "C": "civilcraft:pure_thresholdstone"
   },
   "result": {
     "id": "civilcraft:doorframe_chestplate",

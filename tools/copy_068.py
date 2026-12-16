@@ -21,7 +21,7 @@ c.ground('silver_floor', 'tile', 0xD6E0EA, accent=0xA4B4C6, second=0xF4F8FC)
 c.ore('reflectite', 0xC8DCF0, 'flake', 'flakes', 'plate', host='still_slate')
 c.ore('meniscus', 0x8ED4F0, 'ring', 'curl', 'disc', host='hung_brick')
 c.ore('stillsilver', 0xEEF2F8, 'cube', 'block', 'ingot', host='still_slate')
-c.ore('underlight', 0xFFE79A, 'eye', 'beads', 'gem', host='deepslate')
+c.ore('underlight', 0xFFE79A, 'eye', 'beads', 'gem')
 def _hand():
     """A raised open hand, palm out, the way you wave to somebody a long way off."""
     g = [['.'] * 16 for _ in range(15)]

@@ -4,13 +4,12 @@
   "pattern": [
     "ABA",
     "AAA",
-    "ACD"
+    "AAC"
   ],
   "key": {
     "A": "civilcraft:pure_candystone",
     "B": "civilcraft:pure_bulbglass",
-    "C": "civilcraft:ringmasters_button",
-    "D": "civilcraft:pure_ticket_tin"
+    "C": "civilcraft:pure_ticket_tin"
   },
   "result": {
     "id": "civilcraft:footlight_chestplate",

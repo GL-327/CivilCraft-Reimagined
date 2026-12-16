@@ -62,7 +62,7 @@ class ModEnchantsTest {
 		for (Origin origin : List.of(Origin.TABLE, Origin.TRADE, Origin.FISHING, Origin.BOOK)) {
 			assertTrue(Enchants.from(origin).size() >= 6, origin.name());
 		}
-		assertEquals(18, Enchants.custom().size());
+		assertEquals(19, Enchants.custom().size());
 	}
 
 	@Test

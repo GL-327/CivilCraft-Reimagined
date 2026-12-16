@@ -4,12 +4,11 @@
   "pattern": [
     "AAA",
     "ABA",
-    "ACA"
+    "ABA"
   ],
   "key": {
     "A": "civilcraft:pure_lodestar",
-    "B": "civilcraft:pure_blacksand_iron",
-    "C": "civilcraft:pure_polarite"
+    "B": "civilcraft:pure_blacksand_iron"
   },
   "result": {
     "id": "civilcraft:driftplate_leggings",

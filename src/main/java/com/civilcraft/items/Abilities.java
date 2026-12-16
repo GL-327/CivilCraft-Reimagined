@@ -117,7 +117,7 @@ public final class Abilities {
 			if (item == null) {
 				item = VanillaGear.of(stack);
 			}
-			if (item == null || item.kind().slot() != slot) {
+			if (item == null || !worksIn(item, slot)) {
 				continue;
 			}
 			String held = Gate.why(player, stack);
@@ -162,6 +162,12 @@ public final class Abilities {
 		cooldownFactor = factor;
 	}
 
+	/** The cooldown a cast starts with: the ability's own, times the skill factor and the player's pet, less the copy fragments taken in. */
+	public static int castTicks(ServerPlayer player, CustomItem item, Ability ability) {
+		int ticks = CooldownMath.cast(ability.cooldownTicks(), cooldownFactor.applyAsDouble(player, item) * PetPerks.cooldownFactor(player));
+		return CooldownMath.withFragments(ticks, com.civilcraft.world.copies.Fragments.spent(player));
+	}
+
 	/** Shortens a running cooldown to at most {@code seconds}, for abilities that recover faster in the right hands. Call it after the cast. */
 	public static void capCooldown(ServerPlayer player, ItemStack stack, CustomItem item, Ability ability, double seconds) {
 		Map<String, Long> cooldowns = COOLDOWNS.get(player.getUUID());
@@ -176,7 +182,7 @@ public final class Abilities {
 	private static InteractionResult rightClick(ServerPlayer player, AbilityContext context) {
 		ItemStack held = player.getMainHandItem();
 		CustomItem item = CustomItems.of(held);
-		if (item == null || item.kind().slot() != EquipmentSlot.MAINHAND) {
+		if (item == null || !worksIn(item, EquipmentSlot.MAINHAND)) {
 			return InteractionResult.PASS;
 		}
 		Trigger trigger = player.isShiftKeyDown() && has(item, held, Trigger.SNEAK_RIGHT_CLICK) ? Trigger.SNEAK_RIGHT_CLICK : Trigger.RIGHT_CLICK;
@@ -185,6 +191,11 @@ public final class Abilities {
 		}
 		// Even a failed use is consumed, so the base item's own right-click behaviour never runs.
 		return fire(player, trigger, context) ? InteractionResult.SUCCESS_SERVER : InteractionResult.CONSUME;
+	}
+
+	/** Pets belong to no slot, but a click on one in the hand has to reach its ability or it could never be added to the pet menu. */
+	private static boolean worksIn(CustomItem item, EquipmentSlot slot) {
+		return item.kind().slot() == slot || item.kind() == ItemKind.PET && slot == EquipmentSlot.MAINHAND;
 	}
 
 	private static boolean has(CustomItem item, ItemStack stack, Trigger trigger) {
@@ -238,11 +249,13 @@ public final class Abilities {
 				listener.accept(use);
 			}
 		}
-		if (!tester && ability.mana() > 0 && Mana.spend(player, manaCost(player, ability))) {
+		if (!tester && ability.mana() > 0 && com.civilcraft.items.enchant.Upkeep.freeCast(player, use.stack())) {
+			ActionBar.flash(player, Txt.of("&bUnbreaking &7held the emitter: no mana (" + ability.name() + ")"), FEEDBACK_TICKS);
+		} else if (!tester && ability.mana() > 0 && Mana.spend(player, manaCost(player, ability))) {
 			ActionBar.flash(player, Txt.of("&b-" + Txt.num(manaCost(player, ability)) + " Mana &7(" + ability.name() + ")"), FEEDBACK_TICKS);
 		}
 		if (!tester && ability.cooldownTicks() > 0) {
-			int ticks = (int) Math.round(ability.cooldownTicks() * cooldownFactor.applyAsDouble(player, use.item()));
+			int ticks = castTicks(player, use.item(), ability);
 			COOLDOWNS.computeIfAbsent(player.getUUID(), id -> new HashMap<>()).put(key(use.item(), ability), Tasks.tick() + ticks);
 			// Shows the sweep on the item in the hotbar; the real cooldown is the one above.
 			player.getCooldowns().addCooldown(use.stack(), ticks);

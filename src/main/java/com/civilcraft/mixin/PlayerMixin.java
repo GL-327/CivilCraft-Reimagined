@@ -27,6 +27,14 @@ abstract class PlayerMixin {
 		}
 	}
 
+	/** Mending gives back health and mana from experience taken in. */
+	@Inject(method = "giveExperiencePoints", at = @At("HEAD"))
+	private void civilcraft$mend(int points, CallbackInfo ci) {
+		if ((Object) this instanceof net.minecraft.server.level.ServerPlayer player) {
+			com.civilcraft.items.enchant.Upkeep.experience(player, points);
+		}
+	}
+
 	@Inject(method = "attack", at = @At("HEAD"))
 	private void civilcraft$beginSwing(Entity target, CallbackInfo ci, @Share("swing") LocalRef<Damage.Swing> previous) {
 		Player self = (Player) (Object) this;

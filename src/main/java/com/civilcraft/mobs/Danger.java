@@ -60,7 +60,8 @@ public final class Danger {
 	}
 
 	/** Distance in blocks and fidelity percent at each knot; fidelity is linear between them and stays at the last value beyond. */
-	private static final double[][] FIDELITY = {{0, 100}, {400, 96}, {1_500, 88}, {3_000, 74}, {6_000, 52}, {12_000, 31}};
+	private static final double[][] FIDELITY = {{0, 100}, {400, 96}, {1_500, 88}, {3_000, 74}, {6_000, 52}, {12_000, 43}, {25_000, 30},
+		{40_000, 18}, {60_000, 8}};
 
 	/** How close to the original this ground is, in percent: 100 at the tunnel site, falling with distance. */
 	public static int fidelity(double distance) {

@@ -526,6 +526,8 @@ public final class Mobs {
 			}
 		}
 		trackMotes(mob, profile);
+		// A saved scale is read after the box was made, so a reloaded big or small mob would keep a box of the wrong size on the server.
+		mob.refreshDimensions();
 		MobLook.dress(mob, type);
 	}
 

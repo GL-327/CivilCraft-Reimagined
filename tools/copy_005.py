@@ -14,7 +14,7 @@ c.ground('flatcloud', 'paper', 0xF6F6F2)
 c.ore('stepstone', 0xB8A27A, 'cube', 'block', 'plate', host='riserstone')
 c.ore('plumbite', 0x6A7080, 'bar', 'lump', 'ingot')
 c.ore('cubic_tin', 0xD0D4D8, 'bead', 'twins', 'cube')
-c.ore('level_salt', 0xF2EEE2, 'flake', 'flakes', 'disc', host='deepslate')
+c.ore('level_salt', 0xF2EEE2, 'flake', 'flakes', 'disc')
 c.icon('plumb_weight', 0xE0B040, ['', '.......kk', '.......kk', '.......kk', '.......kk', '.....rrrrrr', '.....221123', '....21111233', '....21112233', '.....211233',
                                   '.....212234', '......2234', '......2344', '.......34', '.......4'], k=0x5A5048, r=0x6A7080)
 c.food('square_meal', 'tablet', 0xC89A5A, a=0x8A4A2A, b=0xE8D8A0)

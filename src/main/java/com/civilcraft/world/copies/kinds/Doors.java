@@ -146,7 +146,7 @@ public final class Doors extends Copy {
 	private void through(ServerPlayer player) {
 		ServerLevel level = player.level();
 		CopySites sites = CopyWorlds.sites(this);
-		CopySites.Placed boss = sites.bossPlace();
+		CopySites.Placed boss = sites.nearestBossPlace(player.getX(), player.getZ());
 		if (boss != null && Math.hypot(boss.middleX() - player.getX(), boss.middleZ() - player.getZ()) < Math.max(boss.width(), boss.depth()) / 2.0 + 24) {
 			return;
 		}
@@ -154,7 +154,7 @@ public final class Doors extends Copy {
 			double angle = player.getRandom().nextDouble() * Math.PI * 2, far = NEAREST + player.getRandom().nextDouble() * (FURTHEST - NEAREST);
 			int x = (int) (player.getX() + Math.cos(angle) * far), z = (int) (player.getZ() + Math.sin(angle) * far);
 			List<CopySites.Placed> near = sites.near(x, z, 150);
-			BlockPos spot = Landing.near(level, x, z, 10, pos -> clear(near, boss, pos));
+			BlockPos spot = Landing.near(level, x, z, 10, pos -> clear(near, sites.bossPlaces(), pos));
 			if (spot == null) {
 				continue;
 			}
@@ -173,13 +173,13 @@ public final class Doors extends Copy {
 		Txt.actionBar(player, "&7The door opens on a wall. Try another.");
 	}
 
-	private static boolean clear(List<CopySites.Placed> near, CopySites.Placed boss, BlockPos pos) {
+	private static boolean clear(List<CopySites.Placed> near, List<CopySites.Placed> bosses, BlockPos pos) {
 		for (CopySites.Placed placed : near) {
 			if (pos.getX() >= placed.x() - 4 && pos.getX() < placed.x() + placed.width() + 4 && pos.getZ() >= placed.z() - 4 && pos.getZ() < placed.z() + placed.depth() + 4) {
 				return false;
 			}
 		}
-		return boss == null || Math.hypot(boss.middleX() - pos.getX(), boss.middleZ() - pos.getZ()) > 110;
+		return bosses.stream().allMatch(boss -> Math.hypot(boss.middleX() - pos.getX(), boss.middleZ() - pos.getZ()) > 110);
 	}
 
 	/** How far the tunnel is and which way, as the person is facing. */

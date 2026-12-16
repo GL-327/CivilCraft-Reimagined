@@ -120,7 +120,8 @@ public final class Notice {
 		}
 		CopySites sites = CopyWorlds.sites(copy);
 		BlockPos at = player.blockPosition();
-		return sites.arrival().closerThan(at, BESIDE_TUNNEL) || sites.bossPlace() != null && CopyState.world(copy).downRepaired && sites.bossPlace().zone("tunnel").closerThan(at, 20);
+		return sites.arrival().closerThan(at, BESIDE_TUNNEL)
+			|| CopyState.world(copy).downRepaired && sites.bossPlaces().stream().anyMatch(place -> place.zone("tunnel").closerThan(at, 20));
 	}
 
 	private static void react(ServerPlayer player, ServerLevel level, Copy copy, Mark mark) {

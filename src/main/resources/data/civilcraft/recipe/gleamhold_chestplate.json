@@ -4,13 +4,12 @@
   "pattern": [
     "ABA",
     "AAA",
-    "ACD"
+    "AAC"
   ],
   "key": {
     "A": "civilcraft:pure_nullium",
     "B": "civilcraft:pure_lastlight",
-    "C": "civilcraft:stray_button",
-    "D": "civilcraft:pure_remnant"
+    "C": "civilcraft:pure_remnant"
   },
   "result": {
     "id": "civilcraft:gleamhold_chestplate",

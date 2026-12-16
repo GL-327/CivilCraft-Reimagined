@@ -4,13 +4,12 @@
   "pattern": [
     "ABA",
     "AAA",
-    "ACD"
+    "AAC"
   ],
   "key": {
     "A": "civilcraft:pure_noisestone",
     "B": "civilcraft:pure_bandwidth",
-    "C": "civilcraft:carrier_tone",
-    "D": "civilcraft:pure_phosphor"
+    "C": "civilcraft:pure_phosphor"
   },
   "result": {
     "id": "civilcraft:scanline_chestplate",

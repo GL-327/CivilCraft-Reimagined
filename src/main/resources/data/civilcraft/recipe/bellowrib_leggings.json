@@ -4,12 +4,11 @@
   "pattern": [
     "AAA",
     "ABA",
-    "ACA"
+    "ABA"
   ],
   "key": {
     "A": "civilcraft:pure_bellowstone",
-    "B": "civilcraft:pure_pleurite",
-    "C": "civilcraft:pure_rosemarrow"
+    "B": "civilcraft:pure_pleurite"
   },
   "result": {
     "id": "civilcraft:bellowrib_leggings",

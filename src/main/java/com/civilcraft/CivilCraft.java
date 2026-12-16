@@ -71,6 +71,7 @@ public class CivilCraft implements ModInitializer {
 		BossFight.init();
 		BarrowBrute.init();
 		CustomItems.init();
+		com.civilcraft.world.loot.StructureLoot.init();
 		com.civilcraft.research.Research.init();
 		com.civilcraft.items.enchant.CustomEnchantsMenu.init();
 		Protection.init();

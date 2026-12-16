@@ -188,13 +188,27 @@ public final class Rifts {
 		return null;
 	}
 
+	/** Where each copy's way in is, read once: the sites are fixed for a copy. */
+	private static final java.util.Map<String, BlockPos> ARRIVALS = new java.util.concurrent.ConcurrentHashMap<>();
+
+	/** The fidelity shown in a copy {@code distance} blocks from its way in: its own, scaled down the way home's falls. */
+	static int copyReading(int fidelity, double distance) {
+		return (int) Math.round(fidelity * Danger.fidelity(distance) / 100.0);
+	}
+
 	private static Component fidelityLine(ServerPlayer player) {
-		// In a copy the line says which one and how true it is: fidelity there goes by depth, not by distance.
+		// In a copy the line says which one and how true it is: the copy's own fidelity at its way in, falling the further one
+		// walks from there as it does at home. Only the reading falls; the copy's ground, ores and creatures keep to its depth.
 		int copy = Tunnel.copyNumber(player.level());
 		if (copy > 0) {
 			com.civilcraft.world.copies.Copy here = com.civilcraft.world.copies.Copies.of(player.level());
 			String noticed = com.civilcraft.world.copies.Notice.word(player);
-			return Txt.of(here.uncounted() ? "&dCopy 103.5 &8no readings" : "&bCopy " + here.number + " &f" + here.fidelity + "%" + (noticed.isEmpty() ? "" : " &8| " + noticed));
+			if (here.uncounted()) {
+				return Txt.of("&dCopy 103.5 &8no readings");
+			}
+			BlockPos way = ARRIVALS.computeIfAbsent(here.number, number -> com.civilcraft.world.copies.CopyWorlds.sites(here).arrival());
+			double out = Math.sqrt(Math.pow(player.getX() - way.getX(), 2) + Math.pow(player.getZ() - way.getZ(), 2));
+			return Txt.of("&bCopy " + here.number + " &f" + copyReading(here.fidelity, out) + "%" + (noticed.isEmpty() ? "" : " &8| " + noticed));
 		}
 		// The rings are drawn round the Capitol. The End was never poured, so it has no place among them.
 		if (player.level().dimension() == net.minecraft.world.level.Level.END) {

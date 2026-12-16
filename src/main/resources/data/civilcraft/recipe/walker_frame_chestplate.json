@@ -4,13 +4,12 @@
   "pattern": [
     "ABA",
     "AAA",
-    "ACD"
+    "AAC"
   ],
   "key": {
     "A": "civilcraft:pure_walkersteel",
     "B": "civilcraft:pure_oxblood",
-    "C": "civilcraft:walker_lamp",
-    "D": "civilcraft:pure_boltcore"
+    "C": "civilcraft:pure_boltcore"
   },
   "result": {
     "id": "civilcraft:walker_frame_chestplate",

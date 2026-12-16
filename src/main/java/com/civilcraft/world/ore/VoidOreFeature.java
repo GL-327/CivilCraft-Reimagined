@@ -56,6 +56,9 @@ public record VoidOreFeature() implements Feature {
 		return placed;
 	}
 
+	/** The ores read the server world as never falling below this, so the rarest stay in the copies however far out one goes. */
+	static final double SERVER_FLOOR = 31;
+
 	/** Fidelity for a chunk, or -1 where the ores do not generate at all (the Heaven copy and any world that is not the overworld or a copy). */
 	private static double fidelity(ServerLevel level, ChunkPos chunk) {
 		int copy = Tunnel.copyNumber(level);
@@ -63,7 +66,7 @@ public record VoidOreFeature() implements Feature {
 			// Every copy past this one has ores of its own.
 			return -1;
 		}
-		return level.dimension() == Level.OVERWORLD ? MainDrift.field(level).at(chunk.getMiddleBlockX(), chunk.getMiddleBlockZ()) : -1;
+		return level.dimension() == Level.OVERWORLD ? Math.max(SERVER_FLOOR, MainDrift.field(level).at(chunk.getMiddleBlockX(), chunk.getMiddleBlockZ())) : -1;
 	}
 
 	/** A short random walk that turns plain rock into ore. Returns whether anything was placed. */

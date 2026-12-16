@@ -107,12 +107,23 @@ public final class Trips {
 
 	/** Puts somebody at a copy's way in, open to them or not. The copy is opened and its ground made without holding the server up. */
 	public static void enter(ServerPlayer player, Copy copy) {
+		enter(player, copy, true);
+	}
+
+	/** Puts somebody who died in a copy back at its way in. Where they left the server world from is kept, so home still means the same place. */
+	static void restart(ServerPlayer player, Copy copy) {
+		enter(player, copy, false);
+	}
+
+	private static void enter(ServerPlayer player, Copy copy, boolean noteHome) {
 		UUID id = player.getUUID();
 		if (!ARRIVING.add(id)) {
 			Txt.actionBar(player, "&7You are already on your way.");
 			return;
 		}
-		leaveFrom(player);
+		if (noteHome) {
+			leaveFrom(player);
+		}
 		ServerLevel from = player.level();
 		if (!CopyWorlds.isOpen(copy)) {
 			Txt.actionBar(player, "&7The way there is being found.");

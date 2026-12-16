@@ -99,6 +99,38 @@ class CraftingTest {
 		assertEquals(32, grid[0].getCount());
 	}
 
+	@Test
+	void fullSetsIsTheLeastOfWhatEachSlotHolds() {
+		assertEquals(2, Recipe.fullSets(new int[] {64, 64, 64, 64, 96}, new int[] {32, 32, 32, 32, 32}));
+		assertEquals(3, Recipe.fullSets(new int[] {9, 7, 100}, new int[] {3, 1, 0}));
+		assertEquals(0, Recipe.fullSets(new int[] {31, 64}, new int[] {32, 1}));
+		assertEquals(0, Recipe.fullSets(new int[] {5, 5}, new int[] {0, 0}));
+	}
+
+	@Test
+	void shiftClickLoopCraftsOncePerFullSet() {
+		// What the vanilla shift click does: keep taking the result while the grid still holds a full set. Each take pays
+		// 1 from every slot at once and the rest of what the slot owes afterwards.
+		int[] have = {70, 20, 9, 0};
+		int[] need = {5, 2, 3, 0};
+		int expected = Recipe.fullSets(have, need);
+		assertEquals(3, expected);
+		int crafts = 0;
+		while (Recipe.fullSets(have, need) > 0) {
+			for (int slot = 0; slot < have.length; slot++) {
+				if (need[slot] > 0) {
+					have[slot] -= 1;
+					have[slot] -= need[slot] - 1;
+				}
+			}
+			crafts++;
+		}
+		assertEquals(expected, crafts);
+		assertEquals(55, have[0]);
+		assertEquals(14, have[1]);
+		assertEquals(0, have[2]);
+	}
+
 	private static ItemStack[] laid(String rows, ItemStack... byLetter) {
 		ItemStack[] grid = new ItemStack[9];
 		Arrays.fill(grid, ItemStack.EMPTY);

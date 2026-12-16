@@ -4,12 +4,11 @@
   "pattern": [
     "AAA",
     "ABA",
-    "ACA"
+    "A A"
   ],
   "key": {
     "A": "civilcraft:pure_hailstone",
-    "B": "civilcraft:pure_heatglass",
-    "C": "civilcraft:pure_leaf_copper"
+    "B": "civilcraft:pure_heatglass"
   },
   "result": {
     "id": "civilcraft:four_quarters_leggings",

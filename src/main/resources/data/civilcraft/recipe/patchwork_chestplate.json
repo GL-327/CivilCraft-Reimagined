@@ -4,13 +4,12 @@
   "pattern": [
     "ABA",
     "AAA",
-    "ACD"
+    "AAC"
   ],
   "key": {
     "A": "civilcraft:pure_threadiron",
     "B": "civilcraft:pure_patchstone",
-    "C": "civilcraft:pattern_piece",
-    "D": "civilcraft:pure_needlelight"
+    "C": "civilcraft:pure_needlelight"
   },
   "result": {
     "id": "civilcraft:patchwork_chestplate",

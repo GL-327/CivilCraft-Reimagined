@@ -111,7 +111,7 @@ public final class ModEnchants {
 		add(out, Stat.HEALTH, levels, "vigor");
 		add(out, Stat.CRIT_DAMAGE, levels, "honed");
 		add(out, Stat.CRIT_CHANCE, levels, "sure_hand");
-		add(out, Stat.MINING_SPEED, levels, "quarryman");
+		add(out, Stat.MINING_FORTUNE, levels, "quarryman");
 		add(out, Stat.MAGIC_FIND, levels, "rummage");
 		add(out, Stat.INTELLIGENCE, levels, "scholars_mark");
 		add(out, Stat.STRENGTH, levels, "heft");

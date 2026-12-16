@@ -107,8 +107,9 @@ public final class Gates {
 			ServerLevel level = CopyWorlds.level(copy);
 			CopySites sites = CopyWorlds.sites(copy);
 			show(level, new Gate(Kind.ARRIVAL, copy, null), sites.arrival());
-			if (sites.bossPlace() != null) {
-				show(level, new Gate(Kind.DOWN, copy, null), sites.bossPlace().zone("tunnel"));
+			// Every one of the boss's places has the way down in it. The first is keyed as it always was.
+			for (CopySites.Placed place : sites.bossPlaces()) {
+				show(level, new Gate(Kind.DOWN, copy, place.key().equals("boss") ? null : place.key()), place.zone("tunnel"));
 			}
 		}
 	}
@@ -133,8 +134,12 @@ public final class Gates {
 		}
 	}
 
-	/** Draws a tunnel again after it has changed. */
+	/** Draws a tunnel again after it has changed. A way down is drawn again in every place that has it. */
 	static void redraw(Gate gate) {
+		if (gate.kind() == Kind.DOWN) {
+			SCENES.keySet().stream().filter(each -> each.kind() == Kind.DOWN && each.copy() == gate.copy()).toList().forEach(each -> SCENES.remove(each).stop());
+			return;
+		}
 		Scene scene = SCENES.remove(gate);
 		if (scene != null) {
 			scene.stop();
@@ -291,9 +296,10 @@ public final class Gates {
 			if (copy != null && CopyWorlds.isOpen(copy)) {
 				BlockPos arrival = CopyWorlds.sites(copy).arrival();
 				pins.add(new Pin(arrival.getX(), arrival.getZ(), true));
-				CopySites.Placed boss = CopyWorlds.sites(copy).bossPlace();
-				if (boss != null && Research.unlocked(player, KNOWS_HOW)) {
-					pins.add(new Pin(boss.middleX(), boss.middleZ(), CopyState.world(copy).downRepaired));
+				if (Research.unlocked(player, KNOWS_HOW)) {
+					for (CopySites.Placed boss : CopyWorlds.sites(copy).bossPlaces()) {
+						pins.add(new Pin(boss.middleX(), boss.middleZ(), CopyState.world(copy).downRepaired));
+					}
 				}
 			}
 			return pins;

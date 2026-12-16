@@ -96,6 +96,7 @@ public final class AllCopies {
 		research();
 		market();
 		Transit.register();
+		Fragments.register();
 	}
 
 	/** The branch that is paid in what the copies hold: first how to mend a tunnel, then what can be made from every three of them. */
@@ -144,8 +145,10 @@ public final class AllCopies {
 		Notice.init();
 		Packs.init();
 		FallenPacks.init();
+		CopyStorage.init();
 		Runs.init();
 		CopiesCommand.init();
+		Fragments.init();
 		drops();
 		UseBlockCallback.EVENT.register((player, level, hand, hit) -> {
 			String id = CustomItems.idOf(player.getItemInHand(hand));

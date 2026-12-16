@@ -1,6 +1,7 @@
 package com.civilcraft.items;
 
 import com.civilcraft.CivilCraft;
+import com.civilcraft.items.enchant.EnchantBooks;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
@@ -176,7 +177,7 @@ public final class RecipeLookup {
 
 	/** Looks up both crafting recipes and "used in" recipes for a live stack (vanilla or CivilCraft custom). */
 	public static @Nullable Result inspect(ServerLevel level, ItemStack stack) {
-		String id = CustomItems.idOf(stack);
+		String id = CustomItems.recipeId(stack);
 		if (id == null) {
 			return null;
 		}
@@ -220,7 +221,7 @@ public final class RecipeLookup {
 		}
 		String clean = input.strip();
 		String canonical = CustomItems.canonical(clean);
-		if (CustomItems.find(canonical) != null) {
+		if (CustomItems.find(canonical) != null || EnchantBooks.isKey(canonical) && EnchantBooks.parse(canonical) != null) {
 			return canonical;
 		}
 		String lower = clean.toLowerCase(Locale.ROOT).replace(' ', '_');

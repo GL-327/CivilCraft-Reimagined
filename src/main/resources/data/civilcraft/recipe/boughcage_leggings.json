@@ -4,12 +4,11 @@
   "pattern": [
     "AAA",
     "ABA",
-    "ACA"
+    "ABA"
   ],
   "key": {
     "A": "civilcraft:pure_ossite",
-    "B": "civilcraft:pure_marrowstone",
-    "C": "civilcraft:pure_ivorine"
+    "B": "civilcraft:pure_marrowstone"
   },
   "result": {
     "id": "civilcraft:boughcage_leggings",

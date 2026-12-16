@@ -62,7 +62,7 @@ class CustomEnchantAndVanillaStyleTest {
 	void allCustomEnchantsRegisterOntoSlashEnchantCommand() {
 		CommandDispatcher<CommandSourceStack> dispatcher = new CommandDispatcher<>();
 		// Access through reflection-free package helper? CustomEnchantSupport is in enchant subpackage, test via parse tree check:
-		assertEquals(18, Enchants.custom().size());
+		assertEquals(19, Enchants.custom().size());
 		for (Enchant enchant : Enchants.custom()) {
 			assertTrue(enchant.custom());
 			assertTrue(enchant.max() >= 1);

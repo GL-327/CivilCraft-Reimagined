@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "civilcraft:drill_node_fortune_1",
+    "civilcraft:enchanted_diamond",
+    "civilcraft:pure_kerrite"
+  ],
+  "result": {
+    "id": "civilcraft:drill_node_fortune_2",
+    "count": 1
+  },
+  "show_notification": false
+}

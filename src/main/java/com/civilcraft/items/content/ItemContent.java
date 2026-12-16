@@ -27,6 +27,7 @@ public final class ItemContent {
 		SignatureGear.register();
 		Hpebm.register();
 		VoidOreGear.register();
+		DrillGear.register();
 		ChaseGear.register();
 		MakeshiftGear.register();
 		HandmadeGear.register();
@@ -68,6 +69,7 @@ public final class ItemContent {
 		TideGear.register();
 		SunGear.register();
 		MaterialGear.register();
+		EnchantBookRecipes.register();
 		Recipes.shapeGear();
 	}
 }

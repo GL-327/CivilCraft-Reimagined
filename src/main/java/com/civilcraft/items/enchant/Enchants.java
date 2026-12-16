@@ -43,6 +43,7 @@ public final class Enchants {
 		custom("aegis_pulse", "Aegis Pulse", 3, kinds(ItemKind.HELMET), p(8_000, 24_000), "every 20 s gain a shell absorbing {}% max HP", new double[] {4,6,8}, null);
 		custom("grudgekeeper", "Grudgekeeper", 3, kinds(ItemKind.CHESTPLATE), p(6_000, 18_000), "+{}% damage per hit taken in the last 5 s, up to 5 stacks", new double[] {2,3,4}, null, "brambleguard");
 		custom("smelters_touch", "Smelter's Touch", 1, kinds(ItemKind.PICKAXE), p(20_000), "ores drop their smelted form; fortune still applies", new double[] {1}, null, "silk_touch");
+		custom("tether", "Tether", 1, both(both(MELEE, BOW), DIGGERS), p(15_000), "what you break or slay is drawn straight into your pack, and only what does not fit falls", new double[] {1}, null);
 		custom("bumper_crop", "Bumper Crop", 5, kinds(ItemKind.HOE), p(3_000, 9_000, 27_000), "{}% chance a mature crop drops double", new double[] {1,2,3,4,5}, null);
 		custom("treasure_lure", "Treasure Lure", 3, ROD, p(6_000, 18_000), "+{} points treasure chance; sea and lava creature drops +{2}%", new double[] {1,2,3}, new double[] {5,10,15});
 
@@ -100,8 +101,8 @@ public final class Enchants {
 			new double[] {4,8,12}, new double[] {5,10,15}, "looting");
 		mod("rootdeep", "Rootdeep", 5, EnumSet.of(ItemKind.HOE, ItemKind.TOOL_AXE), Origin.TABLE, NONE,
 			"+{} Farming Fortune on a hoe or Foraging Fortune on an axe", new double[] {8,16,24,32,40}, null, "fortune");
-		mod("quarryman", "Quarryman", 5, EnumSet.of(ItemKind.PICKAXE, ItemKind.SHOVEL), Origin.TABLE, NONE, "+{} Mining Speed",
-			new double[] {10,20,30,40,50}, null, "efficiency");
+		mod("quarryman", "Quarryman", 5, EnumSet.of(ItemKind.PICKAXE, ItemKind.SHOVEL), Origin.TABLE, NONE, "+{} Mining Fortune, so ore and stone pay out more",
+			new double[] {10,20,30,40,50}, null);
 		mod("bulwark", "Bulwark", 4, ARMOR, Origin.TABLE, NONE, "+{} Defense", new double[] {5,10,15,20}, null,
 			"protection", "fire_protection", "blast_protection", "projectile_protection");
 		mod("fleetfoot", "Fleetfoot", 3, kinds(ItemKind.BOOTS), Origin.TABLE, NONE, "+{} Speed", new double[] {4,8,12}, null, "wayfarer");
@@ -212,6 +213,7 @@ public final class Enchants {
 		BowEnchants.init();
 		ArmorEnchants.init();
 		ToolEnchants.init();
+		Tether.init();
 		ModEnchants.init();
 		CustomEnchantSupport.init();
 		EnchantingLectern.init();

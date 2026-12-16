@@ -105,6 +105,22 @@ public final class EnchantBooks {
 
 	/** Loot ids such as {@code enchant_book:leeching:3}; null for any other id or a level the enchant does not have. */
 	public static @Nullable ItemStack resolve(String id) {
+		Contents book = parse(id);
+		return book == null ? null : of(book.id(), book.level());
+	}
+
+	/** The id loot and recipes use for one book. */
+	public static String key(String enchant, int level) {
+		return ID + ":" + enchant + ":" + level;
+	}
+
+	/** True for anything that is written like a book id, whether or not it names a real enchant. */
+	public static boolean isKey(String id) {
+		return id.startsWith(ID + ":");
+	}
+
+	/** What a book id names, or null when it is not one or the enchant does not have that level. */
+	public static @Nullable Contents parse(String id) {
 		String[] parts = id.split(":");
 		if (parts.length != 3 || !parts[0].equals(ID)) {
 			return null;
@@ -112,10 +128,16 @@ public final class EnchantBooks {
 		Enchant enchant = Enchants.get(parts[1]);
 		try {
 			int level = Integer.parseInt(parts[2]);
-			return enchant == null || level < 1 || level > enchant.max() ? null : of(enchant.id(), level);
+			return enchant == null || level < 1 || level > enchant.max() ? null : new Contents(enchant.id(), level);
 		} catch (NumberFormatException e) {
 			return null;
 		}
+	}
+
+	/** "Ember Edge III Book". */
+	public static String title(String key) {
+		Contents book = parse(key);
+		return book == null ? "Enchanted Book" : Enchants.label(book.id(), book.level()) + " Book";
 	}
 
 	/** The rarity colour of a book's level: I and II uncommon, III rare, IV epic, V legendary. */

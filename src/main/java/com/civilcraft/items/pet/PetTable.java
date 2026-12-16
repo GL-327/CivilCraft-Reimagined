@@ -28,7 +28,7 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
 import org.jspecify.annotations.Nullable;
 
-/** The 12 pets of the catalog: stats at levels 1, 25, 50 and 100, perks at 25, 50 and 100. */
+/** The pets of the catalog, the first 12 found in the world and the rest made at the altar: stats at levels 1, 25, 50 and 100, perks at 25, 50 and 100. */
 public final class PetTable {
 	private static final List<Pet> ALL = new ArrayList<>();
 
@@ -81,6 +81,7 @@ public final class PetTable {
 			new StatRow[] {row(HEALTH, 1, 10, 20, 40), row(DEFENSE, 1, 8, 15, 30)},
 			perks("Steady", "Your caravan's carts take 10% less ambush damage.", "Packbeast", "+1 Trade Goods capacity per cart.", "Old Roads", "+5% caravan payout."),
 			Source.EVENT, "40 hunt tokens, or a settlement reaching tier 4 (one per settlement)");
+		ALL.addAll(PetKennel.pets());
 	}
 
 	private PetTable() {

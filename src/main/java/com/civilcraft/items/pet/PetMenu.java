@@ -62,6 +62,10 @@ final class PetMenu extends PagedMenu<Integer> {
 	@Override
 	protected void draw() {
 		super.draw();
+		set(2, Icon.of(Items.LEAD).name("&aAdd pets from your pack").lore("&7Every pet item you carry", "&7joins your pets here."), () -> {
+			Pets.addFromPack(player);
+			refresh();
+		});
 		set(4, Icon.of(Items.PAPER).name("&6Pets").lore("&eClick: call out or send home", "&eShift-click: take back as an item",
 			"&7Pets gain XP from your skills.", "&7Right-click a pet item to add it here."));
 	}

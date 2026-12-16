@@ -2,6 +2,7 @@ package com.civilcraft.gather;
 
 import com.civilcraft.CivilCraft;
 import com.civilcraft.core.Ids;
+import com.civilcraft.items.enchant.Tether;
 import com.civilcraft.stats.PlayerStats;
 import com.civilcraft.stats.Stat;
 import java.util.ArrayList;
@@ -176,6 +177,7 @@ public final class Gathering {
 
 		Kind kind = GatherBlocks.kindOf(state);
 		if (kind == null || current.placed() || !GatherBlocks.mature(state)) {
+			Tether.take(player, tool, drops);
 			return;
 		}
 		Harvest harvest = new Harvest(player, kind, state, current.pos(), tool, drops);
@@ -184,9 +186,11 @@ public final class Gathering {
 			Fortune.apply(drops, fortune(harvest), context.getRandom());
 		}
 		HARVEST.invoker().harvested(harvest);
+		Tether.take(player, tool, drops);
 	}
 
-	private static boolean hasSilkTouch(ItemStack tool) {
+	/** Silk touch and a smelter's touch never work together, so whichever sits on a tool alongside it is ignored. */
+	public static boolean hasSilkTouch(ItemStack tool) {
 		for (Holder<Enchantment> enchantment : tool.getEnchantments().keySet()) {
 			if (enchantment.is(Enchantments.SILK_TOUCH)) {
 				return true;

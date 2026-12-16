@@ -4,12 +4,11 @@
   "pattern": [
     "AAA",
     "ABA",
-    "ACA"
+    "ABA"
   ],
   "key": {
     "A": "civilcraft:pure_skybrine",
-    "B": "civilcraft:pure_lurelight",
-    "C": "civilcraft:pure_drownstone"
+    "B": "civilcraft:pure_lurelight"
   },
   "result": {
     "id": "civilcraft:lanternfish_leggings",

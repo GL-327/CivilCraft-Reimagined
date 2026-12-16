@@ -4,13 +4,12 @@
   "pattern": [
     "ABA",
     "AAA",
-    "ACD"
+    "AAC"
   ],
   "key": {
     "A": "civilcraft:pure_stillwater",
     "B": "civilcraft:pure_fulgurite",
-    "C": "civilcraft:unlanded_bolt",
-    "D": "civilcraft:pure_thunderhead"
+    "C": "civilcraft:pure_thunderhead"
   },
   "result": {
     "id": "civilcraft:stormhold_chestplate",
