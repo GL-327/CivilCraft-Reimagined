@@ -9,13 +9,16 @@ import com.civilcraft.mobs.Loot;
 import com.civilcraft.mobs.MobType;
 import com.civilcraft.mobs.boss.Move;
 import com.civilcraft.mobs.look.Look;
-import com.civilcraft.slayer.Body;
 import com.civilcraft.stats.Vitals;
 import com.civilcraft.stats.damage.Damage;
 import com.civilcraft.stats.damage.Hit;
 import com.civilcraft.vfx.Beam;
+import com.civilcraft.vfx.Displays;
+import com.civilcraft.vfx.Scene;
+import com.civilcraft.vfx.SceneVfx;
 import com.civilcraft.vfx.Sfx;
 import com.civilcraft.vfx.Telegraph;
+import com.civilcraft.vfx.Xf;
 import com.civilcraft.world.copies.Acts;
 import com.civilcraft.world.copies.Blk;
 import com.civilcraft.world.copies.Copy;
@@ -26,6 +29,7 @@ import com.civilcraft.world.copies.land.Dresser;
 import com.civilcraft.world.copies.land.Ground;
 import com.civilcraft.world.copies.land.Land;
 import com.civilcraft.world.copies.land.Noise;
+import eu.pb4.polymer.virtualentity.api.elements.DisplayElement;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -37,6 +41,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.util.Mth;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.EquipmentSlot;
@@ -973,27 +978,113 @@ public final class StoppedStorm extends Copy {
 			});
 		}
 
+		/**
+		 * A branching bolt about seven blocks tall, every piece drawn at full brightness so it is the one thing in a dark place that can
+		 * be seen from across it, and a grid of light over the arena so the marks on the floor can be read.
+		 */
 		@Override
 		protected void dress() {
 			hideBody(boss());
-			BlockState bolt = Blk.of("cc:bolt_glass"), core = Blk.of("sea_lantern"), cloud = Blk.of("cc:cloud_bank"), grey = Blk.of("light_gray_wool"), pane = Blk.of("light_blue_stained_glass_pane"),
-				glass = Blk.of("light_blue_stained_glass"), white = Blk.of("white_concrete"), dark = Blk.of("gray_concrete");
-			Body bolt1 = Body.on(boss())
-				.block(core, 0.0, 1.0, 0.0, 0.5f, 1.4f, 0.5f).block(bolt, 0.0, 1.6, 0.0, 1.0f, 1.2f, 1.0f)
-				.block(bolt, 0.5, 3.0, 0.0, 1.4f, 2.0f, 1.4f).block(core, 0.5, 3.0, 0.0, 0.6f, 1.8f, 0.6f)
-				.block(bolt, -0.7, 5.0, 0.0, 1.7f, 2.2f, 1.7f).block(core, -0.7, 5.0, 0.0, 0.7f, 2.0f, 0.7f)
-				.block(bolt, 0.8, 7.2, 0.0, 1.9f, 2.4f, 1.9f).block(core, 0.8, 7.2, 0.0, 0.8f, 2.2f, 0.8f)
-				.block(bolt, -0.6, 9.4, 0.0, 2.1f, 2.4f, 2.1f).block(core, -0.6, 9.4, 0.0, 0.9f, 2.2f, 0.9f)
-				.block(white, 0.4, 11.4, 0.0, 2.4f, 1.8f, 2.4f)
-				.block(bolt, 2.6, 8.0, 0.0, 0.9f, 3.2f, 0.9f, 20f).block(bolt, -3.0, 6.4, 0.0, 0.8f, 2.8f, 0.8f, -25f)
-				.block(cloud, 0.0, 13.4, 0.0, 9.0f, 1.6f, 9.0f).block(grey, 0.0, 14.5, 0.0, 6.5f, 1.2f, 6.5f).block(cloud, 0.6, 15.5, -0.6, 4.2f, 1.2f, 4.2f)
-				.block(dark, 0.0, 12.4, 0.0, 7.0f, 0.5f, 7.0f);
-			for (int i = 0; i < 5; i++) {
-				double a = i * Math.PI * 2 / 5 + 0.4;
-				bolt1.block(pane, Math.cos(a) * 3.6, 5.6, Math.sin(a) * 3.6, 0.2f, 12.0f, 0.2f).block(glass, Math.cos(a) * 3.6, 1.0 + i * 0.7, Math.sin(a) * 3.6, 0.6f, 0.8f, 0.6f);
+			BlockState core = Blk.of("sea_lantern"), white = Blk.of("white_concrete"), warm = Blk.of("glowstone");
+			Lit bolt = new Lit(boss());
+			double[][] trunk = {{0, 0, 0}, {0.5, 1.4, 0.2}, {-0.6, 2.7, -0.2}, {0.7, 4.0, 0.2}, {-0.4, 5.3, -0.1}, {0.2, 6.9, 0}};
+			for (int i = 1; i < trunk.length; i++) {
+				bolt.bar(white, trunk[i - 1], trunk[i], 0.95f);
+				bolt.bar(core, trunk[i - 1], trunk[i], 0.5f);
 			}
-			bolt1.start();
-			onCleanup(bolt1::stop);
+			// Branches leave the trunk in every direction, so it reads as forked from the front, the side and the back.
+			double[][][] forks = {
+				{trunk[1], {2.0, 2.3, 0.9}, {2.9, 3.7, 1.2}}, {trunk[1], {-0.8, 2.2, -1.5}, {-1.2, 3.1, -2.6}},
+				{trunk[2], {-2.1, 3.5, 0.5}, {-2.8, 4.9, 0.9}}, {trunk[2], {0.9, 3.4, 1.7}, {1.2, 4.4, 2.8}},
+				{trunk[3], {1.9, 4.9, -0.8}, {2.5, 6.1, -1.4}}, {trunk[3], {-0.6, 4.9, 1.4}},
+				{trunk[4], {-1.5, 6.2, 0.4}, {-2.1, 7.0, 0.5}}, {trunk[4], {1.0, 6.3, -1.0}}};
+			for (double[][] fork : forks) {
+				for (int i = 1; i < fork.length; i++) {
+					bolt.bar(white, fork[i - 1], fork[i], 0.6f);
+					bolt.bar(core, fork[i - 1], fork[i], 0.3f);
+				}
+				bolt.bar(warm, fork[fork.length - 1], new double[] {fork[fork.length - 1][0] * 1.12, fork[fork.length - 1][1] + 0.5, fork[fork.length - 1][2] * 1.12}, 0.34f);
+			}
+			bolt.start();
+			onCleanup(bolt::stop);
+			light();
+		}
+
+		/** Light blocks over the arena in a grid, so nowhere in it is darker than a torch's edge. They go back to air when the fight ends. */
+		private void light() {
+			BlockState lamp = Blk.of("light[level=15]");
+			Map<BlockPos, BlockState> put = new HashMap<>();
+			for (int dx = -30; dx <= 30; dx += 10) {
+				for (int dz = -30; dz <= 30; dz += 10) {
+					BlockPos.MutableBlockPos at = new BlockPos.MutableBlockPos(Math.floor(centre().x) + dx, Math.floor(centre().y) + 2, Math.floor(centre().z) + dz);
+					for (int up = 0; up < 8; up++, at.move(0, 1, 0)) {
+						if (level().isLoaded(at) && Blk.isAir(level().getBlockState(at))) {
+							put.put(at.immutable(), level().getBlockState(at));
+							level().setBlock(at, lamp, 2);
+							break;
+						}
+					}
+				}
+			}
+			onCleanup(() -> put.forEach((pos, was) -> {
+				if (level().getBlockState(pos).getBlock() == lamp.getBlock()) {
+					level().setBlock(pos, was, 2);
+				}
+			}));
+		}
+	}
+
+	/** Display bars worn by a boss at full brightness, tilted and turned with it. {@link Body} cannot light its parts, and these have to show in the dark. */
+	private static final class Lit {
+		private record Part(DisplayElement element, double right, double up, double forward, float thick, float length, float spin, float tilt) {
+		}
+
+		private final Mob boss;
+		private final Scene scene;
+		private final List<Part> parts = new ArrayList<>();
+		private float lastYaw = Float.NaN;
+
+		Lit(Mob boss) {
+			this.boss = boss;
+			this.scene = Scene.on(boss).budget(SceneVfx.Kind.ESSENTIAL, 40);
+		}
+
+		/** A square bar from one point to another, each as right, up and forward in blocks from the boss's feet. */
+		void bar(BlockState state, double[] from, double[] to, float thick) {
+			// A part's own x axis is the boss's left, which is why right is flipped for the lean.
+			double right = to[0] - from[0], up = to[1] - from[1], forward = to[2] - from[2], flat = Math.hypot(right, forward);
+			float spin = flat < 1e-6 ? 0 : (float) Math.toDegrees(-Math.atan2(forward, -right));
+			float tilt = (float) -Math.toDegrees(Math.atan2(flat, up));
+			parts.add(new Part(scene.add(Displays.fullBright(Displays.block(state, Xf.identity().scale(0.01f)))), (from[0] + to[0]) / 2, (from[1] + to[1]) / 2, (from[2] + to[2]) / 2,
+				thick, (float) Math.sqrt(flat * flat + up * up), spin, tilt));
+		}
+
+		void start() {
+			place(boss.yBodyRot, 0);
+			scene.every(2, () -> {
+				if (Math.abs(Mth.wrapDegrees(boss.yBodyRot - lastYaw)) > 3) {
+					place(boss.yBodyRot, 2);
+				}
+			});
+			scene.start();
+		}
+
+		void stop() {
+			scene.stop();
+		}
+
+		private void place(float yaw, int ticks) {
+			lastYaw = yaw;
+			double sin = Math.sin(Math.toRadians(yaw)), cos = Math.cos(Math.toRadians(yaw));
+			for (Part p : parts) {
+				Xf xf = Xf.at(p.right() * -cos + p.forward() * -sin, p.up(), p.right() * -sin + p.forward() * cos).rotY(-yaw + p.spin()).rotZ(p.tilt())
+					.scale(p.thick(), p.length(), p.thick()).centered();
+				if (ticks > 0) {
+					scene.tween(p.element(), xf, ticks);
+				} else {
+					p.element().setTransformation(xf.build());
+				}
+			}
 		}
 	}
 }

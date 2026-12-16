@@ -3,12 +3,9 @@ package com.civilcraft.world.copies;
 import com.civilcraft.CivilCraft;
 import com.civilcraft.core.Ids;
 import com.civilcraft.core.Tasks;
-import com.civilcraft.world.copies.land.Ground;
-import com.civilcraft.world.copies.land.Land;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashMap;
 import java.util.Iterator;
@@ -17,23 +14,10 @@ import java.util.Map;
 import java.util.stream.Stream;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.Holder;
-import net.minecraft.core.RegistryAccess;
-import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.ChunkPos;
-import net.minecraft.world.level.LevelHeightAccessor;
-import net.minecraft.world.level.biome.Biome;
-import net.minecraft.world.level.biome.MultiNoiseBiomeSource;
-import net.minecraft.world.level.biome.MultiNoiseBiomeSourceParameterLists;
-import net.minecraft.world.level.biome.NoiseBiomeResolver;
-import net.minecraft.world.level.dimension.DimensionType;
-import net.minecraft.world.level.levelgen.NoiseBasedChunkGenerator;
-import net.minecraft.world.level.levelgen.NoiseGeneratorSettings;
-import net.minecraft.world.level.levelgen.RandomState;
 import net.minecraft.world.level.storage.LevelResource;
 import xyz.nucleoid.fantasy.Fantasy;
 import xyz.nucleoid.fantasy.RuntimeLevelConfig;
@@ -67,6 +51,7 @@ public final class CopyWorlds {
 	}
 
 	static void init() {
+		CopyPrep.init();
 		ServerLifecycleEvents.SERVER_STARTING.register(CopyWorlds::clearOld);
 		ServerLifecycleEvents.SERVER_STARTED.register(server -> {
 			Tasks.every(SWEEP_TICKS, CopyWorlds::sweep);
@@ -125,46 +110,52 @@ public final class CopyWorlds {
 		if (open != null) {
 			return open;
 		}
-		MinecraftServer server = Tasks.server();
-		RegistryAccess access = server.registryAccess();
-		// Copy 2 has to be the server world's own ground, so every copy starts from its seed.
-		long worldSeed = server.overworld().getSeed();
-		long seed = worldSeed ^ com.civilcraft.world.copies.land.Noise.mix(copy.number.hashCode() * 7919L);
-		Holder<DimensionType> type = access.lookupOrThrow(Registries.DIMENSION_TYPE).getOrThrow(ResourceKey.create(Registries.DIMENSION_TYPE, Ids.of("copies/" + copy.number)));
-		var biomes = access.lookupOrThrow(Registries.BIOME);
-		List<Holder<Biome>> own = new ArrayList<>();
-		for (String name : copy.biomes()) {
-			own.add(biomes.getOrThrow(ResourceKey.create(Registries.BIOME, Ids.of("copies/" + copy.number + "/" + name))));
+		return open(copy, CopyPrep.now(copy));
+	}
+
+	/**
+	 * Opens a copy once its preparation is done and then calls {@code then} on the server thread, or {@code failed} when it could
+	 * not be done. Nothing waits: a copy that is not ready yet is prepared on another thread meanwhile.
+	 */
+	static void whenOpen(Copy copy, Runnable then, Runnable failed) {
+		if (OPEN.containsKey(copy)) {
+			then.run();
+			return;
 		}
-		MultiNoiseBiomeSource overworld = MultiNoiseBiomeSource.createFromPreset(
-			access.lookupOrThrow(Registries.MULTI_NOISE_BIOME_SOURCE_PARAMETER_LIST).getOrThrow(MultiNoiseBiomeSourceParameterLists.OVERWORLD));
-		Holder<NoiseGeneratorSettings> settings = access.lookupOrThrow(Registries.NOISE_SETTINGS).getOrThrow(NoiseGeneratorSettings.OVERWORLD);
-		NoiseBasedChunkGenerator plain = new NoiseBasedChunkGenerator(overworld, settings);
-		RandomState random = RandomState.createForGenerator(access.lookupOrThrow(Registries.NOISE), worldSeed, plain,
-			LevelHeightAccessor.create(plain.getMinY(), plain.getGenDepth()));
-		Ground ground = CopyGen.ground(plain, random, copy.mirrored());
-		Land land = copy.land(seed, ground);
-		Map<Holder<Biome>, Holder<Biome>> twins = new HashMap<>();
-		if (!copy.twins().isEmpty()) {
-			for (Holder<Biome> biome : overworld.possibleBiomes()) {
-				biome.unwrapKey().flatMap(key -> biomes.get(ResourceKey.create(Registries.BIOME, Ids.of(copy.twins() + "/" + key.identifier().getPath())))).ifPresent(twin -> twins.put(biome, twin));
+		CopyPrep.future(copy).whenCompleteAsync((prepared, error) -> {
+			if (error != null) {
+				failed.run();
+				return;
 			}
-		}
-		CopyBiomes source = new CopyBiomes(overworld, random, own, twins, land, copy.mirrored(), copy.biomePace());
-		NoiseBiomeResolver resolver = source.createCachingResolver(random);
-		CopySites sites = new CopySites(copy, land, seed, (x, z) -> {
-			int biome = land.biome(x, z);
-			return biome >= 0 ? biome : resolver.getNoiseBiome(x >> 2, land.surface(x, z) >> 2, z >> 2);
-		});
-		int minY = type.value().minY(), height = type.value().height();
-		CopyGen generator = new CopyGen(copy, land, source, new NoiseBasedChunkGenerator(source, settings), random, minY, height, seed, sites);
+			try {
+				opened(copy);
+			} catch (RuntimeException opening) {
+				CivilCraft.LOGGER.error("Could not open copy {}", copy.number, opening);
+				failed.run();
+				return;
+			}
+			then.run();
+		}, command -> Tasks.server().execute(command));
+	}
+
+	/** The part of opening a copy that has to be on the server thread. */
+	private static Open open(Copy copy, CopyPrep.Prepared prepared) {
+		long began = System.nanoTime();
+		MinecraftServer server = Tasks.server();
+		CopySites sites = prepared.sites();
 		Healing.heal(server, copy, sites);
-		RuntimeLevelConfig config = new RuntimeLevelConfig().setDimensionType(type).setGenerator(generator).setSeed(land.echo() ? worldSeed : seed).mirrorOverworldGameState();
+		long healed = System.nanoTime();
+		RuntimeLevelConfig config = new RuntimeLevelConfig().setDimensionType(prepared.type()).setGenerator(prepared.generator())
+			.setSeed(prepared.generator().land().echo() ? prepared.worldSeed() : prepared.seed()).mirrorOverworldGameState();
 		RuntimeLevelHandle handle = Fantasy.get(server).getOrOpenPersistentLevel(Ids.of(copy.path()), config);
-		open = new Open(handle, generator);
+		Open open = new Open(handle, prepared.generator());
 		OPEN.put(copy, open);
-		CivilCraft.LOGGER.info("Opened copy {} with its tunnel at {}", copy.number, sites.arrival().toShortString());
+		long levelled = System.nanoTime();
 		Gates.opened(copy, handle.asLevel(), sites);
+		long done = System.nanoTime();
+		CivilCraft.LOGGER.info("Opened copy {} with its tunnel at {}. It held the server thread {} ms: healing {}, level {}, gates {}. Preparing it took {} ms elsewhere",
+			copy.number, sites.arrival().toShortString(), (done - began) / 1_000_000, (healed - began) / 1_000_000, (levelled - healed) / 1_000_000,
+			(done - levelled) / 1_000_000, prepared.millis());
 		return open;
 	}
 

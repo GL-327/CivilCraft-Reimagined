@@ -779,13 +779,32 @@ public final class Blank extends Copy {
 		protected void dress() {
 			hideBody(boss());
 			BlockState line = Blk.of("black_concrete"), page = Blk.of("white_concrete"), red = Blk.of("red_concrete"), lead = Blk.of("cc:pencil_mark");
+			// A person as somebody sketched them in a hurry: the head and the right side are inked, the left side is still pencil, and the
+			// construction lines through the head were never rubbed out. Every bar has depth so it reads from all four sides.
 			Body figure = Body.on(boss())
-				.block(line, -0.7, 1.4, 0, 0.22f, 2.8f, 0.22f).block(line, 0.7, 1.4, 0, 0.22f, 2.8f, 0.22f).block(line, 0, 2.85, 0, 1.6f, 0.22f, 0.22f)
-				.block(line, 0, 4.0, 0, 0.24f, 2.4f, 0.24f).block(line, -0.9, 4.6, 0, 1.6f, 0.22f, 0.22f).block(lead, 1.05, 4.6, 0, 1.9f, 0.16f, 0.16f)
-				.block(page, 0, 6.2, 0, 1.6f, 1.6f, 0.3f).block(line, 0, 7.05, 0, 1.8f, 0.2f, 0.34f).block(line, 0, 5.35, 0, 1.8f, 0.2f, 0.34f)
-				.block(line, -0.9, 6.2, 0, 0.2f, 1.8f, 0.34f).block(line, 0.9, 6.2, 0, 0.2f, 1.8f, 0.34f).block(line, -0.35, 6.4, 0.2, 0.18f, 0.18f, 0.06f)
-				.block(line, 0.35, 6.4, 0.2, 0.18f, 0.18f, 0.06f).block(line, 0, 5.85, 0.2, 0.6f, 0.1f, 0.06f).block(red, 0.5, 6.7, 0.22, 0.5f, 0.1f, 0.06f)
-				.block(red, -1.7, 4.6, 0.6, 0.24f, 0.24f, 2.4f).block(page, -1.7, 4.6, 1.9, 0.18f, 0.18f, 0.3f).block(line, -1.7, 4.6, 2.1, 0.08f, 0.08f, 0.14f);
+				// Right leg, inked. The left one is three dashes over its pencil guide.
+				.block(line, 0.75, 1.5, 0, 0.5f, 3.0f, 0.5f).block(line, 0.75, 0.12, 0.4, 0.6f, 0.24f, 1.2f)
+				.block(line, -0.75, 0.5, 0, 0.5f, 0.8f, 0.5f).block(line, -0.75, 1.55, 0, 0.5f, 0.7f, 0.5f).block(line, -0.75, 2.6, 0, 0.5f, 0.6f, 0.5f)
+				.block(lead, -0.75, 1.5, 0, 0.1f, 3.0f, 0.1f).block(lead, -0.75, 0.04, 0.5, 0.5f, 0.08f, 1.4f)
+				// Hips and torso: a box of four posts and two rings with a page behind it, half shaded in rough strokes.
+				.block(line, 0, 3.15, 0, 2.4f, 0.35f, 0.6f)
+				.block(line, -0.9, 4.35, -0.35, 0.22f, 2.4f, 0.22f).block(line, 0.9, 4.35, -0.35, 0.22f, 2.4f, 0.22f)
+				.block(line, -0.9, 4.35, 0.35, 0.22f, 2.4f, 0.22f).block(line, 0.9, 4.35, 0.35, 0.22f, 2.4f, 0.22f)
+				.block(line, 0, 5.55, 0, 3.6f, 0.35f, 0.7f).block(page, 0, 4.35, 0, 1.5f, 2.2f, 0.12f)
+				.block(line, -0.45, 3.7, 0.45, 0.8f, 0.08f, 0.1f).block(line, -0.45, 4.05, 0.45, 0.8f, 0.08f, 0.1f).block(line, -0.45, 4.4, 0.45, 0.8f, 0.08f, 0.1f)
+				.block(line, -0.45, 4.75, 0.45, 0.8f, 0.08f, 0.1f).block(line, -0.45, 5.1, 0.45, 0.8f, 0.08f, 0.1f)
+				// The right arm holds the red pencil out in front of it. The left one stops at the elbow and carries on in lead.
+				.block(line, 2.6, 5.55, 0, 1.6f, 0.32f, 0.32f).block(line, 3.35, 5.0, 0.3, 0.32f, 1.1f, 0.32f)
+				.block(red, 3.35, 4.7, 1.9, 0.26f, 0.26f, 3.0f).block(line, 3.35, 4.7, 3.55, 0.12f, 0.12f, 0.35f)
+				.block(line, -2.45, 5.55, 0, 1.3f, 0.32f, 0.32f).block(lead, -3.6, 5.55, 0, 1.4f, 0.1f, 0.1f).block(lead, -4.3, 4.9, 0, 0.1f, 1.3f, 0.1f)
+				// Neck and head: an outlined square, one eye inked, the other and the mouth only marked in, and the guides still across it.
+				.block(line, 0, 5.95, 0, 0.3f, 0.5f, 0.3f)
+				.block(line, 0, 7.55, 0, 1.8f, 0.24f, 1.1f).block(line, 0, 6.15, 0, 1.8f, 0.24f, 1.1f)
+				.block(line, -0.9, 6.85, 0, 0.24f, 1.6f, 1.1f).block(line, 0.9, 6.85, 0, 0.24f, 1.6f, 1.1f)
+				.block(page, 0, 6.85, 0.1, 1.5f, 1.4f, 0.4f)
+				.block(line, 0.4, 7.1, 0.55, 0.26f, 0.26f, 0.08f).block(lead, -0.4, 7.1, 0.55, 0.26f, 0.26f, 0.08f).block(lead, 0, 6.5, 0.55, 0.7f, 0.08f, 0.08f)
+				.block(lead, 0, 6.85, 0.6, 0.07f, 2.1f, 0.07f).block(lead, 0, 6.85, 0.6, 2.1f, 0.07f, 0.07f)
+				.block(red, -0.6, 7.95, 0, 0.6f, 0.1f, 0.1f).block(red, 0.1, 8.1, 0, 0.5f, 0.1f, 0.1f);
 			figure.start();
 			onCleanup(figure::stop);
 		}

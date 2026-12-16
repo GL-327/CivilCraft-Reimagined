@@ -39,6 +39,7 @@
 			"com.civilcraft.test.MiscopyTest",
 			"com.civilcraft.test.CopiesTest",
 			"com.civilcraft.world.copies.CopiesPlayTest",
+			"com.civilcraft.world.copies.CopiesFightTest",
 			"com.civilcraft.test.HudTest",
 			"com.civilcraft.test.AnimsTest",
 			"com.civilcraft.test.PlayProgressTest",

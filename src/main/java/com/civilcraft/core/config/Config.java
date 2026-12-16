@@ -277,6 +277,8 @@ public final class Config {
 	public boolean copyTerrainFaults = true;
 	/** Whether newly made ground in the server world drifts as fidelity falls: untouched near the Capitol, wild far out. Ground already made never changes. */
 	public boolean mainWorldDrift = true;
+	/** For testing. While true every copy counts as open to every player, 103.5 too. Nothing is written to anybody's record, so turning it off gives everyone back what they had earned. */
+	public boolean copiesOpenToAll = false;
 	/** Whether the Copy Transit Device works. Off, it stays a dormant item and the tunnel runs are the only way down. */
 	public boolean tunnelDevice = true;
 	/** The file level a player needs before the system lets them through to copy 101. */

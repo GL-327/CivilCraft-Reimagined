@@ -2,6 +2,10 @@ package com.civilcraft.world.copies;
 
 import com.civilcraft.core.Perms;
 import com.civilcraft.core.text.Txt;
+import com.civilcraft.gather.Gathering;
+import com.civilcraft.items.CustomItem;
+import com.civilcraft.items.CustomItems;
+import com.civilcraft.items.ItemKind;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
@@ -17,9 +21,10 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import org.jspecify.annotations.Nullable;
 
 /**
- * {@code /cca copy}: go to one, open or close it to yourself, jump to its boss's place or a structure, start the boss, mend its
+ * {@code /cca copy}: go to one, the next, take a kit from one, open or close it to yourself, jump to its boss's place or a structure, start the boss, mend its
  * way down and set how much it has noticed you.
  */
 final class CopiesCommand {
@@ -52,6 +57,19 @@ final class CopiesCommand {
 					CopyState.changed();
 					Gates.redraw(new Gates.Gate(Gates.Kind.DOWN, copy, null));
 					say(player, "The way down out of " + copy.title() + " is mended.");
+				}))
+				.then(on("kit", (player, copy) -> kit(player, copy)))
+				.then(Commands.literal("next").executes(c -> {
+					ServerPlayer player = c.getSource().getPlayerOrException();
+					Copy here = Copies.of(player.level());
+					Copy to = after(here, Copies.all(), Copies.byNumber("2"));
+					if (to == null) {
+						say(player, "That was the last one. Nothing is further down.");
+						return 0;
+					}
+					Trips.enter(player, to);
+					say(player, "On to " + to.title() + ".");
+					return 1;
 				}))
 				.then(Commands.literal("openall").executes(c -> {
 					ServerPlayer player = c.getSource().getPlayerOrException();
@@ -122,6 +140,37 @@ final class CopiesCommand {
 		}
 		action.accept(context.getSource().getPlayerOrException(), copy);
 		return 1;
+	}
+
+	/** The copy after {@code here} in {@code all}, {@code second} from anywhere else, or null past the last. */
+	static @Nullable Copy after(@Nullable Copy here, java.util.List<Copy> all, @Nullable Copy second) {
+		if (here == null || !all.contains(here)) {
+			return second;
+		}
+		int next = all.indexOf(here) + 1;
+		return next < all.size() ? all.get(next) : null;
+	}
+
+	/** Whether a thing of this kind is worn, held or eaten, which is all a kit hands over. Ore, blocks and boss parts are plain material. */
+	static boolean carried(ItemKind kind) {
+		return kind != ItemKind.MATERIAL;
+	}
+
+	/** One of each, and 16 of what comes in a stack, which is the food. */
+	static int kitCount(int stackSize) {
+		return stackSize > 1 ? 16 : 1;
+	}
+
+	private static void kit(ServerPlayer player, Copy copy) {
+		int given = 0;
+		for (Kit.Entry entry : Kit.entries()) {
+			CustomItem item = entry.copy() == copy ? CustomItems.find(entry.id()) : null;
+			if (item != null && carried(item.kind())) {
+				Gathering.give(player, CustomItems.stack(entry.id(), kitCount(item.stackSize())));
+				given++;
+			}
+		}
+		say(player, given == 0 ? "There is nothing in " + copy.title() + " to wear." : given + " things from " + copy.title() + ", at your feet if your pack is full.");
 	}
 
 	private static void stand(ServerPlayer player, ServerLevel level, BlockPos at) {

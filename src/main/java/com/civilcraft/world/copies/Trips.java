@@ -1,5 +1,6 @@
 package com.civilcraft.world.copies;
 
+import com.civilcraft.CivilCraft;
 import com.civilcraft.core.Tasks;
 import com.civilcraft.core.text.Txt;
 import com.civilcraft.vfx.Sfx;
@@ -9,6 +10,7 @@ import java.util.HashSet;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
+import java.util.function.Function;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
@@ -16,6 +18,8 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.server.level.TicketType;
+import net.minecraft.world.level.ChunkPos;
 import net.minecraft.sounds.SoundEvents;
 import org.jspecify.annotations.Nullable;
 
@@ -32,6 +36,10 @@ public final class Trips {
 	}
 
 	private static final Map<UUID, Wake> WAKES = new HashMap<>();
+	/** Who has set out for a copy and is waiting for it to open. */
+	private static final Set<UUID> ARRIVING = new HashSet<>();
+	/** Chunks round the way in that are made before somebody is put down. */
+	private static final int LOAD_RADIUS = 3;
 
 	private Trips() {
 	}
@@ -40,6 +48,7 @@ public final class Trips {
 		ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> {
 			ServerPlayer player = handler.player;
 			WAKES.remove(player.getUUID());
+			ARRIVING.remove(player.getUUID());
 			Copy copy = player.level() instanceof ServerLevel level ? Copies.of(level) : null;
 			CopyLog log = CopyLog.of(player);
 			log.away = copy == null ? null : copy.number;
@@ -55,10 +64,11 @@ public final class Trips {
 			Copy copy = log.away == null ? null : Copies.byNumber(log.away);
 			log.away = null;
 			CopyLog.changed(player);
-			if (copy != null && player.isAlive() && Copies.of(player.level()) != copy) {
-				ServerLevel level = CopyWorlds.level(copy);
-				BlockPos spot = CopyWorlds.stand(level, BlockPos.containing(log.awayX, log.awayY, log.awayZ));
-				player.teleportTo(level, spot.getX() + 0.5, spot.getY(), spot.getZ() + 0.5, Set.of(), player.getYRot(), player.getXRot(), true);
+			if (copy != null && player.isAlive() && Copies.of(player.level()) != copy && ARRIVING.add(player.getUUID())) {
+				ServerLevel from = player.level();
+				BlockPos saved = BlockPos.containing(log.awayX, log.awayY, log.awayZ);
+				UUID id = player.getUUID();
+				CopyWorlds.whenOpen(copy, () -> arrive(player, copy, from, id, copy_ -> saved, false), () -> ARRIVING.remove(id));
 			}
 		}));
 	}
@@ -95,22 +105,71 @@ public final class Trips {
 		}
 	}
 
-	/** Puts somebody at a copy's way in, open to them or not. */
+	/** Puts somebody at a copy's way in, open to them or not. The copy is opened and its ground made without holding the server up. */
 	public static void enter(ServerPlayer player, Copy copy) {
-		leaveFrom(player);
-		CopyLog log = CopyLog.of(player);
-		boolean first = log.walked.add(copy.number);
-		CopyLog.changed(player);
-		ServerLevel level = CopyWorlds.level(copy);
-		BlockPos gate = CopyWorlds.sites(copy).arrival();
-		BlockPos spot = CopyWorlds.stand(level, gate.offset(0, 0, 4));
-		player.teleportTo(level, spot.getX() + 0.5, spot.getY(), spot.getZ() + 0.5, Set.of(), 180, 0, true);
-		player.resetFallDistance();
-		Sfx.playTo(player, SoundEvents.PORTAL_TRAVEL, 0.35f, 1.4f);
-		Txt.title(player, copy.tint() + copy.name, copy.uncounted() ? "&7The system has no number for this" : "&7Copy " + copy.number + " &8| &7fidelity &f" + copy.fidelity + "%", 10, 60, 20);
-		if (first) {
-			Tasks.later(80, () -> Txt.send(player, "&7" + copy.arrival()));
+		UUID id = player.getUUID();
+		if (!ARRIVING.add(id)) {
+			Txt.actionBar(player, "&7You are already on your way.");
+			return;
 		}
+		leaveFrom(player);
+		ServerLevel from = player.level();
+		if (!CopyWorlds.isOpen(copy)) {
+			Txt.actionBar(player, "&7The way there is being found.");
+		}
+		CopyWorlds.whenOpen(copy, () -> arrive(player, copy, from, id, copy_ -> CopyWorlds.sites(copy_).arrival().offset(0, 0, 4), true), () -> {
+			ARRIVING.remove(id);
+			Txt.actionBar(player, "&cThe way to copy " + copy.number + " would not open.");
+		});
+	}
+
+	/** Whether somebody is still where they were when they set out and can be moved. */
+	private static boolean waiting(ServerPlayer player, ServerLevel from) {
+		return player.isAlive() && !player.isRemoved() && player.level() == from && Tasks.server().getPlayerList().getPlayer(player.getUUID()) == player;
+	}
+
+	/** Loads the ground round the spot with a ticket, so nothing blocks, and sets the player down when it is there. */
+	private static void arrive(ServerPlayer player, Copy copy, ServerLevel from, UUID id, Function<Copy, BlockPos> where, boolean announce) {
+		if (!waiting(player, from)) {
+			ARRIVING.remove(id);
+			return;
+		}
+		ServerLevel level = CopyWorlds.level(copy);
+		BlockPos target = where.apply(copy);
+		ChunkPos chunk = new ChunkPos(target.getX() >> 4, target.getZ() >> 4);
+		if (level.getChunkSource().getChunkNow(chunk.x(), chunk.z()) == null) {
+			Txt.actionBar(player, "&7The ground there is being made.");
+		}
+		level.getChunkSource().addTicketAndLoadWithRadius(TicketType.PLAYER_SPAWN, chunk, LOAD_RADIUS).whenCompleteAsync((loaded, error) -> {
+			ARRIVING.remove(id);
+			if (error != null) {
+				CivilCraft.LOGGER.error("The ground of copy {} could not be made for {}", copy.number, player.getGameProfile().name(), error);
+				Txt.actionBar(player, "&cThe way to copy " + copy.number + " would not open.");
+				return;
+			}
+			if (waiting(player, from)) {
+				land(player, copy, level, CopyWorlds.stand(level, target), announce);
+			}
+		}, command -> Tasks.server().execute(command));
+	}
+
+	private static void land(ServerPlayer player, Copy copy, ServerLevel level, BlockPos spot, boolean announce) {
+		long began = System.nanoTime();
+		if (announce) {
+			CopyLog log = CopyLog.of(player);
+			boolean first = log.walked.add(copy.number);
+			CopyLog.changed(player);
+			player.teleportTo(level, spot.getX() + 0.5, spot.getY(), spot.getZ() + 0.5, Set.of(), 180, 0, true);
+			player.resetFallDistance();
+			Sfx.playTo(player, SoundEvents.PORTAL_TRAVEL, 0.35f, 1.4f);
+			Txt.title(player, copy.tint() + copy.name, copy.uncounted() ? "&7The system has no number for this" : "&7Copy " + copy.number + " &8| &7fidelity &f" + copy.fidelity + "%", 10, 60, 20);
+			if (first) {
+				Tasks.later(80, () -> Txt.send(player, "&7" + copy.arrival()));
+			}
+		} else {
+			player.teleportTo(level, spot.getX() + 0.5, spot.getY(), spot.getZ() + 0.5, Set.of(), player.getYRot(), player.getXRot(), true);
+		}
+		CivilCraft.LOGGER.info("Set {} down in copy {} in {} ms on the server thread", player.getGameProfile().name(), copy.number, (System.nanoTime() - began) / 1_000_000);
 	}
 
 	/** Back to where they left the server world, or to the Capitol when that spot is gone. */

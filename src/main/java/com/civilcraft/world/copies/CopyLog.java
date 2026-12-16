@@ -1,5 +1,6 @@
 package com.civilcraft.world.copies;
 
+import com.civilcraft.core.config.Config;
 import com.civilcraft.core.player.ProfileKey;
 import com.civilcraft.core.player.Profiles;
 import java.util.LinkedHashSet;
@@ -37,9 +38,18 @@ public final class CopyLog {
 		Profiles.of(player).markDirty();
 	}
 
-	/** The first copy is open to anyone. The rest are opened by beating the boss of the one above. */
+	/** The first copy is open to anyone. The rest are opened by beating the boss of the one above, or all of them while the testing switch is on. */
 	public static boolean isOpen(ServerPlayer player, Copy copy) {
-		return copy.index() == 0 || of(player).open.contains(copy.number);
+		return isOpen(copy, of(player).open, Config.get().copiesOpenToAll);
+	}
+
+	static boolean isOpen(Copy copy, Set<String> record, boolean toAll) {
+		return toAll || copy.index() == 0 || record.contains(copy.number);
+	}
+
+	/** Whether they have earned it, whatever the testing switch says. Only this ever decides what gets written down. */
+	private static boolean earned(ServerPlayer player, Copy copy) {
+		return isOpen(copy, of(player).open, false);
 	}
 
 	public static boolean hasBeaten(ServerPlayer player, Copy copy) {
@@ -48,7 +58,7 @@ public final class CopyLog {
 
 	/** Opens a copy to somebody. False when it was open already. */
 	static boolean open(ServerPlayer player, Copy copy) {
-		boolean fresh = !isOpen(player, copy) && of(player).open.add(copy.number);
+		boolean fresh = !earned(player, copy) && of(player).open.add(copy.number);
 		if (fresh) {
 			changed(player);
 		}
