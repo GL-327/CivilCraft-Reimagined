@@ -90,7 +90,7 @@ public final class MarketMakerService {
 	private static final double BASE_HALF_SPREAD = 0.15;
 	private static final double BASE_STOCK_HALF_SPREAD = 0.02;
 	public static final MarketConfig CONFIG = tuned();
-	private static final JsonStore<State> STORE = JsonStore.open("markets.json", State.class, State::new);
+	static final JsonStore<State> STORE = JsonStore.open("markets.json", State.class, State::new);
 	private static final List<Function<String, Double>> PRESSURE = new ArrayList<>();
 	private static Set<String> pausedBidders = Set.of();
 
@@ -165,6 +165,7 @@ public final class MarketMakerService {
 		if (s.maker == null) {
 			build(s);
 		}
+		stock(s.maker);
 		s.maker.bind(CONFIG);
 		s.stocks.bind(CONFIG);
 		long now = clock.getAsLong();
@@ -177,9 +178,7 @@ public final class MarketMakerService {
 
 	private static void build(State s) {
 		MarketMaker maker = new MarketMaker(CONFIG);
-		for (Product product : Products.all()) {
-			maker.addProduct(product.id(), product.base(), (int) Math.max(1, Math.min(CONFIG.maxLevelSize, Math.round(product.dailyVolume() / 8))));
-		}
+		stock(maker);
 		trader(maker, "Odile Fenwright", Role.MERCHANT, 5_000_000);
 		trader(maker, "Bram Coldhammer", Role.CRAFTER, 2_000_000, ids(Category.MINING, Category.REFINED));
 		trader(maker, "Mother Pell", Role.CRAFTER, 1_500_000, ids(Category.FARMING));
@@ -202,6 +201,15 @@ public final class MarketMakerService {
 		s.stocks = stocks;
 		npcAccount(HALDEN).give(HALDEN_CAPITAL, Reason.ADMIN, "npc capital");
 		npcAccount(NYX).give(NYX_CAPITAL, Reason.ADMIN, "npc capital");
+	}
+
+	/** Takes in what the market does not sell yet. A world that was saved before something was added to the mod has never heard of it. */
+	private static void stock(MarketMaker maker) {
+		for (Product product : Products.all()) {
+			if (!maker.sells(product.id())) {
+				maker.addProduct(product.id(), product.base(), (int) Math.max(1, Math.min(CONFIG.maxLevelSize, Math.round(product.dailyVolume() / 8))));
+			}
+		}
 	}
 
 	private static void trader(MarketMaker maker, String name, Role role, long capital, String... products) {

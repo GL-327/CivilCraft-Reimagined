@@ -61,6 +61,17 @@ class MarketServiceTest {
 		MarketMakerService.ready();
 	}
 
+	/** A world saved before the mod gained an ore knew nothing of it, and every step of the market failed from then on. */
+	@Test
+	void aSavedMarketTakesInWhatWasAddedToTheModSince() {
+		var products = MarketMakerService.STORE.get().maker.products;
+		String late = products.keySet().stream().toList().getLast();
+		products.remove(late);
+		MarketMakerService.ready();
+		MarketMakerService.step(3);
+		assertTrue(MarketMakerService.STORE.get().maker.sells(late));
+	}
+
 	@AfterEach
 	void stop() {
 		Ledger.stop();

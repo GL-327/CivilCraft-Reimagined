@@ -103,6 +103,10 @@ public final class MarketMaker {
 		}
 	}
 
+	public boolean sells(String id) {
+		return products.containsKey(id);
+	}
+
 	public Product addProduct(String id, long basePrice) {
 		long size = cfg.levelValueCoins / Math.max(1, basePrice);
 		return addProduct(id, basePrice, (int) Math.max(cfg.minLevelSize, Math.min(cfg.maxLevelSize, size)));
