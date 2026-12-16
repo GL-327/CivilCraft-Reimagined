@@ -23,6 +23,11 @@ public record ResearchNode(
 	double bonusAmount,
 	String unlocksSummary) {
 
+	/** Researching costs no coins. The figures in the tree stay as written, and every place that charges or shows a price sees none. */
+	public ResearchNode {
+		coins = 0;
+	}
+
 	/**
 	 * One item requirement to unlock a node.
 	 * When {@code scanned} is true, the item is verified in your inventory and KEPT (schematic scan).
