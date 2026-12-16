@@ -105,6 +105,16 @@ public final class CopyWorlds {
 		return opened(copy).generator.sites();
 	}
 
+	/**
+	 * The top solid block of open ground in an open copy's own land at a column, or empty when this is no open copy. It is the
+	 * land's word and not a look at the blocks, so a lid or a country hung over the ground is never taken for it.
+	 */
+	public static java.util.OptionalInt groundHeight(ServerLevel level, int x, int z) {
+		Copy copy = Copies.of(level);
+		Open open = copy == null ? null : OPEN.get(copy);
+		return open == null ? java.util.OptionalInt.empty() : java.util.OptionalInt.of(open.generator.land().surface(x, z));
+	}
+
 	private static Open opened(Copy copy) {
 		Open open = OPEN.get(copy);
 		if (open != null) {

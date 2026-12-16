@@ -62,6 +62,8 @@ public class CivilCraft implements ModInitializer {
 		SceneVfx.init();
 		Economy.init();
 		Damage.init();
+		com.civilcraft.core.combat.CombatTag.init();
+		com.civilcraft.core.combat.CombatLog.init();
 		Mobs.init();
 		SpawnCommand.init();
 		Nameplates.init();

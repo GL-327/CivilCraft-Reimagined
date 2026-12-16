@@ -159,6 +159,7 @@ public final class MobLook {
 	public static void release(Mob mob) {
 		BURNERS.remove(mob);
 		LookShell.release(mob);
+		MobBody.release(mob);
 	}
 
 	/** Takes the look off: the worn pieces and the shell. */
@@ -174,6 +175,7 @@ public final class MobLook {
 	/** Forgets every shell and burner, when the server stops or starts. */
 	public static void reset() {
 		LookShell.clear();
+		MobBody.clear();
 		BURNERS.clear();
 		burning = false;
 	}

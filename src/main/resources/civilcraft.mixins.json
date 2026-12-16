@@ -52,7 +52,10 @@
 		"gather.PlayerEnchantMixin",
 		"gather.PotionSlotMixin",
 		"gather.ServerPlayerGameModeMixin",
-		"gather.SplashPotionMixin"
+		"gather.SplashPotionMixin",
+		"sound.EntityStepMixin",
+		"sound.LivingVoiceMixin",
+		"sound.MobAmbientMixin"
 	],
 	"injectors": {
 		"defaultRequire": 1

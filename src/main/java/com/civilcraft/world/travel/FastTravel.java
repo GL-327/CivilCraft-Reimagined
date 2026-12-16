@@ -1,6 +1,7 @@
 package com.civilcraft.world.travel;
 
 import com.civilcraft.core.Tasks;
+import com.civilcraft.core.combat.CombatTag;
 import com.civilcraft.core.data.JsonStore;
 import com.civilcraft.core.gui.Icon;
 import com.civilcraft.core.gui.MainMenu;
@@ -133,6 +134,7 @@ public final class FastTravel {
 		});
 
 		CommandRegistrationCallback.EVENT.register((dispatcher, context, selection) -> registerCommands(dispatcher));
+		Top.init();
 		MainMenu.add(25, Icon.of(Items.ENDER_PEARL).name("&bFast Travel").lore("&7Warp to the Capitol, your Settlement,", "&7Waystones and explored Danger Rings."), FastTravel::openMenu);
 		ServerLifecycleEvents.SERVER_STARTED.register(server -> Tasks.every(40, FastTravel::scanDiscovery));
 		ServerPlayerEvents.LEAVE.register(player -> COOLDOWN.remove(player.getUUID()));
@@ -246,6 +248,9 @@ public final class FastTravel {
 	}
 
 	private static boolean warp(ServerPlayer player, ServerLevel targetLevel, double x, double y, double z, String label) {
+		if (CombatTag.refuse(player)) {
+			return false;
+		}
 		long now = Tasks.tick();
 		Long until = COOLDOWN.get(player.getUUID());
 		if (until != null && now < until) {

@@ -121,6 +121,8 @@ public final class Config {
 	public boolean netherChallenge = true;
 	/** Whether custom mobs wear their own look: painted skins, head models and the shells that ride on them. Off leaves the vanilla look. */
 	public boolean mobLooks = true;
+	/** Whether a looked mob with a skin in the resource pack gets a player shaped body drawn with it, instead of worn suit pieces. */
+	public boolean mobBodies = true;
 	/** Whether heat builds on players in the Nether, and how fast against the usual: 0.5 is half as fast. */
 	public boolean netherHeat = true;
 	public double netherHeatRate = 1;
