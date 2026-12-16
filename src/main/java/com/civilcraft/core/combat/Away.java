@@ -14,6 +14,8 @@ public final class Away {
 	public static final class Gone {
 		public String name = "";
 		public String by = "";
+		/** The killer's id when a player did it. A name can be anybody's on an offline server, so the killer is found by this. */
+		public String byId = "";
 		public boolean keep;
 		public long at;
 	}

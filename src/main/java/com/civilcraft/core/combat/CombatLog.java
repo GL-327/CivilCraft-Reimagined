@@ -81,6 +81,12 @@ public final class CombatLog {
 	public static void init() {
 		ServerPlayerEvents.LEAVE.register(CombatLog::left);
 		ServerPlayerEvents.JOIN.register(CombatLog::joined);
+		// A body is hit under the same rules as its owner: no player may hurt it where they could not fight its owner.
+		ServerLivingEntityEvents.ALLOW_DAMAGE.register((entity, source, amount) -> {
+			Body body = bodyOf(entity);
+			return body == null || !(source.getEntity() instanceof ServerPlayer attacker)
+				|| com.civilcraft.world.protect.Protection.allowPvpAt(attacker, (ServerLevel) entity.level(), entity.blockPosition());
+		});
 		ServerLivingEntityEvents.AFTER_DEATH.register((entity, source) -> {
 			Body body = bodyOf(entity);
 			if (body != null && !body.done) {
@@ -221,7 +227,12 @@ public final class CombatLog {
 		boolean keep = level.getGameRules().get(GameRules.KEEP_INVENTORY);
 		Entity by = source.getEntity();
 		String killer = by == null ? "" : by.getName().getString();
-		Away.mark(STORE.get(), body.owner, body.name, killer, keep, System.currentTimeMillis());
+		Away.Gone gone = Away.mark(STORE.get(), body.owner, body.name, killer, keep, System.currentTimeMillis());
+		gone.byId = by instanceof ServerPlayer player ? player.getUUID().toString() : "";
+		// What it wore was only for show: nothing of it may fall besides what it carried.
+		for (EquipmentSlot slot : EquipmentSlot.values()) {
+			body.entity.setItemSlot(slot, ItemStack.EMPTY);
+		}
 		STORE.markDirty();
 		STORE.save();
 		if (keep) {
@@ -274,10 +285,9 @@ public final class CombatLog {
 			ServerPlayer now = Tasks.server().getPlayerList().getPlayer(id);
 			if (now != null && now.isAlive() && !now.hasDisconnected()) {
 				LivingEntity killer = null;
-				for (ServerPlayer other : Tasks.server().getPlayerList().getPlayers()) {
-					if (other != now && other.getPlainTextName().equals(gone.by)) {
-						killer = other;
-					}
+				if (gone.byId != null && !gone.byId.isBlank()) {
+					ServerPlayer other = Tasks.server().getPlayerList().getPlayer(UUID.fromString(gone.byId));
+					killer = other != now ? other : null;
 				}
 				if (killer != null) {
 					now.setLastHurtByMob(killer);

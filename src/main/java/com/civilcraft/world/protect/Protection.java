@@ -178,6 +178,11 @@ public final class Protection {
 		return tell(attacker, evaluate(Query.pvp(attacker, victim)));
 	}
 
+	/** A fight with somebody who is not there, judged at a spot: the body a player left behind when they logged out. */
+	public static boolean allowPvpAt(ServerPlayer attacker, ServerLevel level, BlockPos pos) {
+		return tell(attacker, evaluate(new Query(Action.PVP, level, pos, attacker, null, null)));
+	}
+
 	public static boolean allowsExplosion(ServerLevel level, BlockPos pos) {
 		return !evaluate(Query.world(Action.EXPLOSION, level, pos)).denied();
 	}
