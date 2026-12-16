@@ -141,7 +141,8 @@ public final class MobLook {
 			wear(mob, EquipmentSlot.LEGS, LookItems.worn(EquipmentSlot.LEGS, suit));
 			wear(mob, EquipmentSlot.FEET, LookItems.worn(EquipmentSlot.FEET, suit));
 			wear(mob, EquipmentSlot.HEAD, look.head() ? LookItems.headModel(suit) : LookItems.worn(EquipmentSlot.HEAD, suit));
-			if (!ownHead && mob.is(EntityTypeTags.BURN_IN_DAYLIGHT)) {
+			// A custom mob never burns in daylight (MobMixin), so only a plain one wearing a look is lit by hand.
+			if (!ownHead && mob.is(EntityTypeTags.BURN_IN_DAYLIGHT) && !com.civilcraft.mobs.Mobs.isTyped(mob)) {
 				BURNERS.add(mob);
 				startBurning();
 			}

@@ -240,6 +240,12 @@ def _save(image, *path):
     if os.path.isfile(painted):
         shutil.copyfile(painted, full)
         return
+    import mob_finish
+    kind = mob_finish.kind_of(full)
+    if kind:
+        # The game's own grain and light over the painted sheet: see tools/mob_finish.py.
+        mob_finish.save(mob_finish.finish(image, kind, mob_finish.name_of(full)), full)
+        return
     image.save(full, optimize=True)
 
 
