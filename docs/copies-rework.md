@@ -4,9 +4,11 @@ Approved by the owner on 2026-12-15, to be built straight through in groups of f
 
 ## Where it stands
 
-Built: copies 2, 3, 4, 5, 6, 8, 10, 12 and 103.5 with everything they share. The owner paused it here on 2026-12-15 to test these on the server. The rest follow after that, and `docs/copies-authoring.md` says how.
+Built: all of them, 31 copies and 103.5, finished on 2026-12-16. Each one was visited in a test in creative and in survival: it loads, has its biomes, its four ores, its creatures and its hunter, its structures stand and its boss wakes up. The fights, the gear and the balance have not been played through by people yet.
 
-How strong a copy and its gear are goes by its place in the whole list, so adding the rest changes nothing about these. For now copy 12 is the end of the line and 103.5 can only be reached by an admin, since the way into it is between 103 and 104.
+How strong a copy and its gear are goes by its place in the whole list. 103.5 is reached from the way between 103 and 104. The way down in 124 leads nowhere and says so.
+
+Known and open: opening a copy for the first time holds the server up for two to six seconds. The First Draft in 13 and The Last Bolt in 63 are hard to make out.
 
 ## What was wrong before
 

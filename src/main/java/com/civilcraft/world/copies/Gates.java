@@ -46,7 +46,7 @@ public final class Gates {
 		boolean repaired() {
 			return switch (kind) {
 				case ARRIVAL -> true;
-				case DOWN -> CopyState.world(copy).downRepaired;
+				case DOWN -> !copy.last() && CopyState.world(copy).downRepaired;
 				case WILD -> CopyState.STORE.get().wild.get(cell).repaired;
 			};
 		}
@@ -107,7 +107,7 @@ public final class Gates {
 			ServerLevel level = CopyWorlds.level(copy);
 			CopySites sites = CopyWorlds.sites(copy);
 			show(level, new Gate(Kind.ARRIVAL, copy, null), sites.arrival());
-			if (sites.bossPlace() != null && Copies.after(copy) != null) {
+			if (sites.bossPlace() != null) {
 				show(level, new Gate(Kind.DOWN, copy, null), sites.bossPlace().zone("tunnel"));
 			}
 		}
@@ -142,6 +142,9 @@ public final class Gates {
 	}
 
 	private static String title(Gate gate) {
+		if (gate.kind() == Kind.DOWN && gate.copy().last()) {
+			return "&8&lLEADS NOWHERE";
+		}
 		if (!gate.repaired()) {
 			return "&8&lBROKEN TUNNEL";
 		}
@@ -166,6 +169,9 @@ public final class Gates {
 
 	/** Why this person cannot repair it yet, or null. */
 	static @Nullable String barred(Gate gate, ServerPlayer player) {
+		if (gate.kind() == Kind.DOWN && gate.copy().last()) {
+			return "There is nothing to mend it to.";
+		}
 		return gate.kind() == Kind.DOWN && !CopyLog.hasBeaten(player, gate.copy()) && !player.isCreative() ? "What guards it has to fall first." : null;
 	}
 

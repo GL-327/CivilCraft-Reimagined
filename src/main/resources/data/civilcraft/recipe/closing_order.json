@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    " A ",
+    "BAC",
+    " D "
+  ],
+  "key": {
+    "A": "civilcraft:pure_geigerite",
+    "B": "civilcraft:pure_sealwax",
+    "C": "civilcraft:pure_final_copper",
+    "D": "civilcraft:night_key"
+  },
+  "result": {
+    "id": "civilcraft:closing_order",
+    "count": 1
+  },
+  "show_notification": false
+}

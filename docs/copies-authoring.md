@@ -62,6 +62,14 @@ Extend `CopyBoss`. `pct(28)` is 28% of the health of somebody in this copy's arm
 - `@humanoid(name)` for creatures on zombie and skeleton bodies, with a head built in `s.kit`. `@shell` for anything else.
 - `c.build(id, size, why, **blocks)` for structures. A floor is at y 0 and people stand at y 1. Vary every wall, put three layers of detail on it, furnish it, light it and make the outline good from outside. The boss's place is 41 to 63 across, has room to fight in and calls `lair((x, y, z) of the boss, (x, y, z) of the tunnel)`. Structures use the copy's own blocks.
 
+## Slips that have happened
+
+- `d.range(a, b)` counts `b` too. For a list it is `d.range(0, list.length - 1)`.
+- The generator writes over an older item's art without a word. Check an id against `models/item` and `structures` before the first run.
+- `.winged()` without a painted `s.wing` stops every item in the mod from loading.
+- An old void ore comes in with `DeepOre.take`. Give it heights when the copy's land is not where the ore lies at home.
+- The owner tests in creative. Nothing a visitor should see may wait for survival.
+
 ## Words
 
 Everything a player reads follows these and there are no exceptions: no em dashes, no comma before "and" or "or" at the end of a list, no "it is not X, it is Y". Short plain sentences. Dry, a little sad, sometimes funny. Nothing explains the joke. Nobody in a note knows they are in a copy unless the plan says so.

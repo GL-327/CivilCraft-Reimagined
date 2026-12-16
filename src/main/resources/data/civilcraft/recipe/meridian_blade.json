@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    " A ",
+    "BAC",
+    " D "
+  ],
+  "key": {
+    "A": "civilcraft:pure_orbitine",
+    "B": "civilcraft:pure_quarkite",
+    "C": "civilcraft:pure_perigee",
+    "D": "civilcraft:leftover_pebble"
+  },
+  "result": {
+    "id": "civilcraft:meridian_blade",
+    "count": 1
+  },
+  "show_notification": false
+}

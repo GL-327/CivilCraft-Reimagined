@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "ingredients": [
+    "civilcraft:pure_remnant",
+    "civilcraft:pure_hollowgold"
+  ],
+  "result": {
+    "id": "civilcraft:spare_wick",
+    "count": 1
+  },
+  "show_notification": false
+}

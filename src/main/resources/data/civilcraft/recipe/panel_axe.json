@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "AB",
+    "AC",
+    " C"
+  ],
+  "key": {
+    "A": "civilcraft:pure_hingeiron",
+    "B": "civilcraft:pure_knobbrass",
+    "C": "minecraft:stick"
+  },
+  "result": {
+    "id": "civilcraft:panel_axe",
+    "count": 1
+  },
+  "show_notification": false
+}

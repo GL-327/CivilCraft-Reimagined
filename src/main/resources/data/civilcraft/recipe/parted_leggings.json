@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "AAA",
+    "ABA",
+    "ACA"
+  ],
+  "key": {
+    "A": "civilcraft:pure_seamstone",
+    "B": "civilcraft:pure_lowerite",
+    "C": "civilcraft:pure_upperite"
+  },
+  "result": {
+    "id": "civilcraft:parted_leggings",
+    "count": 1
+  },
+  "show_notification": false
+}

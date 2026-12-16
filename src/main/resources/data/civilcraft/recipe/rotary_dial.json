@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "ABB",
+    "BCB",
+    "DB "
+  ],
+  "key": {
+    "A": "civilcraft:pure_phosphor",
+    "B": "civilcraft:pure_noisestone",
+    "C": "civilcraft:pure_bandwidth",
+    "D": "minecraft:stick"
+  },
+  "result": {
+    "id": "civilcraft:rotary_dial",
+    "count": 1
+  },
+  "show_notification": false
+}

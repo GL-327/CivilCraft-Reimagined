@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "civilcraft:raw_perigee",
+    "civilcraft:raw_perigee",
+    "civilcraft:raw_perigee",
+    "civilcraft:raw_perigee"
+  ],
+  "result": {
+    "id": "civilcraft:pure_perigee",
+    "count": 1
+  },
+  "show_notification": false
+}

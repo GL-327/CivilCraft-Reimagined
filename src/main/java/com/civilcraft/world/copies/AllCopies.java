@@ -6,24 +6,31 @@ import com.civilcraft.core.Ids;
 import com.civilcraft.economy.bazaar.Products;
 import com.civilcraft.research.ResearchTree;
 import com.civilcraft.stats.Stat;
+import com.civilcraft.world.copies.kinds.AlmostNothing;
 import com.civilcraft.world.copies.kinds.Between;
 import com.civilcraft.world.copies.kinds.Blank;
 import com.civilcraft.world.copies.kinds.Bonewood;
+import com.civilcraft.world.copies.kinds.Bottom;
 import com.civilcraft.world.copies.kinds.ColdFire;
+import com.civilcraft.world.copies.kinds.Doors;
 import com.civilcraft.world.copies.kinds.DrySea;
 import com.civilcraft.world.copies.kinds.EverySeason;
 import com.civilcraft.world.copies.kinds.Fairground;
 import com.civilcraft.world.copies.kinds.Faller;
 import com.civilcraft.world.copies.kinds.HangingSea;
 import com.civilcraft.world.copies.kinds.Kiln;
+import com.civilcraft.world.copies.kinds.LastReading;
 import com.civilcraft.world.copies.kinds.LeftHand;
 import com.civilcraft.world.copies.kinds.Lung;
 import com.civilcraft.world.copies.kinds.Negative;
 import com.civilcraft.world.copies.kinds.Nursery;
+import com.civilcraft.world.copies.kinds.Orrery;
 import com.civilcraft.world.copies.kinds.Overgrowth;
 import com.civilcraft.world.copies.kinds.PaperDunes;
 import com.civilcraft.world.copies.kinds.RustSea;
 import com.civilcraft.world.copies.kinds.Saltglass;
+import com.civilcraft.world.copies.kinds.Seam;
+import com.civilcraft.world.copies.kinds.StaticCopy;
 import com.civilcraft.world.copies.kinds.Steps;
 import com.civilcraft.world.copies.kinds.StoppedStorm;
 import com.civilcraft.world.copies.kinds.Surface;
@@ -69,7 +76,9 @@ public final class AllCopies {
 		return List.of(new Twin(), new LeftHand(), new Overgrowth(), new Steps(), new DrySea(), new EverySeason(),
 			new VillageAgain(), new WornThrough(), new Blank(), new Saltglass(), new Lung(), new Kiln(), new HangingSea(), new TrueNorth(),
 			new PaperDunes(), new Bonewood(), new Faller(), new ColdFire(), new Fairground(),
-			new StoppedStorm(), new Surface(), new Nursery(), new RustSea(), new Negative(), new Between());
+			new StoppedStorm(), new Surface(), new Nursery(), new RustSea(), new Negative(), new Orrery(),
+			new LastReading(), new StaticCopy(), new Between(), new Seam(), new Doors(), new AlmostNothing(),
+			new Bottom());
 	}
 
 	/** Called with the other item tables, as the game starts. */

@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "civilcraft:pure_bandwidth",
+    "civilcraft:pure_snowglass",
+    "civilcraft:carrier_tone"
+  ],
+  "result": {
+    "id": "civilcraft:lost_remote",
+    "count": 1
+  },
+  "show_notification": false
+}

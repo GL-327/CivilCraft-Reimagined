@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "ABB",
+    " C ",
+    " C "
+  ],
+  "key": {
+    "A": "civilcraft:pure_knobbrass",
+    "B": "civilcraft:pure_hingeiron",
+    "C": "minecraft:stick"
+  },
+  "result": {
+    "id": "civilcraft:threshold_spade",
+    "count": 1
+  },
+  "show_notification": false
+}

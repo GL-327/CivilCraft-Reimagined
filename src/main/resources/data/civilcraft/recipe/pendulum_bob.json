@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "ABC",
+    " D ",
+    " D "
+  ],
+  "key": {
+    "A": "civilcraft:pure_orbitine",
+    "B": "civilcraft:pure_moonsilt",
+    "C": "civilcraft:pure_quarkite",
+    "D": "minecraft:stick"
+  },
+  "result": {
+    "id": "civilcraft:pendulum_bob",
+    "count": 1
+  },
+  "show_notification": false
+}

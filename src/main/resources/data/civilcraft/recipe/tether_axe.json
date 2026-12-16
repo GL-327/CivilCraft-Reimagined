@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "AB",
+    "CD",
+    " D"
+  ],
+  "key": {
+    "A": "civilcraft:pure_nullium",
+    "B": "civilcraft:pure_lastlight",
+    "C": "civilcraft:pure_remnant",
+    "D": "minecraft:stick"
+  },
+  "result": {
+    "id": "civilcraft:tether_axe",
+    "count": 1
+  },
+  "show_notification": false
+}

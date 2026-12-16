@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "ABA",
+    "AAA",
+    "ACD"
+  ],
+  "key": {
+    "A": "civilcraft:pure_sigmite",
+    "B": "civilcraft:pure_firstmetal",
+    "C": "civilcraft:first_spool",
+    "D": "civilcraft:pure_zero_glass"
+  },
+  "result": {
+    "id": "civilcraft:as_specified_chestplate",
+    "count": 1
+  },
+  "show_notification": false
+}

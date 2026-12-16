@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    " A ",
+    "BAC",
+    " D "
+  ],
+  "key": {
+    "A": "civilcraft:pure_lastlight",
+    "B": "civilcraft:pure_remnant",
+    "C": "civilcraft:pure_hollowgold",
+    "D": "civilcraft:stray_button"
+  },
+  "result": {
+    "id": "civilcraft:last_candle",
+    "count": 1
+  },
+  "show_notification": false
+}

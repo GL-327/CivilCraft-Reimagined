@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:apple",
+    "minecraft:glowstone_dust",
+    "civilcraft:raw_nullium"
+  ],
+  "result": {
+    "id": "civilcraft:lamp_fruit",
+    "count": 2
+  },
+  "show_notification": false
+}

@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:glass_bottle",
+    "minecraft:sugar",
+    "civilcraft:raw_hingeiron"
+  ],
+  "result": {
+    "id": "civilcraft:porch_tea",
+    "count": 2
+  },
+  "show_notification": false
+}

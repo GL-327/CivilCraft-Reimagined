@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "ingredients": [
+    "civilcraft:pure_orbitine",
+    "civilcraft:pure_perigee"
+  ],
+  "result": {
+    "id": "civilcraft:pocket_planet",
+    "count": 1
+  },
+  "show_notification": false
+}

@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "AAA",
+    "ABA",
+    "ACA"
+  ],
+  "key": {
+    "A": "civilcraft:pure_hingeiron",
+    "B": "civilcraft:pure_knobbrass",
+    "C": "civilcraft:pure_thresholdstone"
+  },
+  "result": {
+    "id": "civilcraft:doorframe_leggings",
+    "count": 1
+  },
+  "show_notification": false
+}

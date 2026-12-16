@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "ABB",
+    " C ",
+    " C "
+  ],
+  "key": {
+    "A": "civilcraft:pure_orbitine",
+    "B": "civilcraft:pure_moonsilt",
+    "C": "minecraft:stick"
+  },
+  "result": {
+    "id": "civilcraft:regolith_spade",
+    "count": 1
+  },
+  "show_notification": false
+}

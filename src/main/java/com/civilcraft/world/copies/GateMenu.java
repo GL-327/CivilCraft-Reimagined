@@ -36,6 +36,10 @@ final class GateMenu extends Menu {
 	}
 
 	private void drawBroken() {
+		if (gate.kind() == Gates.Kind.DOWN && gate.copy().last()) {
+			set(13, Icon.gui("locked").name("&7It leads nowhere").lore("&7The ring is cracked and the light is out.", "&7There is nothing on the other side to mend it to.", "&7There never was."));
+			return;
+		}
 		String barred = Gates.barred(gate, player);
 		Cost cost = Gates.repairs(gate, player);
 		List<String> lore = new ArrayList<>(List.of("&7The ring is cracked and the light is out.", "&7Once it is mended it stays mended,", "&7for everybody.", "", "&7It needs:"));

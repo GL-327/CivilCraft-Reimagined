@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "civilcraft:pure_geigerite",
+    "civilcraft:pure_final_copper",
+    "civilcraft:night_key"
+  ],
+  "result": {
+    "id": "civilcraft:hand_siren",
+    "count": 1
+  },
+  "show_notification": false
+}

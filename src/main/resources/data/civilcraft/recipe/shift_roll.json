@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:bread",
+    "minecraft:cooked_beef",
+    "civilcraft:raw_sigmite"
+  ],
+  "result": {
+    "id": "civilcraft:shift_roll",
+    "count": 2
+  },
+  "show_notification": false
+}

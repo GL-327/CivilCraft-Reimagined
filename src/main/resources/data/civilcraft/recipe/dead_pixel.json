@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "ABC",
+    " D "
+  ],
+  "key": {
+    "A": "civilcraft:pure_bandwidth",
+    "B": "civilcraft:pure_noisestone",
+    "C": "civilcraft:pure_phosphor",
+    "D": "minecraft:stick"
+  },
+  "result": {
+    "id": "civilcraft:dead_pixel",
+    "count": 1
+  },
+  "show_notification": false
+}

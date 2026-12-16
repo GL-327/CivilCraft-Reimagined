@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "ABA",
+    "ACA"
+  ],
+  "key": {
+    "A": "civilcraft:pure_bunkerlead",
+    "B": "civilcraft:pure_geigerite",
+    "C": "civilcraft:pure_sealwax"
+  },
+  "result": {
+    "id": "civilcraft:sealsuit_boots",
+    "count": 1
+  },
+  "show_notification": false
+}

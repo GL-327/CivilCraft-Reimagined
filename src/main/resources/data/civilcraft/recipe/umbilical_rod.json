@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "  A",
+    " AB",
+    "C D"
+  ],
+  "key": {
+    "A": "civilcraft:pure_sigmite",
+    "B": "minecraft:stick",
+    "C": "civilcraft:pure_firstmetal",
+    "D": "minecraft:string"
+  },
+  "result": {
+    "id": "civilcraft:umbilical_rod",
+    "count": 1
+  },
+  "show_notification": false
+}

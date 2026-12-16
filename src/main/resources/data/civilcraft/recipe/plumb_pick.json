@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "ABA",
+    " C ",
+    " C "
+  ],
+  "key": {
+    "A": "civilcraft:pure_bunkerlead",
+    "B": "civilcraft:pure_geigerite",
+    "C": "minecraft:stick"
+  },
+  "result": {
+    "id": "civilcraft:plumb_pick",
+    "count": 1
+  },
+  "show_notification": false
+}

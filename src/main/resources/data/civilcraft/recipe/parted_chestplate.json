@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "ABA",
+    "AAA",
+    "ACD"
+  ],
+  "key": {
+    "A": "civilcraft:pure_seamstone",
+    "B": "civilcraft:pure_lowerite",
+    "C": "civilcraft:gap_clasp",
+    "D": "civilcraft:pure_upperite"
+  },
+  "result": {
+    "id": "civilcraft:parted_chestplate",
+    "count": 1
+  },
+  "show_notification": false
+}

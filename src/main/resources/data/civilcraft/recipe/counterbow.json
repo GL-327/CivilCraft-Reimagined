@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    " AB",
+    "C D",
+    " AE"
+  ],
+  "key": {
+    "A": "civilcraft:pure_seamstone",
+    "B": "civilcraft:pure_upperite",
+    "C": "civilcraft:pure_lowerite",
+    "D": "minecraft:string",
+    "E": "minecraft:stick"
+  },
+  "result": {
+    "id": "civilcraft:counterbow",
+    "count": 1
+  },
+  "show_notification": false
+}

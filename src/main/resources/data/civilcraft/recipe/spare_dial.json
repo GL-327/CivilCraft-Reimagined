@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "ingredients": [
+    "civilcraft:pure_sealwax",
+    "civilcraft:pure_final_copper"
+  ],
+  "result": {
+    "id": "civilcraft:spare_dial",
+    "count": 1
+  },
+  "show_notification": false
+}

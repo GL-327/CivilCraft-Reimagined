@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "ingredients": [
+    "civilcraft:pure_thresholdstone",
+    "civilcraft:pure_keylight"
+  ],
+  "result": {
+    "id": "civilcraft:safety_chain",
+    "count": 1
+  },
+  "show_notification": false
+}

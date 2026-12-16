@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "civilcraft:pure_lowerite",
+    "civilcraft:pure_pressure_jade",
+    "civilcraft:gap_clasp"
+  ],
+  "result": {
+    "id": "civilcraft:overhead_hook",
+    "count": 1
+  },
+  "show_notification": false
+}

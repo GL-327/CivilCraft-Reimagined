@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "civilcraft:pure_lastlight",
+    "civilcraft:pure_hollowgold",
+    "civilcraft:stray_button"
+  ],
+  "result": {
+    "id": "civilcraft:pocket_lamp",
+    "count": 1
+  },
+  "show_notification": false
+}

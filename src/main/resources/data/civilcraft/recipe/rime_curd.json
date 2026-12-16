@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:snowball",
+    "minecraft:bone_meal",
+    "civilcraft:raw_seamstone"
+  ],
+  "result": {
+    "id": "civilcraft:rime_curd",
+    "count": 2
+  },
+  "show_notification": false
+}

@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "AB",
+    " C",
+    " C"
+  ],
+  "key": {
+    "A": "civilcraft:pure_moonsilt",
+    "B": "civilcraft:pure_orbitine",
+    "C": "minecraft:stick"
+  },
+  "result": {
+    "id": "civilcraft:dust_rake",
+    "count": 1
+  },
+  "show_notification": false
+}

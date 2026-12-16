@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "  A",
+    " AB",
+    "C D"
+  ],
+  "key": {
+    "A": "civilcraft:pure_moonsilt",
+    "B": "minecraft:stick",
+    "C": "civilcraft:pure_orbitine",
+    "D": "minecraft:string"
+  },
+  "result": {
+    "id": "civilcraft:guy_line_rod",
+    "count": 1
+  },
+  "show_notification": false
+}

@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "AAA",
+    "ABA",
+    "ACA"
+  ],
+  "key": {
+    "A": "civilcraft:pure_noisestone",
+    "B": "civilcraft:pure_bandwidth",
+    "C": "civilcraft:pure_phosphor"
+  },
+  "result": {
+    "id": "civilcraft:scanline_leggings",
+    "count": 1
+  },
+  "show_notification": false
+}

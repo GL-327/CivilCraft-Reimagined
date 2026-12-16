@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "ABC",
+    " D ",
+    " D "
+  ],
+  "key": {
+    "A": "civilcraft:pure_knobbrass",
+    "B": "civilcraft:pure_hingeiron",
+    "C": "civilcraft:pure_thresholdstone",
+    "D": "minecraft:stick"
+  },
+  "result": {
+    "id": "civilcraft:door_ram",
+    "count": 1
+  },
+  "show_notification": false
+}

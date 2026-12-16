@@ -19,10 +19,15 @@ public final class DeepOre {
 
 	/** Lists {@code ore} as the next of the copy's ores. Call it in rank order with the copy's own {@code kit.ore} calls. */
 	public static void take(Copy copy, VoidOre ore) {
+		take(copy, ore, ore.minY, ore.maxY);
+	}
+
+	/** The same between heights of its own, for a copy whose land is not where the ore lies at home. */
+	public static void take(Copy copy, VoidOre ore, int minY, int maxY) {
 		int rank = copy.ores().size();
 		double veins = new double[] {7, 5, 3, 1.6}[Math.min(3, rank)];
 		int size = new int[] {7, 6, 5, 4}[Math.min(3, rank)];
-		copy.ore(new Copy.Ore(ore.id, ore.displayName, ore.minY, ore.maxY, veins, size, Math.min(3, (int) Math.round(copy.depth() * 2 + rank * 0.5))));
+		copy.ore(new Copy.Ore(ore.id, ore.displayName, minY, maxY, veins, size, Math.min(3, (int) Math.round(copy.depth() * 2 + rank * 0.5))));
 	}
 
 	/** The ore of this copy that an old void ore's block is here, or null. At home those blocks answer to the void ores' own rules. */

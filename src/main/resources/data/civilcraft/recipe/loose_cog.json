@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "ingredients": [
+    "civilcraft:pure_quarkite",
+    "civilcraft:pure_perigee"
+  ],
+  "result": {
+    "id": "civilcraft:loose_cog",
+    "count": 1
+  },
+  "show_notification": false
+}

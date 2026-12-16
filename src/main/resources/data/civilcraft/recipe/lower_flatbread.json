@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:wheat",
+    "minecraft:sugar",
+    "civilcraft:raw_seamstone"
+  ],
+  "result": {
+    "id": "civilcraft:lower_flatbread",
+    "count": 2
+  },
+  "show_notification": false
+}

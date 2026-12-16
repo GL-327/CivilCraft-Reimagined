@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "AB",
+    "AC",
+    " C"
+  ],
+  "key": {
+    "A": "civilcraft:pure_noisestone",
+    "B": "civilcraft:pure_bandwidth",
+    "C": "minecraft:stick"
+  },
+  "result": {
+    "id": "civilcraft:cable_axe",
+    "count": 1
+  },
+  "show_notification": false
+}

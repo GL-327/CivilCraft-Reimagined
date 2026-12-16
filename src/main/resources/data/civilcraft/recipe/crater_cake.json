@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:wheat",
+    "minecraft:sugar",
+    "civilcraft:raw_moonsilt"
+  ],
+  "result": {
+    "id": "civilcraft:crater_cake",
+    "count": 2
+  },
+  "show_notification": false
+}

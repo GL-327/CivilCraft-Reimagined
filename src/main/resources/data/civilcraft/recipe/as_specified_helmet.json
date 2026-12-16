@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "AAA",
+    "ABC"
+  ],
+  "key": {
+    "A": "civilcraft:pure_sigmite",
+    "B": "civilcraft:pure_firstmetal",
+    "C": "civilcraft:pure_zero_glass"
+  },
+  "result": {
+    "id": "civilcraft:as_specified_helmet",
+    "count": 1
+  },
+  "show_notification": false
+}

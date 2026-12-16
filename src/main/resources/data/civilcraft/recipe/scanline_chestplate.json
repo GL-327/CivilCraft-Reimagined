@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "ABA",
+    "AAA",
+    "ACD"
+  ],
+  "key": {
+    "A": "civilcraft:pure_noisestone",
+    "B": "civilcraft:pure_bandwidth",
+    "C": "civilcraft:carrier_tone",
+    "D": "civilcraft:pure_phosphor"
+  },
+  "result": {
+    "id": "civilcraft:scanline_chestplate",
+    "count": 1
+  },
+  "show_notification": false
+}

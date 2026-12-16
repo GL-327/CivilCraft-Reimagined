@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "civilcraft:pure_orbitine",
+    "civilcraft:pure_perigee",
+    "civilcraft:leftover_pebble"
+  ],
+  "result": {
+    "id": "civilcraft:tally_stick",
+    "count": 1
+  },
+  "show_notification": false
+}

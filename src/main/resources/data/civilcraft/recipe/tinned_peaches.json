@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:iron_nugget",
+    "minecraft:sugar",
+    "civilcraft:raw_bunkerlead"
+  ],
+  "result": {
+    "id": "civilcraft:tinned_peaches",
+    "count": 2
+  },
+  "show_notification": false
+}
