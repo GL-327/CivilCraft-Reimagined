@@ -165,8 +165,9 @@ public final class MarketMakerService {
 		if (s.maker == null) {
 			build(s);
 		}
-		stock(s.maker);
+		// A market read from its file has no settings until it is bound, and taking something in needs them.
 		s.maker.bind(CONFIG);
+		stock(s.maker);
 		s.stocks.bind(CONFIG);
 		long now = clock.getAsLong();
 		if (s.marketClock == 0) {

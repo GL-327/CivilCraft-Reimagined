@@ -64,7 +64,9 @@ class MarketServiceTest {
 	/** A world saved before the mod gained an ore knew nothing of it, and every step of the market failed from then on. */
 	@Test
 	void aSavedMarketTakesInWhatWasAddedToTheModSince() {
-		var products = MarketMakerService.STORE.get().maker.products;
+		var state = MarketMakerService.STORE.get();
+		state.maker = com.civilcraft.core.data.Json.GSON.fromJson(com.civilcraft.core.data.Json.GSON.toJson(state.maker), com.civilcraft.economy.market.MarketMaker.class);
+		var products = state.maker.products;
 		String late = products.keySet().stream().toList().getLast();
 		products.remove(late);
 		MarketMakerService.ready();
