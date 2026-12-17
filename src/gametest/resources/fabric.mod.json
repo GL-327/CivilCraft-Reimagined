@@ -44,7 +44,8 @@
 			"com.civilcraft.test.AnimsTest",
 			"com.civilcraft.test.PlayProgressTest",
 			"com.civilcraft.test.PlayFightsTest",
-			"com.civilcraft.test.PlayTownTest"
+			"com.civilcraft.test.PlayTownTest",
+			"com.civilcraft.test.TrailerTest"
 		]
 	},
 	"depends": {

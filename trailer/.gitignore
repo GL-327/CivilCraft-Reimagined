@@ -1,0 +1,12 @@
+node_modules
+dist
+out
+.DS_Store
+.env
+
+# Filmed frames and everything made from them: large and rebuilt by the commands in README.md.
+frames
+scout
+public/footage
+public/ui
+public/audio

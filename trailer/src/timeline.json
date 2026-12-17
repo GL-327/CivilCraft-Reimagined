@@ -1,0 +1,66 @@
+{
+	"fps": 24,
+	"bpm": 120,
+	"clips": [
+		{ "kind": "black", "dur": 1.5, "section": "open", "in": "fade" },
+		{ "kind": "film", "shot": "copy91_reveal", "trim": 1.0, "dur": 3.0, "dim": 0.45, "grade": "night", "zoom": [1.0, 1.07], "in": "fade", "hit": 1, "section": "open", "lore": ["MFLUX opened a tunnel", "into an empty void"] },
+		{ "kind": "film", "shot": "copy63_reveal", "trim": 2.0, "dur": 0.5, "grade": "copy", "glitch": 0.6, "in": "glitch", "section": "open" },
+		{ "kind": "film", "shot": "copy19_reveal", "trim": 1.5, "dur": 3.0, "dim": 0.4, "grade": "copy", "zoom": [1.04, 1.1], "in": "glitch", "hit": 1, "section": "open", "lore": ["Our world poured through", "and came out copied"] },
+		{ "kind": "film", "shot": "copy52_site", "trim": 2.0, "dur": 0.5, "grade": "copy", "glitch": 0.7, "in": "glitch", "section": "open" },
+		{ "kind": "film", "shot": "copy124_reveal", "trim": 1.5, "dur": 3.0, "dim": 0.45, "grade": "copy", "glitch": 0.25, "zoom": [1.02, 1.1], "in": "glitch", "hit": 2, "section": "open", "lore": ["124 times", "each one less true than the last"] },
+
+		{ "kind": "title", "shot": "capitol_night", "trim": 0.5, "dur": 4.5, "grade": "night", "in": "flash", "hit": 3, "section": "title", "sheet": true },
+
+		{ "kind": "film", "shot": "capitol_aerial", "trim": 1.0, "dur": 4.5, "grade": "warm", "zoom": [1.0, 1.05], "in": "fade", "hit": 1, "section": "capitol", "label": { "kicker": "The first copy", "text": "The Capitol" }, "sheet": true },
+		{ "kind": "film", "shot": "capitol_street", "trim": 1.5, "dur": 3.0, "grade": "warm", "in": "whip", "section": "capitol", "label": { "kicker": "Built at its heart", "text": "A whole town to live in" } },
+		{ "kind": "film", "shot": "capitol_hall", "trim": 1.5, "dur": 3.0, "grade": "warm", "in": "whip", "section": "capitol", "label": { "kicker": "The Way Out", "text": "Every trip starts here" } },
+		{ "kind": "ui", "shot": "mica.mp4", "trim": 0.5, "dur": 3.0, "in": "whip", "hit": 1, "section": "capitol", "label": { "kicker": "M.I.C.A", "text": "Your assistant, in person", "icon": "mica.png" }, "sheet": true },
+		{ "kind": "ui", "shot": "hud_walk.mp4", "trim": 1.0, "dur": 2.5, "in": "whip", "section": "capitol", "label": { "kicker": "Always on screen", "text": "Minimap and sidebar" } },
+
+		{ "kind": "ui", "shot": "ui_research", "dur": 1.5, "in": "whip", "hit": 1, "section": "systems", "label": { "kicker": "Progress", "text": "A full research tree" } },
+		{ "kind": "ui", "shot": "ui_recipes", "dur": 1.0, "section": "systems", "label": { "kicker": "Craft", "text": "Hundreds of new items" } },
+		{ "kind": "ui", "shot": "ui_pets", "dur": 1.0, "hit": 1, "section": "systems", "label": { "kicker": "Companions", "text": "Pets" } },
+		{ "kind": "ui", "shot": "ui_skills", "dur": 1.0, "section": "systems", "label": { "kicker": "Grow", "text": "Skills and mastery" } },
+		{ "kind": "ui", "shot": "ui_bank", "dur": 1.0, "hit": 1, "section": "systems", "label": { "kicker": "Economy", "text": "Coins, bank and credit" } },
+		{ "kind": "ui", "shot": "ui_ah", "dur": 1.0, "section": "systems", "label": { "kicker": "Trade", "text": "Auctions and a bazaar" } },
+		{ "kind": "ui", "shot": "ui_bounty", "dur": 1.0, "hit": 1, "section": "systems", "label": { "kicker": "Hunt", "text": "Bounties and slayer bosses" } },
+		{ "kind": "ui", "shot": "ui_death", "dur": 1.5, "section": "systems", "label": { "kicker": "Death", "text": "Let it go or pay to keep it" }, "sheet": true },
+		{ "kind": "film", "shot": "copy8_grave", "trim": 1.5, "dur": 2.0, "grade": "neutral", "in": "whip", "hit": 1, "section": "systems", "label": { "kicker": "Die in a copy", "text": "Your grave waits where you fell" } },
+
+		{ "kind": "film", "shot": "mob_lineup", "trim": 1.0, "dur": 3.5, "grade": "warm", "in": "flash", "hit": 2, "section": "action", "label": { "kicker": "Mobs", "text": "Tiers from Enhanced to Eternal" }, "sheet": true },
+		{ "kind": "film", "shot": "mob_heroes", "trim": 1.5, "dur": 2.0, "grade": "warm", "in": "whip", "section": "action" },
+		{ "kind": "film", "shot": "mob_charge", "trim": 0.3, "rate": 1.8, "dur": 1.0, "grade": "warm", "in": "cut", "hit": 1, "section": "action" },
+		{ "kind": "film", "shot": "mob_charge", "trim": 2.1, "rate": 0.6, "dur": 1.5, "grade": "warm", "zoom": [1.08, 1.16], "in": "cut", "section": "action" },
+		{ "kind": "film", "shot": "beam_fight", "trim": 0.5, "rate": 1.6, "dur": 1.0, "grade": "warm", "in": "flash", "hit": 2, "section": "action" },
+		{ "kind": "film", "shot": "beam_fight", "trim": 2.1, "rate": 0.55, "dur": 2.5, "grade": "warm", "zoom": [1.06, 1.14], "in": "cut", "section": "action", "label": { "kicker": "Weapons", "text": "HPEBM beams" }, "sheet": true },
+		{ "kind": "film", "shot": "drill_side", "trim": 1.0, "dur": 3.5, "grade": "cold", "in": "whip", "section": "action", "label": { "kicker": "Automation", "text": "Laser drills and rigs" } },
+		{ "kind": "film", "shot": "sea_creature", "trim": 1.5, "dur": 3.5, "grade": "warm", "in": "whip", "hit": 1, "section": "action", "label": { "kicker": "Fishing", "text": "Sea creatures" } },
+		{ "kind": "film", "shot": "drift_42k", "trim": 1.0, "dur": 3.0, "grade": "neutral", "glitch": 0.1, "in": "whip", "section": "action", "label": { "kicker": "Far from spawn", "text": "The land starts to drift" } },
+		{ "kind": "film", "shot": "end_dragon", "trim": 1.5, "dur": 2.5, "grade": "night", "in": "whip", "hit": 1, "section": "action", "label": { "kicker": "The End", "text": "Reworked" } },
+
+		{ "kind": "black", "dur": 2.0, "in": "cut", "hit": 2, "section": "drop", "big": "31 COPIES" },
+		{ "kind": "film", "shot": "capitol_hall", "trim": 2.5, "dur": 1.5, "grade": "warm", "glitch": 0.3, "zoom": [1.05, 1.3], "in": "cut", "section": "drop" },
+
+		{ "kind": "film", "shot": "copy8_reveal", "trim": 1.5, "dur": 2.5, "grade": "copy", "in": "flash", "hit": 3, "section": "copies", "copy": { "number": "8", "name": "Every Season", "fidelity": 43 } },
+		{ "kind": "film", "shot": "copy16_site", "trim": 1.5, "dur": 2.5, "grade": "copy", "glitch": 0.1, "in": "glitch", "hit": 1, "section": "copies", "copy": { "number": "16", "name": "Saltglass", "fidelity": -9 }, "sheet": true },
+		{ "kind": "film", "shot": "copy19_reveal", "trim": 2.0, "dur": 2.0, "grade": "copy", "glitch": 0.15, "in": "glitch", "section": "copies", "copy": { "number": "19", "name": "Lung", "fidelity": -14 } },
+		{ "kind": "film", "shot": "copy27_reveal", "trim": 1.5, "dur": 2.5, "grade": "copy", "glitch": 0.2, "in": "glitch", "hit": 1, "section": "copies", "copy": { "number": "27", "name": "Hanging Sea", "fidelity": -24 }, "sheet": true },
+		{ "kind": "film", "shot": "copy35_reveal", "trim": 1.5, "dur": 2.0, "grade": "copy", "glitch": 0.25, "in": "glitch", "section": "copies", "copy": { "number": "35", "name": "Paper Dunes", "fidelity": -33 } },
+		{ "kind": "film", "shot": "copy52_site", "trim": 1.5, "dur": 2.0, "grade": "copy", "glitch": 0.3, "in": "glitch", "hit": 1, "section": "copies", "copy": { "number": "52", "name": "Cold Fire", "fidelity": -48 } },
+		{ "kind": "film", "shot": "copy57_site", "trim": 1.5, "dur": 2.0, "grade": "copy", "glitch": 0.35, "in": "glitch", "section": "copies", "copy": { "number": "57", "name": "Fairground", "fidelity": -52 }, "sheet": true },
+		{ "kind": "film", "shot": "copy63_reveal", "trim": 1.5, "dur": 2.0, "grade": "copy", "glitch": 0.4, "in": "glitch", "hit": 1, "section": "copies", "copy": { "number": "63", "name": "Stopped Storm", "fidelity": -57 } },
+		{ "kind": "film", "shot": "copy74_reveal", "trim": 1.5, "dur": 2.0, "grade": "copy", "glitch": 0.45, "in": "glitch", "section": "copies", "copy": { "number": "74", "name": "Nursery", "fidelity": -66 }, "sheet": true },
+		{ "kind": "film", "shot": "copy85_reveal", "trim": 1.5, "dur": 2.0, "grade": "copy", "glitch": 0.5, "in": "glitch", "hit": 1, "section": "copies", "copy": { "number": "85", "name": "Negative", "fidelity": -75 } },
+		{ "kind": "film", "shot": "copy112_site", "trim": 1.5, "dur": 2.0, "grade": "copy", "glitch": 0.6, "in": "glitch", "section": "copies", "copy": { "number": "112", "name": "The Doors", "fidelity": -95 } },
+		{ "kind": "film", "shot": "copy124_site", "trim": 1.0, "dur": 3.0, "grade": "copy", "glitch": 0.7, "in": "glitch", "hit": 2, "section": "copies", "copy": { "number": "124", "name": "The Bottom", "fidelity": -100 } },
+
+		{ "kind": "film", "shot": "copy91_reveal", "trim": 1.5, "dur": 2.5, "grade": "night", "dim": 0.3, "glitch": 0.2, "in": "flash", "hit": 2, "section": "bosses", "big": "THE DEEPER YOU GO\nTHE STRANGER IT GETS", "sheet": true },
+		{ "kind": "film", "shot": "copy40_boss", "trim": 0.4, "rate": 2.0, "dur": 0.75, "grade": "warm", "in": "flash", "hit": 3, "section": "bosses" },
+		{ "kind": "film", "shot": "copy40_boss", "trim": 1.9, "rate": 0.5, "dur": 2.25, "grade": "warm", "zoom": [1.04, 1.14], "in": "cut", "section": "bosses", "label": { "kicker": "The boss of copy 40", "text": "The Ribcage" }, "sheet": true },
+		{ "kind": "film", "shot": "copy16_boss", "trim": 1.0, "dur": 2.0, "grade": "cold", "in": "whip", "hit": 2, "section": "bosses", "label": { "kicker": "The boss of copy 16", "text": "The Low Note" } },
+		{ "kind": "film", "shot": "copy91_boss", "trim": 1.0, "dur": 3.5, "grade": "night", "zoom": [1.0, 1.12], "in": "flash", "hit": 3, "section": "bosses", "label": { "kicker": "The boss of copy 91", "text": "The Moon Left Over" }, "sheet": true },
+
+		{ "kind": "black", "dur": 0.5, "section": "end" },
+		{ "kind": "end", "shot": "capitol_aerial", "trim": 0.0, "rate": 0.6, "dur": 9.0, "in": "flash", "hit": 3, "section": "end", "sheet": true }
+	]
+}
