@@ -585,7 +585,7 @@ public final class Mobs {
 		// The Capitol Lands never roll a rare one; further rings roll it a little more often.
 		double rare = ring.index() == 0 ? 0 : 0.03 + ring.tierChance() / 2;
 		int mobLevel = SpawnLevel.wild(Danger.baseLevel(distance), playerTarget(level, mob.position()), distance / Danger.RINGS.getLast().from(), rare, mob.getRandom());
-		int tier = Danger.tier(distance, cap, mob.getRandom());
+		int tier = Danger.tier(distance, cap, mobLevel, mob.getRandom());
 		double maxHp = MobTiers.maxHp(baseVanillaHealth(mob), mobLevel, tier);
 		apply(mob, new MobProfile(null, Family.of(mob.getType()), mobLevel, tier, maxHp, 0, 0), null);
 		for (BiConsumer<Mob, ServerLevel> hook : WILD_HOOKS) {

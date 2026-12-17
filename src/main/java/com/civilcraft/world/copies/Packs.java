@@ -108,8 +108,10 @@ final class Packs {
 				continue;
 			}
 			double chance = 0.05 + 0.3 * copy.depth() + (Notice.watched(player) ? 0.15 : 0);
-			int tier = 0;
-			while (tier < 1 + (int) Math.round(6 * copy.depth()) && random.nextDouble() < chance) {
+			int ceiling = 1 + (int) Math.round(6 * copy.depth());
+			// A deep copy's creatures are high level, and high level ones are never plain.
+			int tier = Math.min(ceiling, com.civilcraft.mobs.MobTiers.floorTier(copy.mobLevel()));
+			while (tier < ceiling && random.nextDouble() < chance) {
 				tier++;
 			}
 			int number = (int) Double.parseDouble(copy.number);

@@ -28,6 +28,8 @@ public final class Danger {
 	/** Chance that a tiered mob climbs one more tier, checked again at each step. */
 	private static final double CLIMB = 0.45;
 	private static final int LEVEL_JITTER = 2;
+	/** How the level climbs across a ring: above 1 keeps the low levels longer. */
+	static final double LEVEL_EASE = 1.4;
 	private static final List<DoubleSupplier> TIER_BONUSES = new ArrayList<>();
 
 	/** Extra chance (0 to 1) added to every ring's tier chance; the Great Hunt raises it by 0.1. Rings that allow no tier stay calm. */
@@ -119,17 +121,30 @@ public final class Danger {
 		Ring ring = ring(distance);
 		double end = ring.index() + 1 < RINGS.size() ? RINGS.get(ring.index() + 1).from() : ring.from() + FRONTIER_DEPTH;
 		double t = Math.clamp((distance - ring.from()) / (end - ring.from()), 0, 1);
-		return ring.minLevel() + t * (ring.maxLevel() - ring.minLevel());
+		// Eased: a ring's top levels only come near its far edge, so most of a ring is at its lower levels.
+		return ring.minLevel() + Math.pow(t, LEVEL_EASE) * (ring.maxLevel() - ring.minLevel());
 	}
 
 	/** 0 for an ordinary mob. {@code cap} lowers the ring's ceiling, e.g. 1 for spawner and raid mobs. */
 	public static int tier(double distance, int cap, RandomSource random) {
+		return tier(distance, cap, (int) Math.round(baseLevel(distance)), random);
+	}
+
+	/**
+	 * As {@link #tier(double, int, RandomSource)} for a mob of a known level. Higher levels roll a tier more often and never
+	 * spawn below {@link MobTiers#floorTier}, within the ring's ceiling.
+	 */
+	public static int tier(double distance, int cap, int level, RandomSource random) {
 		Ring ring = ring(distance);
 		int ceiling = Math.min(ring.maxTier(), cap);
-		if (ceiling <= 0 || random.nextDouble() >= ring.tierChance() + totalBonus()) {
+		if (ceiling <= 0) {
 			return 0;
 		}
-		int tier = 1;
+		int floor = Math.min(ceiling, MobTiers.floorTier(level));
+		if (floor == 0 && random.nextDouble() >= ring.tierChance() + totalBonus() + MobTiers.levelTierChance(level)) {
+			return 0;
+		}
+		int tier = Math.max(1, floor);
 		while (tier < ceiling && random.nextDouble() < CLIMB) {
 			tier++;
 		}

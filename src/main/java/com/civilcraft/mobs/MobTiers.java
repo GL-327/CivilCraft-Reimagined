@@ -28,8 +28,14 @@ public final class MobTiers {
 
 	private static final List<Loot> LOOT = IntStream.rangeClosed(0, MAX).mapToObj(MobTiers::buildLoot).toList();
 
-	/** Each level above 1 multiplies a wild mob's HP by this; level 60 is about x160. */
+	/** Each level above 1 multiplies a wild mob's HP by this up to {@link #SOFT_FROM}. */
 	public static final double LEVEL_GROWTH = 1.09;
+	/** From this level on HP and damage stop growing by a fixed share each level and grow as a power of the level instead. */
+	public static final int SOFT_FROM = 45;
+	/** HP above {@link #SOFT_FROM} grows as (level / SOFT_FROM) to this power: about x105 at 60, x250 at 80 and x490 at 100. */
+	public static final double HP_POWER = 3.0;
+	/** Damage above {@link #SOFT_FROM} grows as (level / SOFT_FROM) to this power, a little slower than HP. */
+	public static final double DAMAGE_POWER = 2.3;
 	/** Linear early ramp per level so low-level mobs meaningfully threaten armored players without one-shotting fresh spawns. */
 	public static final double EARLY_SLOPE = 0.09;
 	/** Damage climbs one step every this many levels above 1. A smaller value makes every level hit harder. */
@@ -44,8 +50,25 @@ public final class MobTiers {
 		return TIERS.get(Math.clamp(tier, 0, MAX));
 	}
 
+	/**
+	 * How many times a level 1 mob's HP a mob of this level has. Up to {@link #SOFT_FROM} each level adds 9 percent; past it the
+	 * growth slows to a power curve, so a level 100 mob has about 490 times the HP and not the 5,000 times compounding would give.
+	 */
 	public static double levelScale(int level) {
-		return Math.pow(LEVEL_GROWTH, Math.max(0, level - 1));
+		if (level <= SOFT_FROM) {
+			return Math.pow(LEVEL_GROWTH, Math.max(0, level - 1));
+		}
+		return Math.pow(LEVEL_GROWTH, SOFT_FROM - 1) * Math.pow((double) level / SOFT_FROM, HP_POWER);
+	}
+
+	/** The lowest tier a mob of this level spawns at: from level 40 at least Enhanced, from 55 Hardened and from 70 Vicious. */
+	public static int floorTier(int level) {
+		return level >= 70 ? 3 : level >= 55 ? 2 : level >= 40 ? 1 : 0;
+	}
+
+	/** The chance of a tier that a mob's level adds to its ring's own: 0.4 points for every level above 20. */
+	public static double levelTierChance(int level) {
+		return Math.max(0, level - 20) * 0.004;
 	}
 
 	/** A wild mob's max HP from its vanilla max health, as a whole number so a name plate never reads 87.2 or 275/274. */
@@ -59,6 +82,9 @@ public final class MobTiers {
 	 * About x2.8 at 10, x13 at 25, x47 at 45, x87 at 60 and x167 at 78.
 	 */
 	public static double levelDamage(int level) {
+		if (level > SOFT_FROM) {
+			return levelDamage(SOFT_FROM) * Math.pow((double) level / SOFT_FROM, DAMAGE_POWER);
+		}
 		int above = Math.max(0, level - 1);
 		return 1 + EARLY_SLOPE * above + Math.pow(above / DAMAGE_STEP, DAMAGE_BEND);
 	}

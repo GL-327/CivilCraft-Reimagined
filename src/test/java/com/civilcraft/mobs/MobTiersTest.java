@@ -54,7 +54,9 @@ class MobTiersTest {
 		assertEquals(400, MobTiers.maxHp(20, 1, 3), EPS);
 		// A whole number, so no name plate reads 258.04.
 		assertEquals(Math.round(100 * Math.pow(1.09, 11)), MobTiers.maxHp(20, 12, 0), 1e-6);
-		assertTrue(MobTiers.levelScale(60) > 100 && MobTiers.levelScale(60) < 250);
+		assertTrue(MobTiers.levelScale(60) > 80 && MobTiers.levelScale(60) < 120);
+		assertTrue(MobTiers.levelScale(100) < 600, "a level 100 mob is not hundreds of thousands of HP");
+		assertEquals(MobTiers.levelScale(MobTiers.SOFT_FROM), Math.pow(1.09, MobTiers.SOFT_FROM - 1), 1e-9);
 		assertEquals(1, MobTiers.damageScale(1, 0), EPS);
 		assertEquals(1.3, MobTiers.damageScale(1, 1), EPS);
 	}
