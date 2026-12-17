@@ -1,6 +1,7 @@
 package com.civilcraft.core.admin;
 
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.function.Supplier;
 import net.minecraft.world.item.Item;
@@ -93,6 +94,11 @@ final class Groups {
 
 	private static void add(String word, Section section, String title, String about, Supplier<Item> icon) {
 		KNOWN.put(word, new Group(section, KNOWN.size(), title, about, icon));
+	}
+
+	/** Every word the hub has a section and an icon for, in the order they were listed. */
+	static List<String> words() {
+		return List.copyOf(KNOWN.keySet());
 	}
 
 	/** How a group is shown. One that is not listed goes under Other, after the listed ones, under its own word. */
