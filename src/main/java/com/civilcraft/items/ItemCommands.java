@@ -32,7 +32,7 @@ final class ItemCommands {
 	static void init() {
 		MainMenu.add(20, Icon.of(Items.CRAFTING_TABLE).name("&6Crafting").lore("&7Craft custom items"), CraftMenu::open);
 		MainMenu.add(21, Icon.of(Items.KNOWLEDGE_BOOK).name("&6Recipes").lore("&7Everything you can craft"), player -> ItemBrowser.open(player, true, null));
-		MainMenu.add(22, Icon.of(Items.ENDER_CHEST).name("&6Item Catalog").lore("&7Every custom item"), player -> ItemBrowser.open(player, false, null));
+		MainMenu.add(22, player -> Perms.isAdmin(player) ? Icon.of(Items.ENDER_CHEST).name("&6Item Catalog").lore("&7Every custom item") : null, player -> ItemBrowser.open(player, false, null));
 		MainMenu.add(23, Icon.of(Items.SPYGLASS).name("&bCheck Recipe (/cr)").lore("&7Click any item you hold to see", "&7its recipe & every recipe using it"), CheckRecipeMenu::open);
 		CommandRegistrationCallback.EVENT.register((dispatcher, buildContext, selection) -> register(dispatcher));
 		com.civilcraft.items.compare.Compare.init();
@@ -60,7 +60,7 @@ final class ItemCommands {
 					.executes(context -> CheckRecipeMenu.openQuery(context.getSource().getPlayerOrException(),
 						StringArgument.getString(context, "item")) ? 1 : 0)));
 		}
-		dispatcher.register(Commands.literal("customitems").executes(context -> browse(context.getSource(), false, null)));
+		dispatcher.register(Commands.literal("customitems").requires(Perms.admin()).executes(context -> browse(context.getSource(), false, null)));
 		dispatcher.register(Commands.literal("cca")
 			.then(Commands.literal("give").requires(Perms.admin())
 				.then(Commands.argument("player", EntityArgument.player())

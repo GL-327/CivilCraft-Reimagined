@@ -51,7 +51,6 @@ final class KnowledgeBuilder {
 		Map.entry("bank", "opens your bank account and its tier"),
 		Map.entry("craft", "opens the crafting grid for custom items"),
 		Map.entry("recipe", "searches the recipes of custom items"),
-		Map.entry("customitems", "browses every custom item"),
 		Map.entry("skills", "shows your skills and their perks"),
 		Map.entry("collections", "shows your collections"),
 		Map.entry("bestiary", "shows the mobs you have hunted"),

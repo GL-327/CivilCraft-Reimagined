@@ -3,8 +3,11 @@ package com.civilcraft.core.admin;
 import com.civilcraft.core.gui.Confirm;
 import com.mojang.authlib.GameProfile;
 import com.mojang.brigadier.CommandDispatcher;
+import net.minecraft.commands.ParseContext;
 import com.mojang.brigadier.tree.ArgumentCommandNode;
 import com.mojang.brigadier.tree.CommandNode;
+import com.mojang.brigadier.tree.RootCommandNode;
+import com.civilcraft.mixin.CommandBoxAccessor;
 import eu.pb4.sgui.api.ClickType;
 import eu.pb4.sgui.api.SguiUtils;
 import eu.pb4.sgui.api.elements.GuiElement;
@@ -47,7 +50,7 @@ public class AdminMenuTest {
 	/** The first words under /cca that the hub has an icon and a section for. */
 	private static final List<String> FILED = List.of("ai", "reload", "drius", "underground", "coins", "ledger", "economy", "market", "give",
 		"boss", "crisis", "politics", "records", "caravan", "siege", "settlement", "war", "skills", "bounty", "event", "capitol", "miscopy",
-		"nemesis", "rift", "season", "station", "tunnel", "vfx");
+		"nemesis", "rift", "season", "station", "thinspot", "vfx");
 
 	@GameTest
 	public void onlyAnAdminGetsTheHub(GameTestHelper helper) {
@@ -64,6 +67,29 @@ public class AdminMenuTest {
 		}
 		helper.assertTrue(!shown.contains("Back"), "The hub has a Back button and nowhere to go back to");
 		admin.closeContainer();
+		helper.succeed();
+	}
+
+	@GameTest
+	public void aPlayerWhoIsNoAdminIsNotOfferedAdminCommands(GameTestHelper helper) {
+		ServerPlayer guestPlayer = player(helper, "test-guest", false);
+		ServerPlayer adminPlayer = player(helper, "test-admin", true);
+		// The tree commands run on, and the one a client is sent for suggestions.
+		RootCommandNode<ParseContext> runs = tree(helper.getLevel().getServer().getCommands().parseBox());
+		RootCommandNode<SuggestionContext> shown = tree(helper.getLevel().getServer().getCommands().suggestionBox());
+		var guest = ParseContext.of(guestPlayer.createCommandSourceStack());
+		var admin = ParseContext.of(adminPlayer.createCommandSourceStack());
+		System.out.println("[perms] offered to a player: " + runs.getChildren().stream()
+			.filter(node -> node.canUse(guest)).map(CommandNode::getName).sorted().toList());
+		for (String word : List.of(Admin.ROOT, "customitems", "tester", "invsee")) {
+			helper.assertTrue(!runs.getChild(word).canUse(guest), "A player who is no admin can run /" + word);
+			helper.assertTrue(!shown.getChild(word).canUse(new ServerPlayerSuggestionContext(guestPlayer)), "/" + word + " is shown to a player who is no admin");
+			helper.assertTrue(runs.getChild(word).canUse(admin), "An admin cannot run /" + word);
+		}
+		type(guestPlayer, "cc");
+		helper.assertTrue(!names(screen(guestPlayer)).contains("Item Catalog"), "The main menu offers the item catalog to a player");
+		type(adminPlayer, "cc");
+		helper.assertTrue(names(screen(adminPlayer)).contains("Item Catalog"), "The main menu lost the item catalog for an admin");
 		helper.succeed();
 	}
 
@@ -262,6 +288,11 @@ public class AdminMenuTest {
 			player.closeContainer();
 			helper.succeed();
 		});
+	}
+
+	@SuppressWarnings("unchecked")
+	private static <C> RootCommandNode<C> tree(Object box) {
+		return ((CommandDispatcher<C>) ((CommandBoxAccessor) box).civilcraft$dispatcher()).getRoot();
 	}
 
 	/** A player with a connection that leads nowhere, who is not put into the world or the list of players. */

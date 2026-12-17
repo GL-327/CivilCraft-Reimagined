@@ -1,12 +1,14 @@
 package com.civilcraft.core.admin;
 
+import com.civilcraft.core.Ids;
 import com.civilcraft.core.Perms;
 import com.civilcraft.mixin.CommandBoxAccessor;
 import com.mojang.brigadier.CommandDispatcher;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
+import net.fabricmc.fabric.api.event.Event;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.suggestions.SuggestionContext;
-import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
 
 /**
@@ -21,18 +23,16 @@ public final class Admin {
 	private Admin() {
 	}
 
+	/** Ahead of every other command registration, so the word is made here first. */
+	private static final Identifier ROOT_PHASE = Ids.of("admin_root");
+
 	public static void init() {
-		// Every feature hangs its commands on the same word. Brigadier joins nodes of one name into one but keeps only
-		// the requirement of the first, so one set here could be dropped without a sound. The check is made when the
-		// command runs instead.
-		CommandRegistrationCallback.EVENT.register((dispatcher, buildContext, selection) ->
-			dispatcher.register(Commands.literal(ROOT).executes(context -> {
-				ServerPlayer player = context.getSource().getPlayerOrException();
-				if (!Perms.isAdmin(player)) {
-					context.getSource().sendFailure(Component.literal("Only an admin can open the admin menu."));
-					return 0;
-				}
-				Hub.open(player);
+		// Every feature hangs its commands on the same word. Brigadier joins nodes of one name into one and keeps only
+		// the requirement of the first, so the word is made before any of them and locked to admins here.
+		CommandRegistrationCallback.EVENT.addPhaseOrdering(ROOT_PHASE, Event.DEFAULT_PHASE);
+		CommandRegistrationCallback.EVENT.register(ROOT_PHASE, (dispatcher, buildContext, selection) ->
+			dispatcher.register(Commands.literal(ROOT).requires(Perms.admin()).executes(context -> {
+				Hub.open(context.getSource().getPlayerOrException());
 				return 1;
 			})));
 	}

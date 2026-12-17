@@ -145,7 +145,7 @@ public final class MainMenu extends Menu {
 		ENTRIES.add(new Entry(order, player -> icon, open));
 	}
 
-	/** An entry whose icon is built for whoever opens the hub, so it can say where that player stands. */
+	/** An entry whose icon is built for whoever opens the hub, so it can say where that player stands. Null leaves the entry out. */
 	public static void add(int order, Function<ServerPlayer, Icon> icon, Consumer<ServerPlayer> open) {
 		ENTRIES.add(new Entry(order, icon, open));
 	}
@@ -197,6 +197,9 @@ public final class MainMenu extends Menu {
 		}
 		for (Entry entry : ENTRIES.stream().sorted(Comparator.comparingInt(Entry::order)).toList()) {
 			Icon plain = entry.icon.apply(player);
+			if (plain == null) {
+				continue;
+			}
 			Item own = HUB_ICONS.get(plain.plainName());
 			if (own != null) {
 				plain = plain.withItem(own);
