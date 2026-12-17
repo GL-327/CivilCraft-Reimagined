@@ -9,6 +9,9 @@ import net.minecraft.world.item.ItemStack;
 
 /** Ready-made pieces for {@link StationType#dress}. Each one ends together with the host scene. */
 public final class Dressing {
+	/** Station labels stand a few blocks apart in a row, so they are kept small enough not to run into each other. */
+	private static final float LABEL_SCALE = 1.3f;
+
 	private Dressing() {
 	}
 
@@ -22,7 +25,7 @@ public final class Dressing {
 
 	/** Text hanging {@code height} blocks above the anchor that turns to face whoever looks at it, without a backing. */
 	public static Billboard label(Scene host, double height, List<Component> lines) {
-		Billboard label = Billboard.create(host.level(), host.pos().add(0, height, 0), 0, lines).facesViewer(true).background(0);
+		Billboard label = Billboard.create(host.level(), host.pos().add(0, height, 0), 0, lines).facesViewer(true).background(0).scale(LABEL_SCALE);
 		host.onEnd(label::stop);
 		return label;
 	}

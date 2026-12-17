@@ -74,7 +74,7 @@ public final class Runs {
 		StationTypes.register(StationType.of("tunnel_gate", "&bThe Way Out").block(Blocks.CRYING_OBSIDIAN).prompt("Report")
 			.dress((host, station) -> {
 				Gateway.build(host, Gateway.OPEN_COLOUR, 0.4f);
-				Dressing.label(host, 3.7, List.of(Txt.of("&b&lThe Way Out"), Txt.of("&8Transfers")));
+				Dressing.label(host, 3.7, List.of(Txt.of("&b&lThe Way Out"), Txt.of("&8Transfers"))).scale(2.5f);
 			}).onUse((player, station) -> new Desk(player).open()));
 		ServerLifecycleEvents.SERVER_STARTED.register(server -> {
 			Tasks.every(20, Runs::tick);

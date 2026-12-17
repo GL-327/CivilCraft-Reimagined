@@ -188,13 +188,24 @@ class CapitolSiteTest {
 			assertTrue(spot.x() >= box[0] && spot.x() <= box[2] && spot.z() >= box[1] && spot.z() <= box[3], spot + " is outside the levelled ground");
 			assertTrue(Math.hypot(spot.x(), spot.z()) <= RADIUS, spot + " is too far from the spawn");
 		}
+		// Every block, not the box round each piece: a diagonal piece of the boundary has empty corners far past the radius.
 		for (CapitolSite.Piece piece : layout.pieces()) {
-			for (CapitolSite.Placement place : piece.places()) {
-				int far = (int) Math.ceil(Math.max(
-					Math.max(Math.hypot(place.dx(), place.dz()), Math.hypot(place.dx() + piece.width(place.turns()), place.dz())),
-					Math.max(Math.hypot(place.dx(), place.dz() + piece.depth(place.turns())),
-						Math.hypot(place.dx() + piece.width(place.turns()), place.dz() + piece.depth(place.turns())))));
-				assertTrue(far <= 96, piece.id() + " reaches " + far + " blocks from the spawn, past the protected radius");
+			Grid grid = new Grid(read(piece.id()));
+			for (int x = 0; x < grid.sx; x++) {
+				for (int z = 0; z < grid.sz; z++) {
+					boolean built = false;
+					for (int y = 0; y < grid.sy && !built; y++) {
+						built = grid.solid(x, y, z);
+					}
+					if (!built) {
+						continue;
+					}
+					for (CapitolSite.Placement place : piece.places()) {
+						int[] at = CapitolSite.turn(piece.sizeX(), piece.sizeZ(), place.turns(), x, z);
+						double far = Math.hypot(place.dx() + at[0], place.dz() + at[1]);
+						assertTrue(far <= 96, piece.id() + " has a block " + (int) Math.ceil(far) + " blocks from the spawn, past the protected radius");
+					}
+				}
 			}
 		}
 		assertEquals(0, layout.spawn().x());
@@ -247,7 +258,8 @@ class CapitolSiteTest {
 	void theBuildingsDoNotOverlapEachOther() {
 		CapitolSite.Layout layout = layout();
 		Set<String> solid = Set.of("capitol_forecourt", "capitol_hall", "capitol_contract_office", "capitol_shop_row", "capitol_garden",
-			"capitol_gatehouse", "capitol_corner_post");
+			"capitol_gatehouse", "capitol_corner_post", "capitol_quarter", "capitol_signal_quarter", "capitol_drill_yard",
+			"capitol_depot", "capitol_allotments", "capitol_green", "capitol_south_row");
 		List<int[]> boxes = new ArrayList<>();
 		List<String> names = new ArrayList<>();
 		for (CapitolSite.Piece piece : layout.pieces()) {

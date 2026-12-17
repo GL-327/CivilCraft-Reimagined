@@ -79,6 +79,28 @@ public final class Stations {
 		}
 	}
 
+	/** Moves a station to another spot and keeps all it holds. False when a station already stands there. */
+	public static boolean move(Station station, ServerLevel level, BlockPos pos, Direction facing) {
+		if (at(level, pos) != null) {
+			return false;
+		}
+		StationType type = station.type();
+		WorldProps.remove(level, station.pos, PROP);
+		if (type != null && type.block() != null && level.getBlockState(station.pos).is(type.block())) {
+			level.removeBlock(station.pos, false);
+		}
+		STORE.get().remove(station);
+		station.pos = pos.immutable();
+		station.facing = facing;
+		STORE.get().add(station);
+		STORE.markDirty();
+		if (type != null && type.block() != null) {
+			level.setBlockAndUpdate(pos, blockState(type.block(), facing));
+		}
+		dress(level, station);
+		return true;
+	}
+
 	/** Remove, after telling the type who picked it up so it can hand something back. */
 	public static void pickUp(ServerPlayer by, Station station) {
 		if (at(by.level(), station.pos) != station) {

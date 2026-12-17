@@ -129,7 +129,7 @@ public final class Gates {
 			int colour = !open ? 0x3A3A44 : gate.copy() == null ? 0x8A5CFF : gate.copy().colour;
 			Gateway.build(host, colour, 0.6f, open);
 			Clickable.attach(host, 2.8f, 4.6f, (player, attack) -> new GateMenu(player, gate, at).open());
-			Dressing.label(host, 5.1, Txt.of(title(gate)));
+			Dressing.label(host, 5.1, Txt.of(title(gate))).scale(2.5f);
 			SCENES.put(gate, host.start());
 		}
 	}
