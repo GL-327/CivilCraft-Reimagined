@@ -81,7 +81,7 @@ public class AdminMenuTest {
 		var admin = ParseContext.of(adminPlayer.createCommandSourceStack());
 		System.out.println("[perms] offered to a player: " + runs.getChildren().stream()
 			.filter(node -> node.canUse(guest)).map(CommandNode::getName).sorted().toList());
-		for (String word : List.of(Admin.ROOT, "customitems", "tester", "invsee")) {
+		for (String word : List.of(Admin.ROOT, "customitems", "tester", "invsee", "recipe")) {
 			helper.assertTrue(!runs.getChild(word).canUse(guest), "A player who is no admin can run /" + word);
 			helper.assertTrue(!shown.getChild(word).canUse(new ServerPlayerSuggestionContext(guestPlayer)), "/" + word + " is shown to a player who is no admin");
 			helper.assertTrue(runs.getChild(word).canUse(admin), "An admin cannot run /" + word);
