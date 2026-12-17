@@ -457,7 +457,7 @@ studio = c.build('static_studio', (37, 22, 29), 'the studio where the programme 
                  **PAL, door='iron_door[facing=south,half=lower,hinge=left]', door2='iron_door[facing=south,half=upper,hinge=left]', desk='smooth_stone_slab[type=top]',
                  sofa='spruce_stairs[facing=south]', stairE='quartz_stairs[facing=east]', beam='stripped_dark_oak_log[axis=x]', beamz='stripped_dark_oak_log[axis=z]',
                  bed='gray_bed[facing=north,part=foot]', bed2='gray_bed[facing=north,part=head]', wool='red_wool', blue_wall='light_blue_concrete', plank='spruce_planks',
-                 chair='spruce_stairs[facing=east]', slab='spruce_slab[type=top]', tape='black_carpet')
+                 chair='spruce_stairs[facing=west]', slab='spruce_slab[type=top]', tape='black_carpet')
 studio.fill(0, 0, 0, 36, 0, 28, ['snow', 'snow', 'rock', 'lgrey'])
 studio.fill(2, 0, 2, 34, 0, 26, ['grey', 'black', 'grey'])
 studio.walls(2, 1, 2, 34, 12, 26, ['white', 'lgrey', 'white', 'grey'])

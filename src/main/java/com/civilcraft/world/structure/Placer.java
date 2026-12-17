@@ -93,12 +93,33 @@ public final class Placer {
 		return (rotation & 1) == 0 ? spec.sizeZ() : spec.sizeX();
 	}
 
-	/** Where a spec column lands inside the footprint after {@code rotation} quarter turns clockwise. */
+	/**
+	 * Where a spec column lands inside the footprint after {@code rotation} quarter turns clockwise. It turns the same way
+	 * as {@link #rotation}, so a stair keeps facing the cell it faced in the spec.
+	 */
 	public static int[] turn(StructureSpec spec, int rotation, int x, int z) {
+		return turn(spec.sizeX(), spec.sizeZ(), rotation, x, z);
+	}
+
+	static int[] turn(int sizeX, int sizeZ, int rotation, int x, int z) {
 		return switch (rotation & 3) {
-			case 1 -> new int[] {spec.sizeZ() - 1 - z, x};
-			case 2 -> new int[] {spec.sizeX() - 1 - x, spec.sizeZ() - 1 - z};
-			case 3 -> new int[] {z, spec.sizeX() - 1 - x};
+			case 1 -> new int[] {sizeZ - 1 - z, x};
+			case 2 -> new int[] {sizeX - 1 - x, sizeZ - 1 - z};
+			case 3 -> new int[] {z, sizeX - 1 - x};
+			default -> new int[] {x, z};
+		};
+	}
+
+	/** The spec column that lands at ({@code x}, {@code z}) inside the footprint: {@link #turn} the other way. */
+	public static int[] unturn(StructureSpec spec, int rotation, int x, int z) {
+		return unturn(spec.sizeX(), spec.sizeZ(), rotation, x, z);
+	}
+
+	static int[] unturn(int sizeX, int sizeZ, int rotation, int x, int z) {
+		return switch (rotation & 3) {
+			case 1 -> new int[] {z, sizeZ - 1 - x};
+			case 2 -> new int[] {sizeX - 1 - x, sizeZ - 1 - z};
+			case 3 -> new int[] {sizeX - 1 - z, x};
 			default -> new int[] {x, z};
 		};
 	}
@@ -274,7 +295,8 @@ public final class Placer {
 
 		List<BlockPos> positions = new ArrayList<>();
 		List<BlockState> states = new ArrayList<>();
-		writes(plan, positions, states);
+		List<BlockPos> joins = new ArrayList<>();
+		writes(plan, positions, states, joins);
 		Work work = new Work() {
 			private int next;
 			private boolean markers;
@@ -282,14 +304,16 @@ public final class Placer {
 			@Override
 			public boolean step(int budget) {
 				int end = Math.min(positions.size(), next + budget);
+				// Written as the spec has them: a neighbour update would undo joins it spells out and pop what is not held up yet.
 				for (; next < end; next++) {
-					level.setBlock(positions.get(next), states.get(next), Block.UPDATE_CLIENTS);
+					level.setBlock(positions.get(next), states.get(next), Joins.FLAGS);
 				}
 				if (next < positions.size()) {
 					return false;
 				}
 				if (!markers) {
 					markers = true;
+					Joins.settle(level, joins);
 					furnish(plan, site);
 					Structures.save();
 					if (whenDone != null) {
@@ -307,8 +331,11 @@ public final class Placer {
 		return site;
 	}
 
-	/** Every block to write, with the fill under the low layers. Air above the ground course clears what stood there. */
-	private static void writes(Plan plan, List<BlockPos> positions, List<BlockState> states) {
+	/**
+	 * Every block to write, with the fill under the low layers. Air above the ground course clears what stood there. The
+	 * blocks that take their joins from their neighbours go in {@code joins} too.
+	 */
+	private static void writes(Plan plan, List<BlockPos> positions, List<BlockState> states, List<BlockPos> joins) {
 		StructureSpec spec = plan.spec();
 		ServerLevel level = plan.level();
 		Rotation turn = rotation(plan.rotation());
@@ -327,6 +354,9 @@ public final class Placer {
 					}
 					positions.add(pos);
 					states.add(state.rotate(turn));
+					if (spec.joins(x, y, z)) {
+						joins.add(pos);
+					}
 				}
 			}
 		}
@@ -343,6 +373,9 @@ public final class Placer {
 					for (int fill = top; fill > ground && fill >= top - FILL_DEPTH + 1; fill--) {
 						positions.add(new BlockPos(plan.x() + at[0], fill, plan.z() + at[1]));
 						states.add(state.rotate(turn));
+						if (spec.joins(x, y, z)) {
+							joins.add(positions.getLast());
+						}
 					}
 					break;
 				}

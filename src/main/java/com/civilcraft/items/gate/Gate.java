@@ -90,6 +90,18 @@ public final class Gate {
 		return top * Math.clamp(tier, 0, TOP_TIER) / TOP_TIER;
 	}
 
+	/** Combat and fishing gear of the low tiers asks for less: a fighter or an angler should get started with what they find. */
+	private static final int[] EASY_LEVELS = {0, 2, 5, 10, 18};
+
+	/** The skill level a tier asks for in this skill. Combat and fishing ease the lower tiers; the top tier asks the same everywhere. */
+	public static int skillLevelFor(int tier, @Nullable Skill skill) {
+		int clamped = Math.clamp(tier, 0, TOP_TIER);
+		if ((skill == Skill.COMBAT || skill == Skill.FISHING) && clamped < EASY_LEVELS.length) {
+			return EASY_LEVELS[clamped];
+		}
+		return skillLevelFor(tier);
+	}
+
 	/** The skill that gear of this kind is used with, or null for things that are not gear. */
 	public static @Nullable Skill skillFor(ItemKind kind, StatMap stats) {
 		return switch (kind) {
@@ -136,7 +148,7 @@ public final class Gate {
 		ResearchNode node = ResearchTree.nodeListing(item.id());
 		// A vanilla piece has a tier so it can be compared with the rest, but no skill level holds one back.
 		Skill skill = isGear(item.kind()) && !item.id().startsWith(VANILLA) ? skillFor(item.kind(), item.stats()) : null;
-		return new Need(node, skill, skill == null ? 0 : skillLevelFor(item.tier()));
+		return new Need(node, skill, skill == null ? 0 : skillLevelFor(item.tier(), skill));
 	}
 
 	/**

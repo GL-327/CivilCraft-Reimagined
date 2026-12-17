@@ -394,7 +394,7 @@ def tally(b, x0, y0, z0, count, length=2, axis='x', per=3, step=None):
 
 
 bunker = c.build('lastreading_sunk_bunker', (31, 17, 21), 'the night crew bunker, dug in and roofed with the ground it was dug out of: nine bunks, a mess, a log and a door that was shut every night by the same hands',
-                 **P, stair='stone_brick_stairs[facing=east]', bed='gray_bed[facing=north,part=foot]', bed2='gray_bed[facing=north,part=head]', table='dark_oak_slab[type=top]',
+                 **P, stair='stone_brick_stairs[facing=west]', bed='gray_bed[facing=north,part=foot]', bed2='gray_bed[facing=north,part=head]', table='dark_oak_slab[type=top]',
                  seat='spruce_stairs[facing=north]', seat2='spruce_stairs[facing=south]', stove='smoker[facing=south]', shelf='chiseled_bookshelf[facing=south]',
                  shelf2='chiseled_bookshelf[facing=west]', door='iron_door[facing=east,half=lower,hinge=left]', door2='iron_door[facing=east,half=upper,hinge=left]',
                  trap='iron_trapdoor[facing=south,half=top,open=false]', fan='iron_bars', cab='bookshelf', sign='lectern[facing=south]', bell='bell[attachment=ceiling,facing=north]')
@@ -500,7 +500,7 @@ g.note(3, 3, 12, 'Instrument Sheet',
 
 siren = c.build('lastreading_siren_post', (33, 38, 33), 'the siren post over the lower hatch: a mast, four horns and a ring of fence whose every arm leans in over the shaft, because that is the way it was drawn',
                 **P, door='iron_door[facing=east,half=lower,hinge=left]', door2='iron_door[facing=east,half=upper,hinge=left]', horn='waxed_copper_block', hatch='iron_trapdoor[facing=north,half=bottom,open=false]',
-                stair='stone_brick_stairs[facing=west]', sign='lectern[facing=west]', rod='lightning_rod', bell='bell[attachment=ceiling,facing=north]', step='smooth_stone_slab[type=bottom]')
+                stair='stone_brick_stairs[facing=east]', sign='lectern[facing=west]', rod='lightning_rod', bell='bell[attachment=ceiling,facing=north]', step='smooth_stone_slab[type=bottom]')
 s = siren
 s.disc(16, 4, 16, 15, ['pour', 'lgrey', 'pour', 'slag'])
 for y in range(0, 4):
@@ -563,7 +563,7 @@ s.note(21, 1, 16, 'Siren Test Sheet',
 
 boss = c.build('lastreading_final_desk', (59, 34, 59), 'the closing room, where the last order was read out and put on the desk, and where the crew locks up every night against whatever the door is for',
                **P, stair='stone_brick_stairs[facing=south]', sign='lectern[facing=south]', sign2='lectern[facing=west]', slabt='smooth_stone_slab[type=top]', slabb='smooth_stone_slab[type=bottom]',
-               seat='spruce_stairs[facing=north]', soul='soul_lantern', rod='lightning_rod', horn='waxed_copper_block', glass2='light_blue_stained_glass', shelf='bookshelf',
+               seat='spruce_stairs[facing=south]', soul='soul_lantern', rod='lightning_rod', horn='waxed_copper_block', glass2='light_blue_stained_glass', shelf='bookshelf',
                hatch='iron_trapdoor[facing=north,half=bottom,open=false]')
 r = boss
 CX = CZ = 29

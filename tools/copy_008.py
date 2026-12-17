@@ -352,8 +352,8 @@ o.note(14, 1, 17, 'Picking Rota', 'Row one: blossom. Do not pick.\nRow two: ripe
 
 h = c.build('season_drift_house', (21, 17, 17), 'a cottage the wall of weather came through in the night; winter sits on one half of it and summer on the other',
             stone='cobblestone', mossy='mossy_cobblestone', wall='white_terracotta', wall2='light_gray_terracotta', log='stripped_oak_log[axis=y]', beam='stripped_oak_log[axis=x]', floor='oak_planks', roof='dark_oak_planks',
-            gale='cc:pressed_gale', snow='snow_block', layer='snow[layers=4]', ice='packed_ice', sand='smooth_sandstone', loam='cc:sunbaked_loam', grass='grass_block', table='oak_slab[type=top]', leg='oak_fence', chair='oak_stairs[facing=east]',
-            chair2='oak_stairs[facing=west]', pane='glass_pane', frost='ice', crate='barrel[facing=up]', stove='furnace[facing=south]', lamp='lantern', hang='lantern[hanging=true]', shelf='bookshelf', dead='dead_bush', icicle='ice', cloud='white_wool', carpet='yellow_carpet')
+            gale='cc:pressed_gale', snow='snow_block', layer='snow[layers=4]', ice='packed_ice', sand='smooth_sandstone', loam='cc:sunbaked_loam', grass='grass_block', table='oak_slab[type=top]', leg='oak_fence', chair='oak_stairs[facing=west]',
+            chair2='oak_stairs[facing=east]', pane='glass_pane', frost='ice', crate='barrel[facing=up]', stove='furnace[facing=south]', lamp='lantern', hang='lantern[hanging=true]', shelf='bookshelf', dead='dead_bush', icicle='ice', cloud='white_wool', carpet='yellow_carpet')
 h.fill(0, 0, 0, 20, 0, 16, ['grass', 'grass', 'loam'])
 h.fill(3, 0, 3, 17, 0, 13, ['stone', 'mossy']).fill(4, 1, 4, 16, 1, 12, 'floor')
 h.walls(3, 1, 3, 17, 6, 13, ['wall', 'wall', 'wall2'])

@@ -146,8 +146,9 @@ public final class Twin extends Copy {
 						// A table for two, laid and lit.
 						d.set(x, y, z, plate);
 						d.set(x, y + 1, z, candle);
-						d.set(x - 1, y, z, seatEast);
-						d.set(x + 1, y, z, seatWest);
+						// A stair's back is on the side it faces, so each seat faces away from the table.
+						d.set(x - 1, y, z, seatWest);
+						d.set(x + 1, y, z, seatEast);
 					}
 					case 1 -> {
 						// A bed made up in the open.

@@ -208,7 +208,7 @@ def twin_valet(s):
 h = c.build('twin_kept_house', (15, 13, 13), 'copy 2 is the server world with nobody in it, and somebody keeps it ready',
             plank='spruce_planks', log='stripped_spruce_log[axis=y]', beam='stripped_spruce_log[axis=x]', wall='white_terracotta', wall2='white_concrete', stone='stone_bricks', path='cc:swept_path',
             pane='glass_pane', lamp='lantern[hanging=true]', carpet='red_carpet', shelf='bookshelf', table='spruce_slab[type=top]', candle='candle[lit=true,candles=3]',
-            seat='spruce_stairs[facing=south]', seat2='spruce_stairs[facing=north]', door='spruce_door[facing=north,half=lower]', door2='spruce_door[facing=north,half=upper]',
+            seat='spruce_stairs[facing=north]', seat2='spruce_stairs[facing=south]', door='spruce_door[facing=north,half=lower]', door2='spruce_door[facing=north,half=upper]',
             bedf='white_bed[facing=west,part=foot]', bedh='white_bed[facing=west,part=head]', pot='flower_pot', plate='white_carpet', smoke='campfire[lit=true]', brick='bricks', ladder='ladder[facing=west]')
 h.fill(0, 0, 0, 14, 0, 12, 'path').fill(1, 0, 1, 13, 0, 11, 'plank')
 h.walls(1, 1, 1, 13, 4, 11, ['wall', 'wall', 'wall2']).fill(1, 5, 1, 13, 5, 11, 'plank')
@@ -237,7 +237,7 @@ h.loot(10, 1, 10, 'north').note(3, 1, 3, 'Menu', 'Sunday.\n\nSoup.\nThe joint.\n
 
 p = c.build('twin_fete', (25, 8, 21), 'a garden party laid out in copy 2 for people who exist only in the original',
             turf='cc:mown_turf', path='cc:swept_path', pole='stripped_birch_log[axis=y]', white='white_wool', red='red_wool', table='birch_slab[type=top]', cloth='white_carpet', cake='cake', candle='candle[lit=true,candles=2]',
-            lamp='lantern', chain='iron_chain[axis=y]', fence='birch_fence', seat='birch_stairs[facing=south]', seat2='birch_stairs[facing=north]', flower='potted_red_tulip', hay='hay_block', bush='flowering_azalea_leaves[persistent=true]', note='note_block', wood='birch_planks')
+            lamp='lantern', chain='iron_chain[axis=y]', fence='birch_fence', seat='birch_stairs[facing=north]', seat2='birch_stairs[facing=south]', flower='potted_red_tulip', hay='hay_block', bush='flowering_azalea_leaves[persistent=true]', note='note_block', wood='birch_planks')
 p.fill(0, 0, 0, 24, 0, 20, 'turf').fill(11, 0, 0, 13, 0, 20, 'path').fill(0, 0, 9, 24, 0, 11, 'path')
 # The marquee, striped.
 for x, z in ((2, 2), (9, 2), (2, 7), (9, 7)):

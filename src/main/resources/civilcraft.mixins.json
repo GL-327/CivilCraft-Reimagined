@@ -12,6 +12,7 @@
 		"EntityAccessor",
 		"FishingTimersAccessor",
 		"FoodPropertiesMixin",
+		"FurnaceResultSlotMixin",
 		"ItemStackMixin",
 		"LivingEntityMixin",
 		"MobAccessor",

@@ -339,7 +339,7 @@ s.note(11, 1, 12, 'Pinned Over the Bed', 'Somebody drew this house and put me in
 r = c.build('blank_reading_room', (23, 14, 19), 'the listening post that went blank: the instruments ran on until there was nothing left to read and the clerks kept filing the empty pages',
             paper='cc:blank_paper', ink='cc:drawn_ink', pencil='cc:pencil_mark', hatch='cc:cross_hatch', red='red_concrete', redline='red_carpet', sheet='white_carpet', dot='black_carpet',
             stone='polished_blackstone', brick='polished_blackstone_bricks', calcite='calcite', quartz='smooth_quartz', frame='stripped_dark_oak_log[axis=y]', beam='stripped_dark_oak_log[axis=x]',
-            drum='stripped_birch_log[axis=x]', desk='dark_oak_slab[type=top]', leg='dark_oak_fence', seat='dark_oak_stairs[facing=north]', crate='barrel[facing=up]', crate2='barrel[facing=east]',
+            drum='stripped_birch_log[axis=x]', desk='dark_oak_slab[type=top]', leg='dark_oak_fence', seat='dark_oak_stairs[facing=south]', crate='barrel[facing=up]', crate2='barrel[facing=east]',
             lamp='lantern', lamp2='lantern[hanging=true]', bars='iron_bars', stack='snow[layers=4]', stack2='snow[layers=2]', mast='lightning_rod', rod='end_rod[facing=up]', pane='glass_pane',
             roof='polished_blackstone_slab[type=bottom]')
 r.fill(0, 0, 0, 22, 0, 18, ['paper', 'paper', 'pencil', 'hatch'])

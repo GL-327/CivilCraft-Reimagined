@@ -28,7 +28,8 @@ public final class SkillMath {
 	}
 
 	public static long need(int level) {
-		return Math.round((120.0 * level * level + 380.0 * level) / 50) * 50;
+		// Eased by about 15 percent from the first curve, so every level comes a little sooner.
+		return Math.round((102.0 * level * level + 323.0 * level) / 50) * 50;
 	}
 
 	/** Total XP a player must have earned to be at {@code level}. */

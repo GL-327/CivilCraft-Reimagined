@@ -7,6 +7,7 @@ import com.civilcraft.world.season.Seasons;
 import com.civilcraft.world.station.StationType;
 import com.civilcraft.world.station.StationTypes;
 import com.civilcraft.world.station.Stations;
+import com.civilcraft.world.structure.Joins;
 import com.civilcraft.world.structure.StructureSpec;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
@@ -16,6 +17,7 @@ import java.io.InputStreamReader;
 import java.io.Reader;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayDeque;
+import java.util.ArrayList;
 import java.util.Deque;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -66,6 +68,8 @@ final class CapitolBuild {
 	private final int spawnZ;
 	private final int datum;
 	private final Deque<Step> steps = new ArrayDeque<>();
+	/** Every fence, wall, pane and stair laid, for their joins at the end. */
+	private final List<BlockPos> joins = new ArrayList<>();
 	private final Runnable whenDone;
 	private final Tasks.Handle handle;
 
@@ -160,10 +164,14 @@ final class CapitolBuild {
 	}
 
 	private int put(BlockPos pos, BlockState state) {
+		return put(pos, state, Block.UPDATE_CLIENTS);
+	}
+
+	private int put(BlockPos pos, BlockState state, int flags) {
 		if (level.getBlockState(pos) == state) {
 			return 0;
 		}
-		level.setBlock(pos, state, Block.UPDATE_CLIENTS);
+		level.setBlock(pos, state, flags);
 		return 1;
 	}
 
@@ -262,7 +270,12 @@ final class CapitolBuild {
 						budget.left -= clearAbove(wx, base, wz);
 					}
 				}
-				budget.left -= put(new BlockPos(wx, base + cell.y(), wz), cell.state().rotate(rotation));
+				BlockPos pos = new BlockPos(wx, base + cell.y(), wz);
+				// As the spec has it: the joins are worked out at the end, when every piece stands.
+				budget.left -= put(pos, cell.state().rotate(rotation), Joins.FLAGS);
+				if (spec.joins(cell.x(), cell.y(), cell.z())) {
+					joins.add(pos);
+				}
 				budget.left--;
 			}
 			return true;
@@ -283,6 +296,7 @@ final class CapitolBuild {
 	// ------------------------------------------------------------------ the end
 
 	private void finish() {
+		Joins.settle(level, joins);
 		CapitolBuild.stations(level, layout, spawnX, spawnZ, datum);
 		applySeason(level, layout, spawnX, spawnZ, datum, CapitolBuilder.decorFor(Seasons.current()));
 		BlockPos at = world(spawnX, spawnZ, datum, layout.spawn().x(), layout.spawn().y(), layout.spawn().z());

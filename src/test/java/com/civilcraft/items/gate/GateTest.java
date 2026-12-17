@@ -104,4 +104,15 @@ class GateTest {
 			}
 		}
 	}
+
+	@Test
+	void combatAndFishingAskLessForTheLowTiersAndTheSameAtTheTop() {
+		assertEquals(2, Gate.skillLevelFor(1, com.civilcraft.skills.Skill.COMBAT));
+		assertEquals(5, Gate.skillLevelFor(2, com.civilcraft.skills.Skill.FISHING));
+		assertEquals(Gate.skillLevelFor(Gate.TOP_TIER), Gate.skillLevelFor(Gate.TOP_TIER, com.civilcraft.skills.Skill.COMBAT));
+		assertEquals(Gate.skillLevelFor(2), Gate.skillLevelFor(2, com.civilcraft.skills.Skill.MINING));
+		for (int tier = 0; tier <= Gate.TOP_TIER; tier++) {
+			assertTrue(Gate.skillLevelFor(tier, com.civilcraft.skills.Skill.COMBAT) <= Gate.skillLevelFor(tier));
+		}
+	}
 }

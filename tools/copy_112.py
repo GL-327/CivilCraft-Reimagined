@@ -514,7 +514,7 @@ onewall = c.build('doors_one_wall', (27, 16, 23), 'a room that was written up as
                   sill='cc:sill_stone', turf='cc:doormat_turf', timber='cc:jamb_timber', plate='cc:hatch_plate', op='oak_planks', sp='spruce_planks', dp='dark_oak_planks', paper='pink_terracotta', paper2='white_terracotta',
                   paper3='bone_block', rail='stripped_dark_oak_log[axis=x]', post='stripped_dark_oak_log[axis=y]', pane='glass_pane', glass='light_blue_stained_glass', bed='red_bed[facing=south,part=foot]',
                   bed2='red_bed[facing=south,part=head]', rug='red_carpet', rug2='white_carpet', rug3='black_carpet', lamp='lantern', hang='lantern[hanging=true]', fence='oak_fence', desk='dark_oak_slab[type=top]',
-                  chair='dark_oak_stairs[facing=north]', shelf='bookshelf', shelf2='chiseled_bookshelf[facing=south]', plant='potted_fern', plant2='potted_poppy', candle='candle[candles=2,lit=true]',
+                  chair='dark_oak_stairs[facing=south]', shelf='bookshelf', shelf2='chiseled_bookshelf[facing=south]', plant='potted_fern', plant2='potted_poppy', candle='candle[candles=2,lit=true]',
                   lever='lever[face=wall,facing=south,powered=false]', ceil='white_concrete', chain='iron_chain[axis=y]', frame_post='stripped_dark_oak_log[axis=y]', frame_beam='stripped_dark_oak_log[axis=x]',
                   barrel='barrel[facing=up]', bell='bell[attachment=ceiling,facing=north]', end='end_rod[facing=up]', **doorset(w='oak', x='warped'))
 onewall.fill(0, 0, 0, 26, 0, 22, ['turf', 'turf', 'sill'])

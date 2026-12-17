@@ -292,7 +292,7 @@ y.loot(22, 1, 4, 'west').note(12, 1, 17, 'Stock Book', 'Spools: 214.\nThread on 
 
 h = c.build('worn_thimble_house', (17, 16, 17), 'a family lived in a thimble that fell off somebody\'s finger; it is the only thing here that has not worn through',
             steel='iron_block', dimple='smooth_stone', gold='gold_block', felt='cc:worn_felt', lint='cc:lint', grass='grass_block', floor='birch_planks', carpet='red_carpet', table='birch_slab[type=top]',
-            leg='birch_fence', seat='birch_stairs[facing=east]', shelf='bookshelf', crate='barrel[facing=up]', lamp='lantern[hanging=true]', lamp2='lantern', stove='furnace[facing=west]', glass='light_blue_stained_glass',
+            leg='birch_fence', seat='birch_stairs[facing=west]', shelf='bookshelf', crate='barrel[facing=up]', lamp='lantern[hanging=true]', lamp2='lantern', stove='furnace[facing=west]', glass='light_blue_stained_glass',
             bed='light_blue_bed[facing=north,part=foot]', bed2='light_blue_bed[facing=north,part=head]', pot='flower_pot', ladder='ladder[facing=north]')
 h.fill(0, 0, 0, 16, 0, 16, ['grass', 'grass', 'felt'])
 for yy in range(1, 13):

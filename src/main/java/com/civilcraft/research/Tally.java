@@ -20,15 +20,13 @@ import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
  * while a player mines, fights, fishes and crafts and nothing has to be carried to it.
  *
  * <p>A count goes up when an item is made for the player: a block they broke dropped it, a mob they killed did, they fished
- * it up, crafted it or were paid it by a tunnel. Picking a stack up off the ground is none of those, so dropping one and
+ * it up, crafted it, took it out of a furnace or were paid it by a tunnel. Raw ore counts as raw ore: an ingot is only come
+ * by at the furnace, so research that asks for ingots asks for the smelting. Picking a stack up off the ground is none of those, so dropping one and
  * taking it again counts for nothing. The largest pile a player has carried at once is kept beside that, as the least
  * they must have come by, which covers the ways of getting an item that are not listed here. It is never added to what
  * was gained or to another player's pile ({@link #count}), so it cannot be run up by passing a stack from hand to hand.
  */
 public final class Tally {
-	/** Ore that is no use until it is smelted. Mining it counts as coming by the ingot. */
-	private static final Map<String, String> SMELTS = Map.of("minecraft:raw_iron", "minecraft:iron_ingot",
-		"minecraft:raw_copper", "minecraft:copper_ingot", "minecraft:raw_gold", "minecraft:gold_ingot");
 
 	private Tally() {
 	}
@@ -70,10 +68,6 @@ public final class Tally {
 		}
 		ResearchData data = Research.data(player);
 		data.obtained.merge(itemId, amount, Long::sum);
-		String smelted = SMELTS.get(itemId);
-		if (smelted != null) {
-			data.obtained.merge(smelted, amount, Long::sum);
-		}
 		Profiles.of(player).markDirty();
 		Research.gained(player, itemId);
 	}

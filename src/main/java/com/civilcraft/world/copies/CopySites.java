@@ -4,6 +4,7 @@ import com.civilcraft.CivilCraft;
 import com.civilcraft.core.text.Txt;
 import com.civilcraft.world.copies.land.Land;
 import com.civilcraft.world.copies.land.Noise;
+import com.civilcraft.world.structure.Joins;
 import com.civilcraft.world.structure.Placer;
 import com.civilcraft.world.structure.SiteLoot;
 import com.civilcraft.world.structure.StructureSpec;
@@ -347,6 +348,7 @@ public final class CopySites {
 		StructureSpec spec = placed.spec();
 		Rotation turn = Placer.rotation(placed.rotation());
 		BlockPos.MutableBlockPos at = new BlockPos.MutableBlockPos();
+		List<BlockPos> joins = new ArrayList<>();
 		for (int sx = 0; sx < spec.sizeX(); sx++) {
 			for (int sz = 0; sz < spec.sizeZ(); sz++) {
 				int[] turned = Placer.turn(spec, placed.rotation(), sx, sz);
@@ -354,19 +356,16 @@ public final class CopySites {
 				if (x >> 4 != chunk.x() || z >> 4 != chunk.z()) {
 					continue;
 				}
-				int lowest = -1, highest = -1;
-				for (int sy = 0; sy < spec.sizeY(); sy++) {
-					if (!spec.state(sx, sy, sz).isAir()) {
-						lowest = lowest < 0 ? sy : lowest;
-						highest = sy;
-					}
-				}
-				if (highest < 0) {
+				int lowest = spec.lowest(sx, sz);
+				if (lowest < 0) {
 					// A column with nothing in it is left as the ground was.
 					continue;
 				}
 				for (int sy = lowest; sy < spec.sizeY(); sy++) {
-					level.setBlock(at.set(x, placed.y() + sy, z), spec.state(sx, sy, sz).rotate(turn), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
+					level.setBlock(at.set(x, placed.y() + sy, z), spec.state(sx, sy, sz).rotate(turn), Joins.FLAGS);
+					if (spec.joins(sx, sy, sz)) {
+						joins.add(at.immutable());
+					}
 				}
 				if (lowest <= 1 && !floats) {
 					// Nothing hangs in the air over a slope: its footing goes down to the ground.
@@ -379,7 +378,29 @@ public final class CopySites {
 				}
 			}
 		}
+		// A neighbour in a chunk that is not built yet is read from the spec, so a fence on a chunk line joins up the same.
+		for (BlockPos pos : joins) {
+			BlockState now = level.getBlockState(pos);
+			BlockState joined = Joins.join(now, level, pos, next -> around(level, placed, next));
+			if (joined != now) {
+				level.setBlock(pos, joined, Joins.FLAGS);
+			}
+		}
 		furnish(level, chunk, placed, turn, seed);
+	}
+
+	/** What stands at a spot once the structure is built: its own block from the lowest of a column up, or else the world's. */
+	private static BlockState around(WorldGenLevel level, Placed placed, BlockPos pos) {
+		StructureSpec spec = placed.spec();
+		int dx = pos.getX() - placed.x(), dz = pos.getZ() - placed.z(), sy = pos.getY() - placed.y();
+		if (dx >= 0 && dz >= 0 && dx < placed.width() && dz < placed.depth() && sy >= 0 && sy < spec.sizeY()) {
+			int[] cell = Placer.unturn(spec, placed.rotation(), dx, dz);
+			int lowest = spec.lowest(cell[0], cell[1]);
+			if (lowest >= 0 && sy >= lowest) {
+				return spec.state(cell[0], sy, cell[1]).rotate(Placer.rotation(placed.rotation()));
+			}
+		}
+		return level.getBlockState(pos);
 	}
 
 	private static boolean in(ChunkPos chunk, BlockPos pos) {

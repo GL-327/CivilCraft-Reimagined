@@ -331,7 +331,7 @@ PAL = dict(silt='cc:tide_silt', wrack='cc:wrack_stone', coral='cc:glim_coral', h
            bars='iron_bars', chain='iron_chain[axis=y]', chainx='iron_chain[axis=x]', lamp='lantern', hang='lantern[hanging=true]', lantern='sea_lantern', ochre='ochre_froglight',
            green='verdant_froglight', prism='dark_prismarine', bricks='prismarine_bricks', pane='glass_pane', glass='light_blue_stained_glass', steel='polished_deepslate', iron='iron_block',
            bone='bone_block', wool='white_wool', wool2='light_gray_wool', carpet='blue_carpet', carpet2='white_carpet', barrel='barrel[facing=up]', red='red_concrete', white='white_concrete',
-           shelf='chiseled_bookshelf[facing=south]', shelfw='chiseled_bookshelf[facing=east]', books='bookshelf', chair='dark_oak_stairs[facing=east]', chairw='dark_oak_stairs[facing=west]',
+           shelf='chiseled_bookshelf[facing=south]', shelfw='chiseled_bookshelf[facing=east]', books='bookshelf', chair='dark_oak_stairs[facing=west]', chairw='dark_oak_stairs[facing=west]',
            stairn='dark_oak_stairs[facing=north]', stairs='dark_oak_stairs[facing=south]', door='spruce_door[facing=south,half=lower,hinge=left]', door2='spruce_door[facing=south,half=upper,hinge=left]',
            trap='spruce_trapdoor[facing=south,half=top,open=true]', net='cobweb', rodrest='lightning_rod[facing=up]', bell='bell[attachment=ceiling,facing=north]', sand='gravel', kelp='dried_kelp_block',
            table='dark_oak_pressure_plate', fence='dark_oak_fence', rail='dark_oak_fence_gate[facing=north]', end='end_rod[facing=up]', crate='barrel[facing=north]', hook='tripwire_hook[facing=south]',

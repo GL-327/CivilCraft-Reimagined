@@ -225,7 +225,7 @@ o = c.build('steps_site_office', (17, 12, 15), 'the quarry crew\'s site office, 
             plinth='cc:kerbstone', riser='cc:riserstone', wall='bricks', wall2='mud_bricks', cap='smooth_sandstone', floor='spruce_planks', post='stripped_spruce_log[axis=y]', pane='glass_pane',
             table='spruce_slab[type=top]', leg='spruce_fence', paper='white_carpet', chart='light_gray_carpet', shelf='bookshelf', crate='barrel[facing=up]', lamp='lantern', hang='lantern[hanging=true]',
             red='red_terracotta', white='white_terracotta', door='spruce_door[facing=north,half=lower]', door2='spruce_door[facing=north,half=upper]', seat='spruce_stairs[facing=east]', board='black_concrete',
-            stack='white_wool', step='smooth_sandstone_stairs[facing=north]')
+            stack='white_wool', step='smooth_sandstone_stairs[facing=south]')
 for i in range(3):
     o.fill(i, i, i, 16 - i, i, 14 - i, 'plinth' if i % 2 == 0 else 'riser')
 o.fill(3, 2, 3, 13, 2, 11, 'floor')

@@ -274,7 +274,7 @@ g.note(20, 1, 17, 'Notice Board', 'LOST\nOne dog. Answers to Ennis.\n\nFOUND\nOn
 
 h = c.build('again_last_good_copy', (17, 14, 15), 'the first house, the one the rest were copied from; you can tell because it is lived in and the step creaks',
             grass='grass_block', path='dirt_path', stone='cobblestone', daub='cc:wattle_daub', log='stripped_oak_log[axis=y]', beam='stripped_oak_wood', floor='oak_planks', tile='cc:eave_tile', pane='glass_pane',
-            door='oak_door[facing=south,half=lower]', door2='oak_door[facing=south,half=upper]', table='oak_slab[type=top]', leg='oak_fence', seat='oak_stairs[facing=east]', seat2='oak_stairs[facing=west]',
+            door='oak_door[facing=south,half=lower]', door2='oak_door[facing=south,half=upper]', table='oak_slab[type=top]', leg='oak_fence', seat='oak_stairs[facing=west]', seat2='oak_stairs[facing=east]',
             bed='red_bed[facing=north,part=foot]', bed2='red_bed[facing=north,part=head]', shelf='bookshelf', crate='barrel[facing=up]', stove='furnace[facing=north]', brick='bricks', fire='campfire[lit=true]',
             lamp='lantern', hang='lantern[hanging=true]', fence='oak_fence', gate='oak_fence_gate[facing=south]', rose='rose_bush[half=lower]', rose2='rose_bush[half=upper]', pot='flower_pot', carpet='red_carpet', step='oak_stairs[facing=south]')
 h.fill(0, 0, 0, 16, 0, 14, 'grass').fill(7, 0, 0, 9, 0, 3, 'path')

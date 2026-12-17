@@ -87,7 +87,10 @@ public final class StructureSpec {
 	private final int sizeY;
 	private final int sizeZ;
 	private final List<BlockState> states;
+	/** By palette index: the block works out its own joins because the spec did not spell them out. */
+	private final boolean[] joins;
 	private final int[] grid;
+	private final int[] lowest;
 	private final List<LootMarker> loot;
 	private final List<StandMarker> stands;
 	private final List<SpawnMarker> spawns;
@@ -97,14 +100,25 @@ public final class StructureSpec {
 	private final @Nullable Dial dial;
 	private final Map<String, Zone> zones;
 
-	private StructureSpec(String id, int[] size, List<BlockState> states, int[] grid, List<LootMarker> loot, List<StandMarker> stands,
+	private StructureSpec(String id, int[] size, List<BlockState> states, boolean[] joins, int[] grid, List<LootMarker> loot, List<StandMarker> stands,
 		List<SpawnMarker> spawns, List<NoteMarker> notes, Anchors anchors, @Nullable Harbour harbour, @Nullable Dial dial, Map<String, Zone> zones) {
 		this.id = id;
 		this.sizeX = size[0];
 		this.sizeY = size[1];
 		this.sizeZ = size[2];
 		this.states = states;
+		this.joins = joins;
 		this.grid = grid;
+		this.lowest = new int[sizeX * sizeZ];
+		for (int x = 0; x < sizeX; x++) {
+			for (int z = 0; z < sizeZ; z++) {
+				int y = 0;
+				while (y < sizeY && states.get(grid[(x * sizeY + y) * sizeZ + z]).isAir()) {
+					y++;
+				}
+				lowest[x * sizeZ + z] = y < sizeY ? y : -1;
+			}
+		}
 		this.loot = loot;
 		this.stands = stands;
 		this.spawns = spawns;
@@ -146,19 +160,32 @@ public final class StructureSpec {
 		}
 		List<BlockState> states = new ArrayList<>();
 		states.add(Blocks.AIR.defaultBlockState());
+		// A block whose joins the spec spells out keeps them, so the same state written bare is a separate entry.
+		List<Boolean> spelled = new ArrayList<>();
+		spelled.add(false);
 		Map<String, Integer> roles = new HashMap<>();
 		roles.put("air", 0);
 		for (Map.Entry<String, JsonElement> entry : json.getAsJsonObject("palette").entrySet()) {
 			if (entry.getKey().equals("air")) {
 				continue;
 			}
-			BlockState state = block(entry.getValue().getAsString());
-			int at = states.indexOf(state);
+			BlockStateParser.BlockResult parsed = parsed(entry.getValue().getAsString());
+			BlockState state = parsed.blockState();
+			boolean spells = Joins.shaped(parsed.properties().keySet());
+			int at = -1;
+			for (int i = 0; i < states.size() && at < 0; i++) {
+				at = states.get(i) == state && spelled.get(i) == spells ? i : -1;
+			}
 			if (at < 0) {
 				at = states.size();
 				states.add(state);
+				spelled.add(spells);
 			}
 			roles.put(entry.getKey(), at);
+		}
+		boolean[] joins = new boolean[states.size()];
+		for (int i = 0; i < joins.length; i++) {
+			joins[i] = !spelled.get(i) && Joins.joins(states.get(i));
 		}
 		int[] grid = new int[size[0] * size[1] * size[2]];
 		JsonArray ops = json.has("ops") ? json.getAsJsonArray("ops") : new JsonArray();
@@ -189,7 +216,7 @@ public final class StructureSpec {
 			int[] p = triple(o.get("pos"), "spawn pos");
 			spawns.add(new SpawnMarker(p[0], p[1], p[2], text(o, "mob", ""), o.has("count") ? o.get("count").getAsInt() : 1));
 		}
-		return new StructureSpec(id, size, List.copyOf(states), grid, List.copyOf(loot), List.copyOf(stands), List.copyOf(spawns),
+		return new StructureSpec(id, size, List.copyOf(states), joins, grid, List.copyOf(loot), List.copyOf(stands), List.copyOf(spawns),
 			notes(json, size), anchors(json, size), harbour(json), dial(json), zones(json));
 	}
 
@@ -288,13 +315,17 @@ public final class StructureSpec {
 	}
 
 	static BlockState block(String text) {
+		return parsed(text).blockState();
+	}
+
+	private static BlockStateParser.BlockResult parsed(String text) {
 		String id = text.trim();
 		String base = id.split("\\[", 2)[0];
 		if (!base.contains(":")) {
 			id = "minecraft:" + id;
 		}
 		try {
-			return BlockStateParser.parseForBlock(BuiltInRegistries.BLOCK, id, false).blockState();
+			return BlockStateParser.parseForBlock(BuiltInRegistries.BLOCK, id, false);
 		} catch (com.mojang.brigadier.exceptions.CommandSyntaxException e) {
 			throw new IllegalArgumentException("unknown block " + text);
 		}
@@ -398,6 +429,16 @@ public final class StructureSpec {
 	/** The block at a cell. Air for anything no op touched. */
 	public BlockState state(int x, int y, int z) {
 		return states.get(grid[(x * sizeY + y) * sizeZ + z]);
+	}
+
+	/** The y of the lowest block in a column, or -1 when there is nothing in it. */
+	public int lowest(int x, int z) {
+		return lowest[x * sizeZ + z];
+	}
+
+	/** Whether the block at a cell takes its joins from what is next to it once it stands: a fence, pane, wall or stair named bare. */
+	public boolean joins(int x, int y, int z) {
+		return joins[grid[(x * sizeY + y) * sizeZ + z]];
 	}
 
 	/** Every cell that is not air, bottom layer first. */

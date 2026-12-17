@@ -169,7 +169,7 @@ def petalwake(s):
 
 o = c.build('between_orangery', (25, 15, 19), 'somebody in the uncounted world grew oranges under glass because the light was good',
             floor='cherry_planks', tile='cc:lilac_stone', dew='cc:dew_glass', glass='pink_stained_glass', glass2='white_stained_glass', post='stripped_cherry_log[axis=y]', beam='stripped_cherry_log[axis=x]', rib='stripped_cherry_log[axis=z]', gold='gold_block', soil='rooted_dirt', box='cherry_trapdoor[facing=north,open=true]',
-            trunk='jungle_log[axis=y]', leaf='azalea_leaves[persistent=true]', bloom='flowering_azalea_leaves[persistent=true]', fruit='orange_glazed_terracotta', lamp='ochre_froglight[axis=y]', water='water', table='cherry_slab[type=top]', seat='cherry_stairs[facing=south]', seat2='cherry_stairs[facing=north]', cup='potted_pink_tulip', grass='grass_block', petals='pink_petals[flower_amount=4]')
+            trunk='jungle_log[axis=y]', leaf='azalea_leaves[persistent=true]', bloom='flowering_azalea_leaves[persistent=true]', fruit='orange_glazed_terracotta', lamp='ochre_froglight[axis=y]', water='water', table='cherry_slab[type=top]', seat='cherry_stairs[facing=north]', seat2='cherry_stairs[facing=south]', cup='potted_pink_tulip', grass='grass_block', petals='pink_petals[flower_amount=4]')
 o.fill(0, 0, 0, 24, 0, 18, 'grass').fill(2, 0, 2, 22, 0, 16, ['tile', 'tile', 'dew']).fill(4, 0, 8, 20, 0, 10, 'floor')
 for x in (2, 7, 12, 17, 22):
     o.fill(x, 1, 2, x, 6, 2, 'post').fill(x, 1, 16, x, 6, 16, 'post')
