@@ -4,6 +4,7 @@ import com.civilcraft.CivilCraft;
 import com.civilcraft.core.Tasks;
 import com.civilcraft.world.capitol.CapitolBuilder.SeasonDecor;
 import com.civilcraft.world.season.Seasons;
+import com.civilcraft.world.station.Station;
 import com.civilcraft.world.station.StationType;
 import com.civilcraft.world.station.StationTypes;
 import com.civilcraft.world.station.Stations;
@@ -204,6 +205,12 @@ final class CapitolBuild {
 		private int column(int cx, int cz) {
 			int outside = Math.max(Math.max(spawnX + layout.level()[0] - cx, cx - (spawnX + layout.level()[2])),
 				Math.max(spawnZ + layout.level()[1] - cz, cz - (spawnZ + layout.level()[3])));
+			if (layout.round() > 0) {
+				outside = Math.max(outside, (int) Math.ceil(Math.hypot(cx - spawnX, cz - spawnZ)) - layout.round());
+			}
+			if (outside > layout.skirt()) {
+				return 1;
+			}
 			int target = datum;
 			if (outside > 0) {
 				int natural = groundTop(level, cx, cz);
@@ -328,18 +335,29 @@ final class CapitolBuild {
 
 	// ------------------------------------------------------------------ stations and seasons
 
-	/** Puts every station that has an anchor and is not already standing near the Capitol. Returns how many it placed. */
+	/**
+	 * Puts every station that has an anchor onto it. A public station of that type already standing somewhere else near the
+	 * Capitol (left there by an older layout) is moved onto its anchor and keeps what it holds. Returns how many it placed.
+	 */
 	static int stations(ServerLevel level, CapitolSite.Layout layout, int spawnX, int spawnZ, int datum) {
 		int placed = 0;
 		BlockPos centre = new BlockPos(spawnX, datum + 1, spawnZ);
 		for (CapitolSite.Spot spot : layout.stations()) {
 			StationType type = StationTypes.get(spot.station());
-			if (type == null || Stations.nearest(level, centre, type, Capitol.radius()) != null) {
+			if (type == null) {
 				continue;
 			}
 			BlockPos pos = world(spawnX, spawnZ, datum, spot.x(), spot.y(), spot.z());
 			Direction facing = Direction.byName(spot.facing());
-			if (Stations.at(level, pos) == null && Stations.place(type, level, pos, facing == null ? Direction.NORTH : facing, null) != null) {
+			facing = facing == null ? Direction.NORTH : facing;
+			Station standing = Stations.nearest(level, centre, type, Capitol.radius());
+			if (standing != null) {
+				if (standing.owner == null && !standing.pos.equals(pos) && Stations.move(standing, level, pos, facing)) {
+					placed++;
+				}
+				continue;
+			}
+			if (Stations.at(level, pos) == null && Stations.place(type, level, pos, facing, null) != null) {
 				placed++;
 			}
 		}

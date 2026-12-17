@@ -173,7 +173,7 @@ def forecourt() -> Canvas:
 # ============================================================================ contract office
 
 def office() -> Canvas:
-    W, D, H = 15, 25, 16
+    W, D, H = 15, 37, 16
     pal = {
         "q": "quartz_bricks",
         "qs": "smooth_quartz",
@@ -193,83 +193,83 @@ def office() -> Canvas:
     }
     c = Canvas("capitol_contract_office", (W, H, D), pal)
     c.variants = {"q": "qs", "qs": "q", "sp": "bb", "bb": "bk", "bk": "bb", "cw": "ce", "ce": "cw"}
-    bays = (4, 8, 12, 16, 20)
+    bays = (4, 11, 18, 25, 32)
     # floor: planks with a dark border and joints
     for x in range(W):
         for z in range(D):
             border = x in (0, W - 1) or z in (0, D - 1)
             c.set(x, 0, z, "bb" if border or (x + z) % 7 == 0 else "sp")
-    # back wall (x 1) and end walls (z 1 and z 23): quartz between spruce posts, 7 high
+    # back wall (x 1) and end walls (z 1 and z D - 2): quartz between spruce posts, 7 high
     for y in range(1, 8):
-        for z in range(1, 24):
+        for z in range(1, D - 1):
             c.set(1, y, z, "q" if (z + y) % 9 else "qs")
         for x in range(1, 13):
-            for z in (1, 23):
+            for z in (1, D - 2):
                 c.set(x, y, z, "q" if (x + y) % 9 else "qs")
     # posts on the back wall every four, and slots high between them (no glass in this palette: open vents)
-    for z in range(2, 23, 4):
+    for z in range(2, D - 2, 4):
         for y in range(1, 8):
             c.set(1, y, z, "sy")
-    for z in range(1, 24):
+    for z in range(1, D - 1):
         if (z - 2) % 4 in (1, 2):
             for y in (5, 6):
                 c.set(1, y, z, "air")
     for x in (1, 4, 8, 12):
-        for z in (1, 23):
+        for z in (1, D - 2):
             for y in range(1, 8):
                 c.set(x, y, z, "sy")
-    for z in (1, 23):
+    for z in (1, D - 2):
         for x in (5, 6, 7, 9, 10, 11):
             if x in (6, 10):
                 for y in (4, 5, 6):
                     c.set(x, y, z, "air")
     # the front (east) is an open arcade: a low stone sill, posts every four and a log beam on top
-    for z in range(1, 24):
+    for z in range(1, D - 1):
         c.set(12, 1, z, "bb" if z % 3 else "bk")
-    for z in range(1, 24, 4):
+    for z in range(1, D - 1, 4):
         for y in range(1, 8):
             c.set(12, y, z, "sy")
     # openings in the sill: three doors
-    for z in (6, 10, 18):
+    for z in (7, 14, 22, 30):
         c.set(12, 1, z, "air")
         c.set(12, 1, z + 1, "air")
     # beams: two long ones at the top of the walls and tie beams across every four
-    for z in range(1, 24):
+    for z in range(1, D - 1):
         c.set(1, 8, z, "sy" if (z - 2) % 4 == 0 else "sz")
         c.set(12, 8, z, "sy" if (z - 1) % 4 == 0 else "sz")
     for x in range(1, 13):
-        for z in (1, 23):
+        for z in (1, D - 2):
             c.set(x, 8, z, "sy" if x in (4, 8) else "sx")
-    for z in range(5, 23, 4):
+    for z in range(5, D - 2, 4):
         for x in range(2, 12):
             c.set(x, 8, z, "sy" if x in (4, 7, 10) else "sx")
     # the porch: posts two out from the front with a beam, and a stone step
-    for z in range(1, 24, 4):
+    for z in range(1, D - 1, 4):
         for y in range(1, 8):
             c.set(14, y, z, "sy")
         c.set(13, 8, z, "sx")
         c.set(14, 8, z, "sx")
-    for z in range(1, 24):
+    for z in range(1, D - 1):
         c.set(14, 8, z, "sy" if (z - 1) % 4 == 0 else "sz")
         c.set(13, 0, z, "bk" if z % 2 else "bb")
         c.set(14, 0, z, "bb" if z % 3 else "bk")
     # roof: a gable with its ridge along z. Stairs rise to the east on the west slope and to the west on the east slope.
-    for z in range(0, 25):
+    for z in range(0, D):
         for k in range(0, 7):
             c.set(k, 9 + k, z, "ls")
             c.set(14 - k, 9 + k, z, "lw")
         c.set(7, 15, z, "ce" if z % 2 else "cw")
-        if z % 6 == 0 and 0 < z < 24:
+        if z % 6 == 0 and 0 < z < D - 1:
             for k in range(0, 7):
                 c.set(k, 9 + k, z, "ce")
                 c.set(14 - k, 9 + k, z, "ce")
     # the gable ends close the roof
-    for z in (0, 24):
+    for z in (0, D - 1):
         for k in range(1, 7):
             for x in range(k + 1, 14 - k):
                 c.set(x, 9 + k, z, "q" if (x + k) % 5 else "qs")
     # lanterns hang from the tie beams, stand on the counters and sit on the posts of the porch
-    for z in range(5, 23, 4):
+    for z in range(5, D - 2, 4):
         for x in (4, 7, 10):
             c.set(x, 7, z, "lh")
     for z in bays:
@@ -280,10 +280,10 @@ def office() -> Canvas:
         for dz in (-1, 0, 1):
             for dx in (-1, 0, 1):
                 c.set(3 + dx, 0, z + dz, "bk")
-    for z in (3, 7, 11, 15, 19):
+    for z in tuple(b - 1 for b in bays):
         c.set(11, 1, z, "lf")
-    c.zones = {"office": {"box": [2, 1, 2, 11, 1, 22], "lit": True}}
-    c.entrances = [[13, 1, 7], [13, 1, 19]]
+    c.zones = {"office": {"box": [2, 1, 2, 11, 1, D - 3], "lit": True}}
+    c.entrances = [[13, 1, 14], [13, 1, 30]]
     return c
 
 

@@ -17,39 +17,51 @@ from pathlib import Path
 import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import city  # noqa: E402
 import grounds  # noqa: E402
 import hall as hall_mod  # noqa: E402
 from lib import STRUCTURES, summary  # noqa: E402
 
 # ---------------------------------------------------------------------------- where things go
 
-BOUNDARY_NORTH_WEST = [[dx, -50, 0] for dx in (-55, -43, -31, -19)]
-BOUNDARY_NORTH_EAST = [[dx, -50, 2] for dx in (44, 32, 20, 8)]
-BOUNDARY_SOUTH_WEST = [[dx, 66, 0] for dx in (-55, -43, -31, -19)]
-BOUNDARY_SOUTH_EAST = [[dx, 66, 2] for dx in (44, 32, 20, 8)]
-BOUNDARY_WEST = [[-60, dz, 1] for dz in (-45, -33, -21, -9)] + [[-60, dz, 3] for dz in (52, 40, 28, 16)]
-BOUNDARY_EAST = [[58, dz, 1] for dz in (-45, -33, -21, -9)] + [[58, dz, 3] for dz in (52, 40, 28, 16)]
+# The boundary is an octagon round the protected radius: straight fences 84..86 out on each axis and diagonal fences (the
+# rampart) whose outer face is at |x| + |z| = 126, with a tower at each of the eight corners and a gatehouse on each road.
+BOUNDARY_NORTH = [[-33, -86, 0], [-24, -86, 0], [13, -86, 2], [22, -86, 2]]
+BOUNDARY_SOUTH = [[-33, 84, 0], [-24, 84, 0], [13, 84, 2], [22, 84, 2]]
+BOUNDARY_WEST = [[-86, -33, 1], [-86, -21, 1], [-86, -15, 1], [-86, 22, 3]]
+BOUNDARY_EAST = [[84, -33, 1], [84, -21, 1], [84, -15, 1], [84, 22, 3]]
 
 PLACE = {
     "capitol_forecourt": ("level", [[-33, -40, 0]]),
     "capitol_hall": ("level", [[-34, 20, 0]]),
-    "capitol_contract_office": ("level", [[-48, -30, 0]]),
+    "capitol_contract_office": ("level", [[-48, -36, 0]]),
     "capitol_shop_row": ("level", [[34, -40, 0]]),
-    "capitol_gatehouse": ("level", [[-12, -52, 0], [-12, 64, 0], [-60, -3, 1], [54, -3, 1]]),
-    "capitol_corner_post": ("level", [[-62, -52, 0], [56, -52, 0], [-62, 64, 0], [56, 64, 0]]),
-    "capitol_boundary_run": ("level", BOUNDARY_NORTH_WEST + BOUNDARY_NORTH_EAST + BOUNDARY_SOUTH_WEST + BOUNDARY_SOUTH_EAST
-                             + BOUNDARY_WEST + BOUNDARY_EAST),
+    "capitol_gatehouse": ("level", [[-12, -88, 0], [-12, 82, 0], [-88, -3, 1], [82, -3, 1]]),
+    "capitol_corner_post": ("level", [[-40, -86, 0], [34, -86, 0], [-40, 80, 0], [34, 80, 0],
+                                      [-86, -40, 0], [80, -40, 0], [-86, 34, 0], [80, 34, 0]]),
+    "capitol_boundary_run": ("level", BOUNDARY_NORTH + BOUNDARY_SOUTH + BOUNDARY_WEST + BOUNDARY_EAST),
+    "capitol_rampart": ("level", [[40, -86, 0], [41, 40, 1], [-85, 41, 2], [-86, -85, 3]]),
     "capitol_garden": ("level", [[35, 22, 0], [-55, 22, 2]]),
-    "capitol_road": ("skin", [[-3, dz, 0] for dz in (-56, -72, -88)] + [[-3, 71, 0]]
-                     + [[dx, 6, 1] for dx in (-49, -65, -81)] + [[dx, 6, 1] for dx in (34, 50, 66)]),
+    "capitol_quarter": ("level", [[-80, -79, 0]]),
+    "capitol_signal_quarter": ("level", [[6, -79, 0]]),
+    "capitol_drill_yard": ("level", [[-79, -38, 0]]),
+    "capitol_depot": ("level", [[50, -38, 0]]),
+    "capitol_allotments": ("level", [[-79, 15, 0]]),
+    "capitol_green": ("level", [[58, 15, 0]]),
+    "capitol_south_row": ("level", [[-52, 67, 0]]),
+    "capitol_road": ("skin", [[-3, dz, 0] for dz in (-56, -72, -88)] + [[-3, 63, 0], [-3, 73, 0]]
+                     + [[dx, 6, 1] for dx in (-49, -65, -81, -88)] + [[dx, 6, 1] for dx in (34, 50, 66, 73)]),
 }
 
 # Pieces are laid in this order, so the later ones sit over the earlier ones where they overlap.
-ORDER = ["capitol_road", "capitol_garden", "capitol_boundary_run", "capitol_corner_post", "capitol_forecourt",
-         "capitol_contract_office", "capitol_shop_row", "capitol_hall", "capitol_gatehouse"]
+ORDER = ["capitol_road", "capitol_garden", "capitol_quarter", "capitol_signal_quarter", "capitol_drill_yard", "capitol_depot",
+         "capitol_allotments", "capitol_green", "capitol_south_row", "capitol_rampart", "capitol_boundary_run",
+         "capitol_corner_post", "capitol_forecourt", "capitol_contract_office", "capitol_shop_row", "capitol_hall",
+         "capitol_gatehouse"]
 
-# The level ground reaches this far out from the spawn (a box), and a skirt blends it into the land beyond.
-LEVEL_BOX = [-62, -52, 62, 70]
+# The level ground reaches this far out from the spawn (a box cut to a circle of ROUND), and a skirt blends it into the land.
+LEVEL_BOX = [-89, -89, 89, 89]
+ROUND = 94
 SKIRT = 8
 
 HALL_STATIONS = {
@@ -81,10 +93,10 @@ FORECOURT_STATIONS = {
 }
 OFFICE_STATIONS = {
     "quest_master": [3, 1, 4, "east"],
-    "mining_foreman": [3, 1, 8, "east"],
-    "combat_instructor": [3, 1, 12, "east"],
-    "huntmaster": [3, 1, 16, "east"],
-    "slayer_altar": [3, 1, 20, "east"],
+    "mining_foreman": [3, 1, 11, "east"],
+    "combat_instructor": [3, 1, 18, "east"],
+    "huntmaster": [3, 1, 25, "east"],
+    "slayer_altar": [3, 1, 32, "east"],
 }
 SHOPS = ["shop_mining", "shop_farming", "shop_foraging", "shop_fishing", "shop_mob_drops", "shop_brewing",
          "shop_building", "shop_food", "shop_tools", "shop_stations"]
@@ -118,6 +130,7 @@ def site_block(name: str) -> dict:
         block["spawn"] = SPAWN
         block["level"] = LEVEL_BOX
         block["skirt"] = SKIRT
+        block["round"] = ROUND
     if name in SEASON:
         block["season"] = SEASON[name]
     return block
@@ -134,6 +147,7 @@ def build_all() -> None:
         "capitol_corner_post": grounds.corner_post,
         "capitol_road": grounds.road,
         "capitol_garden": grounds.garden,
+        **city.MAKERS,
     }
     for name, make in makers.items():
         cv = make()
@@ -212,7 +226,7 @@ def draw_plan() -> Path:
     x1, z1, x2, z2 = LEVEL_BOX
     for x in range(x1, x2 + 1):
         for z in range(z1, z2 + 1):
-            if not present[x + half, z + half]:
+            if not present[x + half, z + half] and x * x + z * z <= ROUND * ROUND:
                 img[x + half, z + half] = (0.30, 0.45, 0.24)
     # stations
     marks = []

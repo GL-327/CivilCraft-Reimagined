@@ -18,8 +18,10 @@ import org.jspecify.annotations.Nullable;
  */
 final class CapitolSite {
 	/** The pieces in the order they are laid. A later piece sits over an earlier one where they overlap. */
-	static final List<String> PIECES = List.of("capitol_road", "capitol_garden", "capitol_boundary_run", "capitol_corner_post",
-		"capitol_forecourt", "capitol_contract_office", "capitol_shop_row", "capitol_hall", "capitol_gatehouse");
+	static final List<String> PIECES = List.of("capitol_road", "capitol_garden", "capitol_quarter", "capitol_signal_quarter",
+		"capitol_drill_yard", "capitol_depot", "capitol_allotments", "capitol_green", "capitol_south_row", "capitol_rampart",
+		"capitol_boundary_run", "capitol_corner_post", "capitol_forecourt", "capitol_contract_office", "capitol_shop_row",
+		"capitol_hall", "capitol_gatehouse");
 	/** The piece that holds the spawn and the extent of the levelled ground. */
 	static final String FORECOURT = "capitol_forecourt";
 
@@ -49,7 +51,11 @@ final class CapitolSite {
 	record Runner(int x1, int y, int z1, int x2, int z2) {
 	}
 
-	record Layout(List<Piece> pieces, List<Spot> stations, Pos spawn, int[] level, int skirt, List<Pos> planters,
+	/**
+	 * The whole site. The ground is levelled inside the {@code level} box and, when {@code round} is over 0, inside that radius
+	 * of the spawn too; the skirt blends it into the land beyond.
+	 */
+	record Layout(List<Piece> pieces, List<Spot> stations, Pos spawn, int[] level, int round, int skirt, List<Pos> planters,
 		List<Pos> accents, List<Pos> lights, List<Runner> runners) {
 		@Nullable Spot spotFor(String station) {
 			for (Spot spot : stations) {
@@ -96,6 +102,7 @@ final class CapitolSite {
 		@Nullable Pos spawn = null;
 		int[] level = {-60, -50, 60, 68};
 		int skirt = 8;
+		int round = 0;
 		for (String id : PIECES) {
 			JsonObject spec = source.apply(id);
 			JsonObject site = spec.getAsJsonObject("site");
@@ -133,6 +140,9 @@ final class CapitolSite {
 				JsonArray a = site.getAsJsonArray("level");
 				level = new int[] {a.get(0).getAsInt(), a.get(1).getAsInt(), a.get(2).getAsInt(), a.get(3).getAsInt()};
 			}
+			if (site.has("round")) {
+				round = site.get("round").getAsInt();
+			}
 			if (site.has("skirt")) {
 				skirt = site.get("skirt").getAsInt();
 			}
@@ -155,7 +165,7 @@ final class CapitolSite {
 		if (spawn == null) {
 			throw new IllegalArgumentException("no piece names the spawn");
 		}
-		return new Layout(List.copyOf(pieces), List.copyOf(stations.values()), spawn, level, skirt, List.copyOf(planters),
+		return new Layout(List.copyOf(pieces), List.copyOf(stations.values()), spawn, level, round, skirt, List.copyOf(planters),
 			List.copyOf(accents), List.copyOf(lights), List.copyOf(runners));
 	}
 

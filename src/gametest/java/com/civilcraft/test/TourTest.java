@@ -786,8 +786,10 @@ public class TourTest implements FabricClientGameTest {
 		server.runCommand("execute as @a at @s run cca capitol set");
 		server.runCommand("execute as @a at @s run cca capitol build");
 		context.waitTicks(1200);
-		double[][] views = {{-70, 45, -70, -45, 30}, {0, 5, -62, 0, 0}, {0, 8, -30, 0, 5}, {0, 4, 0, 0, 0}, {0, 4, 0, 90, 0}, {0, 4, 0, 180, 0}, {0, 4, 0, -90, 0},
-			{60, 30, 60, 135, 30}, {0, 95, 0, 0, 90}};
+		// aerial, the north avenue, the contract office, the mast, the north west quarter, the drill yard, the south row,
+		// the south east from above and the whole site from overhead
+		double[][] views = {{-70, 45, -70, -45, 30}, {0, 5, -62, 0, 0}, {-24, 3, -18, 90, 5}, {20, 10, -35, 180, -15},
+			{-40, 8, -38, 180, 10}, {-40, 15, -15, 90, 30}, {0, 6, 64, 0, 5}, {60, 30, 60, 135, 30}, {0, 140, 0, 0, 90}};
 		for (int i = 0; i < views.length; i++) {
 			double[] v = views[i];
 			server.runCommand(String.format(Locale.ROOT, "tp @a %.1f %.1f %.1f %.1f %.1f", v[0], FLOOR + v[1], v[2], v[3], v[4]));
